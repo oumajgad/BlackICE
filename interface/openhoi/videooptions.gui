@@ -1,0 +1,106 @@
+# The interface scale OpenHOI3 adds to the game options, on the Video tab where the "counters" box stands.
+#
+# Read by OpenHOI3 alone, and only in its enhanced mode: the original never opens interface/openhoi/, and has no code
+# that would make a window of this name if it did. See docs/openhoi/README.md.
+#
+# OpenHOI3 makes the window below as a part of menu_settings_VIDEO (interface/settings.gui), so every position here
+# is measured from that tab's corner. With it declared, the tab's counters_checkbox and counters_label are put away -
+# OpenHOI3 always shows counters - and this row stands in their place. Without it the box stays, greyed. The engine
+# finds the elements by their names, which must stay as they are; where they stand, their fonts and their sprites
+# are the mod's to change. The row is the counter scale's row of settings.gui over again, 29 pixels further down:
+#
+#   openhoi_ui_scale_label     the row's name; its text is a localisation key (localisation/openhoi/options.csv)
+#   openhoi_ui_scale_value     what the slider stands at, "85%"; written by the engine. May be left out
+#   openhoi_ui_scale_slider    the slider. The engine gives it its range, 0.5 to 1.5, whatever is written here;
+#                              the step is this file's
+#
+# The scale takes effect as the slider is let go; Back puts the old one back, Apply keeps the new one as ui_scale in
+# openhoi_settings.txt.
+
+guiTypes = {
+	windowType = {
+		name = "openhoi_video_options"
+		backGround=""
+		position = { x= 0 y = 0 }
+		size = { x=240 y = 500 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder= ""
+		verticalBorder= ""
+		fullScreen = no
+
+		iconType ={
+			name ="openhoi_ui_scale_bg"
+			spriteType = "GFX_slider_bg"
+			position = { x= 24 y = 208 }
+			Orientation = "UPPER_LEFT"
+		}
+		instantTextBoxType={
+			position = {x = 30 y = 201 }
+			name = "openhoi_ui_scale_label"
+			font = "Arial12"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 172
+			maxHeight = 18
+			text = "OPENHOI_OPT_UI_SCALE"
+			orientation = "UPPER_LEFT"
+			format = centre
+		}
+		instantTextBoxType={
+			position = {x = 30 y = 201 }
+			name = "openhoi_ui_scale_value"
+			font = "Arial12"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 172
+			maxHeight = 18
+			text = ""
+			orientation = "UPPER_LEFT"
+			format = right
+		}
+		scrollbarType = {
+			name = "openhoi_ui_scale_slider"
+			slider = "landslider_SliderButton"
+			track= "landslider_TrackButton"
+			leftbutton = "landslider_upButton"
+			rightbutton = "landslider_downButton"
+			size = {x =172 y =16 }
+			position = {x= 30 y =212 }
+			priority = 100
+			borderSize = {x =16 y = 16}
+			maxValue = 1.5
+			minValue = 0.5
+			stepSize =0.05
+			startValue = 1
+			horizontal = 1
+
+			guiButtonType = {
+				name = "landslider_SliderButton"
+				quadTextureSprite = "yearslider_slider"
+				tooltip = ""
+				tooltipText =""
+				delayedTooltipText = ""
+				position = { x=0 y =0}
+			}
+			guiButtonType = {
+				name = "landslider_TrackButton"
+				quadTextureSprite = "techslider_background"
+				position = { x=0 y =20}
+				tooltip = ""
+				tooltipText =""
+				delayedTooltipText = ""
+			}
+			guiButtonType = {
+				# parent = "landslider_SliderButton"
+				name = "landslider_upButton"
+				quadTextureSprite = "techslider_leftbutton"
+				position = { x=0 y =0}
+			}
+			guiButtonType = {
+				# parent = "landslider_SliderButton"
+				name = "landslider_downButton"
+				quadTextureSprite = "techslider_rightbutton"
+				position = { x=0 y =120}
+			}
+		}
+	}
+}

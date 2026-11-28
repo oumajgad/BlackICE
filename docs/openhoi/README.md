@@ -147,6 +147,17 @@ save before the month ends, a save on a timer, scrolling at the screen's edge an
 `localisation/openhoi/options.csv` holds their words. The file's own comments list the element names. What the player
 chooses is kept in `openhoi_settings.txt`, not in `settings.txt`, which the original reads and rewrites.
 
+The Video tab has one row of the same kind: `interface/openhoi/videooptions.gui` declares the window
+`openhoi_video_options`, a slider for the size the interface is drawn at, 50% to 150%. OpenHOI3 makes it as a part of
+the Video tab and puts the "Use Counters" box away for it - a setting it does not take, since it always shows
+counters; without the file the box stays, greyed. Its heading is `OPENHOI_OPT_UI_SCALE` in
+`localisation/openhoi/options.csv`, and the choice is kept as `ui_scale` in `openhoi_settings.txt`.
+
+Everything of the interface is drawn smaller or larger with that scale but what `interface/openhoi/unscaled.gui`
+lists under `openhoi_unscaled`: the main menu's backdrop, the picture behind the country screens and the haze over
+it. Those are made to fill a screen and keep the size and place they have at 100%. A new full-screen backdrop is
+added to that list by its element's name; a name nothing has is reported in OpenHOI3's validation log.
+
 ## Windows of the mod's own (the utility)
 
 On OpenHOI3 the utility is windows drawn with **Dear ImGui**, as BiceLib's overlay is - but by the mod's own Lua,
