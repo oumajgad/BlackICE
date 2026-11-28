@@ -18,6 +18,234 @@
 #   simplified_terrain_sea   the Simplified Terrain map mode colours the sea by
 #                            its terrain, as it does the land. BiceLib:
 #                            BytePatches.seaTerrainColourInSimplifiedMapMode
+#   offmap_ic                a country-level "ic" modifier counts as off-map IC:
+#                            a country's IC is its provinces' sum and that
+#                            figure, where the original never reads it.
+#   fresh_screens            screens the original writes once and then leaves
+#                            are kept up to date: the province view, the
+#                            technology panel, a diplomacy row's threat, name
+#                            and flag, the list of trades, a fleet's list of
+#                            what it carries, the air map mode's colours and
+#                            the diplomacy screen's list of decisions. Display
+#                            only.
+#   menu_resumes             closing the in-game menu starts the clock again
+#                            where the menu stopped it, also after Save Game,
+#                            Game Options or Message Settings was opened.
+#   tooltips_on_screen       a tooltip is kept from leaving the screen at the
+#                            left and the top too. Display only.
+#   shown_figures            figures the original shows wrongly are shown as
+#                            they are: a fleet's positioning penalty in the
+#                            reorganise window, a production slider with
+#                            nothing needed (100% covered), a fleet's hourly
+#                            organisation regain at sea, tribute sent to a
+#                            master (red, a loss), a leader's experience at
+#                            skill 11, and the ground's own attrition in the
+#                            division designer's terrain lines. Display only.
+#   unit_ordinals            a new unit's number takes the ending of its last
+#                            two digits: 111th, 112th, 113th, where the original
+#                            writes 111st, 112nd, 113rd. Changes the names of
+#                            units made from then on.
+#   air_orders_for_all       with several air units selected, the orders window
+#                            greys a mission that any of them may not fly, as it
+#                            does for several fleets; the original offers the
+#                            first unit's missions and hands them to all.
+#   key_without_equals       in a province's history and a unit file, a key with
+#                            no "=" takes the word after it: "manpower 0.66" is
+#                            manpower 0.66, where the original gives the key the
+#                            value of the pair before it and loses the word.
+#   unit_figure_decimals     a unit figure of more than three decimals is cut to
+#                            three, in a unit's file and a technology's block
+#                            for a unit type: 0.3375 is 0.337, where the
+#                            original reads 3.375.
+#   yield_modifiers          a province's yield of fuel is scaled by its
+#                            holder's global_fuel and of money by global_money;
+#                            the original has the two the wrong way round.
+#
+# Six more give a value the original loads and never uses a meaning. The
+# original has no rule for any of them, so each rule is OpenHOI3's own:
+#
+#   tech_repair_cost         a technology's repair_cost_multiplier for a unit
+#                            type is added with its other figures; the original
+#                            leaves it out of the sum.
+#   trait_dissent_impact     a leader's dissent_impact scales what dissent costs
+#                            his unit at sea, in the air and under bombs, as it
+#                            does on land.
+#   raid_trait_hours         a raid on a convoy, by sea or from the air, counts
+#                            the hours the raider's leader banked in it towards
+#                            his traits, so a trait that wants a convoy battle
+#                            (seawolf) can be earned by raiding.
+#   trait_fort_defence       a unit defending behind a whole level of fort - of
+#                            coastal fort where an attacker comes from the sea -
+#                            has its leaders' fort_defence on its attack and
+#                            defence. The original reaches the trait only for an
+#                            attacker, where it does nothing.
+#   radar_efficiency         a radar station's reach is longer by its country's
+#                            radar_efficiency: reach x (1 + radar_efficiency).
+#   trait_surprise_chance    the side that picks its combat tactic second rolls
+#                            its highest ranked leader's surprise_chance: under
+#                            it, and where it may pick that tactic at all, it
+#                            takes the tactic that counters the other side's
+#                            outright. One roll more, only for a side with the
+#                            trait.
+#
+# Six more are fixes BiceLib has on the original, each under the name given:
+#
+#   historical_model_choice  a historical model that asks for a level above the
+#                            one held loses to every model that does not, so a
+#                            country is not shown a model it has not
+#                            researched. Display only. BiceLib:
+#                            BytePatches.historicalModelLogicFix
+#   queued_historical_model  a queued brigade's historical_model gives a level
+#                            for every technology of its type, 0 for one the
+#                            model does not name, so no level lands on the
+#                            technology before it. BiceLib:
+#                            ComplexPatches.fixQueuedHistoricalModel
+#   place_unresearched_building
+#                            a finished building waiting to be placed may go
+#                            where its country has not researched it; every
+#                            other test of the placing stands, and ordering one
+#                            still asks for the technology. BiceLib:
+#                            ComplexPatches.enablePlacingNonResearchedBuildings
+#   oob_leader_ranks         a land leader a file of units puts on a land unit
+#                            of his own country takes the rank of that unit's
+#                            level and is put in service. BiceLib:
+#                            Leaders.activateOobLeaderRanks
+#   history_leader_ranks     a leader put in service on the day his history
+#                            first gives him a rank takes the rank that line
+#                            names, 1 to 4, where the original gives rank 1.
+#                            BiceLib: Leaders.activateHistoryLeaderRanks
+#   saved_event_candidates   a save keeps each country's candidate events, so a
+#                            loaded game fires events from its first day, where
+#                            the original's fires none until its month turns.
+#                            BiceLib: Events.rebuildCandidates
+#   air_regroup_agrees       the AI joins a small air group to another only
+#                            where its own splitting rule would not take a
+#                            wing out again. The original's joining rule knows
+#                            its own eight air types alone, so the mod's light
+#                            bombers and flying boats were joined and split
+#                            again for the whole game. Nothing of BiceLib's.
+#   debt_repaid              a payment on a debt comes off the debt, so it is
+#                            paid off after YEARS_TO_REPAY_DEBT years of peace;
+#                            the original never lowers a debt and never pays
+#                            one under 18.250. Nothing of BiceLib's, as all the
+#                            following.
+#   debt_revoke_cost         revoking a country's leave to run a debt costs the
+#                            creditor who revokes, where the original charges
+#                            the debtor.
+#   lend_lease_partial       a lend-lease receiver whose share is more than the
+#                            giver's stockpile pays for is given what it does
+#                            pay for, where the original gives it nothing.
+#   tactic_aggressiveness    each side of a land battle picks its tactic by its
+#                            own leader's aggressiveness; the original's
+#                            attacker picks by the defender's leader and its
+#                            defender by none.
+#   friendly_fire_target     a ship that fires on its own side fires on the
+#                            ship its roll points to, where the original's
+#                            always ends on the last ship of the last fleet.
+#   combined_arms_condition  has_combined_arms = no in a tactic's or a trait's
+#                            trigger holds where no unit has combined arms; the
+#                            original reads nothing after the key.
+#   redeploy_delay_once      a strategic redeployment draws its attack delay
+#                            once, on arrival, and holds it at its base on
+#                            the way, so that one halted short still has a
+#                            delay; the original draws a new one every hour.
+#   interdiction_target      interdiction flies at the province of its list
+#                            where the most of the enemy is on the move, and
+#                            with no enemy in any of them at one by a draw;
+#                            the original takes the last it sees, whoever is
+#                            there.
+#   air_raid_waits           an air unit raiding convoys waits at its base until
+#                            its next try is due, where the original's flies
+#                            out at once and wastes every other sortie.
+#   minister_intel           offmap_political_intel and peace_offmap_intel,
+#                            which the original reads nowhere, add to how well
+#                            the country knows another - the second only
+#                            towards a country it is not at war with. 0.1 is
+#                            worth one spy.
+#   weighted_songs           the next song is drawn by its chance, where the
+#                            original always takes the heaviest, so a factor
+#                            of 2 beat every factor of 1.
+#   occupation_policy_checked the order that sets an occupation policy asks the
+#                            policy's allow as the button does, and a policy
+#                            goes back to none once the two are at peace.
+#   amphibious_defence       a ship type's extra_amphibious_defence counts for
+#                            the brigades it names - the landing_craft's here -
+#                            and a landing with no invasion defence has the
+#                            define's penalty exactly, not a hundredth more.
+#                            NOT WANTED YET, see "without" below.
+#   map_text_by_time         a message's text on the map lives by the second,
+#                            not by the frame, so as long on every machine.
+#                            Display only.
+#   air_defence_counts       a wing's air_defence meets shots in an air battle,
+#                            as a unit's defence does on land; the original
+#                            works it out and never reads it. The chance is
+#                            OPENHOI_AIR_CHANCE_TO_AVOID_HIT in defines.lua,
+#                            the land's BASE_CHANCE_TO_AVOID_HIT with none.
+#                            NOT WANTED YET, see "without" below.
+#   southern_seasons         the south of the map has seasons, the north's half
+#                            a year on, and the cold and the days that go with
+#                            its latitude; the original's south is summer all
+#                            year. NOT WANTED YET, see "without" below.
+#
+# Six more are of the AI (2026-11-27). They change what the AI does with its units, nothing a player's own unit
+# does but the fifth:
+#
+#   garrison_rating          the AI rates a unit as a garrison by its brigades
+#                            alone; the original rates it up to twice as high
+#                            when worn, and then holds it back from an attack it
+#                            would join at full strength.
+#   ai_odds_fresh_defence    the AI's odds of an attack count the toughness of a
+#                            unit in no battle, made for the battle it weighs;
+#                            the original reads what the unit's last battle
+#                            left, nothing before its first.
+#   ai_terrain_neighbour     the AI's terrain figure for a unit beside an enemy
+#                            reads the enemy's ground for its attack and
+#                            movement; the original reads the unit's own ground
+#                            a second time.
+#   ai_air_local_sunset      the AI's daylight missions count the hours to
+#                            sunset by their base's own clock; the original
+#                            uses the game's one clock everywhere.
+#   plane_passenger_march    a land unit aboard an air unit that is ordered to
+#                            move gets off first, and cannot be ordered while
+#                            the air unit is in the air; the original's walks
+#                            off still aboard. The player's units too.
+#   theatre_alignment_distance
+#                            a country in no faction guards against a neighbour
+#                            by the real distance between their alignments; the
+#                            original counts the x difference twice.
+#
+# Two more are of the interface:
+#
+#   ctrl_unassign_selected   with Ctrl held, agreeing to the leader window's
+#                            "remove all leaders" takes the leaders off the
+#                            selected units alone, and off nobody where none of
+#                            them has one. BiceLib:
+#                            Leaders.activateCtrlUnassignSelected
+#   tooltip_scroll           a tooltip taller than the screen shows as many
+#                            lines as fit and is moved through with Alt and the
+#                            wheel, or Alt and the Up or Down key. Any tooltip.
+#                            BiceLib: EffectTexts.activateTriggerScroll, which
+#                            scrolls a requirement's alone.
+#
+# The lines the engine writes that the original does not - a leader's highest skill, what a load_oob file
+# would do, a unit's figures and damage in a battle, the designer's paradrop and combined arms lines - are
+# switched on by their texts being in localisation/openhoi/texts.csv, and are no fixes.
+#
+# Rules that are the mod's choice are not named here - they are data where their subject is, in
+# common/defines.lua: how many units a command may hold (OPENHOI_..._UNIT_LIMIT, with the unit_limit_ entries
+# that end common/triggered_modifiers.txt), whether the AI lends its units (OPENHOI_AI_LENDS_UNITS) and whether
+# war exhaustion is handed to neutrality at peace (OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY)
+# (docs/openhoi/README.md, "Rules that are the mod's choice").
 #
 # Anything else written here is reported in OpenHOI3's log and ignored.
 # Saves of an enhanced game are kept apart, in "save games/openhoi".
+
+# The fixes the mod goes without for now (2026-11-27). All three move the balance and wait for a look at the mod's
+# figures: the air units were balanced with air_defence doing nothing, winter in the south is new everywhere
+# below the map's middle, and the landing craft's extra_amphibious_defence has never counted for anything. Take a
+# name out of the list to switch its fix on.
+# A game already saved keeps the rules it was saved with: a save from before these three fixes existed names
+# none of them, so it plays WITH them once loaded on an engine that has them.
+# A fix can be switched in a running game too, on the utility window's Engine Fixes page (Debug tab, host only);
+# that changes the game played and its saves, never this file.
+without = { air_defence_counts southern_seasons amphibious_defence }

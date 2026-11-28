@@ -27,7 +27,9 @@ The file's own comments list the fixes by name. A fix named here that the engine
 OpenHOI3's log.
 
 The `.mod` file of a release also carries `engine = "openhoi3-<x>"`, which names the engine release the mod ships
-(`releaseCommon.ENGINE_VERSION`; see [the installer](../../installer/README.md)). The working copy's `.mod` has no
+(`releaseCommon.ENGINE_VERSION`; see [the installer](../../installer/README.md)). A test build - the version
+`GitHub` - ships the engine's newest build instead, the release `latest` of the engine's repository, and its `.mod`
+names that build's own version, `openhoi3-<date>-<commit>`. The working copy's `.mod` has no
 such line, so a developer plays it on whatever engine they have built.
 
 ## Where things for OpenHOI3 go
@@ -47,6 +49,64 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | the engine and its launcher | `engine/` and `launcher/` in the mod's folder (installed, never committed) |
 
 The one thing with neither is a key added to a file the original already reads - see the next section.
+
+## Rules that are the mod's choice
+
+A fix is how the enhanced mode behaves. A **rule** is a choice of the mod's, and is written as data in the file
+that already holds its subject - a define, a kind of modifier - so that it is in the save and the checksum and no
+script has to set figures day by day.
+
+**How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
+siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
+
+| what | where |
+| --- | --- |
+| the base of each level | `common/defines.lua`, section `military`: `OPENHOI_CORPS_UNIT_LIMIT`, `OPENHOI_ARMY_UNIT_LIMIT`, `OPENHOI_ARMY_GROUP_UNIT_LIMIT`. Five where one is not given, which is the original's |
+| what raises or lowers it | three kinds of modifier: `corps_unit_limit`, `army_unit_limit`, `army_group_unit_limit`. From anything a modifier comes from - a triggered modifier, a law, a minister, a strategic resource - and from a technology, which gives its figure a level |
+| a division of one brigade takes no place | `OPENHOI_LONE_BRIGADE_TAKES_NO_PLACE = 1` in the same section |
+
+A country's limit is the base and the **whole part** of what it has of the kind, and never less than one. The
+country asked is the commander's. A theatre has no limit. Nothing is detached when a limit falls. **The AI's own
+sorting of its units into commands counts five to a command as the original does, on both engines** - BiceLib does
+not change it either.
+
+BlackICE's steps are at set levels of seven doctrine technologies, which a figure a level cannot say, so they are
+twelve triggered modifiers, `unit_limit_...`, at the end of `common/triggered_modifiers.txt` with the mod's others -
+there is no file of the engine's own for them. The original reads them too: it logs the three kinds as unknown
+modifiers and drops them, so there each is a row of the Strategic Effects window with its name and its condition
+and no effect, while BiceLib sets the same figures from Lua. Their names are in `localisation/zDD-Flags.csv`, where
+the original finds them. **While a release plays on both engines the table is kept twice** - there and in
+`script/ai_variable.lua` - and the base twice, in `defines.lua` and as `G_BASE_COC_LIMIT`.
+
+**Two more, each one define** - not given, the original's rule:
+
+| define | section | at 0 | on the original |
+| --- | --- | --- | --- |
+| `OPENHOI_AI_LENDS_UNITS` | `military` | an AI country lends no unit to whoever holds the ground it stands on. A unit on loan is still given back | `BytePatches.disableInterAiExpeditionaries`, which stops the giving back too |
+| `OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY` | `diplomacy` | a month of peace hands no war exhaustion to neutrality; the figure goes back to nought all the same. At war it gathers under `max_war_exhaustion` as always | `BytePatches.disableWarExhaustionNeutralityReset`, which sets the figure to nought every month |
+
+## Lines the engine writes, in the mod's words
+
+What BiceLib adds to the original's tooltips in hard-coded English, OpenHOI3's enhanced mode writes from
+`localisation/openhoi/texts.csv`. **A line is switched on by its text being there**: take a key out and the
+original's text shows. So these are no fixes and are not named in `common/openhoi_enhanced.txt`.
+
+| what | keys | on the original |
+| --- | --- | --- |
+| a leader's skill with his highest, in the leader window | `OPENHOI_LEADER_SKILL` (`$SKILL$`, `$MAX$`) | `Leaders.activateLeaderListShowMaxSkill` |
+| what a `load_oob` file would do, in an option's tooltip | `OPENHOI_LOAD_OOB_...`, about twenty-five; `OPENHOI_LOAD_OOB_UNITS` switches it on. A kind of unit with its article is a key each, `OPENHOI_LOAD_OOB_KIND_CORPS` | `EffectTexts.activateLoadOobDetails` |
+| a land unit's summed figures and its damage, in a battle's tooltip | `OPENHOI_BATTLE_STATS_...` and `OPENHOI_BATTLE_DAMAGE_...`, twelve; `OPENHOI_BATTLE_STATS_HEAD` switches it on | `Tooltips.activateCombatUnitStats` |
+| whether a design may be dropped by parachute, in the division designer | `OPENHOI_DESIGNER_PARADROP_YES`, `_NO` (`$WEIGHT$`), `_BLOCKER` (`$NAME$`) | `Tooltips.activateParadropLine` |
+| what a combined arms group gives, on its icon | `OPENHOI_DESIGNER_CA_BONUS` (`$VALUE$`), `_BONUS_TECH` (`$TECH$`), `_BASE`, `_NOT_BASE` | `Tooltips.activateCombinedArmsLine` |
+| the two lines of a scrolled tooltip | `OPENHOI_TOOLTIP_MORE_ABOVE`, `OPENHOI_TOOLTIP_MORE_BELOW` (`$COUNT$`); a yellow `...` without them | `EffectTexts.activateTriggerScroll` |
+
+Two more need no key of their own, because BlackICE's texts already ask: `KILL_LEADER_EFFECT` is filled with
+`$UNIT$`, `$LOCATION$` and `$WHERE$`, and `MANPOWER_DETAILS_IRO` with `$LAND$`, `$AIR$`, `$NAVY$`, `$ROTATION$`,
+`$ROTATIONCOST$`, `$ATTRITION$` and `$TRICKLEBACK$`, as BiceLib fills them on the original.
+
+Where they differ from BiceLib's: the `load_oob` text counts off the engine's own reading of the file; a battle's
+damage is what was really taken off a unit, for strength as for organisation, and is kept in the save with the
+manpower figures; a tooltip of any kind scrolls and says what is left below as well.
 
 ## Interface elements and their texts
 
@@ -70,6 +130,16 @@ engine supplies neither: an element that is not declared is not there, and a tex
 - **Texts go in `localisation/openhoi/*.csv`**, in the form of every other table. OpenHOI3 reads that folder after
   `localisation/*.csv`, and only in the enhanced mode; the original does not read it. Keys carry the prefix
   `OPENHOI_`.
+
+**The decision list's alert tick** (`interface/openhoi/decisionalert.gui`, window `openhoi_decision_alert`, a field
+named `alert`): OpenHOI3 puts one into every row of the diplomacy screen's decision list, left of the "?". Ticked - an
+X - the decision counts for the "decisions available" alert; unticked, the alert passes it over, and the decision is
+offered and taken as before. A click switches one decision, Ctrl+click every decision the list shows. All count until
+unticked; what is unticked is the country's, shared by everyone who plays it, and is kept in the save. **It is not in
+`diplomatic_decision_entry` itself** (`interface/country_diplomacy.gui`), where the original would draw it as a dead
+box; that entry carries a comment saying so, and the row's x = 305 to 323 is the tick's - move the window's position
+with the row if the row is laid out anew. Its texts are `OPENHOI_DECISION_ALERT_ON`, `_OFF` and `_ALL` in
+`localisation/openhoi/windows.csv`.
 
 The first of them is the game options: `interface/openhoi/gameoptions.gui` declares the window `openhoi_game_options`,
 which OpenHOI3 makes as a part of the Game tab of the options window - four rows below the autosave interval, for a
@@ -188,6 +258,25 @@ province, and `BiceLib.Leaders.getLeaderDetails` on the original.
 | Stats | Setup, Statistics |
 | Options | Utility Options |
 | Help | Misc, Ministers + Buildings, National Focus |
+| Debug | Engine Profiler, Engine Fixes |
+
+**Engine Profiler** (`script/openhoi/windows/engine/profiler.lua`) is a page for OpenHOI3 alone, with nothing like
+it on the original: how long the game's hours take, step by step - an ordinary hour, an hour that turns a day, the
+last 240 hours as a line, every step of the engine's hour by the engine's own name with its parts under it - a
+table sorted by the heading clicked (`BeginSortedTable`), the steps among themselves and each step's parts - the
+orders the hours run by kind - and what the program says of itself: frames a second, memory, what is drawn. It
+reads `OpenHOI3.Profile.Read()`; the timing starts when the page is first opened and runs until its Stop. Its
+folder is `engine` and not `debug` because the repository's `.gitignore` leaves every folder called `Debug` out.
+
+**Engine Fixes** (`script/openhoi/windows/engine/fixes.lua`) lists every fix of the enhanced mode with a tick box
+that switches it on or off **in the game being played** - for trying a fix against the game without it. It reads
+`OpenHOI3.Rules()` and gives the engine's order `OpenHOI3.SetFix(name, on)`. A change holds at once, also while the
+game is paused, and is saved with the game; `common/openhoi_enhanced.txt` is not touched and stays what a new game
+starts with. Between several machines **only the host** may switch a fix, and the page says so on the others. Two
+fixes act only as the files are read (`unit_figure_decimals`, `tech_repair_cost`) and are shown greyed: those are
+set in the file and need a restart. What each fix does is a text of `localisation/openhoi/windows.csv`,
+`OPENHOI_FIX_` and the fix's name in capitals - **a new fix of the engine's needs its line there**, or its row has
+a name and no description.
 
 **The Inspector's larger pages.** On the original BiceLib reads these out of the game's memory; on OpenHOI3 the
 engine gives the same things to the mod's Lua:
@@ -387,7 +476,8 @@ G_OPENHOI_ENHANCED  -- true on OpenHOI3 in its enhanced mode
   it.
 - **Something a fix already does** - a workaround in script for a fault the enhanced mode mends - is skipped by
   asking for that fix: `OpenHOI3.Fixes.minister_tech_decay` is `true` when it is on. Ask it only behind
-  `G_OPENHOI_ENHANCED`; `OpenHOI3` is nil on the original.
+  `G_OPENHOI_ENHANCED`; `OpenHOI3` is nil on the original. It is what `common/openhoi_enhanced.txt` said when the
+  scripts were loaded: a fix switched later on the Engine Fixes page does not change it.
 - A parameter both engines need may be **declared twice** for as long as both are served: once for BiceLib in Lua,
   once for the enhanced mode in data. That duplication ends with version 16.
 
@@ -404,6 +494,11 @@ whose result depends on that order was already fragile, and differs between the 
 A file meant for OpenHOI3 alone that the original would trip over is the mistake to look for: check the six rules
 above before adding a key to a file that is not under an `openhoi` name.
 
+**BiceValidator checks for the original alone.** A key of OpenHOI3's in a file both engines read is a warning there:
+the twelve `unit_limit_...` entries of `common/triggered_modifiers.txt` give twelve BV308, "`corps_unit_limit` is not
+a key of ...", which is true of the original and meant. An OpenHOI3 switch for the validator, which knows the
+engine's own keys, is on the list for later (2026-11-26); until then those twelve stand and are not in the baseline.
+
 ## Removal candidates
 
 What serves the original engine alone and has a replacement on OpenHOI3. Each stays for as long as a release still
@@ -412,6 +507,10 @@ plays on the original, and goes with the first release that does not. Each is al
 | what | where | replaced on OpenHOI3 by |
 | --- | --- | --- |
 | the resource conversion's events and covert operation | events 1553 to 1555 in `events/covert_ops_events.txt`; `set_resource_conversion` in `common/covert_ops.txt`; their texts in `localisation/BiceLib_conversion.csv` | the Resource Conversion page, `script/openhoi/windows/country_info/conversion.lua` |
+| the unit limits' Lua | `CheckOobUnitLimitTechnologyStatus` in `script/ai_variable.lua` and its calls; `G_BASE_COC_LIMIT` in `script/ai_globals.lua`; the three `set...UnitLimit` calls in `script/bicelib_lua.lua` | `OPENHOI_..._UNIT_LIMIT` in `common/defines.lua` and the `unit_limit_...` entries of `common/triggered_modifiers.txt` |
+| eight of BiceLib's switches | in `script/bicelib_lua.lua`: `historicalModelLogicFix`, `fixQueuedHistoricalModel`, `enablePlacingNonResearchedBuildings`, `activateOobLeaderRanks`, `activateHistoryLeaderRanks`, `disableWarExhaustionNeutralityReset`, `disableInterAiExpeditionaries`; `Events.rebuildCandidates` in `script/ai_omg_handlers.lua` | the fixes `historical_model_choice`, `queued_historical_model`, `place_unresearched_building`, `oob_leader_ranks`, `history_leader_ranks` and `saved_event_candidates`, and the defines `OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY` and `OPENHOI_AI_LENDS_UNITS` |
+| ten of BiceLib's display switches | in `script/bicelib_lua.lua`: `activateLeaderListShowMaxSkill`, `activateCtrlUnassignSelected`, `activateKillLeaderVariables`, `activateLoadOobDetails`, `activateTriggerScroll`, `activateManpowerBreakdown`, `activateCombatUnitStats`, `activateParadropLine`, `activateCombinedArmsLine` | `localisation/openhoi/texts.csv`, and the fixes `ctrl_unassign_selected` and `tooltip_scroll` |
+| the two start-up warnings | "Failed to load BiceLib.dll." and "You should delete sprites.": events 1108 and 1109 in `events/omg_events.txt`, the decisions `bicelib_load_status` and `sprite_deletion_status` in `decisions/OMG_Decisions.txt`, `DetermineBiceLibLoadStatus` and `DetermineSpriteDeletionStatus` in `script/utility-extras.lua` with their two calls in `script/ai_omg_handlers.lua`, and the texts `EVTDESC1108` and `EVTDESC1109` | nothing: OpenHOI3 needs no DLL and loads no sprite models. Both functions return at once where `G_OPENHOI` is set, so neither event comes up there |
 
 On OpenHOI3 the events still come up and their options change nothing: the `zzDsafe_...` conversion variables they
 set are not read there. They cannot be hidden on one engine until a gate exists (rule 6 above).

@@ -260,7 +260,19 @@ military = {
 	CAG_STACKING_PENALTY = 0.2,
 	CAG_SHIP_ATTACK_STR_BONUS = 1.75, -- attack bonus if CAG attacks ships who are busy in combat
 	CAG_SHIP_ATTACK_ORG_BONUS = 1,
-	NEW_LEADER_ORG_HIT = 0.3
+	NEW_LEADER_ORG_HIT = 0.3,
+	-- The four below are read by OpenHOI3's enhanced engine alone; the original fetches its defines by name and
+	-- never asks for them. How many land units a corps, an army and an army group may command. On the original
+	-- BiceLib is given the same figure as G_BASE_COC_LIMIT (script/ai_globals.lua): keep the two in step.
+	-- What raises them is at the end of common/triggered_modifiers.txt.
+	OPENHOI_CORPS_UNIT_LIMIT = 4,
+	OPENHOI_ARMY_UNIT_LIMIT = 4,
+	OPENHOI_ARMY_GROUP_UNIT_LIMIT = 4,
+	OPENHOI_LONE_BRIGADE_TAKES_NO_PLACE = 1, -- a division of one brigade takes no place under its commander
+	-- OpenHOI3's enhanced engine alone: 0 stops an AI country lending its units to whoever holds the ground they
+	-- stand on; a unit on loan is still given back. On the original: BytePatches.disableInterAiExpeditionaries,
+	-- which stops the giving back as well.
+	OPENHOI_AI_LENDS_UNITS = 0
 },
 
 diplomacy = {
@@ -330,7 +342,11 @@ diplomacy = {
 	WARGOAL_ADD_COOLDOWN = 1, -- 1 month
 	LEND_LEASE_NEUTRALITY_LIMIT = 70,
 	LEND_LEASE_MAX_IC_LOW = 0.05,	-- bounds of % of our IC that we can share with LL. Interpolated by current neutrality vs LEND_LEASE_NEUTRALITY_LIMIT aspect.
-	LEND_LEASE_MAX_IC_HIGH = 0.9
+	LEND_LEASE_MAX_IC_HIGH = 0.9,
+	-- OpenHOI3's enhanced engine alone: 0 stops a month of peace handing a country's war exhaustion to its
+	-- neutrality; the figure goes back to nought all the same. On the original:
+	-- BytePatches.disableWarExhaustionNeutralityReset, which sets the figure to nought every month.
+	OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY = 0
 },
 
 alignment = {
