@@ -470,6 +470,10 @@ begin
     Summary := Summary + 'Older versions' + #13#10 +
                Format('  Removed %d, freeing %s.', [Removed, DescribeSize(Reclaimed)]) + #13#10 + #13#10;
 
+  // Every time, not only after a removal here: it also clears the shortcuts of
+  // versions removed before the installer knew to take them (oldversions.iss).
+  RemoveStaleShortcuts(WizardDirValue);
+
   // At the very end, so an antivirus that scans the new files has had all the
   // steps above to act before we look.
   WizardForm.StatusLabel.Caption := 'Checking BiceLib.dll...';

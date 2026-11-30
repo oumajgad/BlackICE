@@ -353,6 +353,23 @@ folder, such as `HoI3PosEd release`, is likewise untouched.
 Junctions and symlinks are skipped outright: deleting through one would reach
 out of the game folder and take whatever it points at with it.
 
+#### A removed version's shortcuts
+
+A version's Start menu entries and desktop icons are in Inno's uninstall log and
+nowhere else, so a full uninstall takes them but removing one version does not.
+Until 2026-11-30 both kinds of removal left them behind, pointing at a folder that
+was gone. Now, after the installer's removal step and after a partial uninstall,
+`RemoveStaleShortcuts` sweeps both Start menus' `BlackICE` folder and both
+desktops for shortcuts that are:
+
+- named for a version (`BlackICE 16.0rc1`, with or without `(original game)` or
+  `(OpenHOI3)`) whose folder is no longer in `tfh\mod`, **and**
+- aimed somewhere inside this game folder. A second copy of the game can have
+  versions of its own, and their shortcuts are left alone.
+
+The installer runs the sweep every time, not only when it has just removed
+something, so it also clears what an earlier installer orphaned.
+
 Saves are never touched: each version's `user_dir` is
 `Documents\Paradox Interactive\Hearts of Iron III\BlackICE <version>`, outside
 the game folder, so a removed version can be reinstalled and its campaigns

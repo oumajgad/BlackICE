@@ -188,6 +188,8 @@ begin
       end;
     end;
 
+    // Inno removes nothing on this path, so their shortcuts are ours to take.
+    RemoveStaleShortcuts(GameDir);
     RelabelUninstallEntry(GameDir);
 
     Message := Format('Removed %d version(s), freeing %s.', [Removed,
