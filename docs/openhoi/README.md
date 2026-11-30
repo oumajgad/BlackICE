@@ -284,7 +284,7 @@ province, and `BiceLib.Leaders.getLeaderDetails` on the original.
 | Stats | Setup, Statistics |
 | Options | Utility Options |
 | Help | Misc, Ministers + Buildings, National Focus |
-| Debug | Engine Profiler, Engine Fixes |
+| Debug | Engine Profiler, Engine Fixes, Logs |
 
 **Engine Profiler** (`script/openhoi/windows/engine/profiler.lua`) is a page for OpenHOI3 alone, with nothing like
 it on the original: how long the game's hours take, step by step - an ordinary hour, an hour that turns a day, the
@@ -303,6 +303,16 @@ fixes act only as the files are read (`unit_figure_decimals`, `tech_repair_cost`
 set in the file and need a restart. What each fix does is a text of `localisation/openhoi/windows.csv`,
 `OPENHOI_FIX_` and the fix's name in capitals - **a new fix of the engine's needs its line there**, or its row has
 a name and no description.
+
+**Logs** (`script/openhoi/windows/engine/logs.lua`) shows every line the engine logs, from its start - what
+`openhoi3.log` and `openhoi3_validation.log` in the logs folder are given - in one list that follows the newest line
+while it is scrolled to the bottom. Each line has its time and is coloured by its kind: info, warnings, errors, and
+problems (faults in the game's or the mod's files, each with its file and line). A tick box for each kind, with its
+count, shows or hides it; Filter keeps the lines holding a text and Exclude hides those holding another, both
+without case; Clear hides what was logged so far, Show all brings it back, and Copy puts the lines shown on the
+clipboard. A line of several - an engine error with where it was raised - shows its first, the rest in its tooltip.
+It reads `OpenHOI3.Logs.Read()` as it draws, which asks no game. The engine keeps the last 100,000 lines; a start of
+BlackICE gives some 32,000, nearly all of them problems. Its texts are `localisation/openhoi/logs.csv`.
 
 **The Inspector's larger pages.** On the original BiceLib reads these out of the game's memory; on OpenHOI3 the
 engine gives the same things to the mod's Lua:
