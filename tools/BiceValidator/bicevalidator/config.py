@@ -46,6 +46,9 @@ class Config:
     hidden_rules: set = field(default_factory=set)
     baseline: str = "baseline.json"     # relative to the config file
     release_blocking: list = field(default_factory=lambda: list(DEFAULT_RELEASE_BLOCKING))
+    # Whether the mod is also played on OpenHOI3, so that the keys and files that engine reads
+    # in its enhanced mode are known, where the original drops them (schemas/, `engine`).
+    openhoi: bool = False
 
     @property
     def baseline_path(self):
@@ -65,11 +68,14 @@ class Config:
             config.baseline = data.get("baseline", config.baseline)
             config.release_blocking = list(data.get("release_blocking",
                                                     config.release_blocking))
+            config.openhoi = bool(data.get("openhoi", False))
         return config
 
     def save(self):
         data = {"hidden_rules": sorted(self.hidden_rules), "baseline": self.baseline,
                 "release_blocking": self.release_blocking}
+        if self.openhoi:
+            data["openhoi"] = True
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         with open(self.path, "w", encoding="utf-8", newline="\n") as handle:
             json.dump(data, handle, indent=2)

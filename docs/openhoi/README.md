@@ -477,8 +477,18 @@ each one is a way the original breaks.
 6. **A new condition needs a gate.** A condition the original does not know is dropped, and a dropped condition is
    an *absent* one: an `AND` holding only it is true. So script that leans on a new condition would fire on the
    original where it must not. It has to stand beside a condition the original answers false and the enhanced mode
-   answers true - a gate. **OpenHOI3 does not give one yet**, so until it does, no script in the mod may use a
-   condition the original does not know.
+   answers true - a gate. **The gate is `has_global_flag = openhoi_enhanced`** (since 2026-11-30): OpenHOI3's
+   enhanced mode answers it true without the flag being set, and the original false, nothing there setting it.
+
+   ```
+   trigger = {
+       AND = { has_global_flag = openhoi_enhanced  new_condition = yes }
+   }
+   ```
+
+   Put the new condition only inside such an `AND`, never alone and never under `OR` or `NOT` without its gate.
+   **Never set or clear the flag** in the mod: set, it would make the gate hold on the original. Lua asks
+   `G_OPENHOI_ENHANCED` instead (below).
 
    The same goes for a new effect inside an option the original also runs: it is dropped there, so the option must
    make sense without it.
@@ -502,8 +512,9 @@ G_OPENHOI_ENHANCED  -- true on OpenHOI3 in its enhanced mode
   it.
 - **Something a fix already does** - a workaround in script for a fault the enhanced mode mends - is skipped by
   asking for that fix: `OpenHOI3.Fixes.minister_tech_decay` is `true` when it is on. Ask it only behind
-  `G_OPENHOI_ENHANCED`; `OpenHOI3` is nil on the original. It is what `common/openhoi_enhanced.txt` said when the
-  scripts were loaded: a fix switched later on the Engine Fixes page does not change it.
+  `G_OPENHOI_ENHANCED`; `OpenHOI3` is nil on the original. It is the game's: a loaded save's rules, whatever
+  `common/openhoi_enhanced.txt` says now, and a fix switched on the Engine Fixes page from the next call on. So ask it
+  where the script decides, not once as the scripts load - a value kept from then is the file's.
 - A parameter both engines need may be **declared twice** for as long as both are served: once for BiceLib in Lua,
   once for the enhanced mode in data. That duplication ends with version 16.
 
@@ -520,10 +531,11 @@ whose result depends on that order was already fragile, and differs between the 
 A file meant for OpenHOI3 alone that the original would trip over is the mistake to look for: check the six rules
 above before adding a key to a file that is not under an `openhoi` name.
 
-**BiceValidator checks for the original alone.** A key of OpenHOI3's in a file both engines read is a warning there:
-the twelve `unit_limit_...` entries of `common/triggered_modifiers.txt` give twelve BV308, "`corps_unit_limit` is not
-a key of ...", which is true of the original and meant. An OpenHOI3 switch for the validator, which knows the
-engine's own keys, is on the list for later (2026-11-26); until then those twelve stand and are not in the baseline.
+**BiceValidator knows OpenHOI3's keys** (2026-11-30): `"openhoi": true` in its `validator.json`, on in this
+checkout, makes the modifier kinds `corps_unit_limit` and its like, `built_in`, `openhoi_unscaled` and
+`common/openhoi_enhanced.txt` known - a block key of OpenHOI3's only under `interface/openhoi/`, where rule 1 allows
+it. Switched off, each is reported as the original sees it, with a hint that it is OpenHOI3's
+(`tools/BiceValidator/README.md`, *OpenHOI3*).
 
 ## Removal candidates
 

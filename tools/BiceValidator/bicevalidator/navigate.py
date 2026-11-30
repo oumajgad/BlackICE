@@ -1502,7 +1502,7 @@ class Navigator:
         if block is not None:
             if after_equals:
                 return self._data_values(rel, block, tokens[index - 1].text, prefix, chain)
-            return self._data_keys(block, prefix)
+            return self._data_keys(rel, block, prefix)
         if after_equals:
             key = tokens[index - 1].text.lower()
             return self._values(rel, kind, key, chain, prefix)
@@ -1536,9 +1536,11 @@ class Navigator:
                 return None
         return ("script", script) if script is not None else ("block", block)
 
-    def _data_keys(self, block, prefix):
+    def _data_keys(self, rel, block, prefix):
         out = []
         for spec in block.keys.values():
+            if not self.session.data.counts(spec, rel):
+                continue    # OpenHOI3's, and not read in this file (validator.json)
             desc = spec.desc[:1].upper() + spec.desc[1:] if spec.desc else ""
             out.append(Completion(spec.name, "property", spec.describe(), desc,
                                   _data_snippet(spec.name, spec)))

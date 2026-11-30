@@ -78,6 +78,10 @@ class DataChecker:
                     self._item(child, block.list, where)
                 continue
             spec = block.find(child.key, self._takes)
+            if spec is not None and not self.registry.counts(spec, self.path):
+                # OpenHOI3's, and not read here: as the original sees it, said to be ours.
+                self._unknown(child, block, where, engine=spec)
+                continue
             if spec is None:
                 if not block.open:
                     self._unknown(child, block, where)
@@ -96,7 +100,9 @@ class DataChecker:
                 self._report("BV304", node, "%s has no `%s`" % (_cap(where), spec.name),
                              hint=spec.desc)
 
-    def _unknown(self, child, block, where):
+    def _unknown(self, child, block, where, engine=None):
+        """Report \\p child, a key \\p block does not take; \\p engine, where it is a key
+        of OpenHOI3's that does not count in this file."""
         if block.confidence != "confirmed":
             rule = "BV302"
         else:
@@ -107,9 +113,14 @@ class DataChecker:
             message = "`%s` is neither a key of %s nor %s" % (
                 child.key, where, " nor ".join(_a(_pattern_word(n)) for n in names))
         hints = []
-        close = difflib.get_close_matches(child.lkey, list(block.keys), n=1, cutoff=0.75)
-        if close:
-            hints.append("Did you mean `%s`?" % block.keys[close[0]].name)
+        if engine is not None:
+            hints.append(self._engine_hint(engine))
+        else:
+            known = [k for k, spec in block.keys.items()
+                     if self.registry.counts(spec, self.path)]
+            close = difflib.get_close_matches(child.lkey, known, n=1, cutoff=0.75)
+            if close:
+                hints.append("Did you mean `%s`?" % block.keys[close[0]].name)
         if child.is_block and block.skips_unknown and rule == "BV308":
             hints.append("This loader drops the whole block; nothing else is lost.")
         elif child.is_block and rule == "BV301":
@@ -118,6 +129,19 @@ class DataChecker:
         elif rule == "BV308":
             hints.append("The game skips the key and its value; nothing else is lost.")
         self._report(rule, child, message, hint=" ".join(hints))
+
+    def _engine_hint(self, spec):
+        what = " - %s" % spec.desc if spec.desc else ""
+        if not self.registry.openhoi:
+            return ("`%s` is OpenHOI3's: its enhanced mode reads it%s. Where the mod is played "
+                    "there too, set `\"openhoi\": true` in validator.json and it is known."
+                    % (spec.name, what))
+        return ("`%s` is OpenHOI3's%s, and that engine reads it only in %s."
+                % (spec.name, what, " and ".join("`%s`" % p for p in spec.files)))
+
+    def counts(self, spec, rel):
+        """Whether the key \\p spec is read in the file \\p rel (Registry.counts)."""
+        return self.registry.counts(spec, rel)
 
     def takes(self, match, key):
         return self._takes(match, key)

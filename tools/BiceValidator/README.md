@@ -155,7 +155,8 @@ Code's settings:
 - `idNames`, which names the province or leader after its number;
 - `gameFolder`, the game install, where event pictures the mod does not ship are found.
 
-It does not read `validator.json`.
+Of `validator.json` it reads only `openhoi` (below, *OpenHOI3*), as it starts: restart the
+language server after changing it.
 
 **What it keeps up to date.** The server reads the mod once when the first script file
 opens, in about three seconds. After that, an open file counts as its unsaved text. A file
@@ -376,6 +377,30 @@ command line and the release build all agree on them.
 
 After a full run with both modes, *Known noise > Drop entries that no longer match*
 removes the entries for findings that have since been fixed.
+
+## OpenHOI3
+
+BlackICE is played on OpenHOI3 as well, in that engine's enhanced mode, which reads a few
+keys and files the original does not. **`"openhoi": true` in `validator.json`** - *File >
+Check for OpenHOI3 too* in the window - makes them known; BlackICE's checkout has it on.
+
+- **Off**, each is reported as the original sees it - dropped, BV308, or BV301 for a block -
+  and the hint says it is OpenHOI3's, so it is told apart from a typo, which gets no such
+  hint and is not offered one of OpenHOI3's keys as what was meant.
+  `common/openhoi_enhanced.txt` is not read at all.
+- **On**, they are checked like the original's. A block key of OpenHOI3's counts only where
+  that engine reads it - `built_in` and `openhoi_unscaled` in `interface/openhoi/`, a folder
+  the original never opens - because in a file the original reads it would break the element
+  it stands in (`docs/openhoi/README.md`, *What a file read by both engines may hold*).
+  Anywhere else it is still reported, with a hint naming where it belongs.
+
+What is OpenHOI3's is marked `"engine": "openhoi"` in the schemas: the three modifier kinds
+`corps_unit_limit`, `army_unit_limit` and `army_group_unit_limit` (`modifier_names.json`),
+`built_in` on an icon or a button and `openhoi_unscaled` at a file's top level (`gui.json`),
+and the whole of `openhoi_enhanced.json`, whose `without` names the fixes the mod goes
+without - the names are not checked here; OpenHOI3's log reports one it does not have. The
+defines OpenHOI3 adds need nothing: the validator does not check `common/defines.lua`'s
+entries.
 
 ## In the release build
 

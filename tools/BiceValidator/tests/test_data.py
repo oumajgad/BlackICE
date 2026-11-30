@@ -173,6 +173,88 @@ LATER_OOB = dedent("""
     """)
 
 
+class OpenHoiTest(unittest.TestCase):
+    """What OpenHOI3 reads in its enhanced mode and the original drops: reported as the
+    original sees it, said to be OpenHOI3's, unless validator.json's `openhoi` is on - and
+    then a block key of its own only in the folder the original never opens."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.mod = TinyMod()
+        cls.mod.write("common/triggered_modifiers.txt", dedent("""
+            corps_limit = {
+                potential = { tag = GER }
+                trigger = { tag = GER }
+                corps_unit_limit = 1
+                army_unit_limt = 1
+            }
+            """))
+        element = dedent("""
+            guiTypes = {
+                iconType = {
+                    name = "panel"
+                    built_in = { style = panel size = { x = 10 y = 10 } color = { 0 255 0 } }
+                }
+            }
+            """)
+        cls.mod.write("interface/openhoi/page.gui",
+                      element + "openhoi_unscaled = { panel }\n")
+        cls.mod.write("interface/page.gui", element)
+        cls.mod.write("common/openhoi_enhanced.txt",
+                      "without = { southern_seasons }\nwithot = { debt_repaid }\n")
+        cls.found = {}
+        for openhoi in (False, True):
+            result = runner.run(cls.mod.root, [rules.CODE], workers=1, openhoi=openhoi)
+            cls.found[openhoi] = [(d.file, d.rule, d.message, d.hint)
+                                  for d in result.diagnostics
+                                  if d.file.startswith(("common/", "interface/"))]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.mod.close()
+
+    def about(self, openhoi, fragment):
+        return [f for f in self.found[openhoi] if fragment in f[2]]
+
+    def test_off_each_is_the_originals_finding_told_apart_from_a_typo(self):
+        (limit,) = self.about(False, "`corps_unit_limit`")
+        self.assertEqual(limit[1], "BV308")
+        self.assertIn("is OpenHOI3's", limit[3])
+        self.assertIn('"openhoi": true', limit[3])
+        (typo,) = self.about(False, "`army_unit_limt`")
+        self.assertNotIn("OpenHOI3", typo[3])
+        self.assertNotIn("Did you mean", typo[3])
+        self.assertEqual(len(self.about(False, "`built_in`")), 2)
+        self.assertEqual(len(self.about(False, "`openhoi_unscaled`")), 1)
+
+    def test_off_the_enhanced_modes_file_is_not_read(self):
+        self.assertEqual([f for f in self.found[False]
+                          if f[0] == "common/openhoi_enhanced.txt"], [])
+
+    def test_on_they_are_known_where_openhoi3_reads_them(self):
+        self.assertEqual(self.about(True, "`corps_unit_limit`"), [])
+        (typo,) = self.about(True, "`army_unit_limt`")
+        self.assertIn("Did you mean `army_unit_limit`?", typo[3])
+        self.assertEqual(self.about(True, "`openhoi_unscaled`"), [])
+        (outside,) = self.about(True, "`built_in`")
+        self.assertEqual(outside[0], "interface/page.gui")
+        self.assertIn("only in `interface/openhoi/**/*.gui`", outside[3])
+
+    def test_on_the_enhanced_modes_file_is_checked(self):
+        found = [(r, m) for f, r, m, _ in self.found[True]
+                 if f == "common/openhoi_enhanced.txt"]
+        self.assertEqual(found, [("BV308", "`withot` is not a key of this file")])
+
+    def test_the_switch_is_kept_in_validator_json(self):
+        from bicevalidator.config import Config
+        path = os.path.join(self.mod.root, "validator.json")
+        config = Config.load(path)
+        self.assertFalse(config.openhoi)
+        config.openhoi = True
+        config.save()
+        self.assertTrue(Config.load(path).openhoi)
+
+
 class DecimalsTest(unittest.TestCase):
     """BV314: TokenToFixedPoint keeps every digit after the point, so a unit figure of more
     than three decimals is read too large. A modifier's reader cuts to three, so it is not."""
@@ -468,6 +550,27 @@ class SchemaFeaturesTest(unittest.TestCase):
                  if d.file == "history/leaders/GER.txt"}
         self.assertEqual(found, {("BV306", "Trait `stupid` does not exist"),
                                  ("BV308", "`skil` is not a key of `2`")})
+
+    def test_a_key_of_openhois_counts_only_where_it_is_read(self):
+        self.schema("gui", {"kind": "gui", "files": ["interface/**/*.gui"], "blocks": {
+            "file": {"confidence": "confirmed", "keys": {
+                "a": {"value": "integer"},
+                "b": {"value": "integer", "engine": "openhoi",
+                      "files": ["interface/openhoi/**/*.gui"]}}}}})
+        self.mod.write("interface/openhoi/x.gui", "a = 1\nb = 2\n")
+        self.mod.write("interface/y.gui", "b = 2\n")
+        found = {}
+        for openhoi in (False, True):
+            os.environ["BICEVALIDATOR_SCHEMAS"] = self.folder
+            try:
+                result = runner.run(self.mod.root, [rules.CODE], workers=1, openhoi=openhoi)
+            finally:
+                del os.environ["BICEVALIDATOR_SCHEMAS"]
+            found[openhoi] = {(d.file, d.rule) for d in result.diagnostics
+                              if d.file.startswith("interface/")}
+        self.assertEqual(found[False], {("interface/openhoi/x.gui", "BV308"),
+                                        ("interface/y.gui", "BV308")})
+        self.assertEqual(found[True], {("interface/y.gui", "BV308")})
 
     def test_a_broken_schema_says_where(self):
         self.schema("broken", {"kind": "broken", "files": ["x.txt"],

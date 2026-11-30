@@ -4,7 +4,7 @@
   "files": [
     "interface/**/*.gui"
   ],
-  "source": "the fact base: CGui::LoadKey, CWindowType::LoadKey with its 28 tokens, CGuiType::LoadKey and CEU3DialogGuiType::LoadKey (reversing/findings/FINDINGS-gui.md, FINDINGS-guicontainers.md section 3, FINDINGS-guilive.md section 3); ParseGuiOrientation. The element kinds' own loaders are not read: their keys come from OpenHOI3's reader (lib/OpenHOI3.Content/Gui/CGuiTypes.cs) and from the mod's and the base game's files",
+  "source": "the fact base: CGui::LoadKey, CWindowType::LoadKey with its 28 tokens, CGuiType::LoadKey and CEU3DialogGuiType::LoadKey (reversing/findings/FINDINGS-gui.md, FINDINGS-guicontainers.md section 3, FINDINGS-guilive.md section 3); ParseGuiOrientation. The element kinds' own loaders are not read: their keys come from OpenHOI3's reader (lib/OpenHOI3.Content/Gui/CGuiTypes.cs) and from the mod's and the base game's files Keys marked `engine` are OpenHOI3's, read only in interface/openhoi/: `built_in` (docs/mechanics/builtin.md) and `openhoi_unscaled` (CGuiTypes.UnscaledKey).",
   "root": "file",
   "declares": [
     {
@@ -23,6 +23,16 @@
           "desc": "the file's elements; the only key a .gui file is read for",
           "confidence": "confirmed",
           "repeat": true
+        },
+        "openhoi_unscaled": {
+          "value": "list:text",
+          "desc": "the names of elements OpenHOI3 draws at one size whatever its interface scale; a window takes what is in it along (OpenHOI3's docs/mechanics/interface.md, section 9)",
+          "confidence": "confirmed",
+          "repeat": true,
+          "engine": "openhoi",
+          "files": [
+            "interface/openhoi/**/*.gui"
+          ]
         }
       }
     },
@@ -564,6 +574,15 @@
         "delayedTooltipText": {
           "value": "text",
           "desc": "the delayed half of a tooltip"
+        },
+        "built_in": {
+          "value": "block:built_in",
+          "desc": "a picture OpenHOI3 paints in place of a sprite: a style, a size and a colour (OpenHOI3's docs/mechanics/builtin.md)",
+          "confidence": "confirmed",
+          "engine": "openhoi",
+          "files": [
+            "interface/openhoi/**/*.gui"
+          ]
         }
       }
     },
@@ -639,6 +658,15 @@
         "delayedTooltipText": {
           "value": "text",
           "desc": "the delayed half of a tooltip"
+        },
+        "built_in": {
+          "value": "block:built_in",
+          "desc": "a picture OpenHOI3 paints in place of a sprite: a style, a size and a colour (OpenHOI3's docs/mechanics/builtin.md)",
+          "confidence": "confirmed",
+          "engine": "openhoi",
+          "files": [
+            "interface/openhoi/**/*.gui"
+          ]
         }
       }
     },
@@ -1195,6 +1223,52 @@
           "desc": "down"
         }
       }
+    },
+    "built_in": {
+      "confidence": "confirmed",
+      "desc": "OpenHOI3's built-in picture; any other key is reported by that engine",
+      "keys": {
+        "style": {
+          "value": "text",
+          "desc": "one of the styles: flat where none is given; a mod may add its own"
+        },
+        "size": {
+          "value": "block:point",
+          "required": true,
+          "desc": "the picture's pixels, each 1 to 4096 - needed, there being no texture to size it"
+        },
+        "color": {
+          "value": "block:built_in_colour",
+          "desc": "its colour: r, g, b each 0 to 255, and a where it is not solid"
+        },
+        "colour": {
+          "value": "block:built_in_colour",
+          "desc": "the same as `color`"
+        }
+      }
+    },
+    "built_in_colour": {
+      "confidence": "confirmed",
+      "desc": "a colour: `r = g = b =` each 0 to 255, with `a =`, or the numbers bare",
+      "keys": {
+        "r": {
+          "value": "integer",
+          "desc": "red, 0 to 255"
+        },
+        "g": {
+          "value": "integer",
+          "desc": "green, 0 to 255"
+        },
+        "b": {
+          "value": "integer",
+          "desc": "blue, 0 to 255"
+        },
+        "a": {
+          "value": "integer",
+          "desc": "opacity, 0 to 255; solid where it is not given"
+        }
+      },
+      "list": "integer"
     }
   }
 }

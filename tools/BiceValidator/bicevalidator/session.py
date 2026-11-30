@@ -16,6 +16,7 @@ import threading
 from . import index as idx, lexer, parser, rules, runner
 from .checks.data import FIT_FUNCTION, DataChecker
 from .checks.script import ScriptChecker
+from .config import Config
 from .schemas import Registry
 from .declarations import Declarations
 from .leaders import HISTORY_FUNCTION
@@ -34,7 +35,7 @@ class Session:
         self.root = root
         # ScriptChecker keeps per-file state while it works, so checks take turns.
         self._lock = threading.Lock()
-        self.registry = Registry()
+        self.registry = Registry(openhoi=Config.for_mod(root).openhoi)
         self.reload()
         self.localisation = Localisation(root)
         self.index = idx.ModIndex(root)

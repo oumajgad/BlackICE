@@ -3,7 +3,7 @@
   "title": "Modifier names",
   "files": [],
   "doc": "docs/script/modifiers.md",
-  "source": "hoi3-reversing: ghidra/project.json struct CModifierValues - 143 entries, read live (CLASSES.md, Modifiers): ids 0-107 from InitModifierDefinitions (0x56E00), 108-139 from InitMissionEfficiencyModifiers (0x183810), 140-142 suseptibility_<faction tag> (FINDINGS-politics.md section 1). A modifier is keyed in script by the definition's save token (CModifierDefinition +0x20), not its name (+4, a localisation key such as MODIFIER_GLOBAL_IC); the token of 0-107 is the field name lower-cased, each one a key of ghidra/saveTokens.json, with casualty_trickleback (TRICKLEBACK) and partisan_efficiency (PARTISAN_EFFICENCY) the two exceptions, and entry 105 (a second NAVAL_INTEL_BOOST) left out because its token is not established. The mission efficiencies are keyed by the order's token, the definition's name less `_eff`. CModifier::LoadKey (0x59620) names one key of its own, `icon`. Claims no file: other schemas include its block `modifier_names:modifiers` wherever a block is `name = number` modifiers.",
+  "source": "hoi3-reversing: ghidra/project.json struct CModifierValues - 143 entries, read live (CLASSES.md, Modifiers): ids 0-107 from InitModifierDefinitions (0x56E00), 108-139 from InitMissionEfficiencyModifiers (0x183810), 140-142 suseptibility_<faction tag> (FINDINGS-politics.md section 1). A modifier is keyed in script by the definition's save token (CModifierDefinition +0x20), not its name (+4, a localisation key such as MODIFIER_GLOBAL_IC); the token of 0-107 is the field name lower-cased, each one a key of ghidra/saveTokens.json, with casualty_trickleback (TRICKLEBACK) and partisan_efficiency (PARTISAN_EFFICENCY) the two exceptions, and entry 105 (a second NAVAL_INTEL_BOOST) left out because its token is not established. The mission efficiencies are keyed by the order's token, the definition's name less `_eff`. CModifier::LoadKey (0x59620) names one key of its own, `icon`. Claims no file: other schemas include its block `modifier_names:modifiers` wherever a block is `name = number` modifiers. Three more are OpenHOI3's, marked `engine`: OpenHOI3's docs/mechanics/modifiers.md (CModifierKeys.Enhanced) and attaching.md section 8: how many land units a command holds in an enhanced game.",
   "root": "modifiers",
   "blocks": {
     "modifiers": {
@@ -719,6 +719,24 @@
           "value": "number",
           "desc": "modifier 142: how strongly the country is drawn to faction `comintern`: the engine registers `suseptibility_<faction tag>` for each faction of common/ideologies.txt as it loads them (sic, `suseptibility`)",
           "confidence": "confirmed"
+        },
+        "corps_unit_limit": {
+          "value": "number",
+          "desc": "how many more land units the commander of a corps may hold, to the base OPENHOI_CORPS_UNIT_LIMIT in common/defines.lua (five where it gives none); never under one",
+          "confidence": "confirmed",
+          "engine": "openhoi"
+        },
+        "army_unit_limit": {
+          "value": "number",
+          "desc": "how many more land units the commander of an army may hold, to the base OPENHOI_ARMY_UNIT_LIMIT in common/defines.lua (five where it gives none); never under one",
+          "confidence": "confirmed",
+          "engine": "openhoi"
+        },
+        "army_group_unit_limit": {
+          "value": "number",
+          "desc": "how many more land units the commander of an army group may hold, to the base OPENHOI_ARMY_GROUP_UNIT_LIMIT in common/defines.lua (five where it gives none); never under one",
+          "confidence": "confirmed",
+          "engine": "openhoi"
         }
       }
     }
