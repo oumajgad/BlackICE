@@ -149,19 +149,24 @@ chooses is kept in `openhoi_settings.txt`, not in `settings.txt`, which the orig
 the multiplayer port, an edit box that takes digits; it is kept as `openhoi3_port` in `settings.txt`, a key of
 OpenHOI3's that the original passes over.
 
-The Video tab has two rows of the same kind: `interface/openhoi/videooptions.gui` declares the window
-`openhoi_video_options`, a slider for the size the interface is drawn at, 50% to 150%. OpenHOI3 makes it as a part of
+The Video tab has three rows of the same kind: `interface/openhoi/videooptions.gui` declares the window
+`openhoi_video_options`. Under the refresh rate is "Display", the display the game is on, stepped round the displays
+by its arrows - "1: 2560x1440" and so on, from `OPENHOI_OPT_ADAPTER_PRIMARY` and `_OTHER` - and kept as `adapter` in
+`settings.txt`, the original's own key, which it reads as it starts and no window of its sets. Then a slider for the
+size the interface is drawn at, 50% to 150%. OpenHOI3 makes it as a part of
 the Video tab and puts the "Use Counters" box away for it - a setting it does not take, since it always shows
 counters; without the file the box stays, greyed. Its heading is `OPENHOI_OPT_UI_SCALE` in
 `localisation/openhoi/options.csv`, and the choice is kept as `ui_scale` in `openhoi_settings.txt`. Below the tab's
 last box is the second row, "Game cursors": ticked for the original's own mouse cursors, unticked for the system's
 arrow, kept as `game_cursors` in `openhoi_settings.txt`.
 
-To make room for the two rows, `interface/settings.gui` stands the options box 24 pixels higher than it was, in both its
-windows - the in-game menu's and the main menu's - with Apply and Back where they were. The original draws the same
-box 24 higher, with nothing in the room below. The two frames, `gfx/interface/settings_bg.dds` and
-`frontend_settings_bg2.dds`, are 24 pixels taller to match, a band of their middle stretched, so that each reaches
-Apply and Back as before. In the original they reach them too.
+To make room for these rows, `interface/settings.gui` stands the options box 24 pixels higher than it was, in both its
+windows - the in-game menu's and the main menu's - puts the Video tab's rows from the window mode on 40 further down,
+and Apply and Back 40 further down. The two frames, `gfx/interface/settings_bg.dds` and `frontend_settings_bg2.dds`,
+are 64 pixels taller than they were, a band of their middle stretched, so that each reaches Apply and Back as before.
+The in-game menu's picture behind them, `gfx/interface/menu.dds`, is 40 pixels taller the same way - the dark under the
+wave stretched - so that it still reaches below the buttons; it is stored uncompressed now, as the frames are. The
+original draws the same box, frames and picture, with gaps where OpenHOI3's rows stand.
 
 Everything of the interface is drawn smaller or larger with that scale but what `interface/openhoi/unscaled.gui`
 lists under `openhoi_unscaled`: the main menu's backdrop, the picture behind the country screens and the haze over

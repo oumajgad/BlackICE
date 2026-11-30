@@ -23,6 +23,19 @@
 #   openhoi_cursors_label      its name; its text is a localisation key (localisation/openhoi/options.csv)
 #
 # Apply puts the choice in force at once and keeps it as game_cursors in openhoi_settings.txt.
+#
+# Under the refresh rate, a row of the original's kind for the display the game is on - settings.txt's adapter, which
+# the original reads as it starts and no window of its sets. settings.gui's rows from the window mode on stand 40
+# further down to make room for it:
+#
+#   openhoi_adapter_label              the row's name; its text is a localisation key (localisation/openhoi/options.csv)
+#   openhoi_adapter_value              the display chosen; written by the engine from OPENHOI_OPT_ADAPTER_PRIMARY for the
+#                                      first, the primary display, and OPENHOI_OPT_ADAPTER_OTHER for the rest, each with
+#                                      $NUMBER$ (counted from one), $WIDTH$ and $HEIGHT$
+#   decrease_openhoi_adapter_button    the arrows that step round the displays
+#   increase_openhoi_adapter_button
+#
+# Apply moves the game to the display chosen at once and keeps it as adapter in settings.txt.
 
 guiTypes = {
 	windowType = {
@@ -36,14 +49,54 @@ guiTypes = {
 		verticalBorder= ""
 		fullScreen = no
 
+		# the display
+		instantTextBoxType={
+			position = {x = 30 y = 80 }
+			name = "openhoi_adapter_label"
+			font = "Arial12"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 172
+			maxHeight = 18
+			text = "OPENHOI_OPT_ADAPTER"
+			orientation = "UPPER_LEFT"
+			format = centre
+		}
+		instantTextBoxType={
+			position = {x = 30 y = 94 }
+			name = "openhoi_adapter_value"
+			font = "Arial12_bold"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 172
+			maxHeight = 18
+			text = ""
+			orientation = "UPPER_LEFT"
+			format = centre
+		}
+		guiButtonType = {
+			name = "decrease_openhoi_adapter_button"
+			position = { x = 30 y = 85 }
+			quadTextureSprite ="option_prev"
+			tooltip = ""
+			tooltipText =""
+			delayedTooltipText = ""
+		}
+		guiButtonType = {
+			name = "increase_openhoi_adapter_button"
+			position = { x = 165 y = 85 }
+			quadTextureSprite ="option_next"
+			tooltip = ""
+			tooltipText =""
+			delayedTooltipText = ""
+		}
+
 		iconType ={
 			name ="openhoi_ui_scale_bg"
 			spriteType = "GFX_slider_bg"
-			position = { x= 24 y = 208 }
+			position = { x= 24 y = 248 }
 			Orientation = "UPPER_LEFT"
 		}
 		instantTextBoxType={
-			position = {x = 30 y = 201 }
+			position = {x = 30 y = 241 }
 			name = "openhoi_ui_scale_label"
 			font = "Arial12"
 			borderSize = {x = 0 y = 0}
@@ -54,7 +107,7 @@ guiTypes = {
 			format = centre
 		}
 		instantTextBoxType={
-			position = {x = 30 y = 201 }
+			position = {x = 30 y = 241 }
 			name = "openhoi_ui_scale_value"
 			font = "Arial12"
 			borderSize = {x = 0 y = 0}
@@ -71,7 +124,7 @@ guiTypes = {
 			leftbutton = "landslider_upButton"
 			rightbutton = "landslider_downButton"
 			size = {x =172 y =16 }
-			position = {x= 30 y =212 }
+			position = {x= 30 y =252 }
 			priority = 100
 			borderSize = {x =16 y = 16}
 			maxValue = 1.5
@@ -112,7 +165,7 @@ guiTypes = {
 
 		checkboxType = {
 			name = "openhoi_cursors_checkbox"
-			position = { x = 40 y = 312 }
+			position = { x = 40 y = 352 }
 			quadTextureSprite ="GFX_checkbox_default"
 			tooltip = ""
 			tooltipText =""
@@ -121,7 +174,7 @@ guiTypes = {
 			buttonFont = "Main_14_black"
 		}
 		instantTextBoxType={
-			position = {x = 70 y = 320 }
+			position = {x = 70 y = 360 }
 			name = "openhoi_cursors_label"
 			font = "Arial12"
 			borderSize = {x = 0 y = 0}
