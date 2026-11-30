@@ -15,6 +15,13 @@
 #
 # The rows: premonth (save before the month ends), timed (save on a timer), edge (scroll at the screen's edge),
 # event (where event windows come up).
+#
+# Below them the multiplayer port, the port a game is hosted on and an address with none is joined at - kept as
+# openhoi3_port in settings.txt:
+#
+#   openhoi_port_label    the row's name; its text is a localisation key (localisation/openhoi/options.csv)
+#   openhoi_port_value    an edit box the engine fills with the port; it takes digits alone, five at most, and Apply
+#                         keeps what it says where that is a port from 1 to 65535
 
 guiTypes = {
 	windowType = {
@@ -187,5 +194,20 @@ guiTypes = {
 			tooltipText =""
 			delayedTooltipText = ""
 		}
+
+		# port
+		instantTextBoxType={
+			position = {x = 30 y = 280 }
+			name = "openhoi_port_label"
+			font = "Arial12_bold"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 172
+			maxHeight = 18
+			text = "OPENHOI_OPT_PORT"
+			orientation = "UPPER_LEFT"
+			format = centre
+		}
+		iconType = { name = "openhoi_port_bg" position = { x = 86 y = 298 } built_in = { style = field size = { x = 60 y = 20 } } }
+		editBoxType = { name = "openhoi_port_value" position = { x = 86 y = 297 } font = "Arial12_black" borderSize = { x = 4 y = 2 } size = { x = 60 y = 20 } text = "" orientation = "UPPER_LEFT" }
 	}
 }
