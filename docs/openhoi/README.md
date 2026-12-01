@@ -101,7 +101,13 @@ not understood, and does nothing.
 | `openhoi_garrison_rating = 75` | what a brigade of it adds to a division's score as a garrison, a whole number | the figure of what it counts as: police and garrison 100, militia 90, paratroopers and marines 75, infantry 20, mountain troops 10, anything else 1 |
 | `openhoi_invasion_rating = 100` | what a brigade of it adds to a division's score as a lander | the figure of what it counts as: marines 100, infantry 50, police, garrison, militia and headquarters 1; anything else a figure from its transport weight and amphibious attack |
 | `openhoi_standard = yes` | that this is *the* type of the kind it counts as, where the engine needs exactly one - the brigade of a new headquarters, the ships a raided convoy is fought as, the infantry a released country gets, the transport a lift is measured by | the type whose own key is the kind's |
+| `openhoi_attachment = yes` | that a brigade of the type rides along in a unit and is no part of what the unit is - a division's staff, a commander. The AI passes it over where it rates the unit as a garrison or for an invasion, and where it reads the unit's role from its brigades' softness, speed and width | every brigade counts, as on the original |
 | `openhoi_ai_<want> = 100` | that a theatre's want of that kind may be written on this type, and how preferred it is: the highest figure a country may build is taken; `0` takes the type out | the original's fixed lists, by the type's own key |
+
+**These are the AI's alone.** Script, the builders and the player go by a type's own key on both engines: a trigger's
+count of brigades and divisions, where `add_sub_unit` puts a brigade, a type's ration, whether a unit may be split.
+A corps brigade that counts as `hq_brigade` is a headquarters to the AI and still a brigade to a trigger, as on the
+original.
 
 The wants are `armour`, `fast`, `mechanised`, `mountain`, `garrison`, `infantry`, `paratroops`, `marines`,
 `transport_plane`, `strategic_bomber`, `tactical_bomber`, `interceptor`, `multi_role`, `naval_bomber`, `submarine`,
@@ -113,7 +119,7 @@ screen asks for and where the AI sends its aircraft; no country builds by them u
 And **a brigade that rides along in a division - the division and corps HQ unit types - must not count as
 `hq_brigade`**: the AI takes a division with an `hq_brigade` in it for a headquarters and stops fighting with it.
 
-What is declared so far (2026-12-01), 180 files - 72 of the air and 108 ships:
+What is declared so far (2026-12-01), 1,523 files - 72 of the air, 108 ships and 1,343 of the land:
 
 | types | counts as | changes what the AI does today |
 | --- | --- | --- |
@@ -135,6 +141,28 @@ What is declared so far (2026-12-01), 180 files - 72 of the air and 108 ships:
 And `destroyer_actual` has `openhoi_ai_destroyer = 150` and `destroyer` `= 0`: `destroyer` cannot be built and stays the
 type a raided convoy's escorts are fought as, so a theatre's want of destroyers is written on the real one.
 
+The land types:
+
+| types | line | what the AI does with it |
+| --- | --- | --- |
+| the brigade of a named corps, army, army group, theatre, district or department - the types with no `unit_group` and the `Infantry` sprite, the Japanese and Soviet ones with the `Tank` sprite - and every type of `corps_HQ_unit_type` (432) | `openhoi_counts_as = hq_brigade` | the unit is a headquarters: no new brigade is put in it, it counts a third on a beach and 1 for an invasion |
+| every type of `division_HQ_unit_type`, `veteran_division_HQ_unit_type` and `elite_division_HQ_unit_type` - the division staffs, battle commanders and player leaders - the leaders with no `unit_group` and the `Motor` sprite, and the sixteen trucks, half-tracks, horses and camels of `motorized_transport_unit_type` and `transport_unit_type` (822) | `openhoi_attachment = yes` | passed over where a division is rated and its role read - so neither a staff nor its trucks make a fast division of marching infantry |
+| `anzac`, `colonial_infantry`, `colonial_light_infantry`, `conscript`, `guard_infantry`, `guards`, `infantry_bat`, `light_infantry`, `luftwaffe`, `semi_motorized`, `ss_infantry_bat`, `ss_infantry_brigade`, `ss_polizei` | `infantry_brigade` | garrison score 20 and not 1, invasion rating 50 |
+| `Communist_militia`, `colonial_militia`, `fascist_militia`, `ger_sa_militia_brigade`, `ger_sa_militia_detachment`, `rebel_militia` | `militia_brigade` | a garrison, score 90; slower to be sent into an attack |
+| `colonial_garrison`, `garrison_detachment`, `ss_garrison`, `tropical_island_garrison` | `garrison_brigade` | the division is a garrison, score 100 |
+| `ss_police_brigade`, `NKVD_brigade` | `police_brigade` | a garrison, score 100 |
+| `colonial_bergsjaeger`, `ss_bergsjaeger`, `ss_prinz_eugen`, `ski_brigade`, `ss_ski_brigade` | `bergsjaeger_brigade` | mountain troops: kept where the mountains are, sooner sent into an attack |
+| `naval_infantry_brigade` | `marine_brigade` | marines: invasion rating 100 |
+| `guard_paratrooper`, `ss_paratrooper`, `airlanding_infantry`, `airborne_combined_arms_brigade`, the four `ger_kampfgruppe_`, the three `jap_..._detachment` | `paratrooper_brigade` | airborne: held for a drop, sent to the capital's theatre |
+| the fifteen of `mobile_unit_type` with the `Motor` sprite | `motorized_brigade` | mobile, where divisions are moved between theatres |
+| `afrika`, `goering`, `lehr`, `guard_mechanized_brigade`, the four `..._mechanized_...`, `combined_arms_brigade` | `mechanized_brigade` | mobile; not taken for a garrison at war |
+| the armour of `armor_unit_type` and the `..._armor_bat`, `amph_armour_brigade` | `armor_brigade` | the same |
+| `ss_light_armor_brigade`, `light_armor_bat`, `ss_light_armor_bat` | `light_armor_brigade` | the same |
+| `guard_heavy_armor`, `ss_heavy_armor`, `super_heavy_armor`, `infantry_tank_brigade` | `heavy_armor_brigade` | the same |
+| `colonial_cavalry`, `ger_sa_cavalry_brigade`, `guard_cavalry`, `ss_cavalry`, `ss_florian_geyer` | `cavalry_brigade` | nothing today |
+
+The ski troops count as mountain troops with a view to what is not in the game yet - a unit's figures against weather.
+
 **Unit files are written by hand.** Until 2026-12-01, 1,254 of the 1,650 - the named ships and the HQ unit types
 among them - began with `# AUTO-GENERATED FILE: DO NOT MODIFY! #`. Nothing generates them any more, and the line
 was taken out that day so that it stops saying otherwise.
@@ -145,9 +173,13 @@ engineering repository). BiceValidator knows the keys where its `validator.json`
 
 **Left alone on purpose**: `kamikaze_brigade`, `flying_bomb`, `flying_rocket` and `air_commando_brigade`; the six USAAF
 groups and wings, `flying_dutchman`, `santa_clausewitz` and `training_target_fighter`; `escort_carrier` and
-`seaplane_tender`, which carry no aircraft and would be taken for fleet carriers; and every land type - the special
-troops are still to be gone through family by family, and the HQ unit types pull a division's two ratings down as
-"something else", which no key mends yet.
+`seaplane_tender`, which carry no aircraft and would be taken for fleet carriers. Of the land: the support brigades -
+artillery, anti-tank, anti-air, engineers, recon, tank destroyers, assault guns, railway artillery - which Their
+Finest Hour's AI takes for "something else" in its own files too; `commando_brigade`, `ss_commando_brigade` and
+`elite_light_infantry_battalion`, small enough that calling them marines would make a marine division of whatever
+they join; `Gurkha_brigade`, `Fuhrer_hq`, `HQDEF_brigade`, `partisan_brigade`, `armored_hq_train` and the training
+targets; and the thirteen Italian alpine and mountain divisions of `veteran_division_HQ_unit_type` with a full
+brigade's `combat_width` (`ita_first_alpine` and the like) - probably leftovers, and kept as they are.
 
 ## Lines the engine writes, in the mod's words
 
