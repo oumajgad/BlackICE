@@ -85,6 +85,70 @@ the original finds them. **While a release plays on both engines the table is ke
 | `OPENHOI_AI_LENDS_UNITS` | `military` | an AI country lends no unit to whoever holds the ground it stands on. A unit on loan is still given back | `BytePatches.disableInterAiExpeditionaries`, which stops the giving back too |
 | `OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY` | `diplomacy` | a month of peace hands no war exhaustion to neutrality; the figure goes back to nought all the same. At war it gathers under `max_war_exhaustion` as always | `BytePatches.disableWarExhaustionNeutralityReset`, which sets the figure to nought every month |
 
+### What a unit type is to the AI
+
+The original's AI knows 33 unit types by the keys written into the executable - `infantry_brigade`, `marine_brigade`,
+`interceptor`, `submarine`, `transport_ship` and so on - and treats every other type as "something else": never a
+marine division, never an interceptor wing, a garrison worth 1. BlackICE has 1,650 types and 32 of those keys.
+On OpenHOI3's enhanced mode a unit's own file says what it is, with keys in its block under `units/`. **Each is one
+line, `key = value`** - rule 1 of *What a file read by both engines may hold*, below - so the original reads the file
+as before and passes the line over. Needs an engine with the keys: on an older one each is reported as a key that is
+not understood, and does nothing.
+
+| key | what it says | if left out |
+| --- | --- | --- |
+| `openhoi_counts_as = marine_brigade` | which of the 33 the AI takes the type for. One of the 33 keys, and of the unit's own arm: a wing cannot count as a ship | the type is what its own key says, or "something else" |
+| `openhoi_garrison_rating = 75` | what a brigade of it adds to a division's score as a garrison, a whole number | the figure of what it counts as: police and garrison 100, militia 90, paratroopers and marines 75, infantry 20, mountain troops 10, anything else 1 |
+| `openhoi_invasion_rating = 100` | what a brigade of it adds to a division's score as a lander | the figure of what it counts as: marines 100, infantry 50, police, garrison, militia and headquarters 1; anything else a figure from its transport weight and amphibious attack |
+| `openhoi_standard = yes` | that this is *the* type of the kind it counts as, where the engine needs exactly one - the brigade of a new headquarters, the ships a raided convoy is fought as, the infantry a released country gets, the transport a lift is measured by | the type whose own key is the kind's |
+| `openhoi_ai_<want> = 100` | that a theatre's want of that kind may be written on this type, and how preferred it is: the highest figure a country may build is taken; `0` takes the type out | the original's fixed lists, by the type's own key |
+
+The wants are `armour`, `fast`, `mechanised`, `mountain`, `garrison`, `infantry`, `paratroops`, `marines`,
+`transport_plane`, `strategic_bomber`, `tactical_bomber`, `interceptor`, `multi_role`, `naval_bomber`, `submarine`,
+`transport_ship`, `destroyer`, `light_cruiser`, `cruiser`, `capital_ship` and `carrier`. They decide what the theatres
+screen asks for and where the AI sends its aircraft; no country builds by them until the production script reads
+`CAI:GetTheatreSubUnitNeedCounts()`, and for a country the AI runs that holds aircraft only.
+
+**`openhoi_counts_as` does not put a type in a want's list**: a type that should also be asked for names the want.
+And **a brigade that rides along in a division - the division and corps HQ unit types - must not count as
+`hq_brigade`**: the AI takes a division with an `hq_brigade` in it for a headquarters and stops fighting with it.
+
+What is declared so far (2026-12-01), 180 files - 72 of the air and 108 ships:
+
+| types | counts as | changes what the AI does today |
+| --- | --- | --- |
+| the ace wings and their `_jet` versions, `rocket_interceptor`, `rocket_interceptor_van` | `interceptor` | yes: they are given missions, and stay in a group with interceptors |
+| `david_mccampbell`, `gregory_boyington` | `cag` | yes |
+| `light_bomber`, `jet_bomber` | `tactical_bomber` | yes |
+| `Flying_boat` | `naval_bomber` | yes |
+| `glider`, `quad_engine_transport` | `transport_plane` | yes |
+| `twin_engine_fighter` | `multi_role` | yes - and a group of these alone is sent to intercept by the fix `multi_role_intercepts` |
+| `coastal_submarine`, `electro_submarine`, `long_range_submarine`, `midget_submarine`, `fra_surcouf`, `convoy_raider` | `submarine` | yes: no escort for a sealift, and a new one joins a submarine fleet |
+| `Aux_vessel`, `Aux_vessel_LR`, `landing_craft` | `transport_ship` | yes, the same two ways |
+| `pocket_battleship`, `PBB_Adm_Scheer`, `PBB_Deutschland`, `PBB_Graf_Spee` | `heavy_cruiser` | yes: counted on their own in a plan, and weighed as a heavy cruiser when sighted |
+| every `BB_` and `SBB_` ship, `command_battleship`, `super_heavy_battleship`, `coastal_battleship` | `battleship` | a little: a fleet with one is likelier to be sent as a sealift's escort |
+| every `BC_` ship | `battlecruiser` | the same |
+| every `CV_` ship, `command_carrier`, `light_carrier` | `carrier` | the same |
+| `destroyer_actual`, `frigate`, `torpedo_boat`, `motor_torpedo_boat` | `destroyer` | no: nothing asks whether a ship is a destroyer. Said for whatever comes to ask |
+| `anti_air_cruiser` | `light_cruiser` | no, likewise |
+
+And `destroyer_actual` has `openhoi_ai_destroyer = 150` and `destroyer` `= 0`: `destroyer` cannot be built and stays the
+type a raided convoy's escorts are fought as, so a theatre's want of destroyers is written on the real one.
+
+**Unit files are written by hand.** Until 2026-12-01, 1,254 of the 1,650 - the named ships and the HQ unit types
+among them - began with `# AUTO-GENERATED FILE: DO NOT MODIFY! #`. Nothing generates them any more, and the line
+was taken out that day so that it stops saying otherwise.
+
+**The original reads the files as before**: tried on 2026-12-01 with the first 87 of these in the running game, every
+one of whose types held what its file says (`reversing/findings/FINDINGS-unknownkeys.md`, section 4.3, in the reverse
+engineering repository). BiceValidator knows the keys where its `validator.json` has `"openhoi": true`.
+
+**Left alone on purpose**: `kamikaze_brigade`, `flying_bomb`, `flying_rocket` and `air_commando_brigade`; the six USAAF
+groups and wings, `flying_dutchman`, `santa_clausewitz` and `training_target_fighter`; `escort_carrier` and
+`seaplane_tender`, which carry no aircraft and would be taken for fleet carriers; and every land type - the special
+troops are still to be gone through family by family, and the HQ unit types pull a division's two ratings down as
+"something else", which no key mends yet.
+
 ## Lines the engine writes, in the mod's words
 
 What BiceLib adds to the original's tooltips in hard-coded English, OpenHOI3's enhanced mode writes from
