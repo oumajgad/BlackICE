@@ -9,6 +9,9 @@
 --   last                          the last 240 hours' milliseconds, the oldest first
 --   steps                         every step of the game's hours, the longest first: { name, ms, calls, part,
 --                                 parent } - a part is a piece of the step its parent names, timed inside it
+--   decisions                     the orders to take a decision by the decision, the longest in all first: { name,
+--                                 orders, taken, ms, ask_ms, most_ms } - where the time of the orders' part
+--                                 CExecuteDecisionCommand goes
 --   engine                        the program's own figures by key: fps, frame_ms, draw_calls, primitives, nodes,
 --                                 memory_mb, video_memory_mb, managed_mb, collections, collections_full, threads
 -- Asking starts the timing, and it runs on while the page is closed, until Stop. It changes nothing of the game.
@@ -28,6 +31,7 @@ local running = true     -- whether the timing is kept; Stop ends it and Start b
 local previous = nil     -- the gathering before this one, for the speed between the two
 local state = {}         -- what is typed into the filter
 local parts = true       -- whether the parts of steps are listed
+local decisionState = {} -- what is typed into the decisions' filter
 
 -- The program's figures in the order they are shown, each with the number of decimals it is written to.
 local FIGURES = {
@@ -114,18 +118,39 @@ local function SortKey(row, column)
 	return row.ms
 end
 
+-- The same for a row of the decisions' table: its name, its time - which the share follows - its orders, those
+-- taken, the time spent asking, its time an order and its longest order.
+local function DecisionKey(row, column)
+	if column == 1 then
+		return string.lower(row.name)
+	elseif column == 4 then
+		return row.orders
+	elseif column == 5 then
+		return row.taken
+	elseif column == 6 then
+		return row.ask_ms
+	elseif column == 7 then
+		return row.orders > 0 and row.ms / row.orders or -1
+	elseif column == 8 then
+		return row.most_ms
+	end
+	return row.ms
+end
+
 -- The rows in the order the table is sorted by; with no heading to go by, as the engine gives them, which is
--- the longest first. Rows that are equal under a heading stand by their names.
-local function Sorted(rows, column, largest)
+-- the longest first. Rows that are equal under a heading stand by their names. key says what a row is sorted by
+-- under a heading, a step's where none is given.
+local function Sorted(rows, column, largest, key)
 	if column == 0 or #rows < 2 then
 		return rows
 	end
+	key = key or SortKey
 	local list = {}
 	for i, row in ipairs(rows) do
 		list[i] = row
 	end
 	table.sort(list, function(a, b)
-		local x, y = SortKey(a, column), SortKey(b, column)
+		local x, y = key(a, column), key(b, column)
 		if x ~= y then
 			if largest then
 				return x > y
@@ -138,7 +163,6 @@ local function Sorted(rows, column, largest)
 end
 
 local function DrawSteps(data)
-	ImGui.SeparatorText(L("OPENHOI_WIN_PROFILE_STEPS"))
 	Kit.FilterBox(state, 260)
 	ImGui.SameLine()
 	local changed, ticked = ImGui.Checkbox(L("OPENHOI_WIN_PROFILE_PARTS"), parts)
@@ -231,6 +255,75 @@ local function DrawSteps(data)
 	ImGui.EndChild()
 end
 
+-- The orders to take a decision, by the decision: what the one line "CExecuteDecisionCommand" among the orders
+-- drained is made of. An order is a country taking a decision - the player's click or the AI's choice - and it
+-- asks first whether the decision may still be taken, then runs its effects; a refused order only asked.
+local function DrawDecisions(data)
+	local decisions = data.decisions or {}
+	if #decisions == 0 then
+		ImGui.TextDisabled(L("OPENHOI_WIN_PROFILE_DECISIONS_NONE"))
+		return
+	end
+	local all = data.hour_ms + data.day_ms
+	local orders, taken, ms, ask = 0, 0, 0, 0
+	for _, decision in ipairs(decisions) do
+		orders = orders + decision.orders
+		taken = taken + decision.taken
+		ms = ms + decision.ms
+		ask = ask + decision.ask_ms
+	end
+	ImGui.Text(Kit.Filled("OPENHOI_WIN_PROFILE_DECISIONS_SUM", {
+		COUNT = #decisions, ORDERS = Number(orders, 0), TAKEN = Number(taken, 0), MS = Number(ms, 1),
+		SHARE = all > 0 and Number(ms * 100 / all, 1) or "-", ASK = Number(ask, 1),
+	}))
+	Kit.FilterBox(decisionState, 260)
+	ImGui.TextDisabled(L("OPENHOI_WIN_PROFILE_DECISIONS_HELP"))
+
+	if ImGui.BeginChild("profile_decisions_rows", 0, 0) then
+		if ImGui.BeginSortedTable("profile_decisions", 8) then
+			ImGui.TableSetupColumn(L("OPENHOI_WIN_PROFILE_COL_DECISION"))
+			ImGui.TableSetupColumn(L("OPENHOI_WIN_PROFILE_COL_TOTAL"), 0, "start largest")
+			ImGui.TableSetupColumn(L("OPENHOI_WIN_PROFILE_COL_SHARE"), 0, "largest")
+			ImGui.TableSetupColumn(L("OPENHOI_WIN_PROFILE_COL_ORDERS"), 0, "largest")
+			ImGui.TableSetupColumn(L("OPENHOI_WIN_PROFILE_COL_TAKEN"), 0, "largest")
+			ImGui.TableSetupColumn(L("OPENHOI_WIN_PROFILE_COL_ASKING"), 0, "largest")
+			ImGui.TableSetupColumn(L("OPENHOI_WIN_PROFILE_COL_PER_ORDER"), 0, "largest")
+			ImGui.TableSetupColumn(L("OPENHOI_WIN_PROFILE_COL_LONGEST"), 0, "largest")
+			ImGui.TableHeadersRow()
+			local column, largest = ImGui.TableSort()
+			for _, decision in ipairs(Sorted(decisions, column, largest, DecisionKey)) do
+				-- A decision is shown by its name in the script, which is what it is looked up by; its title as
+				-- the player reads it is what the filter finds it by as well, and stands in the tooltip.
+				local title = L(decision.name .. "_title")
+				if Kit.Matches(decision.name, decisionState.filter) or Kit.Matches(title, decisionState.filter) then
+					ImGui.TableNextRow()
+					ImGui.TableNextColumn()
+					ImGui.Text(decision.name)
+					if title ~= decision.name .. "_title" and ImGui.IsItemHovered() then
+						ImGui.SetTooltip(title)
+					end
+					ImGui.TableNextColumn()
+					ImGui.Text(Number(decision.ms, 1))
+					ImGui.TableNextColumn()
+					ImGui.Text(all > 0 and Number(decision.ms * 100 / all, 1) .. " %" or "-")
+					ImGui.TableNextColumn()
+					ImGui.Text(Number(decision.orders, 0))
+					ImGui.TableNextColumn()
+					ImGui.Text(Number(decision.taken, 0))
+					ImGui.TableNextColumn()
+					ImGui.Text(Number(decision.ask_ms, 1))
+					ImGui.TableNextColumn()
+					ImGui.Text(decision.orders > 0 and Number(decision.ms / decision.orders, 3) or "-")
+					ImGui.TableNextColumn()
+					ImGui.Text(Number(decision.most_ms, 3))
+				end
+			end
+			ImGui.EndTable()
+		end
+	end
+	ImGui.EndChild()
+end
+
 return {
 	title = "OPENHOI_WIN_PROFILE",
 	order = 10,
@@ -284,6 +377,17 @@ return {
 		end
 		DrawHours(data)
 		DrawProgram(data)
-		DrawSteps(data)
+		-- The steps of the hours, and beside them what the decisions' orders among them come to.
+		if ImGui.BeginTabBar("profile_tabs") then
+			if ImGui.BeginTabItem(L("OPENHOI_WIN_PROFILE_STEPS")) then
+				DrawSteps(data)
+				ImGui.EndTabItem()
+			end
+			if ImGui.BeginTabItem(L("OPENHOI_WIN_PROFILE_DECISIONS")) then
+				DrawDecisions(data)
+				ImGui.EndTabItem()
+			end
+			ImGui.EndTabBar()
+		end
 	end,
 }

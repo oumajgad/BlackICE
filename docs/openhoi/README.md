@@ -386,7 +386,12 @@ province, and `BiceLib.Leaders.getLeaderDetails` on the original.
 it on the original: how long the game's hours take, step by step - an ordinary hour, an hour that turns a day, the
 last 240 hours as a line, every step of the engine's hour by the engine's own name with its parts under it - a
 table sorted by the heading clicked (`BeginSortedTable`), the steps among themselves and each step's parts - the
-orders the hours run by kind - and what the program says of itself: frames a second, memory, what is drawn. It
+orders the hours run by kind - and what the program says of itself: frames a second, memory, what is drawn. A
+second tab, **The decisions taken**, splits the orders' one line `CExecuteDecisionCommand` by the decision: how
+many orders to take it ran and how many were then taken, their time and its share of the hours', how much of it
+went on asking whether the decision may be taken - its `potential` and `allow` - against running its effects, the
+time an order and the longest single one; a decision stands by its name in the script, its title in the tooltip,
+and the filter finds it by either. On an engine older than that list the tab says no order has run. It
 reads `OpenHOI3.Profile.Read()`; the timing starts when the page is first opened and runs until its Stop. Its
 folder is `engine` and not `debug` because the repository's `.gitignore` leaves every folder called `Debug` out.
 
