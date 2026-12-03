@@ -1329,6 +1329,30 @@ function P.Intel_Mission(voIntelligenceData, voIntelCountry)
 	return liReturn
 end
 
+-- Whether to invite a country into our faction: false holds the invitation back, true lets the default code decide
+function P.ForeignMinister_InviteToFaction(voForeignMinisterData, voTargetTag, voTargetCountry)
+	-- Make sure Germany is in the Axis and if not let default code run
+	if voForeignMinisterData.FactionName == "axis" then
+		-- When to invite Italy into the Axis
+		--    Not before its own declaration of war (the event "Dichiarazione di Guerra" and its 1941 fallback
+		--    both set Join_war), the fall of Paris or 1941. The Soviet wars on Poland and Finland alone bring
+		--    its effective neutrality under INVITE_FACTION_NEUTRALITY in late 1939, and an Italy that joins
+		--    then is at war with France at once and takes it from the south before Fall Gelb.
+		if tostring(voTargetTag) == "ITA" then
+			if voForeignMinisterData.Year < 1941
+			and not(voTargetCountry:GetFlags():IsFlagSet("Join_war")) then
+				local loParisFaction = CCurrentGameState.GetProvince(2613):GetController():GetCountry():GetFaction() -- Paris
+
+				if not(loParisFaction == voForeignMinisterData.Faction) then
+					return false
+				end
+			end
+		end
+	end
+
+	return true
+end
+
 function P.ForeignMinister_ProposeWar(voForeignMinisterData)
 
   if voForeignMinisterData.Year > 1939 then

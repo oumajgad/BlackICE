@@ -45,6 +45,8 @@
 -- ForeignMinister_MilitaryAccess(voForeignMinisterData)
 -- ForeignMinister_Influence(voForeignMinisterData)
 -- ForeignMinister_ProposeWar(voForeignMinisterData)
+-- ForeignMinister_InviteToFaction(voForeignMinisterData, voTargetTag, voTargetCountry)
+--    Boolean = false holds the invitation of that country back, true lets the generic code decide
 
 -- Politics Minister Hooks
 

@@ -600,7 +600,9 @@ function ForeignMinister_HandlePeace()
 					local loAction = CFactionAction(ForeignMinisterData.ministerTag, loTargetCountryTag)
 					loAction:SetValue(false)
 
-					if loAction:IsSelectable() then
+					-- A country file can hold an invitation back (ForeignMinister_InviteToFaction returning false)
+					if loAction:IsSelectable()
+					and Utils.CallFunction(ForeignMinisterData.ministerTag, "ForeignMinister_InviteToFaction", ForeignMinisterData, loTargetCountryTag, loTargetCountry) then
 						local liScore = DiploScore_InviteToFaction(ForeignMinisterData.ministerAI, ForeignMinisterData.ministerTag, loTargetCountryTag, ForeignMinisterData.ministerTag)
 
 						if liScore > 50 then
