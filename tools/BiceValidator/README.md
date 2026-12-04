@@ -387,7 +387,7 @@ Check for OpenHOI3 too* in the window - makes them known; BlackICE's checkout ha
 - **Off**, each is reported as the original sees it - dropped, BV308, or BV301 for a block -
   and the hint says it is OpenHOI3's, so it is told apart from a typo, which gets no such
   hint and is not offered one of OpenHOI3's keys as what was meant.
-  `common/openhoi_enhanced.txt` is not read at all.
+  `common/openhoi_enhanced.txt` and `common/openhoi_headless.txt` are not read at all.
 - **On**, they are checked like the original's. A block key of OpenHOI3's counts only where
   that engine reads it - `built_in` and `openhoi_unscaled` in `interface/openhoi/`, a folder
   the original never opens - because in a file the original reads it would break the element
@@ -398,7 +398,11 @@ What is OpenHOI3's is marked `"engine": "openhoi"` in the schemas: the three mod
 `corps_unit_limit`, `army_unit_limit` and `army_group_unit_limit` (`modifier_names.json`),
 `built_in` on an icon or a button and `openhoi_unscaled` at a file's top level (`gui.json`),
 and the whole of `openhoi_enhanced.json`, whose `without` names the fixes the mod goes
-without - the names are not checked here; OpenHOI3's log reports one it does not have. The
+without - the names are not checked here; OpenHOI3's log reports one it does not have - and
+the whole of `openhoi_headless.json`, the set-up of the savegame tool's games with nobody
+playing: `player` a country's tag, `decisions` a list of names, `answers` event ids given an
+option's name or place. The decisions' and events' names are not checked either; that tool
+reports one it cannot find. The
 defines OpenHOI3 adds need nothing: the validator does not check `common/defines.lua`'s
 entries.
 

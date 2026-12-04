@@ -202,6 +202,18 @@ class OpenHoiTest(unittest.TestCase):
         cls.mod.write("interface/page.gui", element)
         cls.mod.write("common/openhoi_enhanced.txt",
                       "without = { southern_seasons }\nwithot = { debt_repaid }\n")
+        cls.mod.write("common/openhoi_headless.txt", dedent("""
+            player = GER
+            decisions = { Black_ICE }
+            decisions = { taken = yes }
+            answers = {
+                48957 = "Normal"
+                50179 = 3
+                not_an_id = "Normal"
+                50180 = { Normal }
+            }
+            answer = { 1 = 1 }
+            """))
         cls.found = {}
         for openhoi in (False, True):
             result = runner.run(cls.mod.root, [rules.CODE], workers=1, openhoi=openhoi)
@@ -244,6 +256,22 @@ class OpenHoiTest(unittest.TestCase):
         found = [(r, m) for f, r, m, _ in self.found[True]
                  if f == "common/openhoi_enhanced.txt"]
         self.assertEqual(found, [("BV308", "`withot` is not a key of this file")])
+
+    def test_off_the_headless_set_up_is_not_read(self):
+        self.assertEqual([f for f in self.found[False]
+                          if f[0] == "common/openhoi_headless.txt"], [])
+
+    def test_on_the_headless_set_up_is_checked(self):
+        # A second `decisions` list and an option given by its place are fine; what
+        # OpenHOI3's reader would report and ignore is found here too.
+        found = sorted((r, m) for f, r, m, _ in self.found[True]
+                       if f == "common/openhoi_headless.txt")
+        self.assertEqual(found, [
+            ("BV303", "`50180` expects a word or quoted text, not a block"),
+            ("BV303", "`taken` in `decisions`, which holds a list of text"),
+            ("BV308", "`answer` is not a key of this file"),
+            ("BV308", "`not_an_id` is neither a key of `answers` nor a number"),
+        ])
 
     def test_the_switch_is_kept_in_validator_json(self):
         from bicevalidator.config import Config
