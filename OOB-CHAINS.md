@@ -36,16 +36,6 @@ neither OOB brings it back. Whichever is taken second is blocked for good.
   `§RBrandenburg-Gruppe-Weiss§W`, which only `Stalin_Brandenburgers.txt` creates (loaded by an
   event in `zBI_GER_Events.txt`). Needs a check.
 
-### Build file and spawn file disagree
-In production mode the player gets something other than in spawn mode.
-- `GER/GER_15_PzGren_build.txt` is a different division (Sizilien) from
-  `GER/GER_15_PzGren.txt` (33).
-- `GER/GER_FHH_60_PzG.txt`: `Pz.-Abt. 2106` and `Pz.Grenadier-Bat. 2106` have each other's
-  type and model compared with the `_build`.
-- `GER/GER_24_mPzDiv_build.txt` has `Pz-Pionier-Batt 40`, the spawn file `Pz-Pionier-Bat. 40`.
-- `zDD-SS-Florian_Geyer`: `SS-Flak/Abt.8` model 3 in the `_build`, 4 in the spawn file.
-- `Luftinf_III`: the two Flak-Abt. are model 5 in the `_build`, 3 in the spawn file.
-
 ## Soviet Union
 
 The Soviet conflicts interlock: fixing one can move the block to the other side of the next.
@@ -70,8 +60,6 @@ The Soviet conflicts interlock: fixing one can move the block to the other side 
 - Conflict over the 49. Mech. Brigade (`Shtab-K. 49-y Mekh. Brigady` and its units):
   `5th_Mech_Corps_1943_decision` removes them, `6th_Guards_Mechanized_Corps_1945_decision`
   requires them.
-- `SOV/Guards_Cavalry_Division_7_1942_Jan_build.txt` is the **1st Guards Moscow Rifle
-  Division**, not the 7th Guards Cavalry Division: production mode builds the wrong unit.
 
 ### Duplicate names - work today, fragile
 With two units of one name, `remove_brigade` may take the one in the other formation.
@@ -83,18 +71,12 @@ With two units of one name, `remove_brigade` may take the one in the other forma
 - `406-y Otdel'nyy Gv. Minomotnyy D-n` is in both `SOV/Mech_Corps_5_1943_Aug.txt` and
   `SOV/Tank_Corps_18_1943_June.txt`.
 
-### Build file and spawn file disagree - nothing requires these names yet
-- `D-ny` in the `_build`, `B-ny` in the spawn file: `Guards_Mech_Corps_7_1943_Aug`,
-  `Mech_Corps_1_1944_Aug`, `Guards_Mech_Corps_9_1944_Sept`.
-- `Tyazhelyy` / `Tyazholyy`: `Tank_Corps_9_1944_march`.
-- `Old_Mech_Corps_25_1941_March_build.txt` and `Old_Mech_Corps_26_1941_March_build.txt`
-  contain units their spawn files don't. Needs a look.
-
 ## Other countries
 - Romania: `Divizia_1_Blindata_1944_decision` requires `Rgt. 8 Pioneri Moto`, which only its
   own result creates.
-- Italy: `ITA/ITA_Albania_occupation.txt` spells `3o Rgt. Granatieri` with a non-breaking
-  space, the `_build` with a normal one. Nothing requires it yet.
 - Probably intended, listed so they aren't chased again: Japan's `japan_rebel_hack_2`
   requires `02Hack`, a lock that never passes. The battleship and carrier `_build` files
-  (ENG, USA, FRA, GER, ITA) create model 0 where the spawn files create model 4.
+  (ENG, USA, FRA, GER, ITA) create model 0 where the spawn files create model 4. The heavy
+  tank battalions' `_build` files (`501SchPz` to `510SchPz`) give no `historical_model`, and
+  the spawn files of the Luftwaffe field divisions (`Luftinf_I`, `Luftinf_II`) leave the HQs
+  unnamed where the `_build` files name them.
