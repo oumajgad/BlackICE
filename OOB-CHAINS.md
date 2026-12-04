@@ -38,34 +38,18 @@ neither OOB brings it back. Whichever is taken second is blocked for good.
 
 ## Soviet Union
 
-The Soviet conflicts interlock: fixing one can move the block to the other side of the next.
-
-- Conflict over `Shtab-K. 15-y Mot. Brigady`: one copy (`SOV/Old_Tank_Corps_10_1938_May.txt`),
-  required and removed by `1_Mechanized_Corps_decision` (production from 1940.02.01) and
-  `Motorized_Brigades_1940_Nov_decision` (from 1940.07.01). The second has to wait until
-  `16_Tank_Corps_decision` (1942.06) makes a new one, which delays `22_Mechanized_Corps_decision`
-  (1941) and everything after it.
-- Conflict over `Istrebitel'no-Protivotankovyy B-n 36-y TB`: one copy
-  (`SOV/Tank_Brigade_36_1941_Dec.txt`), required and removed by `22_Tank_Corps_decision`
-  (1942.04.10) and `2nd_Mech_Corps_1942_decision` (1942.05.01). If the 22. TC is lost, so are
-  `5th_Mech_Corps_1942`, `5th_Mech_Corps_1943`, `6th_Guards_Mechanized_Corps_1943`,
-  `Guards_TB_32_33`, `8th_Mech_Corps_1943` and `9th_Guards_Mechanized_Corps_1944`; if the
-  2. MC is lost, so is `7th_Guards_Mechanized_Corps_1943`.
-- `7th_Guards_Mechanized_Corps_1943_decision` requires and removes
-  `Transportnyy B-n 219-y Tank. Brigady`, which only the 1. MC's OOBs create
-  (`SOV/Mech_Corps_1_1942_Sept.txt`). That breaks `1st_Mech_Corps_1943_decision` and
-  `1st_Mech_Corps_1944_decision`. It also requires `12-y Tankovyy Polk` and
-  `13-y Tankovyy Polk`, which `2_Guards_Cav_Corps_decision` and `4_Guards_Cav_Corps_decision`
-  remove.
-- Conflict over the 49. Mech. Brigade (`Shtab-K. 49-y Mekh. Brigady` and its units):
-  `5th_Mech_Corps_1943_decision` removes them, `6th_Guards_Mechanized_Corps_1945_decision`
-  requires them.
+No decision is blocked since 2026-12-04.
 
 ### Duplicate names - work today, fragile
 With two units of one name, `remove_brigade` may take the one in the other formation.
-- `Batal'on Boevogo Obecpecheniya 21-y TTB` appears twice in
-  `SOV/Heavy_Tank_Brigades_1939_upgrade.txt`; the 10th heavy tank brigade's should presumably
-  be `10-y`.
+- The 36th Tank Brigade has three versions that share the HQ, machine-gun and transport names:
+  the 22. TC's (`SOV/Tank_Corps_22_1942_April.txt`, removed by `5th_Mech_Corps_1942`), the
+  2. MC's (`SOV/Mech_Corps_2_1942_Sept.txt`, removed by `7th_Guards_Mechanized_Corps_1943`)
+  and the 11. TC's (`SOV/Tank_Corps_11_1943_June.txt`, removed by `11th_Tank_Corps_1944`).
+  If the 22. TC never forms, the 1941 brigade (`SOV/Tank_Brigade_36_1941_Dec.txt`) stays
+  beside them.
+- `12-y Tankovyy Polk` and `13-y Tankovyy Polk` are in `SOV_1936.txt` and in
+  `SOV/Mech_Corps_2_1942_Sept.txt`, both until the 2. and 4. Guards Cavalry Corps take the old ones.
 - `39-y Otdel'nyy Sap'ornyy B-n` is in both `SOV/Mech_Corps_5_1943_Aug.txt` and
   `SOV/Mech_Corps_9_1943_Aug.txt`.
 - `406-y Otdel'nyy Gv. Minomotnyy D-n` is in both `SOV/Mech_Corps_5_1943_Aug.txt` and
