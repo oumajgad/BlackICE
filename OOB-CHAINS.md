@@ -18,26 +18,6 @@ neither OOB brings it back. Whichever is taken second is blocked for good.
 
 ## Germany
 
-### Feldherrnhalle chain - blocked at the first step
-- `60_FHH_MOT_decision` requires `Aufkl.-Abt. 160`, which only its own result
-  (`GER/GER_FHH_60_MOT.txt`) creates. It also requires `Panzerabwehr-Abt. 160`, which exists
-  nowhere. The 60. ID it converts (`GER/GER_FHH_60_INF.txt`) has 5 subunits, neither of them.
-- Everything after it is blocked with it: `60_FHH_PzG_decision`, `FHH_Pz_Korps_decision`.
-  The Panzerkorps decision also requires `Panzer-Aufkl.-Abt. Feldherrnhalle`, which exists
-  nowhere.
-
-### Hermann Göring chain
-- `GER/GER_HG_brigade.txt` has **no HQ**, but `division_Goering_decision` requires
-  `Stab Brigade Hermann Göring`. Likewise `brigade_Goering_decision` requires
-  `Stab Regiment (mot) Hermann Göring`, which exists nowhere.
-- Conflict: `Pz_division_Goering_decision` removes `Aufklarungs-Abteilung HG` and its OOB
-  (`GER/GER_Pz_HG_division.txt`) doesn't bring it back, but `Fj_Pz_division_Goering_decision`
-  requires it.
-- `Fj_Pz_korps_Goering_decision` requires `Fallschirm-Panzer-Füsilier-Bataillon 1 HG`
-  (exists nowhere) without removing it, removes `Flak-Regiment HG` without requiring it, and
-  requires `Fallschirm-Panzer-Aufklärungs-Abteilung` (exists nowhere).
-- `GER/GER_Fj_Pz_HG_division.txt` and its `_build` contain a brigade with an empty name.
-
 ### Luftwaffe
 - Conflict over `I/KG 254`: `KG157_decision` removes it, `KG254_II_decision` and
   `KG54_decision` require it.
