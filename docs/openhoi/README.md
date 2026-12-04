@@ -390,7 +390,7 @@ province, and `BiceLib.Leaders.getLeaderDetails` on the original.
 | Stats | Setup, Statistics |
 | Options | Utility Options |
 | Help | Misc, Ministers + Buildings, National Focus |
-| Debug | Engine Profiler, Engine Fixes, Logs |
+| Debug | Engine Profiler, Engine Fixes, Logs, UI Fonts |
 
 **Engine Profiler** (`script/openhoi/windows/engine/profiler.lua`) is a page for OpenHOI3 alone, with nothing like
 it on the original: how long the game's hours take, step by step - an ordinary hour, an hour that turns a day, the
@@ -424,6 +424,20 @@ without case; Clear hides what was logged so far, Show all brings it back, and C
 clipboard. A line of several - an engine error with where it was raised - shows its first, the rest in its tooltip.
 It reads `OpenHOI3.Logs.Read()` as it draws, which asks no game. The engine keeps the last 100,000 lines; a start of
 BlackICE gives some 32,000, nearly all of them problems. Its texts are `localisation/openhoi/logs.csv`.
+
+**UI Fonts** (`script/openhoi/windows/engine/uifonts.lua`) shows which element of the game's interface is under the
+mouse, and draws an element's text in another of the fonts the interface files declare - to see how a window reads
+in a font before its `.gui` file is changed. While the page is open it lists every element under the mouse, the
+furthest back first, with its kind, its font, whether it is the one a click goes to, and the file and line that
+declare it; the one a pick would take - the frontmost that draws text - is marked and named at the mouse. Over the
+utility's window the list holds what was under the mouse last. **Pick on the interface** makes the next click on
+the interface pick the element under it, pressing nothing (a right click or Escape gives it up); a row of the list
+picks one too. For the element picked it shows its text, its font and its file's font, the fonts with a filter, and
+**Use this font** - for it alone, or with **Every element of this name** for each element of its name on screen.
+**Restore all** gives every changed element its file's font back. A change is the screen's alone: not saved, not
+sent to the other players, and gone when the element is made again - its window closed and opened. A text box keeps
+its file's size and cuts a font too large for it. It reads `OpenHOI3.Interface`, which asks no game. Its texts are
+`localisation/openhoi/uifonts.csv`.
 
 **The Inspector's larger pages.** On the original BiceLib reads these out of the game's memory; on OpenHOI3 the
 engine gives the same things to the mod's Lua:
