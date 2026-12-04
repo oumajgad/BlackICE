@@ -1,0 +1,42 @@
+# This file sets up OpenHOI3's headless games of the mod as a person would by hand.
+#
+# The original game never reads it, and neither does OpenHOI3's client: only its
+# savegame tool's games with nobody playing do (OpenHOI3.SaveCheck headless and
+# reload). A person's own game is never touched by it.
+#
+# Why: Black_ICE (decisions/Specials.txt) has ai = no, so with nobody playing it is
+# never taken - no difficulty event 48957, no blackICE flag, no AI modifiers, no
+# great-power unlocks. Here a country is played by the AI in a person's place (a
+# "stand-in"), takes the listed decisions before the first hour, and answers its
+# own events as listed below; every other event of its own, and every event of
+# every other country, is answered by the AI as usual.
+#
+#   player     the stand-in. Bolivia: a far minor, so being a person's country
+#              (NORMAL_PLAYER, no AI modifier) costs nothing that matters. OMG
+#              would stop taking its AI_* decisions and OMG_Transports.
+#   decisions  taken at the start, in this order, each only if a person could
+#              take it then; one that cannot is reported and never forced.
+#   answers    event id = option name (case not minded) or its place from 1.
+#              Only the stand-in's own events.
+#
+# The tool's own arguments override this file part by part: player=TAG (or
+# player=none), decision=NAME (decision=none), answer=EVENT:OPTION, and setup=FILE
+# to read another file of this form instead. Anything else written here is
+# reported in the tool's log. OpenHOI3's docs/mechanics/headless.md, section 6.
+
+player = BOL
+
+decisions = { Black_ICE }
+
+answers = {
+	48957 = "Normal"		# the difficulty
+	50163 = "Normal Soviets"
+	50165 = "Normal Allies"
+	50166 = "Normal Germany"
+	50168 = "Normal Italy"
+	50169 = "Normal Japan"
+	50178 = "Normal China"
+	50179 = "Normal"		# the minors
+	50180 = "Normal"
+	50181 = "Normal"
+}
