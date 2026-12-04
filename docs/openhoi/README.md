@@ -32,6 +32,15 @@ The `.mod` file of a release also carries `engine = "openhoi3-<x>"`, which names
 names that build's own version, `openhoi3-<date>-<commit>`. The working copy's `.mod` has no
 such line, so a developer plays it on whatever engine they have built.
 
+## How a headless game is set up
+
+`common/openhoi_headless.txt` (since 2026-12-04) sets up the games OpenHOI3's savegame tool plays with nobody at the
+keyboard, as a person would by hand. Without it `Black_ICE`, which has `ai = no`, is never taken there: no difficulty,
+no AI modifiers, no great-power unlocks. With it Bolivia is played by the AI in a person's place, takes `Black_ICE`
+before the first hour and answers the difficulty events "Normal". Neither the original nor OpenHOI3's client reads
+the file, so a game somebody plays is never touched by it, and it does not turn the enhanced mode on. Its comments
+give the three keys; the tool's `player=`, `decision=`, `answer=` and `setup=` override it for one run.
+
 ## Where things for OpenHOI3 go
 
 Anything that exists for OpenHOI3 is either **in a subfolder of its own** or **carries the prefix `openhoi_`**, so it
@@ -40,6 +49,7 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | what | where |
 | --- | --- |
 | the file that turns the mode on | `common/openhoi_enhanced.txt` |
+| how the tool's headless games are set up | `common/openhoi_headless.txt` |
 | other data files for the engine | `common/openhoi_*.txt` |
 | Lua for the engine | `script/openhoi/`, required with a slash: `require('openhoi/x')` |
 | interface elements for the engine | `interface/openhoi/*.gui` |
