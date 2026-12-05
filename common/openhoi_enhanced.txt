@@ -274,6 +274,33 @@
 #                            supplies and fuel for. The original ships an area
 #                            only its own need and leaves such a front short.
 #
+# Two more, of 2026-12-05, which belong together. Both move the balance at sea:
+#
+#   sea_terrain_combat       the sea a battle is fought on counts for each ship:
+#                            the terrain's attack and the ship's own for that
+#                            sea - its unit file's block and its technologies' -
+#                            on the ship's attack, their defence on its defence,
+#                            whichever side of the battle it is on. The original
+#                            asks the terrain in a land battle alone, so the
+#                            blocks in the mod's ship files
+#                            (arctic_sea = { attack = -0.4 defence = 0.2 }) and
+#                            in Naval Techs.txt did nothing in a fight; their
+#                            movement always counted. The defence half needs
+#                            sea_defence_counts to do anything.
+#   sea_defence_counts       a ship's sea_defence counts, as a unit's defence
+#                            does on land: it meets that many shots an hour -
+#                            sea_defence x its defence modifier, the fraction a
+#                            chance of one more - and each of those is avoided
+#                            at OPENHOI_SEA_CHANCE_TO_AVOID_HIT in defines.lua,
+#                            the land's BASE_CHANCE_TO_AVOID_HIT with none (88
+#                            here, against CHANCE_TO_AVOID_HIT_AT_NO_DEF's 70
+#                            for every other shot). The original reads neither
+#                            sea_defence nor the defence modifier, so with this
+#                            everything on a ship's defence counts: the sea's
+#                            terrain, poor screens, experience, the leader,
+#                            dissent and supply. Convoy battles too.
+#                            NOT WANTED YET, see "without" below.
+#
 # The lines the engine writes that the original does not - a leader's highest skill, what a load_oob file
 # would do, a unit's figures and damage in a battle, the designer's paradrop and combined arms lines - are
 # switched on by their texts being in localisation/openhoi/texts.csv, and are no fixes.
@@ -291,8 +318,13 @@
 # figures: the air units were balanced with air_defence doing nothing, winter in the south is new everywhere
 # below the map's middle, and the landing craft's extra_amphibious_defence has never counted for anything. Take a
 # name out of the list to switch its fix on.
-# A game already saved keeps the rules it was saved with: a save from before these three fixes existed names
+# A fourth since 2026-12-05, sea_defence_counts: the ships were balanced with sea_defence doing nothing, and a
+# destroyer's 110 against a battleship's 31 makes small ships very hard to sink with it - Germany's fleet against
+# 49 British destroyers lost 31% of its strength where it lost 60%, the destroyers 17% for 37%. Its chance is
+# OPENHOI_SEA_CHANCE_TO_AVOID_HIT in common/defines.lua. sea_terrain_combat stays on: without this fix the sea's
+# attack counts and its defence waits.
+# A game already saved keeps the rules it was saved with: a save from before these fixes existed names
 # none of them, so it plays WITH them once loaded on an engine that has them.
 # A fix can be switched in a running game too, on the utility window's Engine Fixes page (Debug tab, host only);
 # that changes the game played and its saves, never this file.
-without = { air_defence_counts southern_seasons amphibious_defence }
+without = { air_defence_counts southern_seasons amphibious_defence sea_defence_counts }

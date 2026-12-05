@@ -272,7 +272,12 @@ military = {
 	-- OpenHOI3's enhanced engine alone: 0 stops an AI country lending its units to whoever holds the ground they
 	-- stand on; a unit on loan is still given back. On the original: BytePatches.disableInterAiExpeditionaries,
 	-- which stops the giving back as well.
-	OPENHOI_AI_LENDS_UNITS = 0
+	OPENHOI_AI_LENDS_UNITS = 0,
+	-- OpenHOI3's enhanced engine alone, and only with the fix sea_defence_counts (common/openhoi_enhanced.txt):
+	-- the chance in a hundred that a ship avoids a shot its sea_defence meets. Every other shot at a ship is
+	-- avoided at CHANCE_TO_AVOID_HIT_AT_NO_DEF, as all are on the original. Without this line the engine takes
+	-- BASE_CHANCE_TO_AVOID_HIT, the land's, which is the same 88 today: this one moves the sea alone.
+	OPENHOI_SEA_CHANCE_TO_AVOID_HIT = 88
 },
 
 diplomacy = {
