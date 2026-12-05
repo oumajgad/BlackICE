@@ -24,7 +24,7 @@ local RESOURCE_BUILDINGS = {
 	{ goods = "_RARE_MATERIALS_", building = "sourcing_rares", yield = "rares", trade = "RARE_MATERIALS" },
 	{ goods = "_CRUDE_OIL_", building = "oil_well", yield = "oil", trade = "CRUDE_OIL" },
 }
-local SHORTFALL_LEVELS_AT_ONCE = 2		-- levels of one resource building in the queue at the same time
+local SHORTFALL_LEVELS_AT_ONCE = 2		-- provinces building one resource building at the same time
 local SHORTFALL_QUEUE_SHARE = 0.25		-- buildings in the queue may cost at most this share of production IC
 
 -- How many levels of the building are being built in the country's cores
@@ -562,7 +562,8 @@ end
 
 -- Resource shortfall: for each of energy, metal, rare materials and crude oil that Germany
 -- produces less of than it uses (home production + convoyed in, trade not counted, against daily
--- use including conversion), keep up to SHORTFALL_LEVELS_AT_ONCE levels of the matching building in
+-- use including conversion), keep up to SHORTFALL_LEVELS_AT_ONCE provinces building the matching
+-- building, each queued as one serial run up to level 10 (the province maxed out), in
 -- the queue. The provinces are German cores that Germany owns and controls, not front provinces,
 -- infra above 1, under level 10, not already building it, those yielding the most of that resource
 -- first. The yield is read from the province as BiceData.ProvinceBuildings.Details reads it
@@ -617,7 +618,7 @@ local function BuildResourceShortfall(voProductionData)
 			for _, loRes in ipairs(laShort) do
 				local liBuilding = loProvince:GetCurrentConstructionLevel(loRes.cBuilding)
 				if liBuilding > 0 then
-					loRes.inProgress = loRes.inProgress + liBuilding
+					loRes.inProgress = loRes.inProgress + 1
 				elseif lbEligible then
 					local liLevel = loProvince:GetBuilding(loRes.cBuilding):GetMax():Get()
 					if liLevel < 10 then
@@ -628,7 +629,7 @@ local function BuildResourceShortfall(voProductionData)
 							liYield = liLevel
 						end
 						if liYield > 0 then
-							table.insert(loRes.candidates, { id = liProvinceId, yield = liYield })
+							table.insert(loRes.candidates, { id = liProvinceId, yield = liYield, levels = 10 - liLevel })
 						end
 					end
 				end
@@ -643,13 +644,15 @@ local function BuildResourceShortfall(voProductionData)
 		while loRes.inProgress < SHORTFALL_LEVELS_AT_ONCE and i <= table.getn(loRes.candidates)
 		and voProductionData.icAvailable > 0.1 and liRoomIC > 0 do
 			local liProvinceId = loRes.candidates[i].id
-			local constructCommand = CConstructBuildingCommand(loTag, loRes.cBuilding, liProvinceId, 1)
+			local liLevels = loRes.candidates[i].levels
+			-- serial run: all the levels the province has left, built one after another
+			local constructCommand = CConstructBuildingCommand(loTag, loRes.cBuilding, liProvinceId, liLevels)
 			if constructCommand:IsValid() then
 				voProductionData.ministerAI:Post(constructCommand)
 				voProductionData.icAvailable = voProductionData.icAvailable - liCost
 				liRoomIC = liRoomIC - liCost
 				loRes.inProgress = loRes.inProgress + 1
-				Utils.LUA_DEBUGOUT("GER resource shortfall: queued " .. loRes.def.building .. " in province " .. tostring(liProvinceId))
+				Utils.LUA_DEBUGOUT("GER resource shortfall: queued " .. liLevels .. " x " .. loRes.def.building .. " in province " .. tostring(liProvinceId))
 			end
 			i = i + 1
 		end
