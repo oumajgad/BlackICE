@@ -15,14 +15,17 @@ local function ProvinceDetails(viProvinceId)
 	return nil
 end
 
--- The four resources the shortfall step builds for: goods pool (looked up in CGoodsPool when used,
--- not while the file loads), building, the key of the yield in
--- ProvinceDetails, and the key of the resource in the trade AI's table
+-- What the shortfall step builds for, in order of priority - rares, then oil and fuel, then
+-- energy and metal (the IC cap is filled from the top): goods pool (looked up in CGoodsPool when
+-- used, not while the file loads), building, the key of the yield in ProvinceDetails, and the key
+-- of the resource in the trade AI's table. The refinery has no yield of its own: it goes in cores
+-- with industry or an oil well, and fuel is left to the trade AI as before.
 local RESOURCE_BUILDINGS = {
-	{ goods = "_ENERGY_", building = "coal_mining", yield = "energy", trade = "ENERGY" },
-	{ goods = "_METAL_", building = "steel_factory", yield = "metal", trade = "METAL" },
 	{ goods = "_RARE_MATERIALS_", building = "sourcing_rares", yield = "rares", trade = "RARE_MATERIALS" },
 	{ goods = "_CRUDE_OIL_", building = "oil_well", yield = "oil", trade = "CRUDE_OIL" },
+	{ goods = "_FUEL_", building = "oil_refinery", refinery = true },
+	{ goods = "_ENERGY_", building = "coal_mining", yield = "energy", trade = "ENERGY" },
+	{ goods = "_METAL_", building = "steel_factory", yield = "metal", trade = "METAL" },
 }
 local SHORTFALL_LEVELS_AT_ONCE = 2		-- provinces building one resource building at the same time
 local SHORTFALL_QUEUE_SHARE = 0.25		-- buildings in the queue may cost at most this share of production IC
@@ -60,7 +63,9 @@ function P.TradeWeights(voResourceData)
 	local lbOk, lsError = pcall(function()
 		local lbEarly = CCurrentGameState.GetCurrentDate():GetYear() <= 1937
 		for _, loDef in ipairs(RESOURCE_BUILDINGS) do
-			if lbEarly then
+			if loDef.trade == nil then
+				-- the refinery: fuel trading is not changed
+			elseif lbEarly then
 				if loDef.trade ~= "CRUDE_OIL" then
 					laResouces[loDef.trade] = laResouces[loDef.trade] or {}
 					laResouces[loDef.trade].Buffer = 0
@@ -560,13 +565,14 @@ end
 
 -- END OF TECH RESEARCH OVERIDES
 
--- Resource shortfall: for each of energy, metal, rare materials and crude oil that Germany
+-- Resource shortfall: for each of rare materials, crude oil, fuel, energy and metal that Germany
 -- produces less of than it uses (home production + convoyed in, trade not counted, against daily
--- use including conversion), keep up to SHORTFALL_LEVELS_AT_ONCE provinces building the matching
--- building, each queued as one serial run up to level 10 (the province maxed out), in
--- the queue. The provinces are German cores that Germany owns and controls, not front provinces,
--- infra above 1, under level 10, not already building it, those yielding the most of that resource
--- first. The yield is read from the province as BiceData.ProvinceBuildings.Details reads it
+-- use including conversion), keep up to SHORTFALL_LEVELS_AT_ONCE provinces building one level of
+-- the matching building. The provinces are German cores that Germany owns and controls, not front
+-- provinces, infra above 1, under level 10 and not already building it. The highest level goes
+-- first, then the highest yield, so a province is maxed out level after level before the next is
+-- started: the Lua API has no serial run for buildings (the last argument of
+-- CConstructBuildingCommand does not make one), so each finished level is followed by the next. The yield is read from the province as BiceData.ProvinceBuildings.Details reads it
 -- (OpenHOI3 or BiceLib), so cores with the resource but no building yet count; with neither there,
 -- only cores that already have the building do. Nothing is queued while buildings in the queue
 -- cost more than SHORTFALL_QUEUE_SHARE of production IC.
@@ -607,6 +613,8 @@ local function BuildResourceShortfall(voProductionData)
 	end
 
 	local cInfra = CBuildingDataBase.GetBuilding("infra")
+	local cIndustry = CBuildingDataBase.GetBuilding("industry")
+	local cOilWell = CBuildingDataBase.GetBuilding("oil_well")
 	for liProvinceId in loCountry:GetCoreProvinces() do
 		local loProvince = CCurrentGameState.GetProvince(liProvinceId)
 		if loProvince:GetOwner() == loTag and loProvince:GetController() == loTag then
@@ -623,13 +631,15 @@ local function BuildResourceShortfall(voProductionData)
 					local liLevel = loProvince:GetBuilding(loRes.cBuilding):GetMax():Get()
 					if liLevel < 10 then
 						local liYield = 0
-						if loDetails ~= nil then
+						if loRes.def.refinery then
+							liYield = loProvince:GetBuilding(cIndustry):GetMax():Get() + loProvince:GetBuilding(cOilWell):GetMax():Get()
+						elseif loDetails ~= nil then
 							liYield = loDetails[loRes.def.yield] or 0
 						elseif liLevel > 0 then
 							liYield = liLevel
 						end
 						if liYield > 0 then
-							table.insert(loRes.candidates, { id = liProvinceId, yield = liYield, levels = 10 - liLevel })
+							table.insert(loRes.candidates, { id = liProvinceId, yield = liYield, level = liLevel })
 						end
 					end
 				end
@@ -638,21 +648,24 @@ local function BuildResourceShortfall(voProductionData)
 	end
 
 	for _, loRes in ipairs(laShort) do
-		table.sort(loRes.candidates, function(a, b) return a.yield > b.yield end)
+		table.sort(loRes.candidates, function(a, b)
+			if a.level ~= b.level then
+				return a.level > b.level
+			end
+			return a.yield > b.yield
+		end)
 		local liCost = loCountry:GetBuildCost(loRes.cBuilding):Get()
 		local i = 1
 		while loRes.inProgress < SHORTFALL_LEVELS_AT_ONCE and i <= table.getn(loRes.candidates)
 		and voProductionData.icAvailable > 0.1 and liRoomIC > 0 do
 			local liProvinceId = loRes.candidates[i].id
-			local liLevels = loRes.candidates[i].levels
-			-- serial run: all the levels the province has left, built one after another
-			local constructCommand = CConstructBuildingCommand(loTag, loRes.cBuilding, liProvinceId, liLevels)
+			local constructCommand = CConstructBuildingCommand(loTag, loRes.cBuilding, liProvinceId, 1)
 			if constructCommand:IsValid() then
 				voProductionData.ministerAI:Post(constructCommand)
 				voProductionData.icAvailable = voProductionData.icAvailable - liCost
 				liRoomIC = liRoomIC - liCost
 				loRes.inProgress = loRes.inProgress + 1
-				Utils.LUA_DEBUGOUT("GER resource shortfall: queued " .. liLevels .. " x " .. loRes.def.building .. " in province " .. tostring(liProvinceId))
+				Utils.LUA_DEBUGOUT("GER resource shortfall: queued " .. loRes.def.building .. " level " .. (loRes.candidates[i].level + 1) .. " in province " .. tostring(liProvinceId))
 			end
 			i = i + 1
 		end
@@ -1086,6 +1099,17 @@ end
 -- Never build and underground
 function P.Build_Underground(ic, voProductionData)
 	return ic, false
+end
+
+-- Never build industry: building IC goes to rares, oil and fuel (BuildResourceShortfall) instead.
+-- Build_Industry stops the minister's industry pick; the empty province list also stops the
+-- industry it builds in place of a mine when a resource is in surplus.
+function P.Build_Industry(ic, voProductionData)
+	return ic, false
+end
+
+function P.PrvForBuildingIndustry(voProductionData)
+	return {}, true
 end
 
 -- Have Germany Fortify the French Line
