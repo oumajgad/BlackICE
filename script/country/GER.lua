@@ -497,8 +497,90 @@ end
 
 -- Production Weights
 --   1.0 = 100% the total needs to equal 1.0
+-- Resource shortfall: for each of energy, metal, rare materials and crude oil that Germany
+-- produces less of than it uses (home production + convoyed in, trade not counted, against daily
+-- use including conversion), queue one level of the matching building - unless one is already
+-- being built. The province is a German core that Germany owns and controls, not a front
+-- province, infra above 1, under level 10, and the one that yields the most of that resource.
+-- With BiceLib loaded the yield is read from the province, so cores with the resource but no
+-- building yet count; without it only cores that already have the building do.
+-- Called from P.ProductionWeights, which the production minister runs every tick before it
+-- splits the IC, so this does not come out of the small Other share.
+local function BuildResourceShortfall(voProductionData)
+	local loCountry = voProductionData.ministerCountry
+	local loTag = voProductionData.ministerTag
+	local laResources = {
+		{ goods = CGoodsPool._ENERGY_, building = "coal_mining", yield = "energy" },
+		{ goods = CGoodsPool._METAL_, building = "steel_factory", yield = "metal" },
+		{ goods = CGoodsPool._RARE_MATERIALS_, building = "sourcing_rares", yield = "rares" },
+		{ goods = CGoodsPool._CRUDE_OIL_, building = "oil_well", yield = "oil" },
+	}
+
+	-- Which resources are short and buildable
+	local laShort = {}
+	for _, loRes in ipairs(laResources) do
+		local loResource = CResourceValues()
+		loResource:GetResourceValues(loCountry, loRes.goods)
+		if loResource.vDailyHome + loResource.vConvoyedIn < loResource.vDailyExpense then
+			loRes.cBuilding = CBuildingDataBase.GetBuilding(loRes.building)
+			if voProductionData.TechStatus:IsBuildingAvailable(loRes.cBuilding) then
+				loRes.underConstruction = false
+				loRes.bestProvince = nil
+				loRes.bestYield = 0
+				table.insert(laShort, loRes)
+			end
+		end
+	end
+	if table.getn(laShort) == 0 then
+		return
+	end
+
+	local cInfra = CBuildingDataBase.GetBuilding("infra")
+	for liProvinceId in loCountry:GetCoreProvinces() do
+		local loProvince = CCurrentGameState.GetProvince(liProvinceId)
+		if loProvince:GetOwner() == loTag and loProvince:GetController() == loTag then
+			local loDetails = nil
+			local lbEligible = loProvince:GetBuilding(cInfra):GetMax():Get() > 1 and not(loProvince:IsFrontProvince(false))
+			for _, loRes in ipairs(laShort) do
+				if loProvince:GetCurrentConstructionLevel(loRes.cBuilding) > 0 then
+					loRes.underConstruction = true
+				elseif lbEligible and not(loRes.underConstruction) then
+					local liLevel = loProvince:GetBuilding(loRes.cBuilding):GetMax():Get()
+					if liLevel < 10 then
+						local liYield = 0
+						if BiceLib ~= nil then
+							if loDetails == nil then
+								loDetails = BiceLib.GameInfo.getProvinceDetails(liProvinceId) or {}
+							end
+							liYield = loDetails[loRes.yield] or 0
+						elseif liLevel > 0 then
+							liYield = liLevel
+						end
+						if liYield > loRes.bestYield then
+							loRes.bestYield = liYield
+							loRes.bestProvince = liProvinceId
+						end
+					end
+				end
+			end
+		end
+	end
+
+	for _, loRes in ipairs(laShort) do
+		if voProductionData.icAvailable > 0.1 and not(loRes.underConstruction) and loRes.bestProvince ~= nil then
+			local constructCommand = CConstructBuildingCommand(loTag, loRes.cBuilding, loRes.bestProvince, 1)
+			if constructCommand:IsValid() then
+				voProductionData.ministerAI:Post(constructCommand)
+				voProductionData.icAvailable = voProductionData.icAvailable - loCountry:GetBuildCost(loRes.cBuilding):Get()
+			end
+		end
+	end
+end
+
 function P.ProductionWeights(voProductionData)
 	local laArray
+
+	BuildResourceShortfall(voProductionData)
 
 	if  voProductionData.Year <= 1938 then
 		laArray = {
