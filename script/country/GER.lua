@@ -535,6 +535,18 @@ local function BuildResourceShortfall(voProductionData)
 		return
 	end
 
+	-- Never let buildings already in the queue take more than a tenth of production IC, whatever
+	-- the province check below sees
+	local liQueuedBuildingIC = 0
+	for loBuildItem in loCountry:GetConstructions() do
+		if loBuildItem:IsBuilding() then
+			liQueuedBuildingIC = liQueuedBuildingIC + loBuildItem:GetCost():Get()
+		end
+	end
+	if liQueuedBuildingIC > voProductionData.icAllocated * 0.1 then
+		return
+	end
+
 	local cInfra = CBuildingDataBase.GetBuilding("infra")
 	for liProvinceId in loCountry:GetCoreProvinces() do
 		local loProvince = CCurrentGameState.GetProvince(liProvinceId)
@@ -572,6 +584,7 @@ local function BuildResourceShortfall(voProductionData)
 			if constructCommand:IsValid() then
 				voProductionData.ministerAI:Post(constructCommand)
 				voProductionData.icAvailable = voProductionData.icAvailable - loCountry:GetBuildCost(loRes.cBuilding):Get()
+				Utils.LUA_DEBUGOUT("GER resource shortfall: queued " .. loRes.building .. " in province " .. tostring(loRes.bestProvince))
 			end
 		end
 	end
@@ -580,7 +593,11 @@ end
 function P.ProductionWeights(voProductionData)
 	local laArray
 
-	BuildResourceShortfall(voProductionData)
+	-- pcall so an error in it cannot end the production tick; it goes to lua_output.txt instead
+	local lbOk, lsError = pcall(BuildResourceShortfall, voProductionData)
+	if not lbOk then
+		Utils.LUA_DEBUGOUT("GER resource shortfall failed: " .. tostring(lsError))
+	end
 
 	if  voProductionData.Year <= 1938 then
 		laArray = {
