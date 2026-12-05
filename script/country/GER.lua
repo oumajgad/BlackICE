@@ -495,15 +495,28 @@ end
 
 -- END OF TECH RESEARCH OVERIDES
 
--- Production Weights
---   1.0 = 100% the total needs to equal 1.0
+-- A province's raw figures (thousandths): OpenHOI3 gives them itself, BiceLib reads them on the
+-- original engine - the same lookup as BiceData.ProvinceBuildings.Details. nil when neither is there
+-- or the id is not a province.
+local function ProvinceDetails(viProvinceId)
+	if OpenHOI3 ~= nil then
+		if OpenHOI3.ProvinceDetails ~= nil then
+			return OpenHOI3.ProvinceDetails(tonumber(viProvinceId))
+		end
+	elseif BiceLib ~= nil then
+		return BiceLib.GameInfo.getProvinceDetails(tonumber(viProvinceId))
+	end
+	return nil
+end
+
 -- Resource shortfall: for each of energy, metal, rare materials and crude oil that Germany
 -- produces less of than it uses (home production + convoyed in, trade not counted, against daily
 -- use including conversion), queue one level of the matching building - unless one is already
 -- being built. The province is a German core that Germany owns and controls, not a front
 -- province, infra above 1, under level 10, and the one that yields the most of that resource.
--- With BiceLib loaded the yield is read from the province, so cores with the resource but no
--- building yet count; without it only cores that already have the building do.
+-- The yield is read from the province as BiceData.ProvinceBuildings.Details reads it (OpenHOI3 or
+-- BiceLib), so cores with the resource but no building yet count; with neither there, only cores
+-- that already have the building do.
 -- Called from P.ProductionWeights, which the production minister runs every tick before it
 -- splits the IC, so this does not come out of the small Other share.
 local function BuildResourceShortfall(voProductionData)
@@ -553,6 +566,9 @@ local function BuildResourceShortfall(voProductionData)
 		if loProvince:GetOwner() == loTag and loProvince:GetController() == loTag then
 			local loDetails = nil
 			local lbEligible = loProvince:GetBuilding(cInfra):GetMax():Get() > 1 and not(loProvince:IsFrontProvince(false))
+			if lbEligible then
+				loDetails = ProvinceDetails(liProvinceId)
+			end
 			for _, loRes in ipairs(laShort) do
 				if loProvince:GetCurrentConstructionLevel(loRes.cBuilding) > 0 then
 					loRes.underConstruction = true
@@ -560,10 +576,7 @@ local function BuildResourceShortfall(voProductionData)
 					local liLevel = loProvince:GetBuilding(loRes.cBuilding):GetMax():Get()
 					if liLevel < 10 then
 						local liYield = 0
-						if BiceLib ~= nil then
-							if loDetails == nil then
-								loDetails = BiceLib.GameInfo.getProvinceDetails(liProvinceId) or {}
-							end
+						if loDetails ~= nil then
 							liYield = loDetails[loRes.yield] or 0
 						elseif liLevel > 0 then
 							liYield = liLevel
@@ -590,6 +603,8 @@ local function BuildResourceShortfall(voProductionData)
 	end
 end
 
+-- Production Weights
+--   1.0 = 100% the total needs to equal 1.0
 function P.ProductionWeights(voProductionData)
 	local laArray
 
