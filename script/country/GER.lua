@@ -49,12 +49,25 @@ function P.TradeWeights(voResourceData)
 			Buffer = 2,
 			BufferSaleCap = 10000}}
 
-	-- Buildings before trades: while a level of a resource building is being built in a German
-	-- core (BuildResourceShortfall), buy that resource only to cover the daily shortfall - no extra
-	-- above needs, no new trades once 25000 is stockpiled, and trades cancelled above 35000
+	-- Buildings before trades.
+	-- 1936 and 1937: energy, metal and rare materials come from the resource buildings
+	-- (BuildResourceShortfall), not trades - bought only while the stockpile is under 5000, only to
+	-- cover the daily shortfall, and trades cancelled once it is back above 7000. Crude oil trades
+	-- as usual.
+	-- From 1938: while a level of a resource building is being built in a German core, buy that
+	-- resource only to cover the daily shortfall - no extra above needs, no new trades once 25000
+	-- is stockpiled, and trades cancelled above 35000.
 	local lbOk, lsError = pcall(function()
+		local lbEarly = CCurrentGameState.GetCurrentDate():GetYear() <= 1937
 		for _, loDef in ipairs(RESOURCE_BUILDINGS) do
-			if CoreConstructionLevels(voResourceData.ministerCountry, CBuildingDataBase.GetBuilding(loDef.building)) > 0 then
+			if lbEarly then
+				if loDef.trade ~= "CRUDE_OIL" then
+					laResouces[loDef.trade] = laResouces[loDef.trade] or {}
+					laResouces[loDef.trade].Buffer = 0
+					laResouces[loDef.trade].BufferBuyCap = 5000
+					laResouces[loDef.trade].BufferCancelCap = 7000
+				end
+			elseif CoreConstructionLevels(voResourceData.ministerCountry, CBuildingDataBase.GetBuilding(loDef.building)) > 0 then
 				laResouces[loDef.trade] = laResouces[loDef.trade] or {}
 				laResouces[loDef.trade].Buffer = 0
 				laResouces[loDef.trade].BufferBuyCap = 25000
