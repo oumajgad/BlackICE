@@ -6,8 +6,9 @@
 --   first     the number of the oldest line the engine still keeps (it keeps the last 100,000)
 --   last      the number of the last line logged
 --   lines     the lines after the number given, oldest first: { number, time, kind, text } - the kind one of
---             info, warning, error and problem (a fault in the game's or a mod's files); the text may run over
---             several lines
+--             info, warning, error, problem (a fault in the game's or a mod's files) and script (a line a script
+--             sent through OpenHOI3.Log, which Utils.LUA_DEBUGOUT does beside writing lua_output.txt); the text
+--             may run over several lines
 -- It reads no game, so it is asked as the page draws, every frame, for what is new since the last line read - at
 -- most 5,000 a frame, so that the first opening, with BlackICE's 30,000 problems in the files, does not stall.
 --
@@ -21,12 +22,13 @@ local ImGui = OpenHOI3.ImGui
 local L = OpenHOI3.Localise
 local Kit = require('openhoi/pagekit')
 
-local KINDS = { "info", "warning", "error", "problem" }
+local KINDS = { "info", "warning", "error", "problem", "script" }
 local COLOURS = {
 	info = { 0.85, 0.85, 0.85, 1 },
 	warning = { 1.0, 0.85, 0.3, 1 },
 	error = { 1.0, 0.4, 0.4, 1 },
 	problem = { 1.0, 0.6, 0.25, 1 },
+	script = { 0.55, 0.8, 1.0, 1 },
 }
 
 -- As many lines as the engine keeps; past a quarter more, the oldest go.
@@ -42,7 +44,7 @@ local last = 0           -- the number of the last line read
 local first = 1          -- the number of the oldest line the engine still keeps
 local shown = {}         -- the lines that pass the filters, as places in lines
 local counts = {}        -- how many lines of each kind there are since the list was cleared
-local wanted = { info = true, warning = true, error = true, problem = true }
+local wanted = { info = true, warning = true, error = true, problem = true, script = true }
 local state = { filter = "" }
 local exclude = ""
 local follow = true
