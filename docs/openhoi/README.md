@@ -417,8 +417,11 @@ a name and no description.
 
 **Logs** (`script/openhoi/windows/engine/logs.lua`) shows every line the engine logs, from its start - what
 `openhoi3.log` and `openhoi3_validation.log` in the logs folder are given - in one list that follows the newest line
-while it is scrolled to the bottom. Each line has its time and is coloured by its kind: info, warnings, errors, and
-problems (faults in the game's or the mod's files, each with its file and line). A tick box for each kind, with its
+while it is scrolled to the bottom. Each line has its time and is coloured by its kind: info, warnings, errors,
+problems (faults in the game's or the mod's files, each with its file and line) and script - **what the mod's own
+scripts send with `Utils.LUA_DEBUGOUT`**, which on OpenHOI3 hands each line to the engine's `OpenHOI3.Log(text)`
+beside writing it to `lua_output.txt`. Those lines are kept in memory with the rest and are in neither log file.
+A tick box for each kind, with its
 count, shows or hides it; Filter keeps the lines holding a text and Exclude hides those holding another, both
 without case; Clear hides what was logged so far, Show all brings it back, and Copy puts the lines shown on the
 clipboard. A line of several - an engine error with where it was raised - shows its first, the rest in its tooltip.
@@ -652,6 +655,10 @@ G_OPENHOI_ENHANCED  -- true on OpenHOI3 in its enhanced mode
   where the script decides, not once as the scripts load - a value kept from then is the file's.
 - A parameter both engines need may be **declared twice** for as long as both are served: once for BiceLib in Lua,
   once for the enhanced mode in data. That duplication ends with version 16.
+- **Debug output goes through `Utils.LUA_DEBUGOUT`**, on both engines: it appends to `lua_output.txt` as it always
+  has, and on OpenHOI3 it also hands the line to `OpenHOI3.Log(text)`, which the Logs page shows under Script (the
+  Debug tab, above). That holds for every script - the AI's, a country's, a page's - and in a faithful game too.
+  Call `OpenHOI3.Log` directly only behind `OpenHOI3 ~= nil`.
 
 OpenHOI3 runs the mod's Lua on LuaJIT; `pairs` walks a table in another order than the original's Lua 5.1.4. Code
 whose result depends on that order was already fragile, and differs between the engines.
