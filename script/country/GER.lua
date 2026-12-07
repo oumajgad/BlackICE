@@ -1,44 +1,6 @@
 local P = {}
 AI_GER = P
 
--- A province's raw figures (thousandths): OpenHOI3 gives them itself, BiceLib reads them on the
--- original engine - the same lookup as BiceData.ProvinceBuildings.Details. nil when neither is there
--- or the id is not a province.
-local function ProvinceDetails(viProvinceId)
-	if OpenHOI3 ~= nil then
-		if OpenHOI3.ProvinceDetails ~= nil then
-			return OpenHOI3.ProvinceDetails(tonumber(viProvinceId))
-		end
-	elseif BiceLib ~= nil then
-		return BiceLib.GameInfo.getProvinceDetails(tonumber(viProvinceId))
-	end
-	return nil
-end
-
--- What the shortfall step builds for, in order of priority - rares, then oil and fuel, then
--- energy and metal (the IC cap is filled from the top): goods pool (looked up in CGoodsPool when
--- used, not while the file loads), building, the key of the yield in ProvinceDetails, and the key
--- of the resource in the trade AI's table. The refinery has no yield of its own: it goes in cores
--- with industry or an oil well, and fuel is left to the trade AI as before.
-local RESOURCE_BUILDINGS = {
-	{ goods = "_RARE_MATERIALS_", building = "sourcing_rares", yield = "rares", trade = "RARE_MATERIALS" },
-	{ goods = "_CRUDE_OIL_", building = "oil_well", yield = "oil", trade = "CRUDE_OIL" },
-	{ goods = "_FUEL_", building = "oil_refinery", refinery = true },
-	{ goods = "_ENERGY_", building = "coal_mining", yield = "energy", trade = "ENERGY" },
-	{ goods = "_METAL_", building = "steel_factory", yield = "metal", trade = "METAL" },
-}
-local SHORTFALL_LEVELS_AT_ONCE = 2		-- provinces building one resource building at the same time
-local SHORTFALL_QUEUE_SHARE = 0.25		-- buildings in the queue may cost at most this share of production IC
-
--- How many levels of the building are being built in the country's cores
-local function CoreConstructionLevels(voCountry, vcBuilding)
-	local liLevels = 0
-	for liProvinceId in voCountry:GetCoreProvinces() do
-		liLevels = liLevels + CCurrentGameState.GetProvince(liProvinceId):GetCurrentConstructionLevel(vcBuilding)
-	end
-	return liLevels
-end
-
 -- Start of Trade Weights
 function P.TradeWeights(voResourceData)
 	local laResouces = {
@@ -51,38 +13,6 @@ function P.TradeWeights(voResourceData)
 		FUEL = {
 			Buffer = 2,
 			BufferSaleCap = 10000}}
-
-	-- Buildings before trades.
-	-- 1936 and 1937: energy, metal and rare materials come from the resource buildings
-	-- (BuildResourceShortfall), not trades - bought only while the stockpile is under 5000, only to
-	-- cover the daily shortfall, and trades cancelled once it is back above 7000. Crude oil trades
-	-- as usual.
-	-- From 1938: while a level of a resource building is being built in a German core, buy that
-	-- resource only to cover the daily shortfall - no extra above needs, no new trades once 25000
-	-- is stockpiled, and trades cancelled above 35000.
-	local lbOk, lsError = pcall(function()
-		local lbEarly = CCurrentGameState.GetCurrentDate():GetYear() <= 1937
-		for _, loDef in ipairs(RESOURCE_BUILDINGS) do
-			if loDef.trade == nil then
-				-- the refinery: fuel trading is not changed
-			elseif lbEarly then
-				if loDef.trade ~= "CRUDE_OIL" then
-					laResouces[loDef.trade] = laResouces[loDef.trade] or {}
-					laResouces[loDef.trade].Buffer = 0
-					laResouces[loDef.trade].BufferBuyCap = 5000
-					laResouces[loDef.trade].BufferCancelCap = 7000
-				end
-			elseif CoreConstructionLevels(voResourceData.ministerCountry, CBuildingDataBase.GetBuilding(loDef.building)) > 0 then
-				laResouces[loDef.trade] = laResouces[loDef.trade] or {}
-				laResouces[loDef.trade].Buffer = 0
-				laResouces[loDef.trade].BufferBuyCap = 25000
-				laResouces[loDef.trade].BufferCancelCap = 35000
-			end
-		end
-	end)
-	if not lbOk then
-		Utils.LUA_DEBUGOUT("GER resource shortfall trade weights failed: " .. tostring(lsError))
-	end
 
 	return laResouces
 end
@@ -565,143 +495,31 @@ end
 
 -- END OF TECH RESEARCH OVERIDES
 
--- Resource shortfall: for each of rare materials, crude oil, fuel, energy and metal that Germany
--- produces less of than it uses (home production + convoyed in, trade not counted, against daily
--- use including conversion), keep up to SHORTFALL_LEVELS_AT_ONCE provinces building one level of
--- the matching building. The provinces are German cores that Germany owns and controls, not front
--- provinces, infra above 1, under level 10 and not already building it. The highest level goes
--- first, then the highest yield, so a province is maxed out level after level before the next is
--- started: the Lua API has no serial run for buildings (the last argument of
--- CConstructBuildingCommand does not make one), so each finished level is followed by the next. The yield is read from the province as BiceData.ProvinceBuildings.Details reads it
--- (OpenHOI3 or BiceLib), so cores with the resource but no building yet count; with neither there,
--- only cores that already have the building do. Nothing is queued while buildings in the queue
--- cost more than SHORTFALL_QUEUE_SHARE of production IC.
--- Called from P.ProductionWeights, which the production minister runs every tick before it
--- splits the IC, so this does not come out of the small Other share.
--- While a level is being built the trade AI stops buying that resource for the stockpile
--- (P.TradeWeights).
-local function BuildResourceShortfall(voProductionData)
-	local loCountry = voProductionData.ministerCountry
-	local loTag = voProductionData.ministerTag
-
-	-- Which resources are short and buildable
-	local laShort = {}
-	for _, loDef in ipairs(RESOURCE_BUILDINGS) do
-		local loResource = CResourceValues()
-		loResource:GetResourceValues(loCountry, CGoodsPool[loDef.goods])
-		if loResource.vDailyHome + loResource.vConvoyedIn < loResource.vDailyExpense then
-			local cBuilding = CBuildingDataBase.GetBuilding(loDef.building)
-			if voProductionData.TechStatus:IsBuildingAvailable(cBuilding) then
-				table.insert(laShort, { def = loDef, cBuilding = cBuilding, inProgress = 0, candidates = {} })
-			end
-		end
-	end
-	if table.getn(laShort) == 0 then
-		return
-	end
-
-	-- Never let buildings already in the queue take more than SHORTFALL_QUEUE_SHARE of production IC
-	local liQueuedBuildingIC = 0
-	for loBuildItem in loCountry:GetConstructions() do
-		if loBuildItem:IsBuilding() then
-			liQueuedBuildingIC = liQueuedBuildingIC + loBuildItem:GetCost():Get()
-		end
-	end
-	local liRoomIC = voProductionData.icAllocated * SHORTFALL_QUEUE_SHARE - liQueuedBuildingIC
-	if liRoomIC <= 0 then
-		return
-	end
-
-	local cInfra = CBuildingDataBase.GetBuilding("infra")
-	local cIndustry = CBuildingDataBase.GetBuilding("industry")
-	local cOilWell = CBuildingDataBase.GetBuilding("oil_well")
-	for liProvinceId in loCountry:GetCoreProvinces() do
-		local loProvince = CCurrentGameState.GetProvince(liProvinceId)
-		if loProvince:GetOwner() == loTag and loProvince:GetController() == loTag then
-			local loDetails = nil
-			local lbEligible = loProvince:GetBuilding(cInfra):GetMax():Get() > 1 and not(loProvince:IsFrontProvince(false))
-			if lbEligible then
-				loDetails = ProvinceDetails(liProvinceId)
-			end
-			for _, loRes in ipairs(laShort) do
-				local liBuilding = loProvince:GetCurrentConstructionLevel(loRes.cBuilding)
-				if liBuilding > 0 then
-					loRes.inProgress = loRes.inProgress + 1
-				elseif lbEligible then
-					local liLevel = loProvince:GetBuilding(loRes.cBuilding):GetMax():Get()
-					if liLevel < 10 then
-						local liYield = 0
-						if loRes.def.refinery then
-							liYield = loProvince:GetBuilding(cIndustry):GetMax():Get() + loProvince:GetBuilding(cOilWell):GetMax():Get()
-						elseif loDetails ~= nil then
-							liYield = loDetails[loRes.def.yield] or 0
-						elseif liLevel > 0 then
-							liYield = liLevel
-						end
-						if liYield > 0 then
-							table.insert(loRes.candidates, { id = liProvinceId, yield = liYield, level = liLevel })
-						end
-					end
-				end
-			end
-		end
-	end
-
-	for _, loRes in ipairs(laShort) do
-		table.sort(loRes.candidates, function(a, b)
-			if a.level ~= b.level then
-				return a.level > b.level
-			end
-			return a.yield > b.yield
-		end)
-		local liCost = loCountry:GetBuildCost(loRes.cBuilding):Get()
-		local i = 1
-		while loRes.inProgress < SHORTFALL_LEVELS_AT_ONCE and i <= table.getn(loRes.candidates)
-		and voProductionData.icAvailable > 0.1 and liRoomIC > 0 do
-			local liProvinceId = loRes.candidates[i].id
-			local constructCommand = CConstructBuildingCommand(loTag, loRes.cBuilding, liProvinceId, 1)
-			if constructCommand:IsValid() then
-				voProductionData.ministerAI:Post(constructCommand)
-				voProductionData.icAvailable = voProductionData.icAvailable - liCost
-				liRoomIC = liRoomIC - liCost
-				loRes.inProgress = loRes.inProgress + 1
-				Utils.LUA_DEBUGOUT("GER resource shortfall: queued " .. loRes.def.building .. " level " .. (loRes.candidates[i].level + 1) .. " in province " .. tostring(liProvinceId))
-			end
-			i = i + 1
-		end
-	end
-end
-
 -- Production Weights
 --   1.0 = 100% the total needs to equal 1.0
 function P.ProductionWeights(voProductionData)
 	local laArray
 
-	-- pcall so an error in it cannot end the production tick; it goes to lua_output.txt instead
-	local lbOk, lsError = pcall(BuildResourceShortfall, voProductionData)
-	if not lbOk then
-		Utils.LUA_DEBUGOUT("GER resource shortfall failed: " .. tostring(lsError))
-	end
+	if voProductionData.IsAtWar then
+		laArray = {
+			0.60, -- Land
+			0.25, -- Air
+			0.10, -- Sea
+			0.05}; -- Other
 
-	if  voProductionData.Year <= 1938 then
+	elseif  voProductionData.Year <= 1938 then
 		laArray = {
 			0.60, -- Land
 			0.325, -- Air
 			0.05, -- Sea
 			0.025}; -- Other
-	elseif  voProductionData.Year >= 1938 then
+	else
 		laArray = {
 			0.65, -- Land
 			0.225, -- Air
 			0.10, -- Sea
 			0.025}; -- Other
 	-- War time
-	elseif voProductionData.IsAtWar then
-		laArray = {
-			0.60, -- Land
-			0.25, -- Air
-			0.10, -- Sea
-			0.05}; -- Other
 	end
 
 	-- Less navy if player isn't an Ally Major (otherwise subs wreck ENG navy and favor player) (IC is diverted to land)
@@ -737,60 +555,58 @@ function P.LandRatio(voProductionData)
 	if voProductionData.humanTag == sovTag then
 		if voProductionData.Year <= 1939 or (voProductionData.Year ==1940 and voProductionData.Month <= 5) then
 			laArray = {
-				garrison_brigade = 8,
+				garrison_brigade = 3,
 				infantry_brigade = 16,
-				motorized_brigade = 2,
-				light_armor_brigade = 2,
+				motorized_brigade = 4,
+				light_armor_brigade = 1,
 				armor_brigade = 6,
-				heavy_armor_brigade = 1};
+				heavy_armor_brigade = 2};
 
 
 		else
 			laArray = {
-				garrison_brigade = 6,
-				infantry_brigade = 20,
-				ss_motorized_brigade = 0.4,
-				ss_infantry_brigade = 1,
-				ss_armor_brigade = 0.2,
-				light_armor_brigade = 1,
+				garrison_brigade = 4,
+				infantry_brigade = 12,
+				ss_infantry_brigade = 8,
+				ss_armor_brigade = 4,
 				motorized_brigade = 1,
 				mechanized_brigade = 4,
+				ss_mechanized_brigade = 4,
 				armor_brigade = 4,
-				heavy_armor_brigade = 1};
+				heavy_armor_brigade = 2};
 		end
 
 
 	elseif voProductionData.Year <= 1939 or (voProductionData.Year ==1940 and voProductionData.Month <= 5) then
 		laArray = {
-			garrison_brigade = 7,
-			infantry_brigade = 12,
-			motorized_brigade = 1,
-			light_armor_brigade = 1,
-			armor_brigade = 3,
-			heavy_armor_brigade = 0.5};
+			garrison_brigade = 4,
+			infantry_brigade = 16,
+			motorized_brigade = 4,
+			light_armor_brigade = 2,
+			armor_brigade = 4,
+			heavy_armor_brigade = 1};
 
 
-	elseif voProductionData.Year <= 1943 then
+	elseif voProductionData.Year <= 1941 then
 		laArray = {
 			garrison_brigade = 3,
 			infantry_brigade = 16,
-			ss_motorized_brigade = 0.1,
-			ss_infantry_brigade = 0.1,
-			ss_armor_brigade = 0.1,
+			ss_motorized_brigade = 1,
+			ss_infantry_brigade = 3,
+			ss_armor_brigade = 3,
 			motorized_brigade = 1,
-			mechanized_brigade = 1.5,
-			armor_brigade = 2.5,
+			mechanized_brigade = 2,
+			armor_brigade = 3,
 			heavy_armor_brigade = 0.5};
 	else
 		laArray = {
 			garrison_brigade = 3,
-			infantry_brigade = 4,
-			ss_motorized_brigade = 0.1,
-			ss_infantry_brigade = 0.1,
-			ss_armor_brigade = 0.15,
-			motorized_brigade = 1,
-			mechanized_brigade = 2,
-			armor_brigade = 3,
+			infantry_brigade = 12,
+			ss_motorized_brigade = 1,
+			ss_infantry_brigade = 3,
+			ss_armor_brigade = 4,
+			mechanized_brigade = 4,
+			armor_brigade = 2,
 			heavy_armor_brigade = 0.5};
 
 
@@ -887,7 +703,7 @@ function P.Build_motorized_brigade(vIC, viManpowerTotal, voType, voProductionDat
 
 		voType.TransportMain = "truck_transport"
 		voType.TertiaryMain = "division_hq_standard"
-		voType.first = "anti_tank_brigade"
+		voType.first = "tank_destroyer_brigade"
 		voType.second = "artillery_brigade"
 		voType.third = "armored_car_brigade"
 		voType.SecondaryMain = "motorized_engineer_brigade"
@@ -896,11 +712,10 @@ function P.Build_motorized_brigade(vIC, viManpowerTotal, voType, voProductionDat
 
 		else
 
-
 		voType.TransportMain = "truck_transport"
 		voType.TertiaryMain = "division_hq_standard"
-		voType.first = "tank_destroyer_brigade"
-		voType.second = "artillery_brigade"
+		voType.first = "medium_tank_destroyer_brigade"
+		voType.second = "sp_artillery_brigade"
 		voType.third = "armored_car_brigade"
 		voType.fourth = "motorized_engineer_brigade"
 		voType.Support = 0
@@ -913,26 +728,25 @@ end
 
 function P.Build_mechanized_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
 
-	if (voProductionData.Year <= 1940) then
+	if (voProductionData.Year <= 1939) then
 
 		voType.TransportMain = "hftrack_transport"
 		voType.TertiaryMain = "division_hq_standard"
-		voType.first = "tank_destroyer_brigade"
+		voType.first = "medium_tank_destroyer_brigade"
 		voType.second = "sp_artillery_brigade"
 		voType.third = "armored_car_brigade"
 		voType.fourth = "motorized_engineer_brigade"
 		voType.Support = 0
 		voType.SupportVariation = 0
 
-	else
-
+	elseif (voProductionData.Year >= 1940) then
 
 		voType.TransportMain = "hftrack_transport"
 		voType.TertiaryMain = "division_hq_standard"
 		voType.first = "medium_tank_destroyer_brigade"
-		voType.second = "artillery_brigade"
+		voType.second = "sp_artillery_brigade"
 		voType.third = "assault_gun_brigade"
-		voType.fourth = "motorized_engineer_brigade"
+		voType.fourth = "armored_engineer_brigade"
 		voType.Support = 0
 		voType.SupportVariation = 0
 	end
@@ -940,11 +754,24 @@ function P.Build_mechanized_brigade(vIC, viManpowerTotal, voType, voProductionDa
 	return Support.CreateUnit(voType, vIC, viUnitQuantity, voProductionData)
 end
 
+function P.Build_ss_mechanized_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
+
+		voType.TransportMain = "hftrack_transport"
+		voType.TertiaryMain = "division_hq_ss_veteran"
+		voType.first = "ss_tank_destroyer_brigade"
+		voType.second = "ss_sp_artillery_brigade"
+		voType.third = "assault_gun_brigade"
+		voType.fourth = "ss_armored_engineer_brigade"
+		voType.Support = 0
+		voType.SupportVariation = 0
+
+	return Support.CreateUnit(voType, vIC, viUnitQuantity, voProductionData)
+end
+
+
 function P.Build_armor_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
 
 	local sovTag = CCountryDataBase.GetTag("SOV")
-
-
 
 	if voProductionData.humanTag == sovTag then
 		voType.TransportMain = "hftrack_transport"
@@ -961,23 +788,22 @@ function P.Build_armor_brigade(vIC, viManpowerTotal, voType, voProductionData, v
 
 		voType.TransportMain = "truck_transport"
 		voType.TertiaryMain = "division_hq_standard"
-		voType.first = "motorized_infantry_bat"
+		voType.first = "motorized_infantry_brigade"
 		voType.second = "artillery_brigade"
 		voType.third = "armored_car_brigade"
-		voType.SecondaryMain = "anti_tank_brigade"
+		voType.SecondaryMain = "tank_destroyer_brigade"
 
 		voType.Support = 0
 		voType.SupportVariation = 0
 
 	else
 
-
 		voType.TransportMain = "hftrack_transport"
 		voType.TertiaryMain = "division_hq_standard"
 		voType.first = "mechanized_brigade"
-		voType.second = "sp_artillery_brigade"
-		voType.third = "tank_destroyer_brigade"
-		voType.SecondaryMain = "assault_gun_brigade"
+		voType.SecondaryMain = "sp_artillery_brigade"
+		voType.third = "armored_engineer_brigade"
+		voType.fifth = "medium_tank_destroyer_brigade"
 
 		voType.Support = 0
 		voType.SupportVariation = 0
@@ -990,12 +816,11 @@ end
 function P.Build_heavy_armor_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
 	local sovTag = CCountryDataBase.GetTag("SOV")
 
-
 	if voProductionData.humanTag == sovTag then
 		voType.SecondaryMain = "mechanized_brigade"
 		voType.TransportMain = "hftrack_transport"
 		voType.TertiaryMain = "division_hq_veteran"
-		voType.second = "sp_artillery_brigade"
+		voType.second = "heavy_artillery_brigade"
 		voType.third = "medium_tank_destroyer_brigade"
 		voType.fourth = "armored_engineer_brigade"
 		voType.Support = 0
@@ -1006,7 +831,7 @@ function P.Build_heavy_armor_brigade(vIC, viManpowerTotal, voType, voProductionD
 		voType.TransportMain = "hftrack_transport"
 		voType.TertiaryMain = "division_hq_veteran"
 		voType.second = "sp_artillery_brigade"
-		voType.third = "heavy_tank_destroyer_brigade"
+		voType.third = "assault_gun_brigade"
 		voType.fourth = "armored_engineer_brigade"
 		voType.Support = 0
 		voType.SupportVariation = 0
@@ -1023,7 +848,7 @@ function P.Build_light_armor_brigade(vIC, viManpowerTotal, voType, voProductionD
 		voType.TransportMain = "truck_transport"
 		voType.TertiaryMain = "division_hq_standard"
 		voType.first = "motorized_brigade"
-		voType.second = "artillery_brigade"
+		voType.second = "sp_artillery_brigade"
 		voType.fourth = "motorized_engineer_brigade"
 
 		voType.Support = 0
@@ -1035,11 +860,11 @@ end
 
 function P.Build_infantry_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
 
-	if (voProductionData.Year <= 1938) then
+	if (voProductionData.Year <= 1940) then
 
 		voType.TransportMain = "horse_transport"
 		voType.TertiaryMain = "division_hq_standard"
-		voType.first = "anti_tank_brigade"
+		voType.first = "mixed_support_brigade"
 		voType.second = "medium_artillery_brigade"
 		voType.third = "heavy_anti_air_brigade"
 		voType.SecondaryMain = "engineer_brigade"
@@ -1048,7 +873,6 @@ function P.Build_infantry_brigade(vIC, viManpowerTotal, voType, voProductionData
 		voType.SupportVariation = 0
 
 		else
-
 
 		voType.TransportMain = "horse_transport"
 		voType.TertiaryMain = "division_hq_standard"
@@ -1059,24 +883,35 @@ function P.Build_infantry_brigade(vIC, viManpowerTotal, voType, voProductionData
 
 		voType.Support = 0
 		voType.SupportVariation = 0
-	end
 
+		end
 	return Support.CreateUnit(voType, vIC, viUnitQuantity, voProductionData)
 end
 
 function P.Build_ss_infantry_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
 
-	if (math.random(100) < 33) then
-		voType.SecondaryMain = "ss_heavy_armor_brigade"
 		voType.TransportMain = "horse_transport"
-		voType.TertiaryMain = "division_hq_ss_standard"
-	else
-		voType.SecondaryMain = "ss_anti_tank_brigade"
-		voType.TransportMain = "horse_transport"
-		voType.TertiaryMain = "division_hq_ss_standard"
-	end
+		voType.TertiaryMain = "division_hq_ss_veteran"
+		voType.first = "ss_tank_destroyer_brigade"
+		voType.second = "ss_heavy_artillery_brigade"
+		voType.SecondaryMain = "ss_engineer_brigade"
+		voType.fourth = "ss_mixed_support_brigade"
 
-		voType.Support = 3
+		voType.Support = 0
+		voType.SupportVariation = 0
+
+	return Support.CreateUnit(voType, vIC, viUnitQuantity, voProductionData)
+end
+
+function P.Build_ss_armor_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
+
+		voType.TransportMain = "hftrack_transport"
+		voType.TertiaryMain = "division_hq_ss_elite"
+		voType.first = "ss_mechanized_brigade"
+		voType.SecondaryMain = "ss_sp_artillery_brigade"
+		voType.third = "ss_armored_engineer_brigade"
+		voType.fifth = "ss_tank_destroyer_brigade"
+		voType.Support = 0
 		voType.SupportVariation = 0
 
 	return Support.CreateUnit(voType, vIC, viUnitQuantity, voProductionData)
@@ -1099,17 +934,6 @@ end
 -- Never build and underground
 function P.Build_Underground(ic, voProductionData)
 	return ic, false
-end
-
--- Never build industry: building IC goes to rares, oil and fuel (BuildResourceShortfall) instead.
--- Build_Industry stops the minister's industry pick; the empty province list also stops the
--- industry it builds in place of a mine when a resource is in surplus.
-function P.Build_Industry(ic, voProductionData)
-	return ic, false
-end
-
-function P.PrvForBuildingIndustry(voProductionData)
-	return {}, true
 end
 
 -- Have Germany Fortify the French Line
