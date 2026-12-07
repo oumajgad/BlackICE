@@ -201,7 +201,8 @@ class OpenHoiTest(unittest.TestCase):
                       element + "openhoi_unscaled = { panel }\n")
         cls.mod.write("interface/page.gui", element)
         cls.mod.write("common/openhoi_enhanced.txt",
-                      "without = { southern_seasons }\nwithot = { debt_repaid }\n")
+                      "without = { southern_seasons }\nwithot = { debt_repaid }\n"
+                      "lua_encoding = \"game\"\n")
         cls.mod.write("common/openhoi_headless.txt", dedent("""
             player = GER
             decisions = { Black_ICE }

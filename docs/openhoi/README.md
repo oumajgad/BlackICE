@@ -26,6 +26,21 @@ without = { minister_tech_decay }
 The file's own comments list the fixes by name. A fix named here that the engine does not know is reported in
 OpenHOI3's log.
 
+**A submod may have a file of its own.** `without` is taken from the frontmost mod's file that has the key, so a
+submod's file without it leaves this mod's list standing, and one with it replaces the list for both.
+
+**A mod's own Lua under `script/openhoi/`** - its window pages and Wiki articles - **is saved as UTF-8**, as an editor
+saves it. OpenHOI3 makes each of those files the game's character set as it reads it: GBK in a game whose interface
+files declare `charset = "GB2312"` (a Chinese translation), Windows-1252 in any other. A character the game's set
+cannot hold is a question mark, reported with its file and line. A mod that writes that Lua in the game's character set
+instead, like its localisation, says so in its own file - each mod's for itself:
+
+```
+lua_encoding = "game"
+```
+
+BlackICE's own pages are plain ASCII, the same either way.
+
 The `.mod` file of a release also carries `engine = "openhoi3-<x>"`, which names the engine release the mod ships
 (`releaseCommon.ENGINE_VERSION`; see [the installer](../../installer/README.md)). A test build - the version
 `GitHub` - ships the engine's newest build instead, the release `latest` of the engine's repository, and its `.mod`

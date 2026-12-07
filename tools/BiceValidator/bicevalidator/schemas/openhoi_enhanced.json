@@ -6,7 +6,7 @@
     "common/openhoi_enhanced.txt"
   ],
   "doc": "docs/openhoi/README.md",
-  "source": "OpenHOI3's CRulesReader (lib/OpenHOI3.Content/Rules) and docs/enhanced.md, The shape: the file's being there turns the enhanced mode on, `without` names the fixes the mod goes without, and anything else is reported in OpenHOI3's log. The names of the fixes are not checked here - that engine reports one it does not have.",
+  "source": "OpenHOI3's CRulesReader (lib/OpenHOI3.Content/Rules) and docs/enhanced.md, The shape: the file's being there turns the enhanced mode on, `without` names the fixes the game goes without - taken from the frontmost mod's file that has the key - `lua_encoding` says what the mod's own Lua under script/openhoi/ is written in - UTF-8 unless it says `game` - for its own files alone (docs/mechanics/interface.md, section 6), and anything else is reported in OpenHOI3's log. The names of the fixes are not checked here - that engine reports one it does not have.",
   "root": "file",
   "blocks": {
     "file": {
@@ -16,7 +16,12 @@
       "keys": {
         "without": {
           "value": "list:text",
-          "desc": "the fixes the mod goes without, by name; every other fix is on",
+          "desc": "the fixes the mod goes without, by name; every other fix is on. A submod's file without this key leaves its parent's list standing; one with it replaces the list",
+          "confidence": "confirmed"
+        },
+        "lua_encoding": {
+          "value": "one of:utf-8|game",
+          "desc": "what the mod's own Lua under script/openhoi/ is saved as. UTF-8, the rule where the key is not given: OpenHOI3 makes each file the game's character set as it reads it - GBK in a game that declares GB2312, Windows-1252 in any other. `game`: written in the game's character set already, and run as its bytes",
           "confidence": "confirmed"
         }
       }
