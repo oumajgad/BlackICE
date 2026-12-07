@@ -338,6 +338,23 @@
 #                            November 1941, sent to Liverpool each evening and
 #                            to Sunderland each noon.
 #
+# Two of 2026-12-07, from a tester's look at the weather defines:
+#
+#   land_cold_from_threshold the cold in a land battle is counted from
+#                            LANDLOWTEMPERATURETHRESHOLD: (threshold -
+#                            temperature) / 20 x LANDLOWTEMPERATUREIMPACT,
+#                            nought at the threshold. The original adds the
+#                            threshold to the temperature, so -5 and 0.6 give
+#                            30% the moment it is under -5, and a threshold
+#                            above nought is a bonus. BiceLib:
+#                            BytePatches.fixLandColdFromThreshold
+#   land_heat_by_degrees     the heat grows the same way: (temperature -
+#                            LANDHIGHTEMPERATURETHRESHOLD) / 20 x
+#                            LANDHIGHTEMPERATUREIMPACT, where the original
+#                            takes the define whole at any heat - 0.05 is a
+#                            quarter of a percent a degree with it. BiceLib:
+#                            ComplexPatches.fixLandHeatByDegrees
+#
 # The lines the engine writes that the original does not - a leader's highest skill, what a load_oob file
 # would do, a unit's figures and damage in a battle, the designer's paradrop and combined arms lines - are
 # switched on by their texts being in localisation/openhoi/texts.csv, and are no fixes.

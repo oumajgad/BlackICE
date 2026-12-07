@@ -80,6 +80,12 @@ if mod then
     BiceLib.BytePatches.disableInterAiExpeditionaries()
     BiceLib.BytePatches.historicalModelLogicFix()
     BiceLib.BytePatches.seaTerrainColourInSimplifiedMapMode()
+    -- The cold in a land battle counts from LANDLOWTEMPERATURETHRESHOLD: (threshold -
+    -- temperature) / 20 x LANDLOWTEMPERATUREIMPACT, nought at the threshold. The game adds
+    -- the threshold instead, so a negative one starts with a step and a positive one is a
+    -- bonus. With it -5 and 0.6 give nothing at -5 and 15% at -10, where the game gives 30%
+    -- the moment it is under -5.
+    BiceLib.BytePatches.fixLandColdFromThreshold()
 
     -- Complex Patches
     BiceLib.ComplexPatches.fixOffMapIC()
@@ -99,6 +105,10 @@ if mod then
     -- and thresholds - never above the game's own capacity, and never into the energy
     -- industry needs that day. The AI converts as the game does.
     BiceLib.ComplexPatches.customResourceConversion()
+    -- The heat in a land battle grows by degrees as the fixed cold does: (temperature -
+    -- LANDHIGHTEMPERATURETHRESHOLD) / 20 x LANDHIGHTEMPERATUREIMPACT, where the game takes the
+    -- define whole at any heat. With it 0.05 is a quarter of a percent a degree above 35.
+    BiceLib.ComplexPatches.fixLandHeatByDegrees()
 
     -- Effect texts
     -- Fills $UNIT$, $LOCATION$ and $WHERE$ in KILL_LEADER_EFFECT. Switching this off

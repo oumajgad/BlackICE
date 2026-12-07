@@ -204,3 +204,35 @@ bool Patches::seaTerrainColourInSimplifiedMapMode(uintptr_t moduleBase) {
     const Site sites[] = { { 0x266E74, vanilla, patched, 10 } };
     return apply(moduleBase, "seaTerrainColourInSimplifiedMapMode", sites, 1);
 }
+
+/**
+ * Makes the cold in a land battle count from its threshold.
+ *
+ * `CWeather::LandCombatEffect` (`0xB4000`) adds, below `LANDLOWTEMPERATURETHRESHOLD`,
+ *
+ *     -(threshold + temperature) / 20 x LANDLOWTEMPERATUREIMPACT x (1 - winter_effects)
+ *
+ * which adds the threshold where it should take the temperature from it. So a threshold
+ * below nought starts the penalty with a step, twice the threshold's twentieth - BlackICE's
+ * -5 and 0.6 give 30% the moment it is under -5 - and **a threshold above nought is a bonus
+ * to the attack** from the threshold turned about up to the threshold: 5 and 1.3 give 52%
+ * better at 3 degrees, and the penalty starts only under -5.
+ *
+ * The term is worked out as `mov eax, [threshold]; add eax, edi; push 0; neg eax`, EDI the
+ * temperature. The patch makes the `add` a `sub` - the opcode byte - and the `neg` two nops,
+ * so it is `(threshold - temperature) / 20`: nought at the threshold, a twentieth of the
+ * define for each degree under it, whichever side of nought the threshold is. The rest of
+ * the term, `winter_effects` with it, is vanilla's.
+ *
+ * Movement is not touched: below the threshold it is slowed by `COLDMOVEMENTMODIFIER` whole,
+ * which reads the same threshold. reversing/findings/FINDINGS-weather.md, *The land effect,
+ * term by term*, has the function and the site.
+ */
+bool Patches::fixLandColdFromThreshold(uintptr_t moduleBase) {
+    // add eax, edi; push 0; neg eax
+    static const BYTE vanilla[6] = { 0x03, 0xC7, 0x6A, 0x00, 0xF7, 0xD8 };
+    // sub eax, edi; push 0; nop; nop
+    static const BYTE patched[6] = { 0x2B, 0xC7, 0x6A, 0x00, 0x90, 0x90 };
+    const Site sites[] = { { 0xB405A, vanilla, patched, 6 } };
+    return apply(moduleBase, "fixLandColdFromThreshold", sites, 1);
+}

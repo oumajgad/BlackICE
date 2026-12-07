@@ -40,6 +40,7 @@
 #include <Hooks/MaxInfrastructure.hpp>
 #include <Hooks/NavyScreenPenalty.hpp>
 #include <Hooks/OffmapIc.hpp>
+#include <Hooks/LandHeatByDegrees.hpp>
 #include <Hooks/OobLeaderRanks.hpp>
 #include <Hooks/PlaceUnresearchedBuildings.hpp>
 #include <Hooks/QueuedHistoricalModel.hpp>
@@ -441,6 +442,14 @@ __declspec(dllexport) int fixOffMapIC(lua_State* L)
     return reportInstall(L, "fixOffMapIC", Hooks::OffmapIc::install(), Hooks::OffmapIc::status());
 }
 
+/**@brief the heat in a land battle a twentieth of LANDHIGHTEMPERATUREIMPACT for each degree
+   above its threshold, where vanilla takes the define whole; see Hooks/LandHeatByDegrees.hpp*/
+__declspec(dllexport) int fixLandHeatByDegrees(lua_State* L)
+{
+    return reportInstall(L, "fixLandHeatByDegrees",
+        Hooks::LandHeatByDegrees::install(), Hooks::LandHeatByDegrees::status());
+}
+
 /**@brief lets a finished building be placed whether or not it is researched, every other
    check the game makes still made; see Hooks/PlaceUnresearchedBuildings.hpp*/
 __declspec(dllexport) int enablePlacingNonResearchedBuildings(lua_State* L)
@@ -514,6 +523,11 @@ __declspec(dllexport) int seaTerrainColourInSimplifiedMapMode(lua_State* L)
 {
     return reportPatch(L, "seaTerrainColourInSimplifiedMapMode",
         &Patches::seaTerrainColourInSimplifiedMapMode);
+}
+
+__declspec(dllexport) int fixLandColdFromThreshold(lua_State* L)
+{
+    return reportPatch(L, "fixLandColdFromThreshold", &Patches::fixLandColdFromThreshold);
 }
 
 
@@ -1145,6 +1159,7 @@ namespace {
         {"disableInterAiExpeditionaries", disableInterAiExpeditionaries},
         {"historicalModelLogicFix", historicalModelLogicFix},
         {"seaTerrainColourInSimplifiedMapMode", seaTerrainColourInSimplifiedMapMode},
+        {"fixLandColdFromThreshold", fixLandColdFromThreshold},
     };
 
     const Function COMPLEX_PATCHES[] = {
@@ -1153,6 +1168,7 @@ namespace {
         {"fixQueuedHistoricalModel", fixQueuedHistoricalModel},
         {"fixMaxInfrastructure", fixMaxInfrastructure},
         {"customResourceConversion", customResourceConversion},
+        {"fixLandHeatByDegrees", fixLandHeatByDegrees},
     };
 
     const Function EVENTS[] = {

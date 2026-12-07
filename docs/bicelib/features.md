@@ -95,11 +95,13 @@ whenever the overlay is enabled, which it is in the mod as committed
 | `BytePatches.disableInterAiExpeditionaries` | rule | on | the AI's expeditions pass neither lends units nor gives loaned ones back |
 | `BytePatches.historicalModelLogicFix` | fix | on | a historical model that needs unresearched technology loses to any that does not |
 | `BytePatches.seaTerrainColourInSimplifiedMapMode` | interface | on | the Simplified Terrain map mode colours the sea too |
+| `BytePatches.fixLandColdFromThreshold` | fix | on | the cold in a land battle is counted from `LANDLOWTEMPERATURETHRESHOLD`, with no step and no bonus |
 | `ComplexPatches.fixOffMapIC`, `GameInfo.getCountryOffmapIc` | fix | on | a country-level `ic` modifier counts as off-map IC; Lua can read the figure |
 | `ComplexPatches.enablePlacingNonResearchedBuildings` | rule | on | a finished building may be placed without its technology; every other placing test stands |
 | `ComplexPatches.fixQueuedHistoricalModel` | fix | on | a queued brigade's `historical_model` gets a level for every technology, so none shifts |
 | `ComplexPatches.fixMaxInfrastructure` | fix | on | a province's maximum infrastructure stays its `infra` building's figure, whatever other infrastructure building it has |
 | `ComplexPatches.customResourceConversion`, `GameInfo.getCountryResourceConversion` | rule | on | a played country sets its own daily energy-to-oil and oil-to-fuel conversion through country variables |
+| `ComplexPatches.fixLandHeatByDegrees` | rule | on | the heat in a land battle grows by degrees above `LANDHIGHTEMPERATURETHRESHOLD` instead of being flat |
 | `Units.setCorpsUnitLimit`, `setArmyUnitLimit`, `setArmyGroupUnitLimit` | rule | on | how many units a corps, army and army group may command, by default and per country; the mod raises it by technology |
 | `Units.addCommandLimitTrait` | rule | off | leader traits that raise or lower that limit |
 | `Navy.setScreenPenalty`, `setScreensPerCapitalRatio` | rule | off | a flat capital-ship penalty below a set ratio of screens, in place of the sliding scale |
@@ -239,7 +241,7 @@ Switch: each feature below is switched on by one Lua call, made by the mod's `sc
 **How a switch behaves** - `script/bicelib_lua.lua` is required by the mod's `autoexec.lua` in every Lua state the game creates, and its top-level block makes every call again each time. Every switch is therefore written to be called repeatedly: the first call that succeeds puts the feature in place for the rest of the process, and later calls do nothing and answer true. (source)
 
 - **Process-wide, not per game.** A feature stays on from the call until the game exits: across the main menu, every load, every new game. None of the features in this part can be switched off again, except where a section says so. (source)
-- **Checked before anything is changed.** Each feature first verifies that the game code it stands on is exactly the code of the one executable it was written for; if not, it changes nothing, prints an error line to the debug console and answers false. The five "byte patches" also accept code that already carries the change (an executable patched on disk) and count that as done. A feature is never left half applied by a failed check. (source)
+- **Checked before anything is changed.** Each feature first verifies that the game code it stands on is exactly the code of the one executable it was written for; if not, it changes nothing, prints an error line to the debug console and answers false. The six "byte patches" also accept code that already carries the change (an executable patched on disk) and count that as done. A feature is never left half applied by a failed check. (source)
 - **Return value.** Every switch returns a boolean - true when the feature is in place - except the `BiceLib.Units` and `BiceLib.Navy` setters, which return nothing on success and false only when their hook could not be installed. The README documents no return value for most of them. (source)
 - **Same on every machine.** The mod's Lua is the same on every machine of a multiplayer game, so every machine has the same switches on. Every rule in this part reads only game state that all machines hold alike and runs inside passes all machines run, unless its section says otherwise. A game in which one player ran a different BiceLib, or different switches, would diverge. (source for the mechanism; comment for the claim that it holds in play, except where a section records a test)
 - **Nothing here is stored in the savegame** beyond what the game itself stores. Where a feature keeps figures of its own outside the save, its section says what is lost or rebuilt on a load.
@@ -335,6 +337,23 @@ Switch: `BiceLib.BytePatches.seaTerrainColourInSimplifiedMapMode()`
 **Multiplayer and saves** - display only, local.
 
 **Where the player sees it** - the map, in the Simplified Terrain map mode.
+
+### `BiceLib.BytePatches.fixLandColdFromThreshold()`
+
+Kind: fix
+Switch: `BiceLib.BytePatches.fixLandColdFromThreshold()`
+
+**What the original does without it** - the weather's penalty on a land unit's attack has three terms: rain, cold and heat. Below `LANDLOWTEMPERATURETHRESHOLD` the cold term is `-(threshold + temperature) / 20 x LANDLOWTEMPERATUREIMPACT x (1 - the country's winter_effects)`, so it adds the threshold where it should take the temperature from it. A threshold below 0 starts the penalty with a step of twice the threshold's twentieth: BlackICE's -5 and 0.6 give 30% the moment the temperature is under -5. A threshold above 0 is a **bonus** to the attack from minus the threshold up to the threshold: 5 and 1.3 give a 52% better attack at 3 degrees, and the penalty starts only under -5 (reversing/findings/FINDINGS-weather.md, *The land effect, term by term*; found by a tester, 2026-12-07). (findings)
+
+**What the feature does** - the term becomes `(threshold - temperature) / 20 x LANDLOWTEMPERATUREIMPACT x (1 - winter_effects)`: 0 at the threshold and a twentieth of the define for each degree below it, whichever side of 0 the threshold is. The rest of the weather's penalty is unchanged, and so is movement, which below the same threshold is slowed by `COLDMOVEMENTMODIFIER` whole. Every use of the penalty follows it, the AI's estimate of a battle included. (source)
+
+**Inputs a mod gives it** - the two defines. A mod's figures tuned to the original's step have to be set again: -5 and 0.6 give 0 at -5 and 15% at -10.
+
+**When it applies** - once per process; from the next battle hour. Cannot be switched off.
+
+**Multiplayer and saves** - a pure function of the province's weather, the defines and the country's modifiers. Nothing kept.
+
+**Where the player sees it** - the weather line of a unit's modifiers in a land battle.
 
 ### `BiceLib.ComplexPatches.fixOffMapIC()` and `BiceLib.GameInfo.getCountryOffmapIc(tag)`
 
@@ -491,6 +510,23 @@ The game's second stop (a year of incoming crude oil and twice the crude oil hel
 **Multiplayer and saves** - every machine runs the daily pass, and the decision reads only what all hold alike: the variables, who plays which country, the stockpile, the IC and the technology; integer arithmetic only. The variables are set by events and decisions, which run everywhere, or by the game's set-variable command, which is broadcast (comment). The settings are ordinary country variables and are saved with the game; nothing is kept outside it. A country that passes from a player to the AI (or back) changes rule from the next daily pass.
 
 **Where the player sees it** - the stockpile and the daily resource ledger; the settings on the overlay's Resource Conversion page and in the covert operation's events.
+
+### `BiceLib.ComplexPatches.fixLandHeatByDegrees()`
+
+Kind: rule
+Switch: `BiceLib.ComplexPatches.fixLandHeatByDegrees()`
+
+**What the original does without it** - above `LANDHIGHTEMPERATURETHRESHOLD` the weather's penalty on a land unit's attack adds `LANDHIGHTEMPERATUREIMPACT` **whole**, at one degree over the threshold as at twenty, less the country's `jungle_effects` share on ground whose terrain has a positive `humidity` (reversing/findings/FINDINGS-weather.md, *The land effect, term by term*). (findings)
+
+**What the feature does** - the heat term becomes `(temperature - threshold) / 20 x LANDHIGHTEMPERATUREIMPACT`, then less the `jungle_effects` share as before: 0 at the threshold and a twentieth of the define for each degree above it, the same rule as the cold under `fixLandColdFromThreshold`. Every use of the penalty follows it, the AI's estimate of a battle included. (source)
+
+**Inputs a mod gives it** - the two defines. A define tuned as a flat penalty has to be set again: 0.05 becomes a quarter of a percent a degree; 0.2 above 30 gives 1% at 31 and 20% at 50.
+
+**When it applies** - once per process; from the next battle hour. Cannot be switched off.
+
+**Multiplayer and saves** - a pure function of the province's weather, the defines and the country's modifiers. Nothing kept.
+
+**Where the player sees it** - the weather line of a unit's modifiers in a land battle.
 
 ### `BiceLib.Units.setCorpsUnitLimit`, `setArmyUnitLimit`, `setArmyGroupUnitLimit`, `addCommandLimitTrait` - how many units a command may hold
 
@@ -4631,8 +4667,8 @@ functions of its own and fourteen sub-tables. (source)
 | `Leaders` | `addRankSpecificTrait`, `activateRankSpecificTraits`, `checkRankSpecificTraitsConsistency`, `activateLeaderListShowMaxSkill`, `activateLeaderListShowMaxSkillSelected`, `activateCtrlUnassignSelected`, `activateOobLeaderRanks`, `activateHistoryLeaderRanks`, `addTraitToLeader`, `getLeaderDetails` | `activateCtrlUnassignSelected` is **missing** from the README; the README lists `activateLeaderPromotionSkillLoss`, which is **not registered** (deleted) |
 | `Units` | `setCorpsUnitLimit`, `setArmyUnitLimit`, `setArmyGroupUnitLimit`, `addCommandLimitTrait` | all four listed |
 | `Navy` | `setScreenPenalty`, `setScreensPerCapitalRatio` | both listed |
-| `BytePatches` | `fixMinisterTechDecay`, `disableWarExhaustionNeutralityReset`, `disableInterAiExpeditionaries`, `historicalModelLogicFix`, `seaTerrainColourInSimplifiedMapMode` | all five listed |
-| `ComplexPatches` | `fixOffMapIC`, `enablePlacingNonResearchedBuildings`, `fixQueuedHistoricalModel`, `fixMaxInfrastructure`, `customResourceConversion` | all five listed |
+| `BytePatches` | `fixMinisterTechDecay`, `disableWarExhaustionNeutralityReset`, `disableInterAiExpeditionaries`, `historicalModelLogicFix`, `seaTerrainColourInSimplifiedMapMode`, `fixLandColdFromThreshold` | all six listed |
+| `ComplexPatches` | `fixOffMapIC`, `enablePlacingNonResearchedBuildings`, `fixQueuedHistoricalModel`, `fixMaxInfrastructure`, `customResourceConversion`, `fixLandHeatByDegrees` | all six listed |
 | `Events` | `rebuildCandidates` | the whole table is **missing** from the README |
 | `EffectTexts` | `activateKillLeaderVariables`, `activateLoadOobDetails`, `activateTriggerIndent`, `activateTriggerScroll` | all four listed |
 | `Tooltips` | `activateManpowerBreakdown`, `activateCombatUnitStats`, `activateParadropLine`, `activateCombinedArmsLine` | `activateParadropLine` and `activateCombinedArmsLine` are **missing** from the README |

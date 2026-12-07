@@ -297,6 +297,17 @@ Patches which only need a few bytes to be changed.
       map styles. This puts Simplified into the set that uses it.
     * **Params**: /
     * **Return values**: /
+* **fixLandColdFromThreshold()**
+    * The cold penalty in a land battle adds `LANDLOWTEMPERATURETHRESHOLD` to the
+      temperature where it should take the temperature from it: `-(threshold + temperature)
+      / 20 x LANDLOWTEMPERATUREIMPACT`. A threshold below 0 starts the penalty with a step
+      (BlackICE's -5 and 0.6: 30% the moment it is under -5), and a threshold above 0 is a
+      **bonus** from minus the threshold up to the threshold.
+    * This makes it `(threshold - temperature) / 20 x LANDLOWTEMPERATUREIMPACT`: 0 at the
+      threshold and a twentieth of the define for each degree below it, whichever side of 0
+      the threshold is. `winter_effects` still takes its share off. Movement is not changed.
+    * **Params**: /
+    * **Return values**: /
 
 ## BiceLib.ComplexPatches
 Patches which require some extra logic and hooking.
@@ -370,6 +381,18 @@ Patches which require some extra logic and hooking.
       sections 4, 6 and 7, has the reading.
     * **Params**: /
     * **Return values**: true if both conversions were patched
+* **fixLandHeatByDegrees()**
+    * The heat penalty in a land battle is `LANDHIGHTEMPERATUREIMPACT` whole at any
+      temperature above `LANDHIGHTEMPERATURETHRESHOLD`, one degree over as twenty.
+    * This makes it `(temperature - threshold) / 20 x LANDHIGHTEMPERATUREIMPACT`: 0 at the
+      threshold and a twentieth of the define for each degree above it - the same rule as
+      the cold with `BytePatches.fixLandColdFromThreshold()`. `jungle_effects` still takes
+      its share off on humid ground. So a define tuned as a flat penalty has to be set again:
+      0.05 becomes a quarter of a percent a degree.
+    * Hooks/LandHeatByDegrees.hpp has the details; reversing/findings/FINDINGS-weather.md,
+      *The land effect, term by term*, has the reading.
+    * **Params**: /
+    * **Return values**: true if it was installed
 
 ## BiceLib.Events
 * **rebuildCandidates()**

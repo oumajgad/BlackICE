@@ -27,4 +27,5 @@ namespace Patches {
     bool disableInterAiExpeditionaries(uintptr_t moduleBase);
     bool historicalModelLogicFix(uintptr_t moduleBase);
     bool seaTerrainColourInSimplifiedMapMode(uintptr_t moduleBase);
+    bool fixLandColdFromThreshold(uintptr_t moduleBase);
 }
