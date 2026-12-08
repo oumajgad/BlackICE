@@ -1,5 +1,9 @@
-#Brazil: industry and resource developments after 1936
-#Province values in history/provinces/bice_Brazil are 1936 output; these add what came later.
+#Industry and resource developments after 1936, by country.
+#Province values in history/provinces are 1936 output; these events add what came later.
+
+#############################################################################
+# Brazil (77700-77705)
+#############################################################################
 
 #Belgo-Mineira steelworks at Monlevade, 1937
 country_event = {
@@ -13,7 +17,7 @@ country_event = {
 	mean_time_to_happen = { days = 1 }
 	title = "The Monlevade Steelworks"
 	desc = "Belgo-Mineira lights the first blast furnace of its new works at Monlevade, smelting Minas Gerais ore with charcoal."
-	picture = "australian_steel"
+	picture = "res_steelworks"
 	option = {
 		name = "Brazilian steel for Brazil"
 		10170 = {
@@ -36,7 +40,7 @@ country_event = {
 	mean_time_to_happen = { days = 1 }
 	title = "Oil at Lobato"
 	desc = "Oil is struck at Lobato, on the edge of Salvador - the first oil well in Brazil. The flow is small, but it proves that the Recôncavo holds oil."
-	picture = "intro_oil"
+	picture = "res_oilfield"
 	option = {
 		name = "Keep drilling"
 		10098 = {
@@ -58,7 +62,7 @@ country_event = {
 	mean_time_to_happen = { days = 1 }
 	title = "The Candeias Oilfield"
 	desc = "Drilling in the Recôncavo finds Candeias, the first oilfield in Brazil worth working."
-	picture = "intro_oil"
+	picture = "res_oilfield"
 	option = {
 		name = "Bring it into production"
 		10098 = {
@@ -80,7 +84,7 @@ country_event = {
 	mean_time_to_happen = { days = 1 }
 	title = "Companhia Vale do Rio Doce"
 	desc = "Under the Washington Agreements the state founds Companhia Vale do Rio Doce, taking over the Itabira iron mines and rebuilding the Vitória-Minas railway to export their ore."
-	picture = "mines"
+	picture = "res_ore_mine"
 	option = {
 		name = "Itabira ore for the Allies"
 		10170 = {
@@ -106,7 +110,7 @@ country_event = {
 	mean_time_to_happen = { days = 1 }
 	title = "The Quartz Boom"
 	desc = "Radio sets need oscillator crystals, and Brazil is almost the only source of quartz good enough to cut them. Prospectors pour into the quartz districts of Minas Gerais, Goiás and Bahia."
-	picture = "mines"
+	picture = "res_minerals"
 	option = {
 		name = "Sell to the highest bidder"
 		10146 = { rare_materials = 0.6 }
@@ -130,7 +134,7 @@ country_event = {
 	mean_time_to_happen = { days = 1 }
 	title = "Volta Redonda"
 	desc = "The integrated steelworks of the Companhia Siderúrgica Nacional at Volta Redonda come into operation, fed with ore from Casa de Pedra and coal from Santa Catarina."
-	picture = "australian_steel"
+	picture = "res_steelworks"
 	option = {
 		name = "The largest steelworks in Latin America"
 		10181 = {
@@ -139,6 +143,102 @@ country_event = {
 		10170 = {
 			metal = 0.7
 			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#############################################################################
+# Argentina (77706-77709)
+#############################################################################
+
+#Aguilar lead-zinc-silver mine (Compañía Minera Aguilar, St. Joseph Lead) expands, 1939
+#Argentine lead 1939 ~14,150 t, 94% from Aguilar (Minerals Yearbook 1938-40); ore ~6.4 oz silver/t
+country_event = {
+	id = 77706
+	fire_only_once = yes
+	trigger = {
+		tag = ARG
+		controls = 10220
+		date = 1939.01.01
+	}
+	mean_time_to_happen = { days = 1 }
+	title = "The Aguilar Mine"
+	desc = "High in the Jujuy puna, the Compañía Minera Aguilar brings its mine and the El Molino concentrator up to full working, shipping lead and zinc concentrates rich in silver."
+	picture = "res_ore_mine"
+	option = {
+		name = "Lead for the nation"
+		10220 = {
+			metal = 0.2
+			rare_materials = 0.4
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Aguilar at wartime output: 40,275 t of concentrates containing 30,300 t of lead in 1940 (Minerals Yearbook 1940)
+country_event = {
+	id = 77707
+	fire_only_once = yes
+	trigger = {
+		tag = ARG
+		controls = 10220
+		date = 1940.06.01
+	}
+	mean_time_to_happen = { days = 1 }
+	title = "Aguilar Doubles Its Output"
+	desc = "With the war cutting Argentina off from European metal, Aguilar doubles its output. It now supplies nearly all the lead mined in the country, and a good part of its silver."
+	picture = "res_ore_mine"
+	option = {
+		name = "Keep the concentrator running"
+		10220 = {
+			metal = 0.23
+			rare_materials = 0.5
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#YPF begins working the Río Turbio coalfield, 1943
+country_event = {
+	id = 77708
+	fire_only_once = yes
+	trigger = {
+		tag = ARG
+		controls = 10487
+		date = 1943.01.01
+	}
+	mean_time_to_happen = { days = 1 }
+	title = "Coal at Río Turbio"
+	desc = "YPF opens the first workings on the Río Turbio coalfield near the Chilean border. The seams are large, but until a railway is built the coal can only be carted to the coast."
+	picture = "res_coal_mine"
+	option = {
+		name = "A start"
+		10487 = {
+			energy = 0.15
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Altos Hornos Zapla: first charcoal blast furnace at Palpalá, 11 October 1945 (Fabricaciones Militares)
+country_event = {
+	id = 77709
+	fire_only_once = yes
+	trigger = {
+		tag = ARG
+		controls = 10220
+		date = 1945.10.11
+	}
+	mean_time_to_happen = { days = 1 }
+	title = "Altos Hornos Zapla"
+	desc = "At Palpalá, Fabricaciones Militares lights the first blast furnace of Altos Hornos Zapla, smelting ore from the Zapla hills with charcoal - the first Argentine pig iron."
+	picture = "res_steelworks"
+	option = {
+		name = "Argentine iron at last"
+		10220 = {
+			industry = 1
+			metal = 0.15
 		}
 		ai_chance = { factor = 100 }
 	}
