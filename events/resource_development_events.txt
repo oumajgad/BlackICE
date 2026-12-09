@@ -1374,3 +1374,64 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+
+#American Cinchona Plantation, Isla Bonita: US-Costa Rica agreement of 12 March 1943 (Defense Supplies Corporation)
+country_event = {
+	id = 77769
+	fire_only_once = yes
+	trigger = {
+		tag = COS
+		controls = 7721
+		date = 1943.03.12
+	}
+	title = "Cinchona at Isla Bonita"
+	desc = "Under the agreement signed today, the Defense Supplies Corporation will plant cinchona on some 10,000 acres at Isla Bonita, on the slopes of the Poás volcano, to give the Allies quinine."
+	picture = "res_minerals"
+	option = {
+		name = "Plant the trees"
+		any_country = {
+			limit = { tag = COS ai = no }
+			money = -200
+			supplies = -2000
+		}
+		7721 = {
+			rare_materials = 1
+			sourcing_rares = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+#United Fruit's Pacific banana division: Quepos/Parrita from 1938 (Golfito from 1941)
+country_event = {
+	id = 77770
+	fire_only_once = yes
+	trigger = {
+		tag = COS
+		controls = 7721
+		date = 1938.07.01
+	}
+	title = "Bananas on the Pacific"
+	desc = "With Panama disease ruining its plantations around Limón, the United Fruit Company is clearing new banana lands on the Pacific coast around Quepos and Parrita."
+	picture = "factory"
+	option = {
+		name = "Grant the concession"
+		any_country = {
+			limit = { tag = COS ai = no }
+			money = -500
+			supplies = -2000
+		}
+		7721 = {
+			supplies_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
