@@ -1,0 +1,53 @@
+{
+  "kind": "openhoi_decision_categories",
+  "title": "OpenHOI3's decision list groups",
+  "engine": "openhoi",
+  "files": [
+    "interface/openhoi/decision_categories.txt"
+  ],
+  "doc": "docs/openhoi/README.md",
+  "source": "OpenHOI3's CDecisionCategoryReader (lib/OpenHOI3.Content/Gui) and docs/mechanics/events.md, section 12: read in the enhanced mode alone, for the decision list's groups where the mod declares their header (the window `openhoi_decision_group`). A decision names its group in its own block, `openhoi_category = id`; this file only orders the groups, says which start folded, where a decision naming none goes and whether the decisions left out of the alert are gathered at the bottom. A category declared twice is one, at the place of the first. Every other entry is reported in OpenHOI3's log and ignored. That an id here is one a decision names is not checked.",
+  "root": "file",
+  "blocks": {
+    "file": {
+      "confidence": "confirmed",
+      "desc": "how OpenHOI3's enhanced mode orders the groups of the decision list",
+      "skips_unknown": true,
+      "keys": {
+        "group_quiet_at_bottom": {
+          "value": "yes/no",
+          "desc": "whether the decisions the player has left out of the alert leave their groups for one folded group at the bottom of the list; no where the key is not given",
+          "confidence": "confirmed"
+        },
+        "fallback_category": {
+          "value": "text",
+          "desc": "the group of a decision that names none with `openhoi_category`; where the key is not given such a decision is listed under its file's name",
+          "confidence": "confirmed"
+        },
+        "category": {
+          "value": "block:category",
+          "repeat": true,
+          "desc": "one group: the groups are shown in the order they are declared here, and those not declared after them by id",
+          "confidence": "confirmed"
+        }
+      }
+    },
+    "category": {
+      "confidence": "confirmed",
+      "desc": "one group of the decision list",
+      "skips_unknown": true,
+      "keys": {
+        "id": {
+          "value": "text",
+          "desc": "the group's id, as the decisions name it with `openhoi_category`, the case not minded; its title is the text of OPENHOI_DECISION_CAT_ and the id in capitals",
+          "confidence": "confirmed"
+        },
+        "collapsed": {
+          "value": "yes/no",
+          "desc": "whether the group starts folded; no where the key is not given",
+          "confidence": "confirmed"
+        }
+      }
+    }
+  }
+}

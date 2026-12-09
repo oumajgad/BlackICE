@@ -392,7 +392,9 @@ Check for OpenHOI3 too* in the window - makes them known; BlackICE's checkout ha
   that engine reads it - `built_in` and `openhoi_unscaled` in `interface/openhoi/`, a folder
   the original never opens - because in a file the original reads it would break the element
   it stands in (`docs/openhoi/README.md`, *What a file read by both engines may hold*).
-  Anywhere else it is still reported, with a hint naming where it belongs.
+  Anywhere else it is still reported, with a hint naming where it belongs. A key of
+  OpenHOI3's in a decision is one word for the same reason: as a block it is reported
+  (BV105) with the switch on too.
 
 What is OpenHOI3's is marked `"engine": "openhoi"` in the schemas: the three modifier kinds
 `corps_unit_limit`, `army_unit_limit` and `army_group_unit_limit` (`modifier_names.json`),
@@ -405,6 +407,17 @@ option's name or place. The decisions' and events' names are not checked either;
 reports one it cannot find. The
 defines OpenHOI3 adds need nothing: the validator does not check `common/defines.lua`'s
 entries.
+
+Two things of the decision list's groups are known too (0.3.18). **`openhoi_category` in a
+decision**, the group it is listed under: decisions are checked by the script check and not
+by a schema, so the key is in `schema.py`'s `OPENHOI_DECISION_KEYS` and not in a schema
+file; off, it is the original's finding (BV104) with the hint that it is OpenHOI3's. And
+**`interface/openhoi/decision_categories.txt`**, the whole of
+`openhoi_decision_categories.json`: `group_quiet_at_bottom`, `fallback_category` and a
+`category` block for each group with its `id` and `collapsed`. That an id there is one a
+decision names is not checked. For it the validator reads `interface/openhoi/**/*.txt` as
+well as the `.gui` and `.gfx` files; another `.txt` there has no schema and is read for its
+brackets and encoding alone.
 
 ## In the release build
 

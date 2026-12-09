@@ -27,6 +27,9 @@ SCRIPT_FOLDERS = (
     ("map", "*.txt"),
     ("interface", "**/*.gfx"),
     ("interface", "**/*.gui"),
+    # OpenHOI3's own files beside its .gui declarations, in the folder the original never
+    # opens: the decision list's groups (schemas/openhoi_decision_categories.json).
+    ("interface", "openhoi/**/*.txt"),
 )
 
 
@@ -180,7 +183,7 @@ def run(root, modes=(rules.CODE,), only=None, progress=None, workers=None, game=
     declarations = Declarations(root, load, registry)
     for missing in declarations.missing:
         result.notes.append("Not found, so names it declares are unknown: %s" % missing)
-    checker = ScriptChecker(schema, declarations)
+    checker = ScriptChecker(schema, declarations, openhoi=registry.openhoi)
     data = DataChecker(registry, declarations, checker, root)
     code = rules.CODE in modes
 

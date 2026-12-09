@@ -68,6 +68,7 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | other data files for the engine | `common/openhoi_*.txt` |
 | Lua for the engine | `script/openhoi/`, required with a slash: `require('openhoi/x')` |
 | interface elements for the engine | `interface/openhoi/*.gui` |
+| the decision list's groups, in order | `interface/openhoi/decision_categories.txt` |
 | their texts | `localisation/openhoi/*.csv` |
 | an enhanced game's saves | `save games/openhoi/` (the player's folder) |
 | the player's settings for it | `openhoi_settings.txt` (the player's folder, beside `settings.txt`) |
@@ -261,6 +262,25 @@ unticked; what is unticked is the country's, shared by everyone who plays it, an
 box; that entry carries a comment saying so, and the row's x = 305 to 323 is the tick's - move the window's position
 with the row if the row is laid out anew. Its texts are `OPENHOI_DECISION_ALERT_ON`, `_OFF` and `_ALL` in
 `localisation/openhoi/windows.csv`.
+
+**The decision list's groups** - OpenHOI3 has them since 2026-12-08; **BlackICE declares none yet**, so its list is
+the flat one. A mod turns them on by declaring a header, the window `openhoi_decision_group`, in a file of
+`interface/openhoi/`: a `toggle` button that folds the group, a `name` text and optionally a `count` text and an
+`alert` button, the whole group's tick. OpenHOI3 puts one above each group of the list. Three things go with it:
+
+- **A decision names its group in its own block: `openhoi_category = <id>`.** One word, in the decisions' own files -
+  a `key = value` the original steps over (*What a file read by both engines may hold*, rule 1), so never a block. A
+  decision that names none is listed under its file's name.
+- **`interface/openhoi/decision_categories.txt`**, optional, orders the groups: a `category = { id = <id> }` for
+  each in the order wanted, `collapsed = yes` in one that starts folded, `fallback_category = <id>` for the decisions
+  that name none, and `group_quiet_at_bottom = yes` to gather the unticked decisions in one group at the bottom.
+  It is no part of a game or its checksum.
+- **The texts**: a group's title is `OPENHOI_DECISION_CAT_<ID>`, the id in capitals; the bottom group's
+  `OPENHOI_DECISION_GROUP_QUIET`; the group tick's tooltip `OPENHOI_DECISION_GROUP_ALERT_ON`, `_MIXED`, `_OFF` (with
+  `$COUNT$`) and `_HINT`; the fold button's `OPENHOI_DECISION_GROUP_TOGGLE_HINT`.
+
+The element names, a sample of the window and the rest are in OpenHOI3's `docs/mechanics/events.md`, section 12. The
+validator knows the key and the file where `"openhoi": true` (`tools/BiceValidator/README.md`, *OpenHOI3*).
 
 The first of them is the game options: `interface/openhoi/gameoptions.gui` declares the window `openhoi_game_options`,
 which OpenHOI3 makes as a part of the Game tab of the options window - four rows below the autosave interval, for a

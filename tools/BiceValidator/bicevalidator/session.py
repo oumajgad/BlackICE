@@ -50,7 +50,7 @@ class Session:
             self.keywords_from = keywords_from
             self.schema = schema
             self.declarations = declarations
-            self.checker = ScriptChecker(schema, declarations)
+            self.checker = ScriptChecker(schema, declarations, openhoi=self.registry.openhoi)
             self.data = DataChecker(self.registry, declarations, self.checker, self.root)
             self.navigator = Navigator(self)
 
