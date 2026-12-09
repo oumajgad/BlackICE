@@ -215,12 +215,39 @@ class OpenHoiTest(unittest.TestCase):
             }
             answer = { 1 = 1 }
             """))
+        cls.mod.write("decisions/grouped.txt", dedent("""
+            diplomatic_decisions = {
+                grouped_one = {
+                    openhoi_category = economy
+                    potential = { tag = GER }
+                    allow = { tag = GER }
+                    effect = { add_country_modifier = { name = real_modifier duration = 5 } }
+                }
+                grouped_two = {
+                    openhoi_category = { economy }
+                    openhoi_categry = economy
+                    potential = { tag = GER }
+                    allow = { tag = GER }
+                    effect = { add_country_modifier = { name = real_modifier duration = 5 } }
+                }
+            }
+            """))
+        cls.mod.write("interface/openhoi/decision_categories.txt", dedent("""
+            group_quiet_at_bottom = yes
+            fallback_category = misc
+            category = { id = economy collapsed = yes }
+            category = { id = war colapsed = yes }
+            category = { id = late collapsed = perhaps }
+            quiet_at_bottom = yes
+            """))
+        # A file of OpenHOI3's there that has no schema is read for its brackets alone.
+        cls.mod.write("interface/openhoi/builtin_styles.txt", "mine = { fill = { 1 2 3 } }\n")
         cls.found = {}
         for openhoi in (False, True):
             result = runner.run(cls.mod.root, [rules.CODE], workers=1, openhoi=openhoi)
             cls.found[openhoi] = [(d.file, d.rule, d.message, d.hint)
                                   for d in result.diagnostics
-                                  if d.file.startswith(("common/", "interface/"))]
+                                  if d.file.startswith(("common/", "interface/", "decisions/"))]
 
     @classmethod
     def tearDownClass(cls):
@@ -273,6 +300,39 @@ class OpenHoiTest(unittest.TestCase):
             ("BV308", "`answer` is not a key of this file"),
             ("BV308", "`not_an_id` is neither a key of `answers` nor a number"),
         ])
+
+    def test_off_a_decisions_group_is_the_originals_finding_told_apart_from_a_typo(self):
+        one, block = self.about(False, "`openhoi_category`")
+        for found in (one, block):
+            self.assertEqual(found[:2], ("decisions/grouped.txt", "BV104"))
+            self.assertIn("is OpenHOI3's", found[3])
+            self.assertIn('"openhoi": true', found[3])
+        self.assertIn("skips the key and its value", one[3])
+        self.assertIn("does not step over a block", block[3])
+        (typo,) = self.about(False, "`openhoi_categry`")
+        self.assertNotIn("OpenHOI3", typo[3])
+
+    def test_on_a_decisions_group_is_known_and_takes_one_word(self):
+        (block,) = self.about(True, "`openhoi_category`")
+        self.assertEqual(block[:3], ("decisions/grouped.txt", "BV105",
+                                     "`openhoi_category` expects one word, not a block"))
+        (typo,) = self.about(True, "`openhoi_categry`")
+        self.assertEqual(typo[1], "BV104")
+
+    def test_off_the_decision_lists_groups_are_not_read(self):
+        self.assertEqual([f for f in self.found[False]
+                          if f[0].startswith("interface/openhoi/") and f[0].endswith(".txt")], [])
+
+    def test_on_the_decision_lists_groups_are_checked(self):
+        found = sorted((r, m) for f, r, m, _ in self.found[True]
+                       if f == "interface/openhoi/decision_categories.txt")
+        self.assertEqual(found, [
+            ("BV303", "`collapsed` expects yes or no, not `perhaps`"),
+            ("BV308", "`colapsed` is not a key of `category`"),
+            ("BV308", "`quiet_at_bottom` is not a key of this file"),
+        ])
+        self.assertEqual([f for f in self.found[True]
+                          if f[0] == "interface/openhoi/builtin_styles.txt"], [])
 
     def test_the_switch_is_kept_in_validator_json(self):
         from bicevalidator.config import Config

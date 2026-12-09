@@ -1645,6 +1645,9 @@ class Navigator:
             return []
         fields = {C.EVENT: S.EVENT_KEYS, C.DECISION: S.DECISION_KEYS, C.MTTH: S.MTTH_KEYS,
                   C.CHANCE: S.CHANCE_KEYS}.get(kind)
+        if kind == C.DECISION and self.session.checker.openhoi:
+            # OpenHOI3's own keys of a decision, where the mod is played there too.
+            fields = {**fields, **{name: S.ANY for name in S.OPENHOI_DECISION_KEYS}}
         if fields is not None:
             return [Completion(name, "keyword", "", insert=_shaped(name, shape))
                     for name, shape in sorted(fields.items())]

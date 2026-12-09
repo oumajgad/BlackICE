@@ -204,6 +204,13 @@ EVENT_KEYS = {
 DECISION_CATEGORIES = {"diplomatic_decisions", "political_decisions", "economic_decisions"}
 DECISION_KEYS = {"potential": BLOCK, "allow": BLOCK, "effect": BLOCK, "ai_will_do": BLOCK,
                  "major": BOOL}
+# What OpenHOI3's enhanced mode reads in a decision and the original steps over, each with
+# what it is for: one value each, never a block, which the original cannot step over there
+# (OpenHOI3's CDecisionReader.CategoryKey; its docs/mechanics/events.md, section 12). They
+# count only where the mod's validator.json says `"openhoi": true`.
+OPENHOI_DECISION_KEYS = {
+    "openhoi_category": "the group of the decision list it is shown under",
+}
 OPTION_KEYS = {"name": ANY, "ai_chance": BLOCK}
 MTTH_KEYS = {"days": NUMBER, "months": NUMBER, "years": NUMBER, "modifier": BLOCK}
 CHANCE_KEYS = {"factor": NUMBER, "modifier": BLOCK}

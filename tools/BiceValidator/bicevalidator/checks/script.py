@@ -48,7 +48,7 @@ SINGLE_KEYS = {
     EVENT: {"id", "title", "desc", "picture", "is_triggered_only", "fire_only_once", "major",
             "trigger", "mean_time_to_happen"},
     OPTION: {"name", "ai_chance"},
-    DECISION: {"potential", "allow", "effect", "ai_will_do"},
+    DECISION: {"potential", "allow", "effect", "ai_will_do"} | set(S.OPENHOI_DECISION_KEYS),
 }
 
 _NUMBER = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)$")
@@ -62,9 +62,11 @@ def _is_tagish(value):
 
 
 class ScriptChecker:
-    def __init__(self, schema, declarations):
+    def __init__(self, schema, declarations, openhoi=False):
+        """\\p openhoi, whether what OpenHOI3 reads counts: the mod's validator.json."""
         self.schema = schema
         self.decl = declarations
+        self.openhoi = bool(openhoi)
         bad = dict(schema.bad_keys)
         bad.update(EXTRA_BAD_KEYS)
         self.bad_keys = bad
@@ -234,8 +236,28 @@ class ScriptChecker:
                     self._block(child, CHANCE)
             elif low in S.DECISION_KEYS:
                 self._check_value(child, S.DECISION_KEYS[low])
+            elif low in S.OPENHOI_DECISION_KEYS:
+                self._openhoi_key(child, S.OPENHOI_DECISION_KEYS[low])
             else:
                 self._misplaced(child, "a decision", DECISION)
+
+    def _openhoi_key(self, child, what):
+        """A key of OpenHOI3's in a decision: known where the mod is played there too, and
+        otherwise the original's finding, said to be that engine's so it is told apart from
+        a typo. It takes one value: the original steps over a `key = value` it does not know
+        and not over a block."""
+        if not self.openhoi:
+            lost = ("It takes one word: the original does not step over a block it does not "
+                    "know here." if child.is_block else
+                    "The original skips the key and its value; nothing else is lost.")
+            self._report("BV104", child, "`%s` directly in a decision" % child.key,
+                         hint="`%s` is OpenHOI3's: its enhanced mode reads it - %s. %s "
+                              "Where the mod is played there too, set `\"openhoi\": true` in "
+                              "validator.json and it is known." % (child.key, what, lost))
+        elif child.is_block:
+            self._report("BV105", child, "`%s` expects one word, not a block" % child.key,
+                         hint="OpenHOI3 reports it and takes nothing from it, and the "
+                              "original does not step over a block it does not know here.")
 
     def _misplaced(self, child, where, kind):
         if child.key is None:
