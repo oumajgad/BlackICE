@@ -1280,3 +1280,97 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+
+#Barco concession: the Petrolea-Covenas pipeline opens, late 1939
+country_event = {
+	id = 77766
+	fire_only_once = yes
+	trigger = {
+		tag = COL
+		controls = 9849
+		date = 1939.11.01
+	}
+	title = "Oil from the Barco Concession"
+	desc = "The pipeline over the Andes from the Barco concession to the Caribbean at Coveñas is finished, and the Colombian Petroleum Company begins shipping crude from Petrólea."
+	picture = "res_oilfield"
+	option = {
+		name = "Open the valves"
+		any_country = {
+			limit = { tag = COL ai = no }
+			money = -300
+			supplies = -3000
+		}
+		9849 = {
+			crude_oil = 1.37
+			oil_well = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+#Casabe oilfield (Shell): found 1941, commercial production from June 1945
+country_event = {
+	id = 77767
+	fire_only_once = yes
+	trigger = {
+		tag = COL
+		controls = 9892
+		date = 1945.06.01
+	}
+	title = "The Casabe Field"
+	desc = "Across the Magdalena from Barrancabermeja, Shell brings the Casabe field into production, four years after its discovery well, and barges the crude to the refinery."
+	picture = "res_oilfield"
+	option = {
+		name = "Start pumping"
+		any_country = {
+			limit = { tag = COL ai = no }
+			money = -200
+			supplies = -2000
+		}
+		9892 = {
+			crude_oil = 0.5
+			oil_well = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+#Wartime wild rubber: Rubber Reserve Company agreement with Colombia, February 1943 (~1.5 kt a year, estimate)
+country_event = {
+	id = 77768
+	fire_only_once = yes
+	trigger = {
+		tag = COL
+		controls = 9984
+		date = 1943.02.01
+	}
+	title = "The Rubber Drive"
+	desc = "To meet American demand, the Caja de Crédito Agrario buys wild rubber for the Rubber Reserve Company, and tappers return to the forests of the Putumayo, Caquetá and Vaupés."
+	picture = "res_minerals"
+	option = {
+		name = "Send the tappers"
+		any_country = {
+			limit = { tag = COL ai = no }
+			money = -100
+			supplies = -1000
+		}
+		9984 = { rare_materials = 0.15 }
+		9975 = { rare_materials = 0.12 }
+		9893 = { rare_materials = 0.12 }
+		9964 = { rare_materials = 0.06 }
+		9949 = { rare_materials = 0.06 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
