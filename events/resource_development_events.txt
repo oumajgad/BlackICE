@@ -1435,3 +1435,135 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+
+#Cuban-American Manganese Corporation resumes after re-equipping: 48 kt concentrates (1936) -> 102 kt (1939)
+country_event = {
+	id = 77771
+	fire_only_once = yes
+	trigger = {
+		tag = CUB
+		controls = 7622
+		date = 1937.04.01
+	}
+	title = "Charco Redondo Reopens"
+	desc = "Its new sintering machinery installed, the Cuban-American Manganese Corporation reopens Charco Redondo and the Ponupo mines near Santiago."
+	picture = "res_ore_mine"
+	option = {
+		name = "Ship it from Santiago"
+		7622 = {
+			metal = 0.07
+		}
+		7630 = {
+			metal = 0.02
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#US Metals Reserve contracts: Cuban manganese ~192 kt in 1941
+country_event = {
+	id = 77772
+	fire_only_once = yes
+	trigger = {
+		tag = CUB
+		controls = 7622
+		date = 1941.06.01
+	}
+	title = "Manganese for the Arsenal of Democracy"
+	desc = "American stockpiling contracts send prospectors across the Sierra Maestra; dozens of small manganese mines open around Bayamo and Santiago."
+	picture = "res_ore_mine"
+	option = {
+		name = "Good business"
+		7622 = {
+			metal = 0.1
+		}
+		7630 = {
+			metal = 0.06
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Camaguey chromite: ~40,000 long tons a year before 1941, over 150,000 a year in 1941-43
+country_event = {
+	id = 77773
+	fire_only_once = yes
+	trigger = {
+		tag = CUB
+		controls = 7606
+		date = 1941.03.01
+	}
+	title = "Chromite Boom in Camagüey"
+	desc = "War demand for furnace linings triples the output of the low-grade refractory chromite mines of Camagüey, all of it shipped to the United States."
+	picture = "res_ore_mine"
+	option = {
+		name = "Open new pits"
+		any_country = {
+			limit = { tag = CUB ai = no }
+			money = -300
+			supplies = -3000
+		}
+		7606 = {
+			rare_materials = 9
+			sourcing_rares = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+#Moa chromite, Oriente: exploitation begun 1941
+country_event = {
+	id = 77774
+	fire_only_once = yes
+	trigger = {
+		tag = CUB
+		controls = 7614
+		date = 1941.09.01
+	}
+	title = "Chromite at Moa"
+	desc = "Chromite mining begins on the north coast of Oriente near Moa, where reserves of some 150,000 tons have been proved."
+	picture = "res_ore_mine"
+	option = {
+		name = "Good news"
+		7614 = {
+			rare_materials = 2.5
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Nicaro nickel plant (Defense Plant Corporation, run by Freeport Sulphur's Nicaro Nickel Co.): first nickel oxide December 1943
+country_event = {
+	id = 77775
+	fire_only_once = yes
+	trigger = {
+		tag = CUB
+		controls = 7614
+		date = 1943.12.01
+	}
+	title = "Nickel from Nicaro"
+	desc = "The Nicaro Nickel Company, financed by Washington, has built a plant at Lengua de Pájaro to extract nickel oxide from the laterite ores of Mayarí."
+	picture = "factory"
+	option = {
+		name = "Start the furnaces"
+		any_country = {
+			limit = { tag = CUB ai = no }
+			money = -500
+			supplies = -5000
+		}
+		7614 = {
+			strategic_resource = nickel
+			nickel_building = 1
+			metal = 2.05
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
