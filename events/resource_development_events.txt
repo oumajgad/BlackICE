@@ -443,7 +443,6 @@ country_event = {
 		controls = 2958
 		date = 1938.07.01
 	}
-	mean_time_to_happen = { days = 1 }
 	title = "Oil at Zistersdorf"
 	desc = "The Goesting wells near Zistersdorf, struck in 1934, are followed by deeper drilling across the Vienna basin. Output is still small, but it is rising every month."
 	picture = "res_oilfield"
@@ -465,7 +464,6 @@ country_event = {
 		controls = 2958
 		date = 1940.01.01
 	}
-	mean_time_to_happen = { days = 1 }
 	title = "New Fields in the Weinviertel"
 	desc = "A drilling campaign north of Zistersdorf brings in new fields. Derricks spread across the vineyards of the Weinviertel, and the crude goes by rail to the refineries around Vienna."
 	picture = "res_oilfield"
@@ -488,7 +486,6 @@ country_event = {
 		controls = 2958
 		date = 1941.06.01
 	}
-	mean_time_to_happen = { days = 1 }
 	title = "The Vienna Basin Oilfields"
 	desc = "The oilfields of the Vienna basin have become the largest source of crude between the Atlantic and Romania. Every new well is pushed into production."
 	picture = "res_oilfield"
@@ -511,7 +508,6 @@ country_event = {
 		controls = 3224
 		date = 1937.07.01
 	}
-	mean_time_to_happen = { days = 1 }
 	title = "Magnesite at Hochfilzen"
 	desc = "A new magnesite mine and kilns at Hochfilzen, set up in 1936, go into production. Austrian magnesite lines furnaces across the world's steel industry."
 	picture = "res_minerals"
@@ -534,7 +530,6 @@ country_event = {
 		controls = 3159
 		date = 1940.01.01
 	}
-	mean_time_to_happen = { days = 1 }
 	title = "Iron at Radmer"
 	desc = "Behind the Erzberg, the siderite of Radmer has been opened up again, and ore now goes down the valley to the blast furnaces."
 	picture = "res_ore_mine"
@@ -556,7 +551,6 @@ country_event = {
 		controls = 3292
 		date = 1939.06.01
 	}
-	mean_time_to_happen = { days = 1 }
 	title = "The Huettenberg Erzberg"
 	desc = "Austria's second iron mountain, worked since Roman times, is pushed back into full production at Knappenberg to feed the new blast furnaces."
 	picture = "res_ore_mine"
@@ -579,7 +573,6 @@ country_event = {
 		controls = 3224
 		date = 1941.01.01
 	}
-	mean_time_to_happen = { days = 1 }
 	title = "Copper at Mitterberg"
 	desc = "After years of exploration the old copper mine at Muehlbach am Hochkoenig is back in production. Copper is one metal for which there is no substitute."
 	picture = "res_ore_mine"
@@ -602,7 +595,6 @@ country_event = {
 		controls = 3160
 		date = 1942.01.01
 	}
-	mean_time_to_happen = { days = 1 }
 	title = "Antimony at Schlaining"
 	desc = "A concentrating plant is built at the antimony mine of Schlaining, in the hills of southern Burgenland."
 	picture = "res_minerals"
@@ -626,7 +618,6 @@ country_event = {
 		controls = 10151
 		date = 1941.01.01
 	}
-	mean_time_to_happen = { days = 1 }
 	title = "Tungsten at Chojlla"
 	desc = "With tungsten in demand for armour plate and tool steel, the tin-tungsten lodes of Chojlla in the Yungas below La Paz are opened up and a concentrating mill is built."
 	picture = "res_minerals"
@@ -651,7 +642,6 @@ country_event = {
 		controls = 4558
 		date = 1941.01.01
 	}
-	mean_time_to_happen = { days = 1 }
 	title = "Lead and Zinc at Madan"
 	desc = "With German capital behind it, the Pirin company opens the lead, zinc and silver veins around Madan in the Rhodopes. Lorries carry the ore over the mountains to the railway at Plovdiv."
 	picture = "res_minerals"
@@ -661,6 +651,246 @@ country_event = {
 			metal = 0.29
 			rare_materials = 0.3
 			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Canada
+
+#Turner Valley: the Royalties well (June 1936) opens the crude-oil zone; output 1.3M bbl (1936) -> 2.9M bbl (1937)
+country_event = {
+	id = 77750
+	fire_only_once = yes
+	trigger = {
+		tag = CAN
+		controls = 8336
+		date = 1937.06.01
+	}
+	title = "Crude Oil at Turner Valley"
+	desc = "The Turner Valley Royalties well has struck crude below the gas cap. Drilling rigs crowd the valley south-west of Calgary."
+	picture = "res_oilfield"
+	option = {
+		name = "Drill the field"
+		8336 = {
+			crude_oil = 0.55
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Turner Valley: 6.7M bbl in 1938
+country_event = {
+	id = 77751
+	fire_only_once = yes
+	trigger = {
+		tag = CAN
+		controls = 8336
+		date = 1938.06.01
+	}
+	title = "The Turner Valley Boom"
+	desc = "Dozens of new wells bring Turner Valley to the front rank of the Empire's oilfields, and a pipeline carries its crude to the Calgary refineries."
+	picture = "res_oilfield"
+	option = {
+		name = "Keep drilling"
+		8336 = {
+			crude_oil = 1.3
+			oil_well = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Turner Valley: peak of ~10M bbl a year (1942)
+country_event = {
+	id = 77752
+	fire_only_once = yes
+	trigger = {
+		tag = CAN
+		controls = 8336
+		date = 1941.06.01
+	}
+	title = "Turner Valley at Full Production"
+	desc = "Wartime demand drives Turner Valley to its peak, close to ten million barrels a year."
+	picture = "res_oilfield"
+	option = {
+		name = "For the war effort"
+		8336 = {
+			crude_oil = 1.15
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Copper Mountain (Granby Consolidated), Princeton: reopened 1937, ~9 kt copper a year
+country_event = {
+	id = 77753
+	fire_only_once = yes
+	trigger = {
+		tag = CAN
+		controls = 6676
+		date = 1937.06.01
+	}
+	title = "Copper Mountain Reopens"
+	desc = "With copper prices recovering, Granby Consolidated reopens its mine and mill at Copper Mountain, near Princeton."
+	picture = "res_minerals"
+	option = {
+		name = "Reopen the mine"
+		6676 = {
+			metal = 0.5
+			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Sherritt Gordon, Sherridon: reopened late 1937, ~11 kt copper and ~6 kt zinc a year
+country_event = {
+	id = 77754
+	fire_only_once = yes
+	trigger = {
+		tag = CAN
+		controls = 8477
+		date = 1937.10.01
+	}
+	title = "Sherritt Gordon Reopens"
+	desc = "The Sherritt Gordon mine at Sherridon, north-east of Flin Flon, resumes shipping copper and zinc concentrates."
+	picture = "res_minerals"
+	option = {
+		name = "Reopen the mine"
+		8477 = {
+			metal = 0.76
+			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Yellowknife: Con mine pours its first gold in September 1938; Negus follows in 1939
+country_event = {
+	id = 77755
+	fire_only_once = yes
+	trigger = {
+		tag = CAN
+		controls = 8312
+		date = 1938.09.01
+	}
+	title = "Gold at Yellowknife"
+	desc = "Consolidated Mining and Smelting pours the first gold bar from its Con mine on Great Slave Lake."
+	picture = "res_minerals"
+	option = {
+		name = "Open the mines"
+		8312 = {
+			rare_materials = 0.44
+			sourcing_rares = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Helen iron mine (Algoma Steel), Michipicoten: reopened 1939 with a sinter plant, ~0.5 Mt sinter a year
+country_event = {
+	id = 77756
+	fire_only_once = yes
+	trigger = {
+		tag = CAN
+		controls = 8555
+		date = 1939.06.01
+	}
+	title = "The Helen Mine Reopens"
+	desc = "Algoma Steel reopens the Helen iron mine near Wawa and builds a sintering plant, giving Canada its first domestic iron ore in twenty years."
+	picture = "res_minerals"
+	option = {
+		name = "Reopen the mine"
+		8555 = {
+			metal = 1.4
+			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Steep Rock iron, Atikokan: lake drained 1943, first ore shipped 1944
+country_event = {
+	id = 77757
+	fire_only_once = yes
+	trigger = {
+		tag = CAN
+		controls = 8480
+		date = 1944.09.01
+	}
+	title = "Iron at Steep Rock"
+	desc = "Steep Rock Lake has been drained, and the first high-grade iron ore from beneath it is on its way to the Lakehead."
+	picture = "res_minerals"
+	option = {
+		name = "Ship the ore"
+		8480 = {
+			metal = 1.5
+			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Canadian Car and Foundry, Fort William: first Hurricane completed January 1940
+country_event = {
+	id = 77758
+	fire_only_once = yes
+	trigger = {
+		tag = CAN
+		controls = 8447
+		date = 1940.01.01
+	}
+	title = "Hurricanes from Fort William"
+	desc = "Canadian Car and Foundry has turned its Fort William plant over to aircraft. The first Hawker Hurricane built there has been rolled out."
+	picture = "AircraftFactory"
+	option = {
+		name = "Build them"
+		8447 = {
+			industry = 1
+			light_aircraft_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Sorel Industries: 25-pounder field guns from 1941
+country_event = {
+	id = 77759
+	fire_only_once = yes
+	trigger = {
+		tag = CAN
+		controls = 6972
+		date = 1941.01.01
+	}
+	title = "Guns from Sorel"
+	desc = "Sorel Industries is tooling up to build 25-pounder field guns and naval guns at its new plant on the St. Lawrence."
+	picture = "unitguide_artillery_brigade"
+	option = {
+		name = "Start production"
+		6972 = {
+			industry = 1
+			artillery_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+country_event = {
+	id = 77760
+	fire_only_once = yes
+	trigger = {
+		tag = AFG
+		controls = 9134
+		date = 1940.10.01
+	}
+	title = "Sugar from Baghlan"
+	desc = "The Baghlan sugar factory has finished its first campaign, refining beet grown on the newly irrigated fields of Kataghan."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		9134 = {
+			supplies_factory = 1
 		}
 		ai_chance = { factor = 100 }
 	}
