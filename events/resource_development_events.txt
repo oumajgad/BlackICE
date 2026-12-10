@@ -1567,3 +1567,65 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+
+#Sudetenlaendische Treibstoffwerke, Bruex (Most): founded 1939, first fuel late 1942
+country_event = {
+	id = 77780
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		controls = 2438
+		date = 1942.12.01
+	}
+	title = "Synthetic Fuel from Brüx"
+	desc = "The hydrogenation works at Maltheuern near Brüx turns Sudeten brown coal into motor fuel. It is one of the largest synthetic fuel plants in the Reich."
+	picture = "ResourceExchange"
+	option = {
+		name = "Start the hydrogenation"
+		any_country = {
+			limit = { tag = GER ai = no }
+			money = -500
+			supplies = -5000
+		}
+		2438 = {
+			anti_air = 2
+			crude_oil = 5
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+#Slovak brown coal: Novaky mine opened, Handlova expanded (estimate ~0.5 Mt)
+country_event = {
+	id = 77781
+	fire_only_once = yes
+	trigger = {
+		tag = SLO
+		controls = 2894
+		date = 1941.01.01
+	}
+	title = "Coal from Nováky"
+	desc = "New pits at Nováky and deeper workings at Handlová raise Slovakia's output of brown coal, freeing the country from Silesian imports."
+	picture = "res_ore_mine"
+	option = {
+		name = "Sink the shafts"
+		any_country = {
+			limit = { tag = SLO ai = no }
+			money = -300
+			supplies = -3000
+		}
+		2894 = {
+			energy = 2.03
+			coal_mining = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
