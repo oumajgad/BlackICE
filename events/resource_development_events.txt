@@ -1629,3 +1629,95 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+
+#Ljosafoss hydro station (Sogsvirkjun), 8.8 MW, opened October 1937
+country_event = {
+	id = 77783
+	fire_only_once = yes
+	trigger = {
+		controls = 8086
+		date = 1937.10.25
+	}
+	title = "Power from the Sog"
+	desc = "The new power station at Ljósafoss on the Sog river comes on line, bringing electric light and power to Reykjavík and the farms of the south."
+	picture = "factory"
+	option = {
+		name = "Switch it on"
+		any_country = {
+			limit = { controls = 8086 ai = no }
+			money = -100
+			supplies = -1000
+		}
+		8086 = {
+			energy = 0.14
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+#Ivigtut cryolite: wartime output for the Allied aluminium industry
+country_event = {
+	id = 77784
+	fire_only_once = yes
+	trigger = {
+		controls = 8524
+		date = 1941.06.01
+	}
+	title = "Cryolite for the Allies"
+	desc = "With Europe cut off, the cryolite of Ivigtut, vital for smelting aluminium, now goes to North America. The quarry is worked around the clock."
+	picture = "res_ore_mine"
+	option = {
+		name = "Ship it"
+		8524 = {
+			rare_materials = 4
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Jutland brown coal: Soby, Brande, Fasterholt pits from 1940 (fuel shortage under the occupation)
+country_event = {
+	id = 77785
+	fire_only_once = yes
+	trigger = {
+		controls = 1300
+		date = 1941.01.01
+	}
+	title = "Brown Coal from the Heath"
+	desc = "With coal from abroad cut off, pits are dug across the Jutland heath for brown coal. It is poor fuel, but it keeps the trains and the power stations running."
+	picture = "res_ore_mine"
+	option = {
+		name = "Dig"
+		1300 = {
+			energy = 2.5
+		}
+		1256 = {
+			energy = 0.8
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+#Bornholm coal reopened in wartime
+country_event = {
+	id = 77786
+	fire_only_once = yes
+	trigger = {
+		controls = 1682
+		date = 1941.01.01
+	}
+	title = "Coal on Bornholm"
+	desc = "The old coal pits near Hasle on Bornholm are reopened to make up for the coal that no longer arrives from abroad."
+	picture = "res_ore_mine"
+	option = {
+		name = "Reopen them"
+		1682 = {
+			energy = 0.4
+		}
+		ai_chance = { factor = 100 }
+	}
+}
