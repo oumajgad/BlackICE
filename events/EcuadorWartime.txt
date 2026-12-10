@@ -1,0 +1,54 @@
+###########################################################################
+# Ecuador in the Second World War
+# Ecuador broke with the Axis in January 1942 and let the United States build
+# bases to guard the Pacific approaches to the Panama Canal: an air base on
+# Seymour (Baltra) in the Galapagos and another at Salinas on the Santa Elena
+# peninsula. The United States paid for both, so they cost Ecuador nothing.
+###########################################################################
+
+country_event = {
+	id = 77791
+	fire_only_once = yes
+	trigger = {
+		tag = ECU
+		controls = 10007
+		date = 1942.03.01
+		NOT = { faction = axis }
+		NOT = { war_with = USA }
+		USA = { war = yes }
+	}
+	title = "Salinas Air Base"
+	desc = "With Ecuador's leave, US Army engineers build an air base at Salinas on the Santa Elena peninsula, for the patrols that watch the Pacific approaches to the Panama Canal."
+	picture = "airfield_construction"
+	option = {
+		name = "Grant the site"
+		10007 = {
+			air_base = 2
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+country_event = {
+	id = 77792
+	fire_only_once = yes
+	trigger = {
+		tag = ECU
+		controls = 9981
+		date = 1942.06.01
+		NOT = { faction = axis }
+		NOT = { war_with = USA }
+		USA = { war = yes }
+	}
+	title = "The Rock"
+	desc = "On the barren island of Seymour in the Galapagos the US Army builds an air base, with a harbour for seaplane tenders and patrol boats, to guard the western approaches to the Canal."
+	picture = "airfield_construction"
+	option = {
+		name = "Grant the island"
+		9981 = {
+			air_base = 4
+			naval_base = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+}
