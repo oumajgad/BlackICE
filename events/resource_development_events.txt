@@ -1813,3 +1813,239 @@ country_event = {
 		ai_chance = { factor = 100 }
 	}
 }
+
+#Harjavalta hydro station on the Kokemaenjoki, built by the industrial companies of the Pori region and opened in 1939
+country_event = {
+	id = 77797
+	fire_only_once = yes
+	trigger = {
+		controls = 575
+		date = 1939.06.01
+	}
+	title = "Harjavalta Power Station"
+	desc = "The new hydro station at Harjavalta on the Kokemaenjoki is completed, one of the largest in the country, feeding the mills and works of Satakunta."
+	picture = "factory"
+	option = {
+		name = "Switch it on"
+		575 = {
+			energy = 0.97
+		}
+		ai_chance = { factor = 100 }
+	}
+}
+
+###########################################################################
+# Finland: ore prospecting of 1935-39 and the wartime mines.
+# Deposits known in 1936 (Kaulatunturi, Haveri, Matasvaara) are in the base
+# province values with no building; the events open the mines. Deposits
+# found later get a free discovery event that places the ore; a player can
+# build the extraction building before the historical mine event.
+# Petsamo nickel is event 6500 (resource_trading_events.txt).
+# Sources: Haapala & Papunen, Mineral Deposits of Finland ch. 1 (2015);
+# Puustinen, Mining in Finland 1530-1995.
+###########################################################################
+
+#Haveri gold-copper mine, Oy Vuoksenniska Ab, 1942-1960
+country_event = {
+	id = 77802
+	fire_only_once = yes
+	trigger = {
+		controls = 576
+		date = 1942.06.01
+	}
+	title = "The Haveri Mine"
+	desc = "Oy Vuoksenniska Ab has proved copper and gold in the old Haveri iron mine and is ready to open a new mine with a flotation plant. It would be the first gold mine of any size in the country."
+	picture = "res_minerals"
+	option = {
+		name = "Open the mine"
+		any_country = {
+			limit = { controls = 576 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		576 = {
+			sourcing_rares = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+#Matasvaara molybdenum mine, Oy Vuoksenniska Ab, 1940-1947: 1.15 Mt of ore at 0.14% MoS2
+country_event = {
+	id = 77803
+	fire_only_once = yes
+	trigger = {
+		controls = 327
+		date = 1940.06.01
+	}
+	title = "Molybdenum at Matasvaara"
+	desc = "Oy Vuoksenniska Ab proposes to mine the low-grade molybdenite at Matasvaara in earnest. Molybdenum hardens armour plate and gun steel, and Germany will buy all we can produce."
+	picture = "res_minerals"
+	option = {
+		name = "Open the mine"
+		any_country = {
+			limit = { controls = 327 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		327 = {
+			strategic_resource = molybdenum
+			molybdenum_building = 1
+			sourcing_rares = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+#Makola nickel-copper deposit, Nivala: boulders sent in 1936, ore body found by drilling 1937. Outokumpu Oy mined it 1941-1954.
+#Output from the 1952 rate (76 kt of ore at 0.73% Ni, 0.44% Cu): ~550 t Ni (0.12 rares), ~330 t Cu (0.02 metal).
+country_event = {
+	id = 77804
+	fire_only_once = yes
+	trigger = {
+		controls = 324
+		date = 1937.09.01
+	}
+	title = "Nickel at Nivala"
+	desc = "Ore boulders sent in by a Nivala farmer have been traced to their source: the Geological Survey's diamond drill has struck a nickel-copper ore body at Makola."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		324 = {
+			rare_materials = 0.12
+			metal = 0.02
+		}
+		set_global_flag = makola_found
+	}
+}
+
+country_event = {
+	id = 77805
+	fire_only_once = yes
+	trigger = {
+		controls = 324
+		has_global_flag = makola_found
+		date = 1941.06.01
+	}
+	title = "The Makola Mine"
+	desc = "Outokumpu Oy is ready to open a nickel mine at Makola. The concentrate is badly needed now that nickel can no longer be bought from overseas."
+	picture = "res_minerals"
+	option = {
+		name = "Open the mine"
+		any_country = {
+			limit = { controls = 324 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		324 = {
+			sourcing_rares = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+#Ylojarvi (Paronen) copper deposit: boulder sent in 1937, ore body found 1938. Outokumpu Oy mined it 1942-1966:
+#4 Mt at 0.76% Cu, giving 28,000 t Cu, 427 t W, 49 t Ag, 270 kg Au. Per year ~1,100 t Cu (0.06 metal), ~2 t Ag (0.04 rares).
+#Scheelite was only recognised in the ore in 1945; tungsten is a small by-product and is left out.
+country_event = {
+	id = 77806
+	fire_only_once = yes
+	trigger = {
+		controls = 576
+		date = 1938.12.01
+	}
+	title = "Copper at Ylojarvi"
+	desc = "Following a trail of ore boulders from a farm near Tampere, the Geological Survey has found a copper ore body at Lake Paronen in Ylojarvi. Diamond drilling has begun."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		576 = {
+			metal = 0.06
+			rare_materials = 0.04
+		}
+		set_global_flag = ylojarvi_found
+	}
+}
+
+country_event = {
+	id = 77807
+	fire_only_once = yes
+	trigger = {
+		controls = 576
+		has_global_flag = ylojarvi_found
+		date = 1942.03.01
+	}
+	title = "The Ylojarvi Mine"
+	desc = "Outokumpu Oy, which has taken over the Geological Survey's work at Ylojarvi, is ready to open a copper mine and concentrator there."
+	picture = "res_minerals"
+	option = {
+		name = "Open the mine"
+		any_country = {
+			limit = { controls = 576 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		576 = {
+			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+#Otanmaki Fe-Ti-V deposit, Vuolijoki: Fe-Ti boulders found at Sukeva in 1937, the ore body at Otanmaki in 1938.
+#Mined 1953-1985 (Otanmaki Oy, then Rautaruukki), ~31 Mt in all. Potential as an early operation: ~0.5 Mt of ore a year,
+#~0.17 Mt of recoverable iron (0.95 metal) and vanadium (0.1 rares, estimate).
+country_event = {
+	id = 77808
+	fire_only_once = yes
+	trigger = {
+		controls = 303
+		date = 1938.08.01
+	}
+	title = "Iron at Otanmaki"
+	desc = "Geologists following compass disturbances at Otanmaki in Vuolijoki have found a large body of titaniferous magnetite, rich in vanadium. Working out how to process it will take years."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		303 = {
+			metal = 0.95
+			rare_materials = 0.1
+		}
+	}
+}
+
+#Janiskoski hydro station on the Paatsjoki, built 1938-1942 by Petsamon Nikkeli for the Kolosjoki smelter. ~30 MW (estimate).
+country_event = {
+	id = 77809
+	fire_only_once = yes
+	trigger = {
+		controls = 57
+		date = 1942.06.01
+	}
+	title = "Janiskoski Power Station"
+	desc = "The hydro station at Janiskoski on the Paatsjoki, built by Petsamon Nikkeli to power the Kolosjoki smelter, is complete."
+	picture = "factory"
+	option = {
+		name = "Switch it on"
+		57 = {
+			energy = 0.49
+		}
+		ai_chance = { factor = 100 }
+	}
+}

@@ -2032,25 +2032,38 @@ country_event = {
 		}
 	}
 }
+#Kaulatunturi nickel mine, Petsamon Nikkeli (Mond Nickel / INCO), with I.G. Farben from autumn 1940. Ore shipped from 1941, Kolosjoki smelter 1942.
 country_event = {
 	id = 6500
+	fire_only_once = yes
 	trigger = {
-		controls = 33
-		year = 1942
+		controls = 44
+		date = 1941.01.01
 		not = {
 			has_country_flag = nickel_added
 		}
 	}
-	title = "New resource discovered!"
-	desc = "We have discovered a new Nickel deposit in Petsamo. Mining on a small scale will start right away."
+	title = "Nickel from Petsamo"
+	desc = "Petsamon Nikkeli, now in partnership with I.G. Farben, is ready to work the Kaulatunturi ore body, with a smelter to follow at Kolosjoki. Nearly all of the nickel is promised to Germany."
 	picture = "FIN_nickel"
 	option = {
-		name = "Yes!"
-		33 = {
+		name = "Open the mine"
+		any_country = {
+			limit = { controls = 44 ai = no }
+			money = -500
+			supplies = -5000
+		}
+		44 = {
 			strategic_resource = nickel
 			nickel_building = 1
+			sourcing_rares = 1
 		}
 		set_country_flag = nickel_added
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
 	}
 }
 country_event = {

@@ -1,0 +1,115 @@
+#####################################################
+# The Mannerheim Line, 1937-1939
+# The 1936 line (history) is the Enckell Line of 1920-24: weak concrete MG nests, land_fort 1 at
+# Summa (88 Koivisto), Taipale (89 Valkjarvi) and the Vuoksi (658 Kakisalmi).
+# 1937-38: the "millionaire" bunkers at Summa (Sj4, Sj5) and the Taipale works.
+# 1938-39: Sk10 and the Vuoksi line.
+# Summer 1939: the volunteer fortification works on the Isthmus (tens of thousands of volunteers),
+# the forward positions at Kivennapa and the Viipuri rear line.
+# October 1939: the YH mobilisation; the field army digs in on the covering positions.
+# End state: land_fort 3 on the main line, 2 at Kivennapa and Viipuri.
+# The Salpa Line (1940-41) is event 91010 in zDD-Theatre-Finland.txt.
+#####################################################
+
+country_event = {
+	id = 77798
+	fire_only_once = yes
+	trigger = {
+		tag = FIN
+		date = 1937.06.01
+		controls = 88
+	}
+	title = "The Summa Bunkers"
+	desc = "The Defence Council under Mannerheim wants the old Enckell Line rebuilt. The first modern bunkers are to go up at Summa, where the road and railway to Viipuri cross the Isthmus."
+	picture = "Winter_War"
+	option = {
+		name = "Build the bunkers"
+		any_country = { limit = { tag = FIN ai = no } supplies = -2000 }
+		add_country_modifier = { name = "build_little_forts" duration = 180 }
+		88 = { land_fort = 1 }
+		set_country_flag = fin_forts_77798
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+country_event = {
+	id = 77799
+	fire_only_once = yes
+	trigger = {
+		tag = FIN
+		date = 1938.06.01
+		has_country_flag = fin_forts_77798
+		controls = 89
+		controls = 658
+	}
+	title = "Taipale and the Vuoksi"
+	desc = "With the Summa works under way, the engineers turn to the eastern half of the line: concrete works at Taipale on Lake Ladoga and along the Vuoksi waterway."
+	picture = "Winter_War"
+	option = {
+		name = "Fortify the eastern Isthmus"
+		any_country = { limit = { tag = FIN ai = no } supplies = -2000 }
+		add_country_modifier = { name = "build_little_forts" duration = 180 }
+		89 = { land_fort = 1 }
+		658 = { land_fort = 1 }
+		set_country_flag = fin_forts_77799
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+country_event = {
+	id = 77800
+	fire_only_once = yes
+	trigger = {
+		tag = FIN
+		date = 1939.06.01
+		has_country_flag = fin_forts_77799
+		controls = 88
+	}
+	title = "The Summer of the Volunteers"
+	desc = "Students, workers and Civil Guards are volunteering in their tens of thousands to dig trenches, string wire and lay tank obstacles across the Karelian Isthmus."
+	picture = "Winter_War"
+	option = {
+		name = "Put them to work"
+		any_country = { limit = { tag = FIN ai = no } supplies = -5000 }
+		add_country_modifier = { name = "build_medium_forts" duration = 180 }
+		88 = { land_fort = 1 }
+		89 = { land_fort = 1 }
+		658 = { land_fort = 1 }
+		740 = { land_fort = 1 }
+		698 = { land_fort = 1 }
+		set_country_flag = fin_forts_77800
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+country_event = {
+	id = 77801
+	fire_only_once = yes
+	trigger = {
+		tag = FIN
+		date = 1939.10.15
+		has_country_flag = fin_forts_77800
+		controls = 740
+		NOT = { war_with = SOV }
+	}
+	title = "Extraordinary Refresher Training"
+	desc = "The reservists called up for 'extraordinary refresher training' are moving onto the Isthmus. The covering troops dig in on the forward positions between the border and the main line."
+	picture = "Winter_War"
+	option = {
+		name = "Dig in"
+		740 = { land_fort = 1 }
+		set_country_flag = fin_forts_77801
+	}
+}
