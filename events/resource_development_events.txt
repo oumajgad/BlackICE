@@ -2049,3 +2049,259 @@ country_event = {
 		ai_chance = { factor = 100 }
 	}
 }
+
+#################### Germany ####################
+
+#Salzgitter: low-grade (~30% Fe) ore, known since the 19th century. Reichswerke Hermann Goering founded July 1937; mining from 1938,
+#~5 Mt of ore a year by 1942 (~1.6 Mt Fe). The deposit is in the base values of Hildesheim; this adds the mines.
+country_event = {
+	id = 77810
+	fire_only_once = yes
+	trigger = {
+		controls = 2029
+		date = 1938.04.01
+	}
+	title = "The Salzgitter Ore Mines"
+	desc = "The Reichswerke Hermann Goering is sinking shafts into the low-grade Salzgitter ore, to free the steel industry from Swedish imports. The ore is poor and costly to smelt, but there is a great deal of it."
+	picture = "res_ore_mine"
+	option = {
+		name = "Sink the shafts"
+		any_country = {
+			limit = { controls = 2029 ai = no }
+			money = -500
+			supplies = -5000
+		}
+		2029 = {
+			steel_factory = 2
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Baden Doggererz: Doggererz AG (1936) mined Blumberg and Ringsheim from 1937 to 1942; ~22-30% Fe.
+country_event = {
+	id = 77811
+	fire_only_once = yes
+	trigger = {
+		controls = 3085
+		date = 1937.10.01
+	}
+	title = "The Blumberg Mine"
+	desc = "Doggererz AG is ready to work the lean Jurassic ironstone at Blumberg, near the Swiss border, and to ship it to the Ruhr."
+	picture = "res_ore_mine"
+	option = {
+		name = "Open the mine"
+		any_country = {
+			limit = { controls = 3085 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		3085 = {
+			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+country_event = {
+	id = 77812
+	fire_only_once = yes
+	trigger = {
+		controls = 2948
+		date = 1937.10.01
+	}
+	title = "The Ringsheim Mine"
+	desc = "Doggererz AG is ready to work the lean Jurassic ironstone at Ringsheim, in the Rhine valley north of Freiburg."
+	picture = "res_ore_mine"
+	option = {
+		name = "Open the mine"
+		any_country = {
+			limit = { controls = 2948 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		2948 = {
+			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Freiberg: silver-lead mining stopped in 1913; Sachsenerz Bergwerks AG reopened the lead-zinc mines in 1937.
+country_event = {
+	id = 77813
+	fire_only_once = yes
+	trigger = {
+		controls = 2208
+		date = 1937.06.01
+	}
+	title = "Mining Returns to Freiberg"
+	desc = "Sachsenerz Bergwerks AG proposes to reopen the old silver mines of Freiberg for their lead and zinc."
+	picture = "res_minerals"
+	option = {
+		name = "Reopen the mines"
+		any_country = {
+			limit = { controls = 2208 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		2208 = {
+			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Nienhagen-Haenigsen: deep horizons proved 1937; output of the Celle fields roughly doubled by 1940 (~0.65 Mt).
+country_event = {
+	id = 77814
+	fire_only_once = yes
+	trigger = {
+		controls = 1857
+		date = 1937.03.01
+	}
+	title = "Oil at Haenigsen"
+	desc = "Deep drilling on the flanks of the salt dome at Nienhagen and Haenigsen, near Celle, has struck rich new oil-bearing sands."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		1857 = {
+			crude_oil = 0.8
+		}
+		set_global_flag = haenigsen_found
+	}
+}
+country_event = {
+	id = 77815
+	fire_only_once = yes
+	trigger = {
+		controls = 1857
+		has_global_flag = haenigsen_found
+		date = 1938.01.01
+	}
+	title = "The Haenigsen Field"
+	desc = "The new sands at Nienhagen and Haenigsen are proven. Developing them needs a forest of new derricks and pipelines to the refineries."
+	picture = "res_oilfield"
+	option = {
+		name = "Develop the field"
+		any_country = {
+			limit = { controls = 1857 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		1857 = {
+			oil_well = 2
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Reitbrook: oil found under the Vierlande south-east of Hamburg in 1937; ~0.1 Mt a year by 1940.
+country_event = {
+	id = 77816
+	fire_only_once = yes
+	trigger = {
+		controls = 1737
+		date = 1937.05.01
+	}
+	title = "Oil at Reitbrook"
+	desc = "A well drilled at Reitbrook, south-east of Hamburg, has found oil."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		1737 = {
+			crude_oil = 0.25
+		}
+		set_global_flag = reitbrook_found
+	}
+}
+country_event = {
+	id = 77817
+	fire_only_once = yes
+	trigger = {
+		controls = 1737
+		has_global_flag = reitbrook_found
+		date = 1938.06.01
+	}
+	title = "The Reitbrook Field"
+	desc = "The Reitbrook field is ready for development."
+	picture = "res_oilfield"
+	option = {
+		name = "Develop the field"
+		any_country = {
+			limit = { controls = 1737 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		1737 = {
+			oil_well = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Emsland: Georgsdorf (1942) and Emlichheim (1944) near Nordhorn, the start of Germany's largest post-war oil province.
+country_event = {
+	id = 77818
+	fire_only_once = yes
+	trigger = {
+		controls = 1969
+		date = 1942.06.01
+	}
+	title = "Oil in the Emsland"
+	desc = "Drilling near Georgsdorf, close to the Dutch border, has found oil in the Emsland."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		1969 = {
+			crude_oil = 0.3
+		}
+		set_global_flag = emsland_found
+	}
+}
+country_event = {
+	id = 77819
+	fire_only_once = yes
+	trigger = {
+		controls = 1969
+		has_global_flag = emsland_found
+		date = 1943.06.01
+	}
+	title = "The Emsland Fields"
+	desc = "The Georgsdorf field is ready for development."
+	picture = "res_oilfield"
+	option = {
+		name = "Develop the field"
+		any_country = {
+			limit = { controls = 1969 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		1969 = {
+			oil_well = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
