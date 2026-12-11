@@ -3265,3 +3265,72 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Haitian bauxite: found in seven localities during and after 1943; Reynolds Mining Corp. concession February 1944 (MYB 1944).
+#Reynolds Haitian Mines shipped from Miragoâne from 1957, approaching 500 kt a year (~13 Mt in 1957-82). 0.5 Mt x 1.76 = 0.88.
+country_event = {
+	id = 77858
+	fire_only_once = yes
+	trigger = {
+		controls = 7661
+		date = 1944.02.01
+	}
+	title = "Bauxite in Haiti"
+	desc = "Surveys on the southern peninsula have found bauxite in seven places, the best of them in the hills behind Miragoâne. The Reynolds Mining Corporation has been granted a concession to prove the deposits."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		7661 = {
+			metal = 0.88
+		}
+		set_global_flag = haiti_bauxite_found
+	}
+}
+#Guatemalan chromite, Jalapa department (La Gringa, Corona and La Paz mines): worked for the wartime chromite programme, ceased by 1945 (MYB 1945).
+#~3 kt a year is an estimate (chromite 270 kt = 50).
+country_event = {
+	id = 77859
+	fire_only_once = yes
+	trigger = {
+		controls = 9713
+		date = 1942.06.01
+	}
+	title = "Chromite in Jalapa"
+	desc = "With chromite in short supply, prospectors have found workable chromite deposits in the hills of Jalapa, between Jalapa and El Rancho."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		9713 = {
+			rare_materials = 0.56
+		}
+		set_global_flag = jalapa_chromite_found
+	}
+}
+
+country_event = {
+	id = 77860
+	fire_only_once = yes
+	trigger = {
+		controls = 9713
+		has_global_flag = jalapa_chromite_found
+		date = 1943.01.01
+	}
+	title = "The Jalapa Chromite Mines"
+	desc = "The Jalapa chromite can be mined and trucked to the railway for export, if the money can be found for the workings and the roads."
+	picture = "res_ore_mine"
+	option = {
+		name = "Open the mines"
+		any_country = {
+			limit = { controls = 9713 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		9713 = {
+			sourcing_rares = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
