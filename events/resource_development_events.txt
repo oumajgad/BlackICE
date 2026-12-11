@@ -2361,3 +2361,50 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Ptolemaida: the lignite of the Ptolemaida-Amyntaio basin was only worked in small pits until the first quantitative surveys of the late 1930s showed the scale of the deposit; large-scale mining (LIPTOL) came in the 1950s.
+country_event = {
+	id = 77822
+	fire_only_once = yes
+	trigger = {
+		controls = 4718
+		date = 1938.06.01
+	}
+	title = "The Ptolemaida Lignite"
+	desc = "Surveys of the Ptolemaida basin show lignite beds far larger than the small pits worked so far."
+	picture = "res_coal_mine"
+	option = {
+		name = "Excellent"
+		4718 = {
+			energy = 1.48
+		}
+		set_global_flag = ptolemaida_surveyed
+	}
+}
+#Lokris: German demand for nickel-bearing ore lifted output of the Larymna, Tsoukka and Kokkino laterite mines from ~264,000 t (1936) to 348,000 t (1938), 249,000 t of it shipped to Germany.
+country_event = {
+	id = 77823
+	fire_only_once = yes
+	trigger = {
+		controls = 5041
+		date = 1938.01.01
+	}
+	title = "The Lokris Ore Boom"
+	desc = "German buyers want all the nickel-bearing iron ore Lokris can ship. More workings, ropeways and loading quays at Larymna and Atalanti would meet the demand."
+	picture = "res_ore_mine"
+	option = {
+		name = "Expand the mines"
+		any_country = {
+			limit = { controls = 5041 ai = no }
+			money = -300
+			supplies = -3000
+		}
+		5041 = {
+			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
