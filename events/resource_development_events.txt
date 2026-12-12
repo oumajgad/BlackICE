@@ -3956,3 +3956,116 @@ country_event = {
 		}
 	}
 }
+#Baghdad Railway: the Baiji - Mosul - Tel Kotchek section completed by the Iraqi State Railways in 1940; the first through train from Istanbul reached Baghdad in July 1940.
+country_event = {
+	id = 77882
+	fire_only_once = yes
+	trigger = {
+		tag = IRQ
+		controls = 4831
+		controls = 9100
+		controls = 4446
+		date = 1940.07.15
+	}
+	title = "The Baghdad Railway"
+	desc = "The last gap in the Baghdad Railway, from Baiji through Mosul to the Syrian frontier at Tel Kotchek, can be closed. Trains could then run from Istanbul to Baghdad and Basra."
+	picture = "ROM_Railway"
+	option = {
+		name = "Finish the line"
+		any_country = {
+			limit = { tag = IRQ ai = no }
+			money = -300
+			supplies = -3000
+		}
+		4831 = {
+			infra = 1
+		}
+		9100 = {
+			infra = 1
+		}
+		4446 = {
+			infra = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Ain Zalah oil field, north-west of Mosul: found by the Mosul Petroleum Company in 1939, in production from 1952. Crude on the current oil scale (estimate).
+country_event = {
+	id = 77883
+	fire_only_once = yes
+	trigger = {
+		controls = 4446
+		date = 1939.06.01
+	}
+	title = "Oil at Ain Zalah"
+	desc = "A Mosul Petroleum Company well at Ain Zalah, in the hills north-west of Mosul, has found oil."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		set_global_flag = ain_zalah_oil
+		4446 = {
+			crude_oil = 5
+		}
+	}
+}
+#Mosul Petroleum Company (the former BOD concession, taken over by the IPC group): oil facilities around Qaiyarah expanded in 1939.
+country_event = {
+	id = 77884
+	fire_only_once = yes
+	trigger = {
+		controls = 4831
+		date = 1939.03.01
+	}
+	title = "Mosul Oil"
+	desc = "The Mosul Petroleum Company wants to drill more wells and lay gathering lines at Qaiyarah, south of Mosul."
+	picture = "OilDerricks"
+	option = {
+		name = "Grant the permits"
+		any_country = {
+			limit = { controls = 4831 ai = no }
+			money = -300
+			supplies = -3000
+		}
+		4831 = {
+			oil_well = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Margil airport, Basra: built in 1936 as the stage on the Imperial Airways route to India, with a landing ground and seaplane base.
+country_event = {
+	id = 77885
+	fire_only_once = yes
+	trigger = {
+		tag = IRQ
+		controls = 9365
+		date = 1936.10.01
+	}
+	title = "Margil Airport"
+	desc = "A new airport at Margil, outside Basra, would serve the Imperial Airways route to India and give the Royal Iraqi Air Force a base in the south."
+	picture = "AircraftFactory"
+	option = {
+		name = "Build it"
+		any_country = {
+			limit = { tag = IRQ ai = no }
+			money = -200
+			supplies = -2000
+		}
+		9365 = {
+			air_base = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
