@@ -1030,7 +1030,7 @@ country_event = {
 	}
 	title = "Hurricanes from Fort William"
 	desc = "Canadian Car and Foundry has turned its Fort William plant over to aircraft. The first Hawker Hurricane built there has been rolled out."
-	picture = "AircraftFactory"
+	picture = "can_fort_william"
 	option = {
 		name = "Build them"
 		any_country = {
@@ -2439,7 +2439,7 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
-#Regensburg: Messerschmitt founded its Regensburg works at Pruefening in July 1936; it became the largest Bf 109 plant.
+#Regensburg: Messerschmitt founded its Regensburg works at Pruefening in July 1936; it became the largest Bf 109 plant, so it adds IC as well as the factory.
 country_event = {
 	id = 77827
 	fire_only_once = yes
@@ -2454,11 +2454,12 @@ country_event = {
 		name = "Build the works"
 		any_country = {
 			limit = { controls = 2820 ai = no }
-			money = -500
-			supplies = -2000
+			money = -2500
+			supplies = -8000
 		}
 		2820 = {
 			light_aircraft_factory = 1
+			industry = 1
 		}
 		ai_chance = { factor = 100 }
 	}
@@ -5322,5 +5323,285 @@ country_event = {
 	option = {
 		name = "Not now"
 		ai_chance = { factor = 0 }
+	}
+}
+#Katanga copper: Union Miniere du Haut-Katanga raised output from about 95 kt in 1936 to about 150 kt in 1937 as prices recovered (Minerals Yearbook 1938); wartime output stayed at that level. Split between the Likasi-Kolwezi and Lubumbashi districts.
+country_event = {
+	id = 77935
+	fire_only_once = yes
+	trigger = {
+		controls = 7971
+		controls = 8000
+		date = 1937.01.01
+	}
+	title = "Katanga Copper Recovers"
+	desc = "With copper prices rising again, the Union Miniere is lifting the restrictions on its mines and smelters in Katanga."
+	picture = "res_ore_mine"
+	option = {
+		name = "Good for the colony"
+		7971 = {
+			metal = 3.0
+		}
+		8000 = {
+			metal = 3.1
+		}
+	}
+}
+#Shinkolobwe: the Union Miniere closed its radium-uranium mine in 1937 and left it flooded, living off stockpiled ore. Jadotville loses the radium-uranium share of its rares (estimate).
+country_event = {
+	id = 77936
+	fire_only_once = yes
+	trigger = {
+		controls = 7971
+		date = 1937.06.01
+	}
+	title = "Shinkolobwe Closes"
+	desc = "The world radium market is glutted. The Union Miniere has closed the Shinkolobwe mine and let it flood, keeping enough ore in store to meet demand for years."
+	picture = "res_minerals"
+	option = {
+		name = "A pity"
+		7971 = {
+			rare_materials = -1.0
+		}
+	}
+}
+#Shinkolobwe reopened in 1944 for the Manhattan Project: the US Army paid the Union Miniere to dewater the mine and ship its ore to America (estimate of value).
+country_event = {
+	id = 77937
+	fire_only_once = yes
+	trigger = {
+		controls = 7971
+		date = 1944.06.01
+		NOT = { faction = axis }
+	}
+	title = "Shinkolobwe Reopens"
+	desc = "The Americans want every ton of uranium ore Shinkolobwe can give and will pay to pump out the flooded mine. They will not say why."
+	picture = "res_minerals"
+	option = {
+		name = "Reopen the mine"
+		7971 = {
+			rare_materials = 3.0
+		}
+	}
+}
+#Kipushi (Prince Leopold mine): the Union Miniere began shipping zinc concentrates in 1937, about 25 kt of zinc a year (estimate). Kipushi lies in the Elisabethville province on the map.
+country_event = {
+	id = 77938
+	fire_only_once = yes
+	trigger = {
+		controls = 8000
+		date = 1937.01.01
+	}
+	title = "Zinc from Kipushi"
+	desc = "The Prince Leopold mine at Kipushi, until now worked for copper, has begun to ship zinc concentrates by rail to the coast."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		8000 = {
+			metal = 1.08
+		}
+	}
+}
+#Congo tin: after Malaya fell, the Allies asked for all the tin the Congo could produce. Geomines at Manono and Symetain in Maniema raised Congolese output from about 7.6 kt (1936) to about 17 kt (1943-44). Manono lies in the Elisabethville province, Maniema in Costermansville.
+country_event = {
+	id = 77939
+	fire_only_once = yes
+	trigger = {
+		controls = 8000
+		controls = 10299
+		date = 1942.03.01
+	}
+	title = "Tin for the Allies"
+	desc = "With the mines of Malaya and the Indies lost to Japan, the Allies ask the Congo for every ton of tin it can dig. Manono and the Maniema fields will need new plant and many more workers."
+	picture = "res_minerals"
+	option = {
+		name = "Expand the tin mines"
+		any_country = {
+			limit = { controls = 8000 ai = no }
+			money = -300
+			supplies = -3000
+		}
+		8000 = {
+			rare_materials = 1.2
+			sourcing_rares = 1
+		}
+		10299 = {
+			rare_materials = 0.8
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Helchteren-Zolder colliery, Campine: output roughly doubled to about 1.2 Mt in the late 1930s (estimate of date). Zolder lies in the Hasselt province on the map.
+country_event = {
+	id = 77940
+	fire_only_once = yes
+	trigger = {
+		controls = 2255
+		date = 1938.01.01
+	}
+	title = "The Zolder Colliery"
+	desc = "The Helchteren-Zolder company has sunk new workings in the Campine and expects to double its output of coal."
+	picture = "res_coal_mine"
+	option = {
+		name = "Good for Limburg"
+		2255 = {
+			energy = 0.78
+		}
+	}
+}
+#Big Bell gold mine, Murchison (Western Australia): opened by American Smelting and Refining in 1937 as a large low-grade mine, about 60 koz a year (estimate). Big Bell lies in the Bandya province on the map.
+country_event = {
+	id = 77941
+	fire_only_once = yes
+	trigger = {
+		controls = 10374
+		date = 1937.06.01
+	}
+	title = "The Big Bell Mine"
+	desc = "Near Cue in the Murchison, the American Smelting and Refining Company has opened a great low-grade gold mine at Big Bell, with its own township and treatment plant."
+	picture = "gold_mine"
+	option = {
+		name = "Excellent"
+		10374 = {
+			rare_materials = 0.2
+		}
+	}
+}
+#King Island scheelite (Grassy), Bass Strait: worked again from 1938 and taken over by the Commonwealth in wartime as Australia's main tungsten mine; about 0.8 kt of concentrate a year (estimate). King Island is drawn as part of the Smithton province.
+country_event = {
+	id = 77942
+	fire_only_once = yes
+	trigger = {
+		controls = 8073
+		date = 1938.01.01
+	}
+	title = "Scheelite on King Island"
+	desc = "The scheelite deposit at Grassy on King Island is to be worked again, with a new mill and a jetty for the ore boats across Bass Strait."
+	picture = "res_minerals"
+	option = {
+		name = "Open the mine"
+		any_country = {
+			limit = { controls = 8073 ai = no }
+			money = -300
+			supplies = -3000
+		}
+		8073 = {
+			rare_materials = 3.8
+			sourcing_rares = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Fabrica Militar de Polvoras y Explosivos Villa Maria (Cordoba), founded 1937 (Fabricaciones Militares).
+country_event = {
+	id = 77943
+	fire_only_once = yes
+	trigger = {
+		tag = ARG
+		controls = 10306
+		date = 1937.06.01
+	}
+	title = "The Villa Maria Powder Factory"
+	desc = "The Army wants its own propellant and explosives. A military powder factory is to be built at Villa Maria, in the heart of Cordoba province."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Build the factory"
+		any_country = {
+			limit = { tag = ARG ai = no }
+			money = -500
+			supplies = -2000
+		}
+		10306 = {
+			supplies_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Planta Experimental de Municion de Artilleria, Puerto Borghi (Arsenal San Lorenzo, Santa Fe), 1939; it trained the staff for Rio Tercero and became the Fabrica Militar de Municion de Artilleria "Borghi" in 1943 (argentina.gob.ar).
+country_event = {
+	id = 77944
+	fire_only_once = yes
+	trigger = {
+		tag = ARG
+		controls = 10307
+		date = 1939.06.01
+	}
+	title = "Artillery Shells at Puerto Borghi"
+	desc = "An experimental plant for artillery ammunition is to be set up inside the San Lorenzo arsenal at Puerto Borghi, to train the workers for the great factory planned at Rio Tercero."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Set up the plant"
+		any_country = {
+			limit = { tag = ARG ai = no }
+			money = -500
+			supplies = -2000
+		}
+		10307 = {
+			supplies_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Fabrica Militar de Municion y Artilleria, Rio Tercero (Cordoba): construction began in 1939 and production in 1941 (Municipalidad de Rio Tercero).
+country_event = {
+	id = 77945
+	fire_only_once = yes
+	trigger = {
+		tag = ARG
+		controls = 10306
+		date = 1939.06.01
+	}
+	title = "The Rio Tercero Factory"
+	desc = "The Army proposes a great factory for artillery and its ammunition at Rio Tercero, beside the hydroelectric dam, so that Argentina need no longer buy its guns abroad."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Begin construction"
+		any_country = {
+			limit = { tag = ARG ai = no }
+			money = -1000
+			supplies = -4000
+		}
+		set_country_flag = rio_tercero_building
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+country_event = {
+	id = 77946
+	fire_only_once = yes
+	trigger = {
+		tag = ARG
+		controls = 10306
+		has_country_flag = rio_tercero_building
+		date = 1941.06.01
+	}
+	title = "Rio Tercero in Production"
+	desc = "The military factory at Rio Tercero has begun to turn out guns and shells."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Excellent"
+		10306 = {
+			artillery_factory = 1
+			supplies_factory = 1
+		}
 	}
 }
