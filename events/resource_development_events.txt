@@ -3796,3 +3796,163 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Shahbaz aircraft works, Doshan Tappeh (Tehran): inaugurated 12 September 1936; built Hawker aircraft under licence and assembled Tiger Moths.
+country_event = {
+	id = 77876
+	fire_only_once = yes
+	trigger = {
+		tag = PER
+		controls = 9158
+		date = 1936.09.12
+	}
+	title = "The Shahbaz Aircraft Works"
+	desc = "At Doshan Tappeh, outside Tehran, the air force's new aircraft works is ready to build Hawker biplanes under licence."
+	picture = "AircraftFactory"
+	option = {
+		name = "Open the works"
+		any_country = {
+			limit = { tag = PER ai = no }
+			money = -500
+			supplies = -2000
+		}
+		9158 = {
+			light_aircraft_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Reza Pahlavi Hospital Center (Pahlavi Hospital), Tehran, 1938: the capital's new teaching hospital and medical research centre.
+country_event = {
+	id = 77877
+	fire_only_once = yes
+	trigger = {
+		tag = PER
+		controls = 9158
+		date = 1938.06.01
+	}
+	title = "The Pahlavi Hospital Center"
+	desc = "Tehran's new hospital centre, with wards, laboratories and a teaching school for the University's doctors, is ready to open."
+	picture = "backstory-fallout-hospital-opening"
+	option = {
+		name = "Open the hospital"
+		any_country = {
+			limit = { tag = PER ai = no }
+			money = -1000
+			supplies = -4000
+		}
+		9158 = {
+			hospital = 1
+			research_lab = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Iranian Mining Act of 1938 (Iranica): state mining expanded at Anarak (Talmesi, Meskani copper, lead, nickel, cobalt) and in the Alborz coal mines that fed the railway.
+country_event = {
+	id = 77878
+	fire_only_once = yes
+	trigger = {
+		tag = PER
+		controls = 9250
+		controls = 9103
+		date = 1938.07.01
+	}
+	title = "The Mining Act"
+	desc = "The Majlis has passed Iran's first Mining Act. The state can now open proper mines at Anarak and in the Alborz coalfields that feed the new railway."
+	picture = "res_minerals"
+	option = {
+		name = "Open the mines"
+		any_country = {
+			limit = { tag = PER ai = no }
+			money = -500
+			supplies = -5000
+		}
+		9250 = {
+			steel_factory = 1
+			sourcing_rares = 1
+		}
+		9103 = {
+			coal_mining = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Agha Jari oil field (Behbahan district): found by Anglo-Iranian in 1936 (other sources give 1938); brought into production during the war. Crude on the current oil scale, ~1.5 Mt a year at its wartime level (estimate).
+country_event = {
+	id = 77879
+	fire_only_once = yes
+	trigger = {
+		controls = 9366
+		date = 1936.10.01
+	}
+	title = "Oil at Agha Jari"
+	desc = "An Anglo-Iranian test well in the hills near Behbahan has struck oil. The structure at Agha Jari looks larger than anything yet found in Persia."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		set_global_flag = agha_jari_oil
+		9366 = {
+			crude_oil = 8
+		}
+	}
+}
+#Agha Jari brought into production during the war, with Gach Saran and Pazanan (British report on Middle East oil).
+country_event = {
+	id = 77880
+	fire_only_once = yes
+	trigger = {
+		controls = 9366
+		has_global_flag = agha_jari_oil
+		date = 1940.01.01
+	}
+	title = "The Agha Jari Field"
+	desc = "Wells, gathering lines and a pipeline to Abadan would bring the Agha Jari field into production."
+	picture = "OilDerricks"
+	option = {
+		name = "Develop the field"
+		any_country = {
+			limit = { controls = 9366 ai = no }
+			money = -500
+			supplies = -5000
+		}
+		9366 = {
+			oil_well = 2
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Chromite rediscovered in Persia in 1940-42 at Faryumad near Jajarm, then in nearby villages (Iranica). Rares at a first operation of ~10 kt a year (estimate).
+country_event = {
+	id = 77881
+	fire_only_once = yes
+	trigger = {
+		controls = 9130
+		date = 1941.03.21
+	}
+	title = "Chromite at Faryumad"
+	desc = "Prospectors have found chromite at Faryumad, near Jajarm on the edge of the desert, and there are signs of more in the villages around it."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		set_global_flag = faryumad_chromite
+		9130 = {
+			rare_materials = 1.4
+		}
+	}
+}
