@@ -3606,3 +3606,193 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Györ Programme (announced in Györ on 5 March 1938): Magyar Ágyúgyár Rt., Györ, built Bofors 40 mm guns under licence; Weiss Manfréd, Csepel, enlarged for arms and ammunition.
+country_event = {
+	id = 77870
+	fire_only_once = yes
+	trigger = {
+		tag = HUN
+		controls = 3162
+		date = 1938.03.05
+	}
+	title = "The Györ Programme"
+	desc = "In Györ the Prime Minister announces a billion pengö for rearmament. A new cannon works beside the town would build Bofors guns under licence, and Weiss Manfréd would enlarge its Csepel works for arms and ammunition."
+	picture = "hun_gyor_cannon"
+	option = {
+		name = "Fund the programme"
+		any_country = {
+			limit = { tag = HUN ai = no }
+			money = -4500
+			supplies = -14000
+		}
+		3162 = {
+			industry = 1
+			artillery_factory = 1
+		}
+		3164 = {
+			industry = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Dunai Repülögépgyár Rt., Horthyliget (Szigetszentmiklós): founded 1941 by Weiss Manfréd under the German-Hungarian aircraft programme, building Messerschmitt aircraft from 1942; Magyar Waggon- és Gépgyár, Györ, enlarged for the same programme.
+country_event = {
+	id = 77871
+	fire_only_once = yes
+	trigger = {
+		tag = HUN
+		controls = 3164
+		controls = 3162
+		date = 1942.01.01
+	}
+	title = "Dunai Repülögépgyár"
+	desc = "Under the aircraft programme agreed with Germany, the new Danube Aircraft Works on Csepel Island will build Messerschmitts for both air forces, and the Rába works at Györ will be enlarged to supply it."
+	picture = "AircraftFactory"
+	option = {
+		name = "Build the aircraft works"
+		any_country = {
+			limit = { tag = HUN ai = no }
+			money = -5500
+			supplies = -18000
+		}
+		3164 = {
+			industry = 1
+			light_aircraft_factory = 2
+		}
+		3162 = {
+			industry = 1
+			light_aircraft_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Hungarian bauxite: 354 kt in 1938, 974 kt in 1942 (CIA); new pits at Gánt and Iszkaszentgyörgy for German aluminium works (dating an estimate).
+country_event = {
+	id = 77872
+	fire_only_once = yes
+	trigger = {
+		controls = 3230
+		controls = 3297
+		date = 1940.01.01
+	}
+	title = "Bauxite for the Reich"
+	desc = "German aluminium works will take all the bauxite Hungary can dig. New open pits at Gánt and Iszkaszentgyörgy could double the output of the Vértes fields."
+	picture = "res_ore_mine"
+	option = {
+		name = "Open new pits"
+		any_country = {
+			limit = { controls = 3230 ai = no }
+			money = -400
+			supplies = -4000
+		}
+		3230 = {
+			steel_factory = 1
+		}
+		3297 = {
+			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Bakony bauxite: the Nyirád and Halimba deposits, explored since 1919-20, opened to industrial mining in the war years (dating an estimate). Base metal of Tapolca is the deposit.
+country_event = {
+	id = 77873
+	fire_only_once = yes
+	trigger = {
+		controls = 3365
+		date = 1941.06.01
+	}
+	title = "Bakony Bauxite"
+	desc = "The bauxite of Nyirád and Halimba in the southern Bakony has been known for twenty years. Mines and a light railway would bring it into production."
+	picture = "res_ore_mine"
+	option = {
+		name = "Open the mines"
+		any_country = {
+			limit = { controls = 3365 ai = no }
+			money = -300
+			supplies = -3000
+		}
+		3365 = {
+			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Hungarian coal: about 7.6 Mt in 1936, 10.6 Mt in 1939 (Hungarian coal monograph); new shafts at Oroszlány and Mór and in the Sajó valley.
+country_event = {
+	id = 77874
+	fire_only_once = yes
+	trigger = {
+		tag = HUN
+		controls = 3230
+		controls = 3031
+		date = 1939.01.01
+	}
+	title = "Coal for Rearmament"
+	desc = "Rearmament is eating coal faster than the mines can raise it. New shafts at Oroszlány and Mór and in the Sajó valley would lift output by a third."
+	picture = "res_coal_mine"
+	option = {
+		name = "Sink the shafts"
+		any_country = {
+			limit = { tag = HUN ai = no }
+			money = -400
+			supplies = -4000
+		}
+		3230 = {
+			coal_mining = 1
+		}
+		3031 = {
+			coal_mining = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Diósgyör state iron and steel works (Miskolc): enlarged from 1938 under the Györ Programme for guns, shells and armour plate.
+country_event = {
+	id = 77875
+	fire_only_once = yes
+	trigger = {
+		tag = HUN
+		controls = 3099
+		date = 1938.06.01
+	}
+	title = "Diósgyör Expansion"
+	desc = "The Györ Programme sets aside money for the state works at Diósgyör: new shops for guns, shells and armour plate beside the old ironworks."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Expand the works"
+		any_country = {
+			limit = { tag = HUN ai = no }
+			money = -2000
+			supplies = -6000
+		}
+		3099 = {
+			industry = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
