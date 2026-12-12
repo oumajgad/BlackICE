@@ -4555,3 +4555,205 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Ingenio Emiliano Zapata, Zacatepec (Morelos): cooperative sugar mill inaugurated by President Cardenas on 5 February 1938; Zacatepec lies in the Cuernavaca province on the map.
+country_event = {
+	id = 77905
+	fire_only_once = yes
+	trigger = {
+		tag = MEX
+		controls = 9623
+		date = 1938.02.05
+	}
+	title = "The Zacatepec Sugar Mill"
+	desc = "The new cooperative mill at Zacatepec, named after Emiliano Zapata, is ready to grind the cane of the Morelos ejidos."
+	picture = "factory"
+	option = {
+		name = "Open the mill"
+		any_country = {
+			limit = { tag = MEX ai = no }
+			money = -500
+			supplies = -2000
+		}
+		9623 = {
+			supplies_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Ixtapantongo hydroelectric station (Valle de Bravo scheme): first two 28 MW sets in 1944 (a third, 52 MW, by 1954); it lies in the Ciudad de Mexico province on the map.
+country_event = {
+	id = 77906
+	fire_only_once = yes
+	trigger = {
+		tag = MEX
+		controls = 9604
+		date = 1944.06.01
+	}
+	title = "The Ixtapantongo Power Station"
+	desc = "The first sets of the Ixtapantongo station, fed from the new reservoirs west of Toluca, are ready to supply the Valley of Mexico."
+	picture = "factory"
+	option = {
+		name = "Start generating"
+		any_country = {
+			limit = { tag = MEX ai = no }
+			money = -300
+			supplies = -3000
+		}
+		9604 = {
+			energy = 0.22
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Altos Hornos de Mexico (AHMSA), Monclova: founded 6 July 1941 with Nacional Financiera and US capital, first blast furnace lit in 1944. Its ore came from La Perla (Chihuahua), which lies in the Valerio province on the map: ~0.17 Mt of ore a year, ~0.1 Mt Fe.
+country_event = {
+	id = 77907
+	fire_only_once = yes
+	trigger = {
+		tag = MEX
+		controls = 9387
+		date = 1941.07.06
+	}
+	title = "Altos Hornos de Mexico"
+	desc = "Nacional Financiera and American partners propose a new integrated steelworks at Monclova, between the Sabinas coal and the iron of La Perla, with a blast furnace bought second-hand in the United States."
+	picture = "res_steelworks"
+	option = {
+		name = "Found the company"
+		any_country = {
+			limit = { tag = MEX ai = no }
+			money = -500
+			supplies = -5000
+		}
+		9387 = {
+			steel_factory = 1
+		}
+		9299 = {
+			metal = 1.1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Wartime mercury: prices tripled after 1939, and US buying lifted Mexican output from ~170 t to ~1,100 t by 1942 (Huitzuco, Queretaro, Zacatecas, San Luis Potosi).
+country_event = {
+	id = 77908
+	fire_only_once = yes
+	trigger = {
+		tag = MEX
+		date = 1940.06.01
+	}
+	title = "The Mercury Boom"
+	desc = "With mercury fetching three times its old price, prospectors are reopening the old quicksilver workings of Guerrero, Queretaro, Zacatecas and San Luis Potosi, and small furnaces are smoking all over the hills."
+	picture = "res_minerals"
+	option = {
+		name = "Good for the mining towns"
+		9623 = {
+			rare_materials = 0.5
+		}
+		9566 = {
+			rare_materials = 0.5
+		}
+		9504 = {
+			rare_materials = 0.3
+		}
+		9530 = {
+			rare_materials = 0.3
+		}
+	}
+}
+#Ferrocarril Sonora-Baja California: begun at Mexicali in 1937, reached Puerto Penasco in 1940 and joined the Sonora railway at Benjamin Hill in 1947-1948, tying Baja California to the rest of Mexico.
+country_event = {
+	id = 77909
+	fire_only_once = yes
+	trigger = {
+		tag = MEX
+		controls = 9090
+		controls = 9064
+		date = 1937.06.01
+	}
+	title = "The Sonora-Baja California Railway"
+	desc = "Baja California can only be reached from the rest of Mexico through the United States. The Government proposes a railway from Mexicali across the Altar desert to meet the Sonora line at Benjamin Hill."
+	picture = "ROM_Railway"
+	option = {
+		name = "Build the railway"
+		any_country = {
+			limit = { tag = MEX ai = no }
+			money = -1500
+			supplies = -6000
+		}
+		set_country_flag = sonora_bc_railway
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+country_event = {
+	id = 77910
+	fire_only_once = yes
+	trigger = {
+		tag = MEX
+		has_country_flag = sonora_bc_railway
+		controls = 9064
+		date = 1938.06.01
+	}
+	title = "Rails to San Luis Rio Colorado"
+	desc = "The Sonora-Baja California railway has crossed the Colorado delta and reached San Luis Rio Colorado."
+	picture = "ROM_Railway"
+	option = {
+		name = "Onwards"
+		9064 = {
+			infra = 1
+		}
+	}
+}
+country_event = {
+	id = 77911
+	fire_only_once = yes
+	trigger = {
+		tag = MEX
+		has_country_flag = sonora_bc_railway
+		controls = 9091
+		date = 1940.06.01
+	}
+	title = "Rails to Puerto Penasco"
+	desc = "After two years across the dunes of the Altar desert, the railway has reached the Gulf of California at Puerto Penasco."
+	picture = "ROM_Railway"
+	option = {
+		name = "Onwards"
+		9091 = {
+			infra = 1
+		}
+	}
+}
+country_event = {
+	id = 77912
+	fire_only_once = yes
+	trigger = {
+		tag = MEX
+		has_country_flag = sonora_bc_railway
+		controls = 9145
+		date = 1947.12.01
+	}
+	title = "Benjamin Hill"
+	desc = "The last rails have been laid through Caborca to Benjamin Hill. Trains can at last run from Mexicali to the capital without leaving Mexico."
+	picture = "ROM_Railway"
+	option = {
+		name = "A national railway at last"
+		9145 = {
+			infra = 1
+		}
+	}
+}
