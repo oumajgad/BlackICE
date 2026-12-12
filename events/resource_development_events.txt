@@ -4757,3 +4757,64 @@ country_event = {
 		}
 	}
 }
+#Ulaanbaatar-Nalaikh narrow-gauge railway (1938, ~43 km), Mongolia's first railway: Nalaikh coal to the capital's power station and the Industrial Kombinat.
+country_event = {
+	id = 77913
+	fire_only_once = yes
+	trigger = {
+		tag = MON
+		controls = 8892
+		date = 1938.07.01
+	}
+	title = "The Nalaikh Railway"
+	desc = "Soviet engineers have finished a narrow-gauge line from the Nalaikh coal mine to Ulaanbaatar. Coal no longer has to come by ox-cart and lorry, and the mine can raise as much as the city will burn."
+	picture = "ROM_Railway"
+	option = {
+		name = "Open the line"
+		any_country = {
+			limit = { tag = MON ai = no }
+			money = -300
+			supplies = -2000
+		}
+		8892 = {
+			energy = 0.03
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Borzya-Bayan Tumen (Choibalsan) railway: broad-gauge line built by the Soviet Union in 1939 to supply the fighting at Khalkhin Gol; it stayed in use after the war.
+country_event = {
+	id = 77914
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		exists = MON
+		not = { war_with = MON }
+		8850 = { controlled_by = MON }
+		date = 1939.06.01
+	}
+	title = "A Railway to Bayan Tumen"
+	desc = "Our troops in Mongolia are supplied by lorry over hundreds of kilometres of steppe. The Transbaikal command asks for a broad-gauge railway from Borzya to Bayan Tumen, built by our railway troops at our expense."
+	picture = "ROM_Railway"
+	option = {
+		name = "Build the railway"
+		any_country = {
+			limit = { tag = SOV ai = no }
+			money = -1000
+			supplies = -6000
+		}
+		8850 = {
+			infra = 1
+		}
+		relation = { who = MON value = 10 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
