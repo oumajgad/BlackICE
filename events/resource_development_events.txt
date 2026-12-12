@@ -4468,3 +4468,90 @@ country_event = {
 		}
 	}
 }
+#ANBO 41, designed by Antanas Gustaitis: first flight 21 January 1937, built in two series of ten (1937 and 1939) at the Karo aviacijos tiekimo skyrius workshops in Kaunas.
+country_event = {
+	id = 77902
+	fire_only_once = yes
+	trigger = {
+		tag = LIT
+		controls = 1442
+		date = 1937.01.21
+	}
+	title = "The ANBO 41"
+	desc = "Colonel Gustaitis's new reconnaissance aircraft, the ANBO 41, has flown at Kaunas. The army aviation workshops want to set up a series line to build it for the air force."
+	picture = "lit_anbo41"
+	option = {
+		name = "Build it in series"
+		any_country = {
+			limit = { tag = LIT ai = no }
+			money = -500
+			supplies = -2000
+		}
+		1442 = {
+			light_aircraft_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Marijampole hydroelectric station on the Sesupe, opened 1938: a small pre-dam station, one of the interwar river plants (Taurage, Stonaiciai, Kalvarija and others).
+country_event = {
+	id = 77903
+	fire_only_once = yes
+	trigger = {
+		tag = LIT
+		controls = 1530
+		date = 1938.06.01
+	}
+	title = "The Marijampole Power Station"
+	desc = "The dam on the Sesupe at Marijampole is finished, and its small power station is ready to supply the town and the sugar factory."
+	picture = "factory"
+	option = {
+		name = "Start generating"
+		any_country = {
+			limit = { tag = LIT ai = no }
+			money = -100
+			supplies = -1000
+		}
+		1530 = {
+			energy = 0.01
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Panevezys sugar factory: built by AB Lietuvos cukrus from April 1940 (finished in December, under Soviet rule); historically it only began work in 1945.
+country_event = {
+	id = 77904
+	fire_only_once = yes
+	trigger = {
+		tag = LIT
+		controls = 1353
+		date = 1940.04.01
+	}
+	title = "The Panevezys Sugar Factory"
+	desc = "Lietuvos cukrus wants to build a third sugar factory, at Panevezys, so the beet of the north no longer has to travel to Marijampole and Pavenciai."
+	picture = "factory"
+	option = {
+		name = "Build it"
+		any_country = {
+			limit = { tag = LIT ai = no }
+			money = -500
+			supplies = -2000
+		}
+		1353 = {
+			supplies_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
