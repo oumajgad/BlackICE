@@ -4272,3 +4272,199 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Firestone's Harbel plantation: trees planted from 1926 come into full tapping; Liberian rubber reaching the United States was about 7,000 tons a year by 1940.
+country_event = {
+	id = 77893
+	fire_only_once = yes
+	trigger = {
+		tag = LIB
+		controls = 9952
+		date = 1939.01.01
+	}
+	title = "Harbel Comes of Age"
+	desc = "The trees Firestone planted at Harbel in the late 1920s are now in full tapping. The company expects to ship several times as much rubber as it did a few years ago."
+	picture = "rubber_trade"
+	option = {
+		name = "Good news"
+		9952 = {
+			rare_materials = 1.8
+		}
+	}
+}
+#Roberts Field, on the Farmington River beside Harbel: built by the United States under the Defense Areas Agreement of 31 March 1942, with a seaplane base at Fisherman Lake.
+country_event = {
+	id = 77894
+	fire_only_once = yes
+	trigger = {
+		tag = LIB
+		controls = 9952
+		date = 1942.04.01
+		not = { faction = axis }
+	}
+	title = "Roberts Field"
+	desc = "The United States wants to build an airfield beside the Firestone plantation, on the Farmington River, as a stage on the air route to North Africa and the Middle East, and to station troops to guard it. It will pay for everything."
+	picture = "airfield_construction"
+	option = {
+		name = "Sign the Defense Areas Agreement"
+		set_global_flag = roberts_field_built
+		9952 = {
+			air_base = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Refuse"
+		ai_chance = { factor = 0 }
+	}
+}
+#Wartime rubber: with Malaya and the Indies lost, the US Rubber Development Corporation buys all Firestone can tap in Liberia, the Allies' one large source of plantation rubber left in the Atlantic.
+country_event = {
+	id = 77895
+	fire_only_once = yes
+	trigger = {
+		tag = LIB
+		controls = 9952
+		date = 1942.09.01
+		not = { faction = axis }
+	}
+	title = "Rubber for the Allies"
+	desc = "Malaya and the Indies are in Japanese hands, and Liberia is now one of the few places the Allies can get plantation rubber. The Americans will buy everything Firestone can tap, and Firestone is opening new sections and tapping harder."
+	picture = "rubber_trade"
+	option = {
+		name = "Tap every tree"
+		9952 = {
+			rare_materials = 1.6
+		}
+	}
+}
+#Bomi Hills: iron ore found in 1934 by H. Terpstra of the Holland Syndicate; the Noord Europeesche Erts- en Pyrietmaatschappij (NEEP) surveyed it in 1936-1937 and sought a concession, offering to build a port at Monrovia or Cape Mount. Historically no concession was ratified, and the ore was not mined until 1951.
+country_event = {
+	id = 77896
+	fire_only_once = yes
+	trigger = {
+		tag = LIB
+		controls = 9952
+		exists = HOL
+		date = 1937.06.01
+	}
+	title = "The Bomi Hills Concession"
+	desc = "A Dutch company, NEEP, has spent two seasons surveying the Bomi Hills and reports tens of millions of tons of rich iron ore. It asks for a mining concession, and offers to build the railway and a port at Monrovia or Cape Mount at its own expense."
+	picture = "res_ore_mine"
+	option = {
+		name = "Grant the concession"
+		set_global_flag = bomi_hills_neep
+		HOL = {
+			country_event = 77897
+		}
+		ai_chance = { factor = 30 }
+	}
+	option = {
+		name = "Hold out for better terms"
+		ai_chance = { factor = 70 }
+	}
+}
+#NEEP's Bomi Hills concession, seen from The Hague: a railway inland and a port before the first ore can be shipped.
+country_event = {
+	id = 77897
+	is_triggered_only = yes
+	title = "Iron from Liberia"
+	desc = "Liberia has granted NEEP the Bomi Hills concession. Before the first ton of ore leaves, the company needs a railway from the hills to the coast and a port to load it, and it wants the Government's backing."
+	picture = "res_ore_mine"
+	option = {
+		name = "Back NEEP"
+		any_country = {
+			limit = { tag = HOL ai = no }
+			money = -2000
+			supplies = -8000
+		}
+		set_global_flag = bomi_hills_development
+		relation = { who = LIB value = 20 }
+		ai_chance = { factor = 60 }
+	}
+	option = {
+		name = "Leave it to the company"
+		ai_chance = { factor = 40 }
+	}
+}
+#First ore from Bomi Hills, if NEEP's railway and port were built (historically: 1951, by the Liberia Mining Company).
+country_event = {
+	id = 77898
+	fire_only_once = yes
+	trigger = {
+		tag = LIB
+		controls = 9952
+		has_global_flag = bomi_hills_development
+		date = 1939.06.01
+	}
+	title = "Ore from Bomi Hills"
+	desc = "The railway from the Bomi Hills has reached the coast, and the first ore ship is loading at the new pier."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		9952 = {
+			metal = 3.6
+			steel_factory = 1
+		}
+	}
+}
+#Firestone's hydroelectric station on the Farmington River at Harbel, 1942: Liberia's first power dam, 4.8 MW, for the plantation and its latex works.
+country_event = {
+	id = 77899
+	fire_only_once = yes
+	trigger = {
+		tag = LIB
+		controls = 9952
+		date = 1942.01.01
+	}
+	title = "The Farmington Dam"
+	desc = "Firestone has dammed the Farmington River at Harbel. The power station below it, the first in Liberia, will run the plantation's latex works and light its camps."
+	picture = "factory"
+	option = {
+		name = "Good"
+		9952 = {
+			energy = 0.02
+		}
+	}
+}
+#Army Forces in Liberia (1942-1945) and Firestone built roads to guard the airfield and the plantation; Lend-Lease later paid for the Monrovia-Ganta road.
+country_event = {
+	id = 77900
+	fire_only_once = yes
+	trigger = {
+		tag = LIB
+		controls = 9952
+		date = 1943.03.01
+		not = { faction = axis }
+		has_global_flag = roberts_field_built
+	}
+	title = "American Roads"
+	desc = "The American garrison and Firestone are building roads from Monrovia to Roberts Field and the plantation, and on into the interior towards Kakata. For the first time lorries can reach places that only porters could."
+	picture = "airfield_construction"
+	option = {
+		name = "Welcome"
+		9952 = {
+			infra = 1
+		}
+	}
+}
+#The Free Port of Monrovia: agreed with the United States under Lend-Lease in 1944 and built 1944-1948 at Bushrod Island, the country's first deep-water harbour.
+country_event = {
+	id = 77901
+	fire_only_once = yes
+	trigger = {
+		tag = LIB
+		controls = 9952
+		date = 1945.06.01
+		not = { faction = axis }
+		has_global_flag = roberts_field_built
+	}
+	title = "The Free Port of Monrovia"
+	desc = "Under the Lend-Lease agreement the Americans are building breakwaters and a deep-water pier at Bushrod Island. Ships will no longer have to lie offshore and land their cargo by surfboat."
+	picture = "AlexandriaHarbor"
+	option = {
+		name = "Welcome"
+		9952 = {
+			naval_base = 2
+		}
+	}
+}
