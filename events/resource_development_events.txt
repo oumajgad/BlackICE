@@ -4069,3 +4069,119 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#The Emergency turf campaign: with British coal cut off, county councils and the Turf Development Board cut turf on the midland bogs from 1941, so homes, gasworks and the railways burnt turf and the coal that came in went to industry.
+country_event = {
+	id = 77886
+	fire_only_once = yes
+	trigger = {
+		tag = IRE
+		date = 1941.06.01
+	}
+	title = "The Turf Campaign"
+	desc = "Coal from Britain has all but stopped. The Government wants the county councils to cut turf on the midland bogs and ship it to Dublin and the towns, and the Turf Development Board to speed up its machine bogs at Turraun and Clonsast. If homes and the railways burn turf, what coal we get can go to the factories."
+	picture = "res_coal_mine"
+	option = {
+		name = "Cut turf"
+		any_country = {
+			limit = { tag = IRE ai = no }
+			money = -200
+			supplies = -2000
+		}
+		add_country_modifier = {
+			name = "ire_turf_campaign"
+			duration = 1800
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Rineanna (later Shannon Airport), Co. Clare: the land airport beside the Foynes flying-boat base, opened in 1942; Rineanna lies in the Kilrush province on the map.
+country_event = {
+	id = 77887
+	fire_only_once = yes
+	trigger = {
+		tag = IRE
+		controls = 1723
+		date = 1942.03.01
+	}
+	title = "Rineanna"
+	desc = "The runways at Rineanna, across the Shannon from the flying-boat base at Foynes, are ready to be opened."
+	picture = "AircraftFactory"
+	option = {
+		name = "Open the airport"
+		any_country = {
+			limit = { tag = IRE ai = no }
+			money = -200
+			supplies = -2000
+		}
+		1723 = {
+			air_base = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Poulaphouca, the ESB's Liffey scheme: dam and 30 MW station on the upper Liffey, first generating in 1944; Poulaphouca lies in the Kildare province on the map.
+country_event = {
+	id = 77888
+	fire_only_once = yes
+	trigger = {
+		tag = IRE
+		controls = 1520
+		date = 1944.01.01
+	}
+	title = "The Poulaphouca Power Station"
+	desc = "The ESB's dam at Poulaphouca has filled the new reservoir on the upper Liffey, and the station below it is ready to start generating."
+	picture = "factory"
+	option = {
+		name = "Start generating"
+		any_country = {
+			limit = { tag = IRE ai = no }
+			money = -200
+			supplies = -2000
+		}
+		1520 = {
+			energy = 0.12
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Slievardagh coalfield, Co. Tipperary: vested in the State by the Slievardagh Coalfield Development Act 1941 and reopened by Mianraí Teoranta, raising coal from 1942; Slievardagh lies in the Kilkenny province on the map.
+country_event = {
+	id = 77889
+	fire_only_once = yes
+	trigger = {
+		tag = IRE
+		controls = 1663
+		date = 1941.06.01
+	}
+	title = "The Slievardagh Coalfield"
+	desc = "The Slievardagh Coalfield Development Act puts the old Tipperary anthracite workings in the hands of the State. Mianraí Teoranta is ready to drain the pits and start raising coal again."
+	picture = "res_coal_mine"
+	option = {
+		name = "Reopen the mines"
+		any_country = {
+			limit = { tag = IRE ai = no }
+			money = -200
+			supplies = -2000
+		}
+		1663 = {
+			energy = 0.02
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
