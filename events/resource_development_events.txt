@@ -3334,3 +3334,275 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Buna-Werke Schkopau (I.G. Farben), the Four-Year Plan's first Buna plant: building from 1937, finished April 1939, mass production from 1939 (~21 kt). Rubber valued at ~$400/t, all of it industrial: 0.4 rares per kt. German synthetic output (USSBS): 22 kt 1939, 40 kt 1940, 69 kt 1941, 98 kt 1942, 117 kt 1943.
+country_event = {
+	id = 77861
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		controls = 2377
+		date = 1939.04.01
+	}
+	title = "The Buna Works at Schkopau"
+	desc = "Beside the Leuna works, the Buna plant at Schkopau is finished. Made from coal and lime, its synthetic rubber can free the Reich from imported plantation rubber."
+	picture = "synthetic_rubber"
+	option = {
+		name = "Start production"
+		any_country = {
+			limit = { tag = GER ai = no }
+			money = -2000
+			supplies = -6000
+		}
+		2377 = {
+			rare_materials = 8.4
+		}
+		set_country_flag = ger_buna_schkopau
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Schkopau enlarged to ~50 kt a year by 1941 (estimate from the national series less Huels).
+country_event = {
+	id = 77862
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		controls = 2377
+		has_country_flag = ger_buna_schkopau
+		date = 1941.01.01
+	}
+	title = "Schkopau Enlarged"
+	desc = "New carbide furnaces and polymerisation lines can more than double the output of the Schkopau Buna works."
+	picture = "synthetic_rubber"
+	option = {
+		name = "Enlarge the works"
+		any_country = {
+			limit = { tag = GER ai = no }
+			money = -2000
+			supplies = -6000
+		}
+		2377 = {
+			rare_materials = 11.6
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Chemische Werke Huels, Marl (I.G. Farben 74%, Hibernia 26%): first Buna bales 29 August 1940, first stage 18 kt a year.
+country_event = {
+	id = 77863
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		controls = 2085
+		date = 1940.08.29
+	}
+	title = "Buna from Hüls"
+	desc = "The second Buna plant, the Chemische Werke Hüls at Marl, takes its feedstock from Ruhr coal and coke-oven gas and is ready to begin production."
+	picture = "synthetic_rubber"
+	option = {
+		name = "Start production"
+		any_country = {
+			limit = { tag = GER ai = no }
+			money = -2000
+			supplies = -6000
+		}
+		2085 = {
+			rare_materials = 7.2
+		}
+		set_country_flag = ger_buna_huels
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Huels raised to ~50 kt a year in 1942.
+country_event = {
+	id = 77864
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		controls = 2085
+		has_country_flag = ger_buna_huels
+		date = 1942.01.01
+	}
+	title = "Hüls Enlarged"
+	desc = "The Hüls works can be extended to match Schkopau, making it one of the two great synthetic rubber plants of the Reich."
+	picture = "synthetic_rubber"
+	option = {
+		name = "Enlarge the works"
+		any_country = {
+			limit = { tag = GER ai = no }
+			money = -2000
+			supplies = -6000
+		}
+		2085 = {
+			rare_materials = 12.8
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Buna III at I.G. Farben Ludwigshafen, in operation April 1943 (~12 kt a year, estimate).
+country_event = {
+	id = 77865
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		controls = 2620
+		date = 1943.04.01
+	}
+	title = "Buna at Ludwigshafen"
+	desc = "A third Buna plant, at the I.G. Farben works in Ludwigshafen, is ready to start production."
+	picture = "synthetic_rubber"
+	option = {
+		name = "Start production"
+		any_country = {
+			limit = { tag = GER ai = no }
+			money = -2000
+			supplies = -6000
+		}
+		2620 = {
+			rare_materials = 4.8
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#I.G. Farben magnesium plant at Stassfurt, built for the Air Ministry, in operation end of 1938 with 4,200 t a year. Magnesium ~$600/t: 0.6 rares per kt.
+country_event = {
+	id = 77866
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		controls = 1974
+		date = 1938.12.01
+	}
+	title = "Magnesium from Stassfurt"
+	desc = "The magnesium plant that I.G. Farben has built at Stassfurt for the Air Ministry is complete. It draws its raw material from the carnallite of the potash mines."
+	picture = "factory"
+	option = {
+		name = "Start production"
+		any_country = {
+			limit = { tag = GER ai = no }
+			money = -500
+			supplies = -2000
+		}
+		1974 = {
+			rare_materials = 2.5
+		}
+		set_country_flag = ger_stassfurt_magnesium
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Bitterfeld, Aken and Stassfurt together reached 17,100 t a year by 1939 (Krauch report); the ~4,900 t above 1936 output and Stassfurt is placed at Aken.
+country_event = {
+	id = 77867
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		controls = 1974
+		date = 1939.03.01
+	}
+	title = "Aken Magnesium Enlarged"
+	desc = "I.G. Farben can enlarge its magnesium plant at Aken on the Elbe to meet the Luftwaffe's demand for light alloys."
+	picture = "factory"
+	option = {
+		name = "Enlarge the plant"
+		any_country = {
+			limit = { tag = GER ai = no }
+			money = -500
+			supplies = -2000
+		}
+		1974 = {
+			rare_materials = 2.9
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Stassfurt enlarged to ~13,000 t a year by 1942; I.G. Farben magnesium output 25,100 t in 1942.
+country_event = {
+	id = 77868
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		controls = 1974
+		has_country_flag = ger_stassfurt_magnesium
+		date = 1942.01.01
+	}
+	title = "Stassfurt Enlarged"
+	desc = "The Air Ministry asks for the Stassfurt magnesium plant to be tripled in size."
+	picture = "factory"
+	option = {
+		name = "Enlarge the plant"
+		any_country = {
+			limit = { tag = GER ai = no }
+			money = -500
+			supplies = -2000
+		}
+		1974 = {
+			rare_materials = 5.3
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#In wartime, fixed nitrogen goes from fertiliser to explosives: the industrial share at Leuna, Oppau and the Ruhr ammonia plants rises from ~20% to ~35% (estimate).
+country_event = {
+	id = 77869
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		war = yes
+		controls = 2377
+		controls = 2620
+		controls = 2085
+		date = 1939.10.01
+	}
+	title = "Nitrogen for Munitions"
+	desc = "The army's powder and explosives programmes need far more nitrogen than in peacetime. Supplying them means cutting the fertiliser allocated to farms."
+	picture = "factory"
+	option = {
+		name = "Divert nitrogen to the munitions plants"
+		2377 = {
+			rare_materials = 6.4
+		}
+		2620 = {
+			rare_materials = 3.8
+		}
+		2085 = {
+			rare_materials = 2.8
+		}
+		dissent = 1
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Keep the farms supplied"
+		ai_chance = { factor = 0 }
+	}
+}
