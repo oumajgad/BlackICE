@@ -4,7 +4,7 @@
 # upper left corner. Read by OpenHOI3 alone - the original does not open this folder, which is why the tick is here
 # and not in the row's own declaration: there the original would draw it too, and it would do nothing.
 #
-# The field shows an X while the decision counts; a click takes the decision out of the alert or puts it back, and
+# The box is ticked while the decision counts; a click takes the decision out of the alert or puts it back, and
 # with Ctrl held does the same for every decision the list shows. All decisions count until unticked. What is unticked
 # is the country's - everyone who plays it shares it - and is kept in the save. The decision is offered and taken as
 # before; only the alert passes it over. Its tooltip is OPENHOI_DECISION_ALERT_ON or _OFF, with _ALL under the dashes
@@ -15,16 +15,26 @@ guiTypes = {
 	windowType = {
 		name = "openhoi_decision_alert"
 		backGround = ""
-		# Left of the row's "?" (info_icon, at x = 328) and right of its title, which is 300 wide.
-		position = { x = 305 y = -8 }
-		size = { x = 18 y = 18 }
+		# Left of the row's "?" (info_icon, 24 x 24 at x = 328, y = -11) and right of its title, which is 300 wide. The
+		# sprite's frames are 32 x 32 with the box drawn from 5 to 26 across, so x = 300 puts the box at 305 to 326 of the
+		# row, and y = -15 centres it on the "?".
+		position = { x = 300 y = -15 }
+		size = { x = 32 y = 32 }
 		moveable = 0
 		dontRender = ""
 		horizontalBorder = ""
 		verticalBorder = ""
 		fullScreen = no
 
-		# A tick with no picture of its own: a field that shows an X while it is on.
-		guiButtonType = { name = "alert" position = { x = 0 y = 0 } built_in = { style = field size = { x = 18 y = 18 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		# The original's own checkbox, as the leader panel's auto_assign (interface/unitpanel.gui): its first frame the
+		# empty box, its second the ticked one.
+		checkboxType = {
+			name = "alert"
+			position = { x = 0 y = 0 }
+			quadTextureSprite = "GFX_checkbox_square"
+			tooltip = ""
+			tooltipText = ""
+			delayedTooltipText = ""
+		}
 	}
 }
