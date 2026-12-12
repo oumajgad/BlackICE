@@ -217,7 +217,7 @@ original's text shows. So these are no fixes and are not named in `common/openho
 | --- | --- | --- |
 | a leader's skill with his highest, in the leader window | `OPENHOI_LEADER_SKILL` (`$SKILL$`, `$MAX$`) | `Leaders.activateLeaderListShowMaxSkill` |
 | what a `load_oob` file would do, in an option's tooltip | `OPENHOI_LOAD_OOB_...`, about twenty-five; `OPENHOI_LOAD_OOB_UNITS` switches it on. A kind of unit with its article is a key each, `OPENHOI_LOAD_OOB_KIND_CORPS` | `EffectTexts.activateLoadOobDetails` |
-| a land unit's summed figures and its damage, in a battle's tooltip | `OPENHOI_BATTLE_STATS_...` and `OPENHOI_BATTLE_DAMAGE_...`, twelve; `OPENHOI_BATTLE_STATS_HEAD` switches it on | `Tooltips.activateCombatUnitStats` |
+| a land unit's summed figures and its damage, in a battle's tooltip | `OPENHOI_BATTLE_STATS_...` and `OPENHOI_BATTLE_DAMAGE_...`, thirteen; `OPENHOI_BATTLE_STATS_BASE` switches it on | `Tooltips.activateCombatUnitStats` |
 | whether a design may be dropped by parachute, in the division designer | `OPENHOI_DESIGNER_PARADROP_YES`, `_NO` (`$WEIGHT$`), `_BLOCKER` (`$NAME$`) | `Tooltips.activateParadropLine` |
 | what a combined arms group gives, on its icon | `OPENHOI_DESIGNER_CA_BONUS` (`$VALUE$`), `_BONUS_TECH` (`$TECH$`), `_BASE`, `_NOT_BASE` | `Tooltips.activateCombinedArmsLine` |
 | the two lines of a scrolled tooltip | `OPENHOI_TOOLTIP_MORE_ABOVE`, `OPENHOI_TOOLTIP_MORE_BELOW` (`$COUNT$`); a yellow `...` without them | `EffectTexts.activateTriggerScroll` |
@@ -521,6 +521,11 @@ red of a unit without a commander, which is marked with `!` in the tree instead.
   `row`, `header`, `divider`, `frame` and `field`; `interface/openhoi/builtin_styles.txt` may change them or add
   more. `interface/openhoi/builtin_sample.gui` shows every one (`--window=openhoi_builtin_sample`). The rules are in
   OpenHOI3's `docs/mechanics/builtin.md`.
+- **Tables in tooltips** - the battle unit tooltip's figures and damage, the production queue's cost block - are drawn
+  by OpenHOI3 in seven more built-in styles, which the same `builtin_styles.txt` may change: `table_header`,
+  `table_row`, `table_row_alt`, `table_group`, `table_total`, `table_rule` (its fill is the lines' colour) and
+  `table_frame` (its border is the frame). They are translucent by default, to lie on the tooltip's dark background;
+  colours take `a = ..` for that. OpenHOI3's `docs/mechanics/builtin.md`, section 8.
 - **Custom Mapmode** is not a page. On OpenHOI3 a right click on the Infrastructure, Resources or Supply map mode
   button opens a list of what that mode can shade by instead; the windows are `interface/openhoi/mapmodes.gui`, the
   texts the `OPENHOI_MAPMODE_*` keys of `localisation/openhoi/windows.csv`, the rules OpenHOI3's
