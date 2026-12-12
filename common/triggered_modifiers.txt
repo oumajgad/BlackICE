@@ -30659,3 +30659,31 @@ unit_limit_armygroup_command_structure_grand_battle_4 = {
 	trigger = { armygroup_command_structure_grand_battle = 4 }
 	army_group_unit_limit = 1
 }
+# Gurkha recruitment: the British Indian Army's Gurkha regiments took a large share of Nepal's fighting men. In 1936 the
+# Gurkha brigade had 20 battalions (~18,000 men) against a Nepalese army of ~25,000 (~40%); in the Second World War it grew
+# to ~45 battalions and ~112,000 men at its peak against ~45,000 in Nepal's own army (~70%).
+NEP_gurkha_recruitment = {
+	potential = {
+		tag = NEP
+	}
+	trigger = {
+		exists = ENG
+		not = { war_with = ENG }
+	}
+	global_manpower_modifier = -0.4
+
+	icon = 5
+}
+NEP_gurkha_recruitment_war = {
+	potential = {
+		tag = NEP
+	}
+	trigger = {
+		exists = ENG
+		not = { war_with = ENG }
+		ENG = { war = yes }
+	}
+	global_manpower_modifier = -0.3
+
+	icon = 5
+}
