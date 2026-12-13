@@ -59,6 +59,11 @@ function P.addTime(s, t, p)
 end
 
 function P.LUA_DEBUGOUT(s)
+	-- On OpenHOI3 the line also goes to the engine's own log, where the Logs page of the utility shows it under
+	-- "Script" (Debug tab; docs/openhoi/README.md). OpenHOI3 is nil on the original, and Log on an engine before it.
+	if OpenHOI3 ~= nil and OpenHOI3.Log ~= nil then
+		OpenHOI3.Log(s)
+	end
 	local f = io.open("lua_output.txt", "a")
 	f:write("LUA_DEBUG '" .. s .. "' \n")
   f:close()

@@ -155,7 +155,8 @@ Code's settings:
 - `idNames`, which names the province or leader after its number;
 - `gameFolder`, the game install, where event pictures the mod does not ship are found.
 
-It does not read `validator.json`.
+Of `validator.json` it reads only `openhoi` (below, *OpenHOI3*), as it starts: restart the
+language server after changing it.
 
 **What it keeps up to date.** The server reads the mod once when the first script file
 opens, in about three seconds. After that, an open file counts as its unsaved text. A file
@@ -195,7 +196,11 @@ Validator server*.
 
 - **Code**: whether each file is valid script on its own. It checks brackets, quotes, `=`
   signs and encoding, whether every key is a keyword or a name the mod declares, and
-  whether each keyword sits in a block that reads it.
+  whether each keyword sits in a block that reads it. It also checks that no quoted text
+  or word is longer than 255 characters (BV011): the game reads each into a buffer of
+  256 bytes, and three event descriptions of 262 to 312 characters left it loading
+  forever at "Loading Events". Long text goes in `localisation/`, which has no such
+  limit. Files only OpenHOI3 reads are not checked for it.
 - **References**: whether what a file names exists elsewhere in the mod. That covers
   events fired and event ids used twice, country tags, provinces, `load_oob` files,
   modifiers, localisation keys, flags and variables that are tested but never set,
@@ -253,6 +258,7 @@ what each one's value is:
 | BV305 | a key given twice where one is kept |
 | BV306 | a name that does not exist: a province, a country, a unit type, a technology |
 | BV307 | a `model` list whose length does not fit its unit type |
+| BV314 | a unit figure of more than three decimals - in `units/`, a technology's block for a unit type, or a terrain block. The game reads every digit after the point as thousandths, so `0.3375` is 3.375 ([`FINDINGS-bicereadings.md`](../../../hoi3-reversing/findings/FINDINGS-bicereadings.md), section 2). Modifiers are cut to three places by another reader and are not reported |
 
 **Where a schema's facts come from.** Most loaders were read out of the game. Each is a
 switch over the keys it knows, and that list of keys is the grammar
@@ -376,12 +382,54 @@ command line and the release build all agree on them.
 After a full run with both modes, *Known noise > Drop entries that no longer match*
 removes the entries for findings that have since been fixed.
 
+## OpenHOI3
+
+BlackICE is played on OpenHOI3 as well, in that engine's enhanced mode, which reads a few
+keys and files the original does not. **`"openhoi": true` in `validator.json`** - *File >
+Check for OpenHOI3 too* in the window - makes them known; BlackICE's checkout has it on.
+
+- **Off**, each is reported as the original sees it - dropped, BV308, or BV301 for a block -
+  and the hint says it is OpenHOI3's, so it is told apart from a typo, which gets no such
+  hint and is not offered one of OpenHOI3's keys as what was meant.
+  `common/openhoi_enhanced.txt` and `common/openhoi_headless.txt` are not read at all.
+- **On**, they are checked like the original's. A block key of OpenHOI3's counts only where
+  that engine reads it - `built_in` and `openhoi_unscaled` in `interface/openhoi/`, a folder
+  the original never opens - because in a file the original reads it would break the element
+  it stands in (`docs/openhoi/README.md`, *What a file read by both engines may hold*).
+  Anywhere else it is still reported, with a hint naming where it belongs. A key of
+  OpenHOI3's in a decision is one word for the same reason: as a block it is reported
+  (BV105) with the switch on too.
+
+What is OpenHOI3's is marked `"engine": "openhoi"` in the schemas: the three modifier kinds
+`corps_unit_limit`, `army_unit_limit` and `army_group_unit_limit` (`modifier_names.json`),
+`built_in` on an icon or a button and `openhoi_unscaled` at a file's top level (`gui.json`),
+and the whole of `openhoi_enhanced.json`, whose `without` names the fixes the mod goes
+without - the names are not checked here; OpenHOI3's log reports one it does not have - and
+the whole of `openhoi_headless.json`, the set-up of the savegame tool's games with nobody
+playing: `player` a country's tag, `decisions` a list of names, `answers` event ids given an
+option's name or place. The decisions' and events' names are not checked either; that tool
+reports one it cannot find. The
+defines OpenHOI3 adds need nothing: the validator does not check `common/defines.lua`'s
+entries.
+
+Two things of the decision list's groups are known too (0.3.18). **`openhoi_category` in a
+decision**, the group it is listed under: decisions are checked by the script check and not
+by a schema, so the key is in `schema.py`'s `OPENHOI_DECISION_KEYS` and not in a schema
+file; off, it is the original's finding (BV104) with the hint that it is OpenHOI3's. And
+**`interface/openhoi/decision_categories.txt`**, the whole of
+`openhoi_decision_categories.json`: `group_quiet_at_bottom`, `fallback_category` and a
+`category` block for each group with its `id` and `collapsed`. That an id there is one a
+decision names is not checked. For it the validator reads `interface/openhoi/**/*.txt` as
+well as the `.gui` and `.gfx` files; another `.txt` there has no schema and is read for its
+brackets and encoding alone.
+
 ## In the release build
 
 `installer/buildInstaller.py` runs the code mode before it builds. A **new** finding of a
 rule listed in `release_blocking` in `validator.json` stops the build. The list starts as
 the faults that leave a file unreadable from that point on: the bracket, quote, missing
-value and stray `=` rules, a byte order mark, and a bare word among `key = value` pairs.
+value and stray `=` rules, a byte order mark, a bare word among `key = value` pairs, and
+text too long for the game's reader, which stops the load itself.
 Every other finding is counted in the build log but does not stop the build. To make 
 another rule stop it, add its id to the list. Use `--skip-validation` to build anyway.
 

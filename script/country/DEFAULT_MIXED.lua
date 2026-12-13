@@ -45,6 +45,8 @@
 -- ForeignMinister_MilitaryAccess(voForeignMinisterData)
 -- ForeignMinister_Influence(voForeignMinisterData)
 -- ForeignMinister_ProposeWar(voForeignMinisterData)
+-- ForeignMinister_InviteToFaction(voForeignMinisterData, voTargetTag, voTargetCountry)
+--    Boolean = false holds the invitation of that country back, true lets the generic code decide
 
 -- Politics Minister Hooks
 
@@ -131,7 +133,7 @@ function P.LandTechs(voTechnologyData)
 		{"tank_destroyer_brigade_activation", 0},
 
 		-- Unused Armored Engineer
-		{"armored_engineers_brigade_activation", 0},
+		{"armored_engineer_brigade_activation", 0},
 
 		};
 

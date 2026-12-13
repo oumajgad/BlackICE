@@ -21,6 +21,10 @@
   - [The AI objects](lua/ai.md) - what a tick function is handed
   - [Commands and diplomatic actions](lua/commands.md) - the only way to change anything
 
+- **[One mod, two engines](openhoi/README.md)** - from version 16 the mod plays on the original and on OpenHOI3.
+  What a file read by both may hold, where the things for OpenHOI3 go, and the two Lua globals that say which engine
+  is running.
+
 ## Playing
 
 - [Keyboard shortcuts](../Shortcuts.txt)
@@ -41,3 +45,8 @@ The one most relevant to modding is
 [`findings/FINDINGS-script.md`](../../hoi3-reversing/findings/FINDINGS-script.md),
 which is where the trigger and effect lists above came from. The Lua pages come from the
 same place: `luabindExtract.py` recovers every exported function's signature out of the exe.
+
+- **[What BiceLib does](bicelib/features.md)** - every feature of the DLL as behaviour,
+  with no address or offset in it: the fixes and rules, the tooltip and effect texts, the
+  command framework, the in-game utility page by page, and the tooling. Written for a
+  reader who cannot open the DLL's source.

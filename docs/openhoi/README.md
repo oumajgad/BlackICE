@@ -1,0 +1,736 @@
+# One mod, two engines
+
+From version 16 BlackICE plays on two engines out of one set of files:
+
+| | the original | OpenHOI3 |
+| --- | --- | --- |
+| what runs | `hoi3_tfh.exe`, with `script/BiceLib.dll` injected | the engine in the mod's own `engine/` folder |
+| who fixes the game's faults | BiceLib, switched on in `script/bicelib_lua.lua` | the engine's **enhanced mode** |
+| saves | `save games/` | `save games/openhoi/` |
+
+Version 16 is the last made for both. Until then **every file in the mod has to stay valid for the original**,
+whatever it adds for OpenHOI3. This page is how.
+
+The danger is the one the [script guide](../script/README.md) opens with: the original swallows what it does not
+understand. It does not report a file made for the other engine - it quietly does something else with it.
+
+## What turns the enhanced mode on
+
+`common/openhoi_enhanced.txt`. Its being there makes every game OpenHOI3 plays from this mod an enhanced one; the
+original never opens it. Every fix the engine has is then on, unless the file names it:
+
+```
+without = { minister_tech_decay }
+```
+
+The file's own comments list the fixes by name. A fix named here that the engine does not know is reported in
+OpenHOI3's log.
+
+**A submod may have a file of its own.** `without` is taken from the frontmost mod's file that has the key, so a
+submod's file without it leaves this mod's list standing, and one with it replaces the list for both.
+
+**A mod's own Lua under `script/openhoi/`** - its window pages and Wiki articles - **is saved as UTF-8**, as an editor
+saves it. OpenHOI3 makes each of those files the game's character set as it reads it: GBK in a game whose interface
+files declare `charset = "GB2312"` (a Chinese translation), Windows-1252 in any other. A character the game's set
+cannot hold is a question mark, reported with its file and line. A mod that writes that Lua in the game's character set
+instead, like its localisation, says so in its own file - each mod's for itself:
+
+```
+lua_encoding = "game"
+```
+
+BlackICE's own pages are plain ASCII, the same either way.
+
+The `.mod` file of a release also carries `engine = "openhoi3-<x>"`, which names the engine release the mod ships
+(`releaseCommon.ENGINE_VERSION`; see [the installer](../../installer/README.md)). A test build - the version
+`GitHub` - ships the engine's newest build instead, the release `latest` of the engine's repository, and its `.mod`
+names that build's own version, `openhoi3-<date>-<commit>`. The working copy's `.mod` has no
+such line, so a developer plays it on whatever engine they have built.
+
+## How a headless game is set up
+
+`common/openhoi_headless.txt` (since 2026-12-04) sets up the games OpenHOI3's savegame tool plays with nobody at the
+keyboard, as a person would by hand. Without it `Black_ICE`, which has `ai = no`, is never taken there: no difficulty,
+no AI modifiers, no great-power unlocks. With it Bolivia is played by the AI in a person's place, takes `Black_ICE`
+before the first hour and answers the difficulty events "Normal". Neither the original nor OpenHOI3's client reads
+the file, so a game somebody plays is never touched by it, and it does not turn the enhanced mode on. Its comments
+give the three keys; the tool's `player=`, `decision=`, `answer=` and `setup=` override it for one run.
+
+## Where things for OpenHOI3 go
+
+Anything that exists for OpenHOI3 is either **in a subfolder of its own** or **carries the prefix `openhoi_`**, so it
+is always plain which engine a file is for, and nothing of it is mistaken for the original's:
+
+| what | where |
+| --- | --- |
+| the file that turns the mode on | `common/openhoi_enhanced.txt` |
+| how the tool's headless games are set up | `common/openhoi_headless.txt` |
+| other data files for the engine | `common/openhoi_*.txt` |
+| Lua for the engine | `script/openhoi/`, required with a slash: `require('openhoi/x')` |
+| interface elements for the engine | `interface/openhoi/*.gui` |
+| the decision list's groups, in order | `interface/openhoi/decision_categories.txt` |
+| their texts | `localisation/openhoi/*.csv` |
+| an enhanced game's saves | `save games/openhoi/` (the player's folder) |
+| the player's settings for it | `openhoi_settings.txt` (the player's folder, beside `settings.txt`) |
+| the engine and its launcher | `engine/` and `launcher/` in the mod's folder (installed, never committed) |
+
+The one thing with neither is a key added to a file the original already reads - see the next section.
+
+## Rules that are the mod's choice
+
+A fix is how the enhanced mode behaves. A **rule** is a choice of the mod's, and is written as data in the file
+that already holds its subject - a define, a kind of modifier - so that it is in the save and the checksum and no
+script has to set figures day by day.
+
+**How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
+siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
+
+| what | where |
+| --- | --- |
+| the base of each level | `common/defines.lua`, section `military`: `OPENHOI_CORPS_UNIT_LIMIT`, `OPENHOI_ARMY_UNIT_LIMIT`, `OPENHOI_ARMY_GROUP_UNIT_LIMIT`. Five where one is not given, which is the original's |
+| what raises or lowers it | three kinds of modifier: `corps_unit_limit`, `army_unit_limit`, `army_group_unit_limit`. From anything a modifier comes from - a triggered modifier, a law, a minister, a strategic resource - and from a technology, which gives its figure a level |
+| a division of one brigade takes no place | `OPENHOI_LONE_BRIGADE_TAKES_NO_PLACE = 1` in the same section |
+
+A country's limit is the base and the **whole part** of what it has of the kind, and never less than one. The
+country asked is the commander's. A theatre has no limit. Nothing is detached when a limit falls. **The AI's own
+sorting of its units into commands counts five to a command as the original does, on both engines** - BiceLib does
+not change it either.
+
+BlackICE's steps are at set levels of seven doctrine technologies, which a figure a level cannot say, so they are
+twelve triggered modifiers, `unit_limit_...`, at the end of `common/triggered_modifiers.txt` with the mod's others -
+there is no file of the engine's own for them. The original reads them too: it logs the three kinds as unknown
+modifiers and drops them, so there each is a row of the Strategic Effects window with its name and its condition
+and no effect, while BiceLib sets the same figures from Lua. Their names are in `localisation/zDD-Flags.csv`, where
+the original finds them. **While a release plays on both engines the table is kept twice** - there and in
+`script/ai_variable.lua` - and the base twice, in `defines.lua` and as `G_BASE_COC_LIMIT`.
+
+**Two more, each one define** - not given, the original's rule:
+
+| define | section | at 0 | on the original |
+| --- | --- | --- | --- |
+| `OPENHOI_AI_LENDS_UNITS` | `military` | an AI country lends no unit to whoever holds the ground it stands on. A unit on loan is still given back | `BytePatches.disableInterAiExpeditionaries`, which stops the giving back too |
+| `OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY` | `diplomacy` | a month of peace hands no war exhaustion to neutrality; the figure goes back to nought all the same. At war it gathers under `max_war_exhaustion` as always | `BytePatches.disableWarExhaustionNeutralityReset`, which sets the figure to nought every month |
+
+### What a unit type is to the AI
+
+The original's AI knows 33 unit types by the keys written into the executable - `infantry_brigade`, `marine_brigade`,
+`interceptor`, `submarine`, `transport_ship` and so on - and treats every other type as "something else": never a
+marine division, never an interceptor wing, a garrison worth 1. BlackICE has 1,650 types and 32 of those keys.
+On OpenHOI3's enhanced mode a unit's own file says what it is, with keys in its block under `units/`. **Each is one
+line, `key = value`** - rule 1 of *What a file read by both engines may hold*, below - so the original reads the file
+as before and passes the line over. Needs an engine with the keys: on an older one each is reported as a key that is
+not understood, and does nothing.
+
+| key | what it says | if left out |
+| --- | --- | --- |
+| `openhoi_counts_as = marine_brigade` | which of the 33 the AI takes the type for. One of the 33 keys, and of the unit's own arm: a wing cannot count as a ship | the type is what its own key says, or "something else" |
+| `openhoi_garrison_rating = 75` | what a brigade of it adds to a division's score as a garrison, a whole number | the figure of what it counts as: police and garrison 100, militia 90, paratroopers and marines 75, infantry 20, mountain troops 10, anything else 1 |
+| `openhoi_invasion_rating = 100` | what a brigade of it adds to a division's score as a lander | the figure of what it counts as: marines 100, infantry 50, police, garrison, militia and headquarters 1; anything else a figure from its transport weight and amphibious attack |
+| `openhoi_standard = yes` | that this is *the* type of the kind it counts as, where the engine needs exactly one - the brigade of a new headquarters, the ships a raided convoy is fought as, the infantry a released country gets, the transport a lift is measured by | the type whose own key is the kind's |
+| `openhoi_attachment = yes` | that a brigade of the type rides along in a unit and is no part of what the unit is - a division's staff, a commander. The AI passes it over where it rates the unit as a garrison or for an invasion, and where it reads the unit's role from its brigades' softness, speed and width | every brigade counts, as on the original |
+| `openhoi_ai_<want> = 100` | that a theatre's want of that kind may be written on this type, and how preferred it is: the highest figure a country may build is taken; `0` takes the type out | the original's fixed lists, by the type's own key |
+
+**These are the AI's alone.** Script, the builders and the player go by a type's own key on both engines: a trigger's
+count of brigades and divisions, where `add_sub_unit` puts a brigade, a type's ration, whether a unit may be split.
+A corps brigade that counts as `hq_brigade` is a headquarters to the AI and still a brigade to a trigger, as on the
+original.
+
+The wants are `armour`, `fast`, `mechanised`, `mountain`, `garrison`, `infantry`, `paratroops`, `marines`,
+`transport_plane`, `strategic_bomber`, `tactical_bomber`, `interceptor`, `multi_role`, `naval_bomber`, `submarine`,
+`transport_ship`, `destroyer`, `light_cruiser`, `cruiser`, `capital_ship` and `carrier`. They decide what the theatres
+screen asks for and where the AI sends its aircraft; no country builds by them until the production script reads
+`CAI:GetTheatreSubUnitNeedCounts()`, and for a country the AI runs that holds aircraft only.
+
+**`openhoi_counts_as` does not put a type in a want's list**: a type that should also be asked for names the want.
+And **a brigade that rides along in a division - the division and corps HQ unit types - must not count as
+`hq_brigade`**: the AI takes a division with an `hq_brigade` in it for a headquarters and stops fighting with it.
+
+What is declared so far (2026-12-01), 1,523 files - 72 of the air, 108 ships and 1,343 of the land:
+
+| types | counts as | changes what the AI does today |
+| --- | --- | --- |
+| the ace wings and their `_jet` versions, `rocket_interceptor`, `rocket_interceptor_van` | `interceptor` | yes: they are given missions, and stay in a group with interceptors |
+| `david_mccampbell`, `gregory_boyington` | `cag` | yes |
+| `light_bomber`, `jet_bomber` | `tactical_bomber` | yes |
+| `Flying_boat` | `naval_bomber` | yes |
+| `glider`, `quad_engine_transport` | `transport_plane` | yes |
+| `twin_engine_fighter` | `multi_role` | yes - and a group of these alone is sent to intercept by the fix `multi_role_intercepts` |
+| `coastal_submarine`, `electro_submarine`, `long_range_submarine`, `midget_submarine`, `fra_surcouf`, `convoy_raider` | `submarine` | yes: no escort for a sealift, and a new one joins a submarine fleet |
+| `Aux_vessel`, `Aux_vessel_LR`, `landing_craft` | `transport_ship` | yes, the same two ways |
+| `pocket_battleship`, `PBB_Adm_Scheer`, `PBB_Deutschland`, `PBB_Graf_Spee` | `heavy_cruiser` | yes: counted on their own in a plan, and weighed as a heavy cruiser when sighted |
+| every `BB_` and `SBB_` ship, `command_battleship`, `super_heavy_battleship`, `coastal_battleship` | `battleship` | a little: a fleet with one is likelier to be sent as a sealift's escort |
+| every `BC_` ship | `battlecruiser` | the same |
+| every `CV_` ship, `command_carrier`, `light_carrier` | `carrier` | the same |
+| `destroyer_actual`, `frigate`, `torpedo_boat`, `motor_torpedo_boat` | `destroyer` | no: nothing asks whether a ship is a destroyer. Said for whatever comes to ask |
+| `anti_air_cruiser` | `light_cruiser` | no, likewise |
+
+And `destroyer_actual` has `openhoi_ai_destroyer = 150` and `destroyer` `= 0`: `destroyer` cannot be built and stays the
+type a raided convoy's escorts are fought as, so a theatre's want of destroyers is written on the real one.
+
+The land types:
+
+| types | line | what the AI does with it |
+| --- | --- | --- |
+| the brigade of a named corps, army, army group, theatre, district or department - the types with no `unit_group` and the `Infantry` sprite, the Japanese and Soviet ones with the `Tank` sprite - and every type of `corps_HQ_unit_type` (432) | `openhoi_counts_as = hq_brigade` | the unit is a headquarters: no new brigade is put in it, it counts a third on a beach and 1 for an invasion |
+| every type of `division_HQ_unit_type`, `veteran_division_HQ_unit_type` and `elite_division_HQ_unit_type` - the division staffs, battle commanders and player leaders - the leaders with no `unit_group` and the `Motor` sprite, and the sixteen trucks, half-tracks, horses and camels of `motorized_transport_unit_type` and `transport_unit_type` (822) | `openhoi_attachment = yes` | passed over where a division is rated and its role read - so neither a staff nor its trucks make a fast division of marching infantry |
+| `anzac`, `colonial_infantry`, `colonial_light_infantry`, `conscript`, `guard_infantry`, `guards`, `infantry_bat`, `light_infantry`, `luftwaffe`, `semi_motorized`, `ss_infantry_bat`, `ss_infantry_brigade`, `ss_polizei` | `infantry_brigade` | garrison score 20 and not 1, invasion rating 50 |
+| `Communist_militia`, `colonial_militia`, `fascist_militia`, `ger_sa_militia_brigade`, `ger_sa_militia_detachment`, `rebel_militia` | `militia_brigade` | a garrison, score 90; slower to be sent into an attack |
+| `colonial_garrison`, `garrison_detachment`, `ss_garrison`, `tropical_island_garrison` | `garrison_brigade` | the division is a garrison, score 100 |
+| `ss_police_brigade`, `NKVD_brigade` | `police_brigade` | a garrison, score 100 |
+| `colonial_bergsjaeger`, `ss_bergsjaeger`, `ss_prinz_eugen`, `ski_brigade`, `ss_ski_brigade` | `bergsjaeger_brigade` | mountain troops: kept where the mountains are, sooner sent into an attack |
+| `naval_infantry_brigade` | `marine_brigade` | marines: invasion rating 100 |
+| `guard_paratrooper`, `ss_paratrooper`, `airlanding_infantry`, `airborne_combined_arms_brigade`, the four `ger_kampfgruppe_`, the three `jap_..._detachment` | `paratrooper_brigade` | airborne: held for a drop, sent to the capital's theatre |
+| the fifteen of `mobile_unit_type` with the `Motor` sprite | `motorized_brigade` | mobile, where divisions are moved between theatres |
+| `afrika`, `goering`, `lehr`, `guard_mechanized_brigade`, the four `..._mechanized_...`, `combined_arms_brigade` | `mechanized_brigade` | mobile; not taken for a garrison at war |
+| the armour of `armor_unit_type` and the `..._armor_bat`, `amph_armour_brigade` | `armor_brigade` | the same |
+| `ss_light_armor_brigade`, `light_armor_bat`, `ss_light_armor_bat` | `light_armor_brigade` | the same |
+| `guard_heavy_armor`, `ss_heavy_armor`, `super_heavy_armor`, `infantry_tank_brigade` | `heavy_armor_brigade` | the same |
+| `colonial_cavalry`, `ger_sa_cavalry_brigade`, `guard_cavalry`, `ss_cavalry`, `ss_florian_geyer` | `cavalry_brigade` | nothing today |
+
+The ski troops count as mountain troops with a view to what is not in the game yet - a unit's figures against weather.
+
+**Unit files are written by hand.** Until 2026-12-01, 1,254 of the 1,650 - the named ships and the HQ unit types
+among them - began with `# AUTO-GENERATED FILE: DO NOT MODIFY! #`. Nothing generates them any more, and the line
+was taken out that day so that it stops saying otherwise.
+
+**The original reads the files as before**: tried on 2026-12-01 with the first 87 of these in the running game, every
+one of whose types held what its file says (`reversing/findings/FINDINGS-unknownkeys.md`, section 4.3, in the reverse
+engineering repository). BiceValidator knows the keys where its `validator.json` has `"openhoi": true`.
+
+**Left alone on purpose**: `kamikaze_brigade`, `flying_bomb`, `flying_rocket` and `air_commando_brigade`; the six USAAF
+groups and wings, `flying_dutchman`, `santa_clausewitz` and `training_target_fighter`; `escort_carrier` and
+`seaplane_tender`, which carry no aircraft and would be taken for fleet carriers. Of the land: the support brigades -
+artillery, anti-tank, anti-air, engineers, recon, tank destroyers, assault guns, railway artillery - which Their
+Finest Hour's AI takes for "something else" in its own files too; `commando_brigade`, `ss_commando_brigade` and
+`elite_light_infantry_battalion`, small enough that calling them marines would make a marine division of whatever
+they join; `Gurkha_brigade`, `Fuhrer_hq`, `HQDEF_brigade`, `partisan_brigade`, `armored_hq_train` and the training
+targets; and the thirteen Italian alpine and mountain divisions of `veteran_division_HQ_unit_type` with a full
+brigade's `combat_width` (`ita_first_alpine` and the like) - probably leftovers, and kept as they are.
+
+## Lines the engine writes, in the mod's words
+
+What BiceLib adds to the original's tooltips in hard-coded English, OpenHOI3's enhanced mode writes from
+`localisation/openhoi/texts.csv`. **A line is switched on by its text being there**: take a key out and the
+original's text shows. So these are no fixes and are not named in `common/openhoi_enhanced.txt`.
+
+| what | keys | on the original |
+| --- | --- | --- |
+| a leader's skill with his highest, in the leader window | `OPENHOI_LEADER_SKILL` (`$SKILL$`, `$MAX$`) | `Leaders.activateLeaderListShowMaxSkill` |
+| what a `load_oob` file would do, in an option's tooltip | `OPENHOI_LOAD_OOB_...`, about twenty-five; `OPENHOI_LOAD_OOB_UNITS` switches it on. A kind of unit with its article is a key each, `OPENHOI_LOAD_OOB_KIND_CORPS` | `EffectTexts.activateLoadOobDetails` |
+| a land unit's summed figures and its damage, in a battle's tooltip | `OPENHOI_BATTLE_STATS_...` and `OPENHOI_BATTLE_DAMAGE_...`, thirteen; `OPENHOI_BATTLE_STATS_BASE` switches it on | `Tooltips.activateCombatUnitStats` |
+| whether a design may be dropped by parachute, in the division designer | `OPENHOI_DESIGNER_PARADROP_YES`, `_NO` (`$WEIGHT$`), `_BLOCKER` (`$NAME$`) | `Tooltips.activateParadropLine` |
+| what a combined arms group gives, on its icon | `OPENHOI_DESIGNER_CA_BONUS` (`$VALUE$`), `_BONUS_TECH` (`$TECH$`), `_BASE`, `_NOT_BASE` | `Tooltips.activateCombinedArmsLine` |
+| the two lines of a scrolled tooltip | `OPENHOI_TOOLTIP_MORE_ABOVE`, `OPENHOI_TOOLTIP_MORE_BELOW` (`$COUNT$`); a yellow `...` without them | `EffectTexts.activateTriggerScroll` |
+
+Two more need no key of their own, because BlackICE's texts already ask: `KILL_LEADER_EFFECT` is filled with
+`$UNIT$`, `$LOCATION$` and `$WHERE$`, and `MANPOWER_DETAILS_IRO` with `$LAND$`, `$AIR$`, `$NAVY$`, `$ROTATION$`,
+`$ROTATIONCOST$`, `$ATTRITION$` and `$TRICKLEBACK$`, as BiceLib fills them on the original.
+
+Where they differ from BiceLib's: the `load_oob` text counts off the engine's own reading of the file; a battle's
+damage is what was really taken off a unit, for strength as for organisation, and is kept in the save with the
+manpower figures; a tooltip of any kind scrolls and says what is left below as well.
+
+## Interface elements and their texts
+
+What OpenHOI3 draws for its enhanced mode, the mod declares - elements in `.gui` files, words in localisation. The
+engine supplies neither: an element that is not declared is not there, and a text with no entry shows as its key.
+
+- **`.gui` files for the engine go in `interface/openhoi/`.** OpenHOI3 reads that folder after `interface/*.gui`, and
+  only in the enhanced mode. They do **not** go in the files the original reads: a new sub-window added to
+  `settings.gui`, say, the original would draw, and never hide.
+- **The original never opens a subfolder of `interface/`, `localisation/` or `script/`.** Read off the executable
+  (`reversing/findings/FINDINGS-guifolders.md`): it lists one folder and drops the directories in it, and `script/` it
+  does not list at all - a Lua file there is opened only by a `require` that names it. That is what makes the three
+  `openhoi` subfolders safe, whatever is in them. A `require` of a file in one is written with a slash,
+  `require('openhoi/x')`; with a dot the original would not find it.
+- **Never a new element kind in a `.gfx` file the original reads.** An element kind it does not know inside
+  `spriteTypes`, `objectTypes` or `lightTypes` makes it write through a null pointer while it loads. In a `.gui` file
+  an unknown kind at the top of `guiTypes` is stepped over, but one inside a window breaks that window. New kinds
+  belong in `interface/openhoi/` only.
+- **Element names are the contract**, as in the original's own files: OpenHOI3 finds an element by its name. Where it
+  stands, its font and its sprite are the mod's to change; its name is not.
+- **Texts go in `localisation/openhoi/*.csv`**, in the form of every other table. OpenHOI3 reads that folder after
+  `localisation/*.csv`, and only in the enhanced mode; the original does not read it. Keys carry the prefix
+  `OPENHOI_`.
+
+**The decision list's alert tick** (`interface/openhoi/decisionalert.gui`, window `openhoi_decision_alert`, a
+`checkboxType` named `alert` on the original's `GFX_checkbox_square`): OpenHOI3 puts one into every row of the
+diplomacy screen's decision list, left of the "?". Ticked, the decision counts for the "decisions available" alert;
+unticked, the alert passes it over, and the decision is offered and taken as before. A click switches one decision, Ctrl+click every decision the list shows. All count until
+unticked; what is unticked is the country's, shared by everyone who plays it, and is kept in the save. **It is not in
+`diplomatic_decision_entry` itself** (`interface/country_diplomacy.gui`), where the original would draw it as a dead
+box; that entry carries a comment saying so, and the row's x = 305 to 326 is the tick's - move the window's position
+with the row if the row is laid out anew. Its texts are `OPENHOI_DECISION_ALERT_ON`, `_OFF` and `_ALL` in
+`localisation/openhoi/windows.csv`.
+
+**The decision list's groups** - OpenHOI3 has them since 2026-12-08; **BlackICE declares none yet**, so its list is
+the flat one. A mod turns them on by declaring a header, the window `openhoi_decision_group`, in a file of
+`interface/openhoi/`: a `toggle` button that folds the group, a `name` text and optionally a `count` text and an
+`alert` button, the whole group's tick. OpenHOI3 puts one above each group of the list. Three things go with it:
+
+- **A decision names its group in its own block: `openhoi_category = <id>`.** One word, in the decisions' own files -
+  a `key = value` the original steps over (*What a file read by both engines may hold*, rule 1), so never a block. A
+  decision that names none is listed under its file's name.
+- **`interface/openhoi/decision_categories.txt`**, optional, orders the groups: a `category = { id = <id> }` for
+  each in the order wanted, `collapsed = yes` in one that starts folded, `fallback_category = <id>` for the decisions
+  that name none, and `group_quiet_at_bottom = yes` to gather the unticked decisions in one group at the bottom.
+  It is no part of a game or its checksum.
+- **The texts**: a group's title is `OPENHOI_DECISION_CAT_<ID>`, the id in capitals; the bottom group's
+  `OPENHOI_DECISION_GROUP_QUIET`; the group tick's tooltip `OPENHOI_DECISION_GROUP_ALERT_ON`, `_MIXED`, `_OFF` (with
+  `$COUNT$`) and `_HINT`; the fold button's `OPENHOI_DECISION_GROUP_TOGGLE_HINT`.
+
+The element names, a sample of the window and the rest are in OpenHOI3's `docs/mechanics/events.md`, section 12. The
+validator knows the key and the file where `"openhoi": true` (`tools/BiceValidator/README.md`, *OpenHOI3*).
+
+The first of them is the game options: `interface/openhoi/gameoptions.gui` declares the window `openhoi_game_options`,
+which OpenHOI3 makes as a part of the Game tab of the options window - four rows below the autosave interval, for a
+save before the month ends, a save on a timer, scrolling at the screen's edge and where event windows come up - and
+`localisation/openhoi/options.csv` holds their words. The file's own comments list the element names. What the player
+chooses is kept in `openhoi_settings.txt`, not in `settings.txt`, which the original reads and rewrites. Below them is
+the multiplayer port, an edit box that takes digits; it is kept as `openhoi3_port` in `settings.txt`, a key of
+OpenHOI3's that the original passes over.
+
+The Video tab has three rows of the same kind: `interface/openhoi/videooptions.gui` declares the window
+`openhoi_video_options`. Under the refresh rate is "Display", the display the game is on, stepped round the displays
+by its arrows - "1: 2560x1440" and so on, from `OPENHOI_OPT_ADAPTER_PRIMARY` and `_OTHER` - and kept as `adapter` in
+`settings.txt`, the original's own key, which it reads as it starts and no window of its sets. Then a slider for the
+size the interface is drawn at, 50% to 150%. OpenHOI3 makes it as a part of
+the Video tab and puts the "Use Counters" box away for it - a setting it does not take, since it always shows
+counters; without the file the box stays, greyed. Its heading is `OPENHOI_OPT_UI_SCALE` in
+`localisation/openhoi/options.csv`, and the choice is kept as `ui_scale` in `openhoi_settings.txt`. Below the tab's
+last box is the second row, "Game cursors": ticked for the original's own mouse cursors, unticked for the system's
+arrow, kept as `game_cursors` in `openhoi_settings.txt`.
+
+To make room for these rows, `interface/settings.gui` stands the options box 24 pixels higher than it was, in both its
+windows - the in-game menu's and the main menu's - puts the Video tab's rows from the window mode on 40 further down,
+and Apply and Back 40 further down. The two frames, `gfx/interface/settings_bg.dds` and `frontend_settings_bg2.dds`,
+are 64 pixels taller than they were, a band of their middle stretched, so that each reaches Apply and Back as before.
+The in-game menu's picture behind them, `gfx/interface/menu.dds`, is 40 pixels taller the same way - the dark under the
+wave stretched - so that it still reaches below the buttons; it is stored uncompressed now, as the frames are. The
+original draws the same box, frames and picture, with gaps where OpenHOI3's rows stand.
+
+Everything of the interface is drawn smaller or larger with that scale but what `interface/openhoi/unscaled.gui`
+lists under `openhoi_unscaled`: the main menu's backdrop, the picture behind the country screens and the haze over
+it. Those are made to fill a screen and keep the size and place they have at 100%. A new full-screen backdrop is
+added to that list by its element's name; a name nothing has is reported in OpenHOI3's validation log.
+
+## Windows of the mod's own (the utility)
+
+On OpenHOI3 the utility is windows drawn with **Dear ImGui**, as BiceLib's overlay is - but by the mod's own Lua,
+with nothing compiled. The **Insert** key shows one window: a tab along its top for each group of pages, the
+tab's pages listed down its left side, and the page chosen there on the rest of it. Nothing lists the pages or the
+tabs in one place: **a page is there because its file is**, and a tab is there because a page names it - so a submod
+adds a page, or a whole tab, by adding its own file.
+
+| | where |
+| --- | --- |
+| the page | a `.lua` file in `script/openhoi/windows/` or a folder below it - OpenHOI3 takes every file there |
+| its texts | a `.csv` in `localisation/openhoi/` |
+
+**The pages are kept in a folder for each tab**: `script/openhoi/windows/country_info/`, `.../inspector/`, and so
+on as tabs gain pages. The folders are for our own order only - OpenHOI3 walks them all and reads nothing from a
+folder's name; the tab a page stands under is the `group` its table gives. A submod replaces a page by shipping a
+file at the same path, and two folders may each hold a file of the same name.
+
+The page's file returns a table:
+
+```lua
+local ImGui = OpenHOI3.ImGui
+local L = OpenHOI3.Localise
+
+return {
+	title = "OPENHOI_WIN_FLAGS",             -- localisation key of its name, in its tab's list
+	order = 20,                              -- its place in that list, lower first
+	group = "OPENHOI_WIN_GROUP_INSPECTOR",   -- localisation key of the tab it stands under
+	group_order = 40,                        -- where that tab stands among the tabs, lower first
+
+	Collect = function(player)      -- reads the game; answers whatever the page will show
+		return { flags = OpenHOI3.CountryFlags(player) }
+	end,
+
+	Draw = function(data, player)   -- draws it, every frame
+		if data == nil then return end
+		for _, name in ipairs(data.flags) do
+			ImGui.Text(name)
+		end
+	end,
+}
+```
+
+Pages naming the same `group` key share a tab. The tabs stand in the order of the lowest `group_order` any of
+their pages gives, as the overlay's do: Setup 10, Country Info 20, Game Info 30, Inspector 40, Stats 50, Options 60,
+Help 70, Debug 80. Only the page being looked at runs.
+
+**`Collect` reads the game; `Draw` only draws.** That split is the one rule to keep in mind:
+
+- `Collect(player)` is called when the page is chosen and every two seconds while it is shown, and never while the game
+  is working through its hours. Whatever it returns is kept and handed to `Draw`.
+- `Draw(data, player)` is called every frame. It is given **no game to ask** - calling one of the game's classes
+  there is a Lua error, which the page's window then shows in place of the page until the next `Collect`. Anything
+  of the game a page shows has to be in `data`.
+
+What is declared `local` at the top of the file is the page's own state and is kept between frames: the text of a
+filter box, a ticked checkbox.
+
+**The widgets** are under `OpenHOI3.ImGui`, by the names Dear ImGui gives them: `Text`, `TextDisabled`,
+`TextWrapped`, `TextColored`, `Separator`, `SeparatorText`, `SameLine`, `Spacing`, `NewLine`, `SetNextItemWidth`,
+`Button`, `SmallButton`, `Selectable`, `CollapsingHeader`, `Checkbox`, `InputText`, `InputInt`, `SliderInt`,
+`SliderFloat`, `Combo`, `InputTextMultiline` (a box of text that can be copied), `GetContentRegionAvail`,
+`BeginPanes` (columns with a divider to drag, ended by `EndTable`), `ImageSize` / `Image`, `IsItemActive`,
+`IsWindowFocused`, `IsKeyPressed`, `SetScrollHereY`, `SetClipboardText`,
+`BeginDisabled` / `EndDisabled`,
+`IsItemHovered`, `SetTooltip`, `BeginTable` / `TableSetupColumn` / `TableHeadersRow` / `TableNextRow` /
+`TableNextColumn` / `EndTable`, `BeginTabBar` / `BeginTabItem` / `EndTabItem` / `EndTabBar`, `BeginChild` /
+`EndChild`, `TreeNode` / `TreePop`, `PushID` / `PopID`. A widget that holds a value answers `changed, value`:
+
+```lua
+local changed, typed = ImGui.InputText(L("OPENHOI_WIN_FILTER"), filter)
+if changed then filter = typed end
+```
+
+More are added as pages need them. The window itself - title bar, close box, where it stands, its size - is the
+engine's; a page draws what is inside. If a page forgets an `EndTable`, or fails half way through one, OpenHOI3
+closes what was left open, so a mistake shows as an error in the page's window and not as a crash.
+
+**Every text comes from the localisation**, through `OpenHOI3.Localise(key)`; the window's own title is the key
+`OPENHOI_WINDOWS_MENU`.
+
+What OpenHOI3 gives a page to read the game with, beyond the game's own Lua classes: `OpenHOI3.CountryFlags(tag)`,
+`OpenHOI3.GlobalFlags()`, `OpenHOI3.CountryVariables(tag)`, `OpenHOI3.CountryModifiers(tag)` and
+`OpenHOI3.Conversion(tag)`. More will come page by page.
+
+**A page that lists things and shows the chosen one** notes the choice in a `local` while drawing and calls
+`OpenHOI3.Refresh()`: OpenHOI3 then runs its `Collect` again at once, where the chosen thing's figures are read.
+Until the answer is for the choice now made, the page draws a "Loading..." line. `game_info/traits.lua` is the
+commented example.
+
+**The pages share `script/openhoi/pagekit.lua`** - the filter box, a filtered table, a filtered list with a chosen
+row, a box of text - taken with `local Kit = require('openhoi/pagekit')`. It stands beside the `windows` folder and
+not in it, because every file below `windows` is taken for a page.
+
+**The data behind the pages is the same on both engines.** `BiceLibGui.<Page>.<Function>` in
+`script/utility_imgui/` and `BiceData` in `script/utility_data/` parse the mod's files and ask the game's Lua
+classes; on the original BiceLib's overlay draws what they answer, on OpenHOI3 a page under `script/openhoi/windows`
+does. So a change to what a page shows is made once, there, and a page file holds only its drawing. Where such a
+function needs what BiceLib reads out of the running game, it asks OpenHOI3 for the same thing in the same shape
+when `OpenHOI3` is there: `BiceLibGui.Generals.Details` asks `OpenHOI3.LeaderDetails(id)` for a leader's unit and
+province, and `BiceLib.Leaders.getLeaderDetails` on the original.
+
+| tab | pages on OpenHOI3 so far |
+| --- | --- |
+| Country Info | Country Modifiers, IC Days, Puppets, Strategic Res., Resource Conversion, Strategic Trades, Global Market, National Focus, Minister Buildings, Trade AI, Prod. Sliders AI, LS Sliders AI |
+| Game Info | Traits, Generals, Modifiers, Techs, Units, Unit Models |
+| Inspector | OOB Browser, OOB Report, Combat Reports, Active Flags, Global Flags, Active Variables, Active Event Modifiers, Province Buildings |
+| Setup | Country, Misc |
+| Stats | Setup, Statistics |
+| Options | Utility Options |
+| Help | Misc, Ministers + Buildings, National Focus |
+| Debug | Engine Profiler, Engine Fixes, Logs, UI Fonts |
+
+**Engine Profiler** (`script/openhoi/windows/engine/profiler.lua`) is a page for OpenHOI3 alone, with nothing like
+it on the original: how long the game's hours take, step by step - an ordinary hour, an hour that turns a day, the
+last 240 hours as a line, every step of the engine's hour by the engine's own name with its parts under it - a
+table sorted by the heading clicked (`BeginSortedTable`), the steps among themselves and each step's parts - the
+orders the hours run by kind - and what the program says of itself: frames a second, memory, what is drawn. A
+second tab, **The decisions taken**, splits the orders' one line `CExecuteDecisionCommand` by the decision: how
+many orders to take it ran and how many were then taken, their time and its share of the hours', how much of it
+went on asking whether the decision may be taken - its `potential` and `allow` - against running its effects, the
+time an order and the longest single one; a decision stands by its name in the script, its title in the tooltip,
+and the filter finds it by either. On an engine older than that list the tab says no order has run. It
+reads `OpenHOI3.Profile.Read()`; the timing starts when the page is first opened and runs until its Stop. Its
+folder is `engine` and not `debug` because the repository's `.gitignore` leaves every folder called `Debug` out.
+
+**Engine Fixes** (`script/openhoi/windows/engine/fixes.lua`) lists every fix of the enhanced mode with a tick box
+that switches it on or off **in the game being played** - for trying a fix against the game without it. It reads
+`OpenHOI3.Rules()` and gives the engine's order `OpenHOI3.SetFix(name, on)`. A change holds at once, also while the
+game is paused, and is saved with the game; `common/openhoi_enhanced.txt` is not touched and stays what a new game
+starts with. Between several machines **only the host** may switch a fix, and the page says so on the others. Two
+fixes act only as the files are read (`unit_figure_decimals`, `tech_repair_cost`) and are shown greyed: those are
+set in the file and need a restart. What each fix does is a text of `localisation/openhoi/windows.csv`,
+`OPENHOI_FIX_` and the fix's name in capitals - **a new fix of the engine's needs its line there**, or its row has
+a name and no description.
+
+**Logs** (`script/openhoi/windows/engine/logs.lua`) shows every line the engine logs, from its start - what
+`openhoi3.log` and `openhoi3_validation.log` in the logs folder are given - in one list that follows the newest line
+while it is scrolled to the bottom. Each line has its time and is coloured by its kind: info, warnings, errors,
+problems (faults in the game's or the mod's files, each with its file and line) and script - **what the mod's own
+scripts send with `Utils.LUA_DEBUGOUT`**, which on OpenHOI3 hands each line to the engine's `OpenHOI3.Log(text)`
+beside writing it to `lua_output.txt`. Those lines are kept in memory with the rest and are in neither log file.
+A tick box for each kind, with its
+count, shows or hides it; Filter keeps the lines holding a text and Exclude hides those holding another, both
+without case; Clear hides what was logged so far, Show all brings it back, and Copy puts the lines shown on the
+clipboard. A line of several - an engine error with where it was raised - shows its first, the rest in its tooltip.
+It reads `OpenHOI3.Logs.Read()` as it draws, which asks no game. The engine keeps the last 100,000 lines; a start of
+BlackICE gives some 32,000, nearly all of them problems. Its texts are `localisation/openhoi/logs.csv`.
+
+**UI Fonts** (`script/openhoi/windows/engine/uifonts.lua`) shows which element of the game's interface is under the
+mouse, and draws an element's text in another of the fonts the interface files declare - to see how a window reads
+in a font before its `.gui` file is changed. While the page is open it lists every element under the mouse, the
+furthest back first, with its kind, its font, whether it is the one a click goes to, and the file and line that
+declare it; the one a pick would take - the frontmost that draws text - is marked and named at the mouse. Over the
+utility's window the list holds what was under the mouse last. **Pick on the interface** makes the next click on
+the interface pick the element under it, pressing nothing (a right click or Escape gives it up); a row of the list
+picks one too. For the element picked it shows its text, its font and its file's font, the fonts with a filter, and
+**Use this font** - for it alone, or with **Every element of this name** for each element of its name on screen.
+**Restore all** gives every changed element its file's font back. A change is the screen's alone: not saved, not
+sent to the other players, and gone when the element is made again - its window closed and opened. A text box keeps
+its file's size and cuts a font too large for it. It reads `OpenHOI3.Interface`, which asks no game. Its texts are
+`localisation/openhoi/uifonts.csv`.
+
+**The Inspector's larger pages.** On the original BiceLib reads these out of the game's memory; on OpenHOI3 the
+engine gives the same things to the mod's Lua:
+
+- `OpenHOI3.ProvinceDetails(id)` answers what `BiceLib.GameInfo.getProvinceDetails` answers, in the same shape and
+  scale, and `BiceData.ProvinceBuildings.Details` asks whichever is there. Province Buildings is otherwise the
+  mod's own data, as on the original.
+- `OpenHOI3.OrderOfBattle(tag)` answers every unit of a country with the unit over it, its leader, what it gets
+  and uses of supplies and fuel, and its regiments. `script/openhoi/pageoob.lua` makes the tree and the counts
+  from it, for the OOB Browser and the OOB Report. It is read on Refresh and when the selected country is
+  another, not on a timer.
+
+Not carried over on those pages: the browser's "Move to" (a page cannot move the map), the Auto boxes, and the
+red of a unit without a commander, which is marked with `!` in the tree instead.
+
+**The Inspector's last three pages, as decided on 2026-11-22** (OpenHOI3's `docs/enhanced.md`, *Interface*):
+
+- **Combat Reports** stays a page of the utility, and is built. On the original BiceLib catches every battle as
+  it ends and keeps them in files under `script/combat_reports`, a campaign and its sessions told apart by the
+  variables `bice_combat_campaign` and `bice_combat_session` of OMG. **OpenHOI3 keeps the record itself, in the
+  game and in its save**, so the page needs none of that: it reads `OpenHOI3.CombatTally(tag, from_day, to_day)`
+  and `OpenHOI3.LastCombats(tag, count)`, and a savegame loaded has its own record with it. Both sides of a battle
+  are always named there, so the overlay's note on battles that "name only their winner" has nothing to say. The
+  record begins with the first battle that ends in a game played on an OpenHOI3 that keeps it; the DLL's files
+  are not read. The two OMG variables and `BiceLibGui.Combat` serve the original engine alone.
+- **Unit Inspector** is not a page. On OpenHOI3 a click on the ribbon over a selected unit's brigades ("5
+  Brigades") opens the brigade card's window with the figures of the entire unit. Its texts are the
+  `OPENHOI_UNITCARD_*` keys of `localisation/openhoi/windows.csv`.
+- **Statistics.** OpenHOI3 keeps the statistics itself, in the game and its save: every country's figures a value
+  a day, where the lobby's rule "Collect statistics" is on (`interface/openhoi/lobbyrules.gui`). The Statistics
+  page reads that record through `OpenHOI3.Statistics` and can write it out as the files the plotting tool reads;
+  the Setup page is gone, and `script/utility/stats/stats.lua` collects nothing on OpenHOI3. The rules are
+  OpenHOI3's `docs/mechanics/statisticsrecord.md`.
+- **Native pages.** A page that names a `window` fills a window of the game's own interface with `OpenHOI3.Gui` in
+  place of drawing itself: `script/openhoi/windows/country_info/prodsliders.lua` and `lssliders.lua` over
+  `interface/openhoi/sliders.gui`, opened by the "Sliders AI" buttons on the production and technology screens,
+  and `tradeai.lua` over `interface/openhoi/tradeai.gui`, opened by "Trade AI" under it on the production
+  screen, with `script/openhoi/nativeform.lua` the form they share. They are no longer in the utility's menu on OpenHOI3.
+  The rules are OpenHOI3's `docs/mechanics/nativepages.md`.
+- **Built-in elements.** A `.gui` file of `interface/openhoi/` may give an icon or a button
+  `built_in = { style = panel size = { x = 300 y = 120 } color = { r = 0 g = 255 b = 0 } }` in place of a
+  `spriteType`: OpenHOI3 paints it, with no texture and no `.gfx` entry. The styles are `flat`, `panel`, `button`,
+  `row`, `header`, `divider`, `frame` and `field`; `interface/openhoi/builtin_styles.txt` may change them or add
+  more. `interface/openhoi/builtin_sample.gui` shows every one (`--window=openhoi_builtin_sample`). The rules are in
+  OpenHOI3's `docs/mechanics/builtin.md`.
+- **Tables in tooltips** - the battle unit tooltip's figures and damage, the production queue's cost block - are drawn
+  by OpenHOI3 in seven more built-in styles, which the same `builtin_styles.txt` may change: `table_header`,
+  `table_row`, `table_row_alt`, `table_group`, `table_total`, `table_rule` (its fill is the lines' colour) and
+  `table_frame` (its border is the frame). They are translucent by default, to lie on the tooltip's dark background;
+  colours take `a = ..` for that. OpenHOI3's `docs/mechanics/builtin.md`, section 8.
+- **Custom Mapmode** is not a page. On OpenHOI3 a right click on the Infrastructure, Resources or Supply map mode
+  button opens a list of what that mode can shade by instead; the windows are `interface/openhoi/mapmodes.gui`, the
+  texts the `OPENHOI_MAPMODE_*` keys of `localisation/openhoi/windows.csv`, the rules OpenHOI3's
+  `docs/mechanics/custommapmodes.md`. What stood here before:
+- **Custom Mapmode** will not be a page either. It goes into the engine: a right click on a map mode's button
+  opens a small list to choose from, as the unit upgrade selection does.
+
+**The Options tab is one page on OpenHOI3.** Utility Options sets the window itself, through `OpenHOI3.Window`
+while the page draws: `Key()` / `CaptureKey()` / `CancelCapture()` / `Capturing()` for the key that opens it,
+`Theme()` / `Themes()` / `SetTheme(name)` for its look, `Scale()` / `SetScale(factor)` for its text size and
+`ResetLayout()`. OpenHOI3 keeps the key and the look in `openhoi_settings.txt`; the text size is not kept. The
+looks are the drawing library's three - dark, light, classic - and Army green, which OpenHOI3 draws in colours of
+its own after the overlay's (olive panels, amber headings); the overlay's Grey is not there. The rest of the overlay's Options tab is elsewhere or not there:
+
+- **Game Settings** (edge scrolling, where event popups appear) and **Custom Auto-Saves** are rows of the game's
+  own Options window on OpenHOI3, declared in `interface/openhoi/gameoptions.gui`.
+- **Crash reports** and the **debug console** are BiceLib's.
+
+**The Help tab** draws the mod's own text (`BiceData.Help`) with `Kit.HelpPage`, and the national focuses' effects
+by tier from `BiceLibGui.NatFocus.Effects`.
+
+**The Stats tab.** Setup switches the mod's collection of statistics and edits its list of countries, through
+`BiceLibGui.Stats` as the overlay does. Statistics reads the run's files itself - `<path>/<run>/<TAG>/<statistic>`
+below the game's folder - and draws a line for each series ticked, with `ImGui.PlotLines`. Not carried over from
+the overlay: every series in one plot, the dates under the mouse, and the button that starts
+`visualizeStatisticCLI.exe`. A line goes from reading to reading at even steps, so days with nothing collected
+take no room on it. **The collection itself (`script/utility/stats/stats.lua`, run from the ministers'
+ticks) does not work on OpenHOI3**, so the Statistics page has nothing to read there. It is set aside, not mended:
+see below.
+
+**After the port, some pages move closer into the engine** (decided 2026-11-22; OpenHOI3's `docs/enhanced.md`,
+*Interface*). The pages above bring the utility to OpenHOI3 as it stands on the original. Once that is done:
+
+- **The custom sliders and the trade AI** - Prod. Sliders AI, LS Sliders AI, Trade AI - are to be part of the
+  game's own production, technology and trade screens, not pages of a utility window.
+- **Statistics** are to come from a record OpenHOI3 keeps itself, not from text files the mod's Lua writes a
+  statistic a country a day.
+
+Neither is designed yet. Until then those pages stay as ported.
+
+**The country the pages report on is the one chosen on Setup > Country** - the Lua global `G_PlayerCountry`, as on
+the original: this machine's alone, not saved, and following the country played until another is chosen. A page
+takes it in its `Collect` with `player = Kit.Selected(player)`; the mod's data functions resolve it themselves.
+
+Left out of the Setup tab on OpenHOI3:
+
+- **Special**, the page that moves the 3D unit sprites of `gfx\anims` aside. It exists for the original's 32-bit
+  address space, which loads them though the mod draws none; OpenHOI3 never loads them, and a page of a mod does
+  not write into the game's folder.
+- **Country's "BiceLib setup" section**, which reports BiceLib's own daily job and the HQ unit limits it sets in the
+  original's memory. There is no such job on OpenHOI3.
+
+As in the overlay: the divider between a list and its details is dragged (`Kit.BeginPanes`), and in a list that
+was the last thing clicked Up, Down, Home and End choose a row. A picture is drawn with `ImGui.Image(path, width,
+height)`, its size asked with `ImGui.ImageSize(path)`, the path below the game's folder as the mod's Lua has it.
+Not carried over: the scrollbar across a sprite wider than its pane - "Fit" scales it down instead.
+
+**A page that sets something through the mod's data functions** - a national focus, a puppet's focus, the three AI
+forms - leaves the setting to them, as the overlay does: they post the game's own `CSetVariableCommand` through
+`CCurrentGameState.Post`. That needs the game, which a page has only in its `Collect`. So the press is noted while
+drawing and done at the next `Collect`, which is asked for at once:
+
+```lua
+if ImGui.SmallButton(L("OPENHOI_WIN_NATFOCUS_SET")) then
+    Kit.Pend("natfocus", index)                       -- show what was asked for until the game answers the same
+    Kit.Ask(function() source.Set(index) end)         -- done in Collect; Kit.Gather runs it
+end
+```
+
+What is posted there OpenHOI3 sends as an order of the player's - it does not go straight into the game - so it
+reaches the host in multiplayer. `Kit.Shown(name, actual)` answers the value to show and whether it is still on
+its way. The three AI forms share `script/openhoi/pageform.lua`: values edited on the page, sent by Apply alone.
+
+Not carried over on Country Info: the Refresh and Auto row (every page re-reads every two seconds while it is
+shown, Global Market only when asked), a button's or a box's own colour (the focus a puppet has is greyed, a
+priority used twice is marked with a red `!`). The two figures of Country Modifiers that BiceLib reads on the
+original come from the engine here: Offmap IC from `OpenHOI3.OffmapIc` - what the country's own `ic` modifier adds
+under the fix `offmap_ic` - and Trickleback from `OpenHOI3.Trickleback`, the share a battle applies.
+
+**A page changes the game by giving an order**, as the player does - never by setting something itself. An order is
+a function under `OpenHOI3` that OpenHOI3 names; the first is
+`OpenHOI3.SetConversion(tag, which, own, per_day, keep, target)`. It asks the game nothing, so it is given from
+`Draw`, on a button's press; OpenHOI3 posts it once the page is drawn and the game runs it with its other orders -
+on every machine in multiplayer, and in a replay. The page gathers again a moment later and shows what came of it.
+Keep what is typed in the page's own `local`s until a button sends it, so that half a number is never an order.
+
+`script/openhoi/windows/inspector/flags.lua`, the Active Flags page, is the worked example, and is commented;
+`globalflags.lua` beside it is a second page under the same tab, and `country_info/conversion.lua`, Resource
+Conversion under Country Info, is the example of a page that gives orders.
+
+**Resource conversion on OpenHOI3 is a setting of the country's own**, kept by the engine and in its save - not the
+`zzDsafe_...` country variables BiceLib reads on the original (`docs/bicelib/features.md`). The rule is the same:
+for each of the two conversions, whether the player sets it, how much a day, how much of the source to keep and the
+level of the product to stop at, within what IC and technology allow. A country nobody plays converts as the game
+always has.
+
+## What a file read by both engines may hold
+
+Read off the original's own parser (`reversing/findings/FINDINGS-unknownkeys.md`, in the reverse engineering repository). The rules are not style:
+each one is a way the original breaks.
+
+1. **A new key in a file the original reads is `key = value`, never a block.** The original steps over an unknown
+   `key = value` cleanly. It does **not** step over an unknown `key = { ... }`: the block's contents are read as if
+   they belonged to the enclosing object, and its closing brace ends that object early. Everything after it in the
+   object is lost, with no message.
+
+   ```
+   # safe in an event, a technology, a unit, a minister, a law, a .mod file
+   new_engine_key = 3
+
+   # breaks the object it sits in, on the original
+   new_engine_key = { a = 1 }
+   ```
+
+2. **A new file under `common/` is safe.** The original opens the files there that it asks for by name and no
+   others. That is why whole new tables for OpenHOI3 go in `common/openhoi_*.txt`, where they may use blocks freely.
+
+3. **`common/defines.lua` takes new entries and new sections.** It is fetched by name through Lua, so an entry the
+   original never asks for is never seen.
+
+4. **Nothing new in a country's or a province's history.** There an unknown key is not dropped: it is taken for the
+   name of something - a building, a technology - and acted on.
+
+5. **A new key must not be the name of anything the mod declares.** Before the original gives up on a key it tries it
+   as a building, a technology, a unit type, a terrain and more. A new key called like one of those is that thing.
+
+6. **A new condition needs a gate.** A condition the original does not know is dropped, and a dropped condition is
+   an *absent* one: an `AND` holding only it is true. So script that leans on a new condition would fire on the
+   original where it must not. It has to stand beside a condition the original answers false and the enhanced mode
+   answers true - a gate. **The gate is `has_global_flag = openhoi_enhanced`** (since 2026-11-30): OpenHOI3's
+   enhanced mode answers it true without the flag being set, and the original false, nothing there setting it.
+
+   ```
+   trigger = {
+       AND = { has_global_flag = openhoi_enhanced  new_condition = yes }
+   }
+   ```
+
+   Put the new condition only inside such an `AND`, never alone and never under `OR` or `NOT` without its gate.
+   **Never set or clear the flag** in the mod: set, it would make the gate hold on the original. Lua asks
+   `G_OPENHOI_ENHANCED` instead (below).
+
+   The same goes for a new effect inside an option the original also runs: it is dropped there, so the option must
+   make sense without it.
+
+When in doubt, put it in a file of its own under `common/`.
+
+## Lua
+
+`script/autoexec.lua` sets two globals at its top, and they are the only thing to ask:
+
+```lua
+G_OPENHOI           -- true on OpenHOI3, false on the original
+G_OPENHOI_ENHANCED  -- true on OpenHOI3 in its enhanced mode
+```
+
+- **Something done through BiceLib** is for the original: it is already inside `if OpenHOI3 == nil` in
+  `script/bicelib_lua.lua`, because OpenHOI3 cannot load the DLL at all. What BiceLib adds, the enhanced mode has
+  natively.
+- **Something only the enhanced mode can do** goes behind `if G_OPENHOI_ENHANCED then`, in a module under
+  `script/openhoi/`, required from inside that `if`. A `require` that is never reached on the original cannot hurt
+  it.
+- **Something a fix already does** - a workaround in script for a fault the enhanced mode mends - is skipped by
+  asking for that fix: `OpenHOI3.Fixes.minister_tech_decay` is `true` when it is on. Ask it only behind
+  `G_OPENHOI_ENHANCED`; `OpenHOI3` is nil on the original. It is the game's: a loaded save's rules, whatever
+  `common/openhoi_enhanced.txt` says now, and a fix switched on the Engine Fixes page from the next call on. So ask it
+  where the script decides, not once as the scripts load - a value kept from then is the file's.
+- A parameter both engines need may be **declared twice** for as long as both are served: once for BiceLib in Lua,
+  once for the enhanced mode in data. That duplication ends with version 16.
+- **Debug output goes through `Utils.LUA_DEBUGOUT`**, on both engines: it appends to `lua_output.txt` as it always
+  has, and on OpenHOI3 it also hands the line to `OpenHOI3.Log(text)`, which the Logs page shows under Script (the
+  Debug tab, above). That holds for every script - the AI's, a country's, a page's - and in a faithful game too.
+  Call `OpenHOI3.Log` directly only behind `OpenHOI3 ~= nil`.
+
+OpenHOI3 runs the mod's Lua on LuaJIT; `pairs` walks a table in another order than the original's Lua 5.1.4. Code
+whose result depends on that order was already fragile, and differs between the engines.
+
+## Checking a change on both
+
+- **The original**: as always - move the files across and start the game.
+- **OpenHOI3**: start its launcher, tick the mod, Play. Its log, in the mod's folder under Documents, reports every
+  key it did not recognise - the original's silent drops included - which makes it the quicker place to find a typo
+  in either engine's files.
+
+A file meant for OpenHOI3 alone that the original would trip over is the mistake to look for: check the six rules
+above before adding a key to a file that is not under an `openhoi` name.
+
+**BiceValidator knows OpenHOI3's keys** (2026-11-30): `"openhoi": true` in its `validator.json`, on in this
+checkout, makes the modifier kinds `corps_unit_limit` and its like, `built_in`, `openhoi_unscaled` and
+`common/openhoi_enhanced.txt` known - a block key of OpenHOI3's only under `interface/openhoi/`, where rule 1 allows
+it. Switched off, each is reported as the original sees it, with a hint that it is OpenHOI3's
+(`tools/BiceValidator/README.md`, *OpenHOI3*).
+
+## Removal candidates
+
+What serves the original engine alone and has a replacement on OpenHOI3. Each stays for as long as a release still
+plays on the original, and goes with the first release that does not. Each is also marked where it stands.
+
+| what | where | replaced on OpenHOI3 by |
+| --- | --- | --- |
+| the resource conversion's events and covert operation | events 1553 to 1555 in `events/covert_ops_events.txt`; `set_resource_conversion` in `common/covert_ops.txt`; their texts in `localisation/BiceLib_conversion.csv` | the Resource Conversion page, `script/openhoi/windows/country_info/conversion.lua` |
+| the unit limits' Lua | `CheckOobUnitLimitTechnologyStatus` in `script/ai_variable.lua` and its calls; `G_BASE_COC_LIMIT` in `script/ai_globals.lua`; the three `set...UnitLimit` calls in `script/bicelib_lua.lua` | `OPENHOI_..._UNIT_LIMIT` in `common/defines.lua` and the `unit_limit_...` entries of `common/triggered_modifiers.txt` |
+| eight of BiceLib's switches | in `script/bicelib_lua.lua`: `historicalModelLogicFix`, `fixQueuedHistoricalModel`, `enablePlacingNonResearchedBuildings`, `activateOobLeaderRanks`, `activateHistoryLeaderRanks`, `disableWarExhaustionNeutralityReset`, `disableInterAiExpeditionaries`; `Events.rebuildCandidates` in `script/ai_omg_handlers.lua` | the fixes `historical_model_choice`, `queued_historical_model`, `place_unresearched_building`, `oob_leader_ranks`, `history_leader_ranks` and `saved_event_candidates`, and the defines `OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY` and `OPENHOI_AI_LENDS_UNITS` |
+| ten of BiceLib's display switches | in `script/bicelib_lua.lua`: `activateLeaderListShowMaxSkill`, `activateCtrlUnassignSelected`, `activateKillLeaderVariables`, `activateLoadOobDetails`, `activateTriggerScroll`, `activateManpowerBreakdown`, `activateCombatUnitStats`, `activateParadropLine`, `activateCombinedArmsLine` | `localisation/openhoi/texts.csv`, and the fixes `ctrl_unassign_selected` and `tooltip_scroll` |
+| the two start-up warnings | "Failed to load BiceLib.dll." and "You should delete sprites.": events 1108 and 1109 in `events/omg_events.txt`, the decisions `bicelib_load_status` and `sprite_deletion_status` in `decisions/OMG_Decisions.txt`, `DetermineBiceLibLoadStatus` and `DetermineSpriteDeletionStatus` in `script/utility-extras.lua` with their two calls in `script/ai_omg_handlers.lua`, and the texts `EVTDESC1108` and `EVTDESC1109` | nothing: OpenHOI3 needs no DLL and loads no sprite models. Both functions return at once where `G_OPENHOI` is set, so neither event comes up there |
+
+On OpenHOI3 the events still come up and their options change nothing: the `zzDsafe_...` conversion variables they
+set are not read there. They cannot be hidden on one engine until a gate exists (rule 6 above).

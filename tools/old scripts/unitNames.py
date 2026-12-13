@@ -201,7 +201,7 @@ units = {
 
     "engineer_brigade": "engineer regiment",
     "motorized_engineer_brigade": "motorized engineer regiment",
-    "armored_engineers_brigade": "armored engineer regiment",
+    "armored_engineer_brigade": "armored engineer regiment",
 
     "airborne_engineer_bat": "airborne engineer regiment",
     "airborne_artillery_brigade": "airborne artillery regiment",
@@ -252,7 +252,7 @@ units = {
     "interceptor": "fighter squadron",
     "multi_role": "fighter-bomber squadron",
     "cas": "close-air-support squadron",
-    "twin_engine_fighters": "twin engine fighter squadron",
+    "twin_engine_fighter": "twin engine fighter squadron",
     "transport_plane": "transport squadron",
     "tactical_bomber": "bomber squadron",
     "light_bomber": "light bomber squadron",
@@ -260,7 +260,7 @@ units = {
     "rocket_interceptor": "rocket fighter squadron",
     "naval_bomber": "naval bomber squadron",
     #"jet_fighter": "jet fighter squadron",
-    "gliders": "glider squadron",
+    "glider": "glider squadron",
     "flying_rocket": "flying rocket",
     "flying_bomb": "flying bomb",
     "Flying_boat": "flying boat squadron",
@@ -276,7 +276,7 @@ units = {
 
     "transport_ship": "transport ship",
     "seaplane_tender": "seaplane carrier",
-    "Convoy_raider_ship": "auxiliary cruiser",
+    "convoy_raider": "auxiliary cruiser",
 
     "torpedo_boat": "torpedo boat",
     "motor_torpedo_boat": "motor torpedo boat",

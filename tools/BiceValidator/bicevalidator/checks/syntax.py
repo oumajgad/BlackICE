@@ -140,6 +140,19 @@ def _hint_for_many(nodes, lines, source):
             Related("first entry out of step", source.path, first.line, first.col))
 
 
+# The game's token is `{ int type; char text[256]; }` (hoi3-reversing CLASSES.md, `CToken`):
+# 255 characters and the end mark. Longer descriptions hung the load at "Loading Events"
+# on 2026-12-13; 255 loads (BV011).
+MAX_TOKEN = 255
+
+
+def _openhoi_only(path):
+    """Whether \\p path is a file the original never opens: OpenHOI3's own, in an `openhoi/`
+    folder or named `openhoi_...`."""
+    parts = path.lower().split("/")
+    return "openhoi" in parts[:-1] or parts[-1].startswith("openhoi_")
+
+
 def check(source, result):
     out = []
     path = source.path
@@ -212,7 +225,14 @@ def check(source, result):
         out.append(Diagnostic("BV005", path, token.line, token.col,
                               "`%s` with no key before it" % token.text))
 
+    original_reads = not _openhoi_only(path)
     for token in result.tokens:
+        if original_reads and len(token.text) > MAX_TOKEN and token.kind in (lexer.STRING, lexer.WORD):
+            what = "Quoted text" if token.kind == lexer.STRING else "Word"
+            out.append(Diagnostic("BV011", path, token.line, token.col,
+                                  "%s is %d characters long; the game takes at most %d"
+                                  % (what, len(token.text), MAX_TOKEN),
+                                  hint="Starts: %s..." % " ".join(token.text[:60].split())))
         if token.kind == lexer.STRING and token.end_line > token.line \
                 and ("=" in token.text or "{" in token.text):
             out.append(Diagnostic("BV006", path, token.line, token.col,
@@ -220,15 +240,44 @@ def check(source, result):
                                   % (token.line, token.end_line),
                                   related=[Related("text ends here", path, token.end_line)]))
 
-    # Events and decisions get the stricter BV113 from the script check instead.
+    # Events and decisions get the stricter BV113 from the script check instead. The file's own
+    # top level is a block of pairs too - a province history's `manpower 0.66` sits there - so
+    # it is looked at with the blocks under it.
     script_file = path.startswith(("events/", "decisions/"))
-    for node in ([] if script_file else parser.walk(result.root)):
+    for node in ([] if script_file else [result.root, *parser.walk(result.root)]):
         if node.is_block and node.children:
             pairs = [c for c in node.children if c.op is not None or c.key is None]
             bare = [c for c in node.children if c.op is None and c.key is not None]
             if pairs and bare:
+                lost = set()
                 for item in bare:
-                    out.append(Diagnostic("BV010", path, item.line, item.col,
-                                          "Bare `%s` among `key = value` pairs" % item.key,
+                    if id(item) in lost:
+                        continue
+                    value = _lost_value(node, item)
+                    if value is not None:
+                        lost.add(id(value))
+                        message = ("`%s %s` has no `=`: the game reads `%s` with the value of the pair "
+                                   "before it and loses `%s`" % (item.key, value.key, item.key, value.key))
+                    else:
+                        message = "Bare `%s` among `key = value` pairs" % item.key
+                    out.append(Diagnostic("BV010", path, item.line, item.col, message,
                                           context=describe(node)))
     return out
+
+
+def _lost_value(block, item):
+    """The bare word on the same line straight after \\p item, which the game takes for the
+    missing `=`'s place and loses; None where there is none.
+
+    The game's key reader takes a key and one token, and reads a value only when that token is
+    `=`; otherwise the token is lost and the key gets the value the pair before it read (read
+    off the executable, hoi3-reversing findings/FINDINGS-triggergrammar.md, section 2, and
+    docs/mechanics/clausewitz.md in OpenHOI3). So `manpower 0.66` after `infra = 5` is
+    manpower 5."""
+    siblings = block.children
+    at = siblings.index(item)
+    after = siblings[at + 1] if at + 1 < len(siblings) else None
+    if after is not None and after.op is None and after.key is not None and after.children is None \
+            and after.line == item.line:
+        return after
+    return None

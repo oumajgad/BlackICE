@@ -12,6 +12,7 @@ from .schema import Schema, locate_keyword_pages
 from .checks import syntax
 from .checks.data import DataChecker
 from .checks.script import ScriptChecker
+from .config import Config
 from .schemas import Registry
 
 # Folders read as script, and the patterns in each. Every one is the same language, so
@@ -26,6 +27,9 @@ SCRIPT_FOLDERS = (
     ("map", "*.txt"),
     ("interface", "**/*.gfx"),
     ("interface", "**/*.gui"),
+    # OpenHOI3's own files beside its .gui declarations, in the folder the original never
+    # opens: the decision list's groups (schemas/openhoi_decision_categories.json).
+    ("interface", "openhoi/**/*.txt"),
 )
 
 
@@ -138,7 +142,8 @@ def _start_pool(root, rels, workers, code=False, data=None):
         return None
 
 
-def run(root, modes=(rules.CODE,), only=None, progress=None, workers=None, game=None):
+def run(root, modes=(rules.CODE,), only=None, progress=None, workers=None, game=None,
+        openhoi=None):
     """Validate the mod at \\p root.
 
     \\p only limits which files are *reported on* (the changed-files mode); declarations
@@ -149,6 +154,7 @@ def run(root, modes=(rules.CODE,), only=None, progress=None, workers=None, game=
     than there are cores, and 1 keeps everything in this process.
     \\p game is the game install, for the event pictures the mod does not ship; None
     finds it beside the mod (pictures.find_game).
+    \\p openhoi, whether what OpenHOI3 reads counts; None takes the mod's validator.json.
     """
     started = time.time()
     modes = set(modes)
@@ -171,11 +177,13 @@ def run(root, modes=(rules.CODE,), only=None, progress=None, workers=None, game=
     tell(0, 1, "Reading the keyword lists and what the mod declares")
     docs, result.keywords_from = locate_keyword_pages(root)
     schema = Schema(docs)
-    registry = Registry()
+    if openhoi is None:
+        openhoi = Config.for_mod(root).openhoi
+    registry = Registry(openhoi=openhoi)
     declarations = Declarations(root, load, registry)
     for missing in declarations.missing:
         result.notes.append("Not found, so names it declares are unknown: %s" % missing)
-    checker = ScriptChecker(schema, declarations)
+    checker = ScriptChecker(schema, declarations, openhoi=registry.openhoi)
     data = DataChecker(registry, declarations, checker, root)
     code = rules.CODE in modes
 

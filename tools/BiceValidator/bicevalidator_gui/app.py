@@ -220,6 +220,11 @@ class MainWindow(QMainWindow):
         for action in (run, choose, game, export):
             file_menu.addAction(action)
         file_menu.addSeparator()
+        # validator.json's `openhoi`: what OpenHOI3 reads in its enhanced mode is known too.
+        self.openhoi_action = QAction("Check for &OpenHOI3 too", self, checkable=True)
+        self.openhoi_action.toggled.connect(self.set_openhoi)
+        file_menu.addAction(self.openhoi_action)
+        file_menu.addSeparator()
         file_menu.addAction(quit_action)
 
         noise = self.menuBar().addMenu("&Known noise")
@@ -336,6 +341,10 @@ class MainWindow(QMainWindow):
         if root:
             self.config = Config.for_mod(root)
             self.baseline = Baseline(self.config.baseline_path)
+        self.openhoi_action.blockSignals(True)
+        self.openhoi_action.setChecked(bool(root) and self.config.openhoi)
+        self.openhoi_action.blockSignals(False)
+        self.openhoi_action.setEnabled(bool(root))
         if self.result is not None and self.result.root != root:
             self.result = None
             self.model.set_items([])
@@ -496,6 +505,16 @@ class MainWindow(QMainWindow):
             self._select_diagnostic(current.diagnostic)
 
     # --- known noise and hidden rules --------------------------------------------------
+
+    def set_openhoi(self, on):
+        """Whether what OpenHOI3 reads counts, kept in validator.json; the findings change
+        with it, so a run already made is made again."""
+        if not self.config.path:
+            return
+        self.config.openhoi = on
+        self.config.save()
+        if self.result is not None:
+            self.start_run()
 
     def set_rule_hidden(self, rule, hidden):
         if hidden:

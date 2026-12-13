@@ -1,0 +1,77 @@
+# A search in the window a leader is chosen in (leader_selection_panel, interface/unitpanel.gui). OpenHOI3's enhanced
+# mode puts the first two windows into that one, so their positions are measured from its corner - the same corner its
+# own elements are measured from, which is why the button stands at a negative y beside back_button. Read by OpenHOI3
+# alone: the original does not open this folder. See OpenHOI3's docs/mechanics/leaders.md, section 12.
+#
+# The button opens and shuts the search; its tooltip is OPENHOI_LEADER_SEARCH_TIP (localisation/openhoi/texts.csv).
+# While the search is open, the list keeps the leaders whose name (search_names ticked) or one of whose traits' names
+# (search_traits ticked) holds what is typed in search_text, capitals and accents aside. With search_deployed ticked it
+# lists the leaders who command another unit as well; choosing one takes him off that unit. Shut, or with nothing
+# typed or both name and trait ticks off, nothing is searched; shut, no deployed leader is listed. The ticks are kept
+# from one window to the next; the text is not.
+#
+# Without the first two windows there is no search.
+guiTypes = {
+	windowType = {
+		name = "openhoi_leader_search_button"
+		backGround = ""
+		# Under back_button (x = 637 y = -58), the map's find-province button for its picture.
+		position = { x = 638 y = -26 }
+		size = { x = 32 y = 26 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+		guiButtonType = { name = "search" position = { x = 0 y = 0 } quadTextureSprite = "GFX_button_goto" }
+	}
+
+	windowType = {
+		name = "openhoi_leader_search"
+		backGround = "background"
+		# Over leader_trait_filters, at its left edge: that window stands at x = 1030 y = 165 on the screen and this one
+		# at x = 350 y = 137, so its corner is x = 680 y = 28 from here. As wide as the three ticks need.
+		position = { x = 680 y = -62 }
+		size = { x = 246 y = 84 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+
+		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 246 y = 84 } raised_border = yes } }
+
+		# The three ticks, the auto-assign checkbox's picture, each with its label where auto_assign has its own, and the
+		# next tick ten pixels after the label.
+		checkboxType = { name = "search_names" position = { x = 12 y = 8 } quadTextureSprite = "GFX_checkbox_square" }
+		instantTextBoxType = { name = "search_names_label" position = { x = 38 y = 17 } font = "Arial12_bold_black" text = "OPENHOI_LEADER_SEARCH_NAMES" maxWidth = 46 maxHeight = 18 }
+		checkboxType = { name = "search_traits" position = { x = 84 y = 8 } quadTextureSprite = "GFX_checkbox_square" }
+		instantTextBoxType = { name = "search_traits_label" position = { x = 110 y = 17 } font = "Arial12_bold_black" text = "OPENHOI_LEADER_SEARCH_TRAITS" maxWidth = 40 maxHeight = 18 }
+		checkboxType = { name = "search_deployed" position = { x = 150 y = 8 } quadTextureSprite = "GFX_checkbox_square" }
+		instantTextBoxType = { name = "search_deployed_label" position = { x = 176 y = 17 } font = "Arial12_bold_black" text = "OPENHOI_LEADER_SEARCH_DEPLOYED" maxWidth = 60 maxHeight = 18 }
+
+		# What is looked for.
+		iconType = { name = "search_text_bg" position = { x = 12 y = 50 } built_in = { style = field size = { x = 222 y = 22 } } }
+		editBoxType = { name = "search_text" position = { x = 12 y = 49 } font = "Arial12_black" borderSize = { x = 4 y = 3 } size = { x = 222 y = 22 } text = "" orientation = "UPPER_LEFT" }
+	}
+
+	# Put into every row of the list (leader_entry_land, _naval and _air), measured from the row's corner, and shown while
+	# deployed leaders are listed and the row's leader commands a unit: the unit's name and where it is, under the
+	# leader's name (leader_name, at x = 56 y = 9 with a border of 4) and left of his skill. OpenHOI3 writes both.
+	windowType = {
+		name = "openhoi_leader_deployment"
+		backGround = ""
+		position = { x = 56 y = 26 }
+		size = { x = 168 y = 28 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+		instantTextBoxType = { name = "deployed_unit" position = { x = 0 y = 0 } font = "Arial12_black" borderSize = { x = 4 y = 0 } text = "" maxWidth = 168 maxHeight = 14 fixedsize = yes }
+		instantTextBoxType = { name = "deployed_location" position = { x = 0 y = 13 } font = "Arial12_black" borderSize = { x = 4 y = 0 } text = "" maxWidth = 168 maxHeight = 14 fixedsize = yes }
+	}
+}

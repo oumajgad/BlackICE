@@ -13,9 +13,14 @@ function ResetBiceLibLuaLog()
     end
 end
 
-local ok, mod = pcall(require, "BiceLib")
-if not ok then
-    Utils.LUA_DEBUGOUT("Failed to load BiceLib.dll. Some features are not available")
+-- OpenHOI3, the new engine (the global OpenHOI3), cannot load BiceLib.dll and gives none of it: BlackICE plays there
+-- without the DLL, and BiceLib's patches are for its later enhanced engine.
+local ok, mod = false, nil
+if OpenHOI3 == nil then
+    ok, mod = pcall(require, "BiceLib")
+end
+if not ok and OpenHOI3 == nil then
+    Utils.LUA_DEBUGOUT("Failed to load BiceLib.dll. BlackICE will not work correctly - check your Anti-Virus program")
     Utils.LUA_DEBUGOUT(mod)
     mod = nil
 end
@@ -32,7 +37,6 @@ if mod then
     BiceLib.Commands.registerBiceCommands()
 
     -- Leaders
-    -- BiceLib.Leaders.activateLeaderPromotionSkillLoss()
     BiceLib.Leaders.activateLeaderListShowMaxSkill()
     BiceLib.Leaders.activateLeaderListShowMaxSkillSelected()
 
@@ -76,6 +80,12 @@ if mod then
     BiceLib.BytePatches.disableInterAiExpeditionaries()
     BiceLib.BytePatches.historicalModelLogicFix()
     BiceLib.BytePatches.seaTerrainColourInSimplifiedMapMode()
+    -- The cold in a land battle counts from LANDLOWTEMPERATURETHRESHOLD: (threshold -
+    -- temperature) / 20 x LANDLOWTEMPERATUREIMPACT, nought at the threshold. The game adds
+    -- the threshold instead, so a negative one starts with a step and a positive one is a
+    -- bonus. With it -5 and 0.6 give nothing at -5 and 15% at -10, where the game gives 30%
+    -- the moment it is under -5.
+    BiceLib.BytePatches.fixLandColdFromThreshold()
 
     -- Complex Patches
     BiceLib.ComplexPatches.fixOffMapIC()
@@ -89,6 +99,16 @@ if mod then
     -- ~1,600 provinces in no area after a load and crashed the AI's sealift pass. Has to be
     -- on before a save is loaded.
     BiceLib.ComplexPatches.fixMaxInfrastructure()
+    -- A played country that sets zzDsafe_usesCustomOilConversion or
+    -- zzDsafe_usesCustomFuelConversion converts energy into crude oil, or crude oil into
+    -- fuel, by its own zzDsafe_CustomConversion_ variables instead of the game's IC rule
+    -- and thresholds - never above the game's own capacity, and never into the energy
+    -- industry needs that day. The AI converts as the game does.
+    BiceLib.ComplexPatches.customResourceConversion()
+    -- The heat in a land battle grows by degrees as the fixed cold does: (temperature -
+    -- LANDHIGHTEMPERATURETHRESHOLD) / 20 x LANDHIGHTEMPERATUREIMPACT, where the game takes the
+    -- define whole at any heat. With it 0.05 is a quarter of a percent a degree above 35.
+    BiceLib.ComplexPatches.fixLandHeatByDegrees()
 
     -- Effect texts
     -- Fills $UNIT$, $LOCATION$ and $WHERE$ in KILL_LEADER_EFFECT. Switching this off
@@ -118,6 +138,16 @@ if mod then
     -- what they act on. This adds the division's own stats - technology included - on
     -- the end of it, below the armor line.
     BiceLib.Tooltips.activateCombatUnitStats()
+
+    -- The division designer never says whether a design can be paradropped. This
+    -- starts its terrain tooltip with whether it can, and if not, which brigades
+    -- stop it - every brigade needs can_paradrop = yes.
+    BiceLib.Tooltips.activateParadropLine()
+
+    -- The division designer's combined arms icons give only the group's name. This
+    -- adds the bonus the group gives, research included, and whether it is a base
+    -- group - without a brigade of one, no group counts.
+    BiceLib.Tooltips.activateCombinedArmsLine()
 
     -- Reverse engineering. Both are workbench tools and both are off here. Each reads a
     -- file beside the DLL that the mod does not ship; the templates are in the BiceLib

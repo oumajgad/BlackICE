@@ -76,7 +76,7 @@ Their description is inferred from the class the loader builds.
 | `officer_pool` | Adds to the country's officer pool. | `officer_pool = ...` | 639 |
 | `organisation` | Increase/decrease the ruling party’s organisation. | `organisation = x #(x = +-1..)` | 347 |
 | `popularity` | Increase/decrease the ruling party’s popularity. | `popularity = x # (x = +-1..)` | 361 |
-| `practical` | **(~unverified~, works)** Changes practical knowledge. | `practical = ...` |  |
+| `practical` | **(~unverified~, works)** Adds `value` levels to one of the current country's technology abilities. `technology_group` is a category name from `common/technology.txt`, and despite the keyword a **theory** works too (`infantry_theory`) - this is the only effect that can raise a theory. `value` may be fractional (`2.5`) or negative. Where the country shares technology with a partner in that category, it starts from whichever of the two levels is higher; the result is floored at 0 and capped at the `MAX_TECH_ABILITY` define. Effects written inside the block are ignored. From the disassembly: reversing/findings/FINDINGS-script.md. | `practical = { technology_group = carrier_practical value = 5 }` |  |
 | `province_event` | Fires an event in the province scope, the province equivalent of `country_event`. | `province_event = ...` | 80 |
 | `random` | Effects within the block has an x percents chance of taking effect. | `random = {` | 24 |
 | `random_country` | Picks a random country. | `random_country = ...` | 87 |

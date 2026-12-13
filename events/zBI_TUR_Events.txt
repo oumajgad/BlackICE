@@ -117,3 +117,563 @@ country_event = {
 		set_country_flag = turmetal
 	}
 }
+
+country_event = {
+	id = 36110
+	trigger = {
+		tag = TUR
+		date = 1936.7.20
+		war = no
+		government_in_exile = no
+		controls = 4503
+		not = {
+			has_country_flag = montreux
+		}
+	}
+	title = "The Montreux Convention"
+	desc = "EVTDESC36110"
+	picture = "montreux"
+	option = {
+		name = "Sign the treaty"
+		set_country_flag = montreux
+		relation = {
+			who = AST
+			value = 10
+		}
+		relation = {
+			who = BUL
+			value = 20
+		}
+		relation = {
+			who = FRA
+			value = 10
+		}
+		relation = {
+			who = GRE
+			value = 10
+		}
+		relation = {
+			who = JAP
+			value = 5
+		}
+		relation = {
+			who = ROM
+			value = 20
+		}
+		relation = {
+			who = YUG
+			value = 10
+		}
+		relation = {
+			who = ENG
+			value = 10
+		}
+		relation = {
+			who = SOV
+			value = 15
+		}
+		relation = {
+			who = GER
+			value = -10
+		}
+		relation = {
+			who = SCH
+			value = 5
+		}
+		relation = {
+			who = ITA
+			value = -10
+		}
+		AST = {
+			country_event = 36111
+		}
+		BUL = {
+			country_event = 36111
+		}
+		FRA = {
+			country_event = 36111
+		}
+		GRE = {
+			country_event = 36111
+		}
+		JAP = {
+			country_event = 36111
+		}
+		ROM = {
+			country_event = 36111
+		}
+		YUG = {
+			country_event = 36111
+		}
+		ENG = {
+			country_event = 36111
+		}
+		SOV = {
+			country_event = 36111
+		}
+		GER = {
+			country_event = 36113
+		}
+		ITA = {
+			country_event = 36113
+		}
+		ai_chance = {
+			factor = 100
+		}
+	}
+	option = {
+		name = "Don't sign"
+		set_country_flag = montreux
+		relation = {
+			who = AST
+			value = -10
+		}
+		relation = {
+			who = BUL
+			value = -20
+		}
+		relation = {
+			who = FRA
+			value = -10
+		}
+		relation = {
+			who = GRE
+			value = -10
+		}
+		relation = {
+			who = JAP
+			value = -5
+		}
+		relation = {
+			who = ROM
+			value = -20
+		}
+		relation = {
+			who = YUG
+			value = -10
+		}
+		relation = {
+			who = ENG
+			value = -10
+		}
+		relation = {
+			who = SOV
+			value = -15
+		}
+		relation = {
+			who = GER
+			value = 10
+		}
+		relation = {
+			who = SCH
+			value = -5
+		}
+		relation = {
+			who = ITA
+			value = 10
+		}
+		AST = {
+			country_event = 36112
+		}
+		BUL = {
+			country_event = 36112
+		}
+		FRA = {
+			country_event = 36112
+		}
+		GRE = {
+			country_event = 36112
+		}
+		JAP = {
+			country_event = 36112
+		}
+		ROM = {
+			country_event = 36112
+		}
+		YUG = {
+			country_event = 36112
+		}
+		ENG = {
+			country_event = 36112
+		}
+		SOV = {
+			country_event = 36112
+		}
+		GER = {
+			country_event = 36114
+		}
+		ITA = {
+			country_event = 36114
+		}
+	}
+}
+
+country_event = {
+	id = 36111
+	is_triggered_only = yes
+	title = "Turkey signs the Montreux Convention"
+	desc = "EVTDESC36111"
+	picture = "montreux"
+	option = {
+		name = "This will provide stability."
+		set_country_flag = montreux
+		relation = {
+			who = TUR
+			value = 10
+		}
+	}
+}
+
+country_event = {
+	id = 36112
+	is_triggered_only = yes
+	title = "Turkey rejects the Montreux Convention"
+	desc = "EVTDESC36112"
+	picture = "montreux"
+	option = {
+		name = "What a shame!"
+		set_country_flag = montreux
+		relation = {
+			who = TUR
+			value = -10
+		}
+	}
+}
+
+country_event = {
+	id = 36113
+	is_triggered_only = yes
+	title = "Turkey signs the Montreux Convention"
+	desc = "EVTDESC36113"
+	picture = "montreux"
+	option = {
+		name = "That will limit us."
+		set_country_flag = montreux
+		relation = {
+			who = TUR
+			value = -10
+		}
+	}
+}
+
+country_event = {
+	id = 36114
+	is_triggered_only = yes
+	title = "Turkey rejects the Montreux Convention"
+	desc = "EVTDESC36113"
+	picture = "montreux"
+	option = {
+		name = "Hah! A humiliation for the West!"
+		set_country_flag = montreux
+		relation = {
+			who = TUR
+			value = 10
+		}
+	}
+}
+
+#Anglo-French-Turkish Mutual Assistance Treaty
+
+country_event = {
+	id = 980002
+	trigger = {
+		tag = ENG
+		date = 1939.11.1
+		exists = TUR
+		exists = FRA
+		not = {
+			has_country_flag = engfratur_treaty
+			war_with = TUR
+		}
+	}
+	title = "EVTNAME980002"
+	desc = "EVTDESC980002"
+	picture = "engfratur"
+	option = {
+		name = "Sign the treaty."
+		set_country_flag = engfratur_treaty
+		add_country_modifier = {
+			name = "turkish_supplies"
+			duration = 360
+		}
+		FRA = {
+			country_event = 980004
+		}
+		TUR = {
+			country_event = 980003
+		}
+		ai_chance = {
+			factor = 100
+		}
+	}
+	option = {
+		name = "No need to."
+		set_country_flag = engfratur_treaty
+		ai_chance = {
+			factor = 0
+		}
+	}
+}
+
+
+country_event = {
+	id = 980003
+	is_triggered_only = yes
+	title = "EVTNAME980003"
+	desc = "EVTDESC980003"
+	picture = "engfratur"
+	option = {
+		name = "Excellent!"
+		set_country_flag = engfratur_treaty
+		add_country_modifier = {
+			name = "allied_exports"
+			duration = 360
+		}
+		ENG = {
+			guarantee = TUR
+		}
+		FRA = {
+			guarantee = TUR
+		}
+		relation = {
+			who = ENG
+			value = 50
+		}
+		relation = {
+			who = TUR
+			value = 50
+		}
+		ai_chance = {
+			factor = 100
+		}
+	}
+	option = {
+		name = "No need to."
+		set_country_flag = engfratur_treaty
+		relation = {
+			who = ENG
+			value = -50
+		}
+		relation = {
+			who = FRA
+			value = -50
+		}
+		ai_chance = {
+			factor = 0
+		}
+	}
+}
+
+country_event = {
+	id = 980004
+	is_triggered_only = yes
+	title = "EVTNAME980004"
+	desc = "EVTDESC980004"
+	picture = "engfratur"
+	option = {
+		name = "Excellent!"
+		set_country_flag = engfratur_treaty
+		add_country_modifier = {
+			name = "turkish_supplies"
+			duration = 180
+		}
+		ai_chance = {
+			factor = 100
+		}
+	}
+}
+
+#German-Turkish Treaty of Friendship and Clodius Agreement
+
+country_event = {
+	id = 980005
+	trigger = {
+		tag = GER
+		date = 1941.7.1
+		exists = TUR
+		not = {
+			has_country_flag = gertur_treaty
+			war_with = TUR
+			ITA = {
+				war_with = TUR
+				}
+			}
+		}
+	title = "EVTNAME980005"
+	desc = "EVTDESC980005"
+	picture = "gertur"
+	option = {
+		name = "This will open up commercial opportunities!"
+		set_country_flag = gertur_treaty
+		TUR = {
+			country_event = 980006
+		}
+		GER = {
+			non_aggression_pact = TUR
+		}
+		relation = {
+			who = GER
+			value = 50
+		}
+		ai_chance = {
+			factor = 100
+		}
+	}
+	option = {
+		name = "We have other things in mind for them..."
+		set_country_flag = gertur_treaty
+		ai_chance = {
+			factor = 0
+		}
+	}
+}
+
+country_event = {
+	id = 980006
+	is_triggered_only = yes
+	title = "EVTNAME980006"
+	desc = "EVTDESC980006"
+	picture = "gertur"
+	option = {
+		name = "Excellent!"
+		set_country_flag = gertur_treaty
+		ai_chance = {
+			factor = 100
+		}
+	}
+	option = {
+		name = "No thanks."
+		set_country_flag = gertur_treaty
+			relation = {
+			who = GER
+			value = -50
+		}
+		ai_chance = {
+			factor = 0
+		}
+	}
+}
+
+country_event = {
+	id = 980007
+	trigger = {
+		tag = GER
+		date = 1941.9.1
+		exists = TUR
+		has_country_flag = gertur_treaty
+		not = {
+			has_country_flag = clodius_agreement
+			war_with = TUR
+		}
+	}
+	title = "EVTNAME980007"
+	desc = "EVTDESC980007"
+	picture = "gertur"
+	option = {
+		name = "The fruits of our efforts!"
+		set_country_flag = clodius_agreement
+		add_country_modifier = {
+			name = "turkish_resources"
+			duration = 900
+		}
+		TUR = {
+			country_event = 980008
+		}
+		ai_chance = {
+			factor = 100
+		}
+	}
+	option = {
+		name = "We have other things in mind for them..."
+		set_country_flag = clodius_agreement
+		ai_chance = {
+			factor = 0
+		}
+	}
+}
+
+country_event = {
+	id = 980008
+	is_triggered_only = yes
+	title = "EVTNAME980008"
+	desc = "EVTDESC980008"
+	picture = "gertur"
+	option = {
+		name = "Excellent!"
+		set_country_flag = clodius_agreement
+		add_country_modifier = {
+			name = "german_industry"
+			duration = 900
+		}
+		ai_chance = {
+			factor = 100
+		}
+	}
+		option = {
+		name = "No thanks."
+		set_country_flag = clodius_treaty
+			relation = {
+			who = GER
+			value = -50
+		}
+		ai_chance = {
+			factor = 0
+		}
+	}
+}
+
+#End in case of war
+
+country_event = {
+	id = 980009
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		exists = TUR
+		has_country_flag = clodius_agreement
+		war_with = TUR
+		TUR = {
+			or = {
+				faction = allies
+				faction = comintern
+			}
+		}
+		not = {
+			has_country_flag = clodius_agreement
+		}
+	}
+	title = "EVTNAME980009"
+	desc = "EVTDESC980009"
+	picture = "gertur"
+	option = {
+		name = "Who needs trade?"
+		set_country_flag = clodius_agreement
+		remove_country_modifier = {
+			name = "turkish_resources"
+		}
+		TUR = {
+			country_event = 980010
+		}
+		ai_chance = {
+			factor = 100
+		}
+	}
+}
+
+country_event = {
+	id = 980010
+	is_triggered_only = yes
+	title = "EVTNAME980010"
+	desc = "EVTDESC980010"
+	picture = "gertur"
+	option = {
+		name = "Unfortunate."
+		set_country_flag = clodius_agreement
+		remove_country_modifier = {
+			name = "german_industry"
+		}
+		ai_chance = {
+			factor = 100
+		}
+	}
+}

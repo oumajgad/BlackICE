@@ -659,7 +659,7 @@ local UnitTypes = {
 		Type = "Naval",
 		SubType = "Cruiser"},
 
-	Convoy_raider_ship = {
+	convoy_raider = {
 		Index = 81,
 		Serial = 1,
 		Type = "Naval",
@@ -682,7 +682,7 @@ local UnitTypes = {
 		Index = 85,
 		Type = "air",
 		SubType = "Tactical"},
-	twin_engine_fighters = {
+	twin_engine_fighter = {
 		Index = 86,
 		Serial = 1,
 		Type = "Air",
@@ -722,7 +722,7 @@ local UnitTypes = {
 		SubType = "Support",
 		SupportType = Utils.Set {
 			"Airborne"}},
-	armored_engineers_brigade = {
+	armored_engineer_brigade = {
 		Index = 93,
 		Type = "Land",
 		SubType = "Support",
@@ -828,7 +828,7 @@ local UnitTypes = {
 		Type = "Air",
 		SubType = "Fighter"},
 
-	gliders = {
+	glider = {
 		Index = 109,
 		Serial = 1,
 		Type = "Air",
@@ -970,7 +970,7 @@ local UnitTypes = {
 		SupportType = Utils.Set {
 			"ssinf"}},
 
-	ss_armored_engineers_brigade = {
+	ss_armored_engineer_brigade = {
 		Index = 130,
 		Type = "Land",
 		SubType = "Support",
@@ -2123,13 +2123,13 @@ function HandleProductionMinister_Tick(minister)
 
 			if liTotalAirInf > 0 then
 			--Utils.LUA_DEBUGOUT("Country: " .. tostring(ProductionData.ministerTag))
-				local liTotalAirTrans = ProductionData.TotalCounts[UnitTypes.gliders.Index]
+				local liTotalAirTrans = ProductionData.TotalCounts[UnitTypes.glider.Index]
 				local liTotalAirTransNeeded = math.floor(liTotalAirInf / 12)
 
 				if liTotalAirTransNeeded > liTotalAirTrans then
 				--Utils.LUA_DEBUGOUT("Country1: " .. tostring(ProductionData.ministerTag))
-					ProductionData.UnitNeeds[UnitTypes.gliders.Index] = liTotalAirTransNeeded - liTotalAirTrans
-					laAirUnitRatio["gliders"] = 0
+					ProductionData.UnitNeeds[UnitTypes.glider.Index] = liTotalAirTransNeeded - liTotalAirTrans
+					laAirUnitRatio["glider"] = 0
 				end
 			end
 --old
@@ -2337,13 +2337,13 @@ function BuildUnit(vIC, vsType, vaFirePower)
 	-- NOTE: this won't work, as the ratios will still not be satisfied, and the AI will continue to try to build/license the original units,
 	-- which will in turn continue to build more of the replacement units instead. -Marneman
 	-- local origVsType = vsType
-	-- if (vsType == "twin_engine_fighters" and not(ProductionData.TechStatus:IsUnitAvailable(CSubUnitDataBase.GetSubUnit("twin_engine_fighters")))) then
+	-- if (vsType == "twin_engine_fighter" and not(ProductionData.TechStatus:IsUnitAvailable(CSubUnitDataBase.GetSubUnit("twin_engine_fighter")))) then
 		-- vsType = "multi_role"
 	-- end
 	-- if (vsType == "Flying_boat" and not(ProductionData.TechStatus:IsUnitAvailable(CSubUnitDataBase.GetSubUnit("Flying_boat")))) then
 		-- vsType = "naval_bomber"
 	-- end
-	-- if (vsType == "gliders" and not(ProductionData.TechStatus:IsUnitAvailable(CSubUnitDataBase.GetSubUnit("gliders")))) then
+	-- if (vsType == "glider" and not(ProductionData.TechStatus:IsUnitAvailable(CSubUnitDataBase.GetSubUnit("glider")))) then
 		-- vsType = "transport_plane"
 	-- end
 
@@ -2384,7 +2384,7 @@ function BuildUnit(vIC, vsType, vaFirePower)
 	local lbLicenseRequired = false
 	lbLicenseRequired, ProductionData.ManpowerTotal =  Support_License.ProductionCheck(loType, ProductionData)
 
--- if(origVsType == "twin_engine_fighters" and lbLicenseRequired) then
+-- if(origVsType == "twin_engine_fighter" and lbLicenseRequired) then
 	-- Utils.LUA_DEBUGOUT("LICENSE REQUIRED: ORIG: " .. origVsType)
 	-- Utils.LUA_DEBUGOUT("VSTYPE AFTER: " .. tostring(vsType))
 	-- Utils.LUA_DEBUGOUT("LOTYPE AFTER:")

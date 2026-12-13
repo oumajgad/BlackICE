@@ -81,9 +81,9 @@ function P.LandRatio(voProductionData)
 	-- More basic stuff to survive against JAP
 	if voProductionData.IsAtWar or voProductionData.Year < 1940 then
 		local laArray = {
-			infantry_brigade = 4,
+			infantry_brigade = 2,
 			infantry_bat = 1,
-			militia_brigade = 8,
+			militia_brigade = 14,
 			garrison_brigade = 1,
 			cavalry_brigade = 2
 		};
@@ -144,7 +144,6 @@ function P.Build_infantry_brigade(vIC, viManpowerTotal, voType, voProductionData
 	voType.first = "anti_tank_brigade"
 	voType.second = "artillery_brigade"
 	voType.third = "Recon_cavalry_brigade"
-	voType.SecondaryMain = "engineer_brigade"
 	voType.Support = 0
 	voType.SupportVariation = 0
 

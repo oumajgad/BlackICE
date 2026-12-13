@@ -57,9 +57,21 @@ Two more things a schema may say:
 
 A value `exactly:a|b` is `one of:` compared with case, for a loader that compares exactly.
 A block with `"skips_unknown": true` has a loader that drops an unknown key's block whole.
+A block or a key with `"all_digits": true` has its numbers read by the engine's
+TokenToFixedPoint, which keeps every digit after the point, so a figure of more than three
+decimals is read ten and more times too large (BV314). A key keeps its block's flag when
+another block includes it, so a technology's effect on a unit type has the unit file's.
 - `"include": ["country:file"]` in a block - that block also takes every key and pattern of
   block `file` of the schema of kind `country`, for a file read by the same loader as
   another kind.
+
+What OpenHOI3 reads and the original does not is marked `"engine": "openhoi"`, on a key or
+on a whole schema. It counts only where the mod's validator.json says `"openhoi": true`;
+otherwise the key is reported as the original sees it - dropped - with a hint that it is
+OpenHOI3's, so it is told apart from a typo, and a schema of OpenHOI3's reads no file. A
+key of OpenHOI3's may name `"files"` as well, the only files that engine takes it in: a
+block key the original does not know breaks the element it stands in there, so OpenHOI3's
+are read only in the folders the original never opens (the mod's docs/openhoi/README.md).
 """
 
 import glob
@@ -125,6 +137,7 @@ class Schema:
         self.doc = data.get("doc", "")
         self.source = data.get("source", "")
         self.declares = data.get("declares", [])
+        self.engine = data.get("engine")        # "openhoi": a file only OpenHOI3 reads
         self.blocks = {}
         for name, block in data["blocks"].items():
             self.blocks[name] = Block(self, name, block)
@@ -171,8 +184,15 @@ class Key:
         self.required = bool(data.get("required", False))
         self.confidence = data.get("confidence", block.confidence)
         self.desc = data.get("desc", "")
+        self.all_digits = bool(data.get("all_digits", block.all_digits))
         self.match = data.get("match")          # for a pattern
         self.target = None                      # the Block a block:<name> value is
+        self.engine = data.get("engine")        # "openhoi": a key only OpenHOI3 reads
+        self.files = [p.replace("\\", "/") for p in data.get("files", ())]  # where it does
+
+    def read_in(self, rel):
+        """Whether OpenHOI3 reads this key of its own in the file \\p rel."""
+        return not self.files or any(_match(rel.lower(), p.lower()) for p in self.files)
 
     @property
     def is_block(self):
@@ -217,6 +237,9 @@ class Block:
         # does, instead of reading its contents as its own keys.
         self.skips_unknown = bool(data.get("skips_unknown", False))
         self.list = data.get("list")
+        # True where the loader reads its numbers with TokenToFixedPoint, which keeps every
+        # digit after the point: `0.3375` is 3.375 (BV314). A key may say so itself.
+        self.all_digits = bool(data.get("all_digits", False))
         self.keys = {k.lower(): Key(self, k, v) for k, v in data.get("keys", {}).items()}
         self.patterns = [Key(self, p.get("match", "any"), p) for p in data.get("patterns", [])]
         self.include = data.get("include", [])
@@ -272,7 +295,9 @@ class Registry:
     """Every schema in this folder - or in the folders BICEVALIDATOR_SCHEMAS lists, which is
     how a schema is tried out before it is put here."""
 
-    def __init__(self, folders=None):
+    def __init__(self, folders=None, openhoi=False):
+        # Whether what OpenHOI3 reads counts: the mod's validator.json, `openhoi`.
+        self.openhoi = bool(openhoi)
         if folders is None:
             listed = os.environ.get("BICEVALIDATOR_SCHEMAS")
             folders = listed.split(os.pathsep) if listed else [FOLDER]
@@ -319,6 +344,8 @@ class Registry:
             return self._cache[rel]
         best, best_score = None, None
         for schema in self.schemas:
+            if schema.engine and not self.openhoi:
+                continue
             for pattern in schema.files:
                 if _match(rel.lower(), pattern.lower()):
                     score = (pattern.count("*") == 0, len(pattern) - pattern.count("*") * 5)
@@ -328,4 +355,12 @@ class Registry:
         return best
 
     def __getstate__(self):
-        return {"schemas": self.schemas, "_cache": {}}
+        return {"schemas": self.schemas, "_cache": {}, "openhoi": self.openhoi}
+
+    def counts(self, spec, rel):
+        """Whether \\p spec, a key of a block, is read in the file \\p rel: every key of the
+        original's, and one of OpenHOI3's where the switch is on and that engine reads it
+        in that file."""
+        if not spec.engine:
+            return True
+        return self.openhoi and spec.read_in(rel)

@@ -20,20 +20,28 @@ Two other files cover the parts this one does not:
 | | |
 | --- | --- |
 | `README-imgui.md` | the utility overlay - what it draws, how it is switched on, how it gets on screen |
-| `reversing/README.md` | how the addresses in here were found, and the tooling that finds more |
+| `reversing/README.md` | how the addresses in here were found, and the tooling that finds more. `reversing/` is the fact base, a repository of its own since 2026-10-07, normally checked out as `hoi3-reversing` beside the mod |
 
 Everything below is the Lua API, grouped as it is grouped in Lua. Almost all of it is
 switched on from `script/bicelib_lua.lua`, which runs once per session.
 
+**Every switch hands back a boolean** - the `activate...`, `fix...`, `enable...` and
+`disable...` functions and the patches: whether it went in, with the reason in the console
+where it did not. That holds whether or not an entry below lists a return value.
+
+`docs/bicelib/features.md` at the mod's root describes the same features as behaviour, with
+no address in it, for a reader who cannot open this source.
+
 ## Loading it
 
 * **BiceLib.setModuleBase()**
-    * Finds `hoi3_tfh.exe` in memory and stores its base. **Everything else needs this**, so
-      it is the first call `bicelib_lua.lua` makes.
+    * Prints the base of `hoi3_tfh.exe` to the console, and nothing else.
     * **Params**: /
     * **Return values**: /
     * **Notes**:
-        * Does nothing if called twice.
+        * It used to store the base, and every hook needed it to have been called first. The
+          base is now found as the DLL loads, so the order no longer matters; the function
+          is kept so scripts that call it keep working.
 * **BiceLib.startConsole()**
     * Opens a console window for the module's own logging - every `INFO`, `WARNING` and
       `ERROR` line in this document's functions goes there.
@@ -88,6 +96,18 @@ switched on from `script/bicelib_lua.lua`, which runs once per session.
         1. *offmapIC*: integer / nil if the countryTag wasn't found
     * **Notes**:
         * requires the offmap IC patch to be active
+* **getCountryResourceConversion(string countryTag)**:
+    * What a country may convert today under `customResourceConversion` - the caps a
+      player's own amounts are held to, worked out by the same code the patch uses
+    * **Params**:
+        1. *countryTag*: The TAG to ask about
+    * **Return values**:
+        1. a table, all in stockpile units, or *nil* if the tag wasn't found or the patch is not on:
+            * *oil_rate*: the crude oil one energy makes
+            * *energy_cap*: the most energy it may spend a day
+            * *energy_floor*: the energy industry needs today, which is never converted
+            * *crude_cap*: the most crude oil it may refine a day
+            * *played*: whether a person plays it, so that its own settings apply
 * **getProvinceDetails(number provinceId)**:
     * Gets details of a province
     * **Params**:
@@ -136,17 +156,6 @@ switched on from `script/bicelib_lua.lua`, which runs once per session.
     * Goes through all leaders and checks if their rank specific traits match their current rank.
     * **Params**: /
     * **Return values**: /
-* **~~activateLeaderPromotionSkillLoss()~~ (currently bugged)**
-    * This will make leaders lose/gain skill levels when the are promoted/demoted, like it was in older Hoi games.
-    * Each leader has to receive a "pskill_XYZ" trait which represents his pure skill level. With the combination of rank + pure skill the game can now determine the appropiate skill level.
-    * Percentual progress towards the next skill level is preserved 1:1 between promotions/demotions (rounded down to the nearest whole %).
-    * If a leader has gained a skill level by fighting long enough his "pskill" trait will be updated during the next rank change.
-    * If a leader doesn't have a "pskill" he is not affected by this entire mechanic.
-    * **Params**: /
-    * **Return values**: /
-    * **Notes**:
-        * The game actually tracks the total experience amount gained, and each level requires a different amount of total exp. Due to number overflow this causes the entire skill progression system to break past lvl 10. There are some extremely complicated instructions in the code which appear to accomodate values above lvl 10, by saving the value as a 64 bit number, but inside a savefile it only saves a 32 bit number. The 64 bit number also appears to be very much broken.
-        * The skill number display will only be updated after reopening the leader list.
 * **addTraitToLeader(int leaderId, string traitName)**
     * Adds a trait to a leader.
     * **Params**:
@@ -170,9 +179,23 @@ switched on from `script/bicelib_lua.lua`, which runs once per session.
     * **Params**: /
     * **Return values**: /
 * **activateLeaderListShowMaxSkillSelected()**
-    * Same as *activateLeaderListShowMaxSkill*, except that this applies to the currently active leader in the leader list
+    * The same for the currently active leader in the leader list.
     * **Params**: /
     * **Return values**: /
+    * **Notes**:
+        * Either name installs both - the list and the selected leader - so calling one is
+          enough; the second is kept so scripts that call it keep working.
+* **activateCtrlUnassignSelected()**
+    * Holding **Ctrl** while confirming the "unassign all leaders" dialog unassigns only the
+      leaders of the units that are selected. With Ctrl up the dialog does what it always
+      did.
+    * **Params**: /
+    * **Return values**:
+        1. *ok*: whether the hook went in
+    * **Notes**:
+        * Multiplayer safe: the key is read on the machine of the player who clicked, which
+          then posts one command for each selected unit, each naming its own unit.
+          `Hooks/UnassignSelected.hpp` has the details.
 * **activateOobLeaderRanks()**
     * Gives a leader an order of battle puts on a land unit the rank the game itself wants
       for that unit: division 1, corps 2, army 3, army group and theatre 4. He is raised or
@@ -274,6 +297,17 @@ Patches which only need a few bytes to be changed.
       map styles. This puts Simplified into the set that uses it.
     * **Params**: /
     * **Return values**: /
+* **fixLandColdFromThreshold()**
+    * The cold penalty in a land battle adds `LANDLOWTEMPERATURETHRESHOLD` to the
+      temperature where it should take the temperature from it: `-(threshold + temperature)
+      / 20 x LANDLOWTEMPERATUREIMPACT`. A threshold below 0 starts the penalty with a step
+      (BlackICE's -5 and 0.6: 30% the moment it is under -5), and a threshold above 0 is a
+      **bonus** from minus the threshold up to the threshold.
+    * This makes it `(threshold - temperature) / 20 x LANDLOWTEMPERATUREIMPACT`: 0 at the
+      threshold and a twentieth of the define for each degree below it, whichever side of 0
+      the threshold is. `winter_effects` still takes its share off. Movement is not changed.
+    * **Params**: /
+    * **Return values**: /
 
 ## BiceLib.ComplexPatches
 Patches which require some extra logic and hooking.
@@ -284,6 +318,9 @@ Patches which require some extra logic and hooking.
 * **enablePlacingNonResearchedBuildings()**
     * This enables the placement of buildings by the player for which he has not researched the technology yet.
     * This is needed for when an event gives the player buildings which he should place manually.
+    * Only research is waived, and only when placing a finished building: the province still has to
+      be under the country's control, below `max_level` counting queued levels, and have a port and
+      the prerequisites where the building wants them.
     * **Params**: /
     * **Return values**: /
 * **fixQueuedHistoricalModel()**
@@ -310,6 +347,69 @@ Patches which require some extra logic and hooking.
     * reversing/findings/FINDINGS-extrainfra.md has the reading.
     * **Params**: /
     * **Return values**: true if the three stores were patched
+* **customResourceConversion()**
+    * The game converts energy into crude oil and crude oil into fuel by the country's IC,
+      and only past thresholds no file can move. This lets a **played** country set both
+      itself through country variables, which an event, a decision or the overlay can set.
+      A country nobody plays, or one that has not switched a conversion on, converts as the
+      game does.
+    * Amounts are in stockpile units (`value = 50` is 50 a day), and **0 means off or no
+      limit**, because a save drops a variable that is exactly 0:
+
+          zzDsafe_usesCustomOilConversion          1: energy into crude oil is the player's
+          zzDsafe_CustomConversion_energyPerDay    energy to spend a day
+          zzDsafe_CustomConversion_energyKeep      never take energy below this
+          zzDsafe_CustomConversion_oilTarget       convert only while crude oil is below this
+
+          zzDsafe_usesCustomFuelConversion         1: crude oil into fuel is the player's
+          zzDsafe_CustomConversion_crudePerDay     crude oil to spend a day
+          zzDsafe_CustomConversion_crudeKeep       never take crude oil below this
+          zzDsafe_CustomConversion_fuelTarget      convert only while fuel is below this
+
+    * Capped at the game's own capacity - `0.05 x IC` crude oil made, `IC / 2` crude oil
+      refined - and energy is never taken below the `2 x IC` industry needs that day, which
+      would cut that day's IC. The yields stay the game's: technology, and the
+      `FUEL_CONVERSION` modifier for fuel.
+    * **Energy into crude oil stays shut until a synthetic industry**, as in the game:
+      `hidden_coal_to_oil_base_counter` starts every country at a rate of -0.9, and only
+      `hidden_coal_to_oil_activate` (events 48998 and 93673) opens it. Settings made before
+      then wait for it.
+    * Set in game by the covert operation `set_resource_conversion` in the capital, which
+      fires events 1553 (which conversion) and 1554 / 1555 (presets), and to any value on
+      the overlay's **Resource Conversion** page.
+    * Hooks/ResourceConversion.hpp has the details; reversing/findings/FINDINGS-distribute.md,
+      sections 4, 6 and 7, has the reading.
+    * **Params**: /
+    * **Return values**: true if both conversions were patched
+* **fixLandHeatByDegrees()**
+    * The heat penalty in a land battle is `LANDHIGHTEMPERATUREIMPACT` whole at any
+      temperature above `LANDHIGHTEMPERATURETHRESHOLD`, one degree over as twenty.
+    * This makes it `(temperature - threshold) / 20 x LANDHIGHTEMPERATUREIMPACT`: 0 at the
+      threshold and a twentieth of the define for each degree above it - the same rule as
+      the cold with `BytePatches.fixLandColdFromThreshold()`. `jungle_effects` still takes
+      its share off on humid ground. So a define tuned as a flat penalty has to be set again:
+      0.05 becomes a quarter of a percent a degree.
+    * Hooks/LandHeatByDegrees.hpp has the details; reversing/findings/FINDINGS-weather.md,
+      *The land effect, term by term*, has the reading.
+    * **Params**: /
+    * **Return values**: true if it was installed
+
+## BiceLib.Events
+* **rebuildCandidates()**
+    * Rebuilds every country's list of candidate events now. A loaded game has those lists
+      empty - they are not in the save, and the game builds them only in its monthly pass -
+      so without this no event but an `is_triggered_only` one fires until the month turns,
+      and then a month's worth arrive at once.
+    * **Params**: /
+    * **Return values**:
+        1. *ok*: *false* if it did not run - no game on screen, a save or a load under way,
+           or not the build this was written against
+    * **Notes**:
+        * Nothing is patched: the game's own rebuild is called earlier, the same call its
+          monthly pass makes. Calling it when the lists are already good costs one wasted
+          pass.
+        * `script/ai_omg_handlers.lua` calls it once after each save is loaded.
+        * reversing/findings/FINDINGS-events.md has the reading.
 
 ## BiceLib.EffectTexts
 Extra variables for what the game shows when an effect fires. **Each of these only adds
@@ -363,6 +463,19 @@ until the localisation asks.**
       `$TOUGHNESS$`, `$ARMOR$` and `$AIRATTACK$` to `BATTLE_ATTACKMOD`, totalled over the
       division's brigades from each one's own definition - which already has its technology
       in it.
+    * **Params**: /
+    * **Return values**: /
+* **activateParadropLine()**
+    * Starts the division designer's terrain tooltip with whether the design can be
+      paradropped: "This unit can be paradropped", or that it can not, with the brigades that
+      stop it listed under it. Every brigade needs `can_paradrop`, as the game's own test for
+      boarding a plane does.
+    * **Params**: /
+    * **Return values**: /
+* **activateCombinedArmsLine()**
+    * Says on each combined arms indicator of the division designer what its group gives:
+      under the group's name its bonus, research included, and whether it is a base group -
+      without a brigade of one, no group counts.
     * **Params**: /
     * **Return values**: /
 
@@ -428,8 +541,7 @@ See `BiceLib/Commands/CBiceCommands.hpp` for the design,
           session.** It is once per *process*, not once per game: the registry is built before
           any game code runs and cleared only when the process exits. Registering early also
           closes a window - a command arriving from a peer before we have registered is
-          silently dropped - and it does not wait for `setModuleBase`, because it resolves the
-          game module itself.
+          silently dropped.
         * Idempotent, and there is deliberately no unregister: the registry outlives any one
           game and holds a pointer into this DLL.
         * `script/bicelib_lua.lua` already calls this in its top-level block.

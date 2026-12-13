@@ -1,0 +1,57 @@
+convoy_raider = {
+	type = naval
+	openhoi_counts_as = submarine
+	sprite = Transportship
+	active = yes
+	is_sub = yes
+	is_buildable = no
+
+	available_trigger = {
+		has_country_flag = convoy_raider_activation
+	}
+
+	hull = 2
+
+	#Size Definitions
+	max_strength = 200
+	default_organisation = 55
+	default_morale = 0.7
+	officers = 150
+
+	#Building Costs
+	build_cost_ic = 2.5
+	build_cost_manpower = 1
+	build_time = 80 # was 120
+	repair_cost_multiplier = 0.15
+
+	#Misc Abilities
+	maximum_speed = 17 # was 10
+	transport_capability = 0
+	supply_consumption = 0.5 # They often used supplies/fuel from captured ships
+	fuel_consumption = 0.5
+	range = 12000 # was 10000
+	distance = 0.06
+	radio_strength = 1
+	positioning = 0.5
+
+	#Detection Abilities
+	surface_detection = 1.5
+	air_detection = 2
+	sub_detection = 0 # They were not ASW vessels
+	visibility = -40
+
+	#Defensive Abilities
+	sea_defence = 4 #Equal to destroyers
+	air_defence = 15 #was 1, survivability versus CAG
+
+	#Offensive Abilities
+	convoy_attack = 10
+	sea_attack = 30
+	sub_attack = 0
+	air_attack = 0.1
+	shore_bombardment = 0.2
+
+	completion_size = 0.1
+	on_completion = destroyer_practical
+	priority = 1
+}

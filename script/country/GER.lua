@@ -500,25 +500,26 @@ end
 function P.ProductionWeights(voProductionData)
 	local laArray
 
-	if  voProductionData.Year <= 1938 then
+	if voProductionData.IsAtWar then
+		laArray = {
+			0.60, -- Land
+			0.25, -- Air
+			0.10, -- Sea
+			0.05}; -- Other
+
+	elseif  voProductionData.Year <= 1938 then
 		laArray = {
 			0.60, -- Land
 			0.325, -- Air
 			0.05, -- Sea
 			0.025}; -- Other
-	elseif  voProductionData.Year >= 1938 then
+	else
 		laArray = {
 			0.65, -- Land
 			0.225, -- Air
 			0.10, -- Sea
 			0.025}; -- Other
 	-- War time
-	elseif voProductionData.IsAtWar then
-		laArray = {
-			0.60, -- Land
-			0.25, -- Air
-			0.10, -- Sea
-			0.05}; -- Other
 	end
 
 	-- Less navy if player isn't an Ally Major (otherwise subs wreck ENG navy and favor player) (IC is diverted to land)
@@ -554,60 +555,58 @@ function P.LandRatio(voProductionData)
 	if voProductionData.humanTag == sovTag then
 		if voProductionData.Year <= 1939 or (voProductionData.Year ==1940 and voProductionData.Month <= 5) then
 			laArray = {
-				garrison_brigade = 8,
+				garrison_brigade = 3,
 				infantry_brigade = 16,
-				motorized_brigade = 2,
-				light_armor_brigade = 2,
+				motorized_brigade = 4,
+				light_armor_brigade = 1,
 				armor_brigade = 6,
-				heavy_armor_brigade = 1};
+				heavy_armor_brigade = 2};
 
 
 		else
 			laArray = {
-				garrison_brigade = 6,
-				infantry_brigade = 20,
-				ss_motorized_brigade = 0.4,
-				ss_infantry_brigade = 1,
-				ss_armor_brigade = 0.2,
-				light_armor_brigade = 1,
+				garrison_brigade = 4,
+				infantry_brigade = 12,
+				ss_infantry_brigade = 8,
+				ss_armor_brigade = 4,
 				motorized_brigade = 1,
 				mechanized_brigade = 4,
+				ss_mechanized_brigade = 4,
 				armor_brigade = 4,
-				heavy_armor_brigade = 1};
+				heavy_armor_brigade = 2};
 		end
 
 
 	elseif voProductionData.Year <= 1939 or (voProductionData.Year ==1940 and voProductionData.Month <= 5) then
 		laArray = {
-			garrison_brigade = 7,
-			infantry_brigade = 12,
-			motorized_brigade = 1,
-			light_armor_brigade = 1,
-			armor_brigade = 3,
-			heavy_armor_brigade = 0.5};
+			garrison_brigade = 4,
+			infantry_brigade = 16,
+			motorized_brigade = 4,
+			light_armor_brigade = 2,
+			armor_brigade = 4,
+			heavy_armor_brigade = 1};
 
 
-	elseif voProductionData.Year <= 1943 then
+	elseif voProductionData.Year <= 1941 then
 		laArray = {
 			garrison_brigade = 3,
 			infantry_brigade = 16,
-			ss_motorized_brigade = 0.1,
-			ss_infantry_brigade = 0.1,
-			ss_armor_brigade = 0.1,
+			ss_motorized_brigade = 1,
+			ss_infantry_brigade = 3,
+			ss_armor_brigade = 3,
 			motorized_brigade = 1,
-			mechanized_brigade = 1.5,
-			armor_brigade = 2.5,
+			mechanized_brigade = 2,
+			armor_brigade = 3,
 			heavy_armor_brigade = 0.5};
 	else
 		laArray = {
 			garrison_brigade = 3,
-			infantry_brigade = 4,
-			ss_motorized_brigade = 0.1,
-			ss_infantry_brigade = 0.1,
-			ss_armor_brigade = 0.15,
-			motorized_brigade = 1,
-			mechanized_brigade = 2,
-			armor_brigade = 3,
+			infantry_brigade = 12,
+			ss_motorized_brigade = 1,
+			ss_infantry_brigade = 3,
+			ss_armor_brigade = 4,
+			mechanized_brigade = 4,
+			armor_brigade = 2,
 			heavy_armor_brigade = 0.5};
 
 
@@ -704,7 +703,7 @@ function P.Build_motorized_brigade(vIC, viManpowerTotal, voType, voProductionDat
 
 		voType.TransportMain = "truck_transport"
 		voType.TertiaryMain = "division_hq_standard"
-		voType.first = "anti_tank_brigade"
+		voType.first = "tank_destroyer_brigade"
 		voType.second = "artillery_brigade"
 		voType.third = "armored_car_brigade"
 		voType.SecondaryMain = "motorized_engineer_brigade"
@@ -713,11 +712,10 @@ function P.Build_motorized_brigade(vIC, viManpowerTotal, voType, voProductionDat
 
 		else
 
-
 		voType.TransportMain = "truck_transport"
 		voType.TertiaryMain = "division_hq_standard"
-		voType.first = "tank_destroyer_brigade"
-		voType.second = "artillery_brigade"
+		voType.first = "medium_tank_destroyer_brigade"
+		voType.second = "sp_artillery_brigade"
 		voType.third = "armored_car_brigade"
 		voType.fourth = "motorized_engineer_brigade"
 		voType.Support = 0
@@ -730,26 +728,25 @@ end
 
 function P.Build_mechanized_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
 
-	if (voProductionData.Year <= 1940) then
+	if (voProductionData.Year <= 1939) then
 
 		voType.TransportMain = "hftrack_transport"
 		voType.TertiaryMain = "division_hq_standard"
-		voType.first = "tank_destroyer_brigade"
+		voType.first = "medium_tank_destroyer_brigade"
 		voType.second = "sp_artillery_brigade"
 		voType.third = "armored_car_brigade"
 		voType.fourth = "motorized_engineer_brigade"
 		voType.Support = 0
 		voType.SupportVariation = 0
 
-	else
-
+	elseif (voProductionData.Year >= 1940) then
 
 		voType.TransportMain = "hftrack_transport"
 		voType.TertiaryMain = "division_hq_standard"
 		voType.first = "medium_tank_destroyer_brigade"
-		voType.second = "artillery_brigade"
+		voType.second = "sp_artillery_brigade"
 		voType.third = "assault_gun_brigade"
-		voType.fourth = "motorized_engineer_brigade"
+		voType.fourth = "armored_engineer_brigade"
 		voType.Support = 0
 		voType.SupportVariation = 0
 	end
@@ -757,18 +754,31 @@ function P.Build_mechanized_brigade(vIC, viManpowerTotal, voType, voProductionDa
 	return Support.CreateUnit(voType, vIC, viUnitQuantity, voProductionData)
 end
 
+function P.Build_ss_mechanized_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
+
+		voType.TransportMain = "hftrack_transport"
+		voType.TertiaryMain = "division_hq_ss_veteran"
+		voType.first = "ss_tank_destroyer_brigade"
+		voType.second = "ss_sp_artillery_brigade"
+		voType.third = "assault_gun_brigade"
+		voType.fourth = "ss_armored_engineer_brigade"
+		voType.Support = 0
+		voType.SupportVariation = 0
+
+	return Support.CreateUnit(voType, vIC, viUnitQuantity, voProductionData)
+end
+
+
 function P.Build_armor_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
 
 	local sovTag = CCountryDataBase.GetTag("SOV")
-
-
 
 	if voProductionData.humanTag == sovTag then
 		voType.TransportMain = "hftrack_transport"
 		voType.TertiaryMain = "division_hq_standard"
 		voType.first = "mechanized_brigade"
 		voType.SecondaryMain = "sp_artillery_brigade"
-		voType.third = "armored_engineers_brigade"
+		voType.third = "armored_engineer_brigade"
 		voType.fifth = "medium_tank_destroyer_brigade"
 
 		voType.Support = 0
@@ -778,23 +788,22 @@ function P.Build_armor_brigade(vIC, viManpowerTotal, voType, voProductionData, v
 
 		voType.TransportMain = "truck_transport"
 		voType.TertiaryMain = "division_hq_standard"
-		voType.first = "motorized_infantry_bat"
+		voType.first = "motorized_brigade"
 		voType.second = "artillery_brigade"
 		voType.third = "armored_car_brigade"
-		voType.SecondaryMain = "anti_tank_brigade"
+		voType.SecondaryMain = "tank_destroyer_brigade"
 
 		voType.Support = 0
 		voType.SupportVariation = 0
 
 	else
 
-
 		voType.TransportMain = "hftrack_transport"
 		voType.TertiaryMain = "division_hq_standard"
 		voType.first = "mechanized_brigade"
-		voType.second = "sp_artillery_brigade"
-		voType.third = "tank_destroyer_brigade"
-		voType.SecondaryMain = "assault_gun_brigade"
+		voType.SecondaryMain = "sp_artillery_brigade"
+		voType.third = "armored_engineer_brigade"
+		voType.fifth = "medium_tank_destroyer_brigade"
 
 		voType.Support = 0
 		voType.SupportVariation = 0
@@ -807,14 +816,13 @@ end
 function P.Build_heavy_armor_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
 	local sovTag = CCountryDataBase.GetTag("SOV")
 
-
 	if voProductionData.humanTag == sovTag then
 		voType.SecondaryMain = "mechanized_brigade"
 		voType.TransportMain = "hftrack_transport"
 		voType.TertiaryMain = "division_hq_veteran"
-		voType.second = "sp_artillery_brigade"
+		voType.second = "heavy_artillery_brigade"
 		voType.third = "medium_tank_destroyer_brigade"
-		voType.fourth = "armored_engineers_brigade"
+		voType.fourth = "armored_engineer_brigade"
 		voType.Support = 0
 		voType.SupportVariation = 0
 
@@ -823,8 +831,8 @@ function P.Build_heavy_armor_brigade(vIC, viManpowerTotal, voType, voProductionD
 		voType.TransportMain = "hftrack_transport"
 		voType.TertiaryMain = "division_hq_veteran"
 		voType.second = "sp_artillery_brigade"
-		voType.third = "heavy_tank_destroyer_brigade"
-		voType.fourth = "armored_engineers_brigade"
+		voType.third = "assault_gun_brigade"
+		voType.fourth = "armored_engineer_brigade"
 		voType.Support = 0
 		voType.SupportVariation = 0
 	end
@@ -840,7 +848,7 @@ function P.Build_light_armor_brigade(vIC, viManpowerTotal, voType, voProductionD
 		voType.TransportMain = "truck_transport"
 		voType.TertiaryMain = "division_hq_standard"
 		voType.first = "motorized_brigade"
-		voType.second = "artillery_brigade"
+		voType.second = "sp_artillery_brigade"
 		voType.fourth = "motorized_engineer_brigade"
 
 		voType.Support = 0
@@ -852,11 +860,11 @@ end
 
 function P.Build_infantry_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
 
-	if (voProductionData.Year <= 1938) then
+	if (voProductionData.Year <= 1940) then
 
 		voType.TransportMain = "horse_transport"
 		voType.TertiaryMain = "division_hq_standard"
-		voType.first = "anti_tank_brigade"
+		voType.first = "mixed_support_brigade"
 		voType.second = "medium_artillery_brigade"
 		voType.third = "heavy_anti_air_brigade"
 		voType.SecondaryMain = "engineer_brigade"
@@ -865,7 +873,6 @@ function P.Build_infantry_brigade(vIC, viManpowerTotal, voType, voProductionData
 		voType.SupportVariation = 0
 
 		else
-
 
 		voType.TransportMain = "horse_transport"
 		voType.TertiaryMain = "division_hq_standard"
@@ -876,24 +883,35 @@ function P.Build_infantry_brigade(vIC, viManpowerTotal, voType, voProductionData
 
 		voType.Support = 0
 		voType.SupportVariation = 0
-	end
 
+		end
 	return Support.CreateUnit(voType, vIC, viUnitQuantity, voProductionData)
 end
 
 function P.Build_ss_infantry_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
 
-	if (math.random(100) < 33) then
-		voType.SecondaryMain = "ss_heavy_armor_brigade"
 		voType.TransportMain = "horse_transport"
-		voType.TertiaryMain = "division_hq_SS_standard"
-	else
-		voType.SecondaryMain = "ss_anti_tank_brigade"
-		voType.TransportMain = "horse_transport"
-		voType.TertiaryMain = "division_hq_SS_standard"
-	end
+		voType.TertiaryMain = "division_hq_ss_veteran"
+		voType.first = "ss_tank_destroyer_brigade"
+		voType.second = "ss_heavy_artillery_brigade"
+		voType.SecondaryMain = "ss_engineer_brigade"
+		voType.fourth = "ss_mixed_support_brigade"
 
-		voType.Support = 3
+		voType.Support = 0
+		voType.SupportVariation = 0
+
+	return Support.CreateUnit(voType, vIC, viUnitQuantity, voProductionData)
+end
+
+function P.Build_ss_armor_brigade(vIC, viManpowerTotal, voType, voProductionData, viUnitQuantity)
+
+		voType.TransportMain = "hftrack_transport"
+		voType.TertiaryMain = "division_hq_ss_elite"
+		voType.first = "ss_mechanized_brigade"
+		voType.SecondaryMain = "ss_sp_artillery_brigade"
+		voType.third = "ss_armored_engineer_brigade"
+		voType.fifth = "ss_tank_destroyer_brigade"
+		voType.Support = 0
 		voType.SupportVariation = 0
 
 	return Support.CreateUnit(voType, vIC, viUnitQuantity, voProductionData)
@@ -1328,6 +1346,30 @@ function P.Intel_Mission(voIntelligenceData, voIntelCountry)
 
 	return liReturn
 end
+
+-- Whether to invite a country into our faction: false holds the invitation back, true lets the default code decide
+-- function P.ForeignMinister_InviteToFaction(voForeignMinisterData, voTargetTag, voTargetCountry)
+-- 	-- Make sure Germany is in the Axis and if not let default code run
+-- 	if voForeignMinisterData.FactionName == "axis" then
+-- 		-- When to invite Italy into the Axis
+-- 		--    Not before its own declaration of war (the event "Dichiarazione di Guerra" and its 1941 fallback
+-- 		--    both set Join_war), the fall of Paris or 1941. The Soviet wars on Poland and Finland alone bring
+-- 		--    its effective neutrality under INVITE_FACTION_NEUTRALITY in late 1939, and an Italy that joins
+-- 		--    then is at war with France at once and takes it from the south before Fall Gelb.
+-- 		if tostring(voTargetTag) == "ITA" then
+-- 			if voForeignMinisterData.Year < 1941
+-- 			and not(voTargetCountry:GetFlags():IsFlagSet("Join_war")) then
+-- 				local loParisFaction = CCurrentGameState.GetProvince(2613):GetController():GetCountry():GetFaction() -- Paris
+
+-- 				if not(loParisFaction == voForeignMinisterData.Faction) then
+-- 					return false
+-- 				end
+-- 			end
+-- 		end
+-- 	end
+
+-- 	return true
+-- end
 
 function P.ForeignMinister_ProposeWar(voForeignMinisterData)
 

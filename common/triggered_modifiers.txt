@@ -321,7 +321,7 @@ AI_WAR_CG = {
 		ai = yes
 		or = {
 			tag = ENG
-			tag = CHI
+			#tag = CHI
 		}
 	}
 	trigger = {
@@ -1090,11 +1090,11 @@ Nat_focus_economy_one_I = {
 			}
 		}
 	}
-	global_supplies = 0.075
+	global_supplies = 0.1
 	global_money = 0.25
-	global_ic = 0.1
-	land_build_speed = 0.05
-	tank_build_speed = 0.05
+	industrial_efficiency = 0.025
+	land_build_speed = 0.075
+	tank_build_speed = 0.075
 
 	icon = 42
 }
@@ -1123,8 +1123,8 @@ Nat_focus_economy_one_II = {
 			}
 		}
 	}
-	air_build_speed = 0.05
-	naval_build_speed = 0.05
+	air_build_speed = 0.075
+	naval_build_speed = 0.075
 
 	icon = 42
 }
@@ -1153,11 +1153,11 @@ Nat_focus_economy_two_I = {
 			}
 		}
 	}
-	global_supplies = 0.1
+	global_supplies = 0.2
 	global_money = 0.4
-	global_ic = 0.15
+	industrial_efficiency = 0.35
 	global_manpower_modifier = -0.1
-	land_build_speed = 0.075
+	land_build_speed = 0.1
 
 	icon = 42
 }
@@ -1186,9 +1186,9 @@ Nat_focus_economy_two_II = {
 			}
 		}
 	}
-	tank_build_speed = 0.075
-	air_build_speed = 0.075
-	naval_build_speed = 0.075
+	tank_build_speed = 0.1
+	air_build_speed = 0.1
+	naval_build_speed = 0.1
 
 	icon = 42
 }
@@ -1205,11 +1205,11 @@ Nat_focus_economy_three_I = {
 			value = 720
 		}
 	}
-	global_supplies = 0.15
+	global_supplies = 0.3
 	global_money = 0.6
-	global_ic = 0.2
+	industrial_efficiency = 0.05
 	global_manpower_modifier = -0.15
-	land_build_speed = 0.1
+	land_build_speed = 0.15
 
 	icon = 42
 }
@@ -1226,9 +1226,9 @@ Nat_focus_economy_three_II = {
 			value = 720
 		}
 	}
-	tank_build_speed = 0.1
-	air_build_speed = 0.1
-	naval_build_speed = 0.1
+	tank_build_speed = 0.15
+	air_build_speed = 0.15
+	naval_build_speed = 0.15
 
 	icon = 42
 }
@@ -9814,15 +9814,23 @@ agricultural_giant = {
         or = { #  black_soil
 			or = {
 				2519 = { controlled_by = this }
-                2519 = { controller = { vassal_of = this } }
+				2519 = { controller = { vassal_of = this } }
 			}
-            or = {
+			or = {
 				6245 = { controlled_by = this }
-                6245 = { controller = { vassal_of = this } }
+				6245 = { controller = { vassal_of = this } }
 			}
-            or = {
-				10256 = { controlled_by = this }
-                10256 = { controller = { vassal_of = this } }
+			or = {
+				10180 = { controlled_by = this }
+				10180 = { controller = { vassal_of = this } }
+			}
+			or = {
+				10332 = { controlled_by = this }
+				10332 = { controller = { vassal_of = this } }
+			}
+			or = {
+				7928 = { controlled_by = this }
+				7928 = { controller = { vassal_of = this } }
 			}
         }
 	}
@@ -9839,17 +9847,20 @@ jungle_coloniser = {
 		check_variable = { which = rubber_ActualBalance value = 1001}
         or = { # Cinchona
 			or = {
-				7799 = { controlled_by = this }
-                7799 = { controller = { vassal_of = this } }
+				6530 = { controlled_by = this }
+                6530 = { controller = { vassal_of = this } }
 			}
 			or = {
 				10043 = { controlled_by = this }
                 10043 = { controller = { vassal_of = this } }
 			}
-            or = {
-				7721 = { controlled_by = this }
-                7721 = { controller = { vassal_of = this } }
-			}
+            and = {
+            	date = 1943.3.12
+            	or = {
+					7721 = { controlled_by = this }
+	                7721 = { controller = { vassal_of = this } }
+            	}
+            }
         }
 	}
 	global_money = 0.1
@@ -10439,16 +10450,19 @@ medical_power = {
 		}
         or = { #  Cinchona
 			or = {
-				7799 = { controlled_by = this }
-				7799 = { controller = { vassal_of = this } }
+				6530 = { controlled_by = this }
+				6530 = { controller = { vassal_of = this } }
 			}
 			or = {
 				10043 = { controlled_by = this }
 				10043 = { controller = { vassal_of = this } }
 			}
-			or = {
-				7721 = { controlled_by = this }
-				7721 = { controller = { vassal_of = this } }
+			and = {
+				date = 1943.3.12
+				or = {
+					7721 = { controlled_by = this }
+					7721 = { controller = { vassal_of = this } }
+				}
 			}
 		}
 	}
@@ -10492,16 +10506,24 @@ resource_powerhouse = {
 		}
         or = { #  Black soil
 			or = {
-				2591 = { controlled_by = this }
-				2591 = { controller = { vassal_of = this } }
+				2519 = { controlled_by = this }
+				2519 = { controller = { vassal_of = this } }
 			}
 			or = {
-				6254 = { controlled_by = this }
-				6254 = { controller = { vassal_of = this } }
+				6245 = { controlled_by = this }
+				6245 = { controller = { vassal_of = this } }
 			}
 			or = {
-				10256 = { controlled_by = this }
-				10256 = { controller = { vassal_of = this } }
+				10180 = { controlled_by = this }
+				10180 = { controller = { vassal_of = this } }
+			}
+			or = {
+				10332 = { controlled_by = this }
+				10332 = { controller = { vassal_of = this } }
+			}
+			or = {
+				7928 = { controlled_by = this }
+				7928 = { controller = { vassal_of = this } }
 			}
 		}
 	}
@@ -16642,20 +16664,23 @@ cinchona_bonus = {
 	trigger = {
 		or = {
 			or = {
-				7799 = { controlled_by = this }
-                7799 = { controller = { vassal_of = this } }
-				7799 = { controller = { faction = this } }
+				6530 = { controlled_by = this }
+                6530 = { controller = { vassal_of = this } }
+				6530 = { controller = { faction = this } }
 			}
 			or = {
 				10043 = { controlled_by = this }
                 10043 = { controller = { vassal_of = this } }
 				10043 = { controller = { faction = this } }
 			}
-            or = {
-				7721 = { controlled_by = this }
-                7721 = { controller = { vassal_of = this } }
-				7721 = { controller = { faction = this } }
-			}
+            and = {
+            	date = 1943.3.12
+            	or = {
+					7721 = { controlled_by = this }
+	                7721 = { controller = { vassal_of = this } }
+					7721 = { controller = { faction = this } }
+            	}
+            }
 		}
 	}
 	jungle_effects = 0.15
@@ -16720,18 +16745,28 @@ black_soil_bonus = {
 		or = {
 			or = {
 				2519 = { controlled_by = this }
-                2519 = { controller = { vassal_of = this } }
+				2519 = { controller = { vassal_of = this } }
 				2519 = { controller = { faction = this } }
 			}
 			or = {
 				6245 = { controlled_by = this }
-                6245 = { controller = { vassal_of = this } }
+				6245 = { controller = { vassal_of = this } }
 				6245 = { controller = { faction = this } }
 			}
 			or = {
-				10256 = { controlled_by = this }
-                10256 = { controller = { vassal_of = this } }
-				10256 = { controller = { faction = this } }
+				10180 = { controlled_by = this }
+				10180 = { controller = { vassal_of = this } }
+				10180 = { controller = { faction = this } }
+			}
+			or = {
+				10332 = { controlled_by = this }
+				10332 = { controller = { vassal_of = this } }
+				10332 = { controller = { faction = this } }
+			}
+			or = {
+				7928 = { controlled_by = this }
+				7928 = { controller = { vassal_of = this } }
+				7928 = { controller = { faction = this } }
 			}
 		}
 	}
@@ -29730,7 +29765,7 @@ MEN_vs_SJW_fix = {
 
 	icon = 50
 }
-CHI_TP_buff_AI_20 = { #Against AI
+CHI_TP_buff_AI_45 = { #Against AI
 	potential = {
 		ai = yes
 		or = {
@@ -29755,12 +29790,12 @@ CHI_TP_buff_AI_20 = { #Against AI
 		JAP = { ai = yes }
 		USA = { ai = yes }
 		CHI = {
-			surrender_progress = 20
+			surrender_progress = 45
 		}
 	}
 	territorial_pride = 0.5
 }
-CHI_TP_buff_AI_40 = { #Against AI
+CHI_TP_buff_AI_65 = { #Against AI
 	potential = {
 		ai = yes
 		or = {
@@ -29785,12 +29820,12 @@ CHI_TP_buff_AI_40 = { #Against AI
 		JAP = { ai = yes }
 		USA = { ai = yes }
 		CHI = {
-			surrender_progress = 40
+			surrender_progress = 65
 		}
 	}
 	territorial_pride = 0.5
 }
-CHI_TP_buff_AI_15_IC = { #Against AI
+CHI_TP_buff_AI_35_IC = { #Against AI
 	potential = {
 		ai = yes
 		or = {
@@ -29815,7 +29850,7 @@ CHI_TP_buff_AI_15_IC = { #Against AI
 		JAP = { ai = yes }
 		USA = { ai = yes }
 		CHI = {
-			surrender_progress = 15
+			surrender_progress = 35
 			not = {
 				surrender_progress = 50
 			}
@@ -29827,7 +29862,7 @@ CHI_TP_buff_AI_15_IC = { #Against AI
 	global_ic = 0.25
 	global_manpower_modifier = 1
 }
-CHI_TP_buff_AI_30_IC = { #Against AI
+CHI_TP_buff_AI_45_IC = { #Against AI
 	potential = {
 		ai = yes
 		or = {
@@ -29852,9 +29887,9 @@ CHI_TP_buff_AI_30_IC = { #Against AI
 		JAP = { ai = yes }
 		USA = { ai = yes }
 		CHI = {
-			surrender_progress = 30
+			surrender_progress = 50
 			not = {
-				surrender_progress = 50
+				surrender_progress = 80
 			}
 		}
 		not = {
@@ -30551,4 +30586,104 @@ veteran_expertise_42 = {
 	}
 	unit_start_experience = 20
 	icon = 60
+}
+
+# How many units a command may hold: the doctrine technologies' steps, each at the level its description names.
+#
+# corps_unit_limit, army_unit_limit and army_group_unit_limit are kinds of OpenHOI3's enhanced engine. There a
+# country's limit is the base in common/defines.lua (OPENHOI_CORPS_UNIT_LIMIT, OPENHOI_ARMY_UNIT_LIMIT,
+# OPENHOI_ARMY_GROUP_UNIT_LIMIT) and the whole part of what it has of the kind, from here or from anything else a
+# modifier comes from.
+#
+# The original does not know the three kinds: it logs each as an unknown modifier and drops it. So on the original
+# these twelve are rows of the Strategic Effects window with a name and no effect, and the limits themselves are
+# set by BiceLib from script/ai_variable.lua, CheckOobUnitLimitTechnologyStatus. That is the same table: a step
+# changed here is changed there too.
+unit_limit_corps_command_structure_bk_2 = {
+	potential = { Corps_command_structure_BK = 1 }
+	trigger = { Corps_command_structure_BK = 2 }
+	corps_unit_limit = 1
+}
+unit_limit_corps_command_structure_bk_4 = {
+	potential = { Corps_command_structure_BK = 1 }
+	trigger = { Corps_command_structure_BK = 4 }
+	corps_unit_limit = 1
+}
+unit_limit_corps_hq_sf_4 = {
+	potential = { corps_HQ_SF = 1 }
+	trigger = { corps_HQ_SF = 4 }
+	corps_unit_limit = 1
+}
+unit_limit_corps_hq_sf_5 = {
+	potential = { corps_HQ_SF = 1 }
+	trigger = { corps_HQ_SF = 5 }
+	corps_unit_limit = 1
+}
+unit_limit_army_hq_db_4 = {
+	potential = { army_HQ_DB = 1 }
+	trigger = { army_HQ_DB = 4 }
+	army_unit_limit = 2
+}
+unit_limit_army_command_structure_grand_battle_2 = {
+	potential = { army_command_structure_grand_battle = 1 }
+	trigger = { army_command_structure_grand_battle = 2 }
+	army_unit_limit = 1
+}
+unit_limit_army_command_structure_grand_battle_4 = {
+	potential = { army_command_structure_grand_battle = 1 }
+	trigger = { army_command_structure_grand_battle = 4 }
+	army_unit_limit = 1
+}
+unit_limit_army_hq_sf_4 = {
+	potential = { army_HQ_SF = 1 }
+	trigger = { army_HQ_SF = 4 }
+	army_unit_limit = 1
+}
+unit_limit_army_hq_sf_5 = {
+	potential = { army_HQ_SF = 1 }
+	trigger = { army_HQ_SF = 5 }
+	army_unit_limit = 1
+}
+unit_limit_army_group_hq_db_3 = {
+	potential = { army_group_HQ_DB = 1 }
+	trigger = { army_group_HQ_DB = 3 }
+	army_group_unit_limit = 1
+}
+unit_limit_armygroup_command_structure_grand_battle_2 = {
+	potential = { armygroup_command_structure_grand_battle = 1 }
+	trigger = { armygroup_command_structure_grand_battle = 2 }
+	army_group_unit_limit = 1
+}
+unit_limit_armygroup_command_structure_grand_battle_4 = {
+	potential = { armygroup_command_structure_grand_battle = 1 }
+	trigger = { armygroup_command_structure_grand_battle = 4 }
+	army_group_unit_limit = 1
+}
+# Gurkha recruitment: the British Indian Army's Gurkha regiments took a large share of Nepal's fighting men. In 1936 the
+# Gurkha brigade had 20 battalions (~18,000 men) against a Nepalese army of ~25,000 (~40%); in the Second World War it grew
+# to ~45 battalions and ~112,000 men at its peak against ~45,000 in Nepal's own army (~70%).
+NEP_gurkha_recruitment = {
+	potential = {
+		tag = NEP
+	}
+	trigger = {
+		exists = ENG
+		not = { war_with = ENG }
+	}
+	global_manpower_modifier = -0.4
+
+	icon = 5
+}
+NEP_gurkha_recruitment_war = {
+	potential = {
+		tag = NEP
+	}
+	trigger = {
+		exists = ENG
+		not = { war_with = ENG }
+		ENG = { war = yes }
+	}
+	global_manpower_modifier = -0.3
+
+	icon = 5
 }

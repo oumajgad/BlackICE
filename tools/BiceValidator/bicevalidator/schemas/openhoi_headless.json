@@ -1,0 +1,50 @@
+{
+  "kind": "openhoi_headless",
+  "title": "OpenHOI3's headless set-up",
+  "engine": "openhoi",
+  "files": [
+    "common/openhoi_headless.txt"
+  ],
+  "doc": "docs/openhoi/README.md",
+  "source": "OpenHOI3's CHeadlessFile (lib/OpenHOI3.Content/Headless) and docs/mechanics/headless.md, section 6: read only by the savegame tool's games with nobody playing, never by the client or the original. `player` a country's tag; `decisions` bare names, taken at the start in order, two lists read one after the other; `answers` an event's id given an option's name or its place from 1, a later answer to one event keeping. Every other entry is reported and ignored whole. The decisions' and events' names are not checked here - that tool reports one it cannot find.",
+  "root": "file",
+  "blocks": {
+    "file": {
+      "confidence": "confirmed",
+      "desc": "how OpenHOI3's savegame tool sets up a game nobody plays, as a person would by hand",
+      "skips_unknown": true,
+      "keys": {
+        "player": {
+          "value": "tag",
+          "desc": "the country the AI plays in a person's place - its stand-in",
+          "confidence": "confirmed"
+        },
+        "decisions": {
+          "value": "list:text",
+          "repeat": true,
+          "desc": "decisions the stand-in takes before the first hour, in this order, each only if a person could",
+          "confidence": "confirmed"
+        },
+        "answers": {
+          "value": "block:answers",
+          "repeat": true,
+          "desc": "the stand-in's own events answered as listed: event id = option name or its place from 1",
+          "confidence": "confirmed"
+        }
+      }
+    },
+    "answers": {
+      "confidence": "confirmed",
+      "desc": "event id = option name (the case not minded) or its place counted from 1",
+      "skips_unknown": true,
+      "patterns": [
+        {
+          "match": "integer",
+          "value": "text",
+          "desc": "the option this event of the stand-in's is answered with: its name, or its place from 1",
+          "confidence": "confirmed"
+        }
+      ]
+    }
+  }
+}

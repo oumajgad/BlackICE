@@ -81,9 +81,21 @@ _RULES = [
          "Bare word inside a block of keys",
          "A block is either `key = value` pairs or a plain list like `{ 0 0 1 }`. A bare "
          "word among pairs is usually a key that lost its `= value`, a typo, or a number "
-         "split by a space - `-0 6` for `-0.06`. The game does not read past it: a bare `6` "
-         "in `base_values` lost the whole static modifier and crashed every start at "
-         "\"Processing Flags\" (2026-10-19)."),
+         "split by a space - `-0 6` for `-0.06`. The game's key reader takes the word after a "
+         "key in place of the `=` and loses it, and the key gets the value of the pair before "
+         "it: `manpower 0.66` after `infra = 5` is manpower 5. A bare `6` in `base_values` "
+         "lost the whole static modifier and crashed every start at \"Processing Flags\" "
+         "(2026-10-19)."),
+    Rule("BV011", "text-too-long", ERROR, CODE, "confirmed",
+         "Quoted text or word longer than 255 characters",
+         "The game reads each word and each quoted text into a buffer of 256 bytes - 255 "
+         "characters and the end mark (`CToken`, hoi3-reversing CLASSES.md) - so a longer "
+         "one does not fit. What the reader then does has not been read out of the game, "
+         "but three event descriptions of 262 to 312 characters left the game loading "
+         "forever at \"Loading Events\" (2026-12-13), and 255 loads. Move long text into "
+         "a `.csv` in `localisation/`, which has no such limit, and name its key instead: "
+         "`desc = EVTDESC_...`. Files only OpenHOI3 reads - in an `openhoi/` folder or "
+         "named `openhoi_...` - are not checked."),
 
     # --- schema --------------------------------------------------------------------------
     Rule("BV101", "unknown-key", ERROR, CODE, "confirmed",
@@ -232,6 +244,19 @@ _RULES = [
          "promotion in play moves him after that. **Where script/bicelib_lua.lua calls "
          "`BiceLib.Leaders.activateHistoryLeaderRanks()`** he comes into service at the first "
          "line's rank, so only a later `rank` is reported."),
+
+    # --- numbers -------------------------------------------------------------------------
+    Rule("BV314", "figure-past-three-decimals", ERROR, CODE, "confirmed",
+         "Unit figure with more than three decimals",
+         "The game keeps its numbers in thousandths. The reader for a unit type's figures - "
+         "in a file of units/, in a technology's block for a unit type, and in a terrain, "
+         "night, river or fort block - takes **every** digit after the point as the "
+         "thousandths, and only pads them where there are fewer than three. So `0.3375` is "
+         "read as 3.375, and `0.5000` as 5: ten or more times what is written, and with "
+         "nothing in any log (TokenToFixedPoint, "
+         "reversing/findings/FINDINGS-bicereadings.md, section 2). Write at most three "
+         "decimals. Modifiers - laws, event modifiers, a technology's effects on a country - "
+         "are read by another reader that cuts to three places, so they are not reported."),
 
     # --- references ----------------------------------------------------------------------
     Rule("BV201", "undefined-event", ERROR, REFERENCES, "confirmed",

@@ -1,0 +1,66 @@
+# Broken OOB upgrade chains
+
+Upgrade decisions (`OOB_Decisions.txt`, `Soviet_Decisions.txt`, `ss_decisions.txt` and the
+rest) check for each old subunit by name with `brigade_exist`, behind `ai = no`. The event
+removes the old subunits with `remove_brigade` and loads the new OOB. So a wrong check only
+blocks a **human** player; the AI skips it. A decision that can never pass looks no different
+from one that isn't due yet.
+
+This file tracks the chains that are broken for some reason **other than** a required name
+that exists in no OOB at all (those are typos or leftovers, fixed directly). Found on
+2026-12-03 by simulating a human player per country: start from the country's 1936 OOB, take
+every decision on its earliest production-mode date once all its subunits exist, apply its
+removes and loads, and do this once for production mode (`_build` files) and once for spawn
+mode. Names are counted, so two units of one name survive one `remove_brigade`.
+
+A **conflict** below means two decisions both require and remove the same single unit, and
+neither OOB brings it back. Whichever is taken second is blocked for good.
+
+## Germany
+
+### Luftwaffe
+- Conflict over `I/KG 254`: `KG157_decision` removes it, `KG254_II_decision` and
+  `KG54_decision` require it.
+- Conflict over `III/JG 134`: `IILG_decision` removes it, `zg142_decision` requires it.
+
+### Others
+- `22_Korps_decision` (1939.04.26) requires `Ewald von Kleist`, whom
+  `retirement_kleist_decision` (1938.02.18) has removed. The 22. AK's own OOB
+  (`GER/GER_22_AK_mot.txt`) brings him back, so the requirement is probably the mistake.
+- `I_Fallschirmkorps_1944_decision` requires five units of the 7. Flieger-Division that only
+  `ITA/ITA_C3_Herkules.txt` creates, loaded by an Italian event in `eventOOBs_ITA.txt`. If
+  those go to Italy, Germany can never take it. Needs a check.
+- `find_stalin` requires `§RStalin§W`, which exists only in `SOV_1936.txt`. Depends on whether
+  `brigade_exist` sees another country's units. Probably intended.
+- `Brandenburger_white_Kill_Stalin` (in `zDD-tag-GER-Decisions.txt`, tag `OMG`) requires
+  `§RBrandenburg-Gruppe-Weiss§W`, which only `Stalin_Brandenburgers.txt` creates (loaded by an
+  event in `zBI_GER_Events.txt`). Needs a check.
+
+## Soviet Union
+
+No decision is blocked since 2026-12-04.
+
+### Duplicate names - work today, fragile
+With two units of one name, `remove_brigade` may take the one in the other formation.
+- The 36th Tank Brigade has three versions that share the HQ, machine-gun and transport names:
+  the 22. TC's (`SOV/Tank_Corps_22_1942_April.txt`, removed by `5th_Mech_Corps_1942`), the
+  2. MC's (`SOV/Mech_Corps_2_1942_Sept.txt`, removed by `7th_Guards_Mechanized_Corps_1943`)
+  and the 11. TC's (`SOV/Tank_Corps_11_1943_June.txt`, removed by `11th_Tank_Corps_1944`).
+  If the 22. TC never forms, the 1941 brigade (`SOV/Tank_Brigade_36_1941_Dec.txt`) stays
+  beside them.
+- `12-y Tankovyy Polk` and `13-y Tankovyy Polk` are in `SOV_1936.txt` and in
+  `SOV/Mech_Corps_2_1942_Sept.txt`, both until the 2. and 4. Guards Cavalry Corps take the old ones.
+- `39-y Otdel'nyy Sap'ornyy B-n` is in both `SOV/Mech_Corps_5_1943_Aug.txt` and
+  `SOV/Mech_Corps_9_1943_Aug.txt`.
+- `406-y Otdel'nyy Gv. Minomotnyy D-n` is in both `SOV/Mech_Corps_5_1943_Aug.txt` and
+  `SOV/Tank_Corps_18_1943_June.txt`.
+
+## Other countries
+- Romania: `Divizia_1_Blindata_1944_decision` requires `Rgt. 8 Pioneri Moto`, which only its
+  own result creates.
+- Probably intended, listed so they aren't chased again: Japan's `japan_rebel_hack_2`
+  requires `02Hack`, a lock that never passes. The battleship and carrier `_build` files
+  (ENG, USA, FRA, GER, ITA) create model 0 where the spawn files create model 4. The heavy
+  tank battalions' `_build` files (`501SchPz` to `510SchPz`) give no `historical_model`, and
+  the spawn files of the Luftwaffe field divisions (`Luftinf_I`, `Luftinf_II`) leave the HQs
+  unnamed where the `_build` files name them.
