@@ -2603,6 +2603,9 @@ function BuildOtherUnits(ic)
 				if ic > 0.1 and loBuildings.lbNuclear_reactor and lbProcess then
 					ic = BuildBuilding(ic, loBuildings.nuclear_reactor, loCorePrv.PrvForBuilding)
 				end
+				if ic > 0.1 and lbProcess then
+					ic = BuildBombReactor(ic)
+				end
 
 			elseif liBuilding== 3 and isPuppet == false and ProductionData.icTotal > 200 then
 				-- Rocket Test Site stations
@@ -2815,6 +2818,22 @@ end
 
 -- Generic building construction
 -- As "provinces" Argument this function can take both tables of potential provinces or a single province
+-- The bomb's reactors (graphite or heavy water) stand only in the capital, and each level of
+-- a_bomb_gun_type / a_bomb_implosion_type needs one more level of them: one level at a time, graphite first
+function BuildBombReactor(ic)
+	local loCapital = ProductionData.ministerCountry:GetCapitalLocation()
+	for _, lsReactor in ipairs({"graphite_nuclear_reactor", "heavy_water_nuclear_reactor"}) do
+		local loReactor = CBuildingDataBase.GetBuilding(lsReactor)
+		if ProductionData.TechStatus:IsBuildingAvailable(loReactor) then
+			if loCapital:GetCurrentConstructionLevel(loReactor) > 0 then
+				return ic
+			end
+			return BuildBuilding(ic, loReactor, loCapital:GetProvinceID())
+		end
+	end
+	return ic
+end
+
 function BuildBuilding(ic, building, provinces)
 	if type(provinces) == "table" then
 		local nProvinces = table.getn(provinces)
