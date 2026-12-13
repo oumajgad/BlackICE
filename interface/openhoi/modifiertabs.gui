@@ -1,0 +1,136 @@
+# The Strategic Effects window's two views on OpenHOI3, an enhanced game's: two tabs in the heading's place - the
+# triggered modifiers the window always showed, and the event modifiers the country holds - and in each row of the
+# second, under the modifier's name, when it runs out. Read by OpenHOI3 alone - the original does not open this folder.
+# The tabs are put into modifier_window and the expiry into each modifier_entry, each measured from that window's
+# corner; OpenHOI3 finds the elements by their names, which must stay as they are. The chosen tab shows its sprite's
+# first frame and the other its second, as the battle plan window's tabs, their titles in boxes over them as
+# there - the original draws no words on a button of a plain picture. The texts are OPENHOI_MODIFIERS_EVENT,
+# OPENHOI_MODIFIER_EXPIRES and OPENHOI_MODIFIER_PERMANENT; the date is drawn orange within a month and red within a
+# week. See OpenHOI3's docs/mechanics/strategiceffects.md, section 7.
+#
+# In both views a row's values stand in a list of their own in modifier_effect's place, a value a row, with the
+# list's scrollbar where they do not all fit: openhoi_modifier_effects is put into each modifier_entry and
+# openhoi_modifier_effect_line is a row of its list, as high as a line of its font. See section 8.
+guiTypes = {
+	windowType = {
+		name = "openhoi_modifier_tabs"
+		backGround = ""
+		position = { x = 0 y = 0 }
+		size = { x = 530 y = 42 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+
+		guiButtonType = {
+			name = "strategic_tab"
+			position = { x = 14 y = 8 }
+			quadTextureSprite = "GFX_bp_tab_current"
+		}
+		instantTextBoxType = {
+			name = "strategic_tab_title"
+			position = { x = 20 y = 17 }
+			font = "Arial12_bold"
+			borderSize = { x = 0 y = 0 }
+			text = "MODIFIERS_ACHIEVMENTS"
+			maxWidth = 115
+			maxHeight = 18
+			format = center
+		}
+		guiButtonType = {
+			name = "event_tab"
+			position = { x = 146 y = 8 }
+			quadTextureSprite = "GFX_bp_tab_current"
+		}
+		instantTextBoxType = {
+			name = "event_tab_title"
+			position = { x = 152 y = 17 }
+			font = "Arial12_bold"
+			borderSize = { x = 0 y = 0 }
+			text = "OPENHOI_MODIFIERS_EVENT"
+			maxWidth = 115
+			maxHeight = 18
+			format = center
+		}
+	}
+	windowType = {
+		name = "openhoi_modifier_expiry"
+		backGround = ""
+		position = { x = 68 y = 62 }
+		size = { x = 130 y = 32 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+
+		instantTextBoxType = {
+			name = "modifier_expires_label"
+			position = { x = 0 y = 0 }
+			font = "Arial12_black"
+			borderSize = { x = 0 y = 0 }
+			text = ""
+			maxWidth = 130
+			maxHeight = 16
+			format = left
+		}
+		instantTextBoxType = {
+			name = "modifier_expires_date"
+			position = { x = 0 y = 15 }
+			font = "Arial12_bold_black"
+			borderSize = { x = 0 y = 0 }
+			text = ""
+			maxWidth = 130
+			maxHeight = 16
+			format = left
+		}
+	}
+	windowType = {
+		name = "openhoi_modifier_effects"
+		backGround = ""
+		position = { x = 206 y = 4 }
+		size = { x = 405 y = 94 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+
+		listboxType = {
+			name = "modifier_effect_list"
+			position = { x = 0 y = 0 }
+			backGround = ""
+			size = { x = 385 y = 94 }
+			orientation = "UPPER_LEFT"
+			spacing = 0
+			scrollbartype = "standardlistbox_slider"
+			borderSize = { x = 0 y = 0 }
+		}
+	}
+	windowType = {
+		name = "openhoi_modifier_effect_line"
+		backGround = ""
+		position = { x = 0 y = 0 }
+		size = { x = 385 y = 14 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+
+		instantTextBoxType = {
+			name = "modifier_effect_line"
+			position = { x = 0 y = 0 }
+			font = "Arial12"
+			borderSize = { x = 0 y = 0 }
+			text = ""
+			maxWidth = 385
+			maxHeight = 14
+			format = left
+		}
+	}
+}

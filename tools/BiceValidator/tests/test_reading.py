@@ -150,6 +150,27 @@ class SyntaxTest(unittest.TestCase):
     def test_a_list_is_not_a_block_of_pairs(self):
         self.assertEqual(check("color = { 1 2 3 }\n", "common/x.txt"), [])
 
+    def test_text_of_255_characters_is_fine(self):
+        # SpanishCivilWar.txt has a description of exactly 255, and it loads.
+        self.assertEqual(check('desc = "%s"\n' % ("a" * 255)), [])
+
+    def test_text_over_255_characters(self):
+        # Three descriptions of 262 to 312 hung the load at "Loading Events" (2026-12-13).
+        found = check('id = 1\ndesc = "%s"\n' % ("a" * 256))
+        self.assertEqual([(d.rule, d.line, d.col) for d in found], [("BV011", 2, 8)])
+        self.assertIn("256 characters", found[0].message)
+
+    def test_word_over_255_characters(self):
+        found = check("name = %s\n" % ("w" * 300), "common/x.txt")
+        self.assertEqual([d.rule for d in found], ["BV011"])
+        self.assertIn("Word", found[0].message)
+
+    def test_long_text_in_a_file_only_openhoi3_reads(self):
+        text = 'desc = "%s"\n' % ("a" * 300)
+        self.assertEqual(check(text, "interface/openhoi/x.txt"), [])
+        self.assertEqual(check(text, "common/openhoi_enhanced.txt"), [])
+        self.assertEqual([d.rule for d in check(text, "common/x.txt")], ["BV011"])
+
 
 if __name__ == "__main__":
     unittest.main()

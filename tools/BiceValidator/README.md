@@ -196,7 +196,11 @@ Validator server*.
 
 - **Code**: whether each file is valid script on its own. It checks brackets, quotes, `=`
   signs and encoding, whether every key is a keyword or a name the mod declares, and
-  whether each keyword sits in a block that reads it.
+  whether each keyword sits in a block that reads it. It also checks that no quoted text
+  or word is longer than 255 characters (BV011): the game reads each into a buffer of
+  256 bytes, and three event descriptions of 262 to 312 characters left it loading
+  forever at "Loading Events". Long text goes in `localisation/`, which has no such
+  limit. Files only OpenHOI3 reads are not checked for it.
 - **References**: whether what a file names exists elsewhere in the mod. That covers
   events fired and event ids used twice, country tags, provinces, `load_oob` files,
   modifiers, localisation keys, flags and variables that are tested but never set,
@@ -424,7 +428,8 @@ brackets and encoding alone.
 `installer/buildInstaller.py` runs the code mode before it builds. A **new** finding of a
 rule listed in `release_blocking` in `validator.json` stops the build. The list starts as
 the faults that leave a file unreadable from that point on: the bracket, quote, missing
-value and stray `=` rules, a byte order mark, and a bare word among `key = value` pairs.
+value and stray `=` rules, a byte order mark, a bare word among `key = value` pairs, and
+text too long for the game's reader, which stops the load itself.
 Every other finding is counted in the build log but does not stop the build. To make 
 another rule stop it, add its id to the list. Use `--skip-validation` to build anyway.
 
