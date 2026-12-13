@@ -140,6 +140,19 @@ def _hint_for_many(nodes, lines, source):
             Related("first entry out of step", source.path, first.line, first.col))
 
 
+# The game's token is `{ int type; char text[256]; }` (hoi3-reversing CLASSES.md, `CToken`):
+# 255 characters and the end mark. Longer descriptions hung the load at "Loading Events"
+# on 2026-12-13; 255 loads (BV011).
+MAX_TOKEN = 255
+
+
+def _openhoi_only(path):
+    """Whether \\p path is a file the original never opens: OpenHOI3's own, in an `openhoi/`
+    folder or named `openhoi_...`."""
+    parts = path.lower().split("/")
+    return "openhoi" in parts[:-1] or parts[-1].startswith("openhoi_")
+
+
 def check(source, result):
     out = []
     path = source.path
@@ -212,7 +225,14 @@ def check(source, result):
         out.append(Diagnostic("BV005", path, token.line, token.col,
                               "`%s` with no key before it" % token.text))
 
+    original_reads = not _openhoi_only(path)
     for token in result.tokens:
+        if original_reads and len(token.text) > MAX_TOKEN and token.kind in (lexer.STRING, lexer.WORD):
+            what = "Quoted text" if token.kind == lexer.STRING else "Word"
+            out.append(Diagnostic("BV011", path, token.line, token.col,
+                                  "%s is %d characters long; the game takes at most %d"
+                                  % (what, len(token.text), MAX_TOKEN),
+                                  hint="Starts: %s..." % " ".join(token.text[:60].split())))
         if token.kind == lexer.STRING and token.end_line > token.line \
                 and ("=" in token.text or "{" in token.text):
             out.append(Diagnostic("BV006", path, token.line, token.col,

@@ -86,6 +86,16 @@ _RULES = [
          "it: `manpower 0.66` after `infra = 5` is manpower 5. A bare `6` in `base_values` "
          "lost the whole static modifier and crashed every start at \"Processing Flags\" "
          "(2026-10-19)."),
+    Rule("BV011", "text-too-long", ERROR, CODE, "confirmed",
+         "Quoted text or word longer than 255 characters",
+         "The game reads each word and each quoted text into a buffer of 256 bytes - 255 "
+         "characters and the end mark (`CToken`, hoi3-reversing CLASSES.md) - so a longer "
+         "one does not fit. What the reader then does has not been read out of the game, "
+         "but three event descriptions of 262 to 312 characters left the game loading "
+         "forever at \"Loading Events\" (2026-12-13), and 255 loads. Move long text into "
+         "a `.csv` in `localisation/`, which has no such limit, and name its key instead: "
+         "`desc = EVTDESC_...`. Files only OpenHOI3 reads - in an `openhoi/` folder or "
+         "named `openhoi_...` - are not checked."),
 
     # --- schema --------------------------------------------------------------------------
     Rule("BV101", "unknown-key", ERROR, CODE, "confirmed",
