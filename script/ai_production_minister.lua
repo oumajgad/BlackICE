@@ -2816,10 +2816,8 @@ function BuildOtherUnits(ic)
 	return ic
 end
 
--- Generic building construction
--- As "provinces" Argument this function can take both tables of potential provinces or a single province
--- The bomb's reactors (graphite or heavy water) stand only in the capital, and each level of
--- a_bomb_gun_type / a_bomb_implosion_type needs one more level of them: one level at a time, graphite first
+-- The bomb's reactors (graphite or heavy water): each level of a_bomb_gun_type / a_bomb_implosion_type needs one
+-- more level of them in an owned province. Built in the capital, one level at a time, graphite first
 function BuildBombReactor(ic)
 	local loCapital = ProductionData.ministerCountry:GetCapitalLocation()
 	for _, lsReactor in ipairs({"graphite_nuclear_reactor", "heavy_water_nuclear_reactor"}) do
@@ -2834,6 +2832,8 @@ function BuildBombReactor(ic)
 	return ic
 end
 
+-- Generic building construction
+-- As "provinces" Argument this function can take both tables of potential provinces or a single province
 function BuildBuilding(ic, building, provinces)
 	if type(provinces) == "table" then
 		local nProvinces = table.getn(provinces)
