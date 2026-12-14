@@ -6097,3 +6097,88 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Lepanto Consolidated, Mankayan: the enargite copper-gold ore body was brought into production with a flotation plant and smelter in 1936-37; its copper went to Japan (about 5 kt a year, estimate). Mankayan lies in the Buguias province on the map.
+country_event = {
+	id = 77982
+	fire_only_once = yes
+	trigger = {
+		controls = 6061
+		date = 1937.06.01
+	}
+	title = "Copper from Lepanto"
+	desc = "Lepanto Consolidated has finished its mill and smelter at Mankayan. Blister copper is being packed down the mountain trails to the coast."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		6061 = {
+			metal = 0.5
+			steel_factory = 1
+		}
+	}
+}
+#Masinloc chromite: Consolidated Mines (managed by Benguet Consolidated) began shipping refractory chromite from Coto, Masinloc, to the United States in 1939; the Philippines became a leading producer (estimate of value). Masinloc lies in the Eguia province on the map.
+country_event = {
+	id = 77983
+	fire_only_once = yes
+	trigger = {
+		controls = 6109
+		date = 1939.01.01
+	}
+	title = "Chromite from Masinloc"
+	desc = "The great refractory chromite deposit at Coto, in the Zambales hills behind Masinloc, is in production at last. The first shiploads are on their way to American steel furnaces."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		6109 = {
+			rare_materials = 2.5
+			sourcing_rares = 1
+		}
+	}
+}
+#Manila Railroad South Line: the last gap of the line to the Bicol region was closed and through trains between Manila and Legaspi began in 1938. The new section runs through the Lopez and Daet provinces on the map.
+country_event = {
+	id = 77984
+	fire_only_once = yes
+	trigger = {
+		tag = PHI
+		controls = 6168
+		controls = 6169
+		date = 1938.05.01
+	}
+	title = "Through Trains to Legaspi"
+	desc = "The Manila Railroad has closed the last gap in its South Line. Trains can now run from Manila through Tayabas and the Camarines to Legaspi."
+	picture = "ROM_Railway"
+	option = {
+		name = "Complete the line"
+		any_country = {
+			limit = { tag = PHI ai = no }
+			money = -1000
+			supplies = -6000
+		}
+		6168 = { infra = 1 }
+		6169 = { infra = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Philippine gold boom: output rose from about 634 koz in 1936 to over 1 Moz in 1940, led by the Baguio mines, with new mills at Masbate and in Camarines Norte (estimate of split).
+country_event = {
+	id = 77985
+	fire_only_once = yes
+	trigger = {
+		controls = 6089
+		date = 1939.01.01
+	}
+	title = "The Gold Boom"
+	desc = "New mills and new shafts are opening across the islands. Benguet's mines are breaking records, and Masbate and Paracale are not far behind."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		6089 = { rare_materials = 0.8 }
+		6197 = { rare_materials = 0.25 }
+		6155 = { rare_materials = 0.15 }
+	}
+}
