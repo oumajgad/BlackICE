@@ -4192,6 +4192,13 @@ diplomatic_decisions = {
     buy_resource_mass_livestock_from_MON = {
         potential = {
             exists = MON
+            # Mongolia's livestock went to the Soviet Union: no other buyer while Mongolia is in the Comintern.
+            or = {
+                tag = SOV
+                MON = {
+                    not = { faction = comintern }
+                }
+            }
             has_country_flag = mass_livestock_trades_active
             not = {
                 has_country_modifier = trade_cooldown

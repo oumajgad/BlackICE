@@ -1418,6 +1418,8 @@ country_event = {
 }
 
 # BURMA Railroad
+# Route corrected 2026-12-14: Nong Pladuk (6147) - Kanchanaburi (6136) - Three Pagodas Pass (7706) - Anin (6114) - Thanbyuzayat (6106) - Moulmein (6095).
+# Previously ran through Ayutthaya, Nakhon Sawan, Kamphaeng Phet and Winkana. Also fires when Siam, in the Axis, holds the Siamese stretch.
 country_event = {
 	id = 48753
 	trigger = {
@@ -1426,22 +1428,41 @@ country_event = {
 		or = {
 			and = {
 				controls = 6147
-				controls = 6137
-				controls = 7702
-				controls = 7697
-				controls = 6096
+				controls = 6136
+				controls = 7706
+				controls = 6114
 				controls = 6106
 				controls = 6095
 			}
 			BBU = {
 				vassal_of = JAP
 				controls = 6147
-				controls = 6137
-				controls = 7702
-				controls = 7697
-				controls = 6096
+				controls = 6136
+				controls = 7706
+				controls = 6114
 				controls = 6106
 				controls = 6095
+			}
+			and = {
+				SIA = {
+					faction = axis
+					controls = 6147
+					controls = 6136
+					controls = 7706
+				}
+				or = {
+					and = {
+						controls = 6114
+						controls = 6106
+						controls = 6095
+					}
+					BBU = {
+						vassal_of = JAP
+						controls = 6114
+						controls = 6106
+						controls = 6095
+					}
+				}
 			}
 		}
 		not = {
@@ -1457,27 +1478,20 @@ country_event = {
 	option = {
 		name = "It is done"
 		set_country_flag = Burma_railroad
-		#5917 = { infra = 5 }
-		6147 = {
-			infra = 4
+		# New track only: Nakhon Pathom and Moulmein were already on the railway. Kanchanaburi and Thanbyuzayat were the two base railheads.
+		6136 = {
+			infra = 1
+			rail_terminus = 1
 		}
-		6137 = {
-			infra = 4
+		7706 = {
+			infra = 1
 		}
-		7702 = {
-			infra = 4
-		}
-		7697 = {
-			infra = 4
-		}
-		6096 = {
-			infra = 4
+		6114 = {
+			infra = 1
 		}
 		6106 = {
-			infra = 4
-		}
-		6095 = {
-			infra = 4
+			infra = 1
+			rail_terminus = 1
 		}
 		ai_chance = {
 			factor = 100
