@@ -6325,3 +6325,114 @@ country_event = {
 		2634 = { energy = 0.2 }
 	}
 }
+#The wolfram war: Britain and Germany bid against each other for Portuguese tungsten; output roughly tripled to about 6 kt of concentrate by 1943, from Panasqueira (Covilha), Borralha (Montalegre) and countless small workings in the north (estimate of split).
+country_event = {
+	id = 77992
+	fire_only_once = yes
+	trigger = {
+		tag = POR
+		controls = 4407
+		war = no
+		GER = { war_with = ENG }
+		date = 1941.06.01
+	}
+	title = "The Wolfram War"
+	desc = "British and German buyers are outbidding each other for every ton of wolfram. Prices have soared, and peasants all over the north are digging in their fields for the black ore."
+	picture = "res_ore_mine"
+	option = {
+		name = "Sell to all comers"
+		4407 = {
+			rare_materials = 4
+			tungsten_building = 1
+		}
+		4087 = { rare_materials = 2 }
+		4150 = { rare_materials = 2 }
+		set_country_flag = por_wolfram_boom
+	}
+}
+#Wolfram embargo: under Allied pressure Salazar halted all wolfram mining and exports on 5 June 1944.
+country_event = {
+	id = 77993
+	fire_only_once = yes
+	trigger = {
+		tag = POR
+		has_country_flag = por_wolfram_boom
+		war = no
+		controls = 4407
+		date = 1944.06.05
+	}
+	title = "The Wolfram Embargo"
+	desc = "The Allies have made it plain that Portuguese wolfram must stop flowing to Germany. The government has ordered all mining and export of wolfram to cease."
+	picture = "res_ore_mine"
+	option = {
+		name = "Close the mines"
+		4407 = {
+			rare_materials = -4
+			tungsten_building = -1
+		}
+		4087 = { rare_materials = -2 }
+		4150 = { rare_materials = -2 }
+	}
+}
+#Arsenal do Alfeite: the navy's new dockyard on the south bank of the Tagus at Almada, built from 1937 and opened in 1939 to replace the old Arsenal da Marinha. Almada lies in the Setubal province on the map.
+country_event = {
+	id = 77994
+	fire_only_once = yes
+	trigger = {
+		tag = POR
+		controls = 4750
+		date = 1937.01.01
+	}
+	title = "A New Naval Arsenal"
+	desc = "The old Arsenal da Marinha in the heart of Lisbon is cramped and out of date. The navy proposes a modern dockyard at Alfeite, across the Tagus."
+	picture = "Naval_buildup"
+	option = {
+		name = "Build the Alfeite yard"
+		any_country = {
+			limit = { tag = POR ai = no }
+			money = -500
+			supplies = -2000
+		}
+		set_country_flag = por_alfeite
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Arsenal do Alfeite opened, 1939.
+country_event = {
+	id = 77995
+	fire_only_once = yes
+	trigger = {
+		tag = POR
+		has_country_flag = por_alfeite
+		controls = 4750
+		date = 1939.06.01
+	}
+	title = "The Arsenal do Alfeite"
+	desc = "The new naval dockyard at Alfeite has opened, with slipways and workshops able to build and refit the navy's smaller ships."
+	picture = "Naval_buildup"
+	option = {
+		name = "Excellent"
+		4750 = { small_ship_shipyard = 1 }
+	}
+}
+#Alto Ligonha pegmatites (Zambezia): beryl, columbite-tantalite and mica worked for the Allies from about 1942 (estimate of value). Alto Ligonha lies near the Mocuba province on the map.
+country_event = {
+	id = 77996
+	fire_only_once = yes
+	trigger = {
+		controls = 10259
+		date = 1942.06.01
+		NOT = { faction = axis }
+	}
+	title = "The Alto Ligonha Pegmatites"
+	desc = "Prospectors in the bush of Zambezia are digging beryl, tantalite and sheets of mica out of the great pegmatite dykes of Alto Ligonha. The Allies will buy all of it."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		10259 = { rare_materials = 0.5 }
+	}
+}
