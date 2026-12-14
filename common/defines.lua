@@ -197,6 +197,18 @@ military = {
 	-- so only the subs that win their own roll get the bonus. 0, or without this line (and on the original), one
 	-- roll per fleet gives every sub on the attacking side the bonus.
 	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SHIP = 0,
+	-- OpenHOI3's enhanced engine alone: torpedoes and armour at sea. A ship's openhoi_torpedo_attack,
+	-- openhoi_torpedo_defence and openhoi_torpedo_distance, and its naval_ap_attack and naval_armor_value, are in its unit file
+	-- and raised by technologies like any figure; these tune how they fight. 0 everywhere for now.
+	OPENHOI_TORPEDO_ROUNDS = 0, -- rounds of a battle a ship may fire torpedoes in (0 = no limit)
+	OPENHOI_TORPEDO_STR_DICE_SIZE = 0, -- strength die of a torpedo hit (0 = NAVAL_COMBAT_STR_DICE_SIZE)
+	OPENHOI_TORPEDO_ORG_DICE_SIZE = 0, -- organisation die of a torpedo hit (0 = NAVAL_COMBAT_ORG_DICE_SIZE)
+	OPENHOI_TORPEDO_CRITICAL_HIT_DAMAGE_CHANCE = 0, -- chance (%) of a torpedo's critical hit
+	OPENHOI_TORPEDO_CRITICAL_HIT_DAMAGE_MUL = 0, -- what a torpedo's critical hit multiplies its strength damage by
+	OPENHOI_TORPEDO_HULL_IGNORED = 0, -- share of the target's hull a torpedo ignores (0 to 1)
+	OPENHOI_TORPEDO_CHANCE_TO_AVOID_HIT = 0, -- chance (%) a torpedo met by openhoi_torpedo_defence misses
+	OPENHOI_SEA_ARMOR_DEFLECTION_STR = 0, -- share of a gun hit's strength damage armour stops, where naval_ap_attack < naval_armor_value
+	OPENHOI_SEA_ARMOR_DEFLECTION_ORG = 0, -- the same for its organisation damage
 	AIR_COMBAT_ON_BOMBING = -0.4,
 	BASE_PROXIMITY_BONUS = 0.1,
 	INTERCEPT_ATTACK_BONUS = 0.1,
