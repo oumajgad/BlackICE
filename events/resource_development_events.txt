@@ -5683,3 +5683,174 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Dunderland iron ore, Mo i Rana: the Dunderland Iron Ore Company (British) reopened the Ortfjell mines and the Mo concentrating plant in 1937, shipping ~150 kt of concentrate a year until the German invasion (estimate).
+country_event = {
+	id = 77965
+	fire_only_once = yes
+	trigger = {
+		controls = 200
+		date = 1937.03.01
+	}
+	title = "Dunderland Reopens"
+	desc = "The Dunderland Iron Ore Company is ready to reopen its mines in the Dunderland valley and the concentrating plant at Mo, idle for years."
+	picture = "res_ore_mine"
+	option = {
+		name = "Reopen the mines"
+		any_country = {
+			limit = { controls = 200 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		200 = {
+			metal = 1.0
+			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Knaben molybdenum, Kvinesdal: under German control from 1940 the mine and mill were enlarged to roughly double output for the German steel industry (estimate); the RAF bombed it in March 1943. Knaben lies in the Evje province on the map.
+country_event = {
+	id = 77966
+	fire_only_once = yes
+	trigger = {
+		controls = 978
+		date = 1941.03.01
+	}
+	title = "Molybdenum from Knaben"
+	desc = "Knaben is one of the few molybdenum mines in Europe, and every ton of its concentrate is wanted for armour and tool steel. A larger mill would double its output."
+	picture = "res_minerals"
+	option = {
+		name = "Enlarge the mill"
+		any_country = {
+			limit = { controls = 978 ai = no }
+			money = -300
+			supplies = -3000
+		}
+		978 = {
+			rare_materials = 1.5
+			sourcing_rares = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Nordland Railway under occupation: the Norwegian-built section from Grong reached Mosjoen in July 1940; the Germans then drove it on to Mo i Rana (1942) with prisoner labour, aiming for Narvik. The line runs through the Bronnoysund (Majavatn, Trofors) and Mosjoen provinces on the map.
+country_event = {
+	id = 77967
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		controls = 256
+		controls = 241
+		date = 1940.07.01
+	}
+	title = "The Nordland Railway"
+	desc = "The Norwegian line from Grong is finished as far as Mosjoen. The Wehrmacht wants it pushed north to Mo and on towards Narvik, so that troops and ore need not go by sea."
+	picture = "ROM_Railway"
+	option = {
+		name = "Drive the railway north"
+		any_country = {
+			limit = { tag = GER ai = no }
+			money = -1000
+			supplies = -6000
+		}
+		256 = { infra = 1 }
+		241 = { infra = 1 }
+		set_country_flag = nordland_railway
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Nordland Railway reaches Mo i Rana, 1942 (Korgen and Mo i Rana provinces).
+country_event = {
+	id = 77968
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		has_country_flag = nordland_railway
+		controls = 226
+		controls = 200
+		date = 1942.06.01
+	}
+	title = "Rails to Mo i Rana"
+	desc = "The Nordland Railway has reached Mo i Rana, past the Korgen mountains, built by prisoners of war and forced labourers."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		226 = { infra = 1 }
+		200 = { infra = 1 }
+	}
+}
+#Sorland Railway under occupation: the line reached Kristiansand in 1938; the Germans pushed it west through Kvinesdal and Sira to Moi (1943) and Egersund, joining the Jaeren line to Stavanger in 1944. Kvinesdal, Sira and Moi lie in the Farsund province on the map.
+country_event = {
+	id = 77969
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		controls = 1018
+		controls = 1054
+		controls = 977
+		date = 1941.01.01
+	}
+	title = "The Sorland Railway"
+	desc = "The railway ends at Kristiansand. A line on to Stavanger would let the Wehrmacht move troops along the south coast without the sea route the British can reach."
+	picture = "ROM_Railway"
+	option = {
+		name = "Build the line to Stavanger"
+		any_country = {
+			limit = { tag = GER ai = no }
+			money = -1500
+			supplies = -6000
+		}
+		set_country_flag = sorland_railway
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+country_event = {
+	id = 77970
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		has_country_flag = sorland_railway
+		controls = 1054
+		date = 1943.06.01
+	}
+	title = "Rails to Moi"
+	desc = "Trains now run west from Kristiansand through Kvinesdal and Sira to Moi."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		1054 = { infra = 1 }
+	}
+}
+country_event = {
+	id = 77971
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		has_country_flag = sorland_railway
+		controls = 977
+		date = 1944.03.01
+	}
+	title = "The Sorland Railway Complete"
+	desc = "The last gap between Moi and Egersund is closed. Trains run from Oslo to Stavanger."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		977 = { infra = 1 }
+	}
+}
