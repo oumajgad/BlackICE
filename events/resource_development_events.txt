@@ -5948,3 +5948,152 @@ country_event = {
 		7722 = { air_base = 2 }
 	}
 }
+#Caproni Peruana: under the 1934 contract with the Italian air mission, Caproni's Peruvian subsidiary was given a ten-year monopoly on building and repairing military aircraft in Peru, with its works at Las Palmas, Lima. Opening date uncertain (about 1937).
+country_event = {
+	id = 77976
+	fire_only_once = yes
+	trigger = {
+		tag = PRU
+		controls = 10079
+		date = 1937.01.01
+	}
+	title = "Caproni Peruana"
+	desc = "Caproni's Peruvian company holds the monopoly on building and repairing the air corps' machines. It asks for a proper works at Las Palmas to assemble Italian designs in Peru."
+	picture = "ita_caproni"
+	option = {
+		name = "Build the works"
+		any_country = {
+			limit = { tag = PRU ai = no }
+			money = -500
+			supplies = -2000
+		}
+		10079 = { light_aircraft_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Montana road: the Carretera Central was pushed from Huanuco over the Carpish pass to Tingo Maria, which it reached in 1936-37. Both lie in the Uchiza province on the map.
+country_event = {
+	id = 77977
+	fire_only_once = yes
+	trigger = {
+		tag = PRU
+		controls = 10059
+		date = 1937.03.01
+	}
+	title = "The Road to Tingo Maria"
+	desc = "The Central Highway has been driven from Huanuco across the Carpish pass to Tingo Maria, on the Huallaga. Lorries now reach the edge of the jungle."
+	picture = "cmp_trucks"
+	option = {
+		name = "Open the road"
+		any_country = {
+			limit = { tag = PRU ai = no }
+			money = -500
+			supplies = -3000
+		}
+		10059 = { infra = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Cinchona Mission: from 1943 the US Board of Economic Warfare and the Peruvian government organised collection of wild cinchona bark in the montana of San Martin and Huanuco, to replace the quinine lost with Java (estimate of value).
+country_event = {
+	id = 77978
+	fire_only_once = yes
+	trigger = {
+		controls = 10043
+		controls = 10059
+		date = 1943.01.01
+		NOT = { faction = axis }
+		NOT = { war_with = USA }
+		USA = { war = yes }
+	}
+	title = "The Cinchona Mission"
+	desc = "With Java lost, the Americans are paying for every load of cinchona bark that can be found. Their botanists and our collectors are combing the forests of the Huallaga for wild trees."
+	picture = "jungle"
+	option = {
+		name = "Gather the bark"
+		10043 = { rare_materials = 0.5 }
+		10059 = { rare_materials = 0.3 }
+	}
+}
+#Wartime vanadium: Minas Ragra's output rose sharply in 1940 to meet American demand (Minerals Yearbook 1940 table; years uncertain, estimate of value).
+country_event = {
+	id = 77979
+	fire_only_once = yes
+	trigger = {
+		controls = 10079
+		date = 1940.06.01
+		NOT = { faction = axis }
+		NOT = { war_with = USA }
+	}
+	title = "Vanadium for American Steel"
+	desc = "American steelmakers want all the vanadium Minas Ragra can send. The Vanadium Corporation is working the mine harder than at any time since the last war."
+	picture = "res_minerals"
+	option = {
+		name = "Increase output"
+		10079 = { rare_materials = 2.7 }
+	}
+}
+#Road from Cuzco over the Marcapata valley to Quince Mil, the gateway to Madre de Dios, reached in 1942 (OAS survey of the Peruvian montana roads).
+country_event = {
+	id = 77980
+	fire_only_once = yes
+	trigger = {
+		tag = PRU
+		controls = 10106
+		controls = 10093
+		date = 1942.06.01
+	}
+	title = "The Road to Quince Mil"
+	desc = "The road from Cuzco has come down through the Marcapata valley to Quince Mil. From here mule trails and rivers lead on to Madre de Dios."
+	picture = "cmp_trucks"
+	option = {
+		name = "Open the road"
+		any_country = {
+			limit = { tag = PRU ai = no }
+			money = -500
+			supplies = -3000
+		}
+		10093 = { infra = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Carretera Central extended from Tingo Maria over the Boqueron del Padre Abad to Pucallpa on the Ucayali, 1943 (OAS; other sources give 1945).
+country_event = {
+	id = 77981
+	fire_only_once = yes
+	trigger = {
+		tag = PRU
+		controls = 10059
+		controls = 10052
+		date = 1943.06.01
+	}
+	title = "The Road to Pucallpa"
+	desc = "The Central Highway has been cut through the Boqueron del Padre Abad to Pucallpa. For the first time lorries from Lima reach a port on the Ucayali, and river boats can carry goods on to Iquitos."
+	picture = "cmp_trucks"
+	option = {
+		name = "Open the road"
+		any_country = {
+			limit = { tag = PRU ai = no }
+			money = -500
+			supplies = -3000
+		}
+		10052 = { infra = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
