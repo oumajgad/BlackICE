@@ -6436,3 +6436,143 @@ country_event = {
 		10259 = { rare_materials = 0.5 }
 	}
 }
+#Malaxa works, Bucharest: Nicolae Malaxa's locomotive and railcar works added a seamless tube mill and armament shops from 1937, making gun barrels and shells by 1939.
+country_event = {
+	id = 77997
+	fire_only_once = yes
+	trigger = {
+		tag = ROM
+		controls = 3917
+		date = 1937.06.01
+	}
+	title = "The Malaxa Armament Works"
+	desc = "Nicolae Malaxa offers to turn his Bucharest locomotive works into an arsenal: a seamless tube mill for gun barrels and new shops for shells, if the state will place the orders."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Place the orders"
+		any_country = {
+			limit = { tag = ROM ai = no }
+			money = -2500
+			supplies = -8000
+		}
+		set_country_flag = rom_malaxa_arms
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Malaxa armament shops in production, 1939.
+country_event = {
+	id = 77998
+	fire_only_once = yes
+	trigger = {
+		tag = ROM
+		has_country_flag = rom_malaxa_arms
+		controls = 3917
+		date = 1939.01.01
+	}
+	title = "Guns from Malaxa"
+	desc = "The tube mill at the Malaxa works is rolling gun barrels, and the new shops are filling the army's orders for shells."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Excellent"
+		3917 = {
+			industry = 1
+			artillery_factory = 1
+		}
+	}
+}
+#Marsa arms works near Avrig, Sibiu: a state armament factory begun in 1938, far from the frontiers, in production during the war.
+country_event = {
+	id = 77999
+	fire_only_once = yes
+	trigger = {
+		tag = ROM
+		controls = 3576
+		date = 1938.03.01
+	}
+	title = "The Marsa Arms Works"
+	desc = "The General Staff wants a new state arms factory deep in the Carpathians, out of reach of any neighbour. A site has been chosen at Marsa, on the Olt below Sibiu."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Build it"
+		any_country = {
+			limit = { tag = ROM ai = no }
+			money = -2500
+			supplies = -8000
+		}
+		set_country_flag = rom_marsa_arms
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Marsa in production, 1941.
+country_event = {
+	id = 78242
+	fire_only_once = yes
+	trigger = {
+		tag = ROM
+		has_country_flag = rom_marsa_arms
+		controls = 3576
+		date = 1941.03.01
+	}
+	title = "Marsa in Production"
+	desc = "The halls at Marsa are finished and the first weapons are leaving the works."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Excellent"
+		3576 = {
+			industry = 1
+			smallarms_factory = 1
+		}
+	}
+}
+#Resita works: licence production of the Vickers 75 mm anti-aircraft gun from the late 1930s.
+country_event = {
+	id = 78243
+	fire_only_once = yes
+	trigger = {
+		tag = ROM
+		controls = 3639
+		date = 1938.06.01
+	}
+	title = "Vickers Guns from Resita"
+	desc = "Vickers will licence its 75 mm anti-aircraft gun to the Resita works, if the army will pay for new shops to build it."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Build the guns at home"
+		any_country = {
+			limit = { tag = ROM ai = no }
+			money = -500
+			supplies = -2000
+		}
+		3639 = { artillery_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Bihor bauxite: output rose under German contracts after Romania joined the Axis (November 1940). Estimate: about +60 kt of ore a year.
+country_event = {
+	id = 78244
+	fire_only_once = yes
+	trigger = {
+		controls = 3301
+		faction = axis
+		date = 1941.01.01
+	}
+	title = "Bauxite for the Reich"
+	desc = "German aluminium makers are buying every ton of bauxite the Bihor mountains can give, and the mines are being opened up to meet them."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		3301 = { metal = 0.2 }
+	}
+}
