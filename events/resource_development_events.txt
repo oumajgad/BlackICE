@@ -3967,6 +3967,7 @@ country_event = {
 	picture = "ROM_Railway"
 	option = {
 		name = "Finish the line"
+		9100 = { rail_terminus = 1 }   # Mosul
 		any_country = {
 			limit = { tag = IRQ ai = no }
 			money = -300
@@ -4396,6 +4397,7 @@ country_event = {
 	picture = "res_ore_mine"
 	option = {
 		name = "Excellent"
+		9952 = { rail_terminus = 1 }   # Monrovia
 		9952 = {
 			metal = 3.6
 			steel_factory = 1
@@ -4709,6 +4711,7 @@ country_event = {
 	picture = "ROM_Railway"
 	option = {
 		name = "Onwards"
+		9090 = { rail_terminus = 1 }   # Mexicali
 		9064 = {
 			infra = 1
 		}
@@ -4766,6 +4769,7 @@ country_event = {
 	picture = "ROM_Railway"
 	option = {
 		name = "Open the line"
+		8892 = { rail_terminus = 1 }   # Ulaanbaatar
 		any_country = {
 			limit = { tag = MON ai = no }
 			money = -300
@@ -4797,6 +4801,7 @@ country_event = {
 	picture = "ROM_Railway"
 	option = {
 		name = "Build the railway"
+		8850 = { rail_terminus = 1 }   # Choibalsan
 		any_country = {
 			limit = { tag = SOV ai = no }
 			money = -1000
@@ -4856,6 +4861,7 @@ country_event = {
 	picture = "ROM_Railway"
 	option = {
 		name = "Build the railway"
+		9439 = { rail_terminus = 1 }   # Hanumannagar
 		any_country = {
 			limit = { tag = NEP ai = no }
 			money = -500
@@ -5597,5 +5603,1502 @@ country_event = {
 			artillery_factory = 1
 			supplies_factory = 1
 		}
+	}
+}
+#La Luz y Los Angeles mine, Siuna: La Luz Mines Ltd. built a new mill and began large-scale working in 1938-39, the biggest mine of the Nicaraguan gold boom (~75 koz a year, estimate). Siuna lies in the Prinzapolca province on the map.
+country_event = {
+	id = 77962
+	fire_only_once = yes
+	trigger = {
+		controls = 9728
+		date = 1939.01.01
+	}
+	title = "The La Luz Mine"
+	desc = "La Luz Mines has finished a new mill at Siuna, deep in the forest of the Atlantic slope. Everything for it came up the rivers or by air."
+	picture = "gold_mine"
+	option = {
+		name = "Open the mine"
+		any_country = {
+			limit = { controls = 9728 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		9728 = {
+			rare_materials = 0.25
+			sourcing_rares = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Nicaraguan gold boom: gold output rose from ~35 koz (1936) to over 200 koz (1941), with the Neptune mine at Bonanza, El Limon (Leon) and the Chontales mines at La Libertad and Santo Domingo (split estimated). Private companies: free.
+country_event = {
+	id = 77963
+	fire_only_once = yes
+	trigger = {
+		controls = 9715
+		controls = 9739
+		controls = 9789
+		date = 1940.01.01
+	}
+	title = "The Gold Boom"
+	desc = "With gold at 35 dollars an ounce, American and Canadian companies are opening mines at Bonanza, El Limon and in the hills of Chontales. Nicaragua has become one of the gold producers of the Americas."
+	picture = "gold_mine"
+	option = {
+		name = "Excellent"
+		9715 = {
+			rare_materials = 0.15
+		}
+		9739 = {
+			rare_materials = 0.1
+		}
+		9789 = {
+			rare_materials = 0.07
+		}
+	}
+}
+#Wartime wild rubber on the Mosquito Coast: the Rubber Development Corporation bought wild Castilla rubber collected in the Atlantic forests, 1942-45 (~1 kt a year, estimate). Natural rubber 0.4 rares per kt.
+country_event = {
+	id = 77964
+	fire_only_once = yes
+	trigger = {
+		tag = NIC
+		controls = 9755
+		date = 1942.09.01
+	}
+	title = "The Rubber Drive"
+	desc = "American buyers will take all the wild rubber Nicaragua can send. Tappers are going back into the forests of the Atlantic coast for the first time in twenty years."
+	picture = "rubber_trade"
+	option = {
+		name = "Send the tappers"
+		any_country = {
+			limit = { tag = NIC ai = no }
+			money = -100
+			supplies = -1000
+		}
+		9755 = { rare_materials = 0.2 }
+		9715 = { rare_materials = 0.1 }
+		9728 = { rare_materials = 0.1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Dunderland iron ore, Mo i Rana: the Dunderland Iron Ore Company (British) reopened the Ortfjell mines and the Mo concentrating plant in 1937, shipping ~150 kt of concentrate a year until the German invasion (estimate).
+country_event = {
+	id = 77965
+	fire_only_once = yes
+	trigger = {
+		controls = 200
+		date = 1937.03.01
+	}
+	title = "Dunderland Reopens"
+	desc = "The Dunderland Iron Ore Company is ready to reopen its mines in the Dunderland valley and the concentrating plant at Mo, idle for years."
+	picture = "res_ore_mine"
+	option = {
+		name = "Reopen the mines"
+		any_country = {
+			limit = { controls = 200 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		200 = {
+			metal = 1.0
+			steel_factory = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Knaben molybdenum, Kvinesdal: under German control from 1940 the mine and mill were enlarged to roughly double output for the German steel industry (estimate); the RAF bombed it in March 1943. Knaben lies in the Evje province on the map.
+country_event = {
+	id = 77966
+	fire_only_once = yes
+	trigger = {
+		controls = 978
+		date = 1941.03.01
+	}
+	title = "Molybdenum from Knaben"
+	desc = "Knaben is one of the few molybdenum mines in Europe, and every ton of its concentrate is wanted for armour and tool steel. A larger mill would double its output."
+	picture = "res_minerals"
+	option = {
+		name = "Enlarge the mill"
+		any_country = {
+			limit = { controls = 978 ai = no }
+			money = -300
+			supplies = -3000
+		}
+		978 = {
+			rare_materials = 1.5
+			sourcing_rares = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Nordland Railway under occupation: the Norwegian-built section from Grong reached Mosjoen in July 1940; the Germans then drove it on to Mo i Rana (1942) with prisoner labour, aiming for Narvik. The line runs through the Bronnoysund (Majavatn, Trofors) and Mosjoen provinces on the map.
+country_event = {
+	id = 77967
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		controls = 256
+		controls = 241
+		date = 1940.07.01
+	}
+	title = "The Nordland Railway"
+	desc = "The Norwegian line from Grong is finished as far as Mosjoen. The Wehrmacht wants it pushed north to Mo and on towards Narvik, so that troops and ore need not go by sea."
+	picture = "ROM_Railway"
+	option = {
+		name = "Drive the railway north"
+		any_country = {
+			limit = { tag = GER ai = no }
+			money = -1000
+			supplies = -6000
+		}
+		256 = { infra = 1 }
+		241 = { infra = 1 }
+		set_country_flag = nordland_railway
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Nordland Railway reaches Mo i Rana, 1942 (Korgen and Mo i Rana provinces).
+country_event = {
+	id = 77968
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		has_country_flag = nordland_railway
+		controls = 226
+		controls = 200
+		date = 1942.06.01
+	}
+	title = "Rails to Mo i Rana"
+	desc = "The Nordland Railway has reached Mo i Rana, past the Korgen mountains, built by prisoners of war and forced labourers."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		200 = { rail_terminus = 1 }   # Mo i Rana
+		226 = { infra = 1 }
+		200 = { infra = 1 }
+	}
+}
+#Sorland Railway under occupation: the line reached Kristiansand in 1938; the Germans pushed it west through Kvinesdal and Sira to Moi (1943) and Egersund, joining the Jaeren line to Stavanger in 1944. Kvinesdal, Sira and Moi lie in the Farsund province on the map.
+country_event = {
+	id = 77969
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		controls = 1018
+		controls = 1054
+		controls = 977
+		date = 1941.01.01
+	}
+	title = "The Sorland Railway"
+	desc = "The railway ends at Kristiansand. A line on to Stavanger would let the Wehrmacht move troops along the south coast without the sea route the British can reach."
+	picture = "ROM_Railway"
+	option = {
+		name = "Build the line to Stavanger"
+		any_country = {
+			limit = { tag = GER ai = no }
+			money = -1500
+			supplies = -6000
+		}
+		set_country_flag = sorland_railway
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+country_event = {
+	id = 77970
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		has_country_flag = sorland_railway
+		controls = 1054
+		date = 1943.06.01
+	}
+	title = "Rails to Moi"
+	desc = "Trains now run west from Kristiansand through Kvinesdal and Sira to Moi."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		1054 = { infra = 1 }
+	}
+}
+country_event = {
+	id = 77971
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		has_country_flag = sorland_railway
+		controls = 977
+		date = 1944.03.01
+	}
+	title = "The Sorland Railway Complete"
+	desc = "The last gap between Moi and Egersund is closed. Trains run from Oslo to Stavanger."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		935 = { rail_terminus = 1 }   # Stavanger
+		977 = { infra = 1 }
+	}
+}
+#RAF staging route along the Arabian coast: from 1942 the RAF built up the landing grounds at Masirah island (Al Khalif province) and Salalah into permanent stations on the Aden-Karachi route, with the Sultan's consent. Masirah became a full RAF station in 1943.
+country_event = {
+	id = 77972
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		war = yes
+		date = 1942.06.01
+		OR = { controls = 9670 OMN = { controls = 9670 NOT = { war_with = ENG } } }
+		OR = { controls = 9725 OMN = { controls = 9725 NOT = { war_with = ENG } } }
+	}
+	title = "Airfields on the Arabian Coast"
+	desc = "Aircraft ferried to India and convoy patrols over the Arabian Sea need fuel and runways between Aden and Karachi. The Sultan of Muscat will allow the RAF to turn the landing grounds at Masirah and Salalah into proper stations."
+	picture = "airfield_construction"
+	option = {
+		name = "Build the stations"
+		any_country = {
+			limit = { tag = ENG ai = no }
+			money = -500
+			supplies = -2000
+		}
+		set_country_flag = eng_arabian_airfields
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#RAF Masirah and RAF Salalah completed, 1943.
+country_event = {
+	id = 77973
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		has_country_flag = eng_arabian_airfields
+		date = 1943.03.01
+		OR = { controls = 9670 OMN = { controls = 9670 NOT = { war_with = ENG } } }
+		OR = { controls = 9725 OMN = { controls = 9725 NOT = { war_with = ENG } } }
+	}
+	title = "RAF Masirah and RAF Salalah"
+	desc = "Runways, fuel stores and quarters are finished on Masirah island and at Salalah. Aircraft can now stage along the whole southern Arabian coast."
+	picture = "new_airbase"
+	option = {
+		name = "Excellent"
+		9670 = { air_base = 1 }
+		9725 = { air_base = 1 }
+	}
+}
+#Rio Hato, Cocle (Panama province on the map): a Panamanian airfield taken over by the US Army for the defence of the Canal under the defence-sites arrangements of 1941-42 and built up into the largest bomber base of the Sixth Air Force.
+country_event = {
+	id = 77974
+	fire_only_once = yes
+	trigger = {
+		tag = USA
+		date = 1941.03.01
+		OR = { controls = 7722 PAN = { controls = 7722 NOT = { war_with = USA } } }
+	}
+	title = "Rio Hato"
+	desc = "The Canal cannot be defended from the Zone alone. Panama will let the Army take over the airfield at Rio Hato, on the Pacific coast west of the Canal, and build it up into a bomber base."
+	picture = "airfield_construction"
+	option = {
+		name = "Build the base"
+		any_country = {
+			limit = { tag = USA ai = no }
+			money = -500
+			supplies = -2000
+		}
+		set_country_flag = usa_rio_hato
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Rio Hato completed, 1942.
+country_event = {
+	id = 77975
+	fire_only_once = yes
+	trigger = {
+		tag = USA
+		has_country_flag = usa_rio_hato
+		date = 1942.06.01
+		OR = { controls = 7722 PAN = { controls = 7722 NOT = { war_with = USA } } }
+	}
+	title = "Rio Hato Air Base"
+	desc = "Long runways, hangars and barracks stand at Rio Hato. Heavy bombers can now patrol the Pacific approaches to the Canal."
+	picture = "new_airbase"
+	option = {
+		name = "Excellent"
+		7722 = { air_base = 2 }
+	}
+}
+#Caproni Peruana: under the 1934 contract with the Italian air mission, Caproni's Peruvian subsidiary was given a ten-year monopoly on building and repairing military aircraft in Peru, with its works at Las Palmas, Lima. Opening date uncertain (about 1937).
+country_event = {
+	id = 77976
+	fire_only_once = yes
+	trigger = {
+		tag = PRU
+		controls = 10079
+		date = 1937.01.01
+	}
+	title = "Caproni Peruana"
+	desc = "Caproni's Peruvian company holds the monopoly on building and repairing the air corps' machines. It asks for a proper works at Las Palmas to assemble Italian designs in Peru."
+	picture = "ita_caproni"
+	option = {
+		name = "Build the works"
+		any_country = {
+			limit = { tag = PRU ai = no }
+			money = -500
+			supplies = -2000
+		}
+		10079 = { light_aircraft_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Montana road: the Carretera Central was pushed from Huanuco over the Carpish pass to Tingo Maria, which it reached in 1936-37. Both lie in the Uchiza province on the map.
+country_event = {
+	id = 77977
+	fire_only_once = yes
+	trigger = {
+		tag = PRU
+		controls = 10059
+		date = 1937.03.01
+	}
+	title = "The Road to Tingo Maria"
+	desc = "The Central Highway has been driven from Huanuco across the Carpish pass to Tingo Maria, on the Huallaga. Lorries now reach the edge of the jungle."
+	picture = "cmp_trucks"
+	option = {
+		name = "Open the road"
+		any_country = {
+			limit = { tag = PRU ai = no }
+			money = -500
+			supplies = -3000
+		}
+		10059 = { infra = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Cinchona Mission: from 1943 the US Board of Economic Warfare and the Peruvian government organised collection of wild cinchona bark in the montana of San Martin and Huanuco, to replace the quinine lost with Java (estimate of value).
+country_event = {
+	id = 77978
+	fire_only_once = yes
+	trigger = {
+		controls = 10043
+		controls = 10059
+		date = 1943.01.01
+		NOT = { faction = axis }
+		NOT = { war_with = USA }
+		USA = { war = yes }
+	}
+	title = "The Cinchona Mission"
+	desc = "With Java lost, the Americans are paying for every load of cinchona bark that can be found. Their botanists and our collectors are combing the forests of the Huallaga for wild trees."
+	picture = "jungle"
+	option = {
+		name = "Gather the bark"
+		10043 = { rare_materials = 0.5 }
+		10059 = { rare_materials = 0.3 }
+	}
+}
+#Wartime vanadium: Minas Ragra's output rose sharply in 1940 to meet American demand (Minerals Yearbook 1940 table; years uncertain, estimate of value).
+country_event = {
+	id = 77979
+	fire_only_once = yes
+	trigger = {
+		controls = 10079
+		date = 1940.06.01
+		NOT = { faction = axis }
+		NOT = { war_with = USA }
+	}
+	title = "Vanadium for American Steel"
+	desc = "American steelmakers want all the vanadium Minas Ragra can send. The Vanadium Corporation is working the mine harder than at any time since the last war."
+	picture = "res_minerals"
+	option = {
+		name = "Increase output"
+		10079 = { rare_materials = 2.7 }
+	}
+}
+#Road from Cuzco over the Marcapata valley to Quince Mil, the gateway to Madre de Dios, reached in 1942 (OAS survey of the Peruvian montana roads).
+country_event = {
+	id = 77980
+	fire_only_once = yes
+	trigger = {
+		tag = PRU
+		controls = 10106
+		controls = 10093
+		date = 1942.06.01
+	}
+	title = "The Road to Quince Mil"
+	desc = "The road from Cuzco has come down through the Marcapata valley to Quince Mil. From here mule trails and rivers lead on to Madre de Dios."
+	picture = "cmp_trucks"
+	option = {
+		name = "Open the road"
+		any_country = {
+			limit = { tag = PRU ai = no }
+			money = -500
+			supplies = -3000
+		}
+		10093 = { infra = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Carretera Central extended from Tingo Maria over the Boqueron del Padre Abad to Pucallpa on the Ucayali, 1943 (OAS; other sources give 1945).
+country_event = {
+	id = 77981
+	fire_only_once = yes
+	trigger = {
+		tag = PRU
+		controls = 10059
+		controls = 10052
+		date = 1943.06.01
+	}
+	title = "The Road to Pucallpa"
+	desc = "The Central Highway has been cut through the Boqueron del Padre Abad to Pucallpa. For the first time lorries from Lima reach a port on the Ucayali, and river boats can carry goods on to Iquitos."
+	picture = "cmp_trucks"
+	option = {
+		name = "Open the road"
+		any_country = {
+			limit = { tag = PRU ai = no }
+			money = -500
+			supplies = -3000
+		}
+		10052 = { infra = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Lepanto Consolidated, Mankayan: the enargite copper-gold ore body was brought into production with a flotation plant and smelter in 1936-37; its copper went to Japan (about 5 kt a year, estimate). Mankayan lies in the Buguias province on the map.
+country_event = {
+	id = 77982
+	fire_only_once = yes
+	trigger = {
+		controls = 6061
+		date = 1937.06.01
+	}
+	title = "Copper from Lepanto"
+	desc = "Lepanto Consolidated has finished its mill and smelter at Mankayan. Blister copper is being packed down the mountain trails to the coast."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		6061 = {
+			metal = 0.5
+			steel_factory = 1
+		}
+	}
+}
+#Masinloc chromite: Consolidated Mines (managed by Benguet Consolidated) began shipping refractory chromite from Coto, Masinloc, to the United States in 1939; the Philippines became a leading producer (estimate of value). Masinloc lies in the Eguia province on the map.
+country_event = {
+	id = 77983
+	fire_only_once = yes
+	trigger = {
+		controls = 6109
+		date = 1939.01.01
+	}
+	title = "Chromite from Masinloc"
+	desc = "The great refractory chromite deposit at Coto, in the Zambales hills behind Masinloc, is in production at last. The first shiploads are on their way to American steel furnaces."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		6109 = {
+			rare_materials = 2.5
+			sourcing_rares = 1
+		}
+	}
+}
+#Manila Railroad South Line: the last gap of the line to the Bicol region was closed and through trains between Manila and Legaspi began in 1938. The new section runs through the Lopez and Daet provinces on the map.
+country_event = {
+	id = 77984
+	fire_only_once = yes
+	trigger = {
+		tag = PHI
+		controls = 6168
+		controls = 6169
+		date = 1938.05.01
+	}
+	title = "Through Trains to Legaspi"
+	desc = "The Manila Railroad has closed the last gap in its South Line. Trains can now run from Manila through Tayabas and the Camarines to Legaspi."
+	picture = "ROM_Railway"
+	option = {
+		name = "Complete the line"
+		6181 = { rail_terminus = 1 }   # Legaspi
+		any_country = {
+			limit = { tag = PHI ai = no }
+			money = -1000
+			supplies = -6000
+		}
+		6168 = { infra = 1 }
+		6169 = { infra = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Philippine gold boom: output rose from about 634 koz in 1936 to over 1 Moz in 1940, led by the Baguio mines, with new mills at Masbate and in Camarines Norte (estimate of split).
+country_event = {
+	id = 77985
+	fire_only_once = yes
+	trigger = {
+		controls = 6089
+		date = 1939.01.01
+	}
+	title = "The Gold Boom"
+	desc = "New mills and new shafts are opening across the islands. Benguet's mines are breaking records, and Masbate and Paracale are not far behind."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		6089 = { rare_materials = 0.8 }
+		6197 = { rare_materials = 0.25 }
+		6155 = { rare_materials = 0.15 }
+	}
+}
+#Central Industrial District (COP): Zaklady Poludniowe at Stalowa Wola, near Nisko, built from 1937 as a steelworks and gun factory; artillery production began in 1938. Stalowa Wola lies in the Lezajsk province on the map.
+country_event = {
+	id = 77986
+	fire_only_once = yes
+	trigger = {
+		tag = POL
+		controls = 2447
+		date = 1937.03.01
+	}
+	title = "The Central Industrial District"
+	desc = "Deputy Premier Kwiatkowski proposes to build a new industrial heart for Poland in the forks of the Vistula and San, far from the frontiers. Its first great works would be a steel mill and gun factory in the forest near Nisko."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Build Stalowa Wola"
+		any_country = {
+			limit = { tag = POL ai = no }
+			money = -2500
+			supplies = -8000
+		}
+		set_country_flag = pol_stalowa_wola
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Stalowa Wola in production, 1938.
+country_event = {
+	id = 77987
+	fire_only_once = yes
+	trigger = {
+		tag = POL
+		has_country_flag = pol_stalowa_wola
+		controls = 2447
+		date = 1938.09.01
+	}
+	title = "Stalowa Wola"
+	desc = "A new town has risen in the forest beside the Zaklady Poludniowe. The steelworks is in blast and the first guns are leaving the shops."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Excellent"
+		2447 = {
+			industry = 1
+			artillery_factory = 1
+		}
+	}
+}
+#COP aircraft plants: PZL Wytwornia Silnikow nr 2 (aero engines) at Rzeszow and PZL Wytwornia Plator nr 2 at Mielec, built 1937-38; Mielec began building PZL.37 Los bombers in 1939. Both lie in the Rzeszow province on the map.
+country_event = {
+	id = 77988
+	fire_only_once = yes
+	trigger = {
+		tag = POL
+		controls = 2507
+		date = 1937.06.01
+	}
+	title = "Aircraft Plants for the COP"
+	desc = "PZL wants new works inside the Central Industrial District: an engine factory at Rzeszow and an airframe plant at Mielec, to build the new Los bomber in numbers."
+	picture = "AircraftFactory"
+	option = {
+		name = "Build the plants"
+		any_country = {
+			limit = { tag = POL ai = no }
+			money = -2500
+			supplies = -8000
+		}
+		set_country_flag = pol_cop_aircraft
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Rzeszow and Mielec in production, 1939.
+country_event = {
+	id = 77989
+	fire_only_once = yes
+	trigger = {
+		tag = POL
+		has_country_flag = pol_cop_aircraft
+		controls = 2507
+		date = 1939.03.01
+	}
+	title = "Los Bombers from Mielec"
+	desc = "Engines from Rzeszow and airframes from Mielec: the first PZL.37 Los bombers built in the Central Industrial District are being delivered."
+	picture = "AircraftFactory"
+	option = {
+		name = "Excellent"
+		2507 = {
+			industry = 1
+			medium_aircraft_factory = 1
+		}
+	}
+}
+#COP ammunition and explosives plants: Pustkow (Debica province), Nowa Deba (Rzeszow province on the map) and Krasnik, built 1937-39.
+country_event = {
+	id = 77990
+	fire_only_once = yes
+	trigger = {
+		tag = POL
+		controls = 2570
+		controls = 2507
+		controls = 2331
+		date = 1938.06.01
+	}
+	title = "Ammunition for the COP"
+	desc = "The army wants explosives and shell-filling plants out of reach of German bombers: at Pustkow, at Nowa Deba and at Krasnik."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Build the plants"
+		any_country = {
+			limit = { tag = POL ai = no }
+			money = -1500
+			supplies = -6000
+		}
+		2570 = { supplies_factory = 1 }
+		2507 = { supplies_factory = 1 }
+		2331 = { supplies_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Roznow dam on the Dunajec (about 50 MW), begun in 1935 and completed in 1941 under German occupation. Roznow lies in the Bochnia province on the map.
+country_event = {
+	id = 77991
+	fire_only_once = yes
+	trigger = {
+		controls = 2634
+		date = 1941.07.01
+	}
+	title = "The Roznow Dam"
+	desc = "The great dam across the Dunajec at Roznow is finished, and its turbines are feeding power into the grid."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		2634 = { energy = 0.2 }
+	}
+}
+#The wolfram war: Britain and Germany bid against each other for Portuguese tungsten; output roughly tripled to about 6 kt of concentrate by 1943, from Panasqueira (Covilha), Borralha (Montalegre) and countless small workings in the north (estimate of split).
+country_event = {
+	id = 77992
+	fire_only_once = yes
+	trigger = {
+		tag = POR
+		controls = 4407
+		war = no
+		GER = { war_with = ENG }
+		date = 1941.06.01
+	}
+	title = "The Wolfram War"
+	desc = "British and German buyers are outbidding each other for every ton of wolfram. Prices have soared, and peasants all over the north are digging in their fields for the black ore."
+	picture = "res_ore_mine"
+	option = {
+		name = "Sell to all comers"
+		4407 = {
+			rare_materials = 4
+			tungsten_building = 1
+		}
+		4087 = { rare_materials = 2 }
+		4150 = { rare_materials = 2 }
+		set_country_flag = por_wolfram_boom
+	}
+}
+#Wolfram embargo: under Allied pressure Salazar halted all wolfram mining and exports on 5 June 1944.
+country_event = {
+	id = 77993
+	fire_only_once = yes
+	trigger = {
+		tag = POR
+		has_country_flag = por_wolfram_boom
+		war = no
+		controls = 4407
+		date = 1944.06.05
+	}
+	title = "The Wolfram Embargo"
+	desc = "The Allies have made it plain that Portuguese wolfram must stop flowing to Germany. The government has ordered all mining and export of wolfram to cease."
+	picture = "res_ore_mine"
+	option = {
+		name = "Close the mines"
+		4407 = {
+			rare_materials = -4
+			tungsten_building = -1
+		}
+		4087 = { rare_materials = -2 }
+		4150 = { rare_materials = -2 }
+	}
+}
+#Arsenal do Alfeite: the navy's new dockyard on the south bank of the Tagus at Almada, built from 1937 and opened in 1939 to replace the old Arsenal da Marinha. Almada lies in the Setubal province on the map.
+country_event = {
+	id = 77994
+	fire_only_once = yes
+	trigger = {
+		tag = POR
+		controls = 4750
+		date = 1937.01.01
+	}
+	title = "A New Naval Arsenal"
+	desc = "The old Arsenal da Marinha in the heart of Lisbon is cramped and out of date. The navy proposes a modern dockyard at Alfeite, across the Tagus."
+	picture = "Naval_buildup"
+	option = {
+		name = "Build the Alfeite yard"
+		any_country = {
+			limit = { tag = POR ai = no }
+			money = -500
+			supplies = -2000
+		}
+		set_country_flag = por_alfeite
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Arsenal do Alfeite opened, 1939.
+country_event = {
+	id = 77995
+	fire_only_once = yes
+	trigger = {
+		tag = POR
+		has_country_flag = por_alfeite
+		controls = 4750
+		date = 1939.06.01
+	}
+	title = "The Arsenal do Alfeite"
+	desc = "The new naval dockyard at Alfeite has opened, with slipways and workshops able to build and refit the navy's smaller ships."
+	picture = "Naval_buildup"
+	option = {
+		name = "Excellent"
+		4750 = { small_ship_shipyard = 1 }
+	}
+}
+#Alto Ligonha pegmatites (Zambezia): beryl, columbite-tantalite and mica worked for the Allies from about 1942 (estimate of value). Alto Ligonha lies near the Mocuba province on the map.
+country_event = {
+	id = 77996
+	fire_only_once = yes
+	trigger = {
+		controls = 10259
+		date = 1942.06.01
+		NOT = { faction = axis }
+	}
+	title = "The Alto Ligonha Pegmatites"
+	desc = "Prospectors in the bush of Zambezia are digging beryl, tantalite and sheets of mica out of the great pegmatite dykes of Alto Ligonha. The Allies will buy all of it."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		10259 = { rare_materials = 0.5 }
+	}
+}
+#Malaxa works, Bucharest: Nicolae Malaxa's locomotive and railcar works added a seamless tube mill and armament shops from 1937, making gun barrels and shells by 1939.
+country_event = {
+	id = 77997
+	fire_only_once = yes
+	trigger = {
+		tag = ROM
+		controls = 3917
+		date = 1937.06.01
+	}
+	title = "The Malaxa Armament Works"
+	desc = "Nicolae Malaxa offers to turn his Bucharest locomotive works into an arsenal: a seamless tube mill for gun barrels and new shops for shells, if the state will place the orders."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Place the orders"
+		any_country = {
+			limit = { tag = ROM ai = no }
+			money = -2500
+			supplies = -8000
+		}
+		set_country_flag = rom_malaxa_arms
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Malaxa armament shops in production, 1939.
+country_event = {
+	id = 77998
+	fire_only_once = yes
+	trigger = {
+		tag = ROM
+		has_country_flag = rom_malaxa_arms
+		controls = 3917
+		date = 1939.01.01
+	}
+	title = "Guns from Malaxa"
+	desc = "The tube mill at the Malaxa works is rolling gun barrels, and the new shops are filling the army's orders for shells."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Excellent"
+		3917 = {
+			industry = 1
+			artillery_factory = 1
+		}
+	}
+}
+#Marsa arms works near Avrig, Sibiu: a state armament factory begun in 1938, far from the frontiers, in production during the war.
+country_event = {
+	id = 77999
+	fire_only_once = yes
+	trigger = {
+		tag = ROM
+		controls = 3576
+		date = 1938.03.01
+	}
+	title = "The Marsa Arms Works"
+	desc = "The General Staff wants a new state arms factory deep in the Carpathians, out of reach of any neighbour. A site has been chosen at Marsa, on the Olt below Sibiu."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Build it"
+		any_country = {
+			limit = { tag = ROM ai = no }
+			money = -2500
+			supplies = -8000
+		}
+		set_country_flag = rom_marsa_arms
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Marsa in production, 1941.
+country_event = {
+	id = 78242
+	fire_only_once = yes
+	trigger = {
+		tag = ROM
+		has_country_flag = rom_marsa_arms
+		controls = 3576
+		date = 1941.03.01
+	}
+	title = "Marsa in Production"
+	desc = "The halls at Marsa are finished and the first weapons are leaving the works."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Excellent"
+		3576 = {
+			industry = 1
+			smallarms_factory = 1
+		}
+	}
+}
+#Resita works: licence production of the Vickers 75 mm anti-aircraft gun from the late 1930s.
+country_event = {
+	id = 78243
+	fire_only_once = yes
+	trigger = {
+		tag = ROM
+		controls = 3639
+		date = 1938.06.01
+	}
+	title = "Vickers Guns from Resita"
+	desc = "Vickers will licence its 75 mm anti-aircraft gun to the Resita works, if the army will pay for new shops to build it."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Build the guns at home"
+		any_country = {
+			limit = { tag = ROM ai = no }
+			money = -500
+			supplies = -2000
+		}
+		3639 = { artillery_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Bihor bauxite: output rose under German contracts after Romania joined the Axis (November 1940). Estimate: about +60 kt of ore a year.
+country_event = {
+	id = 78244
+	fire_only_once = yes
+	trigger = {
+		controls = 3301
+		faction = axis
+		date = 1941.01.01
+	}
+	title = "Bauxite for the Reich"
+	desc = "German aluminium makers are buying every ton of bauxite the Bihor mountains can give, and the mines are being opened up to meet them."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		3301 = { metal = 0.2 }
+	}
+}
+#Mahd adh Dhahab: the ancient "cradle of gold" mine, reopened by the Saudi Arabian Mining Syndicate in 1939; about 50,000 oz of gold a year until 1954, with some silver.
+country_event = {
+	id = 78245
+	fire_only_once = yes
+	trigger = {
+		controls = 9573
+		date = 1939.06.01
+	}
+	title = "Gold from Mahd adh Dhahab"
+	desc = "American engineers of the Saudi Arabian Mining Syndicate have reopened the old workings at Mahd adh Dhahab, the 'cradle of gold', and the first bullion is being shipped from Jiddah."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		9573 = {
+			rare_materials = 0.2
+			sourcing_rares = 1
+		}
+	}
+}
+#Al-Kharj farm: irrigated government farm south of Riyadh, set up with an American agricultural mission from 1942 and run with Aramco's help from 1944.
+country_event = {
+	id = 78246
+	fire_only_once = yes
+	trigger = {
+		controls = 9633
+		date = 1944.03.01
+	}
+	title = "The al-Kharj Farm"
+	desc = "Pumps and American advisers have turned the wells of al-Kharj into a great irrigated farm, sending grain, vegetables and dates to Riyadh."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		9633 = { supplies_factory = 1 }
+	}
+}
+#Northeastern line, Khon Kaen - Udon Thani: extension of the line that reached Khon Kaen in 1933; opened to Udon Thani on 24 June 1941.
+country_event = {
+	id = 78247
+	fire_only_once = yes
+	trigger = {
+		tag = SIA
+		controls = 7689
+		controls = 7685
+		date = 1939.01.01
+	}
+	title = "The Railway to Udon"
+	desc = "The Royal State Railways propose to carry the Northeastern line on from Khon Kaen to Udon Thani, bringing the rice and cattle of the northern Khorat plateau within reach of Bangkok."
+	picture = "ROM_Railway"
+	option = {
+		name = "Lay the line"
+		any_country = {
+			limit = { tag = SIA ai = no }
+			money = -1500
+			supplies = -6000
+		}
+		set_country_flag = sia_udon_railway
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Udon Thani line open, 1941.
+country_event = {
+	id = 78248
+	fire_only_once = yes
+	trigger = {
+		tag = SIA
+		has_country_flag = sia_udon_railway
+		controls = 7685
+		date = 1941.06.24
+	}
+	title = "Trains to Udon Thani"
+	desc = "The first train has steamed into Udon Thani. The northeast is joined to the capital by rail from end to end."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		7685 = { rail_terminus = 1 }   # Udon Thani
+		7685 = { infra = 1 }
+	}
+}
+#Royal Aeronautical Workshops, Don Muang: built aircraft for the Siamese air service in the 1930s, including Vought Corsairs under licence and the Boripatra bomber.
+country_event = {
+	id = 78249
+	fire_only_once = yes
+	trigger = {
+		tag = SIA
+		controls = 6148
+		date = 1937.06.01
+	}
+	title = "Don Muang Aircraft Workshops"
+	desc = "The air service's workshops at Don Muang have built Corsairs under licence and bombers of their own design. With new shops and machine tools they could build fighters for the whole service."
+	picture = "AircraftFactory"
+	option = {
+		name = "Equip the workshops"
+		any_country = {
+			limit = { tag = SIA ai = no }
+			money = -500
+			supplies = -2000
+		}
+		6148 = { light_aircraft_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#O'okiep Copper Company: formed in 1937 to reopen the old Cape Copper Company mines in Namaqualand; production from 1940 (~9 kt Cu a year, estimate). O'okiep lies in the Springbok province.
+country_event = {
+	id = 78250
+	fire_only_once = yes
+	trigger = {
+		controls = 7983
+		date = 1940.01.01
+	}
+	title = "O'okiep Copper"
+	desc = "The new O'okiep Copper Company has dewatered the old Namaqualand mines and its concentrator is running. Copper ore is moving down the narrow-gauge line to Port Nolloth again."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		7983 = {
+			metal = 1.0
+			steel_factory = 1
+		}
+	}
+}
+#Far West Rand: the dolomite was conquered by cementation shaft sinking; Venterspost began milling in 1939 and Blyvooruitzicht in 1942 (~0.3 Moz a year by the mid-1940s, estimate). Carletonville lies in the Mafikeng province.
+country_event = {
+	id = 78251
+	fire_only_once = yes
+	trigger = {
+		controls = 10426
+		date = 1940.01.01
+	}
+	title = "The Far West Rand"
+	desc = "The first mines beyond the dolomite of the West Wits line are hoisting ore. Venterspost is milling, and Blyvooruitzicht is sinking its shafts."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		10426 = { rare_materials = 1.0 }
+	}
+}
+#Marmon-Herrington armoured cars: South African Reconnaissance Vehicles built from 1940 on Ford chassis, with armour from ISCOR plate and hulls assembled by Dorman Long and the railway workshops on the Rand.
+country_event = {
+	id = 78252
+	fire_only_once = yes
+	trigger = {
+		tag = SAF
+		war = yes
+		controls = 7978
+		date = 1940.06.01
+	}
+	title = "South African Armoured Cars"
+	desc = "The Union has no tanks and cannot buy them. But Ford chassis, ISCOR plate and the engineering shops of the Rand could build armoured cars of our own."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Build them on the Rand"
+		any_country = {
+			limit = { tag = SAF ai = no }
+			money = -500
+			supplies = -2000
+		}
+		7978 = { automotive_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Firestone's Harbel plantation (Monrovia province): planted from 1926, it came into full tapping around 1940, when war demand for natural rubber rose; it then becomes a tradeable rubber source.
+country_event = {
+	id = 78253
+	fire_only_once = yes
+	trigger = {
+		controls = 9952
+		date = 1940.06.01
+	}
+	title = "Firestone Taps the New Trees"
+	desc = "The millions of rubber trees planted at Harbel in the late 1920s are now in full tapping. Latex and crepe rubber are leaving Monrovia for America in quantity."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		9952 = { rubber_building = 1 }
+	}
+}
+#Barruecopardo (Vitigudino province): scheelite mine worked hard for the German and Allied wolfram purchases of 1941-44 (estimate ~0.4 rares). Padron's deposit is event 6502.
+country_event = {
+	id = 78254
+	fire_only_once = yes
+	trigger = {
+		or = { tag = SPR tag = SPA }
+		controls = 4285
+		date = 1942.01.01
+	}
+	title = "Wolfram at Barruecopardo"
+	desc = "German and British buyers are bidding against each other for every ton of wolfram in the Peninsula. At Barruecopardo, near the Duero gorge, the scheelite workings are being extended and a concentrating plant built."
+	picture = "res_ore_mine"
+	option = {
+		name = "Sell to the highest bidder"
+		4285 = {
+			rare_materials = 0.4
+			strategic_resource = tungsten
+			tungsten_building = 1
+		}
+	}
+}
+#Hispano Aviacion: formed in Seville in 1943 from the Hispano-Suiza aircraft works; built the HA-1109/1112 (licensed Bf 109) and HA-1110 trainers.
+country_event = {
+	id = 78255
+	fire_only_once = yes
+	trigger = {
+		or = { tag = SPR tag = SPA }
+		controls = 5030
+		date = 1943.03.01
+	}
+	title = "Hispano Aviación"
+	desc = "The aircraft works of Hispano-Suiza have been reorganised in Seville as Hispano Aviación. With a licence for a modern German fighter, the company asks for the money to tool up a production line."
+	picture = "AircraftFactory"
+	option = {
+		name = "Fund the works"
+		any_country = {
+			limit = { tag = SPR ai = no controls = 5030 }
+			money = -500
+			supplies = -2000
+		}
+		any_country = {
+			limit = { tag = SPA ai = no controls = 5030 }
+			money = -500
+			supplies = -2000
+		}
+		5030 = { light_aircraft_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Fabrica de Armas de La Coruna: set up in 1937 in the Alfonso VIII barracks at Pedralonga; small arms (submachine guns for the Guardia Civil) delivered from 1940.
+country_event = {
+	id = 78256
+	fire_only_once = yes
+	trigger = {
+		or = { tag = SPR tag = SPA }
+		controls = 3610
+		date = 1940.01.01
+	}
+	title = "Fábrica de Armas de La Coruña"
+	desc = "The arms factory set up in the old Pedralonga barracks during the war is now properly equipped. Its first submachine guns are being issued to the Guardia Civil."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { tag = SPR ai = no controls = 3610 }
+			money = -500
+			supplies = -2000
+		}
+		any_country = {
+			limit = { tag = SPA ai = no controls = 3610 }
+			money = -500
+			supplies = -2000
+		}
+		3610 = { smallarms_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Svenska Aeroplan AB (SAAB): founded at Trollhattan on 2 April 1937 to build military aircraft for the expanding Flygvapnet; merged with ASJA (Linkoping) in 1939.
+country_event = {
+	id = 78257
+	fire_only_once = yes
+	trigger = {
+		tag = SWE
+		controls = 1055
+		date = 1937.04.02
+	}
+	title = "Svenska Aeroplan AB"
+	desc = "With the air force to be greatly expanded, Bofors and the Wallenberg interests propose a national aircraft company at Trollhättan, beside the NOHAB works, to build our own warplanes."
+	picture = "AircraftFactory"
+	option = {
+		name = "Found the company"
+		any_country = {
+			limit = { tag = SWE ai = no }
+			money = -500
+			supplies = -2000
+		}
+		1055 = { light_aircraft_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Laisvall (Arjeplog province): lead-zinc sandstone ore found in 1938, mined by Boliden from 1943 (~10 kt lead a year, estimate).
+country_event = {
+	id = 78258
+	fire_only_once = yes
+	trigger = {
+		tag = SWE
+		controls = 174
+		date = 1943.01.01
+	}
+	title = "Lead at Laisvall"
+	desc = "Boliden has opened a mine on the lead-bearing sandstone at Laisvall, south of Arjeplog. The concentrate is trucked to the railway and on to Rönnskär for smelting."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		174 = {
+			metal = 0.5
+			steel_factory = 1
+		}
+	}
+}
+#Yxsjoberg (Ludvika province): scheelite mine of AB Ferrolegeringar, worked hard from 1940 when tungsten imports were cut off.
+country_event = {
+	id = 78259
+	fire_only_once = yes
+	trigger = {
+		tag = SWE
+		controls = 815
+		date = 1940.06.01
+	}
+	title = "Tungsten at Yxsjöberg"
+	desc = "With the Skagerrak blockade cutting off imports, the scheelite mine at Yxsjöberg is being enlarged. It can now supply our own steelworks, and sell abroad as well."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		815 = {
+			rare_materials = 0.3
+			strategic_resource = tungsten
+			tungsten_building = 1
+		}
+	}
+}
+#Norrbottens Jarnverk: the Riksdag decided in 1939-40 to build a state steelworks at Lulea for Lapland ore; the first blast furnace was blown in only in 1951.
+country_event = {
+	id = 78260
+	fire_only_once = yes
+	trigger = {
+		tag = SWE
+		controls = 193
+		date = 1940.06.01
+	}
+	title = "Norrbottens Järnverk"
+	desc = "The ore of Kiruna and Malmberget leaves Luleå for foreign furnaces. The government proposes a state steelworks at Luleå, so that more of the ore is smelted at home."
+	picture = "res_steelworks"
+	option = {
+		name = "Build the steelworks"
+		any_country = {
+			limit = { tag = SWE ai = no }
+			money = -2500
+			supplies = -8000
+		}
+		set_country_flag = swe_nja_started
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+country_event = {
+	id = 78261
+	fire_only_once = yes
+	trigger = {
+		tag = SWE
+		has_country_flag = swe_nja_started
+		controls = 193
+		date = 1951.01.01
+	}
+	title = "Blast Furnace at Luleå"
+	desc = "The first blast furnace of Norrbottens Järnverk has been blown in. Lapland ore is now being made into steel at Luleå."
+	picture = "res_steelworks"
+	option = {
+		name = "Excellent"
+		193 = { industry = 1 }
+	}
+}
+#Kvarntorp (Orebro province): Svenska Skifferolje AB began extracting oil from alum shale in 1942 to ease the wartime fuel shortage (output an estimate).
+country_event = {
+	id = 78262
+	fire_only_once = yes
+	trigger = {
+		tag = SWE
+		controls = 942
+		date = 1942.01.01
+	}
+	title = "Shale Oil at Kvarntorp"
+	desc = "Cut off from imported oil, we have begun to burn the alum shale of Närke for its oil. The works at Kvarntorp are now producing fuel oil and petrol."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		942 = { crude_oil = 0.1 }
+	}
+}
+#Herznach (Aarau province): the Jura-Bergwerke AG mined the Fricktal oolitic iron ore (~30% Fe) from 1937 to 1967; most of it went to German furnaces (~0.2 Mt ore a year, estimate).
+country_event = {
+	id = 78263
+	fire_only_once = yes
+	trigger = {
+		tag = SCH
+		controls = 3218
+		date = 1937.06.01
+	}
+	title = "Iron from the Fricktal"
+	desc = "The Jura-Bergwerke have opened a mine on the lean iron ore beneath Herznach. Switzerland has no blast furnaces, so most of the ore will cross the Rhine to the furnaces of the Ruhr and Saar."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		3218 = { metal = 0.6 }
+	}
+}
+#Valais anthracite (Sion province): small pits around Chandoline, Grone and Chippis, reopened and worked hard from 1941, when imported coal ran short (~0.15 Mt a year at the peak, estimate).
+country_event = {
+	id = 78264
+	fire_only_once = yes
+	trigger = {
+		tag = SCH
+		controls = 3555
+		date = 1941.01.01
+	}
+	title = "Valais Anthracite"
+	desc = "With coal imports cut to a trickle, the old anthracite seams of the Valais are being reopened. The coal is poor and the pits are small, but every ton saves fuel we cannot buy."
+	picture = "res_coal_mine"
+	option = {
+		name = "Excellent"
+		3555 = {
+			energy = 0.16
+			coal_mining = 1
+		}
+	}
+}
+#Etzelwerk (Zurich province): pumped-storage plant of the SBB and NOK on the new Sihlsee, in service from 1937 (~90 MW, estimate).
+country_event = {
+	id = 78265
+	fire_only_once = yes
+	trigger = {
+		tag = SCH
+		controls = 3285
+		date = 1937.10.01
+	}
+	title = "The Etzelwerk"
+	desc = "The Sihl has been dammed above Einsiedeln and the new Sihlsee drains through the Etzel to the Lake of Zurich. The Etzelwerk now supplies the Federal Railways and the northeast."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		3285 = { energy = 0.36 }
+	}
+}
+#Innertkirchen (Meiringen province): second stage of the Kraftwerke Oberhasli below the Grimsel, in service in 1942 (~150 MW, estimate).
+country_event = {
+	id = 78266
+	fire_only_once = yes
+	trigger = {
+		tag = SCH
+		controls = 3490
+		date = 1942.06.01
+	}
+	title = "Power from the Grimsel"
+	desc = "The Kraftwerke Oberhasli have finished their underground station at Innertkirchen. Water from the Grimsel lakes now passes through a second set of turbines on its way to the Aare."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		3490 = { energy = 0.6 }
+	}
+}
+#Verbois (Geneve province): run-of-river dam on the Rhone below Geneva, built 1939-43 (~100 MW, estimate).
+country_event = {
+	id = 78267
+	fire_only_once = yes
+	trigger = {
+		tag = SCH
+		controls = 3554
+		date = 1943.06.01
+	}
+	title = "The Verbois Dam"
+	desc = "The Rhöne below Geneva has been dammed at Verbois. Its power station now supplies the city and the factories of Geneva."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		3554 = { energy = 0.4 }
+	}
+}
+#Eidgenossisches Flugzeugwerk Emmen (Luzern province): the federal aircraft works set up at Emmen airfield in 1943; licence-built the D-3801 and later the Vampire.
+country_event = {
+	id = 78268
+	fire_only_once = yes
+	trigger = {
+		tag = SCH
+		controls = 3423
+		date = 1943.01.01
+	}
+	title = "Eidgenössisches Flugzeugwerk Emmen"
+	desc = "The army's aircraft works at Thun has no room to grow. A new federal factory beside the airfield at Emmen could build and maintain the fighters our air force needs."
+	picture = "AircraftFactory"
+	option = {
+		name = "Build the works"
+		any_country = {
+			limit = { tag = SCH ai = no }
+			money = -500
+			supplies = -2000
+		}
+		3423 = { light_aircraft_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
 	}
 }
