@@ -26,8 +26,19 @@ without = { minister_tech_decay }
 The file's own comments list the fixes by name. A fix named here that the engine does not know is reported in
 OpenHOI3's log.
 
+**A choice is the other way round**: a rule that is the mod's choice and a yes or no is off, the original's rule,
+unless the file names it (*Rules that are the mod's choice*, below):
+
+```
+with = { ai_lends_no_units lone_brigade_takes_no_place no_exhaustion_to_neutrality }
+```
+
+A name under `with` that is no choice is reported too, and a fix named there, or a choice under `without`, in its
+own words.
+
 **A submod may have a file of its own.** `without` is taken from the frontmost mod's file that has the key, so a
-submod's file without it leaves this mod's list standing, and one with it replaces the list for both.
+submod's file without it leaves this mod's list standing, and one with it replaces the list for both. `with` is
+taken the same way, each of the two keys for itself.
 
 **A mod's own Lua under `script/openhoi/`** - its window pages and Wiki articles - **is saved as UTF-8**, as an editor
 saves it. OpenHOI3 makes each of those files the game's character set as it reads it: GBK in a game whose interface
@@ -78,9 +89,12 @@ The one thing with neither is a key added to a file the original already reads -
 
 ## Rules that are the mod's choice
 
-A fix is how the enhanced mode behaves. A **rule** is a choice of the mod's, and is written as data in the file
-that already holds its subject - a define, a kind of modifier - so that it is in the save and the checksum and no
-script has to set figures day by day.
+A fix is how the enhanced mode behaves. A **rule** is a choice of the mod's. One that is a figure is written as
+data in the file that already holds its subject - a define, a kind of modifier - so that it is in the save and the
+checksum and no script has to set figures day by day. One that is a yes or no is a **choice**: a name under `with`
+in `common/openhoi_enhanced.txt`, off unless named, and in the save and the checksum with the game's other rules.
+Until 2026-12-14 the four choices were defines given as 0 or 1; the engine reads none of those any more and says so
+in its log where `defines.lua` still gives one.
 
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
@@ -89,7 +103,7 @@ siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
 | --- | --- |
 | the base of each level | `common/defines.lua`, section `military`: `OPENHOI_CORPS_UNIT_LIMIT`, `OPENHOI_ARMY_UNIT_LIMIT`, `OPENHOI_ARMY_GROUP_UNIT_LIMIT`. Five where one is not given, which is the original's |
 | what raises or lowers it | three kinds of modifier: `corps_unit_limit`, `army_unit_limit`, `army_group_unit_limit`. From anything a modifier comes from - a triggered modifier, a law, a minister, a strategic resource - and from a technology, which gives its figure a level |
-| a division of one brigade takes no place | `OPENHOI_LONE_BRIGADE_TAKES_NO_PLACE = 1` in the same section |
+| a division of one brigade takes no place | the choice `lone_brigade_takes_no_place`, named under `with` in `common/openhoi_enhanced.txt` |
 
 A country's limit is the base and the **whole part** of what it has of the kind, and never less than one. The
 country asked is the commander's. A theatre has no limit. Nothing is detached when a limit falls. **The AI's own
@@ -104,12 +118,13 @@ and no effect, while BiceLib sets the same figures from Lua. Their names are in 
 the original finds them. **While a release plays on both engines the table is kept twice** - there and in
 `script/ai_variable.lua` - and the base twice, in `defines.lua` and as `G_BASE_COC_LIMIT`.
 
-**Two more, each one define** - not given, the original's rule:
+**Three more, each one choice** under `with` in `common/openhoi_enhanced.txt` - not named, the original's rule:
 
-| define | section | at 0 | on the original |
+| choice | was the define | named | on the original |
 | --- | --- | --- | --- |
-| `OPENHOI_AI_LENDS_UNITS` | `military` | an AI country lends no unit to whoever holds the ground it stands on. A unit on loan is still given back | `BytePatches.disableInterAiExpeditionaries`, which stops the giving back too |
-| `OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY` | `diplomacy` | a month of peace hands no war exhaustion to neutrality; the figure goes back to nought all the same. At war it gathers under `max_war_exhaustion` as always | `BytePatches.disableWarExhaustionNeutralityReset`, which sets the figure to nought every month |
+| `ai_lends_no_units` | `OPENHOI_AI_LENDS_UNITS = 0` | an AI country lends no unit to whoever holds the ground it stands on. A unit on loan is still given back | `BytePatches.disableInterAiExpeditionaries`, which stops the giving back too |
+| `no_exhaustion_to_neutrality` | `OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY = 0` | a month of peace hands no war exhaustion to neutrality; the figure goes back to nought all the same. At war it gathers under `max_war_exhaustion` as always | `BytePatches.disableWarExhaustionNeutralityReset`, which sets the figure to nought every month |
+| `sub_surprise_per_ship` | `OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SHIP = 1` | each attacking submarine rolls `NAVAL_COMBAT_SUB_SURPRISE_CHANCE` for itself in a sea battle's first round, and only those that win have the bonus. **The mod does not name it** | one roll a fleet, and the bonus for every submarine of the attacking side; nothing of BiceLib's changes it |
 
 ### What a unit type is to the AI
 
@@ -452,7 +467,7 @@ province, and `BiceLib.Leaders.getLeaderDetails` on the original.
 | Stats | Setup, Statistics |
 | Options | Utility Options |
 | Help | Misc, Ministers + Buildings, National Focus |
-| Debug | Engine Profiler, Engine Fixes, Logs, UI Fonts |
+| Debug | Engine Profiler, Engine Fixes, Rule Choices, Logs, UI Fonts |
 
 **Engine Profiler** (`script/openhoi/windows/engine/profiler.lua`) is a page for OpenHOI3 alone, with nothing like
 it on the original: how long the game's hours take, step by step - an ordinary hour, an hour that turns a day, the
@@ -476,6 +491,15 @@ fixes act only as the files are read (`unit_figure_decimals`, `tech_repair_cost`
 set in the file and need a restart. What each fix does is a text of `localisation/openhoi/windows.csv`,
 `OPENHOI_FIX_` and the fix's name in capitals - **a new fix of the engine's needs its line there**, or its row has
 a name and no description.
+
+**Rule Choices** (`script/openhoi/windows/engine/choices.lua`) does the same for the rules that are the mod's choice
+and no fix (*Rules that are the mod's choice*, above): every choice with a tick box that switches it on or off in
+the game being played. It reads `choices` of `OpenHOI3.Rules()` and gives the engine's order
+`OpenHOI3.SetChoice(name, on)`. **A choice is off, the original's rule, unless it is ticked** - the other way round
+from a fix - and every one can be switched; none needs a restart. As on Engine Fixes a change holds at once and is
+saved with the game, only the host may make it, and `common/openhoi_enhanced.txt` is not touched: what it names
+under `with` is what a new game starts with. What each choice does is a text of `localisation/openhoi/windows.csv`,
+`OPENHOI_CHOICE_` and the choice's name in capitals - **a new choice of the engine's needs its line there**.
 
 **Logs** (`script/openhoi/windows/engine/logs.lua`) shows every line the engine logs, from its start - what
 `openhoi3.log` and `openhoi3_validation.log` in the logs folder are given - in one list that follows the newest line

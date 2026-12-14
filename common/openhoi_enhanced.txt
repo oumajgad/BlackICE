@@ -372,11 +372,43 @@
 # line in the production queue is priced - are switched on by their texts being in
 # localisation/openhoi/texts.csv, and are no fixes.
 #
-# Rules that are the mod's choice are not named here - they are data where their subject is, in
-# common/defines.lua: how many units a command may hold (OPENHOI_..._UNIT_LIMIT, with the unit_limit_ entries
-# that end common/triggered_modifiers.txt), whether the AI lends its units (OPENHOI_AI_LENDS_UNITS) and whether
-# war exhaustion is handed to neutrality at peace (OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY)
-# (docs/openhoi/README.md, "Rules that are the mod's choice").
+# Rules that are the mod's choice and no fix come in two kinds (docs/openhoi/README.md, "Rules that are the
+# mod's choice"). A figure is a define, data where its subject is, in common/defines.lua: how many units a
+# command may hold (OPENHOI_..._UNIT_LIMIT, with the unit_limit_ entries that end
+# common/triggered_modifiers.txt). A yes or no is a choice, named here under "with" - and the other way round
+# from a fix, a choice is OFF unless it is named:
+#
+#     with = { ai_lends_no_units lone_brigade_takes_no_place }
+#
+# The choices, by name:
+#
+#   ai_lends_no_units            an AI country lends no unit to whoever holds
+#                                the ground it stands on; a unit on loan is
+#                                still given back. BiceLib:
+#                                BytePatches.disableInterAiExpeditionaries,
+#                                which stops the giving back as well.
+#   lone_brigade_takes_no_place  a division of exactly one brigade takes no
+#                                place under its commander, whose units the
+#                                OPENHOI_..._UNIT_LIMIT defines limit.
+#   no_exhaustion_to_neutrality  a month of peace hands none of a country's
+#                                war exhaustion to its neutrality; the figure
+#                                goes back to nought all the same. BiceLib:
+#                                BytePatches.disableWarExhaustionNeutralityReset,
+#                                which sets the figure to nought every month.
+#   sub_surprise_per_ship        each attacking submarine rolls
+#                                NAVAL_COMBAT_SUB_SURPRISE_CHANCE for itself in
+#                                a sea battle's first round, and only those
+#                                that win have NAVAL_COMBAT_SUB_SURPRISE_BONUS;
+#                                the original rolls once a fleet and gives the
+#                                bonus to every submarine of the attacking side.
+#
+# Until 2026-12-14 these four were defines given as 0 or 1 (OPENHOI_AI_LENDS_UNITS,
+# OPENHOI_LONE_BRIGADE_TAKES_NO_PLACE, OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY,
+# OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SHIP). The engine reads none of them any more, and says so in its log
+# where a defines.lua still gives one.
+#
+# A submod's file takes "with" and "without" each for itself: one that says only one of the two leaves the
+# other as this file has it, and one that says a key sets it for both.
 #
 # Anything else written here is reported in OpenHOI3's log and ignored.
 # Saves of an enhanced game are kept apart, in "save games/openhoi".
@@ -395,3 +427,13 @@
 # A fix can be switched in a running game too, on the utility window's Engine Fixes page (Debug tab, host only);
 # that changes the game played and its saves, never this file.
 without = { air_defence_counts southern_seasons amphibious_defence sea_defence_counts }
+
+# The mod's choices (2026-12-14), as its defines had them until then: the AI lends no unit, a division of one
+# brigade takes no place under its commander, and a month of peace hands no war exhaustion to neutrality.
+# sub_surprise_per_ship is left out, as OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SHIP stood at 0: add its name to
+# roll the submarines' surprise each for itself.
+# A game already saved keeps the choices it was saved with, and a save from before 2026-12-14 names none: it
+# plays on WITHOUT them, the other way round from the fixes above.
+# A choice can be switched in a running game too, on the utility window's Rule Choices page (Debug tab, host
+# only); that changes the game played and its saves, never this file.
+with = { ai_lends_no_units lone_brigade_takes_no_place no_exhaustion_to_neutrality }

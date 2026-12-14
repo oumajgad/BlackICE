@@ -193,10 +193,8 @@ military = {
 	NAVAL_COMBAT_SUB_SURPRISE_CHANCE = 35, -- Chance of attacking subs getting a surprise bonus (%)
 	NAVAL_COMBAT_SUB_SURPRISE_BONUS = 10, -- Sub surprise attack bonus
 	NAVAL_COMBAT_SUB_SURPRISE_ROUNDS = 2, -- Combat rounds that the sub surprise chance lasts
-	-- OpenHOI3's enhanced engine alone: 1 rolls NAVAL_COMBAT_SUB_SURPRISE_CHANCE for each attacking submarine,
-	-- so only the subs that win their own roll get the bonus. 0, or without this line (and on the original), one
-	-- roll per fleet gives every sub on the attacking side the bonus.
-	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SHIP = 0,
+	-- OpenHOI3's enhanced engine alone: whether each attacking submarine rolls NAVAL_COMBAT_SUB_SURPRISE_CHANCE
+	-- for itself is the choice sub_surprise_per_ship in common/openhoi_enhanced.txt, and no define.
 	AIR_COMBAT_ON_BOMBING = -0.4,
 	BASE_PROXIMITY_BONUS = 0.1,
 	INTERCEPT_ATTACK_BONUS = 0.1,
@@ -265,18 +263,16 @@ military = {
 	CAG_SHIP_ATTACK_STR_BONUS = 1.75, -- attack bonus if CAG attacks ships who are busy in combat
 	CAG_SHIP_ATTACK_ORG_BONUS = 1,
 	NEW_LEADER_ORG_HIT = 0.3,
-	-- The four below are read by OpenHOI3's enhanced engine alone; the original fetches its defines by name and
+	-- The three below are read by OpenHOI3's enhanced engine alone; the original fetches its defines by name and
 	-- never asks for them. How many land units a corps, an army and an army group may command. On the original
 	-- BiceLib is given the same figure as G_BASE_COC_LIMIT (script/ai_globals.lua): keep the two in step.
 	-- What raises them is at the end of common/triggered_modifiers.txt.
 	OPENHOI_CORPS_UNIT_LIMIT = 4,
 	OPENHOI_ARMY_UNIT_LIMIT = 4,
 	OPENHOI_ARMY_GROUP_UNIT_LIMIT = 4,
-	OPENHOI_LONE_BRIGADE_TAKES_NO_PLACE = 1, -- a division of one brigade takes no place under its commander
-	-- OpenHOI3's enhanced engine alone: 0 stops an AI country lending its units to whoever holds the ground they
-	-- stand on; a unit on loan is still given back. On the original: BytePatches.disableInterAiExpeditionaries,
-	-- which stops the giving back as well.
-	OPENHOI_AI_LENDS_UNITS = 0,
+	-- Whether a division of one brigade takes no place under its commander, and whether an AI country lends its
+	-- units, are choices in common/openhoi_enhanced.txt (lone_brigade_takes_no_place, ai_lends_no_units) and no
+	-- defines: a define holds a figure, a yes or no is named there.
 	-- OpenHOI3's enhanced engine alone, and only with the fix sea_defence_counts (common/openhoi_enhanced.txt):
 	-- the chance in a hundred that a ship avoids a shot its sea_defence meets. Every other shot at a ship is
 	-- avoided at CHANCE_TO_AVOID_HIT_AT_NO_DEF, as all are on the original. Without this line the engine takes
@@ -351,11 +347,9 @@ diplomacy = {
 	WARGOAL_ADD_COOLDOWN = 1, -- 1 month
 	LEND_LEASE_NEUTRALITY_LIMIT = 70,
 	LEND_LEASE_MAX_IC_LOW = 0.05,	-- bounds of % of our IC that we can share with LL. Interpolated by current neutrality vs LEND_LEASE_NEUTRALITY_LIMIT aspect.
-	LEND_LEASE_MAX_IC_HIGH = 0.9,
-	-- OpenHOI3's enhanced engine alone: 0 stops a month of peace handing a country's war exhaustion to its
-	-- neutrality; the figure goes back to nought all the same. On the original:
-	-- BytePatches.disableWarExhaustionNeutralityReset, which sets the figure to nought every month.
-	OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY = 0
+	LEND_LEASE_MAX_IC_HIGH = 0.9
+	-- OpenHOI3's enhanced engine alone: whether a month of peace hands war exhaustion to neutrality is the choice
+	-- no_exhaustion_to_neutrality in common/openhoi_enhanced.txt, and no define.
 },
 
 alignment = {

@@ -202,6 +202,7 @@ class OpenHoiTest(unittest.TestCase):
         cls.mod.write("interface/page.gui", element)
         cls.mod.write("common/openhoi_enhanced.txt",
                       "without = { southern_seasons }\nwithot = { debt_repaid }\n"
+                      "with = { sub_surprise_per_ship }\n"
                       "lua_encoding = \"game\"\n")
         cls.mod.write("common/openhoi_headless.txt", dedent("""
             player = GER
