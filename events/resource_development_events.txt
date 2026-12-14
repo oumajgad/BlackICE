@@ -6182,3 +6182,146 @@ country_event = {
 		6155 = { rare_materials = 0.15 }
 	}
 }
+#Central Industrial District (COP): Zaklady Poludniowe at Stalowa Wola, near Nisko, built from 1937 as a steelworks and gun factory; artillery production began in 1938. Stalowa Wola lies in the Lezajsk province on the map.
+country_event = {
+	id = 77986
+	fire_only_once = yes
+	trigger = {
+		tag = POL
+		controls = 2447
+		date = 1937.03.01
+	}
+	title = "The Central Industrial District"
+	desc = "Deputy Premier Kwiatkowski proposes to build a new industrial heart for Poland in the forks of the Vistula and San, far from the frontiers. Its first great works would be a steel mill and gun factory in the forest near Nisko."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Build Stalowa Wola"
+		any_country = {
+			limit = { tag = POL ai = no }
+			money = -2500
+			supplies = -8000
+		}
+		set_country_flag = pol_stalowa_wola
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Stalowa Wola in production, 1938.
+country_event = {
+	id = 77987
+	fire_only_once = yes
+	trigger = {
+		tag = POL
+		has_country_flag = pol_stalowa_wola
+		controls = 2447
+		date = 1938.09.01
+	}
+	title = "Stalowa Wola"
+	desc = "A new town has risen in the forest beside the Zaklady Poludniowe. The steelworks is in blast and the first guns are leaving the shops."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Excellent"
+		2447 = {
+			industry = 1
+			artillery_factory = 1
+		}
+	}
+}
+#COP aircraft plants: PZL Wytwornia Silnikow nr 2 (aero engines) at Rzeszow and PZL Wytwornia Plator nr 2 at Mielec, built 1937-38; Mielec began building PZL.37 Los bombers in 1939. Both lie in the Rzeszow province on the map.
+country_event = {
+	id = 77988
+	fire_only_once = yes
+	trigger = {
+		tag = POL
+		controls = 2507
+		date = 1937.06.01
+	}
+	title = "Aircraft Plants for the COP"
+	desc = "PZL wants new works inside the Central Industrial District: an engine factory at Rzeszow and an airframe plant at Mielec, to build the new Los bomber in numbers."
+	picture = "AircraftFactory"
+	option = {
+		name = "Build the plants"
+		any_country = {
+			limit = { tag = POL ai = no }
+			money = -2500
+			supplies = -8000
+		}
+		set_country_flag = pol_cop_aircraft
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Rzeszow and Mielec in production, 1939.
+country_event = {
+	id = 77989
+	fire_only_once = yes
+	trigger = {
+		tag = POL
+		has_country_flag = pol_cop_aircraft
+		controls = 2507
+		date = 1939.03.01
+	}
+	title = "Los Bombers from Mielec"
+	desc = "Engines from Rzeszow and airframes from Mielec: the first PZL.37 Los bombers built in the Central Industrial District are being delivered."
+	picture = "AircraftFactory"
+	option = {
+		name = "Excellent"
+		2507 = {
+			industry = 1
+			medium_aircraft_factory = 1
+		}
+	}
+}
+#COP ammunition and explosives plants: Pustkow (Debica province), Nowa Deba (Rzeszow province on the map) and Krasnik, built 1937-39.
+country_event = {
+	id = 77990
+	fire_only_once = yes
+	trigger = {
+		tag = POL
+		controls = 2570
+		controls = 2507
+		controls = 2331
+		date = 1938.06.01
+	}
+	title = "Ammunition for the COP"
+	desc = "The army wants explosives and shell-filling plants out of reach of German bombers: at Pustkow, at Nowa Deba and at Krasnik."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Build the plants"
+		any_country = {
+			limit = { tag = POL ai = no }
+			money = -1500
+			supplies = -6000
+		}
+		2570 = { supplies_factory = 1 }
+		2507 = { supplies_factory = 1 }
+		2331 = { supplies_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Roznow dam on the Dunajec (about 50 MW), begun in 1935 and completed in 1941 under German occupation. Roznow lies in the Bochnia province on the map.
+country_event = {
+	id = 77991
+	fire_only_once = yes
+	trigger = {
+		controls = 2634
+		date = 1941.07.01
+	}
+	title = "The Roznow Dam"
+	desc = "The great dam across the Dunajec at Roznow is finished, and its turbines are feeding power into the grid."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		2634 = { energy = 0.2 }
+	}
+}
