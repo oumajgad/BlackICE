@@ -1,0 +1,153 @@
+# The restructuring window: three or more selected units standing together dealt out again as units of one template.
+# OpenHOI3's enhanced mode brings it up from the multi-unit panel's reorganise button (reorganizebutton,
+# interface/unitpanel.gui), which the original greys for more than two units. Read by OpenHOI3 alone: the original does
+# not open this folder. See OpenHOI3's docs/mechanics/restructure.md.
+#
+# The engine finds every element by its name and writes only names the game has and figures; every word is this
+# file's or localisation/openhoi/texts.csv's (OPENHOI_RESTRUCTURE_...).
+#
+#   available_list     what the selected units hold that may be moved, a line (openhoi_restructure_entry) a type
+#   group_headquarters the tick: the brigades of the combined arms base groups - the division headquarters - a line a
+#                      group, and a place of the template any brigade of that group
+#   template_list      the template, a line (openhoi_restructure_template_entry) for each thing a unit of it holds
+#   size               the template's brigades over the most a division may have
+#   combined_arms      the combined arms bonus a unit of the template would have
+#   units              how many units are to be formed over how many the selection is enough for
+#   units_fewer, units_more, units_most   one fewer, one more (five with Ctrl), and as many as there is enough for
+#   summary            what the order would do: OPENHOI_RESTRUCTURE_SUMMARY, or ..._SUMMARY_NONE with nothing to form
+#   destination        the neighbouring province the units formed are sent to once they are formed - its name, or
+#                      OPENHOI_RESTRUCTURE_STAY while they stay where they are
+#   destination_previous, destination_next   the choice before and the next: staying, then each neighbour the units may
+#                      step into, round the compass
+#   execute            the order
+#
+# group_headquarters, size and combined_arms, and the element of each one's name with _label after it, are hidden for
+# fleets and air units; destination, its two buttons, destination_label and destination_bg for air units.
+#
+# A line's button is coloured by its type's combined arms group as the brigade builder's lines are, and from the same
+# pictures: color_of names the builder's sprite, GFX_brigade_listbutton (interface/country_production.gfx), and a
+# line of the Nth group of common/combined_arms.txt is painted in the colour of GFX_brigade_listbutton<N>'s picture.
+# So the colours are kept in those sprites alone, and nothing here has to follow a change to them.
+#
+# Without the window and both kinds of line there is no restructuring, and the button stays the original's.
+guiTypes = {
+	windowType = {
+		name = "openhoi_restructure_window"
+		backGround = "background"
+		position = { x = 400 y = 118 }
+		size = { x = 780 y = 476 }
+		moveable = 1
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+
+		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 780 y = 476 } raised_border = yes } }
+		iconType = { name = "title_bar" position = { x = 10 y = 10 } built_in = { style = header size = { x = 760 y = 24 } } }
+		instantTextBoxType = { name = "title" position = { x = 10 y = 14 } font = "Arial12_bold" text = "OPENHOI_RESTRUCTURE_TITLE" maxWidth = 760 maxHeight = 20 format = centre }
+		guiButtonType = {
+			name = "closebutton"
+			position = { x = 746 y = 12 }
+			built_in = { style = button size = { x = 22 y = 20 } }
+			buttonText = "X"
+			buttonFont = "Arial12_bold_black"
+			clicksound = close_window
+		}
+
+		# Left: what there is.
+		instantTextBoxType = { name = "available_label" position = { x = 14 y = 44 } font = "Arial12_bold_black" text = "OPENHOI_RESTRUCTURE_AVAILABLE" maxWidth = 290 maxHeight = 18 }
+		checkboxType = { name = "group_headquarters" position = { x = 14 y = 60 } quadTextureSprite = "GFX_checkbox_square" }
+		instantTextBoxType = { name = "group_headquarters_label" position = { x = 44 y = 69 } font = "Arial12_bold_black" text = "OPENHOI_RESTRUCTURE_GROUP" maxWidth = 260 maxHeight = 18 }
+		iconType = { name = "available_bg" position = { x = 14 y = 92 } built_in = { style = field size = { x = 292 y = 364 } } }
+		listboxType = {
+			name = "available_list"
+			position = { x = 16 y = 94 }
+			backGround = ""
+			size = { x = 270 y = 360 }
+			orientation = "UPPER_LEFT"
+			spacing = 0
+			scrollbartype = "standardlistbox_slider"
+			borderSize = { x = 0 y = 0 }
+		}
+
+		# Middle: the template.
+		instantTextBoxType = { name = "template_label" position = { x = 320 y = 44 } font = "Arial12_bold_black" text = "OPENHOI_RESTRUCTURE_TEMPLATE" maxWidth = 230 maxHeight = 18 }
+		instantTextBoxType = { name = "size_label" position = { x = 320 y = 69 } font = "Arial12_black" text = "OPENHOI_RESTRUCTURE_SIZE" maxWidth = 70 maxHeight = 18 }
+		instantTextBoxType = { name = "size" position = { x = 384 y = 69 } font = "Arial12_bold_black" text = "" maxWidth = 40 maxHeight = 18 }
+		instantTextBoxType = { name = "combined_arms_label" position = { x = 426 y = 69 } font = "Arial12_black" text = "OPENHOI_RESTRUCTURE_COMBINED_ARMS" maxWidth = 100 maxHeight = 18 }
+		instantTextBoxType = { name = "combined_arms" position = { x = 520 y = 69 } font = "Arial12_bold_black" text = "" maxWidth = 40 maxHeight = 18 }
+		iconType = { name = "template_bg" position = { x = 320 y = 92 } built_in = { style = field size = { x = 236 y = 364 } } }
+		listboxType = {
+			name = "template_list"
+			position = { x = 322 y = 94 }
+			backGround = ""
+			size = { x = 214 y = 360 }
+			orientation = "UPPER_LEFT"
+			spacing = 0
+			scrollbartype = "standardlistbox_slider"
+			borderSize = { x = 0 y = 0 }
+		}
+
+		# Right: how many, what it comes to, and the order.
+		instantTextBoxType = { name = "units_label" position = { x = 570 y = 44 } font = "Arial12_bold_black" text = "OPENHOI_RESTRUCTURE_UNITS" maxWidth = 196 maxHeight = 18 }
+		guiButtonType = { name = "units_fewer" position = { x = 570 y = 62 } built_in = { style = button size = { x = 26 y = 24 } } buttonText = "-" buttonFont = "Arial12_bold_black" }
+		iconType = { name = "units_bg" position = { x = 600 y = 62 } built_in = { style = field size = { x = 76 y = 24 } } }
+		instantTextBoxType = { name = "units" position = { x = 600 y = 67 } font = "Arial12_bold_black" text = "" maxWidth = 76 maxHeight = 18 format = centre }
+		guiButtonType = { name = "units_more" position = { x = 680 y = 62 } built_in = { style = button size = { x = 26 y = 24 } } buttonText = "+" buttonFont = "Arial12_bold_black" }
+		guiButtonType = { name = "units_most" position = { x = 710 y = 62 } built_in = { style = button size = { x = 56 y = 24 } } buttonText = "OPENHOI_RESTRUCTURE_MOST" buttonFont = "Arial12_bold_black" }
+		iconType = { name = "summary_bg" position = { x = 570 y = 92 } built_in = { style = row size = { x = 196 y = 270 } } }
+		instantTextBoxType = { name = "summary" position = { x = 576 y = 100 } font = "Arial12_black" text = "" maxWidth = 178 maxHeight = 254 }
+		instantTextBoxType = { name = "destination_label" position = { x = 570 y = 370 } font = "Arial12_bold_black" text = "OPENHOI_RESTRUCTURE_DESTINATION" maxWidth = 196 maxHeight = 18 }
+		guiButtonType = { name = "destination_previous" position = { x = 570 y = 388 } built_in = { style = button size = { x = 26 y = 24 } } buttonText = "<" buttonFont = "Arial12_bold_black" }
+		iconType = { name = "destination_bg" position = { x = 600 y = 388 } built_in = { style = field size = { x = 136 y = 24 } } }
+		instantTextBoxType = { name = "destination" position = { x = 600 y = 393 } font = "Arial12_bold_black" text = "" maxWidth = 136 maxHeight = 18 format = centre }
+		guiButtonType = { name = "destination_next" position = { x = 740 y = 388 } built_in = { style = button size = { x = 26 y = 24 } } buttonText = ">" buttonFont = "Arial12_bold_black" }
+		guiButtonType = {
+			name = "execute"
+			position = { x = 570 y = 422 }
+			built_in = { style = button size = { x = 196 y = 34 } color = { r = 150 g = 170 b = 96 } }
+			buttonText = "OPENHOI_RESTRUCTURE_EXECUTE"
+			buttonFont = "Arial12_bold_black"
+		}
+	}
+
+	# A line of the left list. A click on select adds one of it to the template; greyed where no more may be added.
+	# The counter stands as in the brigade builder's lines (brigade_entry_3, interface/brigaderbuilder.gui).
+	windowType = {
+		name = "openhoi_restructure_entry"
+		backGround = ""
+		position = { x = 0 y = 0 }
+		size = { x = 270 y = 24 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+
+		guiButtonType = { name = "select" position = { x = 0 y = 0 } built_in = { style = row size = { x = 270 y = 23 } color_of = "GFX_brigade_listbutton" } buttonText = "" buttonFont = "Arial12" }
+		iconType = { name = "counter_type" spriteType = "GFX_temp_unit_icon" position = { x = -15 y = -12 } orientation = "UPPER_LEFT" }
+		iconType = { name = "counter_size" spriteType = "GFX_counter_size" position = { x = -5 y = -2 } orientation = "UPPER_LEFT" }
+		instantTextBoxType = { name = "name" position = { x = 30 y = 3 } font = "Arial12_bold_black" borderSize = { x = 4 y = 2 } text = "" maxWidth = 176 maxHeight = 16 fixedsize = yes orientation = "UPPER_LEFT" }
+		instantTextBoxType = { name = "count" position = { x = 204 y = 3 } font = "Arial12_bold_black" borderSize = { x = 4 y = 2 } text = "" maxWidth = 62 maxHeight = 16 fixedsize = yes format = right orientation = "UPPER_LEFT" }
+	}
+
+	# A line of the template's list. A click on remove takes one of it out of the template.
+	windowType = {
+		name = "openhoi_restructure_template_entry"
+		backGround = ""
+		position = { x = 0 y = 0 }
+		size = { x = 214 y = 24 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+
+		guiButtonType = { name = "remove" position = { x = 0 y = 0 } built_in = { style = row size = { x = 214 y = 23 } color_of = "GFX_brigade_listbutton" } buttonText = "" buttonFont = "Arial12" }
+		iconType = { name = "counter_type" spriteType = "GFX_temp_unit_icon" position = { x = -15 y = -12 } orientation = "UPPER_LEFT" }
+		iconType = { name = "counter_size" spriteType = "GFX_counter_size" position = { x = -5 y = -2 } orientation = "UPPER_LEFT" }
+		instantTextBoxType = { name = "name" position = { x = 30 y = 3 } font = "Arial12_bold_black" borderSize = { x = 4 y = 2 } text = "" maxWidth = 146 maxHeight = 16 fixedsize = yes orientation = "UPPER_LEFT" }
+		instantTextBoxType = { name = "count" position = { x = 174 y = 3 } font = "Arial12_bold_black" borderSize = { x = 4 y = 2 } text = "" maxWidth = 36 maxHeight = 16 fixedsize = yes format = right orientation = "UPPER_LEFT" }
+	}
+}

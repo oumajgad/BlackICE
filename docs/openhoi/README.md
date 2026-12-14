@@ -263,6 +263,33 @@ box; that entry carries a comment saying so, and the row's x = 305 to 326 is the
 with the row if the row is laid out anew. Its texts are `OPENHOI_DECISION_ALERT_ON`, `_OFF` and `_ALL` in
 `localisation/openhoi/windows.csv`.
 
+**The restructuring window** (`interface/openhoi/restructure.gui`, since 2026-12-13): with three or more of the
+player's units selected in one province - divisions and headquarters, or fleets, or air units - OpenHOI3 makes the
+multi-unit panel's reorganise button live, which the original greys for more than two, and brings up
+`openhoi_restructure_window`. On the left what the units hold, a line a brigade type; a click puts it into the
+template in the middle; on the right how many units of that template to form, what that would do, and the button.
+The units that already hold most of the template become it and keep their names and leaders; what is left over stays
+where it is or goes to another selected unit with room. Three things are the mod's:
+
+- **The window and its two kinds of line** (`openhoi_restructure_entry`, `openhoi_restructure_template_entry`): the
+  file's own comments list the element names. Without all three there is no restructuring.
+- **The lines' colours** are not kept here at all: a line's button says `color_of = "GFX_brigade_listbutton"`, and
+  a line of the Nth group of `common/combined_arms.txt` is painted in the colour of the brigade builder's own
+  picture for it, `GFX_brigade_listbutton<N>` (`interface/country_production.gfx`). **A group added there needs only
+  that sprite**, which the builder wants anyway; a picture changed changes both windows.
+- **The words**: `OPENHOI_RESTRUCTURE_...` in `localisation/openhoi/texts.csv`; `OPENHOI_RESTRUCTURE_SUMMARY` takes
+  `$FORMED$`, `$KEPT$`, `$NEW$`, `$MOVED$`, `$LEFT$`, `$SPARE$` and `$EMPTIED$`.
+
+The tick "Group the division headquarters" takes every brigade of a combined arms group that says `base = yes` as one
+line - the four headquarters groups here, some 825 unit types - and a place of the template for such a group is filled
+by any brigade of it. A brigade whose type says `is_buildable = no`, and the first brigade of a corps or anything
+higher, are never moved and are in no list. The rules are in OpenHOI3's `docs/mechanics/restructure.md`.
+
+Above the button, `destination` with `destination_previous` and `destination_next` chooses a neighbouring province:
+the units of the template are ordered there as soon as they are formed, as a click on the map would order them, and
+what is left outside the template stays. The buttons step through "Stay here" (`OPENHOI_RESTRUCTURE_STAY`) and each
+neighbour the units may step into, round the compass. Hidden for air units.
+
 **The decision list's groups** - OpenHOI3 has them since 2026-12-08; **BlackICE declares none yet**, so its list is
 the flat one. A mod turns them on by declaring a header, the window `openhoi_decision_group`, in a file of
 `interface/openhoi/`: a `toggle` button that folds the group, a `name` text and optionally a `count` text and an
@@ -519,7 +546,8 @@ red of a unit without a commander, which is marked with `!` in the tree instead.
   `built_in = { style = panel size = { x = 300 y = 120 } color = { r = 0 g = 255 b = 0 } }` in place of a
   `spriteType`: OpenHOI3 paints it, with no texture and no `.gfx` entry. The styles are `flat`, `panel`, `button`,
   `row`, `header`, `divider`, `frame` and `field`; `interface/openhoi/builtin_styles.txt` may change them or add
-  more. `interface/openhoi/builtin_sample.gui` shows every one (`--window=openhoi_builtin_sample`). The rules are in
+  more. In place of `color`, `color_of = "GFX_some_sprite"` takes the colour of that sprite's picture, so a colour
+  that already lives in a texture is not written down a second time. `interface/openhoi/builtin_sample.gui` shows every one (`--window=openhoi_builtin_sample`). The rules are in
   OpenHOI3's `docs/mechanics/builtin.md`.
 - **Tables in tooltips** - the battle unit tooltip's figures and damage, the production queue's cost block - are drawn
   by OpenHOI3 in seven more built-in styles, which the same `builtin_styles.txt` may change: `table_header`,
