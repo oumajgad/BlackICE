@@ -662,6 +662,73 @@ light_naval_guns = {
 	folder = smallship_folder
 	can_upgrade = no
 }
+small_ship_torpedo_upgrade = {
+
+	allow = {
+		or = {
+			and = {
+				small_ship_torpedo_upgrade = 0
+				torpedo_upgrade = 1
+				not = { torpedo_upgrade = 2}
+			}
+			and = {
+				small_ship_torpedo_upgrade = 1
+				torpedo_upgrade = 2
+				not = { torpedo_upgrade = 3}
+			}
+			and = {
+				small_ship_torpedo_upgrade = 2
+				torpedo_upgrade = 3
+				not = { torpedo_upgrade = 4}
+			}
+			and = {
+				small_ship_torpedo_upgrade = 3
+				torpedo_upgrade = 4
+				not = { torpedo_upgrade = 5}
+			}
+			and = {
+				small_ship_torpedo_upgrade = 4
+				torpedo_upgrade = 5
+				not = { torpedo_upgrade = 6}
+			}
+			and = {
+				small_ship_torpedo_upgrade = 5
+				torpedo_upgrade = 6
+			}
+		}
+	}
+
+	# 4%
+	destroyer_actual = {
+		openhoi_torpedo_attack = 1
+		openhoi_torpedo_distance = 1
+	}
+	torpedo_boat = {
+		openhoi_torpedo_attack = 1
+		openhoi_torpedo_distance = 1
+	}
+	motor_torpedo_boat = {
+		openhoi_torpedo_attack = 1
+		openhoi_torpedo_distance = 1
+	}
+
+	research_bonus_from = {
+		naval_engineering = 0.3
+		destroyer_practical = 0.1
+		naval_doctrine_practical = 0.2
+	}
+
+	on_completion = naval_engineering
+
+	difficulty = 1
+
+	start_year = 1918
+	first_offset = 1934
+	additional_offset = 4
+	max_level = 6
+	folder = smallship_folder
+}
+
 light_warship_engine = {
 
 	allow = {
@@ -2356,6 +2423,68 @@ light_cruiser_naval_guns = {
 	folder = cruiser_folder
 	can_upgrade = no
 }
+cruiser_torpedo_upgrade = {
+
+	allow = {
+		or = {
+			and = {
+				cruiser_torpedo_upgrade = 0
+				torpedo_upgrade = 1
+				not = { torpedo_upgrade = 2}
+			}
+			and = {
+				cruiser_torpedo_upgrade = 1
+				torpedo_upgrade = 2
+				not = { torpedo_upgrade = 3}
+			}
+			and = {
+				cruiser_torpedo_upgrade = 2
+				torpedo_upgrade = 3
+				not = { torpedo_upgrade = 4}
+			}
+			and = {
+				cruiser_torpedo_upgrade = 3
+				torpedo_upgrade = 4
+				not = { torpedo_upgrade = 5}
+			}
+			and = {
+				cruiser_torpedo_upgrade = 4
+				torpedo_upgrade = 5
+				not = { torpedo_upgrade = 6}
+			}
+			and = {
+				cruiser_torpedo_upgrade = 5
+				torpedo_upgrade = 6
+			}
+		}
+	}
+
+	light_cruiser = {
+		openhoi_torpedo_attack = 1
+		openhoi_torpedo_distance = 1
+	}
+	heavy_cruiser = {
+		openhoi_torpedo_attack = 1
+		openhoi_torpedo_distance = 1
+	}
+
+	research_bonus_from = {
+		naval_engineering = 0.15
+		cruiser_practical = 0.15
+		naval_doctrine_practical = 0.45
+	}
+
+	on_completion = naval_engineering
+
+	difficulty = 1
+
+	start_year = 1918
+	first_offset = 1934
+	additional_offset = 1
+	max_level = 6
+	folder = cruiser_folder
+}
+
 cruiser_naval_guns_AP_ammo = {
 
 	allow = {
@@ -11599,39 +11728,39 @@ torpedo_upgrade = {
 	}
 
 	# 4%
-	destroyer_actual = {
-		sea_attack = 1
-		convoy_attack = 0.15
-		max_strength = 0.5
-		positioning = 0.001
-		distance = 0.002
-	}
-	torpedo_boat = {
-		sea_attack = 1
-		convoy_attack = 0.15
-		max_strength = 1
-		positioning = 0.005
-		distance = 0.002
-	}
-	motor_torpedo_boat = {
-		sea_attack = 0.4
-		convoy_attack = 0.1
-		max_strength = 0.5
-		positioning = 0.005
-		distance = 0.002
-	}
-	light_cruiser = {
-		sea_attack = 1
-		convoy_attack = 0.15
-		max_strength = 0.5
-		positioning = 0.001
-	}
-	heavy_cruiser = {
-		sea_attack = 1
-		convoy_attack = 0.15
-		max_strength = 0.5
-		positioning = 0.001
-	}
+	#destroyer_actual = {
+	#	sea_attack = 1
+	#	convoy_attack = 0.15
+	#	max_strength = 0.5
+	#	positioning = 0.001
+	#	distance = 0.002
+	#}
+	#torpedo_boat = {
+	#	sea_attack = 1
+	#	convoy_attack = 0.15
+	#	max_strength = 1
+	#	positioning = 0.005
+	#	distance = 0.002
+	#}
+	#motor_torpedo_boat = {
+	#	sea_attack = 0.4
+	#	convoy_attack = 0.1
+	#	max_strength = 0.5
+	#	positioning = 0.005
+	#	distance = 0.002
+	#}
+	#light_cruiser = {
+	#	sea_attack = 1
+	#	convoy_attack = 0.15
+	#	max_strength = 0.5
+	#	positioning = 0.001
+	#}
+	#heavy_cruiser = {
+	#	sea_attack = 1
+	#	convoy_attack = 0.15
+	#	max_strength = 0.5
+	#	positioning = 0.001
+	#}
 
 	research_bonus_from = {
 		submarine_engineering = 0.1
@@ -11730,46 +11859,28 @@ submarine_torpedo = {
 
 	# 4%
 	coastal_submarine = {
-		sea_attack = 0.2
-		convoy_attack = 0.1
-		positioning = 0.018
-		max_strength = 1
-		distance = 0.01
+		openhoi_torpedo_attack = 1
+		openhoi_torpedo_distance = 1
 	}
 	submarine = {
-		sea_attack = 0.3
-		convoy_attack = 0.07
-		positioning = 0.018
-		max_strength = 1
-		distance = 0.01
+		openhoi_torpedo_attack = 1
+		openhoi_torpedo_distance = 1
 	}
 	long_range_submarine = {
-		sea_attack = 0.3
-		convoy_attack = 0.1
-		positioning = 0.018
-		max_strength = 1.5
-		distance = 0.01
+		openhoi_torpedo_attack = 1
+		openhoi_torpedo_distance = 1
 	}
 	electro_submarine = {
-		sea_attack = 0.3
-		convoy_attack = 0.15
-		positioning = 0.018
-		max_strength = 1.5
-		distance = 0.01
+		openhoi_torpedo_attack = 1
+		openhoi_torpedo_distance = 1
 	}
 	nuclear_submarine = {
-		sea_attack = 1
-		convoy_attack = 0.15
-		positioning = 0.018
-		max_strength = 1.5
-		distance = 0.01
+		openhoi_torpedo_attack = 1
+		openhoi_torpedo_distance = 1
 	}
 	fra_surcouf = {
-		sea_attack = 0.3
-		convoy_attack = 0.1
-		positioning = 0.018
-		max_strength = 1.5
-		distance = 0.01
+		openhoi_torpedo_attack = 1
+		openhoi_torpedo_distance = 1
 	}
 
 	research_bonus_from = {
@@ -11822,39 +11933,39 @@ torpedo_warhead = {
 	}
 
 	# 1%
-	coastal_submarine = {
-		max_strength = 1.5
-	}
-	submarine = {
-		max_strength = 2
-	}
-	long_range_submarine = {
-		max_strength = 3.1
-	}
-	electro_submarine = {
-		max_strength = 3.1
-	}
-	nuclear_submarine = {
-		max_strength = 3.5
-	}
-	fra_surcouf = {
-		max_strength = 3.1
-	}
-	torpedo_boat = {
-		max_strength = 1
-	}
-	motor_torpedo_boat = {
-		max_strength = 1
-	}
-	destroyer_actual = {
-		max_strength = 1
-	}
-	light_cruiser = {
-		max_strength = 1
-	}
-	heavy_cruiser = {
-		max_strength = 1
-	}
+	#coastal_submarine = {
+	#	max_strength = 1.5
+	#}
+	#submarine = {
+	#	max_strength = 2
+	#}
+	#long_range_submarine = {
+	#	max_strength = 3.1
+	#}
+	#electro_submarine = {
+	#	max_strength = 3.1
+	#}
+	#nuclear_submarine = {
+	#	max_strength = 3.5
+	#}
+	#fra_surcouf = {
+	#	max_strength = 3.1
+	#}
+	#torpedo_boat = {
+	#	max_strength = 1
+	#}
+	#motor_torpedo_boat = {
+	#	max_strength = 1
+	#}
+	#destroyer_actual = {
+	#	max_strength = 1
+	#}
+	#light_cruiser = {
+	#	max_strength = 1
+	#}
+	#heavy_cruiser = {
+	#	max_strength = 1
+	#}
 
 	research_bonus_from = {
 		submarine_engineering = 0.4
@@ -11904,50 +12015,50 @@ torpedo_targeting = {
 	}
 
 	# 1%
-	coastal_submarine = {
-		sea_attack = 0.4
-		convoy_attack = 0.1
-	}
-	submarine = {
-		sea_attack = 0.55
-		convoy_attack = 0.15
-	}
-	long_range_submarine = {
-		sea_attack = 0.6
-		convoy_attack = 0.15
-	}
-	electro_submarine = {
-		sea_attack = 0.65
-		convoy_attack = 0.25
-	}
-	nuclear_submarine = {
-		sea_attack = 1
-		convoy_attack = 0.35
-	}
-	fra_surcouf = {
-		sea_attack = 0.6
-		convoy_attack = 0.15
-	}
-	torpedo_boat = {
-		sea_attack = 1
-		convoy_attack = 0.35
-	}
-	motor_torpedo_boat = {
-		sea_attack = 0.8
-		convoy_attack = 0.2
-	}
-	destroyer_actual = {
-		sea_attack = 1
-		convoy_attack = 0.35
-	}
-	light_cruiser = {
-		sea_attack = 1
-		convoy_attack = 0.35
-	}
-	heavy_cruiser = {
-		sea_attack = 1
-		convoy_attack = 0.35
-	}
+	#coastal_submarine = {
+	#	sea_attack = 0.4
+	#	convoy_attack = 0.1
+	#}
+	#submarine = {
+	#	sea_attack = 0.55
+	#	convoy_attack = 0.15
+	#}
+	#long_range_submarine = {
+	#	sea_attack = 0.6
+	#	convoy_attack = 0.15
+	#}
+	#electro_submarine = {
+	#	sea_attack = 0.65
+	#	convoy_attack = 0.25
+	#}
+	#nuclear_submarine = {
+	#	sea_attack = 1
+	#	convoy_attack = 0.35
+	#}
+	#fra_surcouf = {
+	#	sea_attack = 0.6
+	#	convoy_attack = 0.15
+	#}
+	#torpedo_boat = {
+	#	sea_attack = 1
+	#	convoy_attack = 0.35
+	#}
+	#motor_torpedo_boat = {
+	#	sea_attack = 0.8
+	#	convoy_attack = 0.2
+	#}
+	#destroyer_actual = {
+	#	sea_attack = 1
+	#	convoy_attack = 0.35
+	#}
+	#light_cruiser = {
+	#	sea_attack = 1
+	#	convoy_attack = 0.35
+	#}
+	#heavy_cruiser = {
+	#	sea_attack = 1
+	#	convoy_attack = 0.35
+	#}
 
 
 	research_bonus_from = {
@@ -11997,42 +12108,42 @@ torpedo_propulsion = {
 		#}
 	}
 
-	coastal_submarine = {
-		distance = 0.01
-	}
-	submarine = {
-		distance = 0.01
-	}
-	long_range_submarine = {
-		distance = 0.01
-	}
-	electro_submarine = {
-		distance = 0.01
-	}
-	nuclear_submarine = {
-		distance = 0.01
-	}
-	fra_surcouf = {
-		distance = 0.01
-	}
-	torpedo_boat = {
-		positioning = 0.005
-		distance = 0.003
-	}
-	motor_torpedo_boat = {
-		positioning = 0.005
-		distance = 0.003
-	}
-	destroyer_actual = {
-		positioning = 0.001
-		distance = 0.003
-	}
-	light_cruiser = {
-		positioning = 0.001
-	}
-	heavy_cruiser = {
-		positioning = 0.001
-	}
+	#coastal_submarine = {
+	#	distance = 0.01
+	#}
+	#submarine = {
+	#	distance = 0.01
+	#}
+	#long_range_submarine = {
+	#	distance = 0.01
+	#}
+	#electro_submarine = {
+	#	distance = 0.01
+	#}
+	#nuclear_submarine = {
+	#	distance = 0.01
+	#}
+	#fra_surcouf = {
+	#	distance = 0.01
+	#}
+	#torpedo_boat = {
+	#	positioning = 0.005
+	#	distance = 0.003
+	#}
+	#motor_torpedo_boat = {
+	#	positioning = 0.005
+	#	distance = 0.003
+	#}
+	#destroyer_actual = {
+	#	positioning = 0.001
+	#	distance = 0.003
+	#}
+	#light_cruiser = {
+	#	positioning = 0.001
+	#}
+	#heavy_cruiser = {
+	#	positioning = 0.001
+	#}
 
 	research_bonus_from = {
 		submarine_engineering = 0.4

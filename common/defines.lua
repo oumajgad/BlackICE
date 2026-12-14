@@ -200,7 +200,7 @@ military = {
 	-- OpenHOI3's enhanced engine alone: torpedoes and armour at sea. A ship's openhoi_torpedo_attack,
 	-- openhoi_torpedo_defence and openhoi_torpedo_distance, and its naval_ap_attack and naval_armor_value, are in its unit file
 	-- and raised by technologies like any figure; these tune how they fight. 0 everywhere for now.
-	OPENHOI_TORPEDO_ROUNDS = 0, -- rounds of a battle a ship may fire torpedoes in (0 = no limit)
+	OPENHOI_TORPEDO_ROUNDS = 3, -- rounds of a battle a ship may fire torpedoes in (0 = no limit)
 	OPENHOI_TORPEDO_STR_DICE_SIZE = 0, -- strength die of a torpedo hit (0 = NAVAL_COMBAT_STR_DICE_SIZE)
 	OPENHOI_TORPEDO_ORG_DICE_SIZE = 0, -- organisation die of a torpedo hit (0 = NAVAL_COMBAT_ORG_DICE_SIZE)
 	OPENHOI_TORPEDO_CRITICAL_HIT_DAMAGE_CHANCE = 0, -- chance (%) of a torpedo's critical hit
