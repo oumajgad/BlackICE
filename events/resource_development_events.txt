@@ -6694,3 +6694,82 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#O'okiep Copper Company: formed in 1937 to reopen the old Cape Copper Company mines in Namaqualand; production from 1940 (~9 kt Cu a year, estimate). O'okiep lies in the Springbok province.
+country_event = {
+	id = 78250
+	fire_only_once = yes
+	trigger = {
+		controls = 7983
+		date = 1940.01.01
+	}
+	title = "O'okiep Copper"
+	desc = "The new O'okiep Copper Company has dewatered the old Namaqualand mines and its concentrator is running. Copper ore is moving down the narrow-gauge line to Port Nolloth again."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		7983 = {
+			metal = 1.0
+			steel_factory = 1
+		}
+	}
+}
+#Far West Rand: the dolomite was conquered by cementation shaft sinking; Venterspost began milling in 1939 and Blyvooruitzicht in 1942 (~0.3 Moz a year by the mid-1940s, estimate). Carletonville lies in the Mafikeng province.
+country_event = {
+	id = 78251
+	fire_only_once = yes
+	trigger = {
+		controls = 10426
+		date = 1940.01.01
+	}
+	title = "The Far West Rand"
+	desc = "The first mines beyond the dolomite of the West Wits line are hoisting ore. Venterspost is milling, and Blyvooruitzicht is sinking its shafts."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		10426 = { rare_materials = 1.0 }
+	}
+}
+#Marmon-Herrington armoured cars: South African Reconnaissance Vehicles built from 1940 on Ford chassis, with armour from ISCOR plate and hulls assembled by Dorman Long and the railway workshops on the Rand.
+country_event = {
+	id = 78252
+	fire_only_once = yes
+	trigger = {
+		tag = SAF
+		war = yes
+		controls = 7978
+		date = 1940.06.01
+	}
+	title = "South African Armoured Cars"
+	desc = "The Union has no tanks and cannot buy them. But Ford chassis, ISCOR plate and the engineering shops of the Rand could build armoured cars of our own."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Build them on the Rand"
+		any_country = {
+			limit = { tag = SAF ai = no }
+			money = -500
+			supplies = -2000
+		}
+		7978 = { automotive_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Firestone's Harbel plantation (Monrovia province): planted from 1926, it came into full tapping around 1940, when war demand for natural rubber rose; it then becomes a tradeable rubber source.
+country_event = {
+	id = 78253
+	fire_only_once = yes
+	trigger = {
+		controls = 9952
+		date = 1940.06.01
+	}
+	title = "Firestone Taps the New Trees"
+	desc = "The millions of rubber trees planted at Harbel in the late 1920s are now in full tapping. Latex and crepe rubber are leaving Monrovia for America in quantity."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		9952 = { rubber_building = 1 }
+	}
+}
