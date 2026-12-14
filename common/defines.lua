@@ -196,7 +196,7 @@ military = {
 	-- OpenHOI3's enhanced engine alone: 1 rolls NAVAL_COMBAT_SUB_SURPRISE_CHANCE for each attacking submarine,
 	-- so only the subs that win their own roll get the bonus. 0, or without this line (and on the original), one
 	-- roll per fleet gives every sub on the attacking side the bonus.
-	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SHIP = 1,
+	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SHIP = 0,
 	AIR_COMBAT_ON_BOMBING = -0.4,
 	BASE_PROXIMITY_BONUS = 0.1,
 	INTERCEPT_ATTACK_BONUS = 0.1,
