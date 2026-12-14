@@ -6858,3 +6858,132 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Svenska Aeroplan AB (SAAB): founded at Trollhattan on 2 April 1937 to build military aircraft for the expanding Flygvapnet; merged with ASJA (Linkoping) in 1939.
+country_event = {
+	id = 78257
+	fire_only_once = yes
+	trigger = {
+		tag = SWE
+		controls = 1055
+		date = 1937.04.02
+	}
+	title = "Svenska Aeroplan AB"
+	desc = "With the air force to be greatly expanded, Bofors and the Wallenberg interests propose a national aircraft company at Trollhättan, beside the NOHAB works, to build our own warplanes."
+	picture = "AircraftFactory"
+	option = {
+		name = "Found the company"
+		any_country = {
+			limit = { tag = SWE ai = no }
+			money = -500
+			supplies = -2000
+		}
+		1055 = { light_aircraft_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Laisvall (Arjeplog province): lead-zinc sandstone ore found in 1938, mined by Boliden from 1943 (~10 kt lead a year, estimate).
+country_event = {
+	id = 78258
+	fire_only_once = yes
+	trigger = {
+		tag = SWE
+		controls = 174
+		date = 1943.01.01
+	}
+	title = "Lead at Laisvall"
+	desc = "Boliden has opened a mine on the lead-bearing sandstone at Laisvall, south of Arjeplog. The concentrate is trucked to the railway and on to Rönnskär for smelting."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		174 = {
+			metal = 0.5
+			steel_factory = 1
+		}
+	}
+}
+#Yxsjoberg (Ludvika province): scheelite mine of AB Ferrolegeringar, worked hard from 1940 when tungsten imports were cut off.
+country_event = {
+	id = 78259
+	fire_only_once = yes
+	trigger = {
+		tag = SWE
+		controls = 815
+		date = 1940.06.01
+	}
+	title = "Tungsten at Yxsjöberg"
+	desc = "With the Skagerrak blockade cutting off imports, the scheelite mine at Yxsjöberg is being enlarged. It can now supply our own steelworks, and sell abroad as well."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		815 = {
+			rare_materials = 0.3
+			strategic_resource = tungsten
+			tungsten_building = 1
+		}
+	}
+}
+#Norrbottens Jarnverk: the Riksdag decided in 1939-40 to build a state steelworks at Lulea for Lapland ore; the first blast furnace was blown in only in 1951.
+country_event = {
+	id = 78260
+	fire_only_once = yes
+	trigger = {
+		tag = SWE
+		controls = 193
+		date = 1940.06.01
+	}
+	title = "Norrbottens Järnverk"
+	desc = "The ore of Kiruna and Malmberget leaves Luleå for foreign furnaces. The government proposes a state steelworks at Luleå, so that more of the ore is smelted at home."
+	picture = "res_steelworks"
+	option = {
+		name = "Build the steelworks"
+		any_country = {
+			limit = { tag = SWE ai = no }
+			money = -2500
+			supplies = -8000
+		}
+		set_country_flag = swe_nja_started
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+country_event = {
+	id = 78261
+	fire_only_once = yes
+	trigger = {
+		tag = SWE
+		has_country_flag = swe_nja_started
+		controls = 193
+		date = 1951.01.01
+	}
+	title = "Blast Furnace at Luleå"
+	desc = "The first blast furnace of Norrbottens Järnverk has been blown in. Lapland ore is now being made into steel at Luleå."
+	picture = "res_steelworks"
+	option = {
+		name = "Excellent"
+		193 = { industry = 1 }
+	}
+}
+#Kvarntorp (Orebro province): Svenska Skifferolje AB began extracting oil from alum shale in 1942 to ease the wartime fuel shortage (output an estimate).
+country_event = {
+	id = 78262
+	fire_only_once = yes
+	trigger = {
+		tag = SWE
+		controls = 942
+		date = 1942.01.01
+	}
+	title = "Shale Oil at Kvarntorp"
+	desc = "Cut off from imported oil, we have begun to burn the alum shale of Närke for its oil. The works at Kvarntorp are now producing fuel oil and petrol."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		942 = { crude_oil = 0.1 }
+	}
+}
