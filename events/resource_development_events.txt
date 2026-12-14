@@ -6773,3 +6773,88 @@ country_event = {
 		9952 = { rubber_building = 1 }
 	}
 }
+#Barruecopardo (Vitigudino province): scheelite mine worked hard for the German and Allied wolfram purchases of 1941-44 (estimate ~0.4 rares). Padron's deposit is event 6502.
+country_event = {
+	id = 78254
+	fire_only_once = yes
+	trigger = {
+		or = { tag = SPR tag = SPA }
+		controls = 4285
+		date = 1942.01.01
+	}
+	title = "Wolfram at Barruecopardo"
+	desc = "German and British buyers are bidding against each other for every ton of wolfram in the Peninsula. At Barruecopardo, near the Duero gorge, the scheelite workings are being extended and a concentrating plant built."
+	picture = "res_ore_mine"
+	option = {
+		name = "Sell to the highest bidder"
+		4285 = {
+			rare_materials = 0.4
+			strategic_resource = tungsten
+			tungsten_building = 1
+		}
+	}
+}
+#Hispano Aviacion: formed in Seville in 1943 from the Hispano-Suiza aircraft works; built the HA-1109/1112 (licensed Bf 109) and HA-1110 trainers.
+country_event = {
+	id = 78255
+	fire_only_once = yes
+	trigger = {
+		or = { tag = SPR tag = SPA }
+		controls = 5030
+		date = 1943.03.01
+	}
+	title = "Hispano Aviación"
+	desc = "The aircraft works of Hispano-Suiza have been reorganised in Seville as Hispano Aviación. With a licence for a modern German fighter, the company asks for the money to tool up a production line."
+	picture = "AircraftFactory"
+	option = {
+		name = "Fund the works"
+		any_country = {
+			limit = { tag = SPR ai = no controls = 5030 }
+			money = -500
+			supplies = -2000
+		}
+		any_country = {
+			limit = { tag = SPA ai = no controls = 5030 }
+			money = -500
+			supplies = -2000
+		}
+		5030 = { light_aircraft_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Fabrica de Armas de La Coruna: set up in 1937 in the Alfonso VIII barracks at Pedralonga; small arms (submachine guns for the Guardia Civil) delivered from 1940.
+country_event = {
+	id = 78256
+	fire_only_once = yes
+	trigger = {
+		or = { tag = SPR tag = SPA }
+		controls = 3610
+		date = 1940.01.01
+	}
+	title = "Fábrica de Armas de La Coruña"
+	desc = "The arms factory set up in the old Pedralonga barracks during the war is now properly equipped. Its first submachine guns are being issued to the Guardia Civil."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { tag = SPR ai = no controls = 3610 }
+			money = -500
+			supplies = -2000
+		}
+		any_country = {
+			limit = { tag = SPA ai = no controls = 3610 }
+			money = -500
+			supplies = -2000
+		}
+		3610 = { smallarms_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
