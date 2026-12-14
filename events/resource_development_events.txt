@@ -5599,3 +5599,87 @@ country_event = {
 		}
 	}
 }
+#La Luz y Los Angeles mine, Siuna: La Luz Mines Ltd. built a new mill and began large-scale working in 1938-39, the biggest mine of the Nicaraguan gold boom (~75 koz a year, estimate). Siuna lies in the Prinzapolca province on the map.
+country_event = {
+	id = 77962
+	fire_only_once = yes
+	trigger = {
+		controls = 9728
+		date = 1939.01.01
+	}
+	title = "The La Luz Mine"
+	desc = "La Luz Mines has finished a new mill at Siuna, deep in the forest of the Atlantic slope. Everything for it came up the rivers or by air."
+	picture = "gold_mine"
+	option = {
+		name = "Open the mine"
+		any_country = {
+			limit = { controls = 9728 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		9728 = {
+			rare_materials = 0.25
+			sourcing_rares = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Nicaraguan gold boom: gold output rose from ~35 koz (1936) to over 200 koz (1941), with the Neptune mine at Bonanza, El Limon (Leon) and the Chontales mines at La Libertad and Santo Domingo (split estimated). Private companies: free.
+country_event = {
+	id = 77963
+	fire_only_once = yes
+	trigger = {
+		controls = 9715
+		controls = 9739
+		controls = 9789
+		date = 1940.01.01
+	}
+	title = "The Gold Boom"
+	desc = "With gold at 35 dollars an ounce, American and Canadian companies are opening mines at Bonanza, El Limon and in the hills of Chontales. Nicaragua has become one of the gold producers of the Americas."
+	picture = "gold_mine"
+	option = {
+		name = "Excellent"
+		9715 = {
+			rare_materials = 0.15
+		}
+		9739 = {
+			rare_materials = 0.1
+		}
+		9789 = {
+			rare_materials = 0.07
+		}
+	}
+}
+#Wartime wild rubber on the Mosquito Coast: the Rubber Development Corporation bought wild Castilla rubber collected in the Atlantic forests, 1942-45 (~1 kt a year, estimate). Natural rubber 0.4 rares per kt.
+country_event = {
+	id = 77964
+	fire_only_once = yes
+	trigger = {
+		tag = NIC
+		controls = 9755
+		date = 1942.09.01
+	}
+	title = "The Rubber Drive"
+	desc = "American buyers will take all the wild rubber Nicaragua can send. Tappers are going back into the forests of the Atlantic coast for the first time in twenty years."
+	picture = "rubber_trade"
+	option = {
+		name = "Send the tappers"
+		any_country = {
+			limit = { tag = NIC ai = no }
+			money = -100
+			supplies = -1000
+		}
+		9755 = { rare_materials = 0.2 }
+		9715 = { rare_materials = 0.1 }
+		9728 = { rare_materials = 0.1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
