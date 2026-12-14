@@ -6987,3 +6987,118 @@ country_event = {
 		942 = { crude_oil = 0.1 }
 	}
 }
+#Herznach (Aarau province): the Jura-Bergwerke AG mined the Fricktal oolitic iron ore (~30% Fe) from 1937 to 1967; most of it went to German furnaces (~0.2 Mt ore a year, estimate).
+country_event = {
+	id = 78263
+	fire_only_once = yes
+	trigger = {
+		tag = SCH
+		controls = 3218
+		date = 1937.06.01
+	}
+	title = "Iron from the Fricktal"
+	desc = "The Jura-Bergwerke have opened a mine on the lean iron ore beneath Herznach. Switzerland has no blast furnaces, so most of the ore will cross the Rhine to the furnaces of the Ruhr and Saar."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		3218 = { metal = 0.6 }
+	}
+}
+#Valais anthracite (Sion province): small pits around Chandoline, Grone and Chippis, reopened and worked hard from 1941, when imported coal ran short (~0.15 Mt a year at the peak, estimate).
+country_event = {
+	id = 78264
+	fire_only_once = yes
+	trigger = {
+		tag = SCH
+		controls = 3555
+		date = 1941.01.01
+	}
+	title = "Valais Anthracite"
+	desc = "With coal imports cut to a trickle, the old anthracite seams of the Valais are being reopened. The coal is poor and the pits are small, but every ton saves fuel we cannot buy."
+	picture = "res_coal_mine"
+	option = {
+		name = "Excellent"
+		3555 = {
+			energy = 0.16
+			coal_mining = 1
+		}
+	}
+}
+#Etzelwerk (Zurich province): pumped-storage plant of the SBB and NOK on the new Sihlsee, in service from 1937 (~90 MW, estimate).
+country_event = {
+	id = 78265
+	fire_only_once = yes
+	trigger = {
+		tag = SCH
+		controls = 3285
+		date = 1937.10.01
+	}
+	title = "The Etzelwerk"
+	desc = "The Sihl has been dammed above Einsiedeln and the new Sihlsee drains through the Etzel to the Lake of Zurich. The Etzelwerk now supplies the Federal Railways and the northeast."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		3285 = { energy = 0.36 }
+	}
+}
+#Innertkirchen (Meiringen province): second stage of the Kraftwerke Oberhasli below the Grimsel, in service in 1942 (~150 MW, estimate).
+country_event = {
+	id = 78266
+	fire_only_once = yes
+	trigger = {
+		tag = SCH
+		controls = 3490
+		date = 1942.06.01
+	}
+	title = "Power from the Grimsel"
+	desc = "The Kraftwerke Oberhasli have finished their underground station at Innertkirchen. Water from the Grimsel lakes now passes through a second set of turbines on its way to the Aare."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		3490 = { energy = 0.6 }
+	}
+}
+#Verbois (Geneve province): run-of-river dam on the Rhone below Geneva, built 1939-43 (~100 MW, estimate).
+country_event = {
+	id = 78267
+	fire_only_once = yes
+	trigger = {
+		tag = SCH
+		controls = 3554
+		date = 1943.06.01
+	}
+	title = "The Verbois Dam"
+	desc = "The Rhöne below Geneva has been dammed at Verbois. Its power station now supplies the city and the factories of Geneva."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		3554 = { energy = 0.4 }
+	}
+}
+#Eidgenossisches Flugzeugwerk Emmen (Luzern province): the federal aircraft works set up at Emmen airfield in 1943; licence-built the D-3801 and later the Vampire.
+country_event = {
+	id = 78268
+	fire_only_once = yes
+	trigger = {
+		tag = SCH
+		controls = 3423
+		date = 1943.01.01
+	}
+	title = "Eidgenössisches Flugzeugwerk Emmen"
+	desc = "The army's aircraft works at Thun has no room to grow. A new federal factory beside the airfield at Emmen could build and maintain the fighters our air force needs."
+	picture = "AircraftFactory"
+	option = {
+		name = "Build the works"
+		any_country = {
+			limit = { tag = SCH ai = no }
+			money = -500
+			supplies = -2000
+		}
+		3423 = { light_aircraft_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
