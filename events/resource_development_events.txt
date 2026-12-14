@@ -5854,3 +5854,52 @@ country_event = {
 		977 = { infra = 1 }
 	}
 }
+#RAF staging route along the Arabian coast: from 1942 the RAF built up the landing grounds at Masirah island (Al Khalif province) and Salalah into permanent stations on the Aden-Karachi route, with the Sultan's consent. Masirah became a full RAF station in 1943.
+country_event = {
+	id = 77972
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		war = yes
+		date = 1942.06.01
+		OR = { controls = 9670 OMN = { controls = 9670 NOT = { war_with = ENG } } }
+		OR = { controls = 9725 OMN = { controls = 9725 NOT = { war_with = ENG } } }
+	}
+	title = "Airfields on the Arabian Coast"
+	desc = "Aircraft ferried to India and convoy patrols over the Arabian Sea need fuel and runways between Aden and Karachi. The Sultan of Muscat will allow the RAF to turn the landing grounds at Masirah and Salalah into proper stations."
+	picture = "airfield_construction"
+	option = {
+		name = "Build the stations"
+		any_country = {
+			limit = { tag = ENG ai = no }
+			money = -500
+			supplies = -2000
+		}
+		set_country_flag = eng_arabian_airfields
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#RAF Masirah and RAF Salalah completed, 1943.
+country_event = {
+	id = 77973
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		has_country_flag = eng_arabian_airfields
+		date = 1943.03.01
+		OR = { controls = 9670 OMN = { controls = 9670 NOT = { war_with = ENG } } }
+		OR = { controls = 9725 OMN = { controls = 9725 NOT = { war_with = ENG } } }
+	}
+	title = "RAF Masirah and RAF Salalah"
+	desc = "Runways, fuel stores and quarters are finished on Masirah island and at Salalah. Aircraft can now stage along the whole southern Arabian coast."
+	picture = "new_airbase"
+	option = {
+		name = "Excellent"
+		9670 = { air_base = 1 }
+		9725 = { air_base = 1 }
+	}
+}
