@@ -3967,6 +3967,7 @@ country_event = {
 	picture = "ROM_Railway"
 	option = {
 		name = "Finish the line"
+		9100 = { rail_terminus = 1 }   # Mosul
 		any_country = {
 			limit = { tag = IRQ ai = no }
 			money = -300
@@ -4396,6 +4397,7 @@ country_event = {
 	picture = "res_ore_mine"
 	option = {
 		name = "Excellent"
+		9952 = { rail_terminus = 1 }   # Monrovia
 		9952 = {
 			metal = 3.6
 			steel_factory = 1
@@ -4709,6 +4711,7 @@ country_event = {
 	picture = "ROM_Railway"
 	option = {
 		name = "Onwards"
+		9090 = { rail_terminus = 1 }   # Mexicali
 		9064 = {
 			infra = 1
 		}
@@ -4766,6 +4769,7 @@ country_event = {
 	picture = "ROM_Railway"
 	option = {
 		name = "Open the line"
+		8892 = { rail_terminus = 1 }   # Ulaanbaatar
 		any_country = {
 			limit = { tag = MON ai = no }
 			money = -300
@@ -4797,6 +4801,7 @@ country_event = {
 	picture = "ROM_Railway"
 	option = {
 		name = "Build the railway"
+		8850 = { rail_terminus = 1 }   # Choibalsan
 		any_country = {
 			limit = { tag = SOV ai = no }
 			money = -1000
@@ -4856,6 +4861,7 @@ country_event = {
 	picture = "ROM_Railway"
 	option = {
 		name = "Build the railway"
+		9439 = { rail_terminus = 1 }   # Hanumannagar
 		any_country = {
 			limit = { tag = NEP ai = no }
 			money = -500
@@ -5787,6 +5793,7 @@ country_event = {
 	picture = "ROM_Railway"
 	option = {
 		name = "Excellent"
+		200 = { rail_terminus = 1 }   # Mo i Rana
 		226 = { infra = 1 }
 		200 = { infra = 1 }
 	}
@@ -5851,6 +5858,7 @@ country_event = {
 	picture = "ROM_Railway"
 	option = {
 		name = "Excellent"
+		935 = { rail_terminus = 1 }   # Stavanger
 		977 = { infra = 1 }
 	}
 }
@@ -6150,6 +6158,7 @@ country_event = {
 	picture = "ROM_Railway"
 	option = {
 		name = "Complete the line"
+		6181 = { rail_terminus = 1 }   # Legaspi
 		any_country = {
 			limit = { tag = PHI ai = no }
 			money = -1000
@@ -6609,5 +6618,79 @@ country_event = {
 	option = {
 		name = "Excellent"
 		9633 = { supplies_factory = 1 }
+	}
+}
+#Northeastern line, Khon Kaen - Udon Thani: extension of the line that reached Khon Kaen in 1933; opened to Udon Thani on 24 June 1941.
+country_event = {
+	id = 78247
+	fire_only_once = yes
+	trigger = {
+		tag = SIA
+		controls = 7689
+		controls = 7685
+		date = 1939.01.01
+	}
+	title = "The Railway to Udon"
+	desc = "The Royal State Railways propose to carry the Northeastern line on from Khon Kaen to Udon Thani, bringing the rice and cattle of the northern Khorat plateau within reach of Bangkok."
+	picture = "ROM_Railway"
+	option = {
+		name = "Lay the line"
+		any_country = {
+			limit = { tag = SIA ai = no }
+			money = -1500
+			supplies = -6000
+		}
+		set_country_flag = sia_udon_railway
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Udon Thani line open, 1941.
+country_event = {
+	id = 78248
+	fire_only_once = yes
+	trigger = {
+		tag = SIA
+		has_country_flag = sia_udon_railway
+		controls = 7685
+		date = 1941.06.24
+	}
+	title = "Trains to Udon Thani"
+	desc = "The first train has steamed into Udon Thani. The northeast is joined to the capital by rail from end to end."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		7685 = { rail_terminus = 1 }   # Udon Thani
+		7685 = { infra = 1 }
+	}
+}
+#Royal Aeronautical Workshops, Don Muang: built aircraft for the Siamese air service in the 1930s, including Vought Corsairs under licence and the Boripatra bomber.
+country_event = {
+	id = 78249
+	fire_only_once = yes
+	trigger = {
+		tag = SIA
+		controls = 6148
+		date = 1937.06.01
+	}
+	title = "Don Muang Aircraft Workshops"
+	desc = "The air service's workshops at Don Muang have built Corsairs under licence and bombers of their own design. With new shops and machine tools they could build fighters for the whole service."
+	picture = "AircraftFactory"
+	option = {
+		name = "Equip the workshops"
+		any_country = {
+			limit = { tag = SIA ai = no }
+			money = -500
+			supplies = -2000
+		}
+		6148 = { light_aircraft_factory = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
 	}
 }
