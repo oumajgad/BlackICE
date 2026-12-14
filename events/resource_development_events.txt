@@ -5903,3 +5903,48 @@ country_event = {
 		9725 = { air_base = 1 }
 	}
 }
+#Rio Hato, Cocle (Panama province on the map): a Panamanian airfield taken over by the US Army for the defence of the Canal under the defence-sites arrangements of 1941-42 and built up into the largest bomber base of the Sixth Air Force.
+country_event = {
+	id = 77974
+	fire_only_once = yes
+	trigger = {
+		tag = USA
+		date = 1941.03.01
+		OR = { controls = 7722 PAN = { controls = 7722 NOT = { war_with = USA } } }
+	}
+	title = "Rio Hato"
+	desc = "The Canal cannot be defended from the Zone alone. Panama will let the Army take over the airfield at Rio Hato, on the Pacific coast west of the Canal, and build it up into a bomber base."
+	picture = "airfield_construction"
+	option = {
+		name = "Build the base"
+		any_country = {
+			limit = { tag = USA ai = no }
+			money = -500
+			supplies = -2000
+		}
+		set_country_flag = usa_rio_hato
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Rio Hato completed, 1942.
+country_event = {
+	id = 77975
+	fire_only_once = yes
+	trigger = {
+		tag = USA
+		has_country_flag = usa_rio_hato
+		date = 1942.06.01
+		OR = { controls = 7722 PAN = { controls = 7722 NOT = { war_with = USA } } }
+	}
+	title = "Rio Hato Air Base"
+	desc = "Long runways, hangars and barracks stand at Rio Hato. Heavy bombers can now patrol the Pacific approaches to the Canal."
+	picture = "new_airbase"
+	option = {
+		name = "Excellent"
+		7722 = { air_base = 2 }
+	}
+}
