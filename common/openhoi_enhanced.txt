@@ -1,76 +1,83 @@
 # This file turns on OpenHOI3's enhanced mode for the mod.
 #
-# The original game never reads it: it only opens the files under common/ that
-# it asks for by name. OpenHOI3 looks for exactly this file, and its being here
-# - even empty - makes every game played from this mod an enhanced one: the
-# engine then mends the faults of the original it has fixes for, and the mod's
-# Lua finds OpenHOI3.Enhanced set to true.
+# The original game never reads it: it only opens the files under common/ that it asks for by name. OpenHOI3
+# looks for exactly this file, and its being here - even empty - makes every game played from this mod an
+# enhanced one, and the mod's Lua finds OpenHOI3.Enhanced set to true.
 #
-# Every fix is on unless it is named here as one the mod does not want:
+# The enhanced mode changes the original's rules in two kinds:
 #
-#     without = { minister_tech_decay offmap_ic }
+#   A FIX mends a fault of the original. Every fix is ON unless the mod names it under "without":
 #
-# The fixes, by name:
+#       without = { minister_tech_decay offmap_ic }
 #
-#   minister_tech_decay      a minister's technology decay modifier counts, where
-#                            the original throws it away. BiceLib:
-#                            BytePatches.fixMinisterTechDecay
+#   A CHOICE changes a rule where nothing of the original's is wrong. Every choice is OFF unless the mod names
+#   it under "with":
+#
+#       with = { ai_lends_no_units lone_brigade_takes_no_place }
+#
+# A rule that is a figure is a define in common/defines.lua instead - how many units a command may hold
+# (OPENHOI_..._UNIT_LIMIT, with the unit_limit_ entries at the end of common/triggered_modifiers.txt), the chances
+# a defence avoids a shot at. The lines the engine writes that the original does not - a leader's highest skill,
+# what a load_oob file would do, a unit's figures and damage in a battle, the designer's paradrop and combined
+# arms lines, how a line in the production queue is priced - are switched on by their texts being in
+# localisation/openhoi/texts.csv.
+#
+# A submod's file takes "with" and "without" each for itself: one that says only one of the two leaves the other
+# as this file has it. A game keeps the rules it was made with, in its saves too. The host may switch a fix or a
+# choice in a running game, on the utility window's Engine Fixes and Rule Choices pages (Debug tab); that changes
+# the game and its saves, never this file. Anything else written here is reported in OpenHOI3's log and ignored.
+# Saves of an enhanced game are kept apart, in "save games/openhoi".
+#
+# Where BiceLib has the same change on the original, its switch is named.
+#
+#
+# ===================================================================================================== THE FIXES
+#
+# --- Economy and production
+#
+#   minister_tech_decay      a minister's technology decay modifier counts; the
+#                            original throws it away.
+#                            BiceLib: BytePatches.fixMinisterTechDecay
 #   offmap_ic                a country-level "ic" modifier counts as off-map IC:
 #                            a country's IC is its provinces' sum and that
 #                            figure, where the original never reads it.
-#   fresh_screens            screens the original writes once and then leaves
-#                            are kept up to date: the province view, the
-#                            technology panel, a diplomacy row's threat, name
-#                            and flag, the list of trades, a fleet's list of
-#                            what it carries, the air map mode's colours and
-#                            the diplomacy screen's list of decisions. Display
-#                            only.
-#   menu_resumes             closing the in-game menu starts the clock again
-#                            where the menu stopped it, also after Save Game,
-#                            Game Options or Message Settings was opened.
-#   tooltips_on_screen       a tooltip is kept from leaving the screen at the
-#                            left and the top too. Display only.
-#   shown_figures            figures the original shows wrongly are shown as
-#                            they are: a fleet's positioning penalty in the
-#                            reorganise window, a production slider with
-#                            nothing needed (100% covered), a fleet's hourly
-#                            organisation regain at sea, tribute sent to a
-#                            master (red, a loss), a leader's experience at
-#                            skill 11, the ground's own attrition in the
-#                            division designer's terrain lines, and in the
-#                            Statistics' pies of all units the air units'
-#                            supplies, fuel and reinforcement need under Air
-#                            and the fleets' under Naval, where the original
-#                            has the two exchanged; and the wasted IC, which
-#                            counts a consumer goods need below nought as
-#                            nought, where the original wastes it on top of
-#                            what the share holds. Display only.
-#   unit_ordinals            a new unit's number takes the ending of its last
-#                            two digits: 111th, 112th, 113th, where the original
-#                            writes 111st, 112nd, 113rd. Changes the names of
-#                            units made from then on.
-#   air_orders_for_all       with several air units selected, the orders window
-#                            greys a mission that any of them may not fly, as it
-#                            does for several fleets; the original offers the
-#                            first unit's missions and hands them to all.
-#   key_without_equals       in a province's history and a unit file, a key with
-#                            no "=" takes the word after it: "manpower 0.66" is
-#                            manpower 0.66, where the original gives the key the
-#                            value of the pair before it and loses the word.
-#   unit_figure_decimals     a unit figure of more than three decimals is cut to
-#                            three, in a unit's file and a technology's block
-#                            for a unit type: 0.3375 is 0.337, where the
-#                            original reads 3.375.
 #   yield_modifiers          a province's yield of fuel is scaled by its
 #                            holder's global_fuel and of money by global_money;
 #                            the original has the two the wrong way round.
-#
-# Four more give a value the original loads and never uses a meaning. The
-# original has no rule for any of them, so each rule is OpenHOI3's own:
-#
 #   tech_repair_cost         a technology's repair_cost_multiplier for a unit
 #                            type is added with its other figures; the original
 #                            leaves it out of the sum.
+#   historical_model_choice  a historical model that asks for a level above the
+#                            one held loses to every model that does not, so a
+#                            country is not shown a model it has not
+#                            researched. Display only.
+#                            BiceLib: BytePatches.historicalModelLogicFix
+#   queued_historical_model  a queued brigade's historical_model gives a level
+#                            for every technology of its type, 0 for one the
+#                            model does not name, so no level lands on the
+#                            technology before it.
+#                            BiceLib: ComplexPatches.fixQueuedHistoricalModel
+#   debt_repaid              a payment on a debt comes off the debt, so it is
+#                            paid off after YEARS_TO_REPAY_DEBT years of peace;
+#                            the original never lowers a debt and never pays
+#                            one under 18.250.
+#   debt_revoke_cost         revoking a country's leave to run a debt costs the
+#                            creditor who revokes; the original charges the
+#                            debtor.
+#   lend_lease_partial       a lend-lease receiver whose share is more than the
+#                            giver's stockpile pays for is given what it does
+#                            pay for; the original gives it nothing.
+#
+# --- Leaders
+#
+#   oob_leader_ranks         a land leader a file of units puts on a land unit
+#                            of his own country takes the rank of that unit's
+#                            level and is put in service.
+#                            BiceLib: Leaders.activateOobLeaderRanks
+#   history_leader_ranks     a leader put in service on the day his history
+#                            first gives him a rank takes the rank that line
+#                            names, 1 to 4; the original gives rank 1.
+#                            BiceLib: Leaders.activateHistoryLeaderRanks
 #   trait_dissent_impact     a leader's dissent_impact scales what dissent costs
 #                            his unit at sea, in the air and under bombs, as it
 #                            does on land.
@@ -84,78 +91,41 @@
 #                            defence. The original reaches the trait only for an
 #                            attacker, where it does nothing.
 #
-# Five more are fixes BiceLib has on the original, each under the name given:
+# --- Battles, missions and movement
 #
-#   historical_model_choice  a historical model that asks for a level above the
-#                            one held loses to every model that does not, so a
-#                            country is not shown a model it has not
-#                            researched. Display only. BiceLib:
-#                            BytePatches.historicalModelLogicFix
-#   queued_historical_model  a queued brigade's historical_model gives a level
-#                            for every technology of its type, 0 for one the
-#                            model does not name, so no level lands on the
-#                            technology before it. BiceLib:
-#                            ComplexPatches.fixQueuedHistoricalModel
-#   oob_leader_ranks         a land leader a file of units puts on a land unit
-#                            of his own country takes the rank of that unit's
-#                            level and is put in service. BiceLib:
-#                            Leaders.activateOobLeaderRanks
-#   history_leader_ranks     a leader put in service on the day his history
-#                            first gives him a rank takes the rank that line
-#                            names, 1 to 4, where the original gives rank 1.
-#                            BiceLib: Leaders.activateHistoryLeaderRanks
-#   saved_event_candidates   a save keeps each country's candidate events, so a
-#                            loaded game fires events from its first day, where
-#                            the original's fires none until its month turns.
-#                            BiceLib: Events.rebuildCandidates
-#   air_regroup_agrees       the AI joins a small air group to another only
-#                            where its own splitting rule would not take a
-#                            wing out again. The original's joining rule knows
-#                            its own eight air types alone, so the mod's light
-#                            bombers and flying boats were joined and split
-#                            again for the whole game. Nothing of BiceLib's.
-#   debt_repaid              a payment on a debt comes off the debt, so it is
-#                            paid off after YEARS_TO_REPAY_DEBT years of peace;
-#                            the original never lowers a debt and never pays
-#                            one under 18.250. Nothing of BiceLib's, as all the
-#                            following.
-#   debt_revoke_cost         revoking a country's leave to run a debt costs the
-#                            creditor who revokes, where the original charges
-#                            the debtor.
-#   lend_lease_partial       a lend-lease receiver whose share is more than the
-#                            giver's stockpile pays for is given what it does
-#                            pay for, where the original gives it nothing.
 #   tactic_aggressiveness    each side of a land battle picks its tactic by its
 #                            own leader's aggressiveness; the original's
 #                            attacker picks by the defender's leader and its
 #                            defender by none.
-#   friendly_fire_target     a ship that fires on its own side fires on the
-#                            ship its roll points to, where the original's
-#                            always ends on the last ship of the last fleet.
 #   combined_arms_condition  has_combined_arms = no in a tactic's or a trait's
 #                            trigger holds where no unit has combined arms; the
 #                            original reads nothing after the key.
-#   redeploy_delay_once      a strategic redeployment draws its attack delay
-#                            once, on arrival, and holds it at its base on
-#                            the way, so that one halted short still has a
-#                            delay; the original draws a new one every hour.
+#   friendly_fire_target     a ship that fires on its own side fires on the
+#                            ship its roll points to; the original's always
+#                            ends on the last ship of the last fleet.
 #   interdiction_target      interdiction flies at the province of its list
 #                            where the most of the enemy is on the move, and
 #                            with no enemy in any of them at one by a draw;
 #                            the original takes the last it sees, whoever is
 #                            there.
 #   air_raid_waits           an air unit raiding convoys waits at its base until
-#                            its next try is due, where the original's flies
-#                            out at once and wastes every other sortie.
-#   occupation_policy_checked the order that sets an occupation policy asks the
-#                            policy's allow as the button does, and a policy
-#                            goes back to none once the two are at peace.
-#   map_text_by_time         a message's text on the map lives by the second,
-#                            not by the frame, so as long on every machine.
-#                            Display only.
+#                            its next try is due; the original's flies out at
+#                            once and wastes every other sortie.
+#   redeploy_delay_once      a strategic redeployment draws its attack delay
+#                            once, on arrival, and holds it at its base on the
+#                            way, so that one halted short still has a delay;
+#                            the original draws a new one every hour.
+#   plane_passenger_march    a land unit aboard an air unit that is ordered to
+#                            move gets off first, and cannot be ordered while
+#                            the air unit is in the air; the original's walks
+#                            off still aboard. The player's units too.
+#   stranded_at_sea          a land unit standing at sea with no fleet or plane
+#                            carrying it, going nowhere and in no battle, is
+#                            taken out of the game. The original leaves it on
+#                            the water for good - as when a load_oob puts units
+#                            at sea whose way ashore is then shut.
 #
-# Six more are of the AI (2026-11-27). They change what the AI does with its units, nothing a player's own unit
-# does but the fifth:
+# --- The AI
 #
 #   garrison_rating          the AI rates a unit as a garrison by its brigades
 #                            alone; the original rates it up to twice as high
@@ -172,173 +142,188 @@
 #   ai_air_local_sunset      the AI's daylight missions count the hours to
 #                            sunset by their base's own clock; the original
 #                            uses the game's one clock everywhere.
-#   plane_passenger_march    a land unit aboard an air unit that is ordered to
-#                            move gets off first, and cannot be ordered while
-#                            the air unit is in the air; the original's walks
-#                            off still aboard. The player's units too.
 #   theatre_alignment_distance
 #                            a country in no faction guards against a neighbour
 #                            by the real distance between their alignments; the
 #                            original counts the x difference twice.
+#   hostile_threat           the AI guards a quiet border only against a
+#                            neighbour it fears that also antagonises it and is
+#                            no friend of it. The original reads the
+#                            neighbour's fear of the country instead, so a
+#                            theatre with no other front lines the border of
+#                            any small neighbour that fears it - the United
+#                            Kingdom's Home Command on the Irish border. The
+#                            same test says whether a province's forts face a
+#                            threat.
+#   balance_any_distance     a theatre short of divisions is given them from any
+#                            distance, the farthest counted at half the
+#                            nearest; one that cannot walk there is given only
+#                            where the country's transports can carry it. The
+#                            original gives none from further than 1000, so an
+#                            overseas theatre - Indochina against a rising -
+#                            stays short for good.
+#   rebels_answered_daily    every province of an AI country the rebels hold is
+#                            answered once a day as though just lost. The
+#                            original answers a rising only the moment it takes
+#                            a province, so units busy then are never sent.
+#   sealift_liftable         the AI's sealift ships a unit only where all the
+#                            country's transports together can lift it. The
+#                            original lists any unit, so one heavier than every
+#                            transport - a garrison detachment - stays listed
+#                            and holds its theatre's transports for good.
+#   recall_spares_shipped    the AI's daily recall of land units left in a
+#                            friend's country leaves alone a unit it is already
+#                            moving by sea: one waiting for or marching to its
+#                            transport, and one gathering for an invasion. The
+#                            original recalls those too, so the two orders take
+#                            turns and the units never arrive.
+#   air_regroup_agrees       the AI joins a small air group to another only
+#                            where its own splitting rule would not take a wing
+#                            out again. The original's joining rule knows its
+#                            own eight air types alone, so the mod's light
+#                            bombers and flying boats are joined and split
+#                            again for the whole game.
+#   multi_role_intercepts    the AI sends an air group of multi-role wings and
+#                            nothing else to intercept, as it sends a group of
+#                            interceptors; the original has no place for such
+#                            a group and it flies nothing. The twin-engined
+#                            fighters count as multi-role (openhoi_counts_as).
+#   bombers_settle           the AI's daily handing out of air units does not
+#                            send a unit with tactical bombers to a theatre
+#                            facing a war candidate - a rising's land counts -
+#                            where the theatres' wants would take it back the
+#                            next day. The original moves it there and back,
+#                            and rebases it, every day.
 #
-# One more is of the interface:
+# --- Diplomacy, events and the mod's files
 #
-#   tooltip_scroll          a tooltip taller than the screen shows as many
-#                            lines as fit and is moved through with Alt and the
-#                            wheel, or Alt and the Up or Down key. Any tooltip.
-#                            BiceLib: EffectTexts.activateTriggerScroll, which
-#                            scrolls a requirement's alone.
-#
-# Two more, of 2026-11-29 and 2026-11-30, nothing of BiceLib's:
-#
+#   occupation_policy_checked
+#                            the order that sets an occupation policy asks the
+#                            policy's allow as the button does, and a policy
+#                            goes back to none once the two are at peace.
 #   allied_objective_withdraw
 #                            taking back an allied objective takes it off the
 #                            asked country once nobody is left asking; the
 #                            original drops it while others still ask - their
 #                            askings lost - and keeps it, empty, once none do,
 #                            so its outliner row, alert and map marker stay.
+#   saved_event_candidates   a save keeps each country's candidate events, so a
+#                            loaded game fires events from its first day; the
+#                            original's fires none until its month turns.
+#                            BiceLib: Events.rebuildCandidates
+#   key_without_equals       in a province's history and a unit file, a key with
+#                            no "=" takes the word after it: "manpower 0.66" is
+#                            manpower 0.66, where the original gives the key the
+#                            value of the pair before it and loses the word.
+#   unit_figure_decimals     a unit figure of more than three decimals is cut to
+#                            three, in a unit's file and a technology's block
+#                            for a unit type: 0.3375 is 0.337, where the
+#                            original reads 3.375.
 #   tags_spelled_like_words  PHI and PAN are the Philippines and Panama where a
 #                            script opens a scope: PHI = { ... } runs as an
 #                            effect and holds as a trigger. The original reads
 #                            both as words of its own, so the mod's PHI blocks
-#                            (the Philippines invasion, the USA's events, OOBs
-#                            and a liberation decision) do nothing there.
+#                            do nothing there.
+#   oob_block_numbers        a load_oob file that writes one unit_deployment
+#                            block many times over gives each copy numbers of
+#                            its own. The original keeps the numbers the file
+#                            writes, so the copies share one: an order naming
+#                            one finds the first, and the playthrough record
+#                            and the Wiki tell them as one unit.
 #
-# Two more, of 2026-12-01:
+# --- The interface
 #
-#   multi_role_intercepts    the AI sends an air group of multi-role wings and
-#                            nothing else to intercept, as it sends a group of
-#                            interceptors; the original has no place for such
-#                            a group and it flies nothing. The twin-engined
-#                            fighters count as multi-role (openhoi_counts_as).
+#   fresh_screens            screens the original writes once and then leaves
+#                            are kept up to date: the province view, the
+#                            technology panel, a diplomacy row's threat, name
+#                            and flag, the list of trades, a fleet's list of
+#                            what it carries, the air map mode's colours and
+#                            the diplomacy screen's list of decisions.
+#   menu_resumes             closing the in-game menu starts the clock again
+#                            where the menu stopped it, also after Save Game,
+#                            Game Options or Message Settings was opened.
+#   shown_figures            figures the original shows wrongly are shown as
+#                            they are: a fleet's positioning penalty in the
+#                            reorganise window, a production slider with
+#                            nothing needed (100% covered), a fleet's hourly
+#                            organisation regain at sea, tribute sent to a
+#                            master (red, a loss), a leader's experience at
+#                            skill 11, the ground's own attrition in the
+#                            division designer's terrain lines, the air units'
+#                            and the fleets' supplies, fuel and reinforcement
+#                            need each under its own name in the Statistics'
+#                            pies of all units, and the wasted IC, which counts
+#                            a consumer goods need below nought as nought.
+#   building_contributions   a tooltip that lists what makes up a province's
+#                            figure lists its buildings too, each at what works
+#                            of it, and the resource figure's ends with what
+#                            its modifiers come to.
+#   unit_ordinals            a new unit's number takes the ending of its last
+#                            two digits: 111th, 112th, 113th, where the original
+#                            writes 111st, 112nd, 113rd.
+#   air_orders_for_all       with several air units selected, the orders window
+#                            greys a mission that any of them may not fly, as it
+#                            does for several fleets; the original offers the
+#                            first unit's missions and hands them to all.
+#   tooltips_on_screen       a tooltip is kept from leaving the screen at the
+#                            left and the top too.
+#   tooltip_scroll           a tooltip taller than the screen shows as many
+#                            lines as fit and is moved through with Alt and the
+#                            wheel, or Alt and the Up or Down key.
+#                            BiceLib: EffectTexts.activateTriggerScroll, which
+#                            scrolls a requirement's alone.
 #   popups_on_screen         a message popup is kept on the screen: one that
 #                            would cross the edge is moved back, and one with
 #                            more text than the screen is high shows the lines
 #                            that fit and says how many it leaves out
-#                            (OPENHOI_POPUP_MORE_LINES). The original puts
-#                            such a popup off the screen, where it still takes
-#                            Enter and Escape - a technology with a long list
-#                            of effects, whose unseen popup then turns Escape
-#                            into the technology screen. Display only.
+#                            (OPENHOI_POPUP_MORE_LINES). The original puts such
+#                            a popup off the screen, where it still takes Enter
+#                            and Escape.
+#   map_text_by_time         a message's text on the map lives by the second,
+#                            not by the frame, so as long on every machine.
 #
-# One more, of 2026-12-06:
 #
-#   hostile_threat         the AI guards a quiet border only against a
-#                            neighbour it fears that also antagonises it and is
-#                            no friend of it. The original reads the neighbour's
-#                            fear of the country instead, so a theatre with no
-#                            other front lines the border of any small
-#                            neighbour that fears it - the United Kingdom's Home
-#                            Command putting fifty divisions on the Irish
-#                            border, the USA's on Canada's. The same test says
-#                            whether a province's forts face a threat.
+# ==================================================================================================== THE CHOICES
 #
-# One more of the same day, found in a game watched from Ireland:
+# --- Economy, production and politics
 #
-#   recall_spares_shipped    once a day the AI calls home its land units left
-#                            in a friend's country where it has no front. With
-#                            this it leaves alone a unit it is already moving
-#                            by sea: one waiting for or marching to its
-#                            transport, and one gathering for an invasion. The
-#                            original calls those home too, so the two orders
-#                            take turns and each throws away what the other's
-#                            march had walked - fourteen American marine
-#                            divisions stood at Stoke from September to
-#                            November 1941, sent to Liverpool each evening and
-#                            to Sunderland each noon.
-#
-# One of 2026-12-12, from the mod's own unit files:
-#
-#   oob_block_numbers        a load_oob file that writes one unit_deployment
-#                            block many times over gives each copy numbers of
-#                            its own: the AI_CAG_buildup files' air group
-#                            twenty times, four of Spain's reinforcement
-#                            files six or eight. The original keeps the
-#                            numbers the file writes, so the twenty share
-#                            one: an order naming one finds the first, and
-#                            the playthrough record and the Wiki tell the
-#                            twenty as one unit.
-#
-# One of 2026-12-14, for French planes changing bases every day while rebels held land in France:
-#
-#   bombers_settle           once a day the AI hands its air units out among
-#                            its theatres. A unit with tactical bombers goes to
-#                            a theatre facing a war candidate - a rising's land
-#                            counts - from one that is not, and the theatres'
-#                            wants take it back the next day where that
-#                            theatre wants none, so it is rebased every day.
-#                            With this the first move is not made where the
-#                            next day would undo it. In this mod's first forty
-#                            days the AI's air units change theatre 577 times
-#                            where they changed it 2101 - Italy's bomber
-#                            groups went between Africa and home every day.
-#
-# The lines the engine writes that the original does not - a leader's highest skill, what a load_oob file
-# would do, a unit's figures and damage in a battle, the designer's paradrop and combined arms lines, how a
-# line in the production queue is priced - are switched on by their texts being in
-# localisation/openhoi/texts.csv, and are no fixes.
-#
-# Rules that are the mod's choice and no fix come in two kinds (docs/openhoi/README.md, "Rules that are the
-# mod's choice"). A figure is a define, data where its subject is, in common/defines.lua: how many units a
-# command may hold (OPENHOI_..._UNIT_LIMIT, with the unit_limit_ entries that end
-# common/triggered_modifiers.txt). A yes or no is a choice, named here under "with" - and the other way round
-# from a fix, a choice is OFF unless it is named:
-#
-#     with = { ai_lends_no_units lone_brigade_takes_no_place }
-#
-# The choices, by name:
-#
-#   ai_lends_no_units            an AI country lends no unit to whoever holds
-#                                the ground it stands on; a unit on loan is
-#                                still given back. BiceLib:
-#                                BytePatches.disableInterAiExpeditionaries,
-#                                which stops the giving back as well.
-#   lone_brigade_takes_no_place  a division of exactly one brigade takes no
-#                                place under its commander, whose units the
-#                                OPENHOI_..._UNIT_LIMIT defines limit.
-#   no_exhaustion_to_neutrality  a month of peace hands none of a country's
-#                                war exhaustion to its neutrality; the figure
-#                                goes back to nought all the same. BiceLib:
-#                                BytePatches.disableWarExhaustionNeutralityReset,
-#                                which sets the figure to nought every month.
-#   sub_surprise_per_ship        each attacking submarine rolls
-#                                NAVAL_COMBAT_SUB_SURPRISE_CHANCE for itself in
-#                                a sea battle's first round, and only those
-#                                that win have NAVAL_COMBAT_SUB_SURPRISE_BONUS;
-#                                the original rolls once a fleet and gives the
-#                                bonus to every submarine of the attacking side.
-#
-# Eighteen more were fixes until 2026-12-15, when they were made choices: nothing of the original's is wrong
-# where each differs, so a mod chooses them. This mod plays fourteen, named under "with" below, and goes
-# without four, as it went without them as fixes:
-#
-#   radar_efficiency         a radar station's reach is longer by its country's
-#                            radar_efficiency: reach x (1 + radar_efficiency).
-#   trait_surprise_chance    the side that picks its combat tactic second rolls
-#                            its highest ranked leader's surprise_chance: under
-#                            it, and where it may pick that tactic at all, it
-#                            takes the tactic that counters the other side's
-#                            outright. One roll more, only for a side with the
-#                            trait.
 #   place_unresearched_building
 #                            a finished building waiting to be placed may go
 #                            where its country has not researched it; every
 #                            other test of the placing stands, and ordering one
-#                            still asks for the technology. BiceLib:
-#                            ComplexPatches.enablePlacingNonResearchedBuildings
-#   minister_intel           offmap_political_intel and peace_offmap_intel,
-#                            which the original reads nowhere, add to how well
-#                            the country knows another - the second only
-#                            towards a country it is not at war with. 0.1 is
-#                            worth one spy.
-#   weighted_songs           the next song is drawn by its chance, where the
-#                            original always takes the heaviest, so a factor
-#                            of 2 beat every factor of 1.
-#   ctrl_unassign_selected   with Ctrl held, agreeing to the leader window's
-#                            "remove all leaders" takes the leaders off the
-#                            selected units alone, and off nobody where none of
-#                            them has one. BiceLib:
-#                            Leaders.activateCtrlUnassignSelected
+#                            still asks for the technology.
+#                            BiceLib: ComplexPatches.enablePlacingNonResearchedBuildings
+#   no_exhaustion_to_neutrality
+#                            a month of peace hands none of a country's war
+#                            exhaustion to its neutrality; the figure goes back
+#                            to nought all the same.
+#                            BiceLib: BytePatches.disableWarExhaustionNeutralityReset,
+#                            which sets the figure to nought every month.
+#   minister_intel           offmap_political_intel and peace_offmap_intel, which
+#                            the original reads nowhere, add to how well the
+#                            country knows another - the second only towards a
+#                            country it is not at war with. 0.1 is worth one
+#                            spy.
+#   radar_efficiency         a radar station's reach is longer by its country's
+#                            radar_efficiency: reach x (1 + radar_efficiency).
+#   no_rebel_independence    a rising never frees a country of itself: a rebel
+#                            faction's month never grants its independence. The
+#                            original, once the rebels have held their land
+#                            defect_delay months, frees the country fifteen
+#                            times in a hundred each month. release_vassal = REB
+#                            still frees one.
+#
+# --- Units and commands
+#
+#   lone_brigade_takes_no_place
+#                            a division of exactly one brigade takes no place
+#                            under its commander, whose units the
+#                            OPENHOI_..._UNIT_LIMIT defines limit.
+#   ai_lends_no_units        an AI country lends no unit to whoever holds the
+#                            ground it stands on; a unit on loan is still given
+#                            back.
+#                            BiceLib: BytePatches.disableInterAiExpeditionaries,
+#                            which stops the giving back as well.
 #   sealift_line_need        the AI ships what its line cannot walk to: a front
 #                            position in a part of a theatre cut off by land -
 #                            East Prussia behind the Polish corridor - is
@@ -347,120 +332,106 @@
 #                            many divisions as the area's harbours can land
 #                            supplies and fuel for. The original ships an area
 #                            only its own need and leaves such a front short.
-#   sea_terrain_combat       the sea a battle is fought on counts for each ship:
-#                            the terrain's attack and the ship's own for that
-#                            sea - its unit file's block and its technologies' -
-#                            on the ship's attack, their defence on its defence,
-#                            whichever side of the battle it is on. The original
-#                            asks the terrain in a land battle alone, so the
-#                            blocks in the mod's ship files
-#                            (arctic_sea = { attack = -0.4 defence = 0.2 }) and
-#                            in Naval Techs.txt did nothing in a fight; their
-#                            movement always counted. The defence half needs
-#                            sea_defence_counts to do anything.
-#   sea_defence_counts       a ship's sea_defence counts, as a unit's defence
-#                            does on land: it meets that many shots an hour -
-#                            sea_defence x its defence modifier, the fraction a
-#                            chance of one more - and each of those is avoided
-#                            at OPENHOI_SEA_CHANCE_TO_AVOID_HIT in defines.lua,
-#                            the land's BASE_CHANCE_TO_AVOID_HIT with none (88
-#                            here, against CHANCE_TO_AVOID_HIT_AT_NO_DEF's 70
-#                            for every other shot). The original reads neither
-#                            sea_defence nor the defence modifier, so with this
-#                            everything on a ship's defence counts: the sea's
-#                            terrain, poor screens, experience, the leader,
-#                            dissent and supply. Convoy battles too.
-#                            NOT CHOSEN, see "with" below.
 #   garrisons_by_sea         a stretch of land short of garrisons takes them
-#                            from another by sea: what a vanished front left on
-#                            an island - Northern Ireland's 35 divisions
-#                            against the 5 it wants, the city garrisons carried
-#                            there with them - is shipped back to Great Britain
-#                            by the AI's sealift. The original takes garrisons
+#                            from another by sea, shipped by the AI's sealift:
+#                            what a vanished front left on an island goes back
+#                            where it is wanted. The original takes garrisons
 #                            only from the same stretch of land, so they stay
 #                            for good.
+#   air_reserve_rebase       an air reserve that moves its unit to another
+#                            airfield costs the unit half its wings'
+#                            organisation on arrival, as a change of base does;
+#                            the original's reserve moves it for nothing.
+#   ctrl_unassign_selected   with Ctrl held, agreeing to the leader window's
+#                            "remove all leaders" takes the leaders off the
+#                            selected units alone, and off nobody where none of
+#                            them has one.
+#                            BiceLib: Leaders.activateCtrlUnassignSelected
+#
+# --- Battles
+#
+#   trait_surprise_chance    the side that picks its combat tactic second rolls
+#                            its highest ranked leader's surprise_chance: under
+#                            it, and where it may pick that tactic at all, it
+#                            takes the tactic that counters the other side's
+#                            outright. One roll more, only for a side with the
+#                            trait.
 #   land_cold_from_threshold the cold in a land battle is counted from
 #                            LANDLOWTEMPERATURETHRESHOLD: (threshold -
 #                            temperature) / 20 x LANDLOWTEMPERATUREIMPACT,
 #                            nought at the threshold. The original adds the
 #                            threshold to the temperature, so -5 and 0.6 give
 #                            30% the moment it is under -5, and a threshold
-#                            above nought is a bonus. BiceLib:
-#                            BytePatches.fixLandColdFromThreshold
+#                            above nought is a bonus.
+#                            BiceLib: BytePatches.fixLandColdFromThreshold
 #   land_heat_by_degrees     the heat grows the same way: (temperature -
 #                            LANDHIGHTEMPERATURETHRESHOLD) / 20 x
-#                            LANDHIGHTEMPERATUREIMPACT, where the original
-#                            takes the define whole at any heat - 0.05 is a
-#                            quarter of a percent a degree with it. BiceLib:
-#                            ComplexPatches.fixLandHeatByDegrees
+#                            LANDHIGHTEMPERATUREIMPACT, where the original takes
+#                            the define whole at any heat - 0.05 is a quarter of
+#                            a percent a degree with it.
+#                            BiceLib: ComplexPatches.fixLandHeatByDegrees
 #   air_defence_counts       a wing's air_defence meets shots in an air battle,
 #                            as a unit's defence does on land; the original
 #                            works it out and never reads it. The chance is
-#                            OPENHOI_AIR_CHANCE_TO_AVOID_HIT in defines.lua,
-#                            the land's BASE_CHANCE_TO_AVOID_HIT with none.
-#                            NOT CHOSEN, see "with" below.
+#                            OPENHOI_AIR_CHANCE_TO_AVOID_HIT in defines.lua, the
+#                            land's BASE_CHANCE_TO_AVOID_HIT with none.
+#   sea_terrain_combat       the sea a battle is fought on counts for each ship:
+#                            the terrain's attack and the ship's own for that
+#                            sea - its unit file's block and its technologies' -
+#                            on the ship's attack, their defence on its defence,
+#                            whichever side of the battle it is on. The original
+#                            asks the terrain in a land battle alone, so the
+#                            blocks in the mod's ship files and in Naval
+#                            Techs.txt do nothing in a fight; their movement
+#                            always counts. The defence half needs
+#                            sea_defence_counts to do anything.
+#   sea_defence_counts       a ship's sea_defence counts, as a unit's defence
+#                            does on land: it meets that many shots an hour -
+#                            sea_defence x its defence modifier, the fraction a
+#                            chance of one more - and each of those is avoided
+#                            at OPENHOI_SEA_CHANCE_TO_AVOID_HIT in defines.lua,
+#                            the land's BASE_CHANCE_TO_AVOID_HIT with none. The
+#                            original reads neither sea_defence nor the defence
+#                            modifier, so with this everything on a ship's
+#                            defence counts: the sea's terrain, poor screens,
+#                            experience, the leader, dissent and supply. Convoy
+#                            battles too.
+#   sub_surprise_per_ship    each attacking submarine rolls
+#                            NAVAL_COMBAT_SUB_SURPRISE_CHANCE for itself in a sea
+#                            battle's first round, and only those that win have
+#                            NAVAL_COMBAT_SUB_SURPRISE_BONUS; the original rolls
+#                            once a fleet and gives the bonus to every submarine
+#                            of the attacking side.
 #   amphibious_defence       a ship type's extra_amphibious_defence counts for
 #                            the brigades it names - the landing_craft's here -
 #                            and a landing with no invasion defence has the
 #                            define's penalty exactly, not a hundredth more.
-#                            NOT CHOSEN, see "with" below.
+#
+# --- The world and the screen
+#
 #   southern_seasons         the south of the map has seasons, the north's half
 #                            a year on, and the cold and the days that go with
 #                            its latitude; the original's south is summer all
-#                            year. NOT CHOSEN, see "with" below.
-#   no_rebel_independence    a rising never frees a country of itself: a rebel
-#                            faction's month never grants its independence.
-#                            The original, once the rebels have held their land
-#                            defect_delay months, frees the country fifteen
-#                            times in a hundred each month - Indochina freed
-#                            from France in July 1937. release_vassal = REB
-#                            still frees one.
-#   air_reserve_rebase       an air reserve that moves its unit to another
-#                            airfield costs the unit half its wings'
-#                            organisation on arrival, as a change of base
-#                            does; the original's reserve moves it for nothing.
+#                            year.
 #   simplified_terrain_sea   the Simplified Terrain map mode colours the sea by
-#                            its terrain, as it does the land. BiceLib:
-#                            BytePatches.seaTerrainColourInSimplifiedMapMode
-#
-# Until 2026-12-14 the first four were defines given as 0 or 1 (OPENHOI_AI_LENDS_UNITS,
-# OPENHOI_LONE_BRIGADE_TAKES_NO_PLACE, OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY,
-# OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SHIP). The engine reads none of them any more, and says so in its log
-# where a defines.lua still gives one.
-#
-# A submod's file takes "with" and "without" each for itself: one that says only one of the two leaves the
-# other as this file has it, and one that says a key sets it for both.
-#
-# Anything else written here is reported in OpenHOI3's log and ignored.
-# Saves of an enhanced game are kept apart, in "save games/openhoi".
+#                            its terrain, as it does the land.
+#                            BiceLib: BytePatches.seaTerrainColourInSimplifiedMapMode
+#   weighted_songs           the next song is drawn by its chance; the original
+#                            always takes the heaviest, so a factor of 2 beats
+#                            every factor of 1.
 
-# The fixes the mod goes without: none. The four it went without until 2026-12-15 - air_defence_counts,
-# southern_seasons, amphibious_defence and sea_defence_counts - are choices since, and stay off by being left out
-# of "with" below.
-# A game already saved keeps the rules it was saved with: a save from before a fix existed names none, so it plays
-# WITH that fix once loaded on an engine that has it.
-# A fix can be switched in a running game too, on the utility window's Engine Fixes page (Debug tab, host only);
-# that changes the game played and its saves, never this file.
+
+# The fixes this mod goes without: none.
 without = { }
 
-# The mod's choices (2026-12-14), as its defines had them until then: the AI lends no unit, a division of one
-# brigade takes no place under its commander, and a month of peace hands no war exhaustion to neutrality.
-# sub_surprise_per_ship is left out, as OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SHIP stood at 0: add its name to
-# roll the submarines' surprise each for itself.
-# Then the fourteen former fixes the mod played until 2026-12-15, so that it plays on as it did. Four are left
-# out, as they were gone without as fixes, each waiting for a look at the mod's figures: air_defence_counts - the
-# air units were balanced with air_defence doing nothing; southern_seasons - winter in the south is new everywhere
-# below the map's middle; amphibious_defence - the landing craft's extra_amphibious_defence has never counted for
-# anything; and sea_defence_counts (2026-12-05) - the ships were balanced with sea_defence doing nothing, and a
-# destroyer's 110 against a battleship's 31 makes small ships very hard to sink with it: Germany's fleet against
-# 49 British destroyers lost 31% of its strength where it lost 60%, the destroyers 17% for 37%. Its chance is
-# OPENHOI_SEA_CHANCE_TO_AVOID_HIT in common/defines.lua. sea_terrain_combat is chosen: without sea_defence_counts
-# the sea's attack counts and its defence waits. Add a name to choose it.
-# A game already saved keeps the choices it was saved with. A save from before 2026-12-14 names none of the first
-# four and plays on WITHOUT them; one from before 2026-12-15 plays every former fix it did not go without, as it
-# did.
-# A choice can be switched in a running game too, on the utility window's Rule Choices page (Debug tab, host
-# only); that changes the game played and its saves, never this file.
+# The choices this mod plays. Left out:
+#   sub_surprise_per_ship    the submarines' surprise stays the original's, one roll a fleet.
+#   air_defence_counts       the air units were balanced with air_defence doing nothing.
+#   sea_defence_counts       the ships were balanced with sea_defence doing nothing, and a destroyer's 110 against a
+#                            battleship's 31 makes small ships very hard to sink with it. Without it,
+#                            sea_terrain_combat's attack half counts and its defence half waits.
+#   amphibious_defence       the landing craft's extra_amphibious_defence has never counted for anything.
+#   southern_seasons         winter in the south would be new everywhere below the map's middle.
 with = {
 	ai_lends_no_units lone_brigade_takes_no_place no_exhaustion_to_neutrality
 	radar_efficiency trait_surprise_chance place_unresearched_building minister_intel weighted_songs
