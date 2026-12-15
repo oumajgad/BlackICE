@@ -791,6 +791,82 @@ diplomatic_decisions = {
 			factor = 1
 		}
 	}
+	#Japanese garrisons inland of Burma (Tibet, Qinghai): JAP/JAP_Inland_Garrisons.txt places units at each, so each must be held by Japan or a friend of Japan
+	Japanese_Inland_Border_Guards = {
+		potential = {
+			tag = JAP
+			has_country_flag = Jap_guards
+			not = {
+				has_country_flag = Jap_inland_guards
+			}
+			ai = yes
+		}
+		allow = {
+			9378 = { # Banbar
+				or = {
+					controlled_by = JAP
+					controller = {
+						or = {
+							vassal_of = JAP
+							alliance_with = JAP
+							and = { faction = axis JAP = { faction = axis } }
+							and = { faction = allies JAP = { faction = allies } }
+							and = { faction = comintern JAP = { faction = comintern } }
+						}
+					}
+				}
+			}
+			9348 = { # Sogxian
+				or = {
+					controlled_by = JAP
+					controller = {
+						or = {
+							vassal_of = JAP
+							alliance_with = JAP
+							and = { faction = axis JAP = { faction = axis } }
+							and = { faction = allies JAP = { faction = allies } }
+							and = { faction = comintern JAP = { faction = comintern } }
+						}
+					}
+				}
+			}
+			9291 = { # Wenquan
+				or = {
+					controlled_by = JAP
+					controller = {
+						or = {
+							vassal_of = JAP
+							alliance_with = JAP
+							and = { faction = axis JAP = { faction = axis } }
+							and = { faction = allies JAP = { faction = allies } }
+							and = { faction = comintern JAP = { faction = comintern } }
+						}
+					}
+				}
+			}
+			9197 = { # Youshashan
+				or = {
+					controlled_by = JAP
+					controller = {
+						or = {
+							vassal_of = JAP
+							alliance_with = JAP
+							and = { faction = axis JAP = { faction = axis } }
+							and = { faction = allies JAP = { faction = allies } }
+							and = { faction = comintern JAP = { faction = comintern } }
+						}
+					}
+				}
+			}
+		}
+		effect = {
+			set_country_flag = Jap_inland_guards
+			load_oob = JAP/JAP_Inland_Garrisons.txt
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
 	japan_rebel_hack_1 = {
 		potential = {
 			tag = JAP
