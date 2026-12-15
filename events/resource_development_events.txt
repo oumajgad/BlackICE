@@ -7068,7 +7068,7 @@ country_event = {
 		date = 1943.06.01
 	}
 	title = "The Verbois Dam"
-	desc = "The Rhöne below Geneva has been dammed at Verbois. Its power station now supplies the city and the factories of Geneva."
+	desc = "The Rhône below Geneva has been dammed at Verbois. Its power station now supplies the city and the factories of Geneva."
 	picture = "factory"
 	option = {
 		name = "Excellent"
@@ -7100,5 +7100,301 @@ country_event = {
 	option = {
 		name = "Not now"
 		ai_chance = { factor = 0 }
+	}
+}
+#Norilsk (Noril'sk province): the Norilsk combine was decreed in 1935 and built by the prisoners of Norillag; the first nickel was produced in March 1942 (output an estimate, ~4 kt Ni).
+country_event = {
+	id = 78269
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 8123
+		date = 1936.03.01
+	}
+	title = "The Norilsk Combine"
+	desc = "Beyond the Arctic Circle, east of the Yenisei, lie rich ores of nickel and copper. A mining and smelting combine at Norilsk would free us from foreign nickel, but everything must be brought in by river and sea and built through the polar night."
+	picture = "res_ore_mine"
+	option = {
+		name = "Build the combine"
+		any_country = {
+			limit = { tag = SOV ai = no }
+			money = -2000
+			supplies = -6000
+		}
+		set_country_flag = sov_norilsk_started
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+country_event = {
+	id = 78270
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		has_country_flag = sov_norilsk_started
+		controls = 8123
+		date = 1942.03.01
+	}
+	title = "Nickel from Norilsk"
+	desc = "The Norilsk combine has produced its first nickel. The metal our armour plate needs is now smelted on our own soil, far beyond the reach of the enemy."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		8123 = { metal = 2.0 }
+		8123 = { steel_factory = 1 }
+		8123 = { nickel_building = 1 }
+	}
+}
+#Severonikel (Monchegorsk province): the Kola nickel combine at Monchegorsk produced its first nickel in 1939 (output an estimate, ~3 kt Ni, 1.5 kt Cu).
+country_event = {
+	id = 78271
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 60
+		date = 1939.01.01
+	}
+	title = "Severonikel"
+	desc = "The Severonikel combine at Monchegorsk, on the Kola Peninsula, has begun smelting the copper-nickel ores of the Monche tundra."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		60 = { metal = 1.5 }
+		60 = { steel_factory = 1 }
+		60 = { nickel_building = 1 }
+	}
+}
+#Pechora Railway: Kotlas - Ukhta - Pechora - Inta - Vorkuta, built by Gulag labour from 1937 and opened to Vorkuta at the end of 1941; it carried Vorkuta and Inta coal to Leningrad and the north (coal an estimate, ~2 Mt Vorkuta, ~0.5 Mt Inta). Ukhta (712) goes from infra 1 to 2 with the line (maintainer's choice).
+country_event = {
+	id = 78272
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 445
+		controls = 717
+		date = 1937.06.01
+	}
+	title = "The Pechora Railway"
+	desc = "Good coking coal has been found on the Vorkuta river, deep in the tundra of the Komi Republic. A railway from Kotlas through Ukhta and Pechora would bring it to the furnaces and fleets of the north."
+	picture = "ROM_Railway"
+	option = {
+		name = "Build the railway"
+		any_country = {
+			limit = { tag = SOV ai = no }
+			money = -3000
+			supplies = -10000
+		}
+		set_country_flag = sov_pechora_railway
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+country_event = {
+	id = 78273
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		has_country_flag = sov_pechora_railway
+		controls = 712
+		controls = 8093
+		controls = 524
+		controls = 717
+		date = 1941.12.28
+	}
+	title = "Rails to Vorkuta"
+	desc = "The Pechora Railway has reached Vorkuta. Coal from Vorkuta and Inta can now travel south by rail instead of waiting for the short summer on the rivers."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		717 = { rail_terminus = 1 }   # Vorkuta
+		712 = { infra = 1 }
+		8093 = { infra = 1 }
+		524 = { infra = 1 }
+		717 = { infra = 1 }
+		717 = { energy = 2.34 }
+		717 = { coal_mining = 1 }
+		524 = { energy = 0.47 }
+	}
+}
+#Balkhash copper (Balkhash province): the Kounrad open pit and the Balkhash smelter, built from 1931, produced their first copper in 1938 (output an estimate, ~25 kt Cu).
+country_event = {
+	id = 78274
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 8839
+		date = 1938.11.01
+	}
+	title = "Copper at Balkhash"
+	desc = "The smelter on the shore of Lake Balkhash has poured its first copper, from the ores of the Kounrad pit."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		8839 = { metal = 2.8 }
+		8839 = { steel_factory = 1 }
+		8839 = { copper_building = 1 }
+	}
+}
+#Dzhezkazgan (Zhezkazgan province): the Dzhezkazgan copper deposits were developed during the war to feed the Balkhash smelter (output an estimate, ~15 kt Cu).
+country_event = {
+	id = 78275
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 7025
+		date = 1944.01.01
+	}
+	title = "Dzhezkazgan Copper"
+	desc = "New mines at Dzhezkazgan, in the Kazakh steppe, are sending copper ore to the smelters. The war needs every ton of copper we can find."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		7025 = { metal = 1.7 }
+		7025 = { steel_factory = 1 }
+	}
+}
+#Kempirsay chromite (Bogetsay province): mining of the Kempirsay (Donskoye) chromite began in 1938 and soon overtook Saranovsk (output an estimate, ~33 kt ore). The three chromite building levels were Aktobe's in the old history.
+country_event = {
+	id = 78276
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 6789
+		date = 1938.06.01
+	}
+	title = "Kempirsay Chromite"
+	desc = "Chromite mining has begun on the Kempirsay massif in the Aktyubinsk steppe. Its ore is richer than anything the Urals can offer."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		6789 = { rare_materials = 4.6 }
+		6789 = { chromite_building = 3 }
+	}
+}
+#Novo-Tagil (Niznij Tagil province): the first blast furnace of the Novo-Tagil iron and steel works was blown in in 1940.
+country_event = {
+	id = 78277
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 8192
+		date = 1940.06.01
+	}
+	title = "The Novo-Tagil Works"
+	desc = "The first blast furnace of the Novo-Tagil iron and steel works has been blown in, using the ores of the Vysokaya and Lebyazhka mountains."
+	picture = "res_steelworks"
+	option = {
+		name = "Excellent"
+		8192 = { industry = 1 }
+	}
+}
+#Amurstal (Elban province): the Amur steelworks at Komsomolsk-on-Amur made its first steel in 1942.
+country_event = {
+	id = 78278
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 6899
+		date = 1942.06.01
+	}
+	title = "Amurstal"
+	desc = "The Amur steelworks at Komsomolsk has made its first steel. The Far East need no longer wait for every rail and plate to come from across Siberia."
+	picture = "res_steelworks"
+	option = {
+		name = "Excellent"
+		6899 = { industry = 1 }
+	}
+}
+#Chelyabinsk Metallurgical Works (Chelyabinsk province): built in wartime, its first electric steel furnace ran in 1943 and its first blast furnace in 1944.
+country_event = {
+	id = 78279
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 8287
+		date = 1943.04.01
+	}
+	title = "The Chelyabinsk Steelworks"
+	desc = "A new steelworks has risen at Chelyabinsk, beside the tank factories it was built to feed."
+	picture = "res_steelworks"
+	option = {
+		name = "Excellent"
+		8287 = { industry = 1 }
+	}
+}
+#Bogoslovsk aluminium (North Urals): the Bogoslovsk aluminium smelter at Krasnoturyinsk made its first metal in May 1945; the North Urals bauxite mines were expanded to feed it (bauxite an estimate, ~0.4 Mt more).
+country_event = {
+	id = 78280
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 8151
+		controls = 8162
+		date = 1945.05.01
+	}
+	title = "The Bogoslovsk Aluminium Works"
+	desc = "The Bogoslovsk aluminium works at Krasnoturyinsk has poured its first metal, from bauxite mined in the North Urals."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		8162 = { metal = 1.4 }
+		8162 = { aluminium_building = 1 }
+	}
+}
+#Uglich hydroelectric station (Uglich province): the 110 MW station on the Volga started up in 1940.
+country_event = {
+	id = 78281
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 1036
+		date = 1940.12.01
+	}
+	title = "The Uglich Dam"
+	desc = "The Volga has been dammed at Uglich. Its hydroelectric station now supplies Moscow and the upper Volga."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		1036 = { energy = 0.44 }
+	}
+}
+#Rybinsk hydroelectric station (Rybinsk province): the first turbines started in November 1941; the 330 MW station was completed after the war (energy an estimate, ~200 MW in wartime).
+country_event = {
+	id = 78282
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 1035
+		date = 1941.11.18
+	}
+	title = "The Rybinsk Dam"
+	desc = "The first turbines of the Rybinsk hydroelectric station are turning, and the Rybinsk reservoir is filling behind the dam."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		1035 = { energy = 0.8 }
+	}
+}
+#Farkhad hydroelectric station (Khujand province): the 126 MW station on the Syr Darya at Bekabad was finished in 1948 and fed the Uzbek steelworks.
+country_event = {
+	id = 78283
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 7257
+		date = 1948.06.01
+	}
+	title = "The Farkhad Dam"
+	desc = "The Farkhad hydroelectric station on the Syr Darya is running. Its power and its canals will feed the factories and fields of the Hungry Steppe."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		7257 = { energy = 0.5 }
 	}
 }
