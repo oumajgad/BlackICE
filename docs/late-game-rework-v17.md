@@ -284,10 +284,15 @@ game yet; a test from run 5's 1956 save to 1961 played them:
 was annexed; the next day Czechoslovakia, Yugoslavia, Albania and Luxembourg came back and Germany's minors left the Axis
 (95173); Italy reunited in November and the treaty followed; the USSR took Potsdam in 1957 and freed Hungary, Romania and
 Bulgaria as its puppets; East Germany (56 provinces) and West Germany (147) were released in 1960, four years on; the
-expulsion ran; the late side-switcher event ran once. No Lua error. Two problems, being looked into:
-- Hungary and Bulgaria were back in the Axis within a year of leaving it, and Romania, Hungary and Bulgaria were annexed
-  by the USSR in 1956-1957.
-- Once Finland was freed and joined the Allies in 1959, the USSR took `liberation_comintern_FIN` again nearly every day.
+expulsion ran; the late side-switcher event ran once. No Lua error. Two problems, fixed since and checked in short
+headless runs from the test's saves:
+- Hungary, Romania and Bulgaria were back in the Axis within days or months of leaving it, and so in the new
+  Soviet-Japanese war: once Germany was gone Japan led the Axis, and the AI's diplomacy invited every country with no
+  faction. A country that left with `axis_minor_peace` now scores no Axis invitation (`script/ai_diplomacy.lua`).
+- The USSR took `liberation_comintern_FIN` almost every day from 1959: upstream's `finland_1945` ceded the `Finland`
+  region, which is the whole country, leaving Finland with no land and no cores for the decision to free. It now cedes
+  Petsamo only, as in 1944, and every liberation decision asks for the country's core on its key province, so a country
+  with no cores can't loop.
 
 ### Not yet seen in play
 
