@@ -25,6 +25,11 @@
   What a file read by both may hold, where the things for OpenHOI3 go, and the two Lua globals that say which engine
   is running.
 
+## Work in progress
+
+- **[Late game rework (v17)](late-game-rework-v17.md)** - how the Second World War ends in games of the AI's and of
+  players, theatre by theatre, the countries restored for it, what the test games showed, and what is planned to 1968.
+
 ## Playing
 
 - [Keyboard shortcuts](../Shortcuts.txt)
