@@ -29,6 +29,18 @@ country_event = {
 			}
 			end_war = ITA
 		}
+		# Its puppets in the Axis pass to Germany where Germany stands in the Axis (95186): left to Italy, Croatia stayed
+		# in the Axis as the puppet of an Allied Italy in a test game, fighting its overlord's new allies
+		any_country = {
+			limit = {
+				vassal_of = ITA
+				faction = axis
+				GER = {
+					faction = axis
+				}
+			}
+			country_event = 95186
+		}
 		# Germany no friend of Italy's from now, for Operation Achse below: no alliance and no passage either way
 		leave_alliance = GER
 		end_military_access = GER
@@ -354,6 +366,38 @@ country_event = {
 		fascistic = {
 			organisation = 5
 			popularity = 5
+		}
+	}
+}
+# Italy's puppet in the Axis at its armistice (48879), FROM Italy: it becomes Germany's, as Croatia became a German
+# client after September 1943. create_vassal on another's puppet ends the old bond with every other agreement of the
+# puppet's, takes it out of every war and puts it back in the Axis in Germany's wars (war.md, section 13), in the
+# original and here alike. Asked again as it is answered: still Italy's, in the Axis, and Germany in the Axis
+country_event = {
+	id = 95186
+	is_triggered_only = yes
+	trigger = {
+		vassal_of = ITA
+		faction = axis
+		GER = {
+			faction = axis
+		}
+	}
+	title = "EVTNAME95186"
+	desc = "EVTDESC95186"
+	picture = "mussoliniarrested"
+	option = {
+		name = "EVTOPTA95186"
+		any_country = {
+			limit = {
+				tag = GER
+				faction = axis
+				THIS = {
+					vassal_of = ITA
+					faction = axis
+				}
+			}
+			create_vassal = THIS
 		}
 	}
 }
