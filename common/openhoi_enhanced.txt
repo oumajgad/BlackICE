@@ -394,4 +394,24 @@
 # none of them, so it plays WITH them once loaded on an engine that has them.
 # A fix can be switched in a running game too, on the utility window's Engine Fixes page (Debug tab, host only);
 # that changes the game played and its saves, never this file.
-without = { air_defence_counts southern_seasons amphibious_defence }
+# Since 2026-12-15 the engine splits these rules in two. A fix mends a fault of the original and is on unless
+# named under "without". A choice is a rule of the mod's own taste and is off unless named under "with".
+# Eighteen of the fixes above became choices that day, among them the three this mod went without - so those
+# three are simply left out of "with" now, and the other fifteen it played with are named. The four defines
+# that were yes-or-no rules in common/defines.lua are choices too, and so is the submarines' screens rule:
+#   sub_surprise_per_ship        each attacking sub rolls its own surprise (was
+#                                OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SHIP = 1)
+#   subs_ignore_screens          a fleet with subs may start a battle with any fleet, however many escorts
+#                                it has (was OPENHOI_SUB_ATTACK_SCREENS_RULE = 0)
+#   lone_brigade_takes_no_place  a division of one brigade takes no place under its commander (was
+#                                OPENHOI_LONE_BRIGADE_TAKES_NO_PLACE = 1)
+#   ai_lends_no_units            an AI country lends no units (was OPENHOI_AI_LENDS_UNITS = 0)
+#   no_exhaustion_to_neutrality  peace hands no war exhaustion to neutrality (was
+#                                OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY = 0)
+# Not named, so off: air_defence_counts southern_seasons amphibious_defence stranded_land_blocks.
+with = {
+	radar_efficiency trait_surprise_chance place_unresearched_building minister_intel weighted_songs
+	ctrl_unassign_selected sealift_line_need sea_terrain_combat sea_defence_counts garrisons_by_sea
+	land_cold_from_threshold land_heat_by_degrees no_rebel_independence air_reserve_rebase simplified_terrain_sea
+	sub_surprise_per_ship subs_ignore_screens lone_brigade_takes_no_place ai_lends_no_units no_exhaustion_to_neutrality
+}

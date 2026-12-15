@@ -193,14 +193,9 @@ military = {
 	NAVAL_COMBAT_SUB_SURPRISE_CHANCE = 10, -- Chance of attacking subs getting a surprise bonus (%)
 	NAVAL_COMBAT_SUB_SURPRISE_BONUS = 2, -- Sub surprise attack bonus
 	NAVAL_COMBAT_SUB_SURPRISE_ROUNDS = 2, -- Combat rounds that the sub surprise chance lasts
-	-- OpenHOI3's enhanced engine alone: 1 rolls NAVAL_COMBAT_SUB_SURPRISE_CHANCE for each attacking submarine,
-	-- so only the subs that win their own roll get the bonus. 0, or without this line (and on the original), one
-	-- roll per fleet gives every sub on the attacking side the bonus.
-	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SHIP = 1,
 	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SUB = 1, -- OpenHOI3 enhanced: surprise chance points lost for each attacking sub past _FREE_SUBS (without this line: no loss)
 	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_FREE_SUBS = 3, -- OpenHOI3 enhanced: attacking subs that cost the surprise chance nothing
 	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_MIN = 2, -- OpenHOI3 enhanced: the least the surprise chance drops to
-	OPENHOI_SUB_ATTACK_SCREENS_RULE = 0, -- OpenHOI3 enhanced: 0 lets a fleet with submarines start a battle whatever escorts the other fleet has
 	-- OpenHOI3's enhanced engine alone: torpedoes and armour at sea. A ship's openhoi_torpedo_attack,
 	-- openhoi_torpedo_defence and openhoi_torpedo_distance, and its naval_ap_attack and naval_armor_value, are in its unit file
 	-- and raised by technologies like any figure; these tune how they fight. 0 everywhere for now.
@@ -289,11 +284,6 @@ military = {
 	OPENHOI_CORPS_UNIT_LIMIT = 4,
 	OPENHOI_ARMY_UNIT_LIMIT = 4,
 	OPENHOI_ARMY_GROUP_UNIT_LIMIT = 4,
-	OPENHOI_LONE_BRIGADE_TAKES_NO_PLACE = 1, -- a division of one brigade takes no place under its commander
-	-- OpenHOI3's enhanced engine alone: 0 stops an AI country lending its units to whoever holds the ground they
-	-- stand on; a unit on loan is still given back. On the original: BytePatches.disableInterAiExpeditionaries,
-	-- which stops the giving back as well.
-	OPENHOI_AI_LENDS_UNITS = 0,
 	-- OpenHOI3's enhanced engine alone, and only with the fix sea_defence_counts (common/openhoi_enhanced.txt):
 	-- the chance in a hundred that a ship avoids a shot its sea_defence meets. Every other shot at a ship is
 	-- avoided at CHANCE_TO_AVOID_HIT_AT_NO_DEF, as all are on the original. Without this line the engine takes
@@ -369,10 +359,6 @@ diplomacy = {
 	LEND_LEASE_NEUTRALITY_LIMIT = 70,
 	LEND_LEASE_MAX_IC_LOW = 0.05,	-- bounds of % of our IC that we can share with LL. Interpolated by current neutrality vs LEND_LEASE_NEUTRALITY_LIMIT aspect.
 	LEND_LEASE_MAX_IC_HIGH = 0.9,
-	-- OpenHOI3's enhanced engine alone: 0 stops a month of peace handing a country's war exhaustion to its
-	-- neutrality; the figure goes back to nought all the same. On the original:
-	-- BytePatches.disableWarExhaustionNeutralityReset, which sets the figure to nought every month.
-	OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY = 0
 },
 
 alignment = {
