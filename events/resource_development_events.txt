@@ -7068,7 +7068,7 @@ country_event = {
 		date = 1943.06.01
 	}
 	title = "The Verbois Dam"
-	desc = "The Rhöne below Geneva has been dammed at Verbois. Its power station now supplies the city and the factories of Geneva."
+	desc = "The Rhône below Geneva has been dammed at Verbois. Its power station now supplies the city and the factories of Geneva."
 	picture = "factory"
 	option = {
 		name = "Excellent"
@@ -7100,5 +7100,995 @@ country_event = {
 	option = {
 		name = "Not now"
 		ai_chance = { factor = 0 }
+	}
+}
+#Norilsk (Noril'sk province): the Norilsk combine was decreed in 1935 and built by the prisoners of Norillag; the first nickel was produced in March 1942 (output an estimate, ~4 kt Ni).
+country_event = {
+	id = 78269
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 8123
+		date = 1936.03.01
+	}
+	title = "The Norilsk Combine"
+	desc = "Beyond the Arctic Circle, east of the Yenisei, lie rich ores of nickel and copper. A mining and smelting combine at Norilsk would free us from foreign nickel, but everything must be brought in by river and sea and built through the polar night."
+	picture = "res_ore_mine"
+	option = {
+		name = "Build the combine"
+		any_country = {
+			limit = { tag = SOV ai = no }
+			money = -2000
+			supplies = -6000
+		}
+		set_country_flag = sov_norilsk_started
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+country_event = {
+	id = 78270
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		has_country_flag = sov_norilsk_started
+		controls = 8123
+		date = 1942.03.01
+	}
+	title = "Nickel from Norilsk"
+	desc = "The Norilsk combine has produced its first nickel. The metal our armour plate needs is now smelted on our own soil, far beyond the reach of the enemy."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		8123 = { metal = 2.0 }
+		8123 = { steel_factory = 1 }
+		8123 = { nickel_building = 1 }
+	}
+}
+#Severonikel (Monchegorsk province): the Kola nickel combine at Monchegorsk produced its first nickel in 1939 (output an estimate, ~3 kt Ni, 1.5 kt Cu).
+country_event = {
+	id = 78271
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 60
+		date = 1939.01.01
+	}
+	title = "Severonikel"
+	desc = "The Severonikel combine at Monchegorsk, on the Kola Peninsula, has begun smelting the copper-nickel ores of the Monche tundra."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		60 = { metal = 1.5 }
+		60 = { steel_factory = 1 }
+		60 = { nickel_building = 1 }
+	}
+}
+#Pechora Railway: Kotlas - Ukhta - Pechora - Inta - Vorkuta, built by Gulag labour from 1937 and opened to Vorkuta at the end of 1941; it carried Vorkuta and Inta coal to Leningrad and the north (coal an estimate, ~2 Mt Vorkuta, ~0.5 Mt Inta). Ukhta (712) goes from infra 1 to 2 with the line (maintainer's choice).
+country_event = {
+	id = 78272
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 445
+		controls = 717
+		date = 1937.06.01
+	}
+	title = "The Pechora Railway"
+	desc = "Good coking coal has been found on the Vorkuta river, deep in the tundra of the Komi Republic. A railway from Kotlas through Ukhta and Pechora would bring it to the furnaces and fleets of the north."
+	picture = "ROM_Railway"
+	option = {
+		name = "Build the railway"
+		any_country = {
+			limit = { tag = SOV ai = no }
+			money = -3000
+			supplies = -10000
+		}
+		set_country_flag = sov_pechora_railway
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+country_event = {
+	id = 78273
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		has_country_flag = sov_pechora_railway
+		controls = 712
+		controls = 8093
+		controls = 524
+		controls = 717
+		date = 1941.12.28
+	}
+	title = "Rails to Vorkuta"
+	desc = "The Pechora Railway has reached Vorkuta. Coal from Vorkuta and Inta can now travel south by rail instead of waiting for the short summer on the rivers."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		717 = { rail_terminus = 1 }   # Vorkuta
+		712 = { infra = 1 }
+		8093 = { infra = 1 }
+		524 = { infra = 1 }
+		717 = { infra = 1 }
+		717 = { energy = 2.34 }
+		717 = { coal_mining = 1 }
+		524 = { energy = 0.47 }
+	}
+}
+#Balkhash copper (Balkhash province): the Kounrad open pit and the Balkhash smelter, built from 1931, produced their first copper in 1938 (output an estimate, ~25 kt Cu).
+country_event = {
+	id = 78274
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 8839
+		date = 1938.11.01
+	}
+	title = "Copper at Balkhash"
+	desc = "The smelter on the shore of Lake Balkhash has poured its first copper, from the ores of the Kounrad pit."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		8839 = { metal = 2.8 }
+		8839 = { steel_factory = 1 }
+		8839 = { copper_building = 1 }
+	}
+}
+#Dzhezkazgan (Zhezkazgan province): the Dzhezkazgan copper deposits were developed during the war to feed the Balkhash smelter (output an estimate, ~15 kt Cu).
+country_event = {
+	id = 78275
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 7025
+		date = 1944.01.01
+	}
+	title = "Dzhezkazgan Copper"
+	desc = "New mines at Dzhezkazgan, in the Kazakh steppe, are sending copper ore to the smelters. The war needs every ton of copper we can find."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		7025 = { metal = 1.7 }
+		7025 = { steel_factory = 1 }
+	}
+}
+#Kempirsay chromite (Bogetsay province): mining of the Kempirsay (Donskoye) chromite began in 1938 and soon overtook Saranovsk (output an estimate, ~33 kt ore). The three chromite building levels were Aktobe's in the old history.
+country_event = {
+	id = 78276
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 6789
+		date = 1938.06.01
+	}
+	title = "Kempirsay Chromite"
+	desc = "Chromite mining has begun on the Kempirsay massif in the Aktyubinsk steppe. Its ore is richer than anything the Urals can offer."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		6789 = { rare_materials = 4.6 }
+		6789 = { chromite_building = 3 }
+	}
+}
+#Novo-Tagil (Niznij Tagil province): the first blast furnace of the Novo-Tagil iron and steel works was blown in in 1940.
+country_event = {
+	id = 78277
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 8192
+		date = 1940.06.01
+	}
+	title = "The Novo-Tagil Works"
+	desc = "The first blast furnace of the Novo-Tagil iron and steel works has been blown in, using the ores of the Vysokaya and Lebyazhka mountains."
+	picture = "res_steelworks"
+	option = {
+		name = "Excellent"
+		8192 = { industry = 1 }
+	}
+}
+#Amurstal (Elban province): the Amur steelworks at Komsomolsk-on-Amur made its first steel in 1942.
+country_event = {
+	id = 78278
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 6899
+		date = 1942.06.01
+	}
+	title = "Amurstal"
+	desc = "The Amur steelworks at Komsomolsk has made its first steel. The Far East need no longer wait for every rail and plate to come from across Siberia."
+	picture = "res_steelworks"
+	option = {
+		name = "Excellent"
+		6899 = { industry = 1 }
+	}
+}
+#Chelyabinsk Metallurgical Works (Chelyabinsk province): built in wartime, its first electric steel furnace ran in 1943 and its first blast furnace in 1944.
+country_event = {
+	id = 78279
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 8287
+		date = 1943.04.01
+	}
+	title = "The Chelyabinsk Steelworks"
+	desc = "A new steelworks has risen at Chelyabinsk, beside the tank factories it was built to feed."
+	picture = "res_steelworks"
+	option = {
+		name = "Excellent"
+		8287 = { industry = 1 }
+	}
+}
+#Bogoslovsk aluminium (North Urals): the Bogoslovsk aluminium smelter at Krasnoturyinsk made its first metal in May 1945; the North Urals bauxite mines were expanded to feed it (bauxite an estimate, ~0.4 Mt more).
+country_event = {
+	id = 78280
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 8151
+		controls = 8162
+		date = 1945.05.01
+	}
+	title = "The Bogoslovsk Aluminium Works"
+	desc = "The Bogoslovsk aluminium works at Krasnoturyinsk has poured its first metal, from bauxite mined in the North Urals."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		8162 = { metal = 1.4 }
+		8162 = { aluminium_building = 1 }
+	}
+}
+#Uglich hydroelectric station (Uglich province): the 110 MW station on the Volga started up in 1940.
+country_event = {
+	id = 78281
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 1036
+		date = 1940.12.01
+	}
+	title = "The Uglich Dam"
+	desc = "The Volga has been dammed at Uglich. Its hydroelectric station now supplies Moscow and the upper Volga."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		1036 = { energy = 0.44 }
+	}
+}
+#Rybinsk hydroelectric station (Rybinsk province): the first turbines started in November 1941; the 330 MW station was completed after the war (energy an estimate, ~200 MW in wartime).
+country_event = {
+	id = 78282
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 1035
+		date = 1941.11.18
+	}
+	title = "The Rybinsk Dam"
+	desc = "The first turbines of the Rybinsk hydroelectric station are turning, and the Rybinsk reservoir is filling behind the dam."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		1035 = { energy = 0.8 }
+	}
+}
+#Farkhad hydroelectric station (Khujand province): the 126 MW station on the Syr Darya at Bekabad was finished in 1948 and fed the Uzbek steelworks.
+country_event = {
+	id = 78283
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		controls = 7257
+		date = 1948.06.01
+	}
+	title = "The Farkhad Dam"
+	desc = "The Farkhad hydroelectric station on the Syr Darya is running. Its power and its canals will feed the factories and fields of the Hungry Steppe."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		7257 = { energy = 0.5 }
+	}
+}
+#Guleman chromite (Elazig province): Etibank's Guleman mines, opened in 1936, became Turkey's chief chromite source by the end of the decade (output an estimate, ~60 kt more).
+country_event = {
+	id = 78284
+	fire_only_once = yes
+	trigger = {
+		tag = TUR
+		controls = 4624
+		date = 1938.06.01
+	}
+	title = "Guleman Chromite"
+	desc = "The Guleman mines near Elazig, opened by Etibank only two years ago, are now sending more chromite to the railway than any other field in the country."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		4624 = { rare_materials = 8.3 }
+	}
+}
+#Ergani copper (Elazig province): Etibank's Ergani copper works at Maden began producing blister copper in 1939 (output an estimate, ~9 kt Cu).
+country_event = {
+	id = 78285
+	fire_only_once = yes
+	trigger = {
+		tag = TUR
+		controls = 4624
+		date = 1939.06.01
+	}
+	title = "Ergani Copper"
+	desc = "The old copper mine at Maden, above the Tigris, has been reopened by Etibank. Its new smelter is producing copper for the first time since the Ottoman workings closed."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		4624 = { metal = 1.0 }
+		4624 = { steel_factory = 1 }
+		4624 = { copper_building = 1 }
+	}
+}
+#Murgul copper (Artvin province): Etibank's Murgul copper works began production in 1951 (output an estimate, ~10 kt Cu).
+country_event = {
+	id = 78286
+	fire_only_once = yes
+	trigger = {
+		tag = TUR
+		controls = 4190
+		date = 1951.01.01
+	}
+	title = "Murgul Copper"
+	desc = "The copper works at Murgul, in the mountains above Artvin, have poured their first copper."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		4190 = { metal = 1.1 }
+		4190 = { steel_factory = 1 }
+	}
+}
+#Raman oil (Batman province): oil was found at Raman in 1940; production began in 1948 (output an estimate).
+country_event = {
+	id = 78287
+	fire_only_once = yes
+	trigger = {
+		tag = TUR
+		controls = 7332
+		date = 1948.01.01
+	}
+	title = "Oil at Raman"
+	desc = "The wells on Raman Dagi, near Batman, are producing Turkey's first oil."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		7332 = { crude_oil = 0.1 }
+	}
+}
+#Western Anatolian lignite (Kutahya and Akhisar provinces): Tuncbilek (near Tavsanli) and Soma were developed in the 1940s to supply power stations and railways (output an estimate, ~0.6 Mt more).
+country_event = {
+	id = 78288
+	fire_only_once = yes
+	trigger = {
+		tag = TUR
+		controls = 4825
+		controls = 4922
+		date = 1945.01.01
+	}
+	title = "Lignite at Tuncbilek and Soma"
+	desc = "With imported coal scarce, the lignite of Tuncbilek and Soma is being mined on a large scale for our power stations and locomotives."
+	picture = "res_coal_mine"
+	option = {
+		name = "Excellent"
+		4825 = { energy = 0.2 }
+		4922 = { energy = 0.1 }
+	}
+}
+#Ebbw Vale (Monmouth province): Richard Thomas & Co. rebuilt the Ebbw Vale works around Europe's first continuous hot strip mill, which rolled its first steel in 1938 (~0.5 Mt a year).
+country_event = {
+	id = 78289
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 1846
+		date = 1938.11.01
+	}
+	title = "The Ebbw Vale Strip Mill"
+	desc = "Richard Thomas and Company have opened their new works at Ebbw Vale. Its continuous hot strip mill, the first in Europe, rolls sheet and tinplate steel at a pace no British mill has matched, and brings work back to a valley the slump had emptied."
+	picture = "res_steelworks"
+	option = {
+		name = "Excellent"
+		1846 = { industry = 1 }
+	}
+}
+#Eakring (Nottingham province): D'Arcy Exploration, the Anglo-Iranian subsidiary, struck oil at Eakring in June 1939, Britain's first commercial oilfield.
+country_event = {
+	id = 78290
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 1615
+		date = 1939.06.01
+	}
+	title = "Oil at Eakring"
+	desc = "D'Arcy Exploration has struck oil in the Nottinghamshire woods at Eakring. It is a modest field, but it is British oil from British soil, and the company believes there is more to be found."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		set_country_flag = eakring_oil
+		1615 = { crude_oil = 0.03 }
+	}
+}
+#Eakring and Duke's Wood (Nottingham province): in 1943 a team of 42 American drillers from Noble Drilling and Fain-Porter drilled over a hundred wells; output peaked at ~100 kt in 1943 (estimate).
+country_event = {
+	id = 78291
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 1615
+		date = 1943.03.01
+		has_country_flag = eakring_oil
+	}
+	title = "The Oil Patch Warriors"
+	desc = "Drillers from Oklahoma have crossed the Atlantic in secret to work the Eakring field. With their American rigs they are sinking a well a week in Duke's Wood, and the little field now pumps several times what it did."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		1615 = { crude_oil = 0.2 }
+		1615 = { oil_well = 1 }
+	}
+}
+#ROF Chorley (Preston province): the Royal Ordnance filling factory at Euxton, near Chorley, built 1937-38, began filling shells and bombs in 1939.
+country_event = {
+	id = 78292
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 1477
+		date = 1939.03.01
+	}
+	title = "Royal Ordnance Factory Chorley"
+	desc = "The great filling factory at Euxton, near Chorley, has begun work. Thousands of Lancashire workers, most of them women, now fill the shells and bombs that the new gun and shell factories turn out."
+	picture = "eng_rof_shells"
+	option = {
+		name = "Excellent"
+		1477 = { supplies_factory = 1 }
+	}
+}
+#ROF Bridgend (Cardiff province) and ROF Kirkby (Liverpool province): filling factories opened in 1940; Bridgend employed some 32,000 people at its peak.
+country_event = {
+	id = 78293
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 1905
+		controls = 1521
+		date = 1940.06.01
+	}
+	title = "New Filling Factories"
+	desc = "The Royal Ordnance Factories at Bridgend and at Kirkby, outside Liverpool, are now filling ammunition. Bridgend alone will employ tens of thousands, drawn from mining valleys where work has been scarce for years."
+	picture = "eng_rof_shells"
+	option = {
+		name = "Excellent"
+		1905 = { supplies_factory = 1 }
+		1521 = { supplies_factory = 1 }
+	}
+}
+#ROF Swynnerton (Stoke province) and ROF Thorp Arch (Leeds province): filling factories that came into production in 1941.
+country_event = {
+	id = 78294
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 1614
+		controls = 1478
+		date = 1941.06.01
+	}
+	title = "Swynnerton and Thorp Arch"
+	desc = "Two more Royal Ordnance filling factories, at Swynnerton in Staffordshire and Thorp Arch in Yorkshire, have entered production. They are built in scattered, earth-banked shops so that an explosion in one cannot spread to the rest."
+	picture = "eng_rof_shells"
+	option = {
+		name = "Excellent"
+		1614 = { supplies_factory = 1 }
+		1478 = { supplies_factory = 1 }
+	}
+}
+#Home ore (Northampton, Scunthorpe, Coventry provinces): with Spanish and Swedish ore cut off or at risk, the Ministry of Supply drove up British ironstone working from 1940; output rose from ~12 Mt in 1937 to ~20 Mt in 1942 (estimate for the split).
+country_event = {
+	id = 78295
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 1788
+		controls = 1568
+		date = 1940.09.01
+	}
+	title = "The Home Ore Drive"
+	desc = "With every ton of imported ore now bought at the cost of ships and sailors, the Ministry of Supply has ordered the ironstone quarries of Northamptonshire, Lincolnshire and Oxfordshire opened up. The ore is lean, but it is ours."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		set_country_flag = home_ore_drive
+		1788 = { metal = 4 }
+		1568 = { metal = 2 }
+		1787 = { metal = 1.5 }
+	}
+}
+#Home ore, second stage (1942): new quarries and walking draglines in the Northamptonshire field, Lincolnshire and Leicestershire (estimate for the split).
+country_event = {
+	id = 78296
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 1788
+		date = 1942.06.01
+		has_country_flag = home_ore_drive
+	}
+	title = "Ironstone for the War"
+	desc = "Great walking draglines now strip the overburden from the Northamptonshire ironstone, and new quarries have opened from Lincolnshire to the Leicestershire wolds. British ore now feeds more of our furnaces than at any time since the last war."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		1788 = { metal = 4 }
+		1788 = { steel_factory = 1 }
+		1568 = { metal = 2 }
+		1729 = { metal = 1.5 }
+		1668 = { metal = 1.5 }
+	}
+}
+#Burnpur (Asansol province): the Steel Corporation of Bengal, the IISCO subsidiary, began making steel beside the Burnpur blast furnaces in 1939.
+country_event = {
+	id = 78297
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 7591
+		date = 1939.11.01
+	}
+	title = "Steel at Burnpur"
+	desc = "The Steel Corporation of Bengal has tapped its first steel at Burnpur. Pig iron from the Indian Iron and Steel furnaces next door now goes straight into its open hearths, and Bengal makes its own steel for the first time."
+	picture = "res_steelworks"
+	option = {
+		name = "Excellent"
+		7591 = { industry = 1 }
+	}
+}
+#Hindustan Aircraft (Bangalore): founded by Walchand Hirachand with the Mysore government in December 1940; it assembled Harlows and Vultees and became the RAF's main repair depot in the East.
+country_event = {
+	id = 78298
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 9827
+		date = 1941.01.01
+	}
+	title = "Hindustan Aircraft"
+	desc = "Walchand Hirachand and the Government of Mysore have founded Hindustan Aircraft at Bangalore. American engineers are setting up the first aircraft factory in India, and its hangars will soon assemble trainers and overhaul the aircraft of the eastern air forces."
+	picture = "AircraftFactory"
+	option = {
+		name = "Excellent"
+		9827 = { industry = 1 }
+		9827 = { light_aircraft_factory = 1 }
+	}
+}
+#Scindia Shipyard (Vizagapatam): foundation stone laid by Rajendra Prasad on 21 June 1941; the yard repaired warships during the war and later became Hindustan Shipyard.
+country_event = {
+	id = 78299
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 6008
+		date = 1941.06.21
+	}
+	title = "The Scindia Shipyard"
+	desc = "Rajendra Prasad has laid the foundation stone of the Scindia Steam Navigation Company's shipyard at Vizagapatam, the first yard in India built to make ocean-going ships. Until the slipways are finished it will refit and repair the ships of the Eastern Fleet."
+	picture = "shipyard"
+	option = {
+		name = "Excellent"
+		6008 = { small_ship_shipyard = 1 }
+	}
+}
+#Mettur (Salem province): the Mettur dam on the Cauvery was finished in 1934 and its hydro-electric station began supplying the Madras grid in 1937.
+country_event = {
+	id = 78300
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 9847
+		date = 1937.06.01
+	}
+	title = "Power from Mettur"
+	desc = "The power station below the Mettur dam is running. Joined to the Pykara lines, its turbines feed the mills and workshops of Coimbatore, Salem and Madras."
+	picture = "industry"
+	option = {
+		name = "Excellent"
+		9847 = { energy = 0.16 }
+	}
+}
+#Dhulian (Basal province): the Attock Oil Company struck oil at Dhulian in 1937, which soon outproduced its older Khaur field.
+country_event = {
+	id = 78301
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 6263
+		date = 1937.12.01
+	}
+	title = "Oil at Dhulian"
+	desc = "The Attock Oil Company has brought in a gusher at Dhulian. The new field promises far more than the old wells at Khaur, and its crude will go by pipeline to the refinery at Morgah."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		6263 = { crude_oil = 0.3 }
+	}
+}
+#Wartime ordnance factories: the ammunition factory at Khamaria (Jabalpur) and the Ordnance Factory at Cawnpore were raised in 1942 as India's munitions programme expanded.
+country_event = {
+	id = 78302
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 9582
+		controls = 9496
+		date = 1942.06.01
+	}
+	title = "New Ordnance Factories"
+	desc = "The Ordnance Factories Board is opening new works to arm the Indian Army: an ammunition factory at Khamaria outside Jubbulpore, and an ordnance factory at Cawnpore making guns and vehicles. Their output will go to the armies in Burma and the Middle East."
+	picture = "ArmamentFactory"
+	option = {
+		name = "Excellent"
+		9582 = { supplies_factory = 1 }
+		9496 = { industry = 1 }
+	}
+}
+#Ceylon graphite: with German and Madagascan supplies cut off, Ceylon's plumbago mines (Bogala, Kahatagaha) more than doubled their output in 1940-42.
+country_event = {
+	id = 78303
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 6303
+		date = 1940.06.01
+	}
+	title = "The Plumbago Boom"
+	desc = "Crucible makers across the Empire are crying out for graphite. The mines at Kahatagaha and Bogala are sinking new shafts and reopening old pits, and Ceylon plumbago is fetching prices not seen since the last war."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		6303 = { rare_materials = 2 }
+		6320 = { rare_materials = 1 }
+	}
+}
+#Sembawang (Singapore): the Royal Navy's King George VI graving dock, the largest dry dock in the world, opened at the new Singapore Naval Base on 14 February 1938.
+country_event = {
+	id = 78304
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 6394
+		date = 1938.02.14
+	}
+	title = "The King George VI Dock"
+	desc = "The Governor has opened the King George VI graving dock at the Singapore Naval Base. It is the largest dry dock in the world, able to take any battleship afloat, and with its workshops the Navy at last has a dockyard east of Suez worthy of the fleet."
+	picture = "shipyard"
+	option = {
+		name = "Excellent"
+		6394 = { industry = 1 }
+	}
+}
+#Seria (Kuala Belait province): British Malayan Petroleum's Seria field grew to about 17,500 barrels a day by 1940, the largest single oilfield in the British Empire.
+country_event = {
+	id = 78305
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 6355
+		date = 1939.06.01
+	}
+	title = "Seria Comes of Age"
+	desc = "New wells along the Belait coast have made Seria the largest single oilfield in the Empire. Its crude goes by pipeline to the Lutong refinery and by tanker to the fleet at Singapore."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		6355 = { crude_oil = 1.5 }
+	}
+}
+#Vatukoula (Fiji): the Emperor Gold Mining Company began milling at Vatukoula in 1935 and was producing about 100,000 ounces a year by the end of the decade.
+country_event = {
+	id = 78306
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 6622
+		date = 1938.06.01
+	}
+	title = "Gold at Vatukoula"
+	desc = "The Emperor Gold Mining Company has enlarged its mill at Vatukoula. Fiji, a colony of sugar and copra, is now one of the gold producers of the Empire."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		6622 = { rare_materials = 0.3 }
+	}
+}
+#Bukit Timah (Singapore): Ford Motor Company opened its first car assembly plant in Southeast Asia at Bukit Timah in October 1941.
+country_event = {
+	id = 78307
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 6394
+		date = 1941.10.01
+	}
+	title = "Ford at Bukit Timah"
+	desc = "Ford's new assembly plant at Bukit Timah, the first in Southeast Asia, has begun work. Its lines will put together the trucks and carriers the Malayan garrison has been waiting for."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		6394 = { industry = 1 }
+		6394 = { automotive_factory = 1 }
+	}
+}
+#Haifa: Consolidated Refineries (Anglo-Iranian and Shell) opened the Haifa refinery at the end of the Iraq Petroleum Company pipeline in December 1939.
+country_event = {
+	id = 78308
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 5399
+		date = 1939.12.01
+	}
+	title = "The Haifa Refinery"
+	desc = "Consolidated Refineries have opened their plant at Haifa, where the pipeline from Kirkuk meets the sea. Iraqi crude can now be turned into fuel for the Mediterranean Fleet and the armies of the Middle East without a tanker passage through the Canal."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		5399 = { oil_refinery = 3 }
+	}
+}
+#Burgan (Kuwait): the Kuwait Oil Company (Anglo-Iranian and Gulf Oil) struck oil at Burgan on 23 February 1938; the wells were plugged in 1942 and exports began in June 1946.
+country_event = {
+	id = 78309
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 9427
+		date = 1938.02.23
+	}
+	title = "Oil at Burgan"
+	desc = "The Kuwait Oil Company's well at Burgan has struck oil in the desert south of Kuwait town. The geologists believe the field is enormous, but it will take years and a great deal of steel before a single cargo leaves the Gulf."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		set_country_flag = burgan_oil
+	}
+}
+country_event = {
+	id = 78310
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 9427
+		has_country_flag = burgan_oil
+		date = 1946.06.30
+	}
+	title = "Kuwait Exports Its First Oil"
+	desc = "The first tanker has loaded Burgan crude at the new jetty at Mina al-Ahmadi. With the war over, the Kuwait Oil Company can at last bring the field into production."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		9427 = { crude_oil = 4 }
+		9427 = { oil_well = 1 }
+	}
+}
+#Palestine war industry: from 1941 the Middle East Supply Centre placed contracts with Palestinian workshops for mines, shells, vehicle parts and repairs.
+country_event = {
+	id = 78311
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 5535
+		controls = 5399
+		date = 1941.06.01
+	}
+	title = "Palestine Goes to War"
+	desc = "With the Mediterranean closed to most shipping, the armies in Egypt must be supplied from close at hand. The workshops of Tel Aviv and Haifa are taking contracts for land mines, shell cases, spare parts and vehicle repairs, and new factories are going up every month."
+	picture = "factory"
+	option = {
+		name = "Excellent"
+		5535 = { industry = 1 }
+		5399 = { industry = 1 }
+	}
+}
+#Copperbelt (Kapiri Mposhi province): with copper prices recovering, Northern Rhodesian output rose from about 140,000 tons in 1936 to over 210,000 tons by the end of the decade.
+country_event = {
+	id = 78312
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 10271
+		date = 1937.06.01
+	}
+	title = "The Copperbelt at Full Stretch"
+	desc = "Copper prices have recovered, and the quotas are off. Roan Antelope, Mufulira and Nkana are working every shaft and smelter, and Northern Rhodesia now ships a seventh of the world's copper."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		10271 = { metal = 7 }
+	}
+}
+#Havelock (Swaziland): Turner & Newall's Havelock chrysotile asbestos mine began production in 1939 and became one of the largest in Africa.
+country_event = {
+	id = 78313
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 8022
+		date = 1939.06.01
+	}
+	title = "Asbestos at Havelock"
+	desc = "Turner & Newall have opened their asbestos mine at Havelock in the hills of north-western Swaziland, with an aerial ropeway carrying the fibre over the mountains to the railway at Barberton."
+	picture = "res_minerals"
+	option = {
+		name = "Excellent"
+		8022 = { rare_materials = 2 }
+		8022 = { sourcing_rares = 1 }
+	}
+}
+#Awaso (Kumasi province): the British Aluminium Company opened the Awaso bauxite mine in the Gold Coast in 1941, with a new railway to the coast, to replace bauxite cut off by the war.
+country_event = {
+	id = 78314
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 9918
+		date = 1941.12.01
+	}
+	title = "Bauxite from Awaso"
+	desc = "With French and Mediterranean bauxite out of reach, the British Aluminium Company has opened a mine at Awaso in the western forest of the Gold Coast, and a new branch railway carries the ore to the port of Takoradi."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		9918 = { metal = 0.4 }
+	}
+}
+#Mackenzie (British Guiana): wartime demand for aluminium pushed Demerara Bauxite's output from about 0.2 Mt before the war to nearly 2 Mt in 1942.
+country_event = {
+	id = 78315
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		controls = 9896
+		date = 1941.06.01
+	}
+	title = "Bauxite for the Bombers"
+	desc = "The aluminium smelters of Canada are crying out for ore. Demerara Bauxite is opening new pits along the river at Mackenzie and loading ore barges day and night, and British Guiana has become one of the largest bauxite producers in the world."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		9896 = { metal = 3 }
+		9896 = { steel_factory = 1 }
+	}
+}
+#Montevideo: ANCAP's La Teja refinery went into operation in 1937, with an atmospheric distillation and a thermal cracking unit of 5,000 barrels a day.
+country_event = {
+	id = 78316
+	fire_only_once = yes
+	trigger = {
+		tag = URU
+		controls = 7893
+		date = 1937.12.01
+	}
+	title = "The La Teja Refinery"
+	desc = "ANCAP's refinery at La Teja, on Montevideo bay, is running. For the first time Uruguay can buy crude instead of finished fuel, and the state monopoly that built it will set the price of every litre sold in the republic."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		7893 = { oil_refinery = 1 }
+	}
+}
+#Rincon del Bonete (Durazno): UTE's hydro-electric station on the Rio Negro, built to Adolf Ludin's design, was inaugurated on 21 December 1945 with four 32 MW sets.
+country_event = {
+	id = 78317
+	fire_only_once = yes
+	trigger = {
+		tag = URU
+		controls = 7869
+		date = 1945.12.21
+	}
+	title = "Power from Rincón del Bonete"
+	desc = "The dam across the Río Negro at Rincón del Bonete is finished and its turbines are feeding the lines to Montevideo. A country without a ton of coal of its own can at last make part of its power from its own rivers."
+	picture = "industry"
+	option = {
+		name = "Excellent"
+		7869 = { energy = 0.51 }
+	}
+}
+#Oficina (Anzoategui): the Mene Grande Oil Company (Gulf) found the Oficina field in 1937; its crude reached the sea at Puerto La Cruz by pipeline in 1939.
+country_event = {
+	id = 78318
+	fire_only_once = yes
+	trigger = {
+		tag = VEN
+		controls = 9852
+		date = 1939.01.01
+	}
+	title = "Oil at Oficina"
+	desc = "The pipeline from the Oficina field across the Anzoátegui plains to Puerto La Cruz is open. The east of the country, empty cattle land a few years ago, is turning into a second Maracaibo."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		9852 = { crude_oil = 4 oil_well = 1 }
+	}
+}
+#Caripito (Monagas): Standard Oil of Venezuela's refinery at Caripito, on the San Juan river below the Quiriquire field, was inaugurated on 21 October 1939 with 31,000 barrels a day.
+country_event = {
+	id = 78319
+	fire_only_once = yes
+	trigger = {
+		tag = VEN
+		controls = 9833
+		date = 1939.10.21
+	}
+	title = "The Caripito Refinery"
+	desc = "Standard Oil of Venezuela has opened its refinery at Caripito. Crude from Quiriquire no longer has to cross to Aruba to be made into fuel, and tankers can load finished products in the Gulf of Paria."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		9833 = { oil_refinery = 2 }
+	}
+}
+#Cardon (Falcon): Shell's Cardon refinery on the Paraguana peninsula came on stream in 1949, after the 1943 Hydrocarbons Law required refining in Venezuela.
+country_event = {
+	id = 78320
+	fire_only_once = yes
+	trigger = {
+		tag = VEN
+		controls = 7691
+		date = 1949.06.01
+	}
+	title = "The Cardón Refinery"
+	desc = "Shell's refinery at Cardón, on the Paraguaná peninsula, is running. The Hydrocarbons Law of 1943 obliged the companies to refine more of their crude at home instead of in Curaçao and Aruba, and this is the first of the great plants it has brought."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		7691 = { oil_refinery = 2 }
+	}
+}
+#Amuay (Falcon): Creole Petroleum's Amuay refinery, beside Cardon on the Paraguana peninsula, started up in 1950.
+country_event = {
+	id = 78321
+	fire_only_once = yes
+	trigger = {
+		tag = VEN
+		controls = 7691
+		date = 1950.06.01
+	}
+	title = "The Amuay Refinery"
+	desc = "Creole Petroleum has opened its refinery at Amuay, a few miles from Cardón. Between them the two plants on the Paraguaná peninsula make it one of the largest refining centres in the world."
+	picture = "res_oilfield"
+	option = {
+		name = "Excellent"
+		7691 = { oil_refinery = 3 }
+	}
+}
+#El Pao (Bolivar): the Iron Mines Company of Venezuela (Bethlehem Steel) began shipping El Pao ore down the Orinoco in 1950.
+country_event = {
+	id = 78322
+	fire_only_once = yes
+	trigger = {
+		tag = VEN
+		controls = 9853
+		date = 1950.12.01
+	}
+	title = "Iron from El Pao"
+	desc = "The first ore from El Pao has gone by rail to the Orinoco and down the river to the sea. The deposit has been known for a quarter of a century; it took American steelmakers short of ore to open it."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		9853 = { metal = 10 steel_factory = 2 }
 	}
 }
