@@ -243,6 +243,86 @@ diplomatic_decisions = {
 			factor = 1
 		}
 	}
+	# The fall of Mussolini and the armistice (events/RSI-events.txt 48879): Italy's own, at the surrender progress Sicily
+	# and Africa lost give. Of Italy's owned cores, 142 victory points in a test game's 1943, Africa held 10 (Tripoli 3,
+	# Tobruk 3, Benghazi 1, Asmara 1, Xarardheere 2) and Sicily 5 (Palermo): 15/142 occupied over the national unity of
+	# 77% the loss of Sicily leaves (above) is 13.6. Without Sicily unity stays near 97%: Africa and Sardinia give 10.0.
+	# Not asked by the provinces themselves: the AI held Ghat in the Fezzan for years
+	Mussolini_arrested = {
+		potential = {
+			tag = ITA
+			faction = axis
+			government_in_exile = no
+			not = {
+				has_country_flag = Mussolini_arrest
+				has_country_flag = No_Mussolini_arrest
+			}
+			# At war with the Allies, beside a Germany that is too: Germany takes the north
+			or = {
+				war_with = ENG
+				war_with = USA
+			}
+			GER = {
+				faction = axis
+				or = {
+					war_with = ENG
+					war_with = USA
+				}
+			}
+		}
+		allow = {
+			surrender_progress = 13
+		}
+		effect = {
+			country_event = 48879
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	# The armistice for an Italy outliving Germany: Mussolini_arrested asks for a Germany in the Axis and at war, so an
+	# Italy still fighting once Germany was beaten never changed sides - overrun, a made-up conquer goal put it in exile
+	# at war for good, and the Potsdam conference, which asks for Italy out of the Axis, never came. With Germany beaten,
+	# as 95180 has it, Italy changes sides at once (events/RSI-events.txt 95190), in exile too, with nothing ceded to
+	# Germany, and 95180 then reunites it
+	Mussolini_arrested_late = {
+		potential = {
+			tag = ITA
+			# In the Axis, or out of it: an exile leading its faction - the Axis with Germany gone - leaves it at the day's end
+			not = {
+				faction = allies
+				faction = comintern
+			}
+			not = {
+				has_country_flag = Mussolini_arrest
+			}
+			or = {
+				war_with = ENG
+				war_with = USA
+				war_with = SOV
+			}
+			or = {
+				not = {
+					exists = GER
+				}
+				GER = {
+					not = {
+						faction = axis
+					}
+				}
+				has_global_flag = division_of_germany
+				has_global_flag = yalta_west_kept
+			}
+		}
+		allow = {
+		}
+		effect = {
+			country_event = 95190
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
 
 	join_germanys_war = {
 		potential = {

@@ -142,6 +142,456 @@ diplomatic_decisions = {
 		}
 	}
 
+	# For Germany #
+	# Phase 1 - Liberation
+	common_wargoal_germany = {
+		potential = {
+			tag = ENG
+			GER = {
+				faction = axis
+			}
+			# Was "none of: the flag, a war with Germany, no war goal on Germany" - shown only to a Britain at peace
+			# with Germany already holding a goal on it, which allow then refused: never taken. A flag alone now, as
+			# potsdam_declaration: has_wargoal asks for any goal, not this one
+			war_with = GER
+			not = {
+				has_country_flag = wargoal_liberation_UK
+			}
+		}
+		allow = {
+			war_with = GER
+		}
+		effect = {
+			set_country_flag = wargoal_liberation_UK
+			this = {
+				country_event = 94504
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	# Phase 2 - Reorganization of Postwar Germany
+	# The front decides which of the three is taken, and one alone may be: each asks for the other country's flag as
+	# well as its own, where each asked only its own - SOV could take the historical outcome and ENG the Western
+	# Allies' rush after it, handing eastern Poland back. Each sets the flag at once too: its event sets it only when
+	# answered, and 94505's second option never did, so the historical decision could be taken again and again.
+	# These three take a clear-cut front at any time; yalta_conference_collapse, after them, decides once Germany is
+	# half beaten, whatever the front. None without a Soviet war with Germany: 95156 shares Germany out at its surrender
+	yalta_conference_historical = {
+		potential = {
+			tag = SOV
+			# As its two siblings: division_germany's is_valid asks for it, and 94505 would add no goal
+			GER = {
+				faction = axis
+			}
+			war_with = GER
+			not = {
+				has_country_flag = yalta_conference
+				ENG = {
+					has_country_flag = yalta_conference
+				}
+			}
+		}
+		allow = {
+			# The front as Yalta found it. No date any more: where Paris or Warsaw is held otherwise, as with a Poland
+			# restored in the Allies, yalta_conference_collapse decides once Germany is half beaten
+			2613 = {
+				controller = {
+					faction = allies
+				}
+			}
+			# Paris
+			1928 = {
+				controller = {
+					faction = comintern
+				}
+			}
+			# Warszawa
+		}
+		effect = {
+			set_country_flag = yalta_conference
+			this = {
+				country_event = 94505
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	yalta_conference_comintern = {
+		potential = {
+			tag = SOV
+			GER = {
+				faction = axis
+			}
+			war_with = GER
+			not = {
+				has_country_flag = yalta_conference
+				ENG = {
+					has_country_flag = yalta_conference
+				}
+			}
+		}
+		allow = {
+			1861 = {
+				controller = {
+					faction = comintern
+				}
+			}
+			# Berlin in the Soviets hand.
+			#2372 = { controller = { faction = comintern } }   # Bonn in the Soviets hand.
+			OR = {
+				2613 = {
+					controller = {
+						faction = axis
+					}
+				}
+				# Paris still in the german hand.
+				2613 = {
+					controller = {
+						faction = comintern
+					}
+				}
+				# Paris in the Soviets hand.
+			}
+		}
+		effect = {
+			set_country_flag = yalta_conference
+			this = {
+				country_event = 94506
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	yalta_conference_allies = {
+		potential = {
+			tag = ENG
+			GER = {
+				faction = axis
+			}
+			war_with = GER
+			# No Yalta without a Soviet war with Germany
+			SOV = {
+				war_with = GER
+			}
+			not = {
+				has_country_flag = yalta_conference
+				SOV = {
+					has_country_flag = yalta_conference
+				}
+			}
+		}
+		allow = {
+			1861 = {
+				controller = {
+					faction = allies
+				}
+			}
+			# Berlin
+			#2372 = { controller = { faction = allies } }  # Bonn
+			OR = {
+				1928 = {
+					controller = {
+						faction = axis
+					}
+				}
+				# Warszawa
+				1928 = {
+					controller = {
+						faction = allies
+					}
+				}
+				# Warszawa
+			}
+		}
+		effect = {
+			set_country_flag = yalta_conference
+			this = {
+				country_event = 94507
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	# Yalta once Germany is half beaten, where no front above was clear-cut: whoever holds Berlin has its rush, as above;
+	# otherwise a side has its rush holding 15% of Germany in its 1937 borders and twice the other's share, while
+	# Germany's national unity is 20 or more, and anything else is the historical outcome. The Soviet Union
+	# takes it and fires each outcome to the country its event is written for - 94507 to Britain - setting
+	# yalta_conference there first, as the three above set it on their taker
+	yalta_conference_collapse = {
+		potential = {
+			tag = SOV
+			war_with = GER
+			GER = {
+				faction = axis
+			}
+			not = {
+				has_country_flag = yalta_conference
+				ENG = {
+					has_country_flag = yalta_conference
+				}
+			}
+		}
+		allow = {
+			GER = {
+				surrender_progress = 50
+			}
+			# A conference of the Allies: Britain or the United States at war with Germany too
+			or = {
+				ENG = {
+					war_with = GER
+				}
+				USA = {
+					war_with = GER
+				}
+			}
+		}
+		effect = {
+			# The count, kept on the Soviet Union and made afresh each time, of the provinces of Germany in its 1937 borders
+			# each side holds, whoever owns them - the four regions its liberation keeps it to. German cores Germany owned
+			# counted annexed border provinces, and once chose the Soviet rush on six of them with no army in Germany.
+			# yalta_east is the Soviet count less twice the Western, yalta_west the Western less twice the Soviet: at nought
+			# or more a lead of twice. yalta_east_share and yalta_west_share are each count less 40 - 15% of the regions'
+			# 263 provinces, rounded up: at nought or more the share a rush needs
+			set_variable = {
+				which = yalta_east
+				value = 0
+			}
+			set_variable = {
+				which = yalta_west
+				value = 0
+			}
+			set_variable = {
+				which = yalta_east_share
+				value = -40
+			}
+			set_variable = {
+				which = yalta_west_share
+				value = -40
+			}
+			# Walked from Germany for its own provinces and every other country's, as any_country never visits it
+			GER = {
+				any_owned = {
+					limit = {
+						or = {
+							region = west_germany_region
+							region = east_germany_region
+							region = north_germany_region
+							region = polish_soviet_region
+						}
+						controller = {
+							faction = comintern
+						}
+					}
+					SOV = {
+						change_variable = {
+							which = yalta_east
+							value = 1
+						}
+						change_variable = {
+							which = yalta_west
+							value = -2
+						}
+						change_variable = {
+							which = yalta_east_share
+							value = 1
+						}
+					}
+				}
+				any_owned = {
+					limit = {
+						or = {
+							region = west_germany_region
+							region = east_germany_region
+							region = north_germany_region
+							region = polish_soviet_region
+						}
+						controller = {
+							faction = allies
+						}
+					}
+					SOV = {
+						change_variable = {
+							which = yalta_east
+							value = -2
+						}
+						change_variable = {
+							which = yalta_west
+							value = 1
+						}
+						change_variable = {
+							which = yalta_west_share
+							value = 1
+						}
+					}
+				}
+				any_country = {
+					any_owned = {
+						limit = {
+							or = {
+								region = west_germany_region
+								region = east_germany_region
+								region = north_germany_region
+								region = polish_soviet_region
+							}
+							controller = {
+								faction = comintern
+							}
+						}
+						SOV = {
+							change_variable = {
+								which = yalta_east
+								value = 1
+							}
+							change_variable = {
+								which = yalta_west
+								value = -2
+							}
+							change_variable = {
+								which = yalta_east_share
+								value = 1
+							}
+						}
+					}
+					any_owned = {
+						limit = {
+							or = {
+								region = west_germany_region
+								region = east_germany_region
+								region = north_germany_region
+								region = polish_soviet_region
+							}
+							controller = {
+								faction = allies
+							}
+						}
+						SOV = {
+							change_variable = {
+								which = yalta_east
+								value = -2
+							}
+							change_variable = {
+								which = yalta_west
+								value = 1
+							}
+							change_variable = {
+								which = yalta_west_share
+								value = 1
+							}
+						}
+					}
+				}
+			}
+			# Walked from Germany, as any_country never visits the Soviet Union from its own scope. Each outcome sets the
+			# flag before its event, so the ones after it pass. Short of Berlin a rush asks Germany's national unity at 20
+			# or more too: under it Germany is half beaten by its unity alone - by bombs, in that game - and no army need
+			# have come in
+			GER = {
+				# The Soviet rush: Berlin, or the count where Berlin is not the West's
+				any_country = {
+					limit = {
+						tag = SOV
+						or = {
+							1861 = {
+								controller = {
+									faction = comintern
+								}
+							}
+							and = {
+								not = {
+									1861 = {
+										controller = {
+											faction = allies
+										}
+									}
+								}
+								check_variable = {
+									which = yalta_east
+									value = 0
+								}
+								check_variable = {
+									which = yalta_east_share
+									value = 0
+								}
+								GER = {
+									national_unity = 20
+								}
+							}
+						}
+					}
+					set_country_flag = yalta_conference
+					country_event = 94506
+				}
+				# The Western rush, Britain's as 94507 is written - its goals are ENG's, its flag its receiver's. A Britain
+				# out of the war leaves the historical outcome
+				any_country = {
+					limit = {
+						tag = ENG
+						war_with = GER
+						not = {
+							has_country_flag = yalta_conference
+							SOV = {
+								has_country_flag = yalta_conference
+							}
+						}
+						or = {
+							1861 = {
+								controller = {
+									faction = allies
+								}
+							}
+							and = {
+								not = {
+									1861 = {
+										controller = {
+											faction = comintern
+										}
+									}
+								}
+								SOV = {
+									check_variable = {
+										which = yalta_west
+										value = 0
+									}
+									check_variable = {
+										which = yalta_west_share
+										value = 0
+									}
+								}
+								GER = {
+									national_unity = 20
+								}
+							}
+						}
+					}
+					set_country_flag = yalta_conference
+					country_event = 94507
+				}
+				# Anything else: the historical outcome
+				any_country = {
+					limit = {
+						tag = SOV
+						not = {
+							has_country_flag = yalta_conference
+							ENG = {
+								has_country_flag = yalta_conference
+							}
+						}
+					}
+					set_country_flag = yalta_conference
+					country_event = 94505
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+
 	# For Japan #
 	# Phase 1 - Cairo declaration (Restoration of the border)
 	cairo_conference = {
@@ -183,29 +633,37 @@ diplomatic_decisions = {
 				faction = axis
 			}
 			war_with = JAP
-			this = {
-				not = {
-					has_wargoal = JAP
-				}
+			# A flag, not "has no war goal on JAP": has_wargoal asks for any goal, so one the USA already held (as
+			# liberate_asia from USAPoliticalEvents) kept this from ever showing
+			not = {
+				has_country_flag = potsdam_declaration
 			}
 		}
 		allow = {
-			this = {
-				not = {
-					has_wargoal = JAP
-				}
+			not = {
+				has_country_flag = potsdam_declaration
 			}
-			JAP = {
-				capital_scope = {
-					any_neighbor_province = {
-						controller = {
-							faction = allies
+			# The historical date, or Japan a quarter of the way to surrendering, or the Allies beside Tokyo - the
+			# last alone never came in AI games, where no army landed on Honshu
+			or = {
+				date = 1945.7.26
+				JAP = {
+					surrender_progress = 25
+				}
+				JAP = {
+					capital_scope = {
+						any_neighbor_province = {
+							controller = {
+								faction = allies
+							}
 						}
 					}
 				}
 			}
 		}
 		effect = {
+			# 94509 sets it too, but an AI answers its event later: set now so the decision is not taken twice
+			set_country_flag = potsdam_declaration
 			this = {
 				country_event = 94509
 			}

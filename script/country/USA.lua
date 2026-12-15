@@ -1446,7 +1446,12 @@ function P.ForeignMinister_ProposeWar(voForeignMinisterData)
 						local loTargetCountry = loTargetTag:GetCountry()
 
 						if loDiploStatus:GetThreat():Get() > voForeignMinisterData.ministerCountry:GetMaxNeutralityForWarWith(loTargetTag):Get()  then
-							if Support.GoodToWarCheck(loTargetTag, loTargetCountry, voForeignMinisterData, true) then
+							-- The threat check (fifth argument): a neutral is attacked only on a threat over 30. Without it, once
+							-- neutrality is 0 a threat of 0.013 from a neutral overseas was enough (Spain, May 1946)
+							-- GoodToWarCheck asks the threat of a target in no faction only of a minister in the Allies: asked here too,
+							-- so it holds whatever faction we stand in
+							if (loTargetCountry:HasFaction() or loDiploStatus:GetThreat():Get() > 30)
+								and Support.GoodToWarCheck(loTargetTag, loTargetCountry, voForeignMinisterData, true, true) then
 								voForeignMinisterData.Strategy:PrepareWar(loTargetTag, 100 )
 							end
 						end

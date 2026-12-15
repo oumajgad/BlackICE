@@ -2,6 +2,15 @@
 country_event = {
 	id = 48879
 	is_triggered_only = yes
+	# Fired by Italy's own decision Mussolini_arrested (decisions/zBI_Italy_decisions.txt), Germany still fighting; once
+	# Germany is beaten, Mussolini_arrested_late fires 95190 instead. Once, and only from the Axis: an enforced
+	# italy_wargoal (common/cb_types.txt), unused, would fire it too
+	trigger = {
+		faction = axis
+		not = {
+			has_country_flag = Mussolini_arrest
+		}
+	}
 	title = "Mussolini è arrestato!"
 	desc = "EVTDESC48879"
 	picture = "mussoliniarrested"
@@ -11,21 +20,24 @@ country_event = {
 		remove_brigade = "§RBenito Mussolini§W"
 		remove_minister = 3002
 		leave_faction = axis
-		form_government_in_exile = no
-		africa = {
+		# Out of every war: leave_faction takes Italy out of those Germany leads its side in, this out of the rest. It had
+		# end_war = SOV and end_war = ENG as well, which took the Soviet Union and Britain out of their war with Germany,
+		# deleting their goals on it, liberate_europe among them
+		any_country = {
 			limit = {
-				owned_by = ITA
-				controlled_by = ITA
+				war_with = ITA
 			}
-			secede_province = ENG
+			end_war = ITA
 		}
-		africa = {
-			limit = {
-				owned_by = ITA
-				controlled_by = ENG
-			}
-			secede_province = ENG
+		# Germany no friend of Italy's from now, for Operation Achse below: no alliance and no passage either way
+		leave_alliance = GER
+		end_military_access = GER
+		GER = {
+			end_military_access = ITA
 		}
+		# Italy keeps its own land: this gave Germany all Italy held, and with nothing held by the Allies left it owning
+		# nothing. The colonies it does not keep: what it still owns in Africa goes to the Ally holding it, the rest to
+		# Britain, their administration until the peace treaty (95181). liberation_allies_ETH then frees Ethiopia
 		africa = {
 			limit = {
 				owned_by = ITA
@@ -33,58 +45,121 @@ country_event = {
 			}
 			secede_province = USA
 		}
-		yugoslavia_region = {
-			limit = {
-				or = {
-					owned_by = ITA
-					controlled_by = ITA
-				}
-			}
-			secede_province = GER
-		}
-		albania_region = {
-			limit = {
-				or = {
-					owned_by = ITA
-					controlled_by = ITA
-				}
-			}
-			secede_province = GER
-		}
-		any_owned = {
+		africa = {
 			limit = {
 				owned_by = ITA
+				controlled_by = FRA
+			}
+			secede_province = FRA
+		}
+		africa = {
+			limit = {
+				owned_by = ITA
+			}
+			secede_province = ENG
+		}
+		# Corsica, held by Italy since November 1942, the French and the Italians freed together in September 1943: back
+		# to France, Free France in exile too
+		FRA_4359 = {
+			secede_province = FRA
+		}
+		# What it holds of the Regno del Sud - Sicily, Sardinia, Calabria, Apulia - it keeps. All else it holds in Europe
+		# Germany seizes, as in September 1943: the north and the centre with Rome, the RSI's if Eiche succeeds (48888),
+		# South Tyrol, Istria, Albania, the Dodecanese and what it annexed in the Balkans. Not what it owns elsewhere,
+		# which Germany could not reach
+		any_owned = {
+			limit = {
+				controlled_by = ITA
+				continent = europe
+				not = {
+					region = ITA_5266
+					region = ITA_5235
+					region = ITA_5331
+					region = ITA_4763
+					region = ITA_4914
+					region = ITA_5237
+					region = ITA_5038
+					region = ITA_4915
+					region = ITA_4868
+					region = ITA_4962
+				}
+			}
+			secede_province = GER
+		}
+		# And what Germany holds
+		any_owned = {
+			limit = {
+				controlled_by = GER
+			}
+			secede_province = GER
+		}
+		# Italy's own land another holds stays Italian: its new allies hand it back below, the Soviet Union and the rest by
+		# the daily return of occupied land, Italy being at peace with them. What it took from others goes to the holder
+		any_owned = {
+			limit = {
+				not = {
+					is_core = ITA
+				}
 				controlled_by = ENG
 			}
 			secede_province = ENG
 		}
 		any_owned = {
 			limit = {
-				owned_by = ITA
+				not = {
+					is_core = ITA
+				}
+				controlled_by = USA
+			}
+			secede_province = USA
+		}
+		any_owned = {
+			limit = {
+				not = {
+					is_core = ITA
+				}
+				controlled_by = FRA
+			}
+			secede_province = FRA
+		}
+		any_owned = {
+			limit = {
+				not = {
+					is_core = ITA
+				}
 				controlled_by = SOV
 			}
 			secede_province = SOV
 		}
 		any_owned = {
 			limit = {
-				owned_by = ITA
-				controlled_by = USA
+				not = {
+					is_core = ITA
+				}
+				controlled_by = YUG
 			}
-			secede_province = USA
+			secede_province = YUG
 		}
 		any_owned = {
 			limit = {
-				owned_by = ITA
-				controlled_by = ITA
+				not = {
+					is_core = ITA
+				}
+				controlled_by = GRE
 			}
-			secede_province = GER
+			secede_province = GRE
 		}
-		any_owned = {
+		# And what it holds of others' land in Europe - its zones in France, Yugoslavia and Greece, the Ionian islands:
+		# Germany takes them over and disarms their garrisons. Not Corsica, France's now
+		any_controlled = {
 			limit = {
-				owned_by = ITA
-				controlled_by = FRA
+				continent = europe
+				not = {
+					owned_by = ITA
+					region = FRA_4359
+				}
 			}
-			secede_province = FRA
+			change_controller = GER
 		}
 		relation = {
 			who = USA
@@ -207,28 +282,57 @@ country_event = {
 		france_briancon = {
 			add_core = RSI
 		}
-		end_war = SOV
-		end_war = ENG
-		any_country = {
-			limit = {
-				faction = allies
-			}
-			end_war = ITA
-		}
-		any_country = {
-			limit = {
-				faction = comintern
-			}
-			end_war = ITA
-		}
 		join_faction = allies
+		# Its land its new allies hold comes back under its control at once, as an exile's coming home does
+		# (events/ExileReturn.txt): the surrender progress counts an ally's holding as occupation
+		any_owned = {
+			limit = {
+				controller = {
+					faction = allies
+				}
+			}
+			change_controller = ITA
+		}
+		# Operation Achse. The government goes into exile and comes straight back: going into exile takes out of the game
+		# every unit standing on ground held by a country not its friend - Germany, out of its faction and alliance and at
+		# war with it in the Allies - and cuts its manpower and officers to a tenth and deletes its building queue; units at
+		# sea are kept (war.md, section 14). So the army in the north and the centre, the Balkans, Greece, the Aegean and
+		# Russia is disarmed, while what stands in the south, on Sardinia, on Corsica and beside the Allies survives, and
+		# the fleet at sea, which sailed for Malta. The cut stands: the co-belligerent Italy was crippled. Its trade routes
+		# end with it. Upstream had Italy go into exile here for good (form_government_in_exile = yes) until d6cf30db9
+		# The King's government sits in Brindisi where Germany has taken Rome. Its stockpile, Rome's pool, waits there for
+		# the capital's return (95180)
+		GER = {
+			any_country = {
+				limit = {
+					tag = ITA
+					not = {
+						owns = 4549
+					}
+					owns = 4868
+				}
+				capital = 4868
+			}
+		}
+		form_government_in_exile = yes
+		form_government_in_exile = no
 		ai_chance = {
 			factor = 100
 		}
 		GER = {
 			country_event = 48880
 		}
+		# The armistice told to the other powers: this sent it to every country there is
 		any_country = {
+			limit = {
+				or = {
+					tag = ENG
+					tag = USA
+					tag = SOV
+					tag = FRA
+					tag = JAP
+				}
+			}
 			country_event = 48899
 		}
 		fascistic = {
@@ -260,6 +364,13 @@ country_event = {
 	title = "Create Italian Social Republic"
 	desc = "EVTDESC48888"
 	picture = "mussolinispeechmunich"
+	# The RSI is released from what Germany seized at the armistice (48879) and holds RSI cores: with none, release
+	# makes no country, create_vassal does nothing, and the wars declared below were on a country owning nothing
+	trigger = {
+		any_owned_province = {
+			is_core = RSI
+		}
+	}
 	option = {
 		name = "Create RSI as puppet"
 		#ITA = {
@@ -274,28 +385,41 @@ country_event = {
 		set_country_flag = RSI_Created
 		RSI = {
 			join_faction = axis
+			# Its own small army in the north: the Esercito Nazionale Repubblicano's four divisions - Monterosa, Italia,
+			# Littorio, San Marco - and the Republican National Guard's frontier legions, out of history/units/RSI.txt
+			load_oob = RSI_1943.txt
 		}
-		ITA = {
-			country_event = 48890
-		}
-		ITA = {
-			any_owned = {
-				limit = {
-					not = {
-						is_core = ITA
+		# From 48882, where the RSI did not exist yet and the division was lost within the hour. At L'Aquila, the Gran Sasso,
+		# where the Axis holds it; otherwise in Milan with the RSI's army, which 48882 asks the Axis to hold, rather than
+		# alone among the Allies
+		any_country = {
+			limit = {
+				tag = RSI
+				4424 = {
+					controller = {
+						faction = axis
 					}
-					controlled_by = ITA
 				}
-				secede_province = GER
 			}
-			any_owned = {
-				limit = {
-					owned_by = ITA
-					controlled_by = ITA
-				}
-				secede_province = RSI
-			}
+			load_oob = Benito_Mussolini.txt
 		}
+		any_country = {
+			limit = {
+				tag = RSI
+				not = {
+					4424 = {
+						controller = {
+							faction = axis
+						}
+					}
+				}
+			}
+			load_oob = Benito_Mussolini_Milano.txt
+		}
+		# Not 48890 for Italy, as this fired it too: its split_troops handed half the army of an Italy on the Allied side
+		# since 48879, standing in the south, to the RSI. Italy keeps its units
+		# Italy, on the Allied side since 48879, keeps what it owns: this handed the RSI every province Italy owned and held,
+		# Rome and Libya's Ghat with it, and Germany the rest, while Italy stayed in the Axis
 		RSI = {
 			country_event = 48890
 		}
@@ -321,9 +445,8 @@ country_event = {
 	picture = "mussolinispeechmunich"
 	option = {
 		name = "Load oob"
-		RSI = {
-			split_troops = 0.5
-		}
+		# The cessions to Germany alone: RSI = { split_troops = 0.5 } here handed half the army of the country this is
+		# fired for to the RSI - Italy's, which 48888 fired it for too. The RSI's army is its own (48888)
 		south_tyrol_region = {
 		add_core = GER
 		secede_province = GER
@@ -442,6 +565,39 @@ country_event = {
 	trigger = {
 		# S-unit.txt places units here, so all must be held
 		controls = 2952 # München
+		# The Axis holding Berlin and the north, as decisions/zDD-tag-GER-Decisions.txt's Create_RSI asked: without it
+		# there is no RSI, and Italy is a co-belligerent of the Allies alone
+		1861 = {
+			controller = {
+				faction = axis
+			}
+		}
+		3696 = {
+			controller = {
+				faction = axis
+			}
+		}
+		3630 = {
+			controller = {
+				faction = axis
+			}
+		}
+		3692 = {
+			controller = {
+				faction = axis
+			}
+		}
+		3695 = {
+			controller = {
+				faction = axis
+			}
+		}
+		# Brescia, where RSI_1943.txt places the second corps (48888)
+		3627 = {
+			controller = {
+				faction = axis
+			}
+		}
 	}
 	title = "Skorzeny's group has liberated Mussolini!"
 	desc = "EVTDESC48882"
@@ -457,9 +613,6 @@ country_event = {
 		ITA = {
 			country_event = 48887
 		}		
-		RSI = {
-			load_oob = Benito_Mussolini.txt
-		}
 	}
 }
 
@@ -516,7 +669,9 @@ country_event = {
 	trigger = {
 		tag = ITA
 		exists = GER
-		brigade_exist = "§RBenito Mussolini§W"
+		# Speaking for the RSI: this asked Italy for Mussolini's brigade, which Italy loses at the armistice (48879) and
+		# Eiche (48881), so it never fired
+		exists = RSI
 		has_country_flag = Musso_free
 		not = {
 			has_country_flag = Musso_speech
@@ -565,6 +720,653 @@ country_event = {
 		}
 	}
 }
+# Italy reunited, for an Italy that changed sides (48879), once Germany is beaten: the RSI, Germany's puppet, falls with
+# it - one that outlived Germany, holding Ghat to 1956 in a test game, blocked the Potsdam conference - and Italy takes
+# back what the RSI and Germany held of it. Italy stays in the Allies as a co-belligerent: it was never made a puppet,
+# as no effect could free it again
+country_event = {
+	id = 95180
+	trigger = {
+		tag = ITA
+		has_country_flag = Mussolini_arrest
+		not = {
+			has_country_flag = italy_reunited
+		}
+		# Germany beaten: gone, a puppet outside the Axis, or settled by the zones (events/cb_types.txt)
+		or = {
+			not = {
+				exists = GER
+			}
+			GER = {
+				not = {
+					faction = axis
+				}
+			}
+			has_global_flag = division_of_germany
+			has_global_flag = yalta_west_kept
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95180"
+	desc = "EVTDESC95180"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95180"
+		set_country_flag = italy_reunited
+		# A rump Italy overrun and made Germany's puppet stood in the Axis; one overrun in the Allies is in exile
+		leave_faction = axis
+		form_government_in_exile = no
+		# Trieste goes at the peace (95181) as the race for it of May 1945 went: to Yugoslavia where it or the Soviet side
+		# holds the city now
+		any_country = {
+			limit = {
+				tag = YUG
+				3630 = {
+					or = {
+						owned_by = YUG
+						controlled_by = YUG
+						controller = {
+							faction = comintern
+						}
+					}
+				}
+			}
+			set_global_flag = trieste_yugoslav
+		}
+		# The RSI: all its land under Italy's control first, so that the annexation hands it all to Italy rather than to
+		# the armies standing on it. Its army is disbanded with it
+		RSI = {
+			any_owned = {
+				change_controller = ITA
+			}
+		}
+		any_country = {
+			limit = {
+				tag = RSI
+				exists = yes
+			}
+			# Out of exile first: an RSI that capitulated is a government in exile, and an exile outlives its land - it
+			# lived on, landless and taking decisions, to 1960
+			form_government_in_exile = no
+			ITA = {
+				inherit = RSI
+			}
+		}
+		# What Germany owns of Italy: South Tyrol, Udine and Istria it kept from the RSI (48890), all it seized where there
+		# was no RSI. The land Italy took from France, Yugoslavia and Greece with it, for the peace treaty to give back
+		GER = {
+			any_owned = {
+				limit = {
+					is_core = ITA
+				}
+				secede_province = ITA
+			}
+		}
+		# What Germany's fall gave others of Italy's own land - an annexed country's provinces go to whoever holds them -
+		# from all not at war with Italy. Not what Italy took from others nor Africa, which the peace treaty settles
+		any_country = {
+			limit = {
+				not = {
+					war_with = ITA
+				}
+			}
+			any_owned = {
+				limit = {
+					is_core = ITA
+					not = {
+						region = africa
+						is_core = FRA
+						is_core = YUG
+						is_core = GRE
+						is_core = ENG
+						is_core = SCH
+					}
+				}
+				secede_province = ITA
+			}
+		}
+		# Its land its allies hold, as 48879 does
+		any_owned = {
+			limit = {
+				controller = {
+					faction = allies
+				}
+			}
+			change_controller = ITA
+		}
+		# No RSI again: the cores 48879 laid on all of Italy go. South Tyrol stays Italian: Germany's core of 1943 (48890) goes
+		any_owned = {
+			limit = {
+				is_core = RSI
+			}
+			remove_core = RSI
+		}
+		any_country = {
+			any_owned = {
+				limit = {
+					is_core = RSI
+				}
+				remove_core = RSI
+			}
+		}
+		south_tyrol_region = {
+			remove_core = GER
+		}
+		capital = 4549
+		# The peace treaty, signed in Paris on 10 February 1947, 21 months after the war in Europe ended (95181)
+		add_country_modifier = {
+			name = italy_peace_treaty
+			duration = 640
+		}
+	}
+}
+
+# The RSI outliving Germany with Italy gone, the rump overrun: Italy comes back from the RSI's land, takes the rest and
+# stands with the Allies, and 95180 fires for it
+country_event = {
+	id = 95182
+	trigger = {
+		tag = RSI
+		not = {
+			exists = ITA
+		}
+		# Germany beaten: gone, a puppet outside the Axis, or settled by the zones (events/cb_types.txt)
+		or = {
+			not = {
+				exists = GER
+			}
+			GER = {
+				not = {
+					faction = axis
+				}
+			}
+			has_global_flag = division_of_germany
+			has_global_flag = yalta_west_kept
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95182"
+	desc = "EVTDESC95182"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95182"
+		release = ITA
+		# Out of exile first, or the RSI outlives the land Italy inherits from it
+		form_government_in_exile = no
+		ITA = {
+			inherit = RSI
+			join_faction = allies
+		}
+	}
+}
+
+# Italian land Germany takes back while the RSI stands goes to the RSI, as the north did at Operation Eiche (48888):
+# what Germany owns of it outright, what it holds of Italy's as the occupier, the RSI being at war with Italy. Italy
+# proper only - the RSI's cores of 48879 - not the operation zones Germany kept for itself (48890), South Tyrol and Udine,
+# nor Briancon; Istria, Dalmatia, the Dodecanese, Albania and the Balkans never had an RSI core. In a test game an
+# overrun south stayed German, and so did a capitulated RSI's own land, for nine years. Until Germany is beaten,
+# where 95180 takes over
+country_event = {
+	id = 95183
+	trigger = {
+		tag = GER
+		faction = axis
+		exists = RSI
+		RSI = {
+			or = {
+				faction = axis
+				vassal_of = GER
+			}
+		}
+		# Germany beaten as 95180 has it, or Italy reunited already
+		not = {
+			has_global_flag = division_of_germany
+			has_global_flag = yalta_west_kept
+		}
+		ITA = {
+			not = {
+				has_country_flag = italy_reunited
+			}
+		}
+		# Something to hand over, so that it fires only on a recapture
+		or = {
+			any_owned_province = {
+				controlled_by = GER
+				is_core = RSI
+				not = {
+					is_core = GER
+					region = south_tyrol_region
+					region = france_briancon
+					province_id = 3562
+					province_id = 3496
+					province_id = 3495
+				}
+			}
+			ITA = {
+				war_with = RSI
+				any_owned_province = {
+					controlled_by = GER
+					is_core = RSI
+					not = {
+						is_core = GER
+						region = south_tyrol_region
+						region = france_briancon
+						province_id = 3562
+						province_id = 3496
+						province_id = 3495
+					}
+				}
+			}
+			# An exile's land stays with whoever frees it; any other's goes back to the RSI by the day
+			RSI = {
+				government_in_exile = yes
+				any_owned_province = {
+					controlled_by = GER
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95183"
+	desc = "EVTDESC95183"
+	picture = "mussolinispeechmunich"
+	option = {
+		name = "EVTOPTA95183"
+		# Every province the RSI gets is an RSI core, so that it can surrender with it
+		any_owned = {
+			limit = {
+				controlled_by = GER
+				is_core = RSI
+				not = {
+					is_core = GER
+					region = south_tyrol_region
+					region = france_briancon
+					province_id = 3562
+					province_id = 3496
+					province_id = 3495
+				}
+			}
+			secede_province = RSI
+		}
+		# Italy's land, or an Ally's: the RSI holds it as the occupier. Only from an owner at war with the RSI, or the day
+		# would give it straight back
+		any_controlled = {
+			limit = {
+				not = {
+					owned_by = GER
+					owned_by = RSI
+				}
+				is_core = RSI
+				not = {
+					is_core = GER
+					region = south_tyrol_region
+					region = france_briancon
+					province_id = 3562
+					province_id = 3496
+					province_id = 3495
+				}
+				owner = {
+					war_with = RSI
+				}
+			}
+			change_controller = RSI
+		}
+		any_controlled = {
+			limit = {
+				owned_by = RSI
+			}
+			change_controller = RSI
+		}
+		# An RSI that capitulated comes home to it, as the RSI stood until April 1945. With land to stand on: the trigger
+		# asks for something handed over
+		any_country = {
+			limit = {
+				tag = RSI
+				government_in_exile = yes
+			}
+			form_government_in_exile = no
+		}
+		ai_chance = {
+			factor = 100
+		}
+	}
+}
+
+# Italy's armistice once Germany is beaten (Mussolini_arrested_late, decisions/zBI_Italy_decisions.txt), for an Italy
+# still in the Axis and at war - in exile too, overrun and put there by a made-up conquer goal - which otherwise stayed
+# so for good and kept the Potsdam conference away. As 48879, without what was for a Germany still fighting: no
+# cessions to it, no Operation Achse, no RSI. 95180 reunites Italy the next day, and 95181 is the peace
+country_event = {
+	id = 95190
+	is_triggered_only = yes
+	trigger = {
+		not = {
+			faction = allies
+			faction = comintern
+			has_country_flag = Mussolini_arrest
+		}
+	}
+	title = "EVTNAME95190"
+	desc = "EVTDESC95190"
+	picture = "mussoliniarrested"
+	option = {
+		name = "EVTOPTA95190"
+		set_country_flag = Mussolini_arrest
+		remove_brigade = "§RBenito Mussolini§W"
+		remove_minister = 3002
+		leave_faction = axis
+		form_government_in_exile = no
+		any_country = {
+			limit = {
+				war_with = ITA
+			}
+			end_war = ITA
+		}
+		# The colonies, as 48879: to the Ally holding them, the rest to Britain, until the peace treaty (95181)
+		africa = {
+			limit = {
+				owned_by = ITA
+				controlled_by = USA
+			}
+			secede_province = USA
+		}
+		africa = {
+			limit = {
+				owned_by = ITA
+				controlled_by = FRA
+			}
+			secede_province = FRA
+		}
+		africa = {
+			limit = {
+				owned_by = ITA
+			}
+			secede_province = ENG
+		}
+		# Italy's own land another holds stays Italian: its new allies hand it back below, the Soviet Union and the rest by
+		# the daily return of occupied land, Italy being at peace with them. What it took from others goes to the holder
+		any_owned = {
+			limit = {
+				not = {
+					is_core = ITA
+				}
+				controlled_by = ENG
+			}
+			secede_province = ENG
+		}
+		any_owned = {
+			limit = {
+				not = {
+					is_core = ITA
+				}
+				controlled_by = USA
+			}
+			secede_province = USA
+		}
+		any_owned = {
+			limit = {
+				not = {
+					is_core = ITA
+				}
+				controlled_by = FRA
+			}
+			secede_province = FRA
+		}
+		any_owned = {
+			limit = {
+				not = {
+					is_core = ITA
+				}
+				controlled_by = SOV
+			}
+			secede_province = SOV
+		}
+		any_owned = {
+			limit = {
+				not = {
+					is_core = ITA
+				}
+				controlled_by = YUG
+			}
+			secede_province = YUG
+		}
+		any_owned = {
+			limit = {
+				not = {
+					is_core = ITA
+				}
+				controlled_by = GRE
+			}
+			secede_province = GRE
+		}
+		relation = {
+			who = USA
+			value = 200
+		}
+		relation = {
+			who = ENG
+			value = 200
+		}
+		relation = {
+			who = SOV
+			value = 200
+		}
+		relation = {
+			who = GER
+			value = -400
+		}
+		join_faction = allies
+		# Its land its new allies hold comes back under its control at once, as an exile's coming home does
+		# (events/ExileReturn.txt): the surrender progress counts an ally's holding as occupation
+		any_owned = {
+			limit = {
+				controller = {
+					faction = allies
+				}
+			}
+			change_controller = ITA
+		}
+		ai_chance = {
+			factor = 100
+		}
+		fascistic = {
+			organisation = -80
+			popularity = -80
+		}
+	}
+}
+
+# The Treaty of Paris, 10 February 1947, which the decision italy_1945 was (decisions/PostwarBorder.txt): for an Italy
+# reunited after changing sides (95180) once its timer has run, or one beaten without changing sides after the Potsdam
+# conference, as that decision was. At peace with every country it names
+country_event = {
+	id = 95181
+	trigger = {
+		tag = ITA
+		not = {
+			has_country_flag = treaty_of_paris
+			has_country_modifier = italy_peace_treaty
+			faction = axis
+			exists = RSI
+			war_with = GER
+			war_with = YUG
+			war_with = GRE
+			war_with = FRA
+			war_with = ENG
+			war_with = USA
+			war_with = SOV
+			war_with = ETH
+			war_with = ALB
+		}
+		or = {
+			has_country_flag = italy_reunited
+			and = {
+				not = {
+					has_country_flag = Mussolini_arrest
+				}
+				has_global_flag = potsdam_conference
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95181"
+	desc = "EVTDESC95181"
+	picture = "Peace_after_war"
+	option = {
+		name = "EVTOPTA95181"
+		set_country_flag = treaty_of_paris
+		# Ethiopia, where Italy still holds it. Albania before Greece, which has cores in its south
+		release = ETH
+		release = ALB
+		# To France, as italy_1945 had it: the Alps from Tende and Briga to Mont Cenis, Nice and Corsica
+		france_mondane = {
+			limit = {
+				exists = FRA
+			}
+			remove_core = ITA
+			secede_province = FRA
+		}
+		france_briancon = {
+			limit = {
+				exists = FRA
+			}
+			remove_core = ITA
+			secede_province = FRA
+		}
+		france_nice = {
+			limit = {
+				exists = FRA
+			}
+			remove_core = ITA
+			secede_province = FRA
+		}
+		FRA_4359 = {
+			limit = {
+				exists = FRA
+			}
+			remove_core = ITA
+			secede_province = FRA
+		}
+		# To Yugoslavia: Istria with Pola, Fiume's Karst, Zara, Cres and Italy's claims in Dalmatia and Slovenia. Gorizia
+		# stays Italian. Trieste, a Free Territory with no tag here, is Yugoslav where Yugoslavia or the Soviet side held
+		# it as Germany fell (95180), otherwise Italian, as its Zone A became in 1954
+		ita_yug_claims = {
+			limit = {
+				exists = YUG
+				not = {
+					province_id = 3630
+				}
+			}
+			remove_core = ITA
+			add_core = YUG
+			secede_province = YUG
+		}
+		ita_yug_claims = {
+			limit = {
+				exists = YUG
+				province_id = 3630
+				has_global_flag = trieste_yugoslav
+			}
+			remove_core = ITA
+			add_core = YUG
+			secede_province = YUG
+		}
+		istria_region = {
+			limit = {
+				exists = YUG
+				not = {
+					province_id = 3630
+					province_id = 3563
+				}
+			}
+			remove_core = ITA
+			add_core = YUG
+			secede_province = YUG
+		}
+		# To Greece: the Dodecanese, Rodos, with Greece's core, given below
+		ITA_10731 = {
+			remove_core = ITA
+		}
+		# What Italy still holds of others' land goes back
+		any_owned = {
+			limit = {
+				not = {
+					is_core = ITA
+				}
+				is_core = YUG
+				exists = YUG
+			}
+			secede_province = YUG
+		}
+		any_owned = {
+			limit = {
+				not = {
+					is_core = ITA
+				}
+				is_core = GRE
+				exists = GRE
+			}
+			secede_province = GRE
+		}
+		any_owned = {
+			limit = {
+				not = {
+					is_core = ITA
+				}
+				is_core = FRA
+				exists = FRA
+			}
+			secede_province = FRA
+		}
+		# The colonies are renounced. Libya and Somalia have no tag here: British, as italy_1945 and the liberation
+		# decisions have them, not Libya's independence of 1951 nor Somalia's Italian trusteeship of 1950-60; what Italy
+		# gave the Ally holding them at the armistice stays theirs. Eritrea goes to Ethiopia, which federated it in 1952
+		libya_region = {
+			remove_core = ITA
+			add_core = ENG
+			secede_province = ENG
+		}
+		italian_somaliland_region = {
+			remove_core = ITA
+			add_core = ENG
+			secede_province = ENG
+		}
+		eritrea_region = {
+			remove_core = ITA
+			add_core = ETH
+		}
+		eritrea_region = {
+			limit = {
+				exists = ETH
+			}
+			secede_province = ETH
+		}
+		any_country = {
+			limit = {
+				not = {
+					tag = ETH
+				}
+				exists = ETH
+			}
+			eritrea_region = {
+				secede_province = ETH
+			}
+		}
+		# South Tyrol stays Italian
+		south_tyrol_region = {
+			remove_core = GER
+		}
+	}
+}
+
 #Events below this line are for testing purposes
 country_event = {
 	id = 50500

@@ -1525,6 +1525,149 @@ country_event = {
 	}
 }
 # caucasian uprising #
+country_event = {
+	id = 14858
+	trigger = {
+		has_country_modifier = caucasian_uprising
+		not = {
+			has_country_modifier = caucasian_uprising_done
+			has_country_flag = peace_with_russia_II
+		}
+	}
+	title = "Caucasian Uprising"
+	desc = "EVTDESC14858"
+	picture = "EVTPICTURE14858"
+	option = {
+		name = "To our weapons!"
+		SOV = {
+			random_owned = {
+				limit = {
+					is_core = ARM
+				}
+				set_province_flag = caucasian_uprising
+			}
+			random_owned = {
+				limit = {
+					is_core = ARM
+				}
+				set_province_flag = caucasian_uprising
+			}
+			random_owned = {
+				limit = {
+					is_core = AZB
+				}
+				set_province_flag = caucasian_uprising
+			}
+			random_owned = {
+				limit = {
+					is_core = AZB
+				}
+				set_province_flag = caucasian_uprising
+			}
+			random_owned = {
+				limit = {
+					is_core = AZB
+				}
+				set_province_flag = caucasian_uprising
+			}
+			random_owned = {
+				limit = {
+					is_core = GEO
+				}
+				set_province_flag = caucasian_uprising
+			}
+			random_owned = {
+				limit = {
+					is_core = GEO
+				}
+				set_province_flag = caucasian_uprising
+			}
+			country_event = 14859
+		}
+		add_country_modifier = {
+			name = "caucasian_uprising_done"
+			duration = 180
+		}
+	}
+}
+country_event = {
+	id = 14859
+	is_triggered_only = yes
+	title = "Caucasian Uprising"
+	desc = "EVTDESC14858"
+	picture = "EVTPICTURE14858"
+	option = {
+		name = "Traitors..."
+		any_owned = {
+			limit = {
+				owner = {
+					has_country_flag = caucasian_free
+				}
+				has_province_flag = caucasian_uprising
+				controlled_by = SOV
+			}
+			clr_province_flag = caucasian_uprising
+			create_revolt = 3
+		}
+		any_owned = {
+			limit = {
+				owner = {
+					has_country_flag = caucasian_free
+				}
+				has_province_flag = caucasian_uprising
+				controlled_by = GER
+			}
+			random_list = {
+				15 = {
+					ss_infantry_brigade = current
+				}
+				25 = {
+					fascist_militia_brigade = current
+				}
+				30 = {
+					militia_brigade = current
+				}
+				30 = {
+				}
+			}
+			clr_province_flag = caucasian_uprising
+		}
+		any_owned = {
+			limit = {
+				owner = {
+					has_country_flag = caucasian_puppet
+				}
+				has_province_flag = caucasian_uprising
+				controlled_by = SOV
+			}
+			create_revolt = 1
+			clr_province_flag = caucasian_uprising
+		}
+		any_owned = {
+			limit = {
+				owner = {
+					has_country_flag = caucasian_puppet
+				}
+				has_province_flag = caucasian_uprising
+				controlled_by = GER
+			}
+			random_list = {
+				10 = {
+					ss_infantry_brigade = current
+				}
+				20 = {
+					fascist_militia_brigade = current
+				}
+				25 = {
+					militia_brigade = current
+				}
+				45 = {
+				}
+			}
+			clr_province_flag = caucasian_uprising
+		}
+	}
+}
 # after bitter peace II
 country_event = {
 	id = 14848
@@ -1535,26 +1678,56 @@ country_event = {
 	picture = "EVTPICTURE14848"
 	option = {
 		name = "Welcome aboard"
-		random_country = {
-			limit = {
-				tag = GER
-				has_country_flag = baltic_puppet
+		# Walked from the Soviet Union, as the Caucasian releases below: from Germany's own scope a random_country
+		# with tag = GER never matched, so the Baltic states were never released here
+		SOV = {
+			random_country = {
+				limit = {
+					tag = GER
+					has_country_flag = baltic_puppet
+				}
+				release_vassal = LIT
 			}
-			release_vassal = LIT
+			random_country = {
+				limit = {
+					tag = GER
+					has_country_flag = baltic_puppet
+				}
+				release_vassal = EST
+			}
+			random_country = {
+				limit = {
+					tag = GER
+					has_country_flag = baltic_puppet
+				}
+				release_vassal = LAT
+			}
 		}
-		random_country = {
-			limit = {
-				tag = GER
-				has_country_flag = baltic_puppet
+		# Walked from the Soviet Union: random_country, like any_country, never visits the country whose scope it is
+		# written in, so from Germany's own - this event's, where Germany takes excute_ostpolitik - a limit of
+		# tag = GER matches nothing. Any country but Germany would do; the Soviet Union may take the decision too
+		SOV = {
+			random_country = {
+				limit = {
+					tag = GER
+					has_country_flag = caucasian_puppet
+				}
+				release_vassal = ARM
 			}
-			release_vassal = EST
-		}
-		random_country = {
-			limit = {
-				tag = GER
-				has_country_flag = baltic_puppet
+			random_country = {
+				limit = {
+					tag = GER
+					has_country_flag = caucasian_puppet
+				}
+				release_vassal = GEO
 			}
-			release_vassal = LAT
+			random_country = {
+				limit = {
+					tag = GER
+					has_country_flag = caucasian_puppet
+				}
+				release_vassal = AZB
+			}
 		}
 	}
 }
