@@ -136,8 +136,11 @@ diplomatic_decisions = {
 					limit = {
 						is_core = GRE
 						exists = GRE
+						# Not Greece's cores on Turkish and Albanian land - Istanbul and eastern Thrace, Cyprus, Northern Epirus
 						not = {
 							is_core = ENG
+							is_core = TUR
+							is_core = ALB
 						}
 					}
 					secede_province = GRE
@@ -248,8 +251,11 @@ diplomatic_decisions = {
 					limit = {
 						is_core = GRE
 						exists = GRE
+						# Not Greece's cores on Turkish and Albanian land - Istanbul and eastern Thrace, Cyprus, Northern Epirus
 						not = {
 							is_core = USA
+							is_core = TUR
+							is_core = ALB
 						}
 					}
 					secede_province = GRE
@@ -360,8 +366,11 @@ diplomatic_decisions = {
 					limit = {
 						is_core = GRE
 						exists = GRE
+						# Not Greece's cores on Turkish and Albanian land - Istanbul and eastern Thrace, Cyprus, Northern Epirus
 						not = {
 							is_core = CAN
+							is_core = TUR
+							is_core = ALB
 						}
 					}
 					secede_province = GRE
@@ -472,8 +481,11 @@ diplomatic_decisions = {
 					limit = {
 						is_core = GRE
 						exists = GRE
+						# Not Greece's cores on Turkish and Albanian land - Istanbul and eastern Thrace, Cyprus, Northern Epirus
 						not = {
 							is_core = SOV
+							is_core = TUR
+							is_core = ALB
 						}
 					}
 					secede_province = GRE
@@ -623,8 +635,11 @@ diplomatic_decisions = {
 					limit = {
 						is_core = POL
 						exists = POL
+						# Polish cores on Soviet land - beyond the Riga line, and eastern Poland, Soviet since 1939 - go by the
+						# Soviet row below
 						not = {
 							is_core = HUN
+							is_core = SOV
 						}
 					}
 					secede_province = POL
@@ -655,8 +670,11 @@ diplomatic_decisions = {
 					limit = {
 						is_core = HUN
 						exists = HUN
+						# Hungary's cores in Slovakia and the Vojvodina are Czechoslovak and Yugoslav land
 						not = {
 							is_core = ROM
+							is_core = CZE
+							is_core = YUG
 						}
 					}
 					secede_province = HUN
@@ -665,8 +683,11 @@ diplomatic_decisions = {
 					limit = {
 						is_core = BUL
 						exists = BUL
+						# Bulgaria's cores in Macedonia and Thrace are Yugoslav and Greek land
 						not = {
 							is_core = ROM
+							is_core = YUG
+							is_core = GRE
 						}
 					}
 					secede_province = BUL
@@ -697,8 +718,11 @@ diplomatic_decisions = {
 					limit = {
 						is_core = GRE
 						exists = GRE
+						# Not Greece's cores on Turkish and Albanian land - Istanbul and eastern Thrace, Cyprus, Northern Epirus
 						not = {
 							is_core = BUL
+							is_core = TUR
+							is_core = ALB
 						}
 					}
 					secede_province = GRE
@@ -1075,9 +1099,17 @@ diplomatic_decisions = {
 					remove_core = BUL
 					secede_province = YUG
 				}
+				# Greece's land of 1936, as greece_1945 takes it: not Istanbul or eastern Thrace, which carry Greek cores too
 				any_owned = {
 					limit = {
-						is_core = GRE
+						or = {
+							region = greece_region
+							province_id = 4612 # Serres
+							province_id = 4613 # Kavala
+							province_id = 4614 # Komotini
+							province_id = 10731 # Naxos
+							province_id = 14154 # Mytilene
+						}
 					}
 					remove_core = BUL
 					secede_province = GRE
@@ -1111,10 +1143,23 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Greece's land of 1936 back from whoever holds it, as the Treaty of Paris of 1947 restored it: greece_region,
+			# and eastern Macedonia and western Thrace - Bulgaria's occupation zone - and Naxos and Mytilene, which the region
+			# leaves out. Upstream's took every province with a Greek core: BlackICE gives Greece the Megali Idea's cores on
+			# Istanbul, eastern Thrace and the Aegean coast of Anatolia, Northern Epirus and Cyprus, and Greece took Istanbul,
+			# Edirne and Izmit from Turkey the day after Potsdam in every 1936-1960 test game. The Dodecanese, Rodos, is
+			# Italy's treaty's (events/RSI-events.txt 95181), and the Potsdam conference's where an Ally holds it
 			any_country = {
 				any_owned = {
 					limit = {
-						is_core = GRE
+						or = {
+							region = greece_region
+							province_id = 4612 # Serres
+							province_id = 4613 # Kavala
+							province_id = 4614 # Komotini
+							province_id = 10731 # Naxos
+							province_id = 14154 # Mytilene
+						}
 					}
 					remove_core = YUG
 					secede_province = GRE
@@ -1261,6 +1306,16 @@ diplomatic_decisions = {
 			finland_petsamo = {
 				remove_core = FIN
 				add_core = SOV
+				secede_province = SOV
+			}
+			# And what Finland holds of the Soviet Union's own land, East Karelia with its Finnish cores among it: the treaty
+			# of 1947 kept the border of 1940 with Petsamo, and the Potsdam conference's row for Finland passes over land
+			# Finland has a core on. Hanko, leased in 1940, has no Soviet core and stays
+			any_owned = {
+				limit = {
+					is_core = SOV
+				}
+				remove_core = FIN
 				secede_province = SOV
 			}
 			any_country = {

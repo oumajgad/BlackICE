@@ -222,21 +222,26 @@ country_event = {
 			# decisions free a country (events/Liberations.txt 88401, 88402): the Soviet Union's puppet in the Comintern (95178),
 			# or free in the Allies (95179). Asked before release, which gives the country the hold of its own land. Held by
 			# Germany, or by nobody of either side, it comes back neutral, by the row after each pair
-			any_country = { limit = { tag = GER not = { exists = POL } 1928 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = POL SOV = { create_vassal = POL } POL = { country_event = 95178 } }
-			any_country = { limit = { tag = GER not = { exists = POL } 1928 = { owned_by = GER controller = { faction = allies } } } release = POL POL = { country_event = 95179 } }
-			any_country = { limit = { tag = GER or = { exists = POL 1928 = { owned_by = GER } } } release = POL }
+			# Czechoslovakia before Poland: Teschen, which Poland took after Munich, went back to it in 1945
 			any_country = { limit = { tag = GER not = { exists = CZE } 2562 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = CZE SOV = { create_vassal = CZE } CZE = { country_event = 95178 } }
 			any_country = { limit = { tag = GER not = { exists = CZE } 2562 = { owned_by = GER controller = { faction = allies } } } release = CZE CZE = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = CZE 2562 = { owned_by = GER } } } release = CZE }
+			any_country = { limit = { tag = GER not = { exists = POL } 1928 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = POL SOV = { create_vassal = POL } POL = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = POL } 1928 = { owned_by = GER controller = { faction = allies } } } release = POL POL = { country_event = 95179 } }
+			any_country = { limit = { tag = GER or = { exists = POL 1928 = { owned_by = GER } } } release = POL }
 			any_country = { limit = { tag = GER not = { exists = YUG } 3912 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = YUG SOV = { create_vassal = YUG } YUG = { country_event = 95178 } }
 			any_country = { limit = { tag = GER not = { exists = YUG } 3912 = { owned_by = GER controller = { faction = allies } } } release = YUG YUG = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = YUG 3912 = { owned_by = GER } } } release = YUG }
-			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = GRE SOV = { create_vassal = GRE } GRE = { country_event = 95178 } }
-			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = allies } } } release = GRE GRE = { country_event = 95179 } }
-			any_country = { limit = { tag = GER or = { exists = GRE 5076 = { owned_by = GER } } } release = GRE }
+			# Albania before Greece, which has cores in Northern Epirus, as the Treaty of Paris (events/RSI-events.txt 95181)
 			any_country = { limit = { tag = GER not = { exists = ALB } 4663 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = ALB SOV = { create_vassal = ALB } ALB = { country_event = 95178 } }
 			any_country = { limit = { tag = GER not = { exists = ALB } 4663 = { owned_by = GER controller = { faction = allies } } } release = ALB ALB = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = ALB 4663 = { owned_by = GER } } } release = ALB }
+			# Germany's Turkish land to Turkey before Greece is released: Greece's cores on Istanbul and eastern Thrace are the
+			# Megali Idea's
+			any_country = { limit = { tag = GER exists = TUR } any_owned = { limit = { is_core = TUR is_core = GRE } secede_province = TUR } }
+			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = GRE SOV = { create_vassal = GRE } GRE = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = allies } } } release = GRE GRE = { country_event = 95179 } }
+			any_country = { limit = { tag = GER or = { exists = GRE 5076 = { owned_by = GER } } } release = GRE }
 			any_country = { limit = { tag = GER not = { exists = ROM } 3917 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = ROM SOV = { create_vassal = ROM } ROM = { country_event = 95178 } }
 			any_country = { limit = { tag = GER not = { exists = ROM } 3917 = { owned_by = GER controller = { faction = allies } } } release = ROM ROM = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = ROM 3917 = { owned_by = GER } } } release = ROM }
@@ -1626,21 +1631,26 @@ country_event = {
 			# decisions free a country (events/Liberations.txt 88401, 88402): the Soviet Union's puppet in the Comintern (95178),
 			# or free in the Allies (95179). Asked before release, which gives the country the hold of its own land. Held by
 			# Germany, or by nobody of either side, it comes back neutral, by the row after each pair
-			any_country = { limit = { tag = GER not = { exists = POL } 1928 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = POL SOV = { create_vassal = POL } POL = { country_event = 95178 } }
-			any_country = { limit = { tag = GER not = { exists = POL } 1928 = { owned_by = GER controller = { faction = allies } } } release = POL POL = { country_event = 95179 } }
-			any_country = { limit = { tag = GER or = { exists = POL 1928 = { owned_by = GER } } } release = POL }
+			# Czechoslovakia before Poland: Teschen, which Poland took after Munich, went back to it in 1945
 			any_country = { limit = { tag = GER not = { exists = CZE } 2562 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = CZE SOV = { create_vassal = CZE } CZE = { country_event = 95178 } }
 			any_country = { limit = { tag = GER not = { exists = CZE } 2562 = { owned_by = GER controller = { faction = allies } } } release = CZE CZE = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = CZE 2562 = { owned_by = GER } } } release = CZE }
+			any_country = { limit = { tag = GER not = { exists = POL } 1928 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = POL SOV = { create_vassal = POL } POL = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = POL } 1928 = { owned_by = GER controller = { faction = allies } } } release = POL POL = { country_event = 95179 } }
+			any_country = { limit = { tag = GER or = { exists = POL 1928 = { owned_by = GER } } } release = POL }
 			any_country = { limit = { tag = GER not = { exists = YUG } 3912 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = YUG SOV = { create_vassal = YUG } YUG = { country_event = 95178 } }
 			any_country = { limit = { tag = GER not = { exists = YUG } 3912 = { owned_by = GER controller = { faction = allies } } } release = YUG YUG = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = YUG 3912 = { owned_by = GER } } } release = YUG }
-			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = GRE SOV = { create_vassal = GRE } GRE = { country_event = 95178 } }
-			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = allies } } } release = GRE GRE = { country_event = 95179 } }
-			any_country = { limit = { tag = GER or = { exists = GRE 5076 = { owned_by = GER } } } release = GRE }
+			# Albania before Greece, which has cores in Northern Epirus, as the Treaty of Paris (events/RSI-events.txt 95181)
 			any_country = { limit = { tag = GER not = { exists = ALB } 4663 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = ALB SOV = { create_vassal = ALB } ALB = { country_event = 95178 } }
 			any_country = { limit = { tag = GER not = { exists = ALB } 4663 = { owned_by = GER controller = { faction = allies } } } release = ALB ALB = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = ALB 4663 = { owned_by = GER } } } release = ALB }
+			# Germany's Turkish land to Turkey before Greece is released: Greece's cores on Istanbul and eastern Thrace are the
+			# Megali Idea's
+			any_country = { limit = { tag = GER exists = TUR } any_owned = { limit = { is_core = TUR is_core = GRE } secede_province = TUR } }
+			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = GRE SOV = { create_vassal = GRE } GRE = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = allies } } } release = GRE GRE = { country_event = 95179 } }
+			any_country = { limit = { tag = GER or = { exists = GRE 5076 = { owned_by = GER } } } release = GRE }
 			any_country = { limit = { tag = GER not = { exists = ROM } 3917 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = ROM SOV = { create_vassal = ROM } ROM = { country_event = 95178 } }
 			any_country = { limit = { tag = GER not = { exists = ROM } 3917 = { owned_by = GER controller = { faction = allies } } } release = ROM ROM = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = ROM 3917 = { owned_by = GER } } } release = ROM }
@@ -2828,8 +2838,10 @@ country_event = {
 				tag = HUN
 				is_core = POL
 				exists = POL
+				# Polish cores on Soviet land go by the Soviet row, as at the Potsdam conference
 				not = {
 					is_core = HUN
+					is_core = SOV
 				}
 				POL = {
 					not = {
@@ -2903,8 +2915,11 @@ country_event = {
 				tag = ROM
 				is_core = HUN
 				exists = HUN
+				# Hungary's cores in Slovakia and the Vojvodina are Czechoslovak and Yugoslav land, as at the Potsdam conference
 				not = {
 					is_core = ROM
+					is_core = CZE
+					is_core = YUG
 				}
 				HUN = {
 					not = {
@@ -2928,8 +2943,11 @@ country_event = {
 				tag = ROM
 				is_core = BUL
 				exists = BUL
+				# Bulgaria's cores in Macedonia and Thrace are Yugoslav and Greek land, as at the Potsdam conference
 				not = {
 					is_core = ROM
+					is_core = YUG
+					is_core = GRE
 				}
 				BUL = {
 					not = {
@@ -3003,8 +3021,11 @@ country_event = {
 				tag = BUL
 				is_core = GRE
 				exists = GRE
+				# Not Greece's cores on Turkish and Albanian land, as at the Potsdam conference
 				not = {
 					is_core = BUL
+					is_core = TUR
+					is_core = ALB
 				}
 				GRE = {
 					not = {
@@ -3419,8 +3440,10 @@ country_event = {
 				tag = HUN
 				is_core = POL
 				exists = POL
+				# Polish cores on Soviet land go by the Soviet row, as at the Potsdam conference
 				not = {
 					is_core = HUN
+					is_core = SOV
 				}
 				POL = {
 					not = {
@@ -3503,8 +3526,11 @@ country_event = {
 				tag = ROM
 				is_core = HUN
 				exists = HUN
+				# Hungary's cores in Slovakia and the Vojvodina are Czechoslovak and Yugoslav land, as at the Potsdam conference
 				not = {
 					is_core = ROM
+					is_core = CZE
+					is_core = YUG
 				}
 				HUN = {
 					not = {
@@ -3531,8 +3557,11 @@ country_event = {
 				tag = ROM
 				is_core = BUL
 				exists = BUL
+				# Bulgaria's cores in Macedonia and Thrace are Yugoslav and Greek land, as at the Potsdam conference
 				not = {
 					is_core = ROM
+					is_core = YUG
+					is_core = GRE
 				}
 				BUL = {
 					not = {
@@ -3615,8 +3644,11 @@ country_event = {
 				tag = BUL
 				is_core = GRE
 				exists = GRE
+				# Not Greece's cores on Turkish and Albanian land, as at the Potsdam conference
 				not = {
 					is_core = BUL
+					is_core = TUR
+					is_core = ALB
 				}
 				GRE = {
 					not = {
