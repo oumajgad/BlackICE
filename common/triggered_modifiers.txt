@@ -9256,7 +9256,7 @@ American_Ore_Exports_Canada = {
 
 	icon = 13
 }
-# Canada, Newfoundland's Wabana ore to Dosco at Sydney: 40% of ~4 metal = 1.6; cost 0.01 x 27 = 0.3 to the UK (IC 208, metal 102).
+# Canada, Newfoundland's Wabana ore to Dosco at Sydney: 40% of ~4 metal = 1.6; cost 0.01 x 27 = 0.3 to the UK (IC 191, metal 184).
 Canadian_Ore_Imports_Wabana = {
 	potential = {
 		tag = CAN
@@ -9282,8 +9282,8 @@ British_Ore_Exports_Canada = {
 		controls = 8734 #St. John's (Wabana)
 		6956 = { controlled_by = CAN } #Glace Bay (Sydney)
 	}
-	global_money = 0.001
-	global_metal = -0.016
+	global_money = 0.002
+	global_metal = -0.01
 
 	icon = 13
 }
@@ -9377,154 +9377,6 @@ Czechoslovak_Ore_Exports_Hungary = {
 	icon = 13
 }
 
-# Britain's ore imports (2026-12-16): a third of the iron of each 1936 supply, against the UK's 102 metal; money is half the bonus, x IC 208.
-# Sweden: 23.4% of British ore imports in 1937, ~1.5 Mt at 60% Fe = ~9.9 metal, a third 3.3; cost 3.3 to Sweden (IC 25, metal 77).
-British_Ore_Imports_Sweden = {
-	potential = {
-		tag = ENG
-	}
-	trigger = {
-		exists = SWE
-		not = { war_with = SWE }
-		SWE = {
-			is_subject = no
-			not = { faction = axis }
-		}
-		65 = { #Narvik
-			controller = { not = { war_with = ENG } }
-		}
-		controls = 1344 #Middlesbrough
-	}
-	global_money = -0.016
-	global_metal = 0.032
-
-	icon = 13
-}
-Swedish_Ore_Exports_Britain = {
-	potential = {
-		tag = SWE
-	}
-	trigger = {
-		exists = ENG
-		not = { war_with = ENG }
-		is_subject = no
-		not = { faction = axis }
-		65 = { #Narvik
-			controller = { not = { war_with = ENG } }
-		}
-		1344 = { controlled_by = ENG } #Middlesbrough
-	}
-	global_money = 0.13
-	global_metal = -0.043
-
-	icon = 13
-}
-# Spain: 1,185,833 tons consigned from Spain in 1936 (Hansard, 27 July 1937), Vizcaya ore at ~50% Fe = ~6.5 metal, a third 2.2;
-# cost 2.2 to whichever Spain holds Bilbao (IC 23, metal 25).
-British_Ore_Imports_Spain = {
-	potential = {
-		tag = ENG
-	}
-	trigger = {
-		or = {
-			3884 = { controlled_by = SPR } #Bilbao
-			3884 = { controlled_by = SPA }
-		}
-		3884 = {
-			controller = { not = { war_with = ENG } }
-		}
-		controls = 1905 #Cardiff
-	}
-	global_money = -0.011
-	global_metal = 0.021
-
-	icon = 13
-}
-Spanish_Ore_Exports_Britain = {
-	potential = {
-		or = {
-			tag = SPR
-			tag = SPA
-		}
-	}
-	trigger = {
-		exists = ENG
-		not = { war_with = ENG }
-		controls = 3884 #Bilbao
-		1905 = { controlled_by = ENG } #Cardiff
-	}
-	global_money = 0.1
-	global_metal = -0.087
-
-	icon = 13
-}
-# French North Africa: Ouenza ore through Bone and Tunisian ore through Tunis, an estimated ~1.5 Mt at 53% Fe = ~8.7 metal, a third 2.9;
-# cost 2.9 to France (IC 148, metal 148).
-British_Ore_Imports_North_Africa = {
-	potential = {
-		tag = ENG
-	}
-	trigger = {
-		exists = FRA
-		not = { war_with = FRA }
-		5165 = { #Annaba (Bone)
-			controller = { not = { war_with = ENG } }
-		}
-		controls = 1905 #Cardiff
-	}
-	global_money = -0.014
-	global_metal = 0.028
-
-	icon = 13
-}
-French_Ore_Exports_Britain = {
-	potential = {
-		tag = FRA
-	}
-	trigger = {
-		exists = ENG
-		not = { war_with = ENG }
-		controls = 5165 #Annaba (Bone)
-		1905 = { controlled_by = ENG } #Cardiff
-	}
-	global_money = 0.02
-	global_metal = -0.02
-
-	icon = 13
-}
-# Norway: Sydvaranger concentrate from Kirkenes, an estimated ~0.5 Mt at 65% Fe = ~3.6 metal, a third 1.2; cost 1.2 to Norway (IC 13, metal 8.4).
-British_Ore_Imports_Norway = {
-	potential = {
-		tag = ENG
-	}
-	trigger = {
-		exists = NOR
-		not = { war_with = NOR }
-		23 = { #Kirkenes
-			controller = { not = { war_with = ENG } }
-		}
-		controls = 1344 #Middlesbrough
-	}
-	global_money = -0.006
-	global_metal = 0.012
-
-	icon = 13
-}
-Norwegian_Ore_Exports_Britain = {
-	potential = {
-		tag = NOR
-	}
-	trigger = {
-		exists = ENG
-		not = { war_with = ENG }
-		controls = 23 #Kirkenes
-		1344 = { controlled_by = ENG } #Middlesbrough
-	}
-	global_money = 0.1
-	global_metal = -0.14
-
-	icon = 13
-}
 # LOSING FRENCH KEY CITIES WILL GIVE NATIONAL UNITY MALUS
 # 2678 - PARIS
 paris_loss = {
