@@ -2944,3 +2944,112 @@ country_event = {
 		}
 	}
 }
+
+# The other governments in exile. Annexation and release leave a country's exile as it was, in the original as here
+# (war.md, sections 13 and 14): its exile ends only by liberation, the puppet swap, its leading its faction or
+# form_government_in_exile = no. So a country annexed in exile was still one when released again, owning all its land -
+# Persia in a test game, annexed in exile and released by Britain the next day, in exile still in 1960 - and one
+# annexed for good stayed a landless exile taking decisions, as Inner Mongolia did. The countries above have their own
+# returns, which hand back their land as well, and are left to them.
+#
+# A government in exile owning and holding its own capital, and at war with nobody, comes home
+country_event = {
+	id = 95176
+	trigger = {
+		government_in_exile = yes
+		war = no
+		capital_scope = {
+			owned_by = THIS
+			controlled_by = THIS
+		}
+		not = {
+			tag = FRA
+			tag = POL
+			tag = HOL
+			tag = BEL
+			tag = LUX
+			tag = DEN
+			tag = NOR
+			tag = GRE
+			tag = YUG
+			tag = CZE
+			tag = ALB
+			tag = ETH
+			tag = PHI
+		}
+	}
+	mean_time_to_happen = {
+		days = 7
+	}
+	title = "EVTNAME95176"
+	desc = "EVTDESC95176"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95176"
+		form_government_in_exile = no
+	}
+}
+# A government in exile owning nothing and at war with nobody has no way home: no war to free its land, and no faction
+# - a country losing its last province leaves its own - whose member could hand it its capital as 95191-95203 do. It is
+# dissolved, a country owning nothing as any annexed one, which a release can still bring back. Its own events are never
+# asked of it (only a country owning land has its events asked), so this is asked of a country owning one of its cores,
+# and ends every such exile at once
+country_event = {
+	id = 95177
+	trigger = {
+		any_owned_province = {
+			any_core = {
+				government_in_exile = yes
+				exists = no
+				war = no
+				not = {
+					tag = FRA
+					tag = POL
+					tag = HOL
+					tag = BEL
+					tag = LUX
+					tag = DEN
+					tag = NOR
+					tag = GRE
+					tag = YUG
+					tag = CZE
+					tag = ALB
+					tag = ETH
+					tag = PHI
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 30
+	}
+	title = "EVTNAME95177"
+	desc = "EVTDESC95177"
+	picture = "coup"
+	option = {
+		name = "EVTOPTA95177"
+		any_country = {
+			limit = {
+				government_in_exile = yes
+				exists = no
+				war = no
+				not = {
+					tag = FRA
+					tag = POL
+					tag = HOL
+					tag = BEL
+					tag = LUX
+					tag = DEN
+					tag = NOR
+					tag = GRE
+					tag = YUG
+					tag = CZE
+					tag = ALB
+					tag = ETH
+					tag = PHI
+				}
+			}
+			form_government_in_exile = no
+		}
+	}
+}

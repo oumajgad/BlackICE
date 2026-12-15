@@ -2,6 +2,13 @@ diplomatic_decisions = {
 	# Potsdam Conference #
 	potsdam_conference = {
 		potential = {
+			# Taken by a country of the victors, never a puppet, as the liberation decisions: the RSI, Germany's puppet in
+			# the Axis, took it in a test game
+			OR = {
+				faction = allies
+				faction = comintern
+			}
+			is_subject = no
 			OR = {
 				not = {
 					exists = GER
@@ -512,6 +519,265 @@ diplomatic_decisions = {
 					secede_province = ALB
 				}
 			}
+			# The countries that changed sides, or left the Axis at Germany's fall (events/cb_types.txt 95173), give back
+			# what they hold of a country that exists and is no core of theirs: Spain, Britain's puppet from 1955, kept 53
+			# provinces of south-west France it had held since 1940 in a test game. Land they hold cores on stays theirs but
+			# for their own 1945 border decisions below; Italy's is its armistice's (events/RSI-events.txt 48879) and its
+			# treaty's (95181)
+			SPA = {
+				any_owned = {
+					limit = {
+						is_core = FRA
+						exists = FRA
+						not = {
+							is_core = SPA
+						}
+					}
+					secede_province = FRA
+				}
+				any_owned = {
+					limit = {
+						is_core = POR
+						exists = POR
+						not = {
+							is_core = SPA
+						}
+					}
+					secede_province = POR
+				}
+				any_owned = {
+					limit = {
+						is_core = ENG
+						exists = ENG
+						not = {
+							is_core = SPA
+						}
+					}
+					secede_province = ENG
+				}
+			}
+			SPR = {
+				any_owned = {
+					limit = {
+						is_core = FRA
+						exists = FRA
+						not = {
+							is_core = SPR
+						}
+					}
+					secede_province = FRA
+				}
+				any_owned = {
+					limit = {
+						is_core = POR
+						exists = POR
+						not = {
+							is_core = SPR
+						}
+					}
+					secede_province = POR
+				}
+				any_owned = {
+					limit = {
+						is_core = ENG
+						exists = ENG
+						not = {
+							is_core = SPR
+						}
+					}
+					secede_province = ENG
+				}
+			}
+			HUN = {
+				any_owned = {
+					limit = {
+						is_core = CZE
+						exists = CZE
+						not = {
+							is_core = HUN
+						}
+					}
+					secede_province = CZE
+				}
+				any_owned = {
+					limit = {
+						is_core = YUG
+						exists = YUG
+						not = {
+							is_core = HUN
+						}
+					}
+					secede_province = YUG
+				}
+				any_owned = {
+					limit = {
+						is_core = ROM
+						exists = ROM
+						not = {
+							is_core = HUN
+						}
+					}
+					secede_province = ROM
+				}
+				any_owned = {
+					limit = {
+						is_core = POL
+						exists = POL
+						not = {
+							is_core = HUN
+						}
+					}
+					secede_province = POL
+				}
+				any_owned = {
+					limit = {
+						is_core = SOV
+						exists = SOV
+						not = {
+							is_core = HUN
+						}
+					}
+					secede_province = SOV
+				}
+			}
+			ROM = {
+				any_owned = {
+					limit = {
+						is_core = SOV
+						exists = SOV
+						not = {
+							is_core = ROM
+						}
+					}
+					secede_province = SOV
+				}
+				any_owned = {
+					limit = {
+						is_core = HUN
+						exists = HUN
+						not = {
+							is_core = ROM
+						}
+					}
+					secede_province = HUN
+				}
+				any_owned = {
+					limit = {
+						is_core = BUL
+						exists = BUL
+						not = {
+							is_core = ROM
+						}
+					}
+					secede_province = BUL
+				}
+				any_owned = {
+					limit = {
+						is_core = YUG
+						exists = YUG
+						not = {
+							is_core = ROM
+						}
+					}
+					secede_province = YUG
+				}
+			}
+			BUL = {
+				any_owned = {
+					limit = {
+						is_core = YUG
+						exists = YUG
+						not = {
+							is_core = BUL
+						}
+					}
+					secede_province = YUG
+				}
+				any_owned = {
+					limit = {
+						is_core = GRE
+						exists = GRE
+						not = {
+							is_core = BUL
+						}
+					}
+					secede_province = GRE
+				}
+				any_owned = {
+					limit = {
+						is_core = ROM
+						exists = ROM
+						not = {
+							is_core = BUL
+						}
+					}
+					secede_province = ROM
+				}
+				any_owned = {
+					limit = {
+						is_core = TUR
+						exists = TUR
+						not = {
+							is_core = BUL
+						}
+					}
+					secede_province = TUR
+				}
+			}
+			FIN = {
+				any_owned = {
+					limit = {
+						is_core = SOV
+						exists = SOV
+						not = {
+							is_core = FIN
+						}
+					}
+					secede_province = SOV
+				}
+				any_owned = {
+					limit = {
+						is_core = NOR
+						exists = NOR
+						not = {
+							is_core = FIN
+						}
+					}
+					secede_province = NOR
+				}
+				any_owned = {
+					limit = {
+						is_core = SWE
+						exists = SWE
+						not = {
+							is_core = FIN
+						}
+					}
+					secede_province = SWE
+				}
+			}
+			# Those of them in the Allies or the Comintern now are settled by these rows: the event for a country that joins
+			# one later (events/cb_types.txt 95185) is not for them. Asked from Britain, never one of them: any_country
+			# skips its own scope's country
+			ENG = {
+				any_country = {
+					limit = {
+						or = {
+							tag = SPA
+							tag = SPR
+							tag = HUN
+							tag = ROM
+							tag = BUL
+							tag = FIN
+						}
+						or = {
+							faction = allies
+							faction = comintern
+						}
+					}
+					set_country_flag = postwar_land_returned
+				}
+			}
 			DEN = {
 				capital = 1482
 			}
@@ -605,6 +871,9 @@ diplomatic_decisions = {
 			# Lviv (=Eastern Poland) owned by Soviet Union
 		}
 		effect = {
+			# Once: the potential asks for this flag, which was never set, and the AI took the decision every day from Potsdam
+			# on - 1,033 times in a test game
+			set_country_flag = czech_border_1945
 			# Lost Ruthenia
 			subcarpathian_ruthenia = {
 				remove_core = CZE
@@ -678,6 +947,8 @@ diplomatic_decisions = {
 			OR = {
 				faction = allies
 				faction = comintern
+				# Out of the Axis at Germany's fall (events/cb_types.txt 95173)
+				has_country_flag = axis_minor_peace
 			}
 			not = {
 				has_country_flag = hungarian_border_1945
@@ -742,6 +1013,8 @@ diplomatic_decisions = {
 			OR = {
 				faction = allies
 				faction = comintern
+				# Out of the Axis at Germany's fall (events/cb_types.txt 95173)
+				has_country_flag = axis_minor_peace
 			}
 			exists = BUL
 			not = {
@@ -781,6 +1054,8 @@ diplomatic_decisions = {
 			OR = {
 				faction = allies
 				faction = comintern
+				# Out of the Axis at Germany's fall (events/cb_types.txt 95173)
+				has_country_flag = axis_minor_peace
 			}
 			exists = YUG
 			exists = GRE
@@ -954,6 +1229,8 @@ diplomatic_decisions = {
 			OR = {
 				faction = allies
 				faction = comintern
+				# Out of the Axis at Germany's fall (events/cb_types.txt 95173)
+				has_country_flag = axis_minor_peace
 			}
 			not = {
 				has_country_flag = finland_1945

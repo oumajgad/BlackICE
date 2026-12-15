@@ -218,25 +218,69 @@ country_event = {
 		# stay German, and the decisions gather them from Germany as well
 		SOV = {
 			any_country = { limit = { tag = GER exists = SOV } release = SOV }
+			# Brought back where the Comintern or the Allies hold its capital, it takes its liberator's side, as the liberation
+			# decisions free a country (events/Liberations.txt 88401, 88402): the Soviet Union's puppet in the Comintern (95178),
+			# or free in the Allies (95179). Asked before release, which gives the country the hold of its own land. Held by
+			# Germany, or by nobody of either side, it comes back neutral, by the row after each pair
+			any_country = { limit = { tag = GER not = { exists = POL } 1928 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = POL SOV = { create_vassal = POL } POL = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = POL } 1928 = { owned_by = GER controller = { faction = allies } } } release = POL POL = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = POL 1928 = { owned_by = GER } } } release = POL }
+			any_country = { limit = { tag = GER not = { exists = CZE } 2562 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = CZE SOV = { create_vassal = CZE } CZE = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = CZE } 2562 = { owned_by = GER controller = { faction = allies } } } release = CZE CZE = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = CZE 2562 = { owned_by = GER } } } release = CZE }
+			any_country = { limit = { tag = GER not = { exists = YUG } 3912 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = YUG SOV = { create_vassal = YUG } YUG = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = YUG } 3912 = { owned_by = GER controller = { faction = allies } } } release = YUG YUG = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = YUG 3912 = { owned_by = GER } } } release = YUG }
+			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = GRE SOV = { create_vassal = GRE } GRE = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = allies } } } release = GRE GRE = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = GRE 5076 = { owned_by = GER } } } release = GRE }
+			any_country = { limit = { tag = GER not = { exists = ALB } 4663 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = ALB SOV = { create_vassal = ALB } ALB = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = ALB } 4663 = { owned_by = GER controller = { faction = allies } } } release = ALB ALB = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = ALB 4663 = { owned_by = GER } } } release = ALB }
+			any_country = { limit = { tag = GER not = { exists = ROM } 3917 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = ROM SOV = { create_vassal = ROM } ROM = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = ROM } 3917 = { owned_by = GER controller = { faction = allies } } } release = ROM ROM = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = ROM 3917 = { owned_by = GER } } } release = ROM }
+			any_country = { limit = { tag = GER not = { exists = FRA } 2613 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = FRA SOV = { create_vassal = FRA } FRA = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = FRA } 2613 = { owned_by = GER controller = { faction = allies } } } release = FRA FRA = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = FRA 2613 = { owned_by = GER } } } release = FRA }
+			any_country = { limit = { tag = GER not = { exists = BEL } 2311 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = BEL SOV = { create_vassal = BEL } BEL = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = BEL } 2311 = { owned_by = GER controller = { faction = allies } } } release = BEL BEL = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = BEL 2311 = { owned_by = GER } } } release = BEL }
+			any_country = { limit = { tag = GER not = { exists = HOL } 1910 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = HOL SOV = { create_vassal = HOL } HOL = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = HOL } 1910 = { owned_by = GER controller = { faction = allies } } } release = HOL HOL = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = HOL 1910 = { owned_by = GER } } } release = HOL }
+			any_country = { limit = { tag = GER not = { exists = LUX } 2429 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = LUX SOV = { create_vassal = LUX } LUX = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = LUX } 2429 = { owned_by = GER controller = { faction = allies } } } release = LUX LUX = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = LUX 2429 = { owned_by = GER } } } release = LUX }
+			any_country = { limit = { tag = GER not = { exists = DEN } 1482 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = DEN SOV = { create_vassal = DEN } DEN = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = DEN } 1482 = { owned_by = GER controller = { faction = allies } } } release = DEN DEN = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = DEN 1482 = { owned_by = GER } } } release = DEN }
+			any_country = { limit = { tag = GER not = { exists = NOR } 812 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = NOR SOV = { create_vassal = NOR } NOR = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = NOR } 812 = { owned_by = GER controller = { faction = allies } } } release = NOR NOR = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = NOR 812 = { owned_by = GER } } } release = NOR }
+			any_country = { limit = { tag = GER not = { exists = FIN } 739 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = FIN SOV = { create_vassal = FIN } FIN = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = FIN } 739 = { owned_by = GER controller = { faction = allies } } } release = FIN FIN = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = FIN 739 = { owned_by = GER } } } release = FIN }
+			any_country = { limit = { tag = GER not = { exists = SWE } 862 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = SWE SOV = { create_vassal = SWE } SWE = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = SWE } 862 = { owned_by = GER controller = { faction = allies } } } release = SWE SWE = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = SWE 862 = { owned_by = GER } } } release = SWE }
+			any_country = { limit = { tag = GER not = { exists = SCH } 3422 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = SCH SOV = { create_vassal = SCH } SCH = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = SCH } 3422 = { owned_by = GER controller = { faction = allies } } } release = SCH SCH = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = SCH 3422 = { owned_by = GER } } } release = SCH }
+			any_country = { limit = { tag = GER not = { exists = ENG } 1964 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = ENG SOV = { create_vassal = ENG } ENG = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = ENG } 1964 = { owned_by = GER controller = { faction = allies } } } release = ENG ENG = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = ENG 1964 = { owned_by = GER } } } release = ENG }
+			any_country = { limit = { tag = GER not = { exists = IRE } 1563 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = IRE SOV = { create_vassal = IRE } IRE = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = IRE } 1563 = { owned_by = GER controller = { faction = allies } } } release = IRE IRE = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = IRE 1563 = { owned_by = GER } } } release = IRE }
+			any_country = { limit = { tag = GER not = { exists = POR } 4644 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = POR SOV = { create_vassal = POR } POR = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = POR } 4644 = { owned_by = GER controller = { faction = allies } } } release = POR POR = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = POR 4644 = { owned_by = GER } } } release = POR }
+			any_country = { limit = { tag = GER not = { exists = HUN } 3164 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = HUN SOV = { create_vassal = HUN } HUN = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = HUN } 3164 = { owned_by = GER controller = { faction = allies } } } release = HUN HUN = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = HUN 3164 = { owned_by = GER } } } release = HUN }
+			any_country = { limit = { tag = GER not = { exists = BUL } 4371 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = BUL SOV = { create_vassal = BUL } BUL = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = BUL } 4371 = { owned_by = GER controller = { faction = allies } } } release = BUL BUL = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = BUL 4371 = { owned_by = GER } } } release = BUL }
 			# Memel is a German core as well as a Lithuanian one: it goes to a Lithuania that exists, and otherwise stays
 			# German land, for the Oder-Neisse line (95155) to give to the Soviet Union
@@ -305,7 +349,16 @@ country_event = {
 		any_owned = { limit = { is_core = BUL not = { exists = BUL } 4371 = { owned_by = SOV } } secede_province = SOV }
 		any_owned = { limit = { is_core = BUL not = { exists = BUL } 4371 = { owned_by = USA } } secede_province = USA }
 		### West Germany ###
+		# Not the four provinces of the Soviet zone below: West Germany claims no land of East Germany's
 		west_germany_region = {
+			limit = {
+				not = {
+					province_id = 1918
+					province_id = 1973
+					province_id = 2318
+					province_id = 2495
+				}
+			}
 			add_core = DFR
 		}
 		### East Germany ###
@@ -344,6 +397,8 @@ country_event = {
 			secede_province = SOV
 		}
 		### DDR claims ###
+		# The Soviet zone alone, not the West's as well: cores on both sides of the inner border invited a war between the
+		# two Germanies once both stood. Their reunion is decisions/PostwarBorder.txt's DFR_1945 and DDR_1945
 		east_germany_region = {
 			limit = {
 				not = {
@@ -353,9 +408,6 @@ country_event = {
 					}
 				}
 			}
-			add_core = DDR
-		}
-		west_germany_region = {
 			add_core = DDR
 		}
 		# Once, and to the Soviet Union: this was FROM = { country_event = 95252 }, but every country holding this
@@ -613,6 +665,22 @@ country_event = {
 				}
 				secede_province = ENG
 			}
+			# The expulsion of the Germans (95184) four years on where no Oder-Neisse line (95155, which starts the clock
+			# then) gave the east away: East Prussia, inherited below, is the Soviet Union's. Walked from Germany, as
+			# any_country never visits the Soviet Union in its own event
+			any_country = {
+				limit = {
+					tag = SOV
+					not = {
+						has_global_flag = german_expulsion_due
+					}
+				}
+				set_global_flag = german_expulsion_due
+				add_country_modifier = {
+					name = german_expulsion
+					duration = 1461
+				}
+			}
 		}
 		# Dissolution of Nazi Germany
 		inherit = GER
@@ -635,25 +703,36 @@ country_event = {
 			}
 		}
 		### BRD claims ###
+		# The Western zones, and for now the land east of the Oder and the Neisse and East Prussia, as Bonn claimed Germany's
+		# borders of 1937 - until the expulsion of the Germans settles it (95184). Not the Soviet zone, East Germany's, as
+		# 95152 drew it: cores on both sides of the inner border invited a war between the two Germanies once both stood.
+		# Silesia, Pomerania and the Neumark are in that zone where no Oder-Neisse line was drawn
 		west_germany_region = {
-			add_core = DFR
-		}
-		east_germany_region = {
-			add_core = DFR
-		}
-		# DDR provinces
-		polish_germany_region = {
+			limit = {
+				not = {
+					province_id = 1918
+					province_id = 1973
+					province_id = 2318
+					province_id = 2495
+				}
+			}
 			add_core = DFR
 		}
 		# Silesia-Pomerania
-		polish_soviet_region = {
+		polish_germany_region = {
+			limit = {
+				has_global_flag = oder_neisse_done
+			}
 			add_core = DFR
 		}
 		# Southern East Prussia
-		north_germany_region = {
+		polish_soviet_region = {
 			add_core = DFR
 		}
 		# Northern East Prussia
+		north_germany_region = {
+			add_core = DFR
+		}
 		# The occupiers, for decisions/FRG.txt: each gives its zone back once its timer has run - West and East Germany four
 		# years on, as in 1949, Austria ten, as by the State Treaty of 1955. No effect fires an event after a delay, so a
 		# modifier that lasts that long is the clock. Given to every power: only one that owns a zone is offered the decisions.
@@ -687,6 +766,13 @@ country_event = {
 				name = austria_occupation
 				duration = 3652
 			}
+		}
+		# Germany's minor allies lay down their arms with it (95173)
+		any_country = {
+			limit = {
+				faction = axis
+			}
+			country_event = 95173
 		}
 	}
 	option = {
@@ -729,6 +815,13 @@ country_event = {
 				remove_core = DFR
 			}
 			country_event = 95352
+		}
+		# Germany's minor allies lay down their arms with it (95173)
+		any_country = {
+			limit = {
+				faction = axis
+			}
+			country_event = 95173
 		}
 	}
 }
@@ -902,13 +995,13 @@ country_event = {
 					has_global_flag = division_of_germany
 				}
 			}
+			# East German alone: West Germany claims no land of the Soviet zone (95252)
 			any_owned = {
 				limit = {
 					is_core = GER
 					has_province_flag = held_at_surrender_sov
 				}
 				add_core = DDR
-				add_core = DFR
 				secede_province = SOV
 			}
 			any_owned = {
@@ -1006,6 +1099,13 @@ country_event = {
 			}
 			country_event = 95352
 		}
+		# Germany's minor allies lay down their arms with it (95173)
+		any_country = {
+			limit = {
+				faction = axis
+			}
+			country_event = 95173
+		}
 	}
 }
 # The Oder-Neisse line, for GER: the transfers oder_neisse_line's on_completion held (common/cb_types.txt), moved
@@ -1031,6 +1131,15 @@ country_event = {
 	option = {
 		name = "EVTOPTA95155"
 		set_global_flag = oder_neisse_done
+		# The expulsion of the Germans from the land given away here, four years on (95184): no effect fires an event after
+		# a delay, so a modifier that lasts that long is the clock, as for the zones' releases (decisions/FRG.txt)
+		set_global_flag = german_expulsion_due
+		SOV = {
+			add_country_modifier = {
+				name = german_expulsion
+				duration = 1461
+			}
+		}
 		# Klaipeda/Memel
 		1306 = { remove_core = GER secede_province = SOV }
 		1440 = { remove_core = GER secede_province = SOV }
@@ -1111,6 +1220,118 @@ country_event = {
 				country_event = 95152
 				set_global_flag = germany_zones_fired
 			}
+		}
+	}
+}
+
+# The expulsion of the Germans, for SOV, four years after the land east of the Oder and the Neisse and East Prussia were
+# given away - by the Oder-Neisse line (95155), or with the Soviet zone where no line was drawn (95252) - as the
+# expulsions ran from 1945 to 1950. The clock is german_expulsion, as no effect fires an event after a delay. What Poland
+# and the Soviet Union own of Germany's old land loses every German core - Germany's, and West and East Germany's,
+# which 95252, 95159 and free_germany (decisions/FRG.txt) gave them for the meantime - and takes its owner's where it
+# has none: Poland's on Poland's, the Soviet Union's on Koenigsberg and Memel. The line's land loses them whoever holds
+# it now, for Poland's liberation decision. Not the Soviet zone, East Germany's, which the Soviet Union holds until it
+# is released: Silesia, Pomerania and the Neumark are in it where no line was drawn
+country_event = {
+	id = 95184
+	trigger = {
+		tag = SOV
+		has_global_flag = german_expulsion_due
+		not = {
+			has_global_flag = german_expulsion_done
+			has_country_modifier = german_expulsion
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95184"
+	desc = "EVTDESC95184"
+	picture = "ger_surrender"
+	option = {
+		name = "EVTOPTA95184"
+		set_global_flag = german_expulsion_done
+		# Poland's: Silesia, Pomerania, the Neumark and southern East Prussia, and whatever else of Germany's it owns
+		POL = {
+			any_owned = {
+				limit = {
+					or = {
+						is_core = GER
+						is_core = DFR
+						is_core = DDR
+					}
+				}
+				remove_core = GER
+				remove_core = DFR
+				remove_core = DDR
+				add_core = POL
+			}
+		}
+		# The Soviet Union's own core on Koenigsberg, on Memel and Pogegen, and on southern East Prussia where no line gave
+		# it to Poland
+		any_owned = {
+			limit = {
+				or = {
+					is_core = GER
+					is_core = DFR
+					is_core = DDR
+				}
+				or = {
+					region = north_germany_region
+					region = polish_soviet_region
+					province_id = 1306
+					province_id = 1440
+				}
+				not = {
+					is_core = POL
+				}
+			}
+			add_core = SOV
+		}
+		# And no German core on any of its land but the zone
+		any_owned = {
+			limit = {
+				or = {
+					is_core = GER
+					is_core = DFR
+					is_core = DDR
+				}
+				not = {
+					region = east_germany_region
+					region = west_germany_region
+				}
+			}
+			remove_core = GER
+			remove_core = DFR
+			remove_core = DDR
+		}
+		# The line's land whoever holds it now but a German state - the Soviet Union or Britain, for Poland's liberation
+		# decision, where Poland was gone (95155)
+		polish_germany_region = {
+			limit = {
+				has_global_flag = oder_neisse_done
+				not = {
+					owned_by = GER
+					owned_by = DFR
+					owned_by = DDR
+				}
+			}
+			remove_core = GER
+			remove_core = DFR
+			remove_core = DDR
+		}
+		polish_soviet_region = {
+			limit = {
+				has_global_flag = oder_neisse_done
+				not = {
+					owned_by = GER
+					owned_by = DFR
+					owned_by = DDR
+				}
+			}
+			remove_core = GER
+			remove_core = DFR
+			remove_core = DDR
 		}
 	}
 }
@@ -1198,10 +1419,25 @@ country_event = {
 			limit = {
 				tag = GER
 			}
-			# Both successors claim the German land, East Germany what the Red Army held of it
+			# Each successor claims its own, never both (95252): East Germany what the Red Army held of Germany - and all
+			# Germany still holds where the Soviet Union is the victor, below - West Germany the rest
 			any_owned = {
 				limit = {
 					is_core = GER
+					not = {
+						has_province_flag = held_at_surrender_sov
+					}
+					or = {
+						not = {
+							THIS = {
+								tag = SOV
+							}
+						}
+						has_province_flag = held_at_surrender_usa
+						has_province_flag = held_at_surrender_fra
+						has_province_flag = held_at_surrender_eng
+						has_province_flag = held_at_surrender_allied
+					}
 				}
 				add_core = DFR
 			}
@@ -1326,6 +1562,13 @@ country_event = {
 				duration = 3652
 			}
 		}
+		# Germany's minor allies lay down their arms with it (95173)
+		any_country = {
+			limit = {
+				faction = axis
+			}
+			country_event = 95173
+		}
 	}
 }
 
@@ -1379,25 +1622,69 @@ country_event = {
 		# stay German, and the decisions gather them from Germany as well
 		SOV = {
 			any_country = { limit = { tag = GER exists = SOV } release = SOV }
+			# Brought back where the Comintern or the Allies hold its capital, it takes its liberator's side, as the liberation
+			# decisions free a country (events/Liberations.txt 88401, 88402): the Soviet Union's puppet in the Comintern (95178),
+			# or free in the Allies (95179). Asked before release, which gives the country the hold of its own land. Held by
+			# Germany, or by nobody of either side, it comes back neutral, by the row after each pair
+			any_country = { limit = { tag = GER not = { exists = POL } 1928 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = POL SOV = { create_vassal = POL } POL = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = POL } 1928 = { owned_by = GER controller = { faction = allies } } } release = POL POL = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = POL 1928 = { owned_by = GER } } } release = POL }
+			any_country = { limit = { tag = GER not = { exists = CZE } 2562 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = CZE SOV = { create_vassal = CZE } CZE = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = CZE } 2562 = { owned_by = GER controller = { faction = allies } } } release = CZE CZE = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = CZE 2562 = { owned_by = GER } } } release = CZE }
+			any_country = { limit = { tag = GER not = { exists = YUG } 3912 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = YUG SOV = { create_vassal = YUG } YUG = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = YUG } 3912 = { owned_by = GER controller = { faction = allies } } } release = YUG YUG = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = YUG 3912 = { owned_by = GER } } } release = YUG }
+			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = GRE SOV = { create_vassal = GRE } GRE = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = allies } } } release = GRE GRE = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = GRE 5076 = { owned_by = GER } } } release = GRE }
+			any_country = { limit = { tag = GER not = { exists = ALB } 4663 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = ALB SOV = { create_vassal = ALB } ALB = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = ALB } 4663 = { owned_by = GER controller = { faction = allies } } } release = ALB ALB = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = ALB 4663 = { owned_by = GER } } } release = ALB }
+			any_country = { limit = { tag = GER not = { exists = ROM } 3917 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = ROM SOV = { create_vassal = ROM } ROM = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = ROM } 3917 = { owned_by = GER controller = { faction = allies } } } release = ROM ROM = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = ROM 3917 = { owned_by = GER } } } release = ROM }
+			any_country = { limit = { tag = GER not = { exists = FRA } 2613 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = FRA SOV = { create_vassal = FRA } FRA = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = FRA } 2613 = { owned_by = GER controller = { faction = allies } } } release = FRA FRA = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = FRA 2613 = { owned_by = GER } } } release = FRA }
+			any_country = { limit = { tag = GER not = { exists = BEL } 2311 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = BEL SOV = { create_vassal = BEL } BEL = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = BEL } 2311 = { owned_by = GER controller = { faction = allies } } } release = BEL BEL = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = BEL 2311 = { owned_by = GER } } } release = BEL }
+			any_country = { limit = { tag = GER not = { exists = HOL } 1910 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = HOL SOV = { create_vassal = HOL } HOL = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = HOL } 1910 = { owned_by = GER controller = { faction = allies } } } release = HOL HOL = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = HOL 1910 = { owned_by = GER } } } release = HOL }
+			any_country = { limit = { tag = GER not = { exists = LUX } 2429 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = LUX SOV = { create_vassal = LUX } LUX = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = LUX } 2429 = { owned_by = GER controller = { faction = allies } } } release = LUX LUX = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = LUX 2429 = { owned_by = GER } } } release = LUX }
+			any_country = { limit = { tag = GER not = { exists = DEN } 1482 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = DEN SOV = { create_vassal = DEN } DEN = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = DEN } 1482 = { owned_by = GER controller = { faction = allies } } } release = DEN DEN = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = DEN 1482 = { owned_by = GER } } } release = DEN }
+			any_country = { limit = { tag = GER not = { exists = NOR } 812 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = NOR SOV = { create_vassal = NOR } NOR = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = NOR } 812 = { owned_by = GER controller = { faction = allies } } } release = NOR NOR = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = NOR 812 = { owned_by = GER } } } release = NOR }
+			any_country = { limit = { tag = GER not = { exists = FIN } 739 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = FIN SOV = { create_vassal = FIN } FIN = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = FIN } 739 = { owned_by = GER controller = { faction = allies } } } release = FIN FIN = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = FIN 739 = { owned_by = GER } } } release = FIN }
+			any_country = { limit = { tag = GER not = { exists = SWE } 862 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = SWE SOV = { create_vassal = SWE } SWE = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = SWE } 862 = { owned_by = GER controller = { faction = allies } } } release = SWE SWE = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = SWE 862 = { owned_by = GER } } } release = SWE }
+			any_country = { limit = { tag = GER not = { exists = SCH } 3422 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = SCH SOV = { create_vassal = SCH } SCH = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = SCH } 3422 = { owned_by = GER controller = { faction = allies } } } release = SCH SCH = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = SCH 3422 = { owned_by = GER } } } release = SCH }
+			any_country = { limit = { tag = GER not = { exists = ENG } 1964 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = ENG SOV = { create_vassal = ENG } ENG = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = ENG } 1964 = { owned_by = GER controller = { faction = allies } } } release = ENG ENG = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = ENG 1964 = { owned_by = GER } } } release = ENG }
+			any_country = { limit = { tag = GER not = { exists = IRE } 1563 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = IRE SOV = { create_vassal = IRE } IRE = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = IRE } 1563 = { owned_by = GER controller = { faction = allies } } } release = IRE IRE = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = IRE 1563 = { owned_by = GER } } } release = IRE }
+			any_country = { limit = { tag = GER not = { exists = POR } 4644 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = POR SOV = { create_vassal = POR } POR = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = POR } 4644 = { owned_by = GER controller = { faction = allies } } } release = POR POR = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = POR 4644 = { owned_by = GER } } } release = POR }
+			any_country = { limit = { tag = GER not = { exists = HUN } 3164 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = HUN SOV = { create_vassal = HUN } HUN = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = HUN } 3164 = { owned_by = GER controller = { faction = allies } } } release = HUN HUN = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = HUN 3164 = { owned_by = GER } } } release = HUN }
+			any_country = { limit = { tag = GER not = { exists = BUL } 4371 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = BUL SOV = { create_vassal = BUL } BUL = { country_event = 95178 } }
+			any_country = { limit = { tag = GER not = { exists = BUL } 4371 = { owned_by = GER controller = { faction = allies } } } release = BUL BUL = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = BUL 4371 = { owned_by = GER } } } release = BUL }
 			# Memel is a German core as well as a Lithuanian one: it goes to a Lithuania that exists, and otherwise stays
 			# German land, for the Oder-Neisse line (95155) to give to the Soviet Union
@@ -1551,6 +1838,63 @@ country_event = {
 	}
 }
 
+# A country brought back at Germany's surrender with its capital held by the Comintern (liberate_europe in
+# common/cb_types.txt, 95152, 95157): released by Germany and made the Soviet Union's puppet there, as
+# liberation_comintern_X frees one (events/Liberations.txt 88402). Not 88402 itself: fired by Germany's event, its FROM is
+# Germany, whose government it would take. Nor its gathering of every core of the country's from every country: a
+# Hungary freed so took Transylvania from Romania - the release has given it all Germany owned of it
+country_event = {
+	id = 95178
+	is_triggered_only = yes
+	title = "EVTNAME95178"
+	desc = "EVTDESC95178"
+	picture = "ger_surrender"
+	option = {
+		name = "EVTOPTA95178"
+		join_faction = comintern
+		SOV = {
+			relation = {
+				who = THIS
+				value = 200
+			}
+		}
+		stalinist = {
+			organisation = 20
+			popularity = 60
+		}
+		social_conservative = {
+			organisation = 40
+		}
+		do_election = THIS
+	}
+}
+# The same with its capital held by the Allies: free, in the Allies, as liberation_allies_X frees one (88401) - and for
+# the same reasons not 88401 itself
+country_event = {
+	id = 95179
+	is_triggered_only = yes
+	title = "EVTNAME95179"
+	desc = "EVTDESC95179"
+	picture = "ger_surrender"
+	option = {
+		name = "EVTOPTA95179"
+		join_faction = allies
+		ENG = {
+			relation = {
+				who = THIS
+				value = 200
+			}
+		}
+		USA = {
+			relation = {
+				who = THIS
+				value = 200
+			}
+		}
+		do_election = THIS
+	}
+}
+
 # The Yalta rushes' settlement, for the rushing power - the Soviet Union (94506) or Britain (94507) - from the puppet
 # goal's on_completion (common/cb_types.txt), which has made Germany its puppet and noted what the other side held of it
 # at the surrender (held_at_surrender_*). Germany in its 1937 borders stays the puppet but for that, the other side's
@@ -1573,8 +1917,10 @@ country_event = {
 			limit = {
 				tag = GER
 			}
-			# Both successors claim Germany in its 1937 borders, as 95252 has them - but the land the Oder-Neisse line (95155)
-			# gives Poland and the Soviet Union, where it was enforced at this surrender
+			# West Germany claims Germany in its 1937 borders, as 95252 has it, but for the Soviet zone, East Germany's - what
+			# the Red Army held under the Western rush, all but what the West held under the Soviet one, which the puppet
+			# keeps for commie_germany (decisions/FRG.txt) - and the land the Oder-Neisse line (95155) gives Poland and the
+			# Soviet Union where it was enforced at this surrender, claimed below
 			any_owned = {
 				limit = {
 					or = {
@@ -1592,6 +1938,20 @@ country_event = {
 								region = polish_soviet_region
 							}
 						}
+					}
+					not = {
+						has_province_flag = held_at_surrender_sov
+					}
+					or = {
+						not = {
+							THIS = {
+								tag = SOV
+							}
+						}
+						has_province_flag = held_at_surrender_usa
+						has_province_flag = held_at_surrender_fra
+						has_province_flag = held_at_surrender_eng
+						has_province_flag = held_at_surrender_allied
 					}
 				}
 				add_core = DFR
@@ -1807,6 +2167,26 @@ country_event = {
 				secede_province = THIS
 			}
 		}
+		# The land east of the Oder and the Neisse and East Prussia, given away by the line, West German claims too until the
+		# expulsion of the Germans (95184), as in 95252
+		polish_germany_region = {
+			limit = {
+				has_global_flag = oder_neisse_fired
+			}
+			add_core = DFR
+		}
+		polish_soviet_region = {
+			limit = {
+				has_global_flag = oder_neisse_fired
+			}
+			add_core = DFR
+		}
+		north_germany_region = {
+			limit = {
+				has_global_flag = oder_neisse_fired
+			}
+			add_core = DFR
+		}
 		# The occupiers, for decisions/FRG.txt, as in 95156: the rushing power, then the other three. Only one that owns a
 		# zone is offered the releases; Germany's own timer, for commie_germany and free_germany, was given with the puppet
 		set_country_flag = germany_occupier
@@ -1838,6 +2218,1565 @@ country_event = {
 				name = austria_occupation
 				duration = 3652
 			}
+		}
+		# Germany's minor allies lay down their arms with it (95173)
+		any_country = {
+			limit = {
+				faction = axis
+			}
+			country_event = 95173
+		}
+	}
+}
+
+# Germany's minor allies lay down their arms with it, each for itself. Germany gone or out of the Axis left them in the
+# Axis and at war: Slovakia, Croatia, Bulgaria and Persia fought on for years in a test game, Slovakia's army holding
+# Berlin and Vienna and the RSI's Warsaw, until the Soviet Union annexed Slovakia. Fired as Germany is settled - 95252,
+# 95154's second option, 95156, 95159 - and asked as any event besides, Germany beaten as Italy's reunion asks it
+# (events/RSI-events.txt 95180). Not Italy, whose armistice is 95190, nor the RSI, which falls with Germany (95180,
+# 95182), nor Japan's war, which goes on: only the countries of Europe, Africa and the Middle East, none of Japan's puppets
+country_event = {
+	id = 95173
+	trigger = {
+		faction = axis
+		not = {
+			tag = GER
+			tag = ITA
+			tag = RSI
+			tag = JAP
+			vassal_of = JAP
+			has_country_flag = axis_minor_peace
+		}
+		or = {
+			capital_scope = {
+				continent = europe
+			}
+			capital_scope = {
+				continent = africa
+			}
+			tag = TUR
+			tag = PER
+			tag = IRQ
+			tag = SYR
+			tag = LEB
+			tag = PAL
+			tag = JOR
+			tag = SAU
+			tag = YEM
+			tag = OMN
+			tag = AFG
+			tag = ARM
+			tag = AZB
+			tag = GEO
+		}
+		or = {
+			not = {
+				exists = GER
+			}
+			GER = {
+				not = {
+					faction = axis
+				}
+			}
+			has_global_flag = division_of_germany
+			has_global_flag = yalta_west_kept
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95173"
+	desc = "EVTDESC95173"
+	picture = "ger_surrender"
+	option = {
+		name = "EVTOPTA95173"
+		# axis_minor_peace also lets its own 1945 border decision be taken out of the Allies and the Comintern
+		# (decisions/PostwarBorder.txt)
+		set_country_flag = axis_minor_peace
+		# Out of the Axis and every war: end_war takes it out of the war it shares with each enemy, walked twice for an
+		# enemy it shares two wars with
+		leave_faction = axis
+		any_country = {
+			limit = {
+				war_with = THIS
+			}
+			end_war = THIS
+		}
+		any_country = {
+			limit = {
+				war_with = THIS
+			}
+			end_war = THIS
+		}
+		# A state carved out of another goes back to it where that stands outside the Axis: Slovakia to Czechoslovakia and
+		# Croatia to Yugoslavia, as in 1945, and Vichy to France. A Slovakia left standing goes back after the war (95175)
+		any_owned = {
+			limit = {
+				tag = SLO
+				is_core = CZE
+				exists = CZE
+				CZE = {
+					not = {
+						faction = axis
+					}
+				}
+			}
+			secede_province = CZE
+		}
+		any_owned = {
+			limit = {
+				tag = CRO
+				is_core = YUG
+				exists = YUG
+				YUG = {
+					not = {
+						faction = axis
+					}
+				}
+			}
+			secede_province = YUG
+		}
+		any_owned = {
+			limit = {
+				tag = VIC
+				is_core = FRA
+				exists = FRA
+				FRA = {
+					not = {
+						faction = axis
+					}
+				}
+			}
+			secede_province = FRA
+		}
+		# Its capital held by the Allies or the Comintern, it capitulates and becomes a puppet, as Romania and Bulgaria
+		# came under the Soviet Union in 1944: of the power holding the capital, or for a minor's holding the Soviet Union
+		# for the Comintern and Britain for the Allies. Its capital its own, it stays at peace, in no faction.
+		# create_vassal takes it out of every war and gives it back what its overlord's side holds of it (war.md, section
+		# 13); axis_minor_capitulated keeps a second power from taking it over
+		any_country = {
+			limit = {
+				tag = SOV
+				exists = yes
+				government_in_exile = no
+				THIS = {
+					exists = yes
+					not = {
+						has_country_flag = axis_minor_capitulated
+					}
+					capital_scope = {
+						controlled_by = SOV
+					}
+				}
+			}
+			create_vassal = THIS
+			THIS = {
+				set_country_flag = axis_minor_capitulated
+			}
+		}
+		any_country = {
+			limit = {
+				tag = USA
+				exists = yes
+				government_in_exile = no
+				THIS = {
+					exists = yes
+					not = {
+						has_country_flag = axis_minor_capitulated
+					}
+					capital_scope = {
+						controlled_by = USA
+					}
+				}
+			}
+			create_vassal = THIS
+			THIS = {
+				set_country_flag = axis_minor_capitulated
+			}
+		}
+		any_country = {
+			limit = {
+				tag = ENG
+				exists = yes
+				government_in_exile = no
+				THIS = {
+					exists = yes
+					not = {
+						has_country_flag = axis_minor_capitulated
+					}
+					capital_scope = {
+						controlled_by = ENG
+					}
+				}
+			}
+			create_vassal = THIS
+			THIS = {
+				set_country_flag = axis_minor_capitulated
+			}
+		}
+		any_country = {
+			limit = {
+				tag = FRA
+				exists = yes
+				government_in_exile = no
+				THIS = {
+					exists = yes
+					not = {
+						has_country_flag = axis_minor_capitulated
+					}
+					capital_scope = {
+						controlled_by = FRA
+					}
+				}
+			}
+			create_vassal = THIS
+			THIS = {
+				set_country_flag = axis_minor_capitulated
+			}
+		}
+		any_country = {
+			limit = {
+				tag = SOV
+				faction = comintern
+				government_in_exile = no
+				THIS = {
+					exists = yes
+					not = {
+						has_country_flag = axis_minor_capitulated
+					}
+					capital_scope = {
+						controller = {
+							faction = comintern
+						}
+					}
+				}
+			}
+			create_vassal = THIS
+			THIS = {
+				set_country_flag = axis_minor_capitulated
+			}
+		}
+		any_country = {
+			limit = {
+				tag = ENG
+				faction = allies
+				government_in_exile = no
+				THIS = {
+					exists = yes
+					not = {
+						has_country_flag = axis_minor_capitulated
+					}
+					capital_scope = {
+						controller = {
+							faction = allies
+						}
+					}
+				}
+			}
+			create_vassal = THIS
+			THIS = {
+				set_country_flag = axis_minor_capitulated
+			}
+		}
+		# What its armies hold of others' land goes back to the owners at once (95174): the day's return of occupied land
+		# waits a day, and gives a government in exile nothing back
+		any_country = {
+			limit = {
+				any_owned_province = {
+					controlled_by = THIS
+				}
+			}
+			country_event = 95174
+		}
+	}
+}
+# Event for the owner of land held by a minor ally of Germany as it laid down its arms (95173), FROM that country
+country_event = {
+	id = 95174
+	is_triggered_only = yes
+	title = "EVTNAME95174"
+	desc = "EVTDESC95174"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95174"
+		any_owned = {
+			limit = {
+				controlled_by = FROM
+				not = {
+					war_with = FROM
+				}
+			}
+			change_controller = THIS
+		}
+	}
+}
+
+# Slovakia back to Czechoslovakia after the war, as in 1945: what another owns of it - a Slovakia left standing, or a
+# power that annexed it, as the Soviet Union did in 1957 in a test game after Potsdam had handed its land back. Not
+# what Hungary owns, which its own 1945 border decision settles (decisions/PostwarBorder.txt), nor from a country of the
+# Axis or at war with Czechoslovakia. Germany beaten as 95173 asks it
+country_event = {
+	id = 95175
+	trigger = {
+		tag = CZE
+		government_in_exile = no
+		not = {
+			faction = axis
+		}
+		or = {
+			not = {
+				exists = GER
+			}
+			GER = {
+				not = {
+					faction = axis
+				}
+			}
+			has_global_flag = division_of_germany
+			has_global_flag = yalta_west_kept
+		}
+		slovakia = {
+			is_core = CZE
+			not = {
+				owned_by = CZE
+				owned_by = HUN
+			}
+			owner = {
+				not = {
+					faction = axis
+					war_with = CZE
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 14
+	}
+	title = "EVTNAME95175"
+	desc = "EVTDESC95175"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95175"
+		any_country = {
+			any_owned = {
+				limit = {
+					region = slovakia
+					is_core = CZE
+					not = {
+						tag = HUN
+						faction = axis
+						war_with = CZE
+					}
+				}
+				secede_province = CZE
+			}
+		}
+	}
+}
+
+# A former ally of Germany that joins the Allies or the Comintern after Potsdam gives back, once, what Potsdam's
+# rows for it would have (decisions/PostwarBorder.txt): Potsdam runs once, and a country that changed sides later
+# kept the land - Spain 53 provinces of France in a test game. Potsdam marks those already in a bloc when it ran.
+# Only land that is no core of its own, to a country that exists, is not at war with it and is not of the other bloc
+country_event = {
+	id = 95185
+	trigger = {
+		or = {
+			tag = SPA
+			tag = SPR
+			tag = HUN
+			tag = ROM
+			tag = BUL
+			tag = FIN
+		}
+		has_global_flag = potsdam_conference
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			has_country_flag = postwar_land_returned
+		}
+		# Something to give back: a province one of the option's rows would secede, asked as the row asks it
+		or = {
+			any_owned_province = {
+				tag = SPA
+				is_core = FRA
+				exists = FRA
+				not = {
+					is_core = SPA
+				}
+				FRA = {
+					not = {
+						war_with = SPA
+						and = {
+							faction = allies
+							SPA = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							SPA = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = SPA
+				is_core = POR
+				exists = POR
+				not = {
+					is_core = SPA
+				}
+				POR = {
+					not = {
+						war_with = SPA
+						and = {
+							faction = allies
+							SPA = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							SPA = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = SPA
+				is_core = ENG
+				exists = ENG
+				not = {
+					is_core = SPA
+				}
+				ENG = {
+					not = {
+						war_with = SPA
+						and = {
+							faction = allies
+							SPA = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							SPA = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = SPR
+				is_core = FRA
+				exists = FRA
+				not = {
+					is_core = SPR
+				}
+				FRA = {
+					not = {
+						war_with = SPR
+						and = {
+							faction = allies
+							SPR = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							SPR = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = SPR
+				is_core = POR
+				exists = POR
+				not = {
+					is_core = SPR
+				}
+				POR = {
+					not = {
+						war_with = SPR
+						and = {
+							faction = allies
+							SPR = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							SPR = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = SPR
+				is_core = ENG
+				exists = ENG
+				not = {
+					is_core = SPR
+				}
+				ENG = {
+					not = {
+						war_with = SPR
+						and = {
+							faction = allies
+							SPR = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							SPR = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = HUN
+				is_core = CZE
+				exists = CZE
+				not = {
+					is_core = HUN
+				}
+				CZE = {
+					not = {
+						war_with = HUN
+						and = {
+							faction = allies
+							HUN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							HUN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = HUN
+				is_core = YUG
+				exists = YUG
+				not = {
+					is_core = HUN
+				}
+				YUG = {
+					not = {
+						war_with = HUN
+						and = {
+							faction = allies
+							HUN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							HUN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = HUN
+				is_core = ROM
+				exists = ROM
+				not = {
+					is_core = HUN
+				}
+				ROM = {
+					not = {
+						war_with = HUN
+						and = {
+							faction = allies
+							HUN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							HUN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = HUN
+				is_core = POL
+				exists = POL
+				not = {
+					is_core = HUN
+				}
+				POL = {
+					not = {
+						war_with = HUN
+						and = {
+							faction = allies
+							HUN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							HUN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = HUN
+				is_core = SOV
+				exists = SOV
+				not = {
+					is_core = HUN
+				}
+				SOV = {
+					not = {
+						war_with = HUN
+						and = {
+							faction = allies
+							HUN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							HUN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = ROM
+				is_core = SOV
+				exists = SOV
+				not = {
+					is_core = ROM
+				}
+				SOV = {
+					not = {
+						war_with = ROM
+						and = {
+							faction = allies
+							ROM = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							ROM = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = ROM
+				is_core = HUN
+				exists = HUN
+				not = {
+					is_core = ROM
+				}
+				HUN = {
+					not = {
+						war_with = ROM
+						and = {
+							faction = allies
+							ROM = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							ROM = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = ROM
+				is_core = BUL
+				exists = BUL
+				not = {
+					is_core = ROM
+				}
+				BUL = {
+					not = {
+						war_with = ROM
+						and = {
+							faction = allies
+							ROM = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							ROM = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = ROM
+				is_core = YUG
+				exists = YUG
+				not = {
+					is_core = ROM
+				}
+				YUG = {
+					not = {
+						war_with = ROM
+						and = {
+							faction = allies
+							ROM = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							ROM = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = BUL
+				is_core = YUG
+				exists = YUG
+				not = {
+					is_core = BUL
+				}
+				YUG = {
+					not = {
+						war_with = BUL
+						and = {
+							faction = allies
+							BUL = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							BUL = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = BUL
+				is_core = GRE
+				exists = GRE
+				not = {
+					is_core = BUL
+				}
+				GRE = {
+					not = {
+						war_with = BUL
+						and = {
+							faction = allies
+							BUL = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							BUL = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = BUL
+				is_core = ROM
+				exists = ROM
+				not = {
+					is_core = BUL
+				}
+				ROM = {
+					not = {
+						war_with = BUL
+						and = {
+							faction = allies
+							BUL = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							BUL = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = BUL
+				is_core = TUR
+				exists = TUR
+				not = {
+					is_core = BUL
+				}
+				TUR = {
+					not = {
+						war_with = BUL
+						and = {
+							faction = allies
+							BUL = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							BUL = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = FIN
+				is_core = SOV
+				exists = SOV
+				not = {
+					is_core = FIN
+				}
+				SOV = {
+					not = {
+						war_with = FIN
+						and = {
+							faction = allies
+							FIN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							FIN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = FIN
+				is_core = NOR
+				exists = NOR
+				not = {
+					is_core = FIN
+				}
+				NOR = {
+					not = {
+						war_with = FIN
+						and = {
+							faction = allies
+							FIN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							FIN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			any_owned_province = {
+				tag = FIN
+				is_core = SWE
+				exists = SWE
+				not = {
+					is_core = FIN
+				}
+				SWE = {
+					not = {
+						war_with = FIN
+						and = {
+							faction = allies
+							FIN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							FIN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 14
+	}
+	title = "EVTNAME95185"
+	desc = "EVTDESC95185"
+	picture = "PotsdamConference"
+	option = {
+		name = "EVTOPTA95185"
+		# Once a country: the trigger asks for it
+		set_country_flag = postwar_land_returned
+		# Potsdam's receivers for each, the holder told by its tag: any_owned keeps the country
+		any_owned = {
+			limit = {
+				tag = SPA
+				is_core = FRA
+				exists = FRA
+				not = {
+					is_core = SPA
+				}
+				FRA = {
+					not = {
+						war_with = SPA
+						and = {
+							faction = allies
+							SPA = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							SPA = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = FRA
+		}
+		any_owned = {
+			limit = {
+				tag = SPA
+				is_core = POR
+				exists = POR
+				not = {
+					is_core = SPA
+				}
+				POR = {
+					not = {
+						war_with = SPA
+						and = {
+							faction = allies
+							SPA = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							SPA = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = POR
+		}
+		any_owned = {
+			limit = {
+				tag = SPA
+				is_core = ENG
+				exists = ENG
+				not = {
+					is_core = SPA
+				}
+				ENG = {
+					not = {
+						war_with = SPA
+						and = {
+							faction = allies
+							SPA = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							SPA = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = ENG
+		}
+		any_owned = {
+			limit = {
+				tag = SPR
+				is_core = FRA
+				exists = FRA
+				not = {
+					is_core = SPR
+				}
+				FRA = {
+					not = {
+						war_with = SPR
+						and = {
+							faction = allies
+							SPR = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							SPR = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = FRA
+		}
+		any_owned = {
+			limit = {
+				tag = SPR
+				is_core = POR
+				exists = POR
+				not = {
+					is_core = SPR
+				}
+				POR = {
+					not = {
+						war_with = SPR
+						and = {
+							faction = allies
+							SPR = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							SPR = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = POR
+		}
+		any_owned = {
+			limit = {
+				tag = SPR
+				is_core = ENG
+				exists = ENG
+				not = {
+					is_core = SPR
+				}
+				ENG = {
+					not = {
+						war_with = SPR
+						and = {
+							faction = allies
+							SPR = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							SPR = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = ENG
+		}
+		any_owned = {
+			limit = {
+				tag = HUN
+				is_core = CZE
+				exists = CZE
+				not = {
+					is_core = HUN
+				}
+				CZE = {
+					not = {
+						war_with = HUN
+						and = {
+							faction = allies
+							HUN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							HUN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = CZE
+		}
+		any_owned = {
+			limit = {
+				tag = HUN
+				is_core = YUG
+				exists = YUG
+				not = {
+					is_core = HUN
+				}
+				YUG = {
+					not = {
+						war_with = HUN
+						and = {
+							faction = allies
+							HUN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							HUN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = YUG
+		}
+		any_owned = {
+			limit = {
+				tag = HUN
+				is_core = ROM
+				exists = ROM
+				not = {
+					is_core = HUN
+				}
+				ROM = {
+					not = {
+						war_with = HUN
+						and = {
+							faction = allies
+							HUN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							HUN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = ROM
+		}
+		any_owned = {
+			limit = {
+				tag = HUN
+				is_core = POL
+				exists = POL
+				not = {
+					is_core = HUN
+				}
+				POL = {
+					not = {
+						war_with = HUN
+						and = {
+							faction = allies
+							HUN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							HUN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = POL
+		}
+		any_owned = {
+			limit = {
+				tag = HUN
+				is_core = SOV
+				exists = SOV
+				not = {
+					is_core = HUN
+				}
+				SOV = {
+					not = {
+						war_with = HUN
+						and = {
+							faction = allies
+							HUN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							HUN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = SOV
+		}
+		any_owned = {
+			limit = {
+				tag = ROM
+				is_core = SOV
+				exists = SOV
+				not = {
+					is_core = ROM
+				}
+				SOV = {
+					not = {
+						war_with = ROM
+						and = {
+							faction = allies
+							ROM = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							ROM = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = SOV
+		}
+		any_owned = {
+			limit = {
+				tag = ROM
+				is_core = HUN
+				exists = HUN
+				not = {
+					is_core = ROM
+				}
+				HUN = {
+					not = {
+						war_with = ROM
+						and = {
+							faction = allies
+							ROM = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							ROM = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = HUN
+		}
+		any_owned = {
+			limit = {
+				tag = ROM
+				is_core = BUL
+				exists = BUL
+				not = {
+					is_core = ROM
+				}
+				BUL = {
+					not = {
+						war_with = ROM
+						and = {
+							faction = allies
+							ROM = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							ROM = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = BUL
+		}
+		any_owned = {
+			limit = {
+				tag = ROM
+				is_core = YUG
+				exists = YUG
+				not = {
+					is_core = ROM
+				}
+				YUG = {
+					not = {
+						war_with = ROM
+						and = {
+							faction = allies
+							ROM = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							ROM = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = YUG
+		}
+		any_owned = {
+			limit = {
+				tag = BUL
+				is_core = YUG
+				exists = YUG
+				not = {
+					is_core = BUL
+				}
+				YUG = {
+					not = {
+						war_with = BUL
+						and = {
+							faction = allies
+							BUL = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							BUL = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = YUG
+		}
+		any_owned = {
+			limit = {
+				tag = BUL
+				is_core = GRE
+				exists = GRE
+				not = {
+					is_core = BUL
+				}
+				GRE = {
+					not = {
+						war_with = BUL
+						and = {
+							faction = allies
+							BUL = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							BUL = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = GRE
+		}
+		any_owned = {
+			limit = {
+				tag = BUL
+				is_core = ROM
+				exists = ROM
+				not = {
+					is_core = BUL
+				}
+				ROM = {
+					not = {
+						war_with = BUL
+						and = {
+							faction = allies
+							BUL = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							BUL = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = ROM
+		}
+		any_owned = {
+			limit = {
+				tag = BUL
+				is_core = TUR
+				exists = TUR
+				not = {
+					is_core = BUL
+				}
+				TUR = {
+					not = {
+						war_with = BUL
+						and = {
+							faction = allies
+							BUL = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							BUL = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = TUR
+		}
+		any_owned = {
+			limit = {
+				tag = FIN
+				is_core = SOV
+				exists = SOV
+				not = {
+					is_core = FIN
+				}
+				SOV = {
+					not = {
+						war_with = FIN
+						and = {
+							faction = allies
+							FIN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							FIN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = SOV
+		}
+		any_owned = {
+			limit = {
+				tag = FIN
+				is_core = NOR
+				exists = NOR
+				not = {
+					is_core = FIN
+				}
+				NOR = {
+					not = {
+						war_with = FIN
+						and = {
+							faction = allies
+							FIN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							FIN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = NOR
+		}
+		any_owned = {
+			limit = {
+				tag = FIN
+				is_core = SWE
+				exists = SWE
+				not = {
+					is_core = FIN
+				}
+				SWE = {
+					not = {
+						war_with = FIN
+						and = {
+							faction = allies
+							FIN = {
+								faction = comintern
+							}
+						}
+						and = {
+							faction = comintern
+							FIN = {
+								faction = allies
+							}
+						}
+					}
+				}
+			}
+			secede_province = SWE
 		}
 	}
 }

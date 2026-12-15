@@ -204,25 +204,54 @@ diplomatic_decisions = {
 		}
 		effect = {
 			### BRD cliams ###
+			# Not the Soviet zone, East Germany's (events/cb_types.txt 95252): no land with an East German core. The land
+			# east of the Oder and the Neisse and East Prussia only until the expulsion of the Germans settles it (95184)
 			west_germany_region   = {
+				limit = {
+					not = {
+						is_core = DDR
+					}
+				}
 				add_core = DFR
 			}
 			east_germany_region   = {
-				add_core = DFR
-			}
-			# DDR provinces
-			polish_germany_region = {
+				limit = {
+					not = {
+						is_core = DDR
+					}
+				}
 				add_core = DFR
 			}
 			# Silesia-Pomerania
-			polish_soviet_region  = {
+			polish_germany_region = {
+				limit = {
+					not = {
+						is_core = DDR
+						has_global_flag = german_expulsion_done
+					}
+				}
 				add_core = DFR
 			}
 			# Southern East Prussia
-			north_germany_region  = {
+			polish_soviet_region  = {
+				limit = {
+					not = {
+						is_core = DDR
+						has_global_flag = german_expulsion_done
+					}
+				}
 				add_core = DFR
 			}
 			# Northern East Prussia
+			north_germany_region  = {
+				limit = {
+					not = {
+						is_core = DDR
+						has_global_flag = german_expulsion_done
+					}
+				}
+				add_core = DFR
+			}
 			release = DFR
 			DFR = {
 				inherit = GER
