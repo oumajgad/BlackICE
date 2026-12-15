@@ -478,7 +478,7 @@ province, and `BiceLib.Leaders.getLeaderDetails` on the original.
 | Stats | Setup, Statistics |
 | Options | Utility Options |
 | Help | Misc, Ministers + Buildings, National Focus |
-| Debug | Engine Profiler, Engine Fixes, Rule Choices, Logs, UI Fonts |
+| Debug | Engine Profiler, Engine Fixes, Rule Choices, Random Seed, Logs, UI Fonts |
 
 **Engine Profiler** (`script/openhoi/windows/engine/profiler.lua`) is a page for OpenHOI3 alone, with nothing like
 it on the original: how long the game's hours take, step by step - an ordinary hour, an hour that turns a day, the
@@ -511,6 +511,13 @@ from a fix - and every one can be switched; none needs a restart. As on Engine F
 saved with the game, only the host may make it, and `common/openhoi_enhanced.txt` is not touched: what it names
 under `with` is what a new game starts with. What each choice does is a text of `localisation/openhoi/windows.csv`,
 `OPENHOI_CHOICE_` and the choice's name in capitals - **a new choice of the engine's needs its line there**.
+
+**Random Seed** (`script/openhoi/windows/engine/seed.lua`) shows the seed the game being played rolls from and seeds
+it again, for testing by hand: a game's rolls follow from its seed and the order they are made in, and a save keeps
+both, so a battle played again from one save goes the same way every time. **Reseed** draws a seed at random;
+a seed typed into the box - a whole number from 0 to 4294967295 - can be given again to see the same rolls twice.
+It reads `OpenHOI3.Seed()` and gives the engine's order `OpenHOI3.Reseed(seed)`, which carries the seed to every
+machine playing and into a recording, so a replay plays it back; only the host may give it.
 
 **Logs** (`script/openhoi/windows/engine/logs.lua`) shows every line the engine logs, from its start - what
 `openhoi3.log` and `openhoi3_validation.log` in the logs folder are given - in one list that follows the newest line
