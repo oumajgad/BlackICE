@@ -197,6 +197,9 @@ military = {
 	-- so only the subs that win their own roll get the bonus. 0, or without this line (and on the original), one
 	-- roll per fleet gives every sub on the attacking side the bonus.
 	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SHIP = 1,
+	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SUB = 1, -- OpenHOI3 enhanced: surprise chance points lost for each attacking sub past _FREE_SUBS (without this line: no loss)
+	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_FREE_SUBS = 3, -- OpenHOI3 enhanced: attacking subs that cost the surprise chance nothing
+	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_MIN = 2, -- OpenHOI3 enhanced: the least the surprise chance drops to
 	OPENHOI_SUB_ATTACK_SCREENS_RULE = 0, -- OpenHOI3 enhanced: 0 lets a fleet with submarines start a battle whatever escorts the other fleet has
 	-- OpenHOI3's enhanced engine alone: torpedoes and armour at sea. A ship's openhoi_torpedo_attack,
 	-- openhoi_torpedo_defence and openhoi_torpedo_distance, and its naval_ap_attack and naval_armor_value, are in its unit file
