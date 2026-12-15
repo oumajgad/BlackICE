@@ -1005,11 +1005,17 @@ diplomatic_decisions = {
 					remove_core = HUN
 					secede_province = YUG
 				}
+				# Northern Transylvania by its region: the Second Vienna Award took Romania's cores there away
+				# (events/SecondViennaAward.txt 2302), and a test game's Hungary kept it to the end
 				any_owned = {
 					limit = {
-						is_core = ROM
+						or = {
+							is_core = ROM
+							region = transsylvania_region
+						}
 					}
 					remove_core = HUN
+					add_core = ROM
 					secede_province = ROM
 				}
 				set_country_flag = hungarian_border_1945
@@ -1018,10 +1024,14 @@ diplomatic_decisions = {
 			any_country = {
 				any_owned = {
 					limit = {
-						is_core = ROM
 						is_core = HUN
+						or = {
+							is_core = ROM
+							region = transsylvania_region
+						}
 					}
 					remove_core = HUN
+					add_core = ROM
 					secede_province = ROM
 				}
 			}

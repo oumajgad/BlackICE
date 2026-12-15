@@ -175,6 +175,36 @@ member of the bloc, never a puppet and never East or West Germany; the freed cou
 outcome is in charge of it, stripping its claims beyond them first. Austria's liberation waits for its zones; South Tyrol
 stays Italian.
 
+`release` hands a country every province with its core the liberator owns, and 88401/88402 then gathered its cores
+from every country - so a Soviet-freed Poland took Minsk, a Hungary Northern Transylvania from Romania, a Greece Istanbul
+from Turkey. Every liberation of a country with claims beyond its postwar border now takes its cores off land that
+also carries a core of the country that kept it, releases, and puts them back; 88401/88402 skip the same land:
+
+| country | held back: its cores on land that is also | given |
+| --- | --- | --- |
+| Greece | Turkish, Albanian, British (Istanbul and Thrace, Northern Epirus, Cyprus) | Rhodes |
+| Bulgaria | Yugoslav, Greek (Macedonia, western Thrace) | Southern Dobruja |
+| Hungary | Czechoslovak, Soviet, Romanian, Yugoslav; Northern Transylvania and Ruthenia by region | - |
+| Poland | Soviet, Czechoslovak, Lithuanian (beyond the Riga and Curzon lines, Teschen, Wilno) | - |
+| Finland | Soviet (East Karelia, the 1940 and 1944 cessions) | - |
+| Romania | Bulgarian, Soviet (Southern Dobruja, Bessarabia, Bukovina) | Northern Transylvania, its cores put back first |
+| Czechoslovakia | Soviet | - |
+| Austria | Italian (South Tyrol) | - |
+| Italy | Swiss, Yugoslav, French, British, Greek, Ethiopian (Ticino, Zara, Malta, Rhodes, Eritrea) | - |
+| Japan | Korean, Soviet (Korea, Sakhalin, the Kurils) | - |
+| Denmark | Icelandic | - |
+| Turkey | Iraqi, British, Syrian but Hatay | Hatay |
+| Britain | Egyptian, but the Sudan and the Sinai | - |
+| Ireland, Yemen, China, Panama, Argentina, Chile, Siam | British; Saudi and British; British and Portuguese; American; British and Caleta Josefina; Ushuaia; French and British | - |
+
+Germany's own decisions keep stripping its claims for good, as before. Released from Germany's land at its surrender
+(`liberate_europe`, 95152, 95157), Greece leaves Northern Epirus, Cyprus and - while Italy exists - Rhodes, which
+Italy takes back for the Treaty of Paris; coming home from exile (95167) it no longer takes Rhodes from Germany either.
+
+The Second Vienna Award (2302) takes Romania's cores off Northern Transylvania, so `hungarian_border_1945`, which
+handed back land with a Romanian core, never returned it: a test game's Hungary kept it into 1958. It now hands back
+`transsylvania_region` with Romania's cores restored.
+
 ### Exiles coming home
 
 `events/ExileReturn.txt`:

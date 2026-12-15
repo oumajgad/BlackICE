@@ -239,9 +239,15 @@ country_event = {
 			# Germany's Turkish land to Turkey before Greece is released: Greece's cores on Istanbul and eastern Thrace are the
 			# Megali Idea's
 			any_country = { limit = { tag = GER exists = TUR } any_owned = { limit = { is_core = TUR is_core = GRE } secede_province = TUR } }
+			# Nor its cores on Albanian or British land - Northern Epirus, where Albania was not released above, and
+			# Cyprus - nor Rhodes while Italy exists: released below, Italy takes it back, and the Treaty of Paris gives it
+			# to Greece (events/RSI-events.txt 95181). Taken off for the release and put back after, as the liberation
+			# decisions do (decisions/LiberationAllies.txt)
+			any_country = { limit = { tag = GER } any_owned = { limit = { is_core = GRE or = { is_core = ALB is_core = ENG and = { is_core = ITA exists = ITA } } } remove_core = GRE set_province_flag = liberation_core_kept } }
 			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = GRE SOV = { create_vassal = GRE } GRE = { country_event = 95178 } }
 			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = allies } } } release = GRE GRE = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = GRE 5076 = { owned_by = GER } } } release = GRE }
+			any_country = { limit = { tag = GER } any_owned = { limit = { has_province_flag = liberation_core_kept } add_core = GRE clr_province_flag = liberation_core_kept } }
 			any_country = { limit = { tag = GER not = { exists = ROM } 3917 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = ROM SOV = { create_vassal = ROM } ROM = { country_event = 95178 } }
 			any_country = { limit = { tag = GER not = { exists = ROM } 3917 = { owned_by = GER controller = { faction = allies } } } release = ROM ROM = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = ROM 3917 = { owned_by = GER } } } release = ROM }
@@ -1648,9 +1654,15 @@ country_event = {
 			# Germany's Turkish land to Turkey before Greece is released: Greece's cores on Istanbul and eastern Thrace are the
 			# Megali Idea's
 			any_country = { limit = { tag = GER exists = TUR } any_owned = { limit = { is_core = TUR is_core = GRE } secede_province = TUR } }
+			# Nor its cores on Albanian or British land - Northern Epirus, where Albania was not released above, and
+			# Cyprus - nor Rhodes while Italy exists: released below, Italy takes it back, and the Treaty of Paris gives it
+			# to Greece (events/RSI-events.txt 95181). Taken off for the release and put back after, as the liberation
+			# decisions do (decisions/LiberationAllies.txt)
+			any_country = { limit = { tag = GER } any_owned = { limit = { is_core = GRE or = { is_core = ALB is_core = ENG and = { is_core = ITA exists = ITA } } } remove_core = GRE set_province_flag = liberation_core_kept } }
 			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = GRE SOV = { create_vassal = GRE } GRE = { country_event = 95178 } }
 			any_country = { limit = { tag = GER not = { exists = GRE } 5076 = { owned_by = GER controller = { faction = allies } } } release = GRE GRE = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = GRE 5076 = { owned_by = GER } } } release = GRE }
+			any_country = { limit = { tag = GER } any_owned = { limit = { has_province_flag = liberation_core_kept } add_core = GRE clr_province_flag = liberation_core_kept } }
 			any_country = { limit = { tag = GER not = { exists = ROM } 3917 = { owned_by = GER controller = { faction = comintern } } SOV = { faction = comintern } } release = ROM SOV = { create_vassal = ROM } ROM = { country_event = 95178 } }
 			any_country = { limit = { tag = GER not = { exists = ROM } 3917 = { owned_by = GER controller = { faction = allies } } } release = ROM ROM = { country_event = 95179 } }
 			any_country = { limit = { tag = GER or = { exists = ROM 3917 = { owned_by = GER } } } release = ROM }

@@ -950,10 +950,16 @@ country_event = {
 			any_owned = {
 				limit = {
 					is_core = GRE
-					# Not Greece's cores on Turkish and Albanian land - Istanbul and eastern Thrace, Cyprus, Northern Epirus
+					# Not Greece's cores on Turkish and Albanian land - Istanbul and eastern Thrace, Cyprus, Northern Epirus -
+					# nor Rhodes while Italy exists, Greek by the Treaty of Paris (events/RSI-events.txt 95181): a test game's
+					# Greece took it from Germany on coming home in 1955
 					not = {
 						is_core = TUR
 						is_core = ALB
+						and = {
+							is_core = ITA
+							exists = ITA
+						}
 					}
 					or = {
 						and = {

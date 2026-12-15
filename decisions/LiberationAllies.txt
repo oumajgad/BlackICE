@@ -35,7 +35,44 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every ENG core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: Egypt, Egyptian - not the Sudan or the
+			# Sinai, British in 1936. events/Liberations.txt 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = ENG
+					or = {
+						and = {
+							is_core = EGY
+							not = {
+								region = sudan_region
+								province_id = 5564
+								province_id = 5589
+								province_id = 5590
+								province_id = 5613
+								province_id = 5614
+								province_id = 5631
+								province_id = 5632
+								province_id = 5645
+								province_id = 5657
+								province_id = 5658
+								province_id = 5668
+								province_id = 5669
+							}
+						}
+					}
+				}
+				remove_core = ENG
+				set_province_flag = liberation_core_kept
+			}
 			release = ENG
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = ENG
+				clr_province_flag = liberation_core_kept
+			}
 			ENG = {
 				country_event = 88401
 			}
@@ -93,14 +130,14 @@ diplomatic_decisions = {
 				tag = DDR
 				tag = DFR
 			}
-			5056 = {
+			5315 = {
 				controlled_by = THIS
 				is_core = JAP
 			}
 		}
 		allow = {
 			war = no
-			5056 = {
+			5315 = {
 				owned_by = THIS
 			}
 		}
@@ -119,7 +156,29 @@ diplomatic_decisions = {
 				}
 				secede_province = CHI
 			}
+			# Only its land within its postwar border. The release hands over every JAP core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: Korea, southern Sakhalin and the
+			# Kurils, Korean and Soviet - Chinese land goes to China above. events/Liberations.txt 88401 and 88402
+			# gather none of them either
+			any_owned = {
+				limit = {
+					is_core = JAP
+					or = {
+						is_core = KOR
+						is_core = SOV
+					}
+				}
+				remove_core = JAP
+				set_province_flag = liberation_core_kept
+			}
 			release = JAP
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = JAP
+				clr_province_flag = liberation_core_kept
+			}
 			JAP = {
 				country_event = 88401
 			}
@@ -216,7 +275,33 @@ diplomatic_decisions = {
 				remove_core = ITA
 				add_core = ENG
 			}
+			# Only its land within its postwar border. The release hands over every ITA core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: Ticino, Swiss; Zara and what
+			# Yugoslavia keeps beyond the region above; Malta, British; Rhodes, Greek by the Treaty of Paris; Eritrea,
+			# Ethiopian. events/Liberations.txt 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = ITA
+					or = {
+						is_core = SCH
+						is_core = YUG
+						is_core = FRA
+						is_core = ENG
+						is_core = GRE
+						is_core = ETH
+					}
+				}
+				remove_core = ITA
+				set_province_flag = liberation_core_kept
+			}
 			release = ITA
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = ITA
+				clr_province_flag = liberation_core_kept
+			}
 			ITA = {
 				# Political purge of Fascist #
 				# NS shattered into SD
@@ -396,7 +481,27 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every DEN core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: Iceland, independent since 1944.
+			# events/Liberations.txt 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = DEN
+					or = {
+						is_core = ICL
+					}
+				}
+				remove_core = DEN
+				set_province_flag = liberation_core_kept
+			}
 			release = DEN
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = DEN
+				clr_province_flag = liberation_core_kept
+			}
 			DEN = {
 				country_event = 88401
 			}
@@ -431,7 +536,28 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every FIN core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: East Karelia, and what the Soviet
+			# Union took in 1940 and 1944 where it has a core. events/Liberations.txt 88401 and 88402 gather none of
+			# them either
+			any_owned = {
+				limit = {
+					is_core = FIN
+					or = {
+						is_core = SOV
+					}
+				}
+				remove_core = FIN
+				set_province_flag = liberation_core_kept
+			}
 			release = FIN
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = FIN
+				clr_province_flag = liberation_core_kept
+			}
 			FIN = {
 				country_event = 88401
 			}
@@ -612,7 +738,27 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every IRE core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: Northern Ireland, British.
+			# events/Liberations.txt 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = IRE
+					or = {
+						is_core = ENG
+					}
+				}
+				remove_core = IRE
+				set_province_flag = liberation_core_kept
+			}
 			release = IRE
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = IRE
+				clr_province_flag = liberation_core_kept
+			}
 			IRE = {
 				country_event = 88401
 			}
@@ -696,7 +842,27 @@ diplomatic_decisions = {
 			south_tyrol_region = {
 				remove_core = AUS
 			}
+			# Only its land within its postwar border. The release hands over every AUS core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: South Tyrol and Trentino, Italian.
+			# events/Liberations.txt 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = AUS
+					or = {
+						is_core = ITA
+					}
+				}
+				remove_core = AUS
+				set_province_flag = liberation_core_kept
+			}
 			release = AUS
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = AUS
+				clr_province_flag = liberation_core_kept
+			}
 			AUS = {
 				# Political purge of Fascist #
 				# NS shattered into SD
@@ -765,7 +931,27 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every CZE core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: what the Soviet Union took in 1945
+			# where it has a core. events/Liberations.txt 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = CZE
+					or = {
+						is_core = SOV
+					}
+				}
+				remove_core = CZE
+				set_province_flag = liberation_core_kept
+			}
 			release = CZE
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = CZE
+				clr_province_flag = liberation_core_kept
+			}
 			CZE = {
 				country_event = 88401
 			}
@@ -800,7 +986,35 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every HUN core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: southern Slovakia and Ruthenia,
+			# Czechoslovak or Soviet; Northern Transylvania, Romanian; the Backa and Prekmurje, Yugoslav.
+			# events/Liberations.txt 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = HUN
+					or = {
+						is_core = CZE
+						is_core = ROM
+						is_core = YUG
+						# Ruthenia is Soviet by czech_border_1945, and Northern Transylvania has no Romanian core after
+						# the Second Vienna Award (events/SecondViennaAward.txt 2302)
+						is_core = SOV
+						region = transsylvania_region
+						region = subcarpathian_ruthenia
+					}
+				}
+				remove_core = HUN
+				set_province_flag = liberation_core_kept
+			}
 			release = HUN
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = HUN
+				clr_province_flag = liberation_core_kept
+			}
 			HUN = {
 				country_event = 88401
 			}
@@ -835,7 +1049,30 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every POL core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: beyond the Riga line and the Curzon
+			# line, where the Soviet Union has a core; Teschen, Czechoslovak; Wilno, Lithuanian. events/Liberations.txt
+			# 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = POL
+					or = {
+						is_core = SOV
+						is_core = CZE
+						is_core = LIT
+					}
+				}
+				remove_core = POL
+				set_province_flag = liberation_core_kept
+			}
 			release = POL
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = POL
+				clr_province_flag = liberation_core_kept
+			}
 			POL = {
 				country_event = 88401
 			}
@@ -870,7 +1107,34 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every ROM core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: Southern Dobruja, Bulgarian since
+			# 1940; Bessarabia and Bukovina, where the Soviet Union has a core. events/Liberations.txt 88401 and 88402
+			# gather none of them either
+			any_owned = {
+				limit = {
+					is_core = ROM
+					or = {
+						is_core = BUL
+						is_core = SOV
+					}
+				}
+				remove_core = ROM
+				set_province_flag = liberation_core_kept
+			}
+			# Northern Transylvania is Romanian again, as in 1947: the Second Vienna Award took Romania's cores away
+			# (events/SecondViennaAward.txt 2302), and Hungary's liberation leaves it with the liberator
+			transsylvania_region = {
+				add_core = ROM
+			}
 			release = ROM
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = ROM
+				clr_province_flag = liberation_core_kept
+			}
 			ROM = {
 				country_event = 88401
 			}
@@ -1151,7 +1415,29 @@ diplomatic_decisions = {
 			yugoslavia_region = {
 				remove_core = BUL
 			}
+			# Only its land within its postwar border. The release hands over every BUL core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: Macedonia, Yugoslav; western Thrace,
+			# Greek - Southern Dobruja, Bulgarian since 1940, is given. events/Liberations.txt 88401 and 88402 gather
+			# none of them either
+			any_owned = {
+				limit = {
+					is_core = BUL
+					or = {
+						is_core = YUG
+						is_core = GRE
+					}
+				}
+				remove_core = BUL
+				set_province_flag = liberation_core_kept
+			}
 			release = BUL
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = BUL
+				clr_province_flag = liberation_core_kept
+			}
 			BUL = {
 				# Political purge of Fascist #
 				# NS shattered into SD
@@ -1221,7 +1507,30 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every GRE core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: Istanbul, eastern Thrace and Smyrna,
+			# Turkish; Northern Epirus, Albanian; Cyprus, British - Rhodes, Greek by the Treaty of Paris, is given.
+			# events/Liberations.txt 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = GRE
+					or = {
+						is_core = TUR
+						is_core = ALB
+						is_core = ENG
+					}
+				}
+				remove_core = GRE
+				set_province_flag = liberation_core_kept
+			}
 			release = GRE
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = GRE
+				clr_province_flag = liberation_core_kept
+			}
 			GRE = {
 				country_event = 88401
 			}
@@ -1486,7 +1795,36 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every TUR core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: Mosul, Iraqi; Cyprus, British; the
+			# Jazira, Syrian - not Hatay, Turkish since 1939. events/Liberations.txt 88401 and 88402 gather none of them
+			# either
+			any_owned = {
+				limit = {
+					is_core = TUR
+					or = {
+						is_core = IRQ
+						is_core = ENG
+						and = {
+							is_core = SYR
+							not = {
+								province_id = 4976
+								province_id = 5049
+							}
+						}
+					}
+				}
+				remove_core = TUR
+				set_province_flag = liberation_core_kept
+			}
 			release = TUR
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = TUR
+				clr_province_flag = liberation_core_kept
+			}
 			TUR = {
 				country_event = 88401
 			}
@@ -1523,7 +1861,28 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every YEM core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: Asir, Saudi; Aden and its
+			# protectorate, British. events/Liberations.txt 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = YEM
+					or = {
+						is_core = SAU
+						is_core = ENG
+					}
+				}
+				remove_core = YEM
+				set_province_flag = liberation_core_kept
+			}
 			release = YEM
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = YEM
+				clr_province_flag = liberation_core_kept
+			}
 			YEM = {
 				country_event = 88401
 			}
@@ -1636,7 +1995,28 @@ diplomatic_decisions = {
 		}
 		# Nanjing
 		effect = {
+			# Only its land within its postwar border. The release hands over every CHI core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: Hong Kong, British; Macau, Portuguese.
+			# events/Liberations.txt 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = CHI
+					or = {
+						is_core = ENG
+						is_core = POR
+					}
+				}
+				remove_core = CHI
+				set_province_flag = liberation_core_kept
+			}
 			release = CHI
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = CHI
+				clr_province_flag = liberation_core_kept
+			}
 			CHI = {
 				country_event = 88401
 			}
@@ -2309,7 +2689,27 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every PAN core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: the Canal Zone, American.
+			# events/Liberations.txt 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = PAN
+					or = {
+						is_core = USA
+					}
+				}
+				remove_core = PAN
+				set_province_flag = liberation_core_kept
+			}
 			release = PAN
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = PAN
+				clr_province_flag = liberation_core_kept
+			}
 			PAN = {
 				country_event = 88401
 			}
@@ -2384,7 +2784,28 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every ARG core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: the Falklands, British; Caleta
+			# Josefina, Chilean. events/Liberations.txt 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = ARG
+					or = {
+						is_core = ENG
+						province_id = 10493
+					}
+				}
+				remove_core = ARG
+				set_province_flag = liberation_core_kept
+			}
 			release = ARG
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = ARG
+				clr_province_flag = liberation_core_kept
+			}
 			ARG = {
 				country_event = 88401
 			}
@@ -2495,7 +2916,27 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# Only its land within its postwar border. The release hands over every CHL core THIS owns, so its cores on
+			# land another country keeps are taken off for it and put back after: Ushuaia, Argentine.
+			# events/Liberations.txt 88401 and 88402 gather none of them either
+			any_owned = {
+				limit = {
+					is_core = CHL
+					or = {
+						province_id = 10498
+					}
+				}
+				remove_core = CHL
+				set_province_flag = liberation_core_kept
+			}
 			release = CHL
+			any_owned = {
+				limit = {
+					has_province_flag = liberation_core_kept
+				}
+				add_core = CHL
+				clr_province_flag = liberation_core_kept
+			}
 			CHL = {
 				country_event = 88401
 			}
