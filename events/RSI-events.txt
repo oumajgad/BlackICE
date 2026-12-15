@@ -451,7 +451,15 @@ country_event = {
 		dissent = -1
 		load_oob = S-unit.txt
 		set_country_flag = Eiche_success
-		GER = {
+		# only where the RSI has not been created already, by the decision Create_RSI
+		any_country = {
+			limit = {
+				tag = GER
+				not = {
+					has_country_flag = RSI_created
+				}
+			}
+			set_country_flag = RSI_created
 			country_event = 48888
 		}
 		ITA = {
