@@ -201,13 +201,13 @@ military = {
 	-- openhoi_torpedo_defence and openhoi_torpedo_distance, and its naval_ap_attack and naval_armor_value, are in its unit file
 	-- and raised by technologies like any figure; these tune how they fight. 0 everywhere for now.
 	OPENHOI_TORPEDO_ROUNDS = 3, -- rounds of a battle a ship may fire torpedoes in (0 = no limit)
-	OPENHOI_TORPEDO_STR_DICE_SIZE = 14, -- strength die of a torpedo hit (0 = NAVAL_COMBAT_STR_DICE_SIZE)
+	OPENHOI_TORPEDO_STR_DICE_SIZE = 4, -- strength die of a torpedo hit (0 = NAVAL_COMBAT_STR_DICE_SIZE)
 	OPENHOI_TORPEDO_ORG_DICE_SIZE = 3, -- organisation die of a torpedo hit (0 = NAVAL_COMBAT_ORG_DICE_SIZE)
-	OPENHOI_TORPEDO_CRITICAL_HIT_DAMAGE_CHANCE = 100, -- chance (%) of a torpedo's critical hit
-	OPENHOI_TORPEDO_CRITICAL_HIT_DAMAGE_MUL = 2, -- what a torpedo's critical hit multiplies its strength damage by
-	OPENHOI_TORPEDO_HULL_IGNORED = 0.5, -- share of the target's hull a torpedo ignores (0 to 1)
+	OPENHOI_TORPEDO_CRITICAL_HIT_DAMAGE_CHANCE = 50, -- chance (%) of a torpedo's critical hit
+	OPENHOI_TORPEDO_CRITICAL_HIT_DAMAGE_MUL = 30, -- what a torpedo's critical hit multiplies its strength damage by
+	OPENHOI_TORPEDO_HULL_IGNORED = 0.7, -- share of the target's hull a torpedo ignores (0 to 1)
 	OPENHOI_TORPEDO_BASE_CHANCE_TO_AVOID_HIT = 100, -- chance (%) a torpedo met by openhoi_torpedo_defence misses (without this line: BASE_CHANCE_TO_AVOID_HIT)
-	OPENHOI_TORPEDO_CHANCE_TO_AVOID_HIT_AT_NO_DEF = 90, -- chance (%) any other torpedo misses (without this line: CHANCE_TO_AVOID_HIT_AT_NO_DEF)
+	OPENHOI_TORPEDO_CHANCE_TO_AVOID_HIT_AT_NO_DEF = 95, -- chance (%) any other torpedo misses (without this line: CHANCE_TO_AVOID_HIT_AT_NO_DEF)
 	OPENHOI_SEA_ARMOR_DEFLECTION_STR = 0.85, -- share of a gun hit's strength damage armour stops, where naval_ap_attack < naval_armor_value
 	OPENHOI_SEA_ARMOR_DEFLECTION_ORG = 0.95, -- the same for its organisation damage
 	AIR_COMBAT_ON_BOMBING = -0.4,
