@@ -1115,7 +1115,11 @@ function P.ForeignMinister_ProposeWar(voForeignMinisterData)
 						-- Limit DOWs to the same continent as the UKs capital
 						if loMinisterCapital == loTargetContinent then
 							if loDiploStatus:GetThreat():Get() > voForeignMinisterData.ministerCountry:GetMaxNeutralityForWarWith(loTargetTag):Get() then
-								if Support.GoodToWarCheck(loTargetTag, loTargetCountry, voForeignMinisterData, true) then
+								-- The threat check (fifth argument): a neutral is attacked only on a threat over 30
+								-- GoodToWarCheck asks the threat of a target in no faction only of a minister in the Allies: asked here too,
+								-- so it holds whatever faction we stand in
+								if (loTargetCountry:HasFaction() or loDiploStatus:GetThreat():Get() > 30)
+									and Support.GoodToWarCheck(loTargetTag, loTargetCountry, voForeignMinisterData, true, true) then
 									voForeignMinisterData.Strategy:PrepareWar(loTargetTag, 100 )
 								end
 							end

@@ -55,10 +55,13 @@ liberate_europe = {
 
 	on_completion = {
 		# Withdraw #
-		# Foreign parts
-		any_country = { any_owned = { limit = { NOT = { owned_by = GER } controlled_by = GER } change_controller = ENG } }
+		# Foreign parts, to the country enforcing this: Britain, or the Soviet Union at its rush (events/WarGoals.txt 94506)
+		any_country = { any_owned = { limit = { NOT = { owned_by = GER } controlled_by = GER } change_controller = THIS } }
 		# Renouncing claims #
 		any_owned = { limit = { is_core = AUS } remove_core = GER }
+		# The Sudetenland lost its Czech core at Munich (FateOfCzechoslovakia.txt 1201), so it was German land alone and went
+		# with Germany's fate: given back here, it follows the Czech rows below
+		sudetenland = { limit = { is_core = GER not = { is_core = CZE } } add_core = CZE }
 		any_owned = { limit = { is_core = CZE } remove_core = GER }
 		any_owned = { limit = { is_core = POL } remove_core = GER }
 		any_owned = { limit = { is_core = DEN } remove_core = GER }
@@ -76,9 +79,137 @@ liberate_europe = {
 		any_owned = { limit = { is_core = GER } remove_core = GER }
 		}
 		# Restorations
-		any_owned = { limit = { NOT = { is_core = GER } controller = { faction = allies } } secede_province = ENG }
-		any_owned = { limit = { NOT = { is_core = GER } controller = { faction = comintern } } secede_province = SOV }
-		any_owned = { limit = { NOT = { is_core = GER } controller = { faction = axis } } secede_province = FRA }
+		# What the Axis still holds goes to the country whose core it is, not to France as it did: France, in exile, then owned
+		# 210 provinces others held - Prague, Belgrade, Finnmark, Lodz - which no liberation decision could free, as each asks
+		# the taker to own and hold the capital. release hands over every core of that country Germany still owns, whoever
+		# holds it, and brings the country back where it is gone; one in exile comes home by events/ExileReturn.txt. Before
+		# the two rows below, which give what the Allies and the Comintern hold to Britain and the Soviet Union: run after
+		# them, a country released from its German-owned capital never got that back - Brno Soviet for good. The first to
+		# release takes a province with two cores: the Soviet Union before Poland and Finland, Czechoslovakia before Hungary,
+		# Yugoslavia before Italy. Land with no core but Germany's stays with Germany, whose fate is the zones'. The Soviet
+		# Union, Italy and the Baltic states only where they exist.
+		# The same block is in 95152, for a Germany the Soviet Union beats, and in 95157 (events/cb_types.txt)
+		# A country gone is brought back only where Germany still owns its capital: one released from Danzig or Memel
+		# alone was a rump whose existence kept liberation_*_X, which asks for X gone, from ever giving back Warsaw. Where
+		# another owns the capital - Britain, the Soviet Union or the USA - the leftovers go to it, for
+		# its liberation decision to gather with the rest (events/Liberations.txt 88401, 88402); where a third owns it they
+		# stay German, and the decisions gather them from Germany as well
+		THIS = {
+			any_country = { limit = { tag = GER exists = SOV } release = SOV }
+			any_country = { limit = { tag = GER or = { exists = POL 1928 = { owned_by = GER } } } release = POL }
+			any_country = { limit = { tag = GER or = { exists = CZE 2562 = { owned_by = GER } } } release = CZE }
+			any_country = { limit = { tag = GER or = { exists = YUG 3912 = { owned_by = GER } } } release = YUG }
+			any_country = { limit = { tag = GER or = { exists = GRE 5076 = { owned_by = GER } } } release = GRE }
+			any_country = { limit = { tag = GER or = { exists = ALB 4663 = { owned_by = GER } } } release = ALB }
+			any_country = { limit = { tag = GER or = { exists = ROM 3917 = { owned_by = GER } } } release = ROM }
+			any_country = { limit = { tag = GER or = { exists = FRA 2613 = { owned_by = GER } } } release = FRA }
+			any_country = { limit = { tag = GER or = { exists = BEL 2311 = { owned_by = GER } } } release = BEL }
+			any_country = { limit = { tag = GER or = { exists = HOL 1910 = { owned_by = GER } } } release = HOL }
+			any_country = { limit = { tag = GER or = { exists = LUX 2429 = { owned_by = GER } } } release = LUX }
+			any_country = { limit = { tag = GER or = { exists = DEN 1482 = { owned_by = GER } } } release = DEN }
+			any_country = { limit = { tag = GER or = { exists = NOR 812 = { owned_by = GER } } } release = NOR }
+			any_country = { limit = { tag = GER or = { exists = FIN 739 = { owned_by = GER } } } release = FIN }
+			any_country = { limit = { tag = GER or = { exists = SWE 862 = { owned_by = GER } } } release = SWE }
+			any_country = { limit = { tag = GER or = { exists = SCH 3422 = { owned_by = GER } } } release = SCH }
+			any_country = { limit = { tag = GER or = { exists = ENG 1964 = { owned_by = GER } } } release = ENG }
+			any_country = { limit = { tag = GER or = { exists = IRE 1563 = { owned_by = GER } } } release = IRE }
+			any_country = { limit = { tag = GER or = { exists = POR 4644 = { owned_by = GER } } } release = POR }
+			any_country = { limit = { tag = GER or = { exists = HUN 3164 = { owned_by = GER } } } release = HUN }
+			any_country = { limit = { tag = GER or = { exists = BUL 4371 = { owned_by = GER } } } release = BUL }
+			# Memel is a German core as well as a Lithuanian one: it goes to a Lithuania that exists, and otherwise stays
+			# German land, for the Oder-Neisse line (95155) to give to the Soviet Union
+			any_country = { limit = { tag = GER exists = ITA } release = ITA }
+			any_country = { limit = { tag = GER exists = LIT } release = LIT }
+			any_country = { limit = { tag = GER exists = LAT } release = LAT }
+			any_country = { limit = { tag = GER exists = EST } release = EST }
+		}
+		any_owned = { limit = { is_core = POL not = { exists = POL } 1928 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = POL not = { exists = POL } 1928 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = POL not = { exists = POL } 1928 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = CZE not = { exists = CZE } 2562 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = CZE not = { exists = CZE } 2562 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = CZE not = { exists = CZE } 2562 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = YUG not = { exists = YUG } 3912 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = YUG not = { exists = YUG } 3912 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = YUG not = { exists = YUG } 3912 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = GRE not = { exists = GRE } 5076 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = GRE not = { exists = GRE } 5076 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = GRE not = { exists = GRE } 5076 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = ALB not = { exists = ALB } 4663 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = ALB not = { exists = ALB } 4663 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = ALB not = { exists = ALB } 4663 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = ROM not = { exists = ROM } 3917 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = ROM not = { exists = ROM } 3917 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = ROM not = { exists = ROM } 3917 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = FRA not = { exists = FRA } 2613 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = FRA not = { exists = FRA } 2613 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = FRA not = { exists = FRA } 2613 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = BEL not = { exists = BEL } 2311 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = BEL not = { exists = BEL } 2311 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = BEL not = { exists = BEL } 2311 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = HOL not = { exists = HOL } 1910 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = HOL not = { exists = HOL } 1910 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = HOL not = { exists = HOL } 1910 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = LUX not = { exists = LUX } 2429 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = LUX not = { exists = LUX } 2429 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = LUX not = { exists = LUX } 2429 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = DEN not = { exists = DEN } 1482 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = DEN not = { exists = DEN } 1482 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = DEN not = { exists = DEN } 1482 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = NOR not = { exists = NOR } 812 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = NOR not = { exists = NOR } 812 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = NOR not = { exists = NOR } 812 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = FIN not = { exists = FIN } 739 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = FIN not = { exists = FIN } 739 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = FIN not = { exists = FIN } 739 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = SWE not = { exists = SWE } 862 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = SWE not = { exists = SWE } 862 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = SWE not = { exists = SWE } 862 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = SCH not = { exists = SCH } 3422 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = SCH not = { exists = SCH } 3422 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = SCH not = { exists = SCH } 3422 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = ENG not = { exists = ENG } 1964 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = ENG not = { exists = ENG } 1964 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = IRE not = { exists = IRE } 1563 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = IRE not = { exists = IRE } 1563 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = IRE not = { exists = IRE } 1563 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = POR not = { exists = POR } 4644 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = POR not = { exists = POR } 4644 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = POR not = { exists = POR } 4644 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = HUN not = { exists = HUN } 3164 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = HUN not = { exists = HUN } 3164 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = HUN not = { exists = HUN } 3164 = { owned_by = USA } } secede_province = USA }
+		any_owned = { limit = { is_core = BUL not = { exists = BUL } 4371 = { owned_by = ENG } } secede_province = ENG }
+		any_owned = { limit = { is_core = BUL not = { exists = BUL } 4371 = { owned_by = SOV } } secede_province = SOV }
+		any_owned = { limit = { is_core = BUL not = { exists = BUL } 4371 = { owned_by = USA } } secede_province = USA }
+		# What is left of others' land - of a country gone whose capital a third owns - to Britain where the Allies hold it,
+		# the Soviet Union where the Comintern does. Not Austria, which the Anschluss left an Austrian core alone: its zones
+		# are drawn with Germany's (events/cb_types.txt 95252, 95154, 95156) and given back by decisions/FRG.txt
+		any_owned = { limit = { NOT = { is_core = GER region = austria_region } controller = { faction = allies } } secede_province = ENG }
+		any_owned = { limit = { NOT = { is_core = GER region = austria_region } controller = { faction = comintern } } secede_province = SOV }
+		# Who holds each province Germany still owns, now, at the surrender: 95154's second option and 95156 share Germany
+		# out by it. Read as they were answered, Germany - out of the war at its capitulation - had been given back what the
+		# West held by the daily return of occupied land, and all but the Soviet share went to Britain, with no American or
+		# French zone
+		any_owned = { clr_province_flag = held_at_surrender_sov }
+		any_owned = { clr_province_flag = held_at_surrender_usa }
+		any_owned = { clr_province_flag = held_at_surrender_fra }
+		any_owned = { clr_province_flag = held_at_surrender_eng }
+		any_owned = { clr_province_flag = held_at_surrender_allied }
+		any_owned = { limit = { or = { controlled_by = SOV controller = { faction = comintern } } } set_province_flag = held_at_surrender_sov }
+		any_owned = { limit = { controlled_by = USA } set_province_flag = held_at_surrender_usa }
+		any_owned = { limit = { controlled_by = FRA } set_province_flag = held_at_surrender_fra }
+		any_owned = { limit = { controlled_by = ENG } set_province_flag = held_at_surrender_eng }
+		any_owned = { limit = { controller = { faction = allies } not = { controlled_by = USA controlled_by = FRA controlled_by = ENG } } set_province_flag = held_at_surrender_allied }
+		# Yalta, when Germany surrenders to the Western Allies first: the Soviet division_germany is in the
+		# Soviet-German war and waits for a Soviet surrender that may never come, so the West is asked here whether
+		# it honours the zones. 95154's trigger says when - the historical agreement, no division yet
+		FROM = {
+			country_event = 95154
+			# No Yalta at all, or a Soviet one with the Soviet Union at peace with Germany by now, so no zones anyone will
+			# enforce: Germany and Austria are shared out by who holds them (95156). Never both: 95154 asks for the Soviet war
+			country_event = 95156
+		}
 	} # Historia
 }
 
@@ -100,35 +231,22 @@ oder_neisse_line = {
 	handles_peace = yes
 
 	on_completion = {
-	# Klaipeda/Memel
-		1306 = { remove_core = GER secede_province = SOV }
-		1440 = { remove_core = GER secede_province = SOV }
-		western_russia_region = { remove_core = POL secede_province = SOV add_core = SOV }
-		poland_region = { limit = { is_core = LIT } remove_core = POL add_core = SOV secede_province = SOV }
-		# Northern East Prussia
-		north_germany_region = { add_core = SOV remove_core = GER secede_province = SOV }
-
-		# Eastern provinces of the Oder-Neisse Line
-		polish_soviet_region = { add_core = POL remove_core = GER secede_province = POL }
-		polish_germany_region = { add_core = POL remove_core = GER secede_province = POL }
-
-		# SOV return Bialystok to Poland
-		SOV = { 1690 = { remove_core = SOV add_core = POL secede_province = POL } }
-		SOV = { 1810 = { remove_core = SOV add_core = POL secede_province = POL } }
-		SOV = { 1871 = { remove_core = SOV add_core = POL secede_province = POL } }
-		SOV = { 1930 = { remove_core = SOV add_core = POL secede_province = POL } }
-
-		# POL lost eastern Poland & Orlova
-		western_poland_region = { add_core = POL secede_province = POL }
-		poland_region = {
-			limit = { is_core = POL }
-			secede_province = POL
+		# The transfers are event 95155 for Germany (events/cb_types.txt), which 95154's first option fires too when
+		# Germany surrenders to the Western Allies first and this goal is never enforced. Once: oder_neisse_fired.
+		# any_country never visits the country whose scope it is written in - here GER, the receiver - so it is
+		# walked from THIS, the country enforcing the goal
+		THIS = {
+			any_country = {
+				limit = {
+					tag = GER
+					not = {
+						has_global_flag = oder_neisse_fired
+					}
+				}
+				set_global_flag = oder_neisse_fired
+				country_event = 95155
+			}
 		}
-		poland_region = {
-			limit = { is_core = POL }
-		 	remove_core = GER
-		}
-
 	} # Historia
 }
 
@@ -146,29 +264,69 @@ division_germany = {
 	handles_peace = yes
 
 	on_completion = {
-		form_government_in_exile = yes
-		# Withdraw #
-		# German parts
-		any_owned = { limit = { controller = { faction = allies } } change_controller = ENG }
-		any_owned = { limit = { controller = { faction = comintern } } change_controller = SOV }
-		any_owned = { limit = { controlled_by = GER } change_controller = FRA }
-		# Flensburg government
-		head_of_state = 32
-		head_of_government = 49
-		foreign_minister = 49
-		armament_minister = 43
-		minister_of_security = 120
-		minister_of_intelligence = 93
-		chief_of_staff = 156
-		chief_of_army = 176
-		chief_of_navy = 93
-		chief_of_air = 204
-		# Retiring of some of officials
-		remove_minister = 1
-		remove_minister = 2
-		remove_minister = 10
-
-		country_event = 95152
+		# Nothing where Germany is settled already: divided (division_of_germany, set by 95152, which the Western
+		# victor's 95154 may have fired before the Soviet surrender), or kept whole by the West (yalta_west_kept,
+		# 95154's second option). A bare limit would not be asked here, so the effects run in GER's scope through
+		# any_country, as they ran in the goal's own scope before - walked from THIS, the country enforcing the goal:
+		# any_country never visits the country whose scope it is written in, which here is GER, the receiver
+		THIS = {
+			any_country = {
+				limit = {
+					tag = GER
+					not = {
+						has_global_flag = division_of_germany
+						has_global_flag = yalta_west_kept
+					}
+				}
+				form_government_in_exile = yes
+				# Withdraw #
+				# German parts
+				any_owned = { limit = { controller = { faction = allies } } change_controller = ENG }
+				any_owned = { limit = { controller = { faction = comintern } } change_controller = SOV }
+				# Not what Germany still holds to France, as it was: France, perhaps in exile, then came to own it all when
+				# Germany went - Danzig, Memel, the whole of Austria - and kept it. The zones (95152, 95252) say who owns it
+				# Flensburg government
+				head_of_state = 32
+				head_of_government = 49
+				foreign_minister = 49
+				armament_minister = 43
+				minister_of_security = 120
+				minister_of_intelligence = 93
+				chief_of_staff = 156
+				chief_of_army = 176
+				chief_of_navy = 93
+				chief_of_air = 204
+				# Retiring of some of officials
+				remove_minister = 1
+				remove_minister = 2
+				remove_minister = 10
+				# The zones are due: 95155, the Oder-Neisse line, fires 95152 when it is answered after this
+				set_global_flag = oder_neisse_zones
+			}
+			# The zones, 95152, now - unless the Oder-Neisse line (95155) is fired and not yet answered, as it is when
+			# oder_neisse_line was enforced just before this goal (peace_order): an answer runs when it is taken, so the
+			# two side by side could run in either order, and 95252, which 95152 fires, inherits what Germany still
+			# holds - Silesia, Pomerania and southern East Prussia with it. 95155 fires 95152 itself then
+			any_country = {
+				limit = {
+					tag = GER
+					not = {
+						has_global_flag = division_of_germany
+						has_global_flag = yalta_west_kept
+						and = {
+							has_global_flag = oder_neisse_fired
+							not = {
+								has_global_flag = oder_neisse_done
+							}
+						}
+					}
+				}
+				country_event = 95152
+				# Once: every country holding this goal enforces it at the surrender, each firing 95152 before the first
+				# answer runs (95152's trigger)
+				set_global_flag = germany_zones_fired
+			}
+		}
 	} # Historia
 }
 
@@ -188,8 +346,11 @@ liberate_asia = {
 
 	on_completion = {
 		# Withdraw #
-		# Foreign parts
-		any_country = { any_owned = { limit = { controlled_by = JAP } change_controller = USA } }
+		# Foreign parts: to the USA where it is at war with Japan, otherwise to the country enforcing this (THIS) - a USA at
+		# peace with Japan was handed what Japan held. The rows down to North Korea's faction are run again by 95258
+		# (events/cb_types.txt) for a Japan stranded in exile: keep the two alike
+		any_country = { any_owned = { limit = { controlled_by = JAP USA = { war_with = JAP } } change_controller = USA } }
+		any_country = { any_owned = { limit = { controlled_by = JAP } change_controller = THIS } }
 		# Renouncing claims #
 		# Korea
 		south_korea_region = { remove_core = JAP }
@@ -221,15 +382,55 @@ liberate_asia = {
 		any_owned = { limit = { is_core = FRA } secede_province = FRA }
 		any_owned = { limit = { is_core = SOV } secede_province = SOV }
 		release = INO
-		south_korea_region = { limit = { controller = { faction = allies } } secede_province = USA }
+		south_korea_region = { limit = { controller = { faction = allies } USA = { war_with = JAP } } secede_province = USA }
 		south_korea_region = { limit = { controller = { faction = comintern } } secede_province = SOV }
-		south_korea_region = { limit = { controller = { OR = { faction = axis is_in_any_faction = no } } } secede_province = USA }
-		north_korea_region = { limit = { controller = { faction = allies } } secede_province = USA }
+		south_korea_region = { limit = { controller = { OR = { faction = axis is_in_any_faction = no } } USA = { war_with = JAP } } secede_province = USA }
+		north_korea_region = { limit = { controller = { faction = allies } USA = { war_with = JAP } } secede_province = USA }
 		north_korea_region = { limit = { controller = { faction = comintern } } secede_province = SOV }
-		north_korea_region = { limit = { controller = { OR = { faction = axis is_in_any_faction = no } } } secede_province = USA }
-		any_owned = { limit = { NOT = { is_core = JAP } controller = { faction = allies } } secede_province = USA }
+		north_korea_region = { limit = { controller = { OR = { faction = axis is_in_any_faction = no } } USA = { war_with = JAP } } secede_province = USA }
+		any_owned = { limit = { NOT = { is_core = JAP } controller = { faction = allies } USA = { war_with = JAP } } secede_province = USA }
 		any_owned = { limit = { NOT = { is_core = JAP } controller = { faction = comintern } } secede_province = SOV }
-		any_owned = { limit = { NOT = { is_core = JAP } controller = { OR = { faction = axis is_in_any_faction = no } } } secede_province = USA }
+		any_owned = { limit = { NOT = { is_core = JAP } controller = { OR = { faction = axis is_in_any_faction = no } } USA = { war_with = JAP } } secede_province = USA }
+		# With the USA at peace with Japan, what the rows above gave it - an Allied holding, what Japan still held - goes to
+		# the country enforcing this instead
+		south_korea_region = { limit = { owned_by = JAP } secede_province = THIS }
+		north_korea_region = { limit = { owned_by = JAP } secede_province = THIS }
+		any_owned = { limit = { NOT = { is_core = JAP } } secede_province = THIS }
+		# Korea: each occupier releases the land it now owns - North Korea by the Soviet Union from what it owns, Korea
+		# by the USA, or the enforcer, from the rest; the south the Soviet Union owns is North Korean too, or it stayed
+		# Soviet. release_vassal asks the occupier to own the capital, Seoul or P'yongyang: a Korea split across it - Seoul
+		# Soviet and Pusan American - released neither half, so the rest is released as the occupier's puppet all the same
+		north_korea_region = { add_core = PRK }
+		south_korea_region = { limit = { owned_by = SOV } add_core = PRK }
+		SOV = { release_vassal = PRK }
+		USA = { release_vassal = KOR }
+		any_country = { limit = { tag = SOV not = { exists = PRK } } release = PRK create_vassal = PRK }
+		any_country = { limit = { tag = USA not = { exists = KOR } } release = KOR create_vassal = KOR }
+		any_country = { limit = { not = { tag = USA tag = SOV exists = KOR } any_owned_province = { or = { region = south_korea_region region = north_korea_region } } } release = KOR create_vassal = KOR }
+		any_country = { limit = { tag = PRK exists = PRK SOV = { faction = comintern } } join_faction = comintern }
+		# Out of the Axis and out of its wars, whoever Japan surrenders to: the puppet chain occupation_japan fires,
+		# 95153 -> 95253 -> 95353 (events/cb_types.txt), FROM the country enforcing this goal. Without it Japan surrendered
+		# to Britain, kept its home islands, the Axis and its wars, and Britain declared war on it again. Once, whichever
+		# of the two goals is enforced first - both may be in one surrender, this one first (peace_order):
+		# japan_occupation_fired, set as the chain is fired, as a country nobody plays answers 95153 only later.
+		# The occupier is the USA where it is at war with Japan now, whoever enforces the goal - Britain's goal made Japan
+		# a British puppet - asked here, before the capitulation takes Japan out of the war: japan_occupier_usa, read by
+		# 95153. Written in Japan's scope, any_country visits the USA whoever enforces the goal
+		any_country = { limit = { tag = USA war_with = JAP not = { has_global_flag = japan_occupation_fired } } set_global_flag = japan_occupier_usa }
+		# any_country never visits the country whose scope it is written in - here JAP, the receiver - so it is
+		# walked from THIS, the country enforcing the goal
+		THIS = {
+			any_country = {
+				limit = {
+					tag = JAP
+					not = {
+						has_global_flag = japan_occupation_fired
+					}
+				}
+				set_global_flag = japan_occupation_fired
+				country_event = 95153
+			}
+		}
 	}
 }
 
@@ -268,7 +469,22 @@ occupation_japan = {
 		chief_of_navy = 5170
 		chief_of_air = 5188
 
-		country_event = 95153
+		# The puppet chain, unless liberate_asia fired it already (japan_occupation_fired, as there), to the USA where it
+		# is at war with Japan now (japan_occupier_usa, as there). Walked from THIS, the country enforcing the goal, which
+		# is FROM in 95153: any_country never visits JAP, the receiver
+		any_country = { limit = { tag = USA war_with = JAP not = { has_global_flag = japan_occupation_fired } } set_global_flag = japan_occupier_usa }
+		THIS = {
+			any_country = {
+				limit = {
+					tag = JAP
+					not = {
+						has_global_flag = japan_occupation_fired
+					}
+				}
+				set_global_flag = japan_occupation_fired
+				country_event = 95153
+			}
+		}
 	} # Historia
 }
 
@@ -387,16 +603,27 @@ puppet = {
 	sprite_index = 6
 	is_triggered_only = yes
 	always = yes
+	# The majors cannot be puppeted (0c6d5204e), but Germany can by the Yalta rushes (events 94506 and
+	# 94507), whose puppet goal on it was refused since: they flag the country adding it.
+	# As in oder_neisse_line, the bare conditions are the target and THIS = { } the country adding the goal
 	is_valid = {
-		not = {
-			or = {
+		or = {
+			not = {
+				or = {
+					tag = GER
+					tag = ITA
+					tag = JAP
+					tag = USA
+					tag = ENG
+					tag = FRA
+					tag = SOV
+				}
+			}
+			and = {
 				tag = GER
-				tag = ITA
-				tag = JAP
-				tag = USA
-				tag = ENG
-				tag = FRA
-				tag = SOV
+				THIS = {
+					has_country_flag = yalta_rush
+				}
 			}
 		}
 	}
@@ -406,6 +633,47 @@ puppet = {
 		set_country_flag = puppet_faction_thingy
 		from = {
 			country_event = 777
+		}
+		# Germany made the puppet of a Yalta rush (events/WarGoals.txt 94506, 94507), the one way this goal reaches it: its
+		# 1937 borders stay the rushing power's puppet but for what the other side held of them at the surrender, that
+		# side's zone, and Austria is shared out by who held it (events/cb_types.txt 95159). The puppet kept it all, and
+		# under the Soviet rush decisions/FRG.txt's commie_germany had East Germany inherit it the same day - the West,
+		# Austria, Bohemia, Alsace, Trieste. Walked from THIS, the country enforcing the goal, as any_country never visits
+		# the receiver's own scope
+		THIS = {
+			any_country = {
+				limit = {
+					tag = GER
+					vassal_of = THIS
+					THIS = {
+						has_country_flag = yalta_conference
+					}
+					not = {
+						has_global_flag = division_of_germany
+						has_global_flag = yalta_west_kept
+					}
+				}
+				# What the other side holds, now: answered later, Germany - at peace with it as a puppet - has been given
+				# back what it held by the daily return of occupied land. liberate_europe, enforced before this (peace_order),
+				# has noted it already; noted again for a rush that goal did not come with. The rushing power's own side
+				# has handed Germany back the control of its cores as the puppet was made
+				any_owned = { limit = { THIS = { tag = ENG } or = { controlled_by = SOV controller = { faction = comintern } } } set_province_flag = held_at_surrender_sov }
+				any_owned = { limit = { THIS = { tag = SOV } controlled_by = USA } set_province_flag = held_at_surrender_usa }
+				any_owned = { limit = { THIS = { tag = SOV } controlled_by = FRA } set_province_flag = held_at_surrender_fra }
+				any_owned = { limit = { THIS = { tag = SOV } controlled_by = ENG } set_province_flag = held_at_surrender_eng }
+				any_owned = { limit = { THIS = { tag = SOV } controller = { faction = allies } not = { controlled_by = USA controlled_by = FRA controlled_by = ENG controlled_by = SOV } } set_province_flag = held_at_surrender_allied }
+				# Settled: the zones (95152, 95154), 95156, 95157 and Germany's liberation decisions do nothing now
+				set_global_flag = division_of_germany
+				# Four years as the puppet, as the zones last, before East or West Germany is made of it (decisions/FRG.txt,
+				# commie_germany and free_germany). Given now, before Germany's decisions are next asked
+				add_country_modifier = {
+					name = germany_occupation
+					duration = 1461
+				}
+				THIS = {
+					country_event = 95159
+				}
+			}
 		}
 	}
 	war_name = WAR_VASSAL_NAME
@@ -656,6 +924,11 @@ uk_war_goal_3 = {
 	on_completion = { country_event = 95283 } #new king
 }
 # This is the new one for RSI, still wip
+# Unused: Italy's armistice is its own decision (decisions/zBI_Italy_decisions.txt, Mussolini_arrested). Enforced, it
+# fires the same event, which does nothing once Italy has left the Axis
+# Unused: no event or decision adds it since the Italy war goal events (94511, 94512, events/WarGoals.txt) were taken
+# out upstream. Italy changes sides by its own decisions (decisions/zBI_Italy_decisions.txt) - 48879 asks for the Axis
+# and fires once, so an enforced goal would do nothing more than they do
 italy_wargoal = {
 	sprite_index = 7
 	is_triggered_only = yes

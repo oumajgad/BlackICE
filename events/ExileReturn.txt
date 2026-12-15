@@ -1,0 +1,2946 @@
+# A government in exile comes home once its own capital is back in its own or its faction's hands.
+# Nothing else ends an exile but the engine's puppet swap (a country of ANOTHER faction holding the capital), and the
+# daily return of occupied land skips an owner in exile: a liberated France stayed in exile with its land held by its
+# allies to the end of the game. The event hands back what its faction holds of the country's land at once - the
+# surrender progress counts an ally's holding as occupation, and would otherwise make the country capitulate again
+# the next day - and the daily return gives back the rest as it is freed. Not fire_only_once: an exile that is
+# overrun and freed again comes home again.
+#
+# The capital alone was not enough: a country home while the enemy held most of its victory points capitulated again
+# within days, the occupied share of its cores over its unity, and went back into exile or was annexed. Its biggest
+# cities by victory points must be in friendly hands too - its own, its faction's, or no longer its own and held by
+# no enemy of it (Lwow and Grodno, Soviet since 1939) - and it comes home with 20 more national unity. The surrender
+# progress, which would say it directly, is nought for every exile.
+#
+# A government with no land left - partitioned or annexed away - takes back its land from its enemies where its side
+# holds it, and its capital from whoever of its side owns it, as it comes home. Its own event is never asked of it:
+# only a country owning land has its events asked (95160-95172), so the holder of its capital is asked instead and
+# fires it (95191-95203). A country losing its last province leaves its faction, so these ask nothing of the exile's:
+# the holder, in a faction and not at war with it, gives it its capital, takes it into its own faction - which its
+# event's trigger and limits ask for - and fires its event.
+
+# France - Paris
+country_event = {
+	id = 95160
+	trigger = {
+		tag = FRA
+		government_in_exile = yes
+		or = {
+			2613 = { controller = { tag = FRA } }
+			and = {
+				faction = allies
+				2613 = { controller = { faction = allies } }
+			}
+			and = {
+				faction = comintern
+				2613 = { controller = { faction = comintern } }
+			}
+		}
+		# Versailles
+		2743 = {
+			or = {
+				controller = { tag = FRA }
+				and = {
+					FRA = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					FRA = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = FRA }
+					owner = { not = { war_with = FRA } }
+				}
+			}
+		}
+		# Bordeaux
+		3479 = {
+			or = {
+				controller = { tag = FRA }
+				and = {
+					FRA = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					FRA = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = FRA }
+					owner = { not = { war_with = FRA } }
+				}
+			}
+		}
+		# Rouen
+		2484 = {
+			or = {
+				controller = { tag = FRA }
+				and = {
+					FRA = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					FRA = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = FRA }
+					owner = { not = { war_with = FRA } }
+				}
+			}
+		}
+		# Brest
+		2605 = {
+			or = {
+				controller = { tag = FRA }
+				and = {
+					FRA = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					FRA = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = FRA }
+					owner = { not = { war_with = FRA } }
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95160"
+	desc = "EVTDESC95160"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95160"
+		# Its land back from its enemies where its side holds it, and its capital from whoever owns it: a government
+		# partitioned or annexed away owns nothing else. Not its cores its own side owns otherwise - Dalmatia with Italy,
+		# French land with Britain - which the peace treaties and the Potsdam conference settle
+		any_country = {
+			limit = {
+				war_with = FRA
+			}
+			any_owned = {
+				limit = {
+					is_core = FRA
+					or = {
+						and = {
+							FRA = { faction = allies }
+							controller = { faction = allies }
+						}
+						and = {
+							FRA = { faction = comintern }
+							controller = { faction = comintern }
+						}
+					}
+				}
+				secede_province = FRA
+			}
+		}
+		any_country = {
+			limit = {
+				owns = 2613
+			}
+			any_owned = {
+				limit = {
+					province_id = 2613
+				}
+				secede_province = FRA
+			}
+		}
+		national_unity = 20
+		form_government_in_exile = no
+		capital = 2613
+		any_owned = {
+			limit = {
+				FRA = { faction = allies }
+				controller = { faction = allies }
+			}
+			change_controller = FRA
+		}
+		any_owned = {
+			limit = {
+				FRA = { faction = comintern }
+				controller = { faction = comintern }
+			}
+			change_controller = FRA
+		}
+	}
+}
+
+# Poland - Warszawa
+country_event = {
+	id = 95161
+	trigger = {
+		tag = POL
+		government_in_exile = yes
+		or = {
+			1928 = { controller = { tag = POL } }
+			and = {
+				faction = allies
+				1928 = { controller = { faction = allies } }
+			}
+			and = {
+				faction = comintern
+				1928 = { controller = { faction = comintern } }
+			}
+		}
+		# Danzig
+		1626 = {
+			or = {
+				controller = { tag = POL }
+				and = {
+					POL = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					POL = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = POL }
+					owner = { not = { war_with = POL } }
+				}
+			}
+		}
+		# Krakow
+		2445 = {
+			or = {
+				controller = { tag = POL }
+				and = {
+					POL = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					POL = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = POL }
+					owner = { not = { war_with = POL } }
+				}
+			}
+		}
+		# Lodz
+		2040 = {
+			or = {
+				controller = { tag = POL }
+				and = {
+					POL = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					POL = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = POL }
+					owner = { not = { war_with = POL } }
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95160"
+	desc = "EVTDESC95160"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95160"
+		# Its land back from its enemies where its side holds it, and its capital from whoever owns it: a government
+		# partitioned or annexed away owns nothing else. Not its cores its own side owns otherwise - Dalmatia with Italy,
+		# French land with Britain - which the peace treaties and the Potsdam conference settle
+		any_country = {
+			limit = {
+				war_with = POL
+			}
+			any_owned = {
+				limit = {
+					is_core = POL
+					or = {
+						and = {
+							POL = { faction = allies }
+							controller = { faction = allies }
+						}
+						and = {
+							POL = { faction = comintern }
+							controller = { faction = comintern }
+						}
+					}
+				}
+				secede_province = POL
+			}
+		}
+		any_country = {
+			limit = {
+				owns = 1928
+			}
+			any_owned = {
+				limit = {
+					province_id = 1928
+				}
+				secede_province = POL
+			}
+		}
+		national_unity = 20
+		form_government_in_exile = no
+		capital = 1928
+		any_owned = {
+			limit = {
+				POL = { faction = allies }
+				controller = { faction = allies }
+			}
+			change_controller = POL
+		}
+		any_owned = {
+			limit = {
+				POL = { faction = comintern }
+				controller = { faction = comintern }
+			}
+			change_controller = POL
+		}
+	}
+}
+
+# Netherlands - Amsterdam
+country_event = {
+	id = 95162
+	trigger = {
+		tag = HOL
+		government_in_exile = yes
+		or = {
+			1910 = { controller = { tag = HOL } }
+			and = {
+				faction = allies
+				1910 = { controller = { faction = allies } }
+			}
+			and = {
+				faction = comintern
+				1910 = { controller = { faction = comintern } }
+			}
+		}
+		# Rotterdam
+		2081 = {
+			or = {
+				controller = { tag = HOL }
+				and = {
+					HOL = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					HOL = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = HOL }
+					owner = { not = { war_with = HOL } }
+				}
+			}
+		}
+		# Utrecht
+		1966 = {
+			or = {
+				controller = { tag = HOL }
+				and = {
+					HOL = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					HOL = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = HOL }
+					owner = { not = { war_with = HOL } }
+				}
+			}
+		}
+		# Den Haag
+		2022 = {
+			or = {
+				controller = { tag = HOL }
+				and = {
+					HOL = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					HOL = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = HOL }
+					owner = { not = { war_with = HOL } }
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95160"
+	desc = "EVTDESC95160"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95160"
+		# Its land back from its enemies where its side holds it, and its capital from whoever owns it: a government
+		# partitioned or annexed away owns nothing else. Not its cores its own side owns otherwise - Dalmatia with Italy,
+		# French land with Britain - which the peace treaties and the Potsdam conference settle
+		any_country = {
+			limit = {
+				war_with = HOL
+			}
+			any_owned = {
+				limit = {
+					is_core = HOL
+					or = {
+						and = {
+							HOL = { faction = allies }
+							controller = { faction = allies }
+						}
+						and = {
+							HOL = { faction = comintern }
+							controller = { faction = comintern }
+						}
+					}
+				}
+				secede_province = HOL
+			}
+		}
+		any_country = {
+			limit = {
+				owns = 1910
+			}
+			any_owned = {
+				limit = {
+					province_id = 1910
+				}
+				secede_province = HOL
+			}
+		}
+		national_unity = 20
+		form_government_in_exile = no
+		capital = 1910
+		any_owned = {
+			limit = {
+				HOL = { faction = allies }
+				controller = { faction = allies }
+			}
+			change_controller = HOL
+		}
+		any_owned = {
+			limit = {
+				HOL = { faction = comintern }
+				controller = { faction = comintern }
+			}
+			change_controller = HOL
+		}
+	}
+}
+
+# Belgium - Bruxelles
+country_event = {
+	id = 95163
+	trigger = {
+		tag = BEL
+		government_in_exile = yes
+		or = {
+			2311 = { controller = { tag = BEL } }
+			and = {
+				faction = allies
+				2311 = { controller = { faction = allies } }
+			}
+			and = {
+				faction = comintern
+				2311 = { controller = { faction = comintern } }
+			}
+		}
+		# Antwerpen
+		2197 = {
+			or = {
+				controller = { tag = BEL }
+				and = {
+					BEL = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					BEL = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = BEL }
+					owner = { not = { war_with = BEL } }
+				}
+			}
+		}
+		# Gent
+		2196 = {
+			or = {
+				controller = { tag = BEL }
+				and = {
+					BEL = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					BEL = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = BEL }
+					owner = { not = { war_with = BEL } }
+				}
+			}
+		}
+		# Liege
+		2312 = {
+			or = {
+				controller = { tag = BEL }
+				and = {
+					BEL = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					BEL = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = BEL }
+					owner = { not = { war_with = BEL } }
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95160"
+	desc = "EVTDESC95160"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95160"
+		# Its land back from its enemies where its side holds it, and its capital from whoever owns it: a government
+		# partitioned or annexed away owns nothing else. Not its cores its own side owns otherwise - Dalmatia with Italy,
+		# French land with Britain - which the peace treaties and the Potsdam conference settle
+		any_country = {
+			limit = {
+				war_with = BEL
+			}
+			any_owned = {
+				limit = {
+					is_core = BEL
+					or = {
+						and = {
+							BEL = { faction = allies }
+							controller = { faction = allies }
+						}
+						and = {
+							BEL = { faction = comintern }
+							controller = { faction = comintern }
+						}
+					}
+				}
+				secede_province = BEL
+			}
+		}
+		any_country = {
+			limit = {
+				owns = 2311
+			}
+			any_owned = {
+				limit = {
+					province_id = 2311
+				}
+				secede_province = BEL
+			}
+		}
+		national_unity = 20
+		form_government_in_exile = no
+		capital = 2311
+		any_owned = {
+			limit = {
+				BEL = { faction = allies }
+				controller = { faction = allies }
+			}
+			change_controller = BEL
+		}
+		any_owned = {
+			limit = {
+				BEL = { faction = comintern }
+				controller = { faction = comintern }
+			}
+			change_controller = BEL
+		}
+	}
+}
+
+# Luxembourg
+country_event = {
+	id = 95164
+	trigger = {
+		tag = LUX
+		government_in_exile = yes
+		or = {
+			2429 = { controller = { tag = LUX } }
+			and = {
+				faction = allies
+				2429 = { controller = { faction = allies } }
+			}
+			and = {
+				faction = comintern
+				2429 = { controller = { faction = comintern } }
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95160"
+	desc = "EVTDESC95160"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95160"
+		# Its land back from its enemies where its side holds it, and its capital from whoever owns it: a government
+		# partitioned or annexed away owns nothing else. Not its cores its own side owns otherwise - Dalmatia with Italy,
+		# French land with Britain - which the peace treaties and the Potsdam conference settle
+		any_country = {
+			limit = {
+				war_with = LUX
+			}
+			any_owned = {
+				limit = {
+					is_core = LUX
+					or = {
+						and = {
+							LUX = { faction = allies }
+							controller = { faction = allies }
+						}
+						and = {
+							LUX = { faction = comintern }
+							controller = { faction = comintern }
+						}
+					}
+				}
+				secede_province = LUX
+			}
+		}
+		any_country = {
+			limit = {
+				owns = 2429
+			}
+			any_owned = {
+				limit = {
+					province_id = 2429
+				}
+				secede_province = LUX
+			}
+		}
+		national_unity = 20
+		form_government_in_exile = no
+		capital = 2429
+		any_owned = {
+			limit = {
+				LUX = { faction = allies }
+				controller = { faction = allies }
+			}
+			change_controller = LUX
+		}
+		any_owned = {
+			limit = {
+				LUX = { faction = comintern }
+				controller = { faction = comintern }
+			}
+			change_controller = LUX
+		}
+	}
+}
+
+# Denmark - Copenhagen
+country_event = {
+	id = 95165
+	trigger = {
+		tag = DEN
+		government_in_exile = yes
+		or = {
+			1482 = { controller = { tag = DEN } }
+			and = {
+				faction = allies
+				1482 = { controller = { faction = allies } }
+			}
+			and = {
+				faction = comintern
+				1482 = { controller = { faction = comintern } }
+			}
+		}
+		# Odense
+		1391 = {
+			or = {
+				controller = { tag = DEN }
+				and = {
+					DEN = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					DEN = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = DEN }
+					owner = { not = { war_with = DEN } }
+				}
+			}
+		}
+		# Arhus
+		1301 = {
+			or = {
+				controller = { tag = DEN }
+				and = {
+					DEN = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					DEN = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = DEN }
+					owner = { not = { war_with = DEN } }
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95160"
+	desc = "EVTDESC95160"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95160"
+		# Its land back from its enemies where its side holds it, and its capital from whoever owns it: a government
+		# partitioned or annexed away owns nothing else. Not its cores its own side owns otherwise - Dalmatia with Italy,
+		# French land with Britain - which the peace treaties and the Potsdam conference settle
+		any_country = {
+			limit = {
+				war_with = DEN
+			}
+			any_owned = {
+				limit = {
+					is_core = DEN
+					or = {
+						and = {
+							DEN = { faction = allies }
+							controller = { faction = allies }
+						}
+						and = {
+							DEN = { faction = comintern }
+							controller = { faction = comintern }
+						}
+					}
+				}
+				secede_province = DEN
+			}
+		}
+		any_country = {
+			limit = {
+				owns = 1482
+			}
+			any_owned = {
+				limit = {
+					province_id = 1482
+				}
+				secede_province = DEN
+			}
+		}
+		national_unity = 20
+		form_government_in_exile = no
+		capital = 1482
+		any_owned = {
+			limit = {
+				DEN = { faction = allies }
+				controller = { faction = allies }
+			}
+			change_controller = DEN
+		}
+		any_owned = {
+			limit = {
+				DEN = { faction = comintern }
+				controller = { faction = comintern }
+			}
+			change_controller = DEN
+		}
+	}
+}
+
+# Norway - Oslo
+country_event = {
+	id = 95166
+	trigger = {
+		tag = NOR
+		government_in_exile = yes
+		or = {
+			812 = { controller = { tag = NOR } }
+			and = {
+				faction = allies
+				812 = { controller = { faction = allies } }
+			}
+			and = {
+				faction = comintern
+				812 = { controller = { faction = comintern } }
+			}
+		}
+		# Bergen
+		808 = {
+			or = {
+				controller = { tag = NOR }
+				and = {
+					NOR = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					NOR = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = NOR }
+					owner = { not = { war_with = NOR } }
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95160"
+	desc = "EVTDESC95160"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95160"
+		# Its land back from its enemies where its side holds it, and its capital from whoever owns it: a government
+		# partitioned or annexed away owns nothing else. Not its cores its own side owns otherwise - Dalmatia with Italy,
+		# French land with Britain - which the peace treaties and the Potsdam conference settle
+		any_country = {
+			limit = {
+				war_with = NOR
+			}
+			any_owned = {
+				limit = {
+					is_core = NOR
+					or = {
+						and = {
+							NOR = { faction = allies }
+							controller = { faction = allies }
+						}
+						and = {
+							NOR = { faction = comintern }
+							controller = { faction = comintern }
+						}
+					}
+				}
+				secede_province = NOR
+			}
+		}
+		any_country = {
+			limit = {
+				owns = 812
+			}
+			any_owned = {
+				limit = {
+					province_id = 812
+				}
+				secede_province = NOR
+			}
+		}
+		national_unity = 20
+		form_government_in_exile = no
+		capital = 812
+		any_owned = {
+			limit = {
+				NOR = { faction = allies }
+				controller = { faction = allies }
+			}
+			change_controller = NOR
+		}
+		any_owned = {
+			limit = {
+				NOR = { faction = comintern }
+				controller = { faction = comintern }
+			}
+			change_controller = NOR
+		}
+	}
+}
+
+# Greece - Athina
+country_event = {
+	id = 95167
+	trigger = {
+		tag = GRE
+		government_in_exile = yes
+		or = {
+			5076 = { controller = { tag = GRE } }
+			and = {
+				faction = allies
+				5076 = { controller = { faction = allies } }
+			}
+			and = {
+				faction = comintern
+				5076 = { controller = { faction = comintern } }
+			}
+		}
+		# Patra
+		5106 = {
+			or = {
+				controller = { tag = GRE }
+				and = {
+					GRE = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					GRE = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = GRE }
+					owner = { not = { war_with = GRE } }
+				}
+			}
+		}
+		# Irakleio
+		5381 = {
+			or = {
+				controller = { tag = GRE }
+				and = {
+					GRE = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					GRE = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = GRE }
+					owner = { not = { war_with = GRE } }
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95160"
+	desc = "EVTDESC95160"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95160"
+		# Its land back from its enemies where its side holds it, and its capital from whoever owns it: a government
+		# partitioned or annexed away owns nothing else. Not its cores its own side owns otherwise - Dalmatia with Italy,
+		# French land with Britain - which the peace treaties and the Potsdam conference settle
+		any_country = {
+			limit = {
+				war_with = GRE
+			}
+			any_owned = {
+				limit = {
+					is_core = GRE
+					or = {
+						and = {
+							GRE = { faction = allies }
+							controller = { faction = allies }
+						}
+						and = {
+							GRE = { faction = comintern }
+							controller = { faction = comintern }
+						}
+					}
+				}
+				secede_province = GRE
+			}
+		}
+		any_country = {
+			limit = {
+				owns = 5076
+			}
+			any_owned = {
+				limit = {
+					province_id = 5076
+				}
+				secede_province = GRE
+			}
+		}
+		national_unity = 20
+		form_government_in_exile = no
+		capital = 5076
+		any_owned = {
+			limit = {
+				GRE = { faction = allies }
+				controller = { faction = allies }
+			}
+			change_controller = GRE
+		}
+		any_owned = {
+			limit = {
+				GRE = { faction = comintern }
+				controller = { faction = comintern }
+			}
+			change_controller = GRE
+		}
+	}
+}
+
+# Yugoslavia - Beograd
+country_event = {
+	id = 95168
+	trigger = {
+		tag = YUG
+		government_in_exile = yes
+		or = {
+			3912 = { controller = { tag = YUG } }
+			and = {
+				faction = allies
+				3912 = { controller = { faction = allies } }
+			}
+			and = {
+				faction = comintern
+				3912 = { controller = { faction = comintern } }
+			}
+		}
+		# Zagreb
+		3633 = {
+			or = {
+				controller = { tag = YUG }
+				and = {
+					YUG = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					YUG = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = YUG }
+					owner = { not = { war_with = YUG } }
+				}
+			}
+		}
+		# Skopje
+		4555 = {
+			or = {
+				controller = { tag = YUG }
+				and = {
+					YUG = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					YUG = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = YUG }
+					owner = { not = { war_with = YUG } }
+				}
+			}
+		}
+		# Split
+		4236 = {
+			or = {
+				controller = { tag = YUG }
+				and = {
+					YUG = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					YUG = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = YUG }
+					owner = { not = { war_with = YUG } }
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95160"
+	desc = "EVTDESC95160"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95160"
+		# Its land back from its enemies where its side holds it, and its capital from whoever owns it: a government
+		# partitioned or annexed away owns nothing else. Not its cores its own side owns otherwise - Dalmatia with Italy,
+		# French land with Britain - which the peace treaties and the Potsdam conference settle
+		any_country = {
+			limit = {
+				war_with = YUG
+			}
+			any_owned = {
+				limit = {
+					is_core = YUG
+					or = {
+						and = {
+							YUG = { faction = allies }
+							controller = { faction = allies }
+						}
+						and = {
+							YUG = { faction = comintern }
+							controller = { faction = comintern }
+						}
+					}
+				}
+				secede_province = YUG
+			}
+		}
+		any_country = {
+			limit = {
+				owns = 3912
+			}
+			any_owned = {
+				limit = {
+					province_id = 3912
+				}
+				secede_province = YUG
+			}
+		}
+		national_unity = 20
+		form_government_in_exile = no
+		capital = 3912
+		any_owned = {
+			limit = {
+				YUG = { faction = allies }
+				controller = { faction = allies }
+			}
+			change_controller = YUG
+		}
+		any_owned = {
+			limit = {
+				YUG = { faction = comintern }
+				controller = { faction = comintern }
+			}
+			change_controller = YUG
+		}
+	}
+}
+
+# Czechoslovakia - Praha
+country_event = {
+	id = 95169
+	trigger = {
+		tag = CZE
+		government_in_exile = yes
+		or = {
+			2562 = { controller = { tag = CZE } }
+			and = {
+				faction = allies
+				2562 = { controller = { faction = allies } }
+			}
+			and = {
+				faction = comintern
+				2562 = { controller = { faction = comintern } }
+			}
+		}
+		# Bratislava
+		3027 = {
+			or = {
+				controller = { tag = CZE }
+				and = {
+					CZE = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					CZE = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = CZE }
+					owner = { not = { war_with = CZE } }
+				}
+			}
+		}
+		# Plzen
+		2626 = {
+			or = {
+				controller = { tag = CZE }
+				and = {
+					CZE = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					CZE = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = CZE }
+					owner = { not = { war_with = CZE } }
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95160"
+	desc = "EVTDESC95160"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95160"
+		# Its land back from its enemies where its side holds it, and its capital from whoever owns it: a government
+		# partitioned or annexed away owns nothing else. Not its cores its own side owns otherwise - Dalmatia with Italy,
+		# French land with Britain - which the peace treaties and the Potsdam conference settle
+		any_country = {
+			limit = {
+				war_with = CZE
+			}
+			any_owned = {
+				limit = {
+					is_core = CZE
+					or = {
+						and = {
+							CZE = { faction = allies }
+							controller = { faction = allies }
+						}
+						and = {
+							CZE = { faction = comintern }
+							controller = { faction = comintern }
+						}
+					}
+				}
+				secede_province = CZE
+			}
+		}
+		any_country = {
+			limit = {
+				owns = 2562
+			}
+			any_owned = {
+				limit = {
+					province_id = 2562
+				}
+				secede_province = CZE
+			}
+		}
+		national_unity = 20
+		form_government_in_exile = no
+		capital = 2562
+		any_owned = {
+			limit = {
+				CZE = { faction = allies }
+				controller = { faction = allies }
+			}
+			change_controller = CZE
+		}
+		any_owned = {
+			limit = {
+				CZE = { faction = comintern }
+				controller = { faction = comintern }
+			}
+			change_controller = CZE
+		}
+	}
+}
+
+# Albania - Tirane
+country_event = {
+	id = 95170
+	trigger = {
+		tag = ALB
+		government_in_exile = yes
+		or = {
+			4663 = { controller = { tag = ALB } }
+			and = {
+				faction = allies
+				4663 = { controller = { faction = allies } }
+			}
+			and = {
+				faction = comintern
+				4663 = { controller = { faction = comintern } }
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95160"
+	desc = "EVTDESC95160"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95160"
+		# Its land back from its enemies where its side holds it, and its capital from whoever owns it: a government
+		# partitioned or annexed away owns nothing else. Not its cores its own side owns otherwise - Dalmatia with Italy,
+		# French land with Britain - which the peace treaties and the Potsdam conference settle
+		any_country = {
+			limit = {
+				war_with = ALB
+			}
+			any_owned = {
+				limit = {
+					is_core = ALB
+					or = {
+						and = {
+							ALB = { faction = allies }
+							controller = { faction = allies }
+						}
+						and = {
+							ALB = { faction = comintern }
+							controller = { faction = comintern }
+						}
+					}
+				}
+				secede_province = ALB
+			}
+		}
+		any_country = {
+			limit = {
+				owns = 4663
+			}
+			any_owned = {
+				limit = {
+					province_id = 4663
+				}
+				secede_province = ALB
+			}
+		}
+		national_unity = 20
+		form_government_in_exile = no
+		capital = 4663
+		any_owned = {
+			limit = {
+				ALB = { faction = allies }
+				controller = { faction = allies }
+			}
+			change_controller = ALB
+		}
+		any_owned = {
+			limit = {
+				ALB = { faction = comintern }
+				controller = { faction = comintern }
+			}
+			change_controller = ALB
+		}
+	}
+}
+
+# Ethiopia - Addis Ababa
+country_event = {
+	id = 95171
+	trigger = {
+		tag = ETH
+		government_in_exile = yes
+		or = {
+			9943 = { controller = { tag = ETH } }
+			and = {
+				faction = allies
+				9943 = { controller = { faction = allies } }
+			}
+			and = {
+				faction = comintern
+				9943 = { controller = { faction = comintern } }
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95160"
+	desc = "EVTDESC95160"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95160"
+		# Its land back from its enemies where its side holds it, and its capital from whoever owns it: a government
+		# partitioned or annexed away owns nothing else. Not its cores its own side owns otherwise - Dalmatia with Italy,
+		# French land with Britain - which the peace treaties and the Potsdam conference settle
+		any_country = {
+			limit = {
+				war_with = ETH
+			}
+			any_owned = {
+				limit = {
+					is_core = ETH
+					or = {
+						and = {
+							ETH = { faction = allies }
+							controller = { faction = allies }
+						}
+						and = {
+							ETH = { faction = comintern }
+							controller = { faction = comintern }
+						}
+					}
+				}
+				secede_province = ETH
+			}
+		}
+		any_country = {
+			limit = {
+				owns = 9943
+			}
+			any_owned = {
+				limit = {
+					province_id = 9943
+				}
+				secede_province = ETH
+			}
+		}
+		national_unity = 20
+		form_government_in_exile = no
+		capital = 9943
+		any_owned = {
+			limit = {
+				ETH = { faction = allies }
+				controller = { faction = allies }
+			}
+			change_controller = ETH
+		}
+		any_owned = {
+			limit = {
+				ETH = { faction = comintern }
+				controller = { faction = comintern }
+			}
+			change_controller = ETH
+		}
+	}
+}
+
+# Philippines - Manila
+country_event = {
+	id = 95172
+	trigger = {
+		tag = PHI
+		government_in_exile = yes
+		or = {
+			6142 = { controller = { tag = PHI } }
+			and = {
+				faction = allies
+				6142 = { controller = { faction = allies } }
+			}
+			and = {
+				faction = comintern
+				6142 = { controller = { faction = comintern } }
+			}
+		}
+		# Clark Field
+		6124 = {
+			or = {
+				controller = { tag = PHI }
+				and = {
+					PHI = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					PHI = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = PHI }
+					owner = { not = { war_with = PHI } }
+				}
+			}
+		}
+		# Cebu
+		6254 = {
+			or = {
+				controller = { tag = PHI }
+				and = {
+					PHI = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					PHI = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = PHI }
+					owner = { not = { war_with = PHI } }
+				}
+			}
+		}
+		# Davao
+		6326 = {
+			or = {
+				controller = { tag = PHI }
+				and = {
+					PHI = { faction = allies }
+					controller = { faction = allies }
+				}
+				and = {
+					PHI = { faction = comintern }
+					controller = { faction = comintern }
+				}
+				and = {
+					not = { owned_by = PHI }
+					owner = { not = { war_with = PHI } }
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95160"
+	desc = "EVTDESC95160"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95160"
+		# Its land back from its enemies where its side holds it, and its capital from whoever owns it: a government
+		# partitioned or annexed away owns nothing else. Not its cores its own side owns otherwise - Dalmatia with Italy,
+		# French land with Britain - which the peace treaties and the Potsdam conference settle
+		any_country = {
+			limit = {
+				war_with = PHI
+			}
+			any_owned = {
+				limit = {
+					is_core = PHI
+					or = {
+						and = {
+							PHI = { faction = allies }
+							controller = { faction = allies }
+						}
+						and = {
+							PHI = { faction = comintern }
+							controller = { faction = comintern }
+						}
+					}
+				}
+				secede_province = PHI
+			}
+		}
+		any_country = {
+			limit = {
+				owns = 6142
+			}
+			any_owned = {
+				limit = {
+					province_id = 6142
+				}
+				secede_province = PHI
+			}
+		}
+		national_unity = 20
+		form_government_in_exile = no
+		capital = 6142
+		any_owned = {
+			limit = {
+				PHI = { faction = allies }
+				controller = { faction = allies }
+			}
+			change_controller = PHI
+		}
+		any_owned = {
+			limit = {
+				PHI = { faction = comintern }
+				controller = { faction = comintern }
+			}
+			change_controller = PHI
+		}
+	}
+}
+
+# The landless exiles' returns, asked of the holder of the capital
+# France, for the holder of its capital
+country_event = {
+	id = 95191
+	trigger = {
+		controls = 2613
+		# In a faction and not at war with the exile, which has none: it left its own with its last province
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			war_with = FRA
+		}
+		FRA = {
+			exists = no
+			government_in_exile = yes
+			# Versailles
+			2743 = {
+				or = {
+					controller = { tag = FRA }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = FRA }
+						owner = { not = { war_with = FRA } }
+					}
+				}
+			}
+			# Bordeaux
+			3479 = {
+				or = {
+					controller = { tag = FRA }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = FRA }
+						owner = { not = { war_with = FRA } }
+					}
+				}
+			}
+			# Rouen
+			2484 = {
+				or = {
+					controller = { tag = FRA }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = FRA }
+						owner = { not = { war_with = FRA } }
+					}
+				}
+			}
+			# Brest
+			2605 = {
+				or = {
+					controller = { tag = FRA }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = FRA }
+						owner = { not = { war_with = FRA } }
+					}
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95191"
+	desc = "EVTDESC95191"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95191"
+		# Its capital, from this country or whoever else owns it, so that it owns land again
+		any_owned = {
+			limit = {
+				province_id = 2613
+			}
+			secede_province = FRA
+		}
+		any_country = {
+			limit = {
+				owns = 2613
+				not = {
+					tag = FRA
+				}
+			}
+			any_owned = {
+				limit = {
+					province_id = 2613
+				}
+				secede_province = FRA
+			}
+		}
+		# Then into this country's faction, which 95160's trigger and limits ask of it
+		any_country = {
+			limit = {
+				tag = FRA
+				THIS = {
+					faction = allies
+				}
+			}
+			join_faction = allies
+		}
+		any_country = {
+			limit = {
+				tag = FRA
+				THIS = {
+					faction = comintern
+				}
+			}
+			join_faction = comintern
+		}
+		FRA = {
+			country_event = 95160
+		}
+	}
+}
+
+# Poland, for the holder of its capital
+country_event = {
+	id = 95192
+	trigger = {
+		controls = 1928
+		# In a faction and not at war with the exile, which has none: it left its own with its last province
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			war_with = POL
+		}
+		POL = {
+			exists = no
+			government_in_exile = yes
+			# Danzig
+			1626 = {
+				or = {
+					controller = { tag = POL }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = POL }
+						owner = { not = { war_with = POL } }
+					}
+				}
+			}
+			# Krakow
+			2445 = {
+				or = {
+					controller = { tag = POL }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = POL }
+						owner = { not = { war_with = POL } }
+					}
+				}
+			}
+			# Lodz
+			2040 = {
+				or = {
+					controller = { tag = POL }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = POL }
+						owner = { not = { war_with = POL } }
+					}
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95191"
+	desc = "EVTDESC95191"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95191"
+		# Its capital, from this country or whoever else owns it, so that it owns land again
+		any_owned = {
+			limit = {
+				province_id = 1928
+			}
+			secede_province = POL
+		}
+		any_country = {
+			limit = {
+				owns = 1928
+				not = {
+					tag = POL
+				}
+			}
+			any_owned = {
+				limit = {
+					province_id = 1928
+				}
+				secede_province = POL
+			}
+		}
+		# Then into this country's faction, which 95161's trigger and limits ask of it
+		any_country = {
+			limit = {
+				tag = POL
+				THIS = {
+					faction = allies
+				}
+			}
+			join_faction = allies
+		}
+		any_country = {
+			limit = {
+				tag = POL
+				THIS = {
+					faction = comintern
+				}
+			}
+			join_faction = comintern
+		}
+		POL = {
+			country_event = 95161
+		}
+	}
+}
+
+# Netherlands, for the holder of its capital
+country_event = {
+	id = 95193
+	trigger = {
+		controls = 1910
+		# In a faction and not at war with the exile, which has none: it left its own with its last province
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			war_with = HOL
+		}
+		HOL = {
+			exists = no
+			government_in_exile = yes
+			# Rotterdam
+			2081 = {
+				or = {
+					controller = { tag = HOL }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = HOL }
+						owner = { not = { war_with = HOL } }
+					}
+				}
+			}
+			# Utrecht
+			1966 = {
+				or = {
+					controller = { tag = HOL }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = HOL }
+						owner = { not = { war_with = HOL } }
+					}
+				}
+			}
+			# Den Haag
+			2022 = {
+				or = {
+					controller = { tag = HOL }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = HOL }
+						owner = { not = { war_with = HOL } }
+					}
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95191"
+	desc = "EVTDESC95191"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95191"
+		# Its capital, from this country or whoever else owns it, so that it owns land again
+		any_owned = {
+			limit = {
+				province_id = 1910
+			}
+			secede_province = HOL
+		}
+		any_country = {
+			limit = {
+				owns = 1910
+				not = {
+					tag = HOL
+				}
+			}
+			any_owned = {
+				limit = {
+					province_id = 1910
+				}
+				secede_province = HOL
+			}
+		}
+		# Then into this country's faction, which 95162's trigger and limits ask of it
+		any_country = {
+			limit = {
+				tag = HOL
+				THIS = {
+					faction = allies
+				}
+			}
+			join_faction = allies
+		}
+		any_country = {
+			limit = {
+				tag = HOL
+				THIS = {
+					faction = comintern
+				}
+			}
+			join_faction = comintern
+		}
+		HOL = {
+			country_event = 95162
+		}
+	}
+}
+
+# Belgium, for the holder of its capital
+country_event = {
+	id = 95194
+	trigger = {
+		controls = 2311
+		# In a faction and not at war with the exile, which has none: it left its own with its last province
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			war_with = BEL
+		}
+		BEL = {
+			exists = no
+			government_in_exile = yes
+			# Antwerpen
+			2197 = {
+				or = {
+					controller = { tag = BEL }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = BEL }
+						owner = { not = { war_with = BEL } }
+					}
+				}
+			}
+			# Gent
+			2196 = {
+				or = {
+					controller = { tag = BEL }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = BEL }
+						owner = { not = { war_with = BEL } }
+					}
+				}
+			}
+			# Liege
+			2312 = {
+				or = {
+					controller = { tag = BEL }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = BEL }
+						owner = { not = { war_with = BEL } }
+					}
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95191"
+	desc = "EVTDESC95191"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95191"
+		# Its capital, from this country or whoever else owns it, so that it owns land again
+		any_owned = {
+			limit = {
+				province_id = 2311
+			}
+			secede_province = BEL
+		}
+		any_country = {
+			limit = {
+				owns = 2311
+				not = {
+					tag = BEL
+				}
+			}
+			any_owned = {
+				limit = {
+					province_id = 2311
+				}
+				secede_province = BEL
+			}
+		}
+		# Then into this country's faction, which 95163's trigger and limits ask of it
+		any_country = {
+			limit = {
+				tag = BEL
+				THIS = {
+					faction = allies
+				}
+			}
+			join_faction = allies
+		}
+		any_country = {
+			limit = {
+				tag = BEL
+				THIS = {
+					faction = comintern
+				}
+			}
+			join_faction = comintern
+		}
+		BEL = {
+			country_event = 95163
+		}
+	}
+}
+
+# Luxembourg, for the holder of its capital
+country_event = {
+	id = 95195
+	trigger = {
+		controls = 2429
+		# In a faction and not at war with the exile, which has none: it left its own with its last province
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			war_with = LUX
+		}
+		LUX = {
+			exists = no
+			government_in_exile = yes
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95191"
+	desc = "EVTDESC95191"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95191"
+		# Its capital, from this country or whoever else owns it, so that it owns land again
+		any_owned = {
+			limit = {
+				province_id = 2429
+			}
+			secede_province = LUX
+		}
+		any_country = {
+			limit = {
+				owns = 2429
+				not = {
+					tag = LUX
+				}
+			}
+			any_owned = {
+				limit = {
+					province_id = 2429
+				}
+				secede_province = LUX
+			}
+		}
+		# Then into this country's faction, which 95164's trigger and limits ask of it
+		any_country = {
+			limit = {
+				tag = LUX
+				THIS = {
+					faction = allies
+				}
+			}
+			join_faction = allies
+		}
+		any_country = {
+			limit = {
+				tag = LUX
+				THIS = {
+					faction = comintern
+				}
+			}
+			join_faction = comintern
+		}
+		LUX = {
+			country_event = 95164
+		}
+	}
+}
+
+# Denmark, for the holder of its capital
+country_event = {
+	id = 95196
+	trigger = {
+		controls = 1482
+		# In a faction and not at war with the exile, which has none: it left its own with its last province
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			war_with = DEN
+		}
+		DEN = {
+			exists = no
+			government_in_exile = yes
+			# Odense
+			1391 = {
+				or = {
+					controller = { tag = DEN }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = DEN }
+						owner = { not = { war_with = DEN } }
+					}
+				}
+			}
+			# Arhus
+			1301 = {
+				or = {
+					controller = { tag = DEN }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = DEN }
+						owner = { not = { war_with = DEN } }
+					}
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95191"
+	desc = "EVTDESC95191"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95191"
+		# Its capital, from this country or whoever else owns it, so that it owns land again
+		any_owned = {
+			limit = {
+				province_id = 1482
+			}
+			secede_province = DEN
+		}
+		any_country = {
+			limit = {
+				owns = 1482
+				not = {
+					tag = DEN
+				}
+			}
+			any_owned = {
+				limit = {
+					province_id = 1482
+				}
+				secede_province = DEN
+			}
+		}
+		# Then into this country's faction, which 95165's trigger and limits ask of it
+		any_country = {
+			limit = {
+				tag = DEN
+				THIS = {
+					faction = allies
+				}
+			}
+			join_faction = allies
+		}
+		any_country = {
+			limit = {
+				tag = DEN
+				THIS = {
+					faction = comintern
+				}
+			}
+			join_faction = comintern
+		}
+		DEN = {
+			country_event = 95165
+		}
+	}
+}
+
+# Norway, for the holder of its capital
+country_event = {
+	id = 95197
+	trigger = {
+		controls = 812
+		# In a faction and not at war with the exile, which has none: it left its own with its last province
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			war_with = NOR
+		}
+		NOR = {
+			exists = no
+			government_in_exile = yes
+			# Bergen
+			808 = {
+				or = {
+					controller = { tag = NOR }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = NOR }
+						owner = { not = { war_with = NOR } }
+					}
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95191"
+	desc = "EVTDESC95191"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95191"
+		# Its capital, from this country or whoever else owns it, so that it owns land again
+		any_owned = {
+			limit = {
+				province_id = 812
+			}
+			secede_province = NOR
+		}
+		any_country = {
+			limit = {
+				owns = 812
+				not = {
+					tag = NOR
+				}
+			}
+			any_owned = {
+				limit = {
+					province_id = 812
+				}
+				secede_province = NOR
+			}
+		}
+		# Then into this country's faction, which 95166's trigger and limits ask of it
+		any_country = {
+			limit = {
+				tag = NOR
+				THIS = {
+					faction = allies
+				}
+			}
+			join_faction = allies
+		}
+		any_country = {
+			limit = {
+				tag = NOR
+				THIS = {
+					faction = comintern
+				}
+			}
+			join_faction = comintern
+		}
+		NOR = {
+			country_event = 95166
+		}
+	}
+}
+
+# Greece, for the holder of its capital
+country_event = {
+	id = 95198
+	trigger = {
+		controls = 5076
+		# In a faction and not at war with the exile, which has none: it left its own with its last province
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			war_with = GRE
+		}
+		GRE = {
+			exists = no
+			government_in_exile = yes
+			# Patra
+			5106 = {
+				or = {
+					controller = { tag = GRE }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = GRE }
+						owner = { not = { war_with = GRE } }
+					}
+				}
+			}
+			# Irakleio
+			5381 = {
+				or = {
+					controller = { tag = GRE }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = GRE }
+						owner = { not = { war_with = GRE } }
+					}
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95191"
+	desc = "EVTDESC95191"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95191"
+		# Its capital, from this country or whoever else owns it, so that it owns land again
+		any_owned = {
+			limit = {
+				province_id = 5076
+			}
+			secede_province = GRE
+		}
+		any_country = {
+			limit = {
+				owns = 5076
+				not = {
+					tag = GRE
+				}
+			}
+			any_owned = {
+				limit = {
+					province_id = 5076
+				}
+				secede_province = GRE
+			}
+		}
+		# Then into this country's faction, which 95167's trigger and limits ask of it
+		any_country = {
+			limit = {
+				tag = GRE
+				THIS = {
+					faction = allies
+				}
+			}
+			join_faction = allies
+		}
+		any_country = {
+			limit = {
+				tag = GRE
+				THIS = {
+					faction = comintern
+				}
+			}
+			join_faction = comintern
+		}
+		GRE = {
+			country_event = 95167
+		}
+	}
+}
+
+# Yugoslavia, for the holder of its capital
+country_event = {
+	id = 95199
+	trigger = {
+		controls = 3912
+		# In a faction and not at war with the exile, which has none: it left its own with its last province
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			war_with = YUG
+		}
+		YUG = {
+			exists = no
+			government_in_exile = yes
+			# Zagreb
+			3633 = {
+				or = {
+					controller = { tag = YUG }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = YUG }
+						owner = { not = { war_with = YUG } }
+					}
+				}
+			}
+			# Skopje
+			4555 = {
+				or = {
+					controller = { tag = YUG }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = YUG }
+						owner = { not = { war_with = YUG } }
+					}
+				}
+			}
+			# Split
+			4236 = {
+				or = {
+					controller = { tag = YUG }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = YUG }
+						owner = { not = { war_with = YUG } }
+					}
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95191"
+	desc = "EVTDESC95191"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95191"
+		# Its capital, from this country or whoever else owns it, so that it owns land again
+		any_owned = {
+			limit = {
+				province_id = 3912
+			}
+			secede_province = YUG
+		}
+		any_country = {
+			limit = {
+				owns = 3912
+				not = {
+					tag = YUG
+				}
+			}
+			any_owned = {
+				limit = {
+					province_id = 3912
+				}
+				secede_province = YUG
+			}
+		}
+		# Then into this country's faction, which 95168's trigger and limits ask of it
+		any_country = {
+			limit = {
+				tag = YUG
+				THIS = {
+					faction = allies
+				}
+			}
+			join_faction = allies
+		}
+		any_country = {
+			limit = {
+				tag = YUG
+				THIS = {
+					faction = comintern
+				}
+			}
+			join_faction = comintern
+		}
+		YUG = {
+			country_event = 95168
+		}
+	}
+}
+
+# Czechoslovakia, for the holder of its capital
+country_event = {
+	id = 95200
+	trigger = {
+		controls = 2562
+		# In a faction and not at war with the exile, which has none: it left its own with its last province
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			war_with = CZE
+		}
+		CZE = {
+			exists = no
+			government_in_exile = yes
+			# Bratislava
+			3027 = {
+				or = {
+					controller = { tag = CZE }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = CZE }
+						owner = { not = { war_with = CZE } }
+					}
+				}
+			}
+			# Plzen
+			2626 = {
+				or = {
+					controller = { tag = CZE }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = CZE }
+						owner = { not = { war_with = CZE } }
+					}
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95191"
+	desc = "EVTDESC95191"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95191"
+		# Its capital, from this country or whoever else owns it, so that it owns land again
+		any_owned = {
+			limit = {
+				province_id = 2562
+			}
+			secede_province = CZE
+		}
+		any_country = {
+			limit = {
+				owns = 2562
+				not = {
+					tag = CZE
+				}
+			}
+			any_owned = {
+				limit = {
+					province_id = 2562
+				}
+				secede_province = CZE
+			}
+		}
+		# Then into this country's faction, which 95169's trigger and limits ask of it
+		any_country = {
+			limit = {
+				tag = CZE
+				THIS = {
+					faction = allies
+				}
+			}
+			join_faction = allies
+		}
+		any_country = {
+			limit = {
+				tag = CZE
+				THIS = {
+					faction = comintern
+				}
+			}
+			join_faction = comintern
+		}
+		CZE = {
+			country_event = 95169
+		}
+	}
+}
+
+# Albania, for the holder of its capital
+country_event = {
+	id = 95201
+	trigger = {
+		controls = 4663
+		# In a faction and not at war with the exile, which has none: it left its own with its last province
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			war_with = ALB
+		}
+		ALB = {
+			exists = no
+			government_in_exile = yes
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95191"
+	desc = "EVTDESC95191"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95191"
+		# Its capital, from this country or whoever else owns it, so that it owns land again
+		any_owned = {
+			limit = {
+				province_id = 4663
+			}
+			secede_province = ALB
+		}
+		any_country = {
+			limit = {
+				owns = 4663
+				not = {
+					tag = ALB
+				}
+			}
+			any_owned = {
+				limit = {
+					province_id = 4663
+				}
+				secede_province = ALB
+			}
+		}
+		# Then into this country's faction, which 95170's trigger and limits ask of it
+		any_country = {
+			limit = {
+				tag = ALB
+				THIS = {
+					faction = allies
+				}
+			}
+			join_faction = allies
+		}
+		any_country = {
+			limit = {
+				tag = ALB
+				THIS = {
+					faction = comintern
+				}
+			}
+			join_faction = comintern
+		}
+		ALB = {
+			country_event = 95170
+		}
+	}
+}
+
+# Ethiopia, for the holder of its capital
+country_event = {
+	id = 95202
+	trigger = {
+		controls = 9943
+		# In a faction and not at war with the exile, which has none: it left its own with its last province
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			war_with = ETH
+		}
+		ETH = {
+			exists = no
+			government_in_exile = yes
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95191"
+	desc = "EVTDESC95191"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95191"
+		# Its capital, from this country or whoever else owns it, so that it owns land again
+		any_owned = {
+			limit = {
+				province_id = 9943
+			}
+			secede_province = ETH
+		}
+		any_country = {
+			limit = {
+				owns = 9943
+				not = {
+					tag = ETH
+				}
+			}
+			any_owned = {
+				limit = {
+					province_id = 9943
+				}
+				secede_province = ETH
+			}
+		}
+		# Then into this country's faction, which 95171's trigger and limits ask of it
+		any_country = {
+			limit = {
+				tag = ETH
+				THIS = {
+					faction = allies
+				}
+			}
+			join_faction = allies
+		}
+		any_country = {
+			limit = {
+				tag = ETH
+				THIS = {
+					faction = comintern
+				}
+			}
+			join_faction = comintern
+		}
+		ETH = {
+			country_event = 95171
+		}
+	}
+}
+
+# Philippines, for the holder of its capital
+country_event = {
+	id = 95203
+	trigger = {
+		controls = 6142
+		# In a faction and not at war with the exile, which has none: it left its own with its last province
+		or = {
+			faction = allies
+			faction = comintern
+		}
+		not = {
+			war_with = PHI
+		}
+		PHI = {
+			exists = no
+			government_in_exile = yes
+			# Clark Field
+			6124 = {
+				or = {
+					controller = { tag = PHI }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = PHI }
+						owner = { not = { war_with = PHI } }
+					}
+				}
+			}
+			# Cebu
+			6254 = {
+				or = {
+					controller = { tag = PHI }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = PHI }
+						owner = { not = { war_with = PHI } }
+					}
+				}
+			}
+			# Davao
+			6326 = {
+				or = {
+					controller = { tag = PHI }
+					and = {
+						THIS = { faction = allies }
+						controller = { faction = allies }
+					}
+					and = {
+						THIS = { faction = comintern }
+						controller = { faction = comintern }
+					}
+					and = {
+						not = { owned_by = PHI }
+						owner = { not = { war_with = PHI } }
+					}
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME95191"
+	desc = "EVTDESC95191"
+	picture = "liberator"
+	option = {
+		name = "EVTOPTA95191"
+		# Its capital, from this country or whoever else owns it, so that it owns land again
+		any_owned = {
+			limit = {
+				province_id = 6142
+			}
+			secede_province = PHI
+		}
+		any_country = {
+			limit = {
+				owns = 6142
+				not = {
+					tag = PHI
+				}
+			}
+			any_owned = {
+				limit = {
+					province_id = 6142
+				}
+				secede_province = PHI
+			}
+		}
+		# Then into this country's faction, which 95172's trigger and limits ask of it
+		any_country = {
+			limit = {
+				tag = PHI
+				THIS = {
+					faction = allies
+				}
+			}
+			join_faction = allies
+		}
+		any_country = {
+			limit = {
+				tag = PHI
+				THIS = {
+					faction = comintern
+				}
+			}
+			join_faction = comintern
+		}
+		PHI = {
+			country_event = 95172
+		}
+	}
+}

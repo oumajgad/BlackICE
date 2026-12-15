@@ -1,0 +1,403 @@
+diplomatic_decisions = {
+	###############
+	# FRG and DDR #
+	###############
+	### Case 1. The occupation zones ###
+	# Germany beaten, its zones are owned by the occupiers (events/cb_types.txt: 95152 and 95252 where Yalta is honoured,
+	# 95154's second option, 95156 where there was no Yalta, 95159 the other side's at a Yalta rush) and released four
+	# years on, as the two German states were founded in 1949: each occupier is given germany_occupation for that long,
+	# as no effect fires an event after a delay. These were taken at once, East Germany by whoever owned Berlin, West
+	# Germany by whoever owned Bonn - so the British and French zones stayed British and French
+	# The Soviet zone: East Germany, the Soviet Union's puppet, in the Comintern with it
+	division_germany_comintern = {
+		potential = {
+			tag = SOV
+			has_country_flag = germany_occupier
+			any_owned_province = {
+				is_core = DDR
+			}
+		}
+		allow = {
+			not = {
+				has_country_modifier = germany_occupation
+			}
+		}
+		effect = {
+			# release_vassal asks the Soviet Union to own Berlin, East Germany's capital: where the West held it at the
+			# surrender (95154's second option, 95156) it did nothing, and the flag, cleared first, took this away for good.
+			# release and create_vassal ask no capital, as 48888 makes the RSI (events/RSI-events.txt)
+			release_vassal = DDR
+			release = DDR
+			create_vassal = DDR
+			DDR = {
+				manpower = 100
+			}
+			# Into the Comintern where the Soviet Union stands in it, as North Korea is (common/cb_types.txt, liberate_asia)
+			any_country = {
+				limit = {
+					tag = DDR
+					THIS = {
+						faction = comintern
+					}
+				}
+				join_faction = comintern
+			}
+			# Done once East Germany exists
+			any_country = {
+				limit = {
+					tag = DDR
+					exists = DDR
+				}
+				SOV = {
+					clr_country_flag = germany_occupier
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	# The Western zones: each occupier releases West Germany with its own zone, and the first founds it. France may
+	# still be in exile, as it is given its zones (events/cb_types.txt): it releases all the same - waiting for it to come
+	# home would keep its zone French for as long as Paris is held by another faction
+	division_germany_allies = {
+		potential = {
+			or = {
+				tag = USA
+				tag = ENG
+				tag = FRA
+			}
+			has_country_flag = germany_occupier
+			any_owned_province = {
+				is_core = DFR
+			}
+		}
+		allow = {
+			not = {
+				has_country_modifier = germany_occupation
+			}
+		}
+		effect = {
+			clr_country_flag = germany_occupier
+			release = DFR
+			any_country = {
+				limit = {
+					tag = DFR
+					not = {
+						has_global_flag = west_germany_founded
+					}
+				}
+				manpower = 200
+				social_conservative = {
+					popularity = 20
+				}
+				do_election = DFR
+			}
+			any_country = {
+				limit = {
+					tag = DFR
+					THIS = {
+						faction = allies
+					}
+				}
+				join_faction = allies
+			}
+			set_global_flag = west_germany_founded
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	### Case 2. GER is a part of the Comintern faction ###
+	# Germany the Soviet Union's puppet, as only the Soviet rush at Yalta makes it (events/WarGoals.txt 94506, the puppet goal
+	# in common/cb_types.txt): East Germany is made of it once the occupation's four years have run, as West Germany is of
+	# the Western zones (events/cb_types.txt 95159), and is the Soviet Union's puppet, as division_germany_comintern makes
+	# it. This was taken the day Germany surrendered, put East German cores on all Germany owned, and had East Germany
+	# inherit it - the West, Austria, Bohemia, Alsace, Trieste - and, standing alone in the Comintern, free and keep as its
+	# own puppets the countries whose capitals it now owned
+	commie_germany = {
+		potential = {
+			tag = GER
+			faction = comintern
+		}
+		allow = {
+			is_subject = yes
+			# Given by the puppet goal at the rush, as 95154's second option gives it for free_germany
+			not = {
+				has_country_modifier = germany_occupation
+			}
+		}
+		effect = {
+			# Germany in its 1937 borders alone, the four regions of its liberation decisions
+			any_owned = {
+				limit = {
+					or = {
+						region = west_germany_region
+						region = east_germany_region
+						region = north_germany_region
+						region = polish_soviet_region
+					}
+				}
+				add_core = DDR
+			}
+			# Anything Germany owns beyond them to the Soviet Union, for its liberation decisions, not to East Germany.
+			# Nothing at the rush, whose 95159 gave it away already
+			any_owned = {
+				limit = {
+					not = {
+						region = west_germany_region
+						region = east_germany_region
+						region = north_germany_region
+						region = polish_soviet_region
+					}
+				}
+				secede_province = SOV
+			}
+			release = DDR
+			DDR = {
+				inherit = GER
+				manpower = 300
+				join_faction = comintern
+			}
+			# The Soviet Union's puppet: released by its puppet Germany, East Germany stood alone
+			SOV = {
+				create_vassal = DDR
+			}
+			any_owned = {
+				limit = {
+					is_core = GER
+				}
+				remove_core = GER
+			}
+			any_country = {
+				any_owned = {
+					limit = {
+						is_core = GER
+					}
+					remove_core = GER
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	### Case 3. GER is a part of the allies faction ###
+	free_germany = {
+		potential = {
+			tag = GER
+			faction = allies
+			OR = {
+
+				not = {
+					has_global_flag = restore_weimar_republic
+				}
+				ai = yes
+			}
+		}
+		allow = {
+			is_subject = yes
+			# Four years on where the West kept Germany whole at Yalta (events/cb_types.txt 95154), as the zones are
+			not = {
+				has_country_modifier = germany_occupation
+			}
+		}
+		effect = {
+			### BRD cliams ###
+			west_germany_region   = {
+				add_core = DFR
+			}
+			east_germany_region   = {
+				add_core = DFR
+			}
+			# DDR provinces
+			polish_germany_region = {
+				add_core = DFR
+			}
+			# Silesia-Pomerania
+			polish_soviet_region  = {
+				add_core = DFR
+			}
+			# Southern East Prussia
+			north_germany_region  = {
+				add_core = DFR
+			}
+			# Northern East Prussia
+			release = DFR
+			DFR = {
+				inherit = GER
+				manpower = 300
+				join_faction = allies
+				social_conservative = {
+					popularity = 20
+				}
+				do_election = DFR
+			}
+			any_owned = {
+				limit = {
+					is_core = GER
+				}
+				remove_core = GER
+			}
+			any_country = {
+				any_owned = {
+					limit = {
+						is_core = GER
+					}
+					remove_core = GER
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+
+	###########
+	# Austria #
+	###########
+	# Its zones are owned by the occupiers with Germany's (events/cb_types.txt 95252, 95154, 95156) and given back ten
+	# years on, as by the State Treaty of May 1955: each occupier is given austria_occupation for that long. Every
+	# occupier releases Austria with its own zone. The first decides where Austria stands: neutral, as it was, where an
+	# occupier still holding part of it shares no faction with it, or it is in none; otherwise in its faction - in the
+	# Comintern as its puppet. The liberation decisions leave Austria to this (austria_zones). France releases its zone
+	# from exile too, as West Germany above
+	austria_state_treaty = {
+		potential = {
+			has_country_flag = austria_occupier
+			not = {
+				tag = AUS
+			}
+			any_owned_province = {
+				region = austria_region
+			}
+		}
+		allow = {
+			not = {
+				has_country_modifier = austria_occupation
+			}
+		}
+		effect = {
+			clr_country_flag = austria_occupier
+			# release hands over every Austrian core: not South Tyrol, Italian since 1919, and all of Austria's own
+			any_owned = {
+				limit = {
+					is_core = AUS
+					not = {
+						region = austria_region
+					}
+				}
+				remove_core = AUS
+			}
+			any_owned = {
+				limit = {
+					region = austria_region
+				}
+				add_core = AUS
+			}
+			# The others still holding part of Austria, as any_country never visits THIS
+			any_country = {
+				limit = {
+					not = {
+						has_global_flag = austria_restored
+					}
+					has_country_flag = austria_occupier
+					any_owned_province = {
+						region = austria_region
+					}
+					not = {
+						faction = THIS
+					}
+				}
+				set_global_flag = austria_neutral
+			}
+			release = AUS
+			any_country = {
+				limit = {
+					tag = AUS
+					not = {
+						has_global_flag = austria_restored
+					}
+				}
+				# Political purge of Fascist, as liberation_allies_AUS has it #
+				# NS shattered into SD
+				national_socialist = {
+					organisation = -40
+					popularity = -30
+				}
+				social_democrat = {
+					organisation = 10
+					popularity = 15
+				}
+				# FA shattered into liberals
+				fascistic = {
+					organisation = -40
+					popularity = -30
+				}
+				market_liberal = {
+					organisation = 10
+					popularity = 10
+				}
+				social_liberal = {
+					organisation = 10
+					popularity = 15
+				}
+				# PA shattered into SC
+				paternal_autocrat = {
+					organisation = -40
+					popularity = -30
+				}
+				social_conservative = {
+					organisation = 20
+					popularity = 30
+				}
+			}
+			any_country = {
+				limit = {
+					tag = AUS
+					not = {
+						has_global_flag = austria_restored
+						has_global_flag = austria_neutral
+					}
+					THIS = {
+						faction = comintern
+					}
+				}
+				THIS = {
+					create_vassal = AUS
+				}
+				join_faction = comintern
+			}
+			any_country = {
+				limit = {
+					tag = AUS
+					not = {
+						has_global_flag = austria_restored
+						has_global_flag = austria_neutral
+					}
+					THIS = {
+						faction = allies
+					}
+				}
+				join_faction = allies
+			}
+			any_country = {
+				limit = {
+					tag = AUS
+					not = {
+						has_global_flag = austria_restored
+						has_global_flag = austria_neutral
+					}
+					THIS = {
+						faction = axis
+					}
+				}
+				join_faction = axis
+			}
+			set_global_flag = austria_restored
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+}

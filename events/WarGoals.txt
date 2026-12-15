@@ -186,6 +186,12 @@ country_event = {
 			factor = 100
 		}
 		set_country_flag = yalta_conference
+		# The historical agreement, apart from the Soviet rush (94506), which sets yalta_conference too: asked by
+		# 95154 when Germany surrenders to the Western Allies first (events/cb_types.txt)
+		set_country_flag = yalta_historical
+		# The Oder-Neisse line, which the second option leaves out: 95154's first option applies it (95155) where
+		# this goal is never enforced
+		set_country_flag = yalta_oder_neisse
 		SOV = {
 			add_wargoal = {
 				target = GER
@@ -205,6 +211,7 @@ country_event = {
 	}
 	option = {
 		name = "EVTOPTB94505"
+		set_country_flag = yalta_historical
 		SOV = {
 			add_wargoal = {
 				target = GER
@@ -229,6 +236,18 @@ country_event = {
 			factor = 100
 		}
 		set_country_flag = yalta_conference
+		# Germany's conquests given back at a Soviet victory, as Britain's own goal gives them back at a Western one: enforced
+		# before the puppet goal (peace_order), it releases what Germany annexed and notes who holds what of it
+		# (common/cb_types.txt). Britain's goal is in its own war with Germany, which Germany leaves as the Soviet puppet:
+		# East Germany inherited Austria, Bohemia and Alsace with the rest
+		SOV = {
+			add_wargoal = {
+				target = GER
+				war_goal = {
+					casus_belli = liberate_europe
+				}
+			}
+		}
 		SOV = {
 			add_wargoal = {
 				target = GER
@@ -238,24 +257,44 @@ country_event = {
 			}
 		}
 		SOV = {
+			# Lets the puppet goal on Germany past its is_valid, which refuses the majors (common/cb_types.txt)
+			set_country_flag = yalta_rush
 			add_wargoal = {
 				target = GER
 				war_goal = {
 					casus_belli = puppet
 				}
 			}
+			# Only add_wargoal asks is_valid: cleared again so nothing else can puppet Germany
+			clr_country_flag = yalta_rush
 		}
 	}
 	option = {
 		name = "EVTOPTB94505"
 		set_country_flag = yalta_conference
+		# Germany's conquests given back at a Soviet victory, as Britain's own goal gives them back at a Western one: enforced
+		# before the puppet goal (peace_order), it releases what Germany annexed and notes who holds what of it
+		# (common/cb_types.txt). Britain's goal is in its own war with Germany, which Germany leaves as the Soviet puppet:
+		# East Germany inherited Austria, Bohemia and Alsace with the rest
 		SOV = {
+			add_wargoal = {
+				target = GER
+				war_goal = {
+					casus_belli = liberate_europe
+				}
+			}
+		}
+		SOV = {
+			# Lets the puppet goal on Germany past its is_valid, which refuses the majors (common/cb_types.txt)
+			set_country_flag = yalta_rush
 			add_wargoal = {
 				target = GER
 				war_goal = {
 					casus_belli = puppet
 				}
 			}
+			# Only add_wargoal asks is_valid: cleared again so nothing else can puppet Germany
+			clr_country_flag = yalta_rush
 		}
 		eastern_poland = {
 			remove_core = SOV
@@ -279,7 +318,8 @@ country_event = {
 	major = yes
 	is_triggered_only = yes
 	title = "EVTNAME94507"
-	desc = "EVTDESC94504"
+	# The Yalta text 94506 shows too: EVTDESC94504 was never written, and showed as the key
+	desc = "EVTDESC94505"
 	picture = "ger_surrender"
 	option = {
 		name = "Take all Germany"
@@ -293,12 +333,16 @@ country_event = {
 			}
 		}
 		ENG = {
+			# Lets the puppet goal on Germany past its is_valid, which refuses the majors (common/cb_types.txt)
+			set_country_flag = yalta_rush
 			add_wargoal = {
 				target = GER
 				war_goal = {
 					casus_belli = puppet
 				}
 			}
+			# Only add_wargoal asks is_valid: cleared again so nothing else can puppet Germany
+			clr_country_flag = yalta_rush
 		}
 	}
 	option = {
@@ -308,12 +352,16 @@ country_event = {
 			factor = 100
 		}
 		ENG = {
+			# Lets the puppet goal on Germany past its is_valid, which refuses the majors (common/cb_types.txt)
+			set_country_flag = yalta_rush
 			add_wargoal = {
 				target = GER
 				war_goal = {
 					casus_belli = puppet
 				}
 			}
+			# Only add_wargoal asks is_valid: cleared again so nothing else can puppet Germany
+			clr_country_flag = yalta_rush
 		}
 		SOV = {
 			eastern_poland = {

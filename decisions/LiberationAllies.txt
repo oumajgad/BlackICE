@@ -1,5 +1,9 @@
 diplomatic_decisions = {
 	# Liberation - Allies #
+	# Taken by a power of the faction, never a puppet, nor East or West Germany: released by Germany in the Comintern,
+	# East Germany came to own the capitals Germany had annexed and made Luxembourg, Yugoslavia, Albania, Czechoslovakia
+	# and Austria its own puppets. A puppet could free a country as its own as well; East Germany is the Soviet
+	# Union's puppet now (FRG.txt), West Germany independent in the Allies
 	# The Important Majors! #
 	liberation_allies_ENG = {
 		potential = {
@@ -9,6 +13,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			1964 = {
 				controlled_by = THIS
@@ -39,6 +48,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			4530 = {
 				controlled_by = THIS
 			}
@@ -67,6 +81,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			5056 = {
 				controlled_by = THIS
@@ -111,6 +130,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			2613 = {
 				controlled_by = THIS
 			}
@@ -139,6 +163,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			4549 = {
 				controlled_by = THIS
@@ -220,6 +249,117 @@ diplomatic_decisions = {
 			factor = 1
 		}
 	}
+	liberation_allies_GER = {
+		potential = {
+			not = {
+				tag = GER
+			}
+			not = {
+				exists = GER
+			}
+			# Not where the zones are in charge of Germany (events/cb_types.txt): drawn, or settled by the West
+			# (division_of_germany, by 95152, 95156 and the rushes' 95159), kept whole as the victor's puppet (yalta_west_kept and
+			# restore_weimar_republic, 95154's second option and 95252's Weimar one), or due once the Oder-Neisse line is
+			# answered (oder_neisse_zones, by division_germany and 95154's first option). Their occupiers release East and
+			# West Germany (decisions/FRG.txt)
+			not = {
+				has_global_flag = division_of_germany
+				has_global_flag = yalta_west_kept
+				has_global_flag = restore_weimar_republic
+				has_global_flag = oder_neisse_zones
+			}
+			THIS = {
+				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
+			# Berlin still German land: the zones and decisions/FRG.txt's commie_germany and free_germany take every
+			# German core away, and a release gives nothing where there is none
+			1861 = {
+				is_core = GER
+				controlled_by = THIS
+			}
+		}
+		allow = {
+			has_global_flag = potsdam_conference
+			1861 = {
+				owned_by = THIS
+			}
+		}
+		effect = {
+			# Germany in its borders of 1937: the release hands over every German core THIS owns, and the event every one
+			# another owns, so the claims beyond them go first - Austria, the Sudetenland, South Tyrol, Alsace-Lorraine,
+			# Eupen, North Schleswig, Memel, Danzig and the Corridor. Walked from THIS too, as any_country never visits it
+			any_owned = {
+				limit = {
+					is_core = GER
+					not = {
+						region = west_germany_region
+						region = east_germany_region
+						region = north_germany_region
+						region = polish_soviet_region
+					}
+				}
+				remove_core = GER
+			}
+			any_country = {
+				any_owned = {
+					limit = {
+						is_core = GER
+						not = {
+							region = west_germany_region
+							region = east_germany_region
+							region = north_germany_region
+							region = polish_soviet_region
+						}
+					}
+					remove_core = GER
+				}
+			}
+			release = GER
+			GER = {
+				# Political purge of Fascist, as liberation_allies_ITA has it #
+				# NS shattered into SD
+				national_socialist = {
+					organisation = -40
+					popularity = -30
+				}
+				social_democrat = {
+					organisation = 10
+					popularity = 15
+				}
+				# FA shattered into liberals
+				fascistic = {
+					organisation = -40
+					popularity = -30
+				}
+				market_liberal = {
+					organisation = 10
+					popularity = 10
+				}
+				social_liberal = {
+					organisation = 10
+					popularity = 15
+				}
+				# PA shattered into SC
+				paternal_autocrat = {
+					organisation = -40
+					popularity = -30
+				}
+				social_conservative = {
+					organisation = 20
+					popularity = 30
+				}
+				country_event = 88401
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
 	# Northern Europe #
 	liberation_allies_DEN = {
 		potential = {
@@ -229,6 +369,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			1482 = {
 				controlled_by = THIS
@@ -259,6 +404,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			739 = {
 				controlled_by = THIS
 			}
@@ -287,6 +437,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			812 = {
 				controlled_by = THIS
@@ -317,6 +472,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			862 = {
 				controlled_by = THIS
 			}
@@ -346,6 +506,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			2311 = {
 				controlled_by = THIS
@@ -381,6 +546,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			1910 = {
 				controlled_by = THIS
 			}
@@ -409,6 +579,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			1563 = {
 				controlled_by = THIS
@@ -439,6 +614,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			2429 = {
 				controlled_by = THIS
 			}
@@ -468,8 +648,18 @@ diplomatic_decisions = {
 			not = {
 				exists = AUS
 			}
+			# Not where Austria was divided into zones with Germany: each occupier gives its zone back ten years on, and
+			# where they stand decides where Austria does (decisions/FRG.txt, austria_state_treaty)
+			not = {
+				has_global_flag = austria_zones
+			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			3026 = {
 				controlled_by = THIS
@@ -482,6 +672,12 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			# South Tyrol carries Austrian cores as well as Italian ones (history/provinces): 88401 and 88402 hand a
+			# liberated country every core of its anybody owns, and so took it from Italy. Italian since 1919, and
+			# Austria's claim given up by the Gruber-De Gasperi agreement of 1946
+			south_tyrol_region = {
+				remove_core = AUS
+			}
 			release = AUS
 			AUS = {
 				# Political purge of Fascist #
@@ -534,6 +730,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			2562 = {
 				controlled_by = THIS
 			}
@@ -562,6 +763,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			3164 = {
 				controlled_by = THIS
@@ -592,6 +798,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			1928 = {
 				controlled_by = THIS
 			}
@@ -620,6 +831,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			3917 = {
 				controlled_by = THIS
@@ -652,6 +868,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			3422 = {
 				controlled_by = THIS
 			}
@@ -681,6 +902,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			4644 = {
 				controlled_by = THIS
@@ -718,6 +944,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			4540 = {
 				controlled_by = THIS
@@ -825,6 +1056,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			4663 = {
 				controlled_by = THIS
 			}
@@ -855,6 +1091,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			4371 = {
 				controlled_by = THIS
@@ -936,6 +1177,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			5076 = {
 				controlled_by = THIS
 			}
@@ -966,6 +1212,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			3912 = {
 				controlled_by = THIS
@@ -999,6 +1250,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			9191 = {
 				controlled_by = THIS
 			}
@@ -1029,6 +1285,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			9213 = {
 				controlled_by = THIS
@@ -1061,6 +1322,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			9598 = {
 				controlled_by = THIS
 			}
@@ -1091,6 +1357,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			9158 = {
 				controlled_by = THIS
@@ -1128,6 +1399,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			9613 = {
 				controlled_by = THIS
 			}
@@ -1159,6 +1435,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			4619 = {
 				controlled_by = THIS
 			}
@@ -1189,6 +1470,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			9750 = {
 				controlled_by = THIS
@@ -1222,6 +1508,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			9472 = {
 				controlled_by = THIS
 			}
@@ -1253,6 +1544,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			9471 = {
 				controlled_by = THIS
 			}
@@ -1283,6 +1579,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			5494 = {
 				controlled_by = THIS
@@ -1316,6 +1617,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			8892 = {
 				controlled_by = THIS
 			}
@@ -1348,6 +1654,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			6142 = {
 				controlled_by = THIS
 			}
@@ -1378,6 +1689,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			6148 = {
 				controlled_by = THIS
@@ -1410,6 +1726,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			9952 = {
 				controlled_by = THIS
 			}
@@ -1441,12 +1762,21 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			9943 = {
 				controlled_by = THIS
 			}
 		}
 		allow = {
-			war = no
+			# At peace with Italy, not with all: Britain is at war to the end, and Ethiopia was freed in 1941. Italy, or an
+			# Italy that changed sides, gave it up (events/RSI-events.txt 48879)
+			not = {
+				war_with = ITA
+			}
 			9943 = {
 				owned_by = THIS
 			}
@@ -1471,6 +1801,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			8054 = {
 				controlled_by = THIS
@@ -1504,6 +1839,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			8007 = {
 				controlled_by = THIS
 			}
@@ -1534,6 +1874,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			8070 = {
 				controlled_by = THIS
@@ -1567,6 +1912,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			3342 = {
 				controlled_by = THIS
 			}
@@ -1597,6 +1947,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			7576 = {
 				controlled_by = THIS
@@ -1629,6 +1984,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			7721 = {
 				controlled_by = THIS
 			}
@@ -1659,6 +2019,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			7662 = {
 				controlled_by = THIS
@@ -1691,6 +2056,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			9713 = {
 				controlled_by = THIS
 			}
@@ -1721,6 +2091,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			7661 = {
 				controlled_by = THIS
@@ -1753,6 +2128,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			9714 = {
 				controlled_by = THIS
 			}
@@ -1783,6 +2163,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			9604 = {
 				controlled_by = THIS
@@ -1815,6 +2200,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			9739 = {
 				controlled_by = THIS
 			}
@@ -1846,6 +2236,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			7722 = {
 				controlled_by = THIS
 			}
@@ -1876,6 +2271,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			9699 = {
 				controlled_by = THIS
@@ -1909,6 +2309,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			7899 = {
 				controlled_by = THIS
 			}
@@ -1939,6 +2344,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			10151 = {
 				controlled_by = THIS
@@ -1971,6 +2381,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			10193 = {
 				controlled_by = THIS
 			}
@@ -2001,6 +2416,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			10336 = {
 				controlled_by = THIS
@@ -2033,6 +2453,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			9930 = {
 				controlled_by = THIS
 			}
@@ -2063,6 +2488,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			9974 = {
 				controlled_by = THIS
@@ -2095,6 +2525,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			10254 = {
 				controlled_by = THIS
 			}
@@ -2125,6 +2560,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			10079 = {
 				controlled_by = THIS
@@ -2157,6 +2597,11 @@ diplomatic_decisions = {
 			THIS = {
 				faction = allies
 			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
+			}
 			7893 = {
 				controlled_by = THIS
 			}
@@ -2187,6 +2632,11 @@ diplomatic_decisions = {
 			}
 			THIS = {
 				faction = allies
+			}
+			is_subject = no
+			not = {
+				tag = DDR
+				tag = DFR
 			}
 			9792 = {
 				controlled_by = THIS

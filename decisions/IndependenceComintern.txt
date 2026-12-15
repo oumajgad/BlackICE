@@ -1,0 +1,43 @@
+diplomatic_decisions = {
+	### Eastern Asia ###
+	independent_comintern_PRK = {
+		potential = {
+			has_global_flag = potsdam_conference
+
+			not = {
+				tag = KOR
+				tag = PRK
+			}
+			THIS = {
+				faction = comintern
+			}
+			owns = 5056
+
+			not = {
+				owns = 5116
+			}
+		}
+		allow  = {
+			war  = no
+			5056 = {
+				owned_by = THIS
+			}
+		}
+		effect = {
+			# The north alone: south_korea_region took PRK cores too, and 88402 hands a released country every core
+			# of its that anybody owns - the Korea the Allies released went with them
+			north_korea_region = {
+				add_core = PRK
+			}
+			release_vassal = PRK
+			PRK = {
+				manpower = 250
+				# 88402, the Comintern's liberation: 88401 is the Allies', and put North Korea in the Allies
+				country_event = 88402
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+}

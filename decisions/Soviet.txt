@@ -573,6 +573,7 @@ diplomatic_decisions = {
 			}
 		}
 		effect = {
+			set_country_flag = soviet_jap_war_declared
 			remove_country_modifier = soviet_japanese_neutrality
 			clr_country_flag = soviet_japanese_neutrality
 			JAP = {
@@ -581,10 +582,91 @@ diplomatic_decisions = {
 			JAP = {
 				clr_country_flag = soviet_japanese_neutrality
 			}
+			# The Allies' goals on Japan, not conquer: a Soviet victory enforced no goal of Japan's end - conquer's annexation
+			# put it in exile with a host, at war for good - where these free its conquests, hand Sakhalin and the Kurils over
+			# and North Korea to the Soviet Union, and make Japan a puppet (common/cb_types.txt). Added once the two are at
+			# war, as liberate_asia asks
 			war = {
 				target = JAP
 				attacker_goal = {
+					casus_belli = liberate_asia
+				}
+				attacker_goal = {
+					casus_belli = occupation_japan
+				}
+				defender_goal = {
 					casus_belli = conquer
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	# After the pact: soviet_jap_pact_revoke_sov asks for the pact in force, but it runs out by itself after five
+	# years (50058 clears soviet_japanese_neutrality), so with Germany fighting on past 1946 the Soviet Union never
+	# entered the Pacific war. The AI's entry again, Yalta and Germany beaten, where there is no pact to revoke.
+	# Once: soviet_jap_war_declared, which the revocation sets too
+	soviet_jap_war_after_pact = {
+		potential = {
+			ai = yes
+			tag = SOV
+			not = {
+				has_country_flag = soviet_japanese_neutrality
+				has_country_flag = soviet_jap_war_declared
+				war_with = JAP
+			}
+			JAP = {
+				faction = axis
+			}
+			# Yalta taken by the USSR, or by Britain (the Allied rush, 94507, which leaves the USSR without the flag) - or no
+			# Yalta at all, with Germany beaten: settled by the zones or by who held it (95156), gone or out of the Axis. A
+			# Germany beaten before any Yalta otherwise kept the Soviet Union out of the Pacific war
+			OR = {
+				has_country_flag = yalta_conference
+				ENG = {
+					has_country_flag = yalta_conference
+				}
+				has_global_flag = division_of_germany
+				has_global_flag = yalta_west_kept
+				not = {
+					exists = GER
+				}
+				GER = {
+					not = {
+						faction = axis
+					}
+				}
+			}
+			OR = {
+				not = {
+					war_with = GER
+					1861 = {
+						controlled_by = GER
+					}
+				}
+				# Berlin
+				AND = {
+					GER = {
+						government_in_exile = yes
+					}
+					war_with = GER
+				}
+			}
+		}
+		effect = {
+			set_country_flag = soviet_jap_war_declared
+			# The Allies' goals on Japan, not conquer: a Soviet victory enforced no goal of Japan's end - conquer's annexation
+			# put it in exile with a host, at war for good - where these free its conquests, hand Sakhalin and the Kurils over
+			# and North Korea to the Soviet Union, and make Japan a puppet (common/cb_types.txt). Added once the two are at
+			# war, as liberate_asia asks
+			war = {
+				target = JAP
+				attacker_goal = {
+					casus_belli = liberate_asia
+				}
+				attacker_goal = {
+					casus_belli = occupation_japan
 				}
 				defender_goal = {
 					casus_belli = conquer
