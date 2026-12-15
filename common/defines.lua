@@ -273,7 +273,7 @@ military = {
 	-- Whether a division of one brigade takes no place under its commander, and whether an AI country lends its
 	-- units, are choices in common/openhoi_enhanced.txt (lone_brigade_takes_no_place, ai_lends_no_units) and no
 	-- defines: a define holds a figure, a yes or no is named there.
-	-- OpenHOI3's enhanced engine alone, and only with the fix sea_defence_counts (common/openhoi_enhanced.txt):
+	-- OpenHOI3's enhanced engine alone, and only with the choice sea_defence_counts (common/openhoi_enhanced.txt):
 	-- the chance in a hundred that a ship avoids a shot its sea_defence meets. Every other shot at a ship is
 	-- avoided at CHANCE_TO_AVOID_HIT_AT_NO_DEF, as all are on the original. Without this line the engine takes
 	-- BASE_CHANCE_TO_AVOID_HIT, the land's, which is the same 88 today: this one moves the sea alone.

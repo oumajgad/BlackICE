@@ -93,8 +93,19 @@ A fix is how the enhanced mode behaves. A **rule** is a choice of the mod's. One
 data in the file that already holds its subject - a define, a kind of modifier - so that it is in the save and the
 checksum and no script has to set figures day by day. One that is a yes or no is a **choice**: a name under `with`
 in `common/openhoi_enhanced.txt`, off unless named, and in the save and the checksum with the game's other rules.
-Until 2026-12-14 the four choices were defines given as 0 or 1; the engine reads none of those any more and says so
-in its log where `defines.lua` still gives one.
+Until 2026-12-14 the first four choices were defines given as 0 or 1; the engine reads none of those any more and
+says so in its log where `defines.lua` still gives one.
+
+**Eighteen more were fixes until 2026-12-15**, made choices that day because nothing of the original's is wrong
+where each differs - a figure the original reads nowhere given a meaning, a balance the mod was built without, the
+AI doing more than the original's, a control or a look of the engine's own: `radar_efficiency`,
+`trait_surprise_chance`, `place_unresearched_building`, `minister_intel`, `weighted_songs`,
+`ctrl_unassign_selected`, `sealift_line_need`, `sea_terrain_combat`, `sea_defence_counts`, `garrisons_by_sea`,
+`land_cold_from_threshold`, `land_heat_by_degrees`, `air_defence_counts`, `amphibious_defence`,
+`southern_seasons`, `no_rebel_independence`, `air_reserve_rebase` and `simplified_terrain_sea`. BlackICE names the
+fourteen it played as fixes and leaves out the four it went without - `air_defence_counts`, `southern_seasons`,
+`amphibious_defence` and `sea_defence_counts` - so it plays as it did; `common/openhoi_enhanced.txt` describes each.
+A game saved before the move plays on as it did, each of them it did not go without chosen.
 
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
