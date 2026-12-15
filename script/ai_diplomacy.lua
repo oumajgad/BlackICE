@@ -166,6 +166,15 @@ function DiploScore_InviteToFaction(voAI, voActorTag, voRecipientTag, voObserver
 
 	loDiploScoreObj.Score = Utils.CallGetScoreAI(voRecipientTag, 'DiploScore_InviteToFaction', loDiploScoreObj)
 
+	-- A minor of Germany's that laid down its arms with it (events/cb_types.txt 95173, axis_minor_peace) stays out of
+	-- the Axis: in a test game Japan, leading the Axis after Germany, invited Hungary, Romania and Bulgaria back in
+	-- days later, and the joining took each into Japan's war with the Soviet Union. The joiner is the recipient
+	-- either way: the inviter scores (itself, the invited), an answer is asked with the faction's owner first
+	if loDiploScoreObj.Faction == CCurrentGameState.GetFaction("axis")
+	and loDiploScoreObj.TargetCountry:GetFlags():IsFlagSet("axis_minor_peace") then
+		return 0
+	end
+
 	return loDiploScoreObj.Score
 end
 
