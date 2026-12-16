@@ -9525,6 +9525,109 @@ Norwegian_Ore_Exports_Britain = {
 
 	icon = 13
 }
+# Japan's ore imports (2026-12-16): a third of the iron of each 1936 supply, against Japan's 19.7 metal; money is half the bonus, x IC 118.
+# Japan Proper imported 3.40 Mt of iron ore in 1935 (Japan Year Book 1937) against ~0.5 Mt mined at home; pig iron from Manchukuo is left to Manchuria's rework.
+# Malaya: Bukit Besi (Nippon Mining) and Sri Medan (Ishihara Sangyo) shipped nearly all their ore to Japan, ~1.7 Mt at ~57% Fe = the 10.65 metal of
+# the Malayan provinces, a third 3.55; cost 10.6 to the UK (IC 208, metal 102). Lapses if Japan takes Dungun itself, since the metal is then its own.
+Japanese_Ore_Imports_Malaya = {
+	potential = {
+		tag = JAP
+	}
+	trigger = {
+		exists = ENG
+		not = { war_with = ENG }
+		6361 = { #Dungun (Bukit Besi)
+			controller = { not = { war_with = JAP } }
+		}
+		not = { controls = 6361 }
+		controls = 5475 #Kita Kyushu (Yawata)
+	}
+	global_money = -0.09
+	global_metal = 0.18
+
+	icon = 13
+}
+British_Ore_Exports_Japan = {
+	potential = {
+		tag = ENG
+	}
+	trigger = {
+		exists = JAP
+		not = { war_with = JAP }
+		controls = 6361 #Dungun (Bukit Besi)
+		5475 = { controlled_by = JAP } #Kita Kyushu (Yawata)
+	}
+	global_money = 0.051
+	global_metal = -0.035
+
+	icon = 13
+}
+# China: Daye ore under the Hanyehping loan contracts and the lower Yangtze mines, an estimated ~1.0 Mt at 55% Fe = ~6 metal, a third 2.0;
+# cost 5.9 to China (IC 90, metal 77). Lapses when Japan holds Huangshi (Daye) itself.
+Japanese_Ore_Imports_China = {
+	potential = {
+		tag = JAP
+	}
+	trigger = {
+		7512 = { #Huangshi (Daye)
+			controller = { not = { war_with = JAP } }
+		}
+		not = { controls = 7512 }
+		controls = 5475 #Kita Kyushu (Yawata)
+	}
+	global_money = -0.05
+	global_metal = 0.10
+
+	icon = 13
+}
+Chinese_Ore_Exports_Japan = {
+	potential = {
+		tag = CHI
+	}
+	trigger = {
+		exists = JAP
+		not = { war_with = JAP }
+		controls = 7512 #Huangshi (Daye)
+		5475 = { controlled_by = JAP } #Kita Kyushu (Yawata)
+	}
+	global_money = 0.066
+	global_metal = -0.026
+
+	icon = 13
+}
+# Philippines: Philippine Iron Mines at Larap, Camarines Norte (San Lorenzo on the map), ~0.55 Mt at 55% Fe = its 3.3 metal, a third 1.1;
+# cost 3.3 to the Philippines (IC 4, metal 3.85), +0.83 money: not capped, since the Philippines is an American puppet and its surplus money goes to the USA.
+Japanese_Ore_Imports_Philippines = {
+	potential = {
+		tag = JAP
+	}
+	trigger = {
+		6155 = { #San Lorenzo (Larap)
+			controller = { not = { war_with = JAP } }
+		}
+		not = { controls = 6155 }
+		controls = 5475 #Kita Kyushu (Yawata)
+	}
+	global_money = -0.028
+	global_metal = 0.056
+
+	icon = 13
+}
+Philippine_Ore_Exports_Japan = {
+	potential = {
+		tag = PHI
+	}
+	trigger = {
+		exists = JAP
+		not = { war_with = JAP }
+		controls = 6155 #San Lorenzo (Larap)
+		5475 = { controlled_by = JAP } #Kita Kyushu (Yawata)
+	}
+	global_money = 0.83
+	global_metal = -0.29
+
+	icon = 13
+}
 # LOSING FRENCH KEY CITIES WILL GIVE NATIONAL UNITY MALUS
 # 2678 - PARIS
 paris_loss = {
