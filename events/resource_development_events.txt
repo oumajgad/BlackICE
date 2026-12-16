@@ -10333,3 +10333,59 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Burma Road: Kunming - Hsiakwan - Paoshan - Wanting, built by some 200,000 labourers in 1937-38 and opened in December 1938.
+country_event = {
+	id = 78388
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = CYN tag = CHI }
+		controls = 9527
+		controls = 9547
+		date = 1938.12.01
+	}
+	title = "The Burma Road"
+	desc = "The road from Kunming over the mountains and the Salween gorges to the Burmese railhead at Lashio is open. Lorries are carrying war supplies into China."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { controls = 9547 ai = no }
+			money = -300
+			supplies = -3000
+		}
+		9527 = { infra = 1 }   # Dali (Hsiakwan)
+		9547 = { infra = 1 }   # Baoshan
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Yunnan-Kweichow Highway: Kunming - Chutsing - Pingyi to Kweiyang, completed in 1937.
+country_event = {
+	id = 78389
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = CYN tag = CHI }
+		controls = 9585
+		date = 1937.05.01
+	}
+	title = "The Yunnan-Kweichow Highway"
+	desc = "The highway from Kunming through Chutsing to Kweiyang is finished, giving Yunnan its first all-weather road to the rest of China."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { controls = 9585 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		9585 = { infra = 1 }   # Qujing
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
