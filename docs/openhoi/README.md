@@ -596,8 +596,9 @@ red of a unit without a commander, which is marked with `!` in the tree instead.
   `table_row`, `table_row_alt`, `table_group`, `table_total`, `table_rule` (its fill is the lines' colour) and
   `table_frame` (its border is the frame). They are translucent by default, to lie on the tooltip's dark background;
   colours take `a = ..` for that. OpenHOI3's `docs/mechanics/builtin.md`, section 8.
-- **Custom Mapmode** is not a page. On OpenHOI3 a right click on the Infrastructure, Resources or Supply map mode
-  button opens a list of what that mode can shade by instead; the windows are `interface/openhoi/mapmodes.gui`, the
+- **Custom Mapmode** is not a page. On OpenHOI3 a right click on the Infrastructure, Resources, Supply or Weather map mode
+  button opens a list of what that mode can shade by instead - the weather's eight figures in colours of their own,
+  shaded over the terrain or in full by the legend's `display` button; the windows are `interface/openhoi/mapmodes.gui`, the
   texts the `OPENHOI_MAPMODE_*` keys of `localisation/openhoi/windows.csv`, the rules OpenHOI3's
   `docs/mechanics/custommapmodes.md`. What stood here before:
 - **Custom Mapmode** will not be a page either. It goes into the engine: a right click on a map mode's button
