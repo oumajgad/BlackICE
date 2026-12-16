@@ -10507,3 +10507,32 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Kansu - Sinkiang highway: the road from Lanchow up the Kansu corridor through Liangchow and Kanchow to Suchow and Hami, rebuilt in 1937-38 for the Soviet aid lorries.
+country_event = {
+	id = 78394
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = CXB tag = CHI }
+		controls = 9201
+		controls = 9115
+		date = 1938.03.01
+	}
+	title = "The Road to Sinkiang"
+	desc = "The highway up the Kansu corridor has been rebuilt. Convoys of Soviet lorries bring aircraft parts, guns and fuel from Hami to Lanchow."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { controls = 9201 ai = no }
+			money = -300
+			supplies = -3000
+		}
+		9201 = { infra = 1 }   # Wuwei (Liangchow)
+		9115 = { infra = 1 }   # Zhangye (Kanchow)
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
