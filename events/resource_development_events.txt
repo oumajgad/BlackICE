@@ -10389,3 +10389,121 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Tatung-Puchow Railway, northern section: Taiyuan - Hsinhsien - Yuanping, opened in 1937.
+country_event = {
+	id = 78390
+	fire_only_once = yes
+	trigger = {
+		tag = CSX
+		controls = 5174
+		controls = 5141
+		date = 1937.08.01
+	}
+	title = "The Railway North of Taiyuan"
+	desc = "The Shansi narrow-gauge railway has been carried north from Taiyuan through Hsinhsien to Yuanping, on its way towards Tatung."
+	picture = "ROM_Railway"
+	option = {
+		name = "Finish the line"
+		any_country = {
+			limit = { tag = CSX ai = no }
+			money = -300
+			supplies = -2000
+		}
+		5141 = { infra = 1 }   # Xinzhou
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Tatung-Puchow Railway completed by the Japanese: Yuanping - Ningwu - Shuohsien - Tatung (estimate: 1939).
+country_event = {
+	id = 78391
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = JAP tag = MEN }
+		controls = 5110
+		controls = 5111
+		controls = 5083
+		date = 1939.12.01
+	}
+	title = "The Tatung-Puchow Railway Completed"
+	desc = "The last gap in the Tatung-Puchow Railway has been closed. Trains run the length of Shansi, from the coalfields of Tatung to the Yellow River."
+	picture = "ROM_Railway"
+	option = {
+		name = "Finish the line"
+		any_country = {
+			limit = { controls = 5083 ai = no }
+			money = -300
+			supplies = -3000
+		}
+		5110 = { infra = 1 }   # Shuoxian
+		5111 = { infra = 1 }   # Shanyincheng
+		5083 = { infra = 1 }   # Huairen
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Tatung Coal Mining Company (1940): the Tatung coalfield (Huairen on the map) worked for Japan and Mengkukuo, ~1.5 Mt a year more (estimate).
+country_event = {
+	id = 78392
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = JAP tag = MEN }
+		controls = 5083
+		date = 1940.06.01
+	}
+	title = "Coal at Tatung"
+	desc = "The Tatung Coal Mining Company has opened new pits in the great coalfield south of Tatung. Its coal goes east along the Peiping-Suiyuan line."
+	picture = "res_coal_mine"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { controls = 5083 ai = no }
+			money = -300
+			supplies = -3000
+		}
+		5083 = {
+			energy = 1.85
+			coal_mining = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Yangchuan collieries under Japanese management, ~0.6 Mt a year more (estimate).
+country_event = {
+	id = 78393
+	fire_only_once = yes
+	trigger = {
+		tag = JAP
+		controls = 5175
+		date = 1940.06.01
+	}
+	title = "Coal at Yangchuan"
+	desc = "The anthracite pits of Yangchuan, on the railway from Taiyuan to Shihkiachwang, have been enlarged under Japanese management."
+	picture = "res_coal_mine"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { controls = 5175 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		5175 = {
+			energy = 0.74
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
