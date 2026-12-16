@@ -10536,3 +10536,38 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Soviet supply road (Operation Zet): Sary-Ozek - Horgos - Kulja - Wusu - Tihwa - Turfan - Hami, improved with Soviet help in 1937-38 to carry aid to China.
+country_event = {
+	id = 78395
+	fire_only_once = yes
+	trigger = {
+		tag = SIK
+		controls = 8953
+		controls = 8955
+		controls = 9085
+		date = 1938.01.01
+	}
+	title = "The Soviet Supply Road"
+	desc = "Soviet engineers have improved the road from the Turksib railhead through Kulja and Tihwa to Hami. Lorry convoys carry aid across Sinkiang to China."
+	picture = "ROM_Railway"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { tag = SIK ai = no }
+			money = -400
+			supplies = -4000
+		}
+		8953 = { infra = 1 }   # Yining (Kulja)
+		8978 = { infra = 1 }   # Usu
+		9005 = { infra = 1 }   # Shihezi
+		8955 = { infra = 1 }   # Urumqi (Tihwa)
+		9084 = { infra = 1 }   # Turpan
+		9006 = { infra = 1 }   # Shanshan
+		9085 = { infra = 1 }   # Hami
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
