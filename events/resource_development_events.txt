@@ -9433,3 +9433,263 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Fuhsin coalfield (Fuxin): opened up by the Manchuria Coal Mining Company from 1936 with open pits at Sunchiawan and Taiping; ~2.5 Mt more by 1939 (estimate).
+country_event = {
+	id = 78358
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = MAN tag = JAP }
+		controls = 4736
+		date = 1939.06.01
+	}
+	title = "The Fuhsin Open Pits"
+	desc = "The Manchuria Coal Mining Company has stripped the overburden from the first great open pits at Fuhsin. Its coal can now be loaded straight into the wagons for Mukden and Chinchou."
+	picture = "res_coal_mine"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { controls = 4736 ai = no }
+			money = -400
+			supplies = -4000
+		}
+		4736 = {
+			energy = 3.09
+			coal_mining = 1
+		}
+		set_country_flag = man_fuhsin
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Fuhsin second stage: the coalfield became Manchuria's second after Fushun during the war (~5 Mt a year by 1943, estimate).
+country_event = {
+	id = 78359
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = MAN tag = JAP }
+		controls = 4736
+		has_country_flag = man_fuhsin
+		date = 1942.06.01
+	}
+	title = "Fuhsin Doubled"
+	desc = "New pits and shafts have doubled the output of Fuhsin. Only Fushun now raises more coal in Manchuria."
+	picture = "res_coal_mine"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { controls = 4736 ai = no }
+			money = -400
+			supplies = -4000
+		}
+		4736 = {
+			energy = 3.09
+			coal_mining = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Hokang coalfield (Hegang; Jiamusi on the map): reached by rail from Chiamussu in 1937 and developed by the Manchuria Coal Mining Company (~1.5 Mt more by 1940, estimate).
+country_event = {
+	id = 78360
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = MAN tag = JAP }
+		controls = 7098
+		date = 1940.01.01
+	}
+	title = "Coal from Hokang"
+	desc = "The railway from Chiamussu has reached the Hokang coalfield, and its mines are being sunk deeper. The north now has coal of its own for the Sungari towns and the Harbin railway."
+	picture = "res_coal_mine"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { controls = 7098 ai = no }
+			money = -300
+			supplies = -3000
+		}
+		7098 = {
+			energy = 1.85
+			coal_mining = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Chihsi and Mishan coal (Jixi; Linkou on the map, where the Muling pits lie): worked by the Manchuria Coal Mining Company from 1940 (~1 Mt, estimate).
+country_event = {
+	id = 78361
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = MAN tag = JAP }
+		controls = 4192
+		date = 1941.01.01
+	}
+	title = "Coal at Chihsi"
+	desc = "Mines at Chihsi and Mishan, near the Soviet border, are sending coal down the new line to Mutankiang."
+	picture = "res_coal_mine"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { controls = 4192 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		4192 = { energy = 1.24 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Tunghua (Dongbiandao) development: the Tohendo Development Company (1938) worked the rich Talitzukou ore (Shiren on the map) and the Tunghua coal (~0.3 Mt ore at 50% Fe, ~0.5 Mt coal by 1941, estimate).
+country_event = {
+	id = 78362
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = MAN tag = JAP }
+		controls = 4634
+		controls = 4633
+		date = 1941.01.01
+	}
+	title = "Iron and Coal at Tunghua"
+	desc = "The Tohendo Development Company is mining the rich iron ore of Talitzukou and the coal around Tunghua. Its first ore is on the way to the blast furnaces."
+	picture = "res_ore_mine"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { controls = 4634 ai = no }
+			money = -400
+			supplies = -4000
+		}
+		4634 = {
+			metal = 0.55
+			steel_factory = 1
+		}
+		4633 = {
+			energy = 0.62
+			coal_mining = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Fengman dam on the Sungari (Jilin on the map): begun in 1937, first generators running in 1943 (~140 MW, estimate).
+country_event = {
+	id = 78363
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = MAN tag = JAP }
+		controls = 4386
+		date = 1943.03.01
+	}
+	title = "The Fengman Dam"
+	desc = "The great dam across the Sungari above Kirin is closed and its first generators are running. Power flows to Hsinking and to the works of the south."
+	picture = "industry"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { controls = 4386 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		4386 = { energy = 0.56 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Supung (Sui-ho) dam on the Yalu, Manchukuo's half (Kuandian on the map): first 100 MW unit August 1941; output shared equally with Korea (see 78347).
+country_event = {
+	id = 78364
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = MAN tag = JAP }
+		controls = 4792
+		date = 1941.09.01
+	}
+	title = "Power from Supung"
+	desc = "The Supung dam on the Yalu is running its first generator. Half of its power crosses the river to Antung and Mukden."
+	picture = "industry"
+	option = {
+		name = "Excellent"
+		any_country = {
+			limit = { controls = 4792 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		4792 = { energy = 0.2 }
+		set_country_flag = man_supung
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Supung completed, Manchukuo's half of the further 500 MW (estimate).
+country_event = {
+	id = 78365
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = MAN tag = JAP }
+		controls = 4792
+		has_country_flag = man_supung
+		date = 1944.03.01
+	}
+	title = "Supung at Full Power"
+	desc = "More generators are running at Supung. Its lines across the Yalu now carry a large share of the power for the works of south Manchuria."
+	picture = "industry"
+	option = {
+		name = "Excellent"
+		4792 = { energy = 1.0 }
+		ai_chance = { factor = 100 }
+	}
+}
+#Yangchiachangtzu (Huludao on the map): the old lead workings, opened for molybdenum by the Manchuria Mining Development Company during the war (date and output an estimate).
+country_event = {
+	id = 78366
+	fire_only_once = yes
+	trigger = {
+		OR = { tag = MAN tag = JAP }
+		controls = 4837
+		date = 1941.06.01
+	}
+	title = "Molybdenum at Yangchiachangtzu"
+	desc = "The Manchuria Mining Development Company proposes to work the molybdenite of Yangchiachangtzu, west of Chinchou. Molybdenum hardens armour and gun steel, and Japan has almost none."
+	picture = "res_minerals"
+	option = {
+		name = "Open the mine"
+		any_country = {
+			limit = { controls = 4837 ai = no }
+			money = -200
+			supplies = -2000
+		}
+		4837 = {
+			strategic_resource = molybdenum
+			molybdenum_building = 1
+			rare_materials = 0.4
+			sourcing_rares = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
