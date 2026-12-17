@@ -120,16 +120,22 @@ screens share keep theirs, and four fonts of its own (`bi_title`, `bi_tab`, `bi_
 and Back under the mouse. The layout is made by `patch_settings_layout.py` of the art scripts, which places every
 element by its name.
 
-The lobby (Single Player) is laid out anew in the same look, in both engines (`interface/lobby.gui`, `options.gui`,
-the rows of `temp_frontend.gui`, and OpenHOI3's own `interface/openhoi/lobbyrules.gui`, `lobbyreplay.gui` and
-`lobbysavefolder.gui`): a panel on the left of the starts or the saves and the players; the start's name written over
-the map at the top on a soft dark plate; on the right the chosen nation, the options, the rules and the replays, each
-a panel; in the lower right corner Victory Conditions, Play and Back as words on dark plates, over a soft shade of
-BlackICE's own (`bi_lobby_corner`, an element no screen looks up); the chat in the lower left. The pictures are its
-own (`GFX_bi_lobby_*` in `interface/temp_frontend.gfx`), with three fonts more (`bi_text`, `bi_small`, `bi_play`); the
-start's row is `GFX_bi_lobby_entry`, named as its icon in `common/bookmarks.txt`. Under OpenHOI3 `buttons.txt` makes
-the panels frosted glass and lights the words under the mouse. The layout is made by `patch_lobby_layout.py` of the
-art scripts.
+The lobby (Single Player) is laid out anew in both engines in an "iron rails" look (the user's choice of three
+mock-ups, 2026-12-17; `interface/lobby.gui`, `options.gui`, the rows of `temp_frontend.gui`, and OpenHOI3's own
+`interface/openhoi/lobbyrules.gui`, `lobbyreplay.gui` and `lobbysavefolder.gui`): two solid columns of black iron at
+the screen's edges, BlackICE's own elements `bi_lobby_rail_left` and `bi_lobby_rail_right` (which no screen looks up),
+first in the window so that all else stands on them, each with a red seam glowing where it meets the map, and
+numbered section headers. Left: 01 Campaign (the tabs as words, the open one underlined in red; the starts or the
+saves), 02 Players, and from the foot 03 Communications (the chat). Right: 04 Nation (the flag, the name in large
+stencil capitals kept to one line, the government, war and head of state), 05 Options and 06 Game Rules under the
+windows' own titles, the replays, then Victory Conditions, Play on a red slab with hazard hatching, and Back. The
+start's name stands over the map between the rails. The data is set in JetBrains Mono (SIL Open Font License,
+`gfx/fonts/OFL_JetBrainsMono.txt`), the headings in the stencil (fonts `bi_mono`, `bi_mono_w`, `bi_mono_s`,
+`bi_head`, `bi_nation`, `bi_rail`, `bi_word`, `bi_play_dark`). The rails are drawn 1440 tall, so that they reach the
+foot at any interface scale. Under OpenHOI3 `buttons.txt` underlines the words under the mouse and heats Play's slab,
+and the rails slide in whole from the edges as the lobby arrives (`frontend.txt`). The pictures are made by
+`make_lobby_rails_art.py` and the layout by `patch_lobby_rails_layout.py` of the art scripts; the start's row is
+`GFX_bi_lobby_entry`, named as its icon in `common/bookmarks.txt`.
 
 Single Player, under OpenHOI3 (`lobby` in `frontend.txt`): the menu fades off the map while the camera comes up from
 low over the Mediterranean, leant back towards the north, and straightens over Europe; the lobby's panels then come in
