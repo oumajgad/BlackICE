@@ -9,6 +9,8 @@ texture color1 < string name = "Base.tga"; >;	// province color 1
 texture stripes < string name = "Base.tga"; >;	// color0 color1 mix
 #ifdef OPENHOI3_MAP_COLOURS
 texture OpenhoiBorderField < string ResourceName = "Base.tga"; >;	// OpenHOI3's distance fields: blue, to the coast
+float4 OpenhoiSun;	// OpenHOI3's sun and globe, as the land's (terrain_2_0.fx)
+float4 OpenhoiGlobe;
 #endif
 
 
@@ -234,6 +236,13 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 	float shelf = pow( 1.0 - saturate( shore / max( 10, 6.0 * px ) ), 1.4 );
 	color = lerp( color, float3( 0.30, 0.45, 0.53 ), shelf * 0.6 );
 	color += ( 1.0 - smoothstep( 0.0, max( 1.2 * px, 0.5 ), shore ) ) * 0.08;
+	// and the night, as on the land
+	float2 uvN = IN.WorldTexture;
+	float lonN = ( uvN.x - OpenhoiGlobe.x ) / OpenhoiGlobe.z;
+	float latN = clamp( ( uvN.y - OpenhoiGlobe.y ) / OpenhoiGlobe.w, -89.0, 89.0 );
+	float eN = sin( latN * 0.0174533 ) * sin( OpenhoiSun.y * 0.0174533 )
+		+ cos( latN * 0.0174533 ) * cos( OpenhoiSun.y * 0.0174533 ) * cos( ( lonN - OpenhoiSun.x ) * 0.0174533 );
+	color = lerp( color, color * float3( 0.34, 0.38, 0.52 ), smoothstep( 0.10, -0.12, eN ) * OpenhoiSun.z );
 #endif
 
 #else
