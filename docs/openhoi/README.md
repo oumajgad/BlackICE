@@ -137,7 +137,7 @@ from the edges - on the song's beat, the fade two beats, the camera six. The ori
 
 The map's colours, under OpenHOI3: `gfx/FX/terrain_2_0.fx` draws the countries rich, the ground's relief laid over
 them as light and shade, in a part under `#ifdef OPENHOI3_MAP_COLOURS` - a name only OpenHOI3 defines, and only while
-the player's *Daltonic map colours* (Game tab, `openhoi_daltonic_*` in `gameoptions.gui`) is off. On, or in the
+the player's *Legacy map* (Game tab, `openhoi_legacy_*` in `gameoptions.gui`) is off. On, or in the
 original, the lines after `#else` draw the colours as they always were. With it, the ground is the terrain's own picture,
 muted, and each country's colour a tint over it - light within the country, strongest along its border - and every
 border drawn as a smooth line: a country's a darker shade of each side's own colour, a province's a faint one that
@@ -150,9 +150,9 @@ the coast runs as curves, islands kept. A province the player knows little of is
 dark over the deep, lighter steel over the shelves, a lighter shelf along every coast and a faint light line at the
 shore (`water_include.h`). And `interface/openhoi/maplook.txt` has OpenHOI3 draw the near
 view's ground, sea and borders at every height, so the map keeps one look from the closest zoom to the farthest, and
-gives the map a palette of its own (`country_colours`): every country's colour of `common/countries/` with its hue
+leans the camera back as it comes down (`tilt_close`, `tilt_from`, `tilt_to`), and gives the map a palette of its own (`country_colours`): every country's colour of `common/countries/` with its hue
 kept and its lightness and saturation held to one band, so that none shouts and none sinks - made by
-`make_map_palette.py` of the art scripts. It is the map's alone and only while the Daltonic map colours is off: the
+`make_map_palette.py` of the art scripts. It is the map's alone and only while the Legacy map is off: the
 countries' own colours stay what the game, its ledger and the original show. The part is made by `patch_map_colours.py` of
 the art scripts, its figures given on its command line.
 
