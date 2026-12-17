@@ -253,7 +253,7 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 	float swell = dot( nW, normalize( float3( -0.45, 0.35, 0.82 ) ) );
 	color *= 1.0 - 0.14 + 0.14 * 2.0 * saturate( swell );
 	color += pow( saturate( swell ), 28.0 ) * 0.35 * ( 1.0 - nightW );
-	color = lerp( color, color * float3( 0.34, 0.38, 0.52 ), nightW );
+	color = lerp( color, color * float3( 0.64, 0.68, 0.80 ), nightW );
 #endif
 
 #else
