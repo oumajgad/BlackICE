@@ -235,14 +235,25 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 	float px = max( fwidth( shore ), 0.0001 );
 	float shelf = pow( 1.0 - saturate( shore / max( 10, 6.0 * px ) ), 1.4 );
 	color = lerp( color, float3( 0.30, 0.45, 0.53 ), shelf * 0.6 );
-	color += ( 1.0 - smoothstep( 0.0, max( 1.2 * px, 0.5 ), shore ) ) * 0.08;
+	// the shore's foam rising and falling, as waves lap at it
+	float lap = 0.55 + 0.45 * sin( shore * 1.7 - Time * 1.3 );
+	color += ( 1.0 - smoothstep( 0.0, max( 1.2 * px, 0.5 ), shore ) ) * 0.08 * ( 0.6 + 0.8 * lap );
 	// and the night, as on the land
 	float2 uvN = IN.WorldTexture;
 	float lonN = ( uvN.x - OpenhoiGlobe.x ) / OpenhoiGlobe.z;
 	float latN = clamp( ( uvN.y - OpenhoiGlobe.y ) / OpenhoiGlobe.w, -89.0, 89.0 );
 	float eN = sin( latN * 0.0174533 ) * sin( OpenhoiSun.y * 0.0174533 )
 		+ cos( latN * 0.0174533 ) * cos( OpenhoiSun.y * 0.0174533 ) * cos( ( lonN - OpenhoiSun.x ) * 0.0174533 );
-	color = lerp( color, color * float3( 0.34, 0.38, 0.52 ), smoothstep( 0.10, -0.12, eN ) * OpenhoiSun.z );
+	float nightW = smoothstep( 0.10, -0.12, eN ) * OpenhoiSun.z;
+	// the sea moving: its normal map in two layers drifting apart, lighting the swell, and the sun glinting off it by day
+	float2 uvW = IN.WorldTexture * 200.0;
+	float3 nA = tex2D( WaterNormalMap, uvW + float2( 1.0, 0.4 ) * Time * 0.012 ).rgb * 2.0 - 1.0;
+	float3 nB = tex2D( WaterNormalMap, uvW * 1.7 - float2( 0.5, 1.0 ) * Time * 0.012 * 1.3 ).rgb * 2.0 - 1.0;
+	float3 nW = normalize( nA + nB + float3( 0.0, 0.0, 1.0 ) );
+	float swell = dot( nW, normalize( float3( -0.45, 0.35, 0.82 ) ) );
+	color *= 1.0 - 0.14 + 0.14 * 2.0 * saturate( swell );
+	color += pow( saturate( swell ), 28.0 ) * 0.35 * ( 1.0 - nightW );
+	color = lerp( color, color * float3( 0.34, 0.38, 0.52 ), nightW );
 #endif
 
 #else
