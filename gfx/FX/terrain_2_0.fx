@@ -703,7 +703,7 @@ float4 OpenhoiBorders( float2 world )
 // How far a point is from its country's edge - a border with another country, or the coast as the land draws it.
 float OpenhoiEdgeDistance( float4 b )
 {
-	return min( lerp( 48.0, b.x, OpenhoiFieldsFresh ), max( b.w - 0.5, 0.0 ) );
+	return min( lerp( 48.0, b.x, OpenhoiFieldsFresh ), max( b.w - 0.0, 0.0 ) );
 }
 
 // How much a point's country colour gathers toward its edge: 0 well within, 1 on it.
@@ -816,8 +816,6 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	float2 World = v.vTexCoord0.xy;
 	float Px = 0.5 * ( fwidth( World.x ) + fwidth( World.y ) );
 	float4 Field = OpenhoiBorders( World );
-	// the coast smooth: the land given up where it runs past the line between the map's pixels of land and sea
-	clip( Field.w - 0.5 );
 	float Edge = OpenhoiEdgeDistance( Field );
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vTexCoord1, TerrainOwn.rgb ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
@@ -991,8 +989,6 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	float2 World = v.vTexCoordBase;
 	float Px = 0.5 * ( fwidth( World.x ) + fwidth( World.y ) );
 	float4 Field = OpenhoiBorders( World );
-	// the coast smooth: the land given up where it runs past the line between the map's pixels of land and sea
-	clip( Field.w - 0.5 );
 	float Edge = OpenhoiEdgeDistance( Field );
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vColorTexCoord, BeachOwn.rgb ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );

@@ -229,7 +229,7 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 	// and the shelf along the coast, by how far the shore is, with a faint light line at it
 	float coastS = tex2D( OpenhoiCoast, IN.WorldTexture ).b * 2.0 - 1.0;
 	// how far out from the coast as the land draws it - given up where it runs past the smoothed line by coast_cut
-	float shore = max( 0.5 - sign( coastS ) * coastS * coastS * 48.0, 0.0 );
+	float shore = max( 0.0 - sign( coastS ) * coastS * coastS * 48.0, 0.0 );
 	float px = max( fwidth( shore ), 0.0001 );
 	float shelf = pow( 1.0 - saturate( shore / max( 10, 6.0 * px ) ), 1.4 );
 	color = lerp( color, float3( 0.30, 0.45, 0.53 ), shelf * 0.6 );
