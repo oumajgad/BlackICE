@@ -726,9 +726,9 @@ float OpenhoiShade( float2 world )
 	float e = 2.0;
 	float dx = OpenhoiHeight( world + float2( e, 0.0 ) ) - OpenhoiHeight( world - float2( e, 0.0 ) );
 	float dy = OpenhoiHeight( world + float2( 0.0, e ) ) - OpenhoiHeight( world - float2( 0.0, e ) );
-	float3 n = normalize( float3( -dx * 5.0, 1.0, -dy * 5.0 ) );
+	float3 n = normalize( float3( -dx * 2.6, 1.0, -dy * 2.6 ) );
 	float3 sun = normalize( float3( -0.6, 0.8, -0.45 ) );
-	return clamp( 1.0 + ( dot( n, sun ) - sun.y ) * 0.9, 0.6, 1.3 );
+	return clamp( 1.0 + ( dot( n, sun ) - sun.y ) * 0.6, 0.82, 1.12 );
 }
 
 // Day and night: OpenHOI3 hands the land effects where the sun is overhead and its declination (OpenhoiSun, degrees;
@@ -764,9 +764,9 @@ float3 OpenhoiNight( float3 colour, float2 world )
 {
 	float2 uv = float2( world.x / MapWidth, world.y / MapHeight );
 	float night = OpenhoiNightAt( uv );
-	colour = lerp( colour, colour * float3( 0.34, 0.38, 0.52 ), night );
+	colour = lerp( colour, colour * float3( 0.64, 0.68, 0.80 ), night );
 	float lights = tex2D( OpenhoiLightsMap, uv ).r;
-	return colour + float3( 1.0, 0.72, 0.36 ) * lights * night * 0.9;
+	return colour + float3( 1.0, 0.74, 0.40 ) * lights * night * 0.75;
 }
 
 // The fronts: how far each point is from a border between two provinces whose controllers are at war, which OpenHOI3
@@ -830,7 +830,7 @@ float3 OpenhoiFog( float3 colour, float2 world )
 	float little = saturate( ( 1.0 - known ) * 2.0 );
 	float2 p = world / 90.0 + OpenhoiTime * float2( 0.012, 0.012 * 0.4 );
 	float cloud = OpenhoiNoise( p ) * 0.55 + OpenhoiNoise( p * 2.3 + 7.1 ) * 0.3 + OpenhoiNoise( p * 5.1 - 3.7 ) * 0.15;
-	return lerp( colour, float3( 0.50, 0.53, 0.58 ), little * 0.55 * ( 0.45 + 0.75 * cloud ) );
+	return lerp( colour, float3( 0.50, 0.53, 0.58 ), little * 0.16 * ( 0.45 + 0.75 * cloud ) );
 }
 
 // Occupied land: the owner's colour in thin diagonal stripes over the holder's, fixed to the map.
@@ -858,11 +858,17 @@ float OpenhoiTime;
 
 float3 OpenhoiGlow( float3 colour, float2 provinceUV, float4 b, float px )
 {
-	float sel = tex2D( OpenhoiSelected, provinceUV ).r;
-	float edge = min( b.y, max( b.w - 0.0, 0.0 ) );
+	// 255 a province selected, its own edge lit; 128 a whole country (the lobby's nation), only its outer edge lit -
+	// its borders with other countries and its coast.
+	float mark = tex2D( OpenhoiSelected, provinceUV ).r;
+	float sel = step( 0.25, mark );
+	float whole = sel * step( mark, 0.75 );
+	float coast = max( b.w - 0.0, 0.0 );
+	float edge = lerp( min( b.y, coast ), min( lerp( 48.0, b.x, OpenhoiFieldsFresh ), coast ), whole );
 	float w = max( 4 * px, 0.8 );
 	float pulse = 0.75 + 0.25 * sin( OpenhoiTime * 3.0 );
-	return colour + float3( 1.0, 0.86, 0.55 ) * sel * ( exp( -edge / w ) * pulse * 1.0 + 0.03 );
+	float strength = lerp( 1.0, 0.6, whole );
+	return colour + float3( 1.0, 0.86, 0.55 ) * sel * ( exp( -edge / w ) * pulse * strength + 0.03 * ( 1.0 - whole ) );
 }
 
 // How far a point is from its country's edge - a border with another country, or the coast as the land draws it.
@@ -923,7 +929,7 @@ float3 OpenhoiCountry( float3 country, float3 ground, float known, float rim, fl
 	float3 earth = ( float3( g, g, g ) + ( ground - float3( g, g, g ) ) * 0.9 ) * 1.0;
 	float k = dot( country, GREYIFY );
 	float3 tint = saturate( float3( k, k, k ) + ( country - float3( k, k, k ) ) * 1.0 );
-	float3 ghost = lerp( tint, float3( k, k, k ), 0.42 ) * 0.62;
+	float3 ghost = lerp( tint, float3( k, k, k ), 0.18 ) * 0.84;
 	tint = lerp( ghost, tint, saturate( ( known - 0.5 ) * 4.0 ) );
 	// within, the tint multiplied into the lit ground, the ground showing through; toward the edge the country's own
 	// colour, deepening and darkening, as itself on the edge
