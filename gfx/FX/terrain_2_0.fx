@@ -873,24 +873,45 @@ sampler_state
 	AddressV = Clamp;
 };
 
+// The selection's mark of the province a map pixel is: 1 a province selected, a half a whole country, nought none.
+float OpenhoiMarkAt( float2 cell )
+{
+	float2 id = tex2D( OpenhoiProvinceId, float2( ( cell.x + 0.5 ) / MapWidth, ( cell.y + 0.5 ) / MapHeight ) ).rg;
+	return tex2D( OpenhoiSelected, ( floor( id * 255.0 + 0.5 ) + 0.5 ) / 256.0 ).r;
+}
+
+// A pixel's distance to the selection's edge, more than nought where it is selected: to the nearest province border or
+// coast for a province, to the nearest border between colours or coast for a whole country.
+float OpenhoiSelectedSide( float2 cell, float whole )
+{
+	float4 t = OpenhoiTexel( cell );
+	float coast = abs( OpenhoiShore( t.b ) );
+	float d = lerp( min( t.g * 7.96875, coast ), min( lerp( 48.0, OpenhoiFar( t.r ), OpenhoiFieldsFresh ), coast ), whole );
+	return d * ( step( 0.25, OpenhoiMarkAt( cell ) ) * 2.0 - 1.0 );
+}
+
 float3 OpenhoiGlow( float3 colour, float2 world, float4 b, float px )
 {
-	// 255 a province selected, its own edge lit; 128 a whole country (the lobby's nation), only its outer edge lit -
-	// its borders with other countries and its coast.
-	float2 id = tex2D( OpenhoiProvinceId, float2( world.x / MapWidth, world.y / MapHeight ) ).rg;
-	float2 provinceUV = ( floor( id * 255.0 + 0.5 ) + 0.5 ) / 256.0;
-	float mark = tex2D( OpenhoiSelected, provinceUV ).r;
-	float sel = step( 0.25, mark );
-	float whole = sel * step( mark, 0.75 );
-	float coast = max( b.w - 0.0, 0.0 );
-	float edge = lerp( min( b.y, coast ), min( lerp( 48.0, b.x, OpenhoiFieldsFresh ), coast ), whole );
+	// Read as the borders are, between the four nearest pixels, so that the selection's edge runs where the province's
+	// border is drawn and not in the map's pixel steps. 1 a province selected, its own edge lit; a half a whole country
+	// (the lobby's nation), only its outer edge lit - its borders with other countries and its coast.
+	float2 p = world - 0.5;
+	float2 i = floor( p );
+	float2 f = p - i;
+	float any = max( max( OpenhoiMarkAt( i ), OpenhoiMarkAt( i + float2( 1, 0 ) ) ),
+		max( OpenhoiMarkAt( i + float2( 0, 1 ) ), OpenhoiMarkAt( i + float2( 1, 1 ) ) ) );
+	float whole = step( 0.25, any ) * step( any, 0.75 );
+	float sd = lerp( lerp( OpenhoiSelectedSide( i, whole ), OpenhoiSelectedSide( i + float2( 1, 0 ), whole ), f.x ),
+		lerp( OpenhoiSelectedSide( i + float2( 0, 1 ), whole ), OpenhoiSelectedSide( i + float2( 1, 1 ), whole ), f.x ), f.y );
+	float inside = step( 0.25, any ) * smoothstep( -0.5 * px, 0.5 * px, sd );
 	float w = max( 5 * px, 0.35 );
 	float pulse = 0.75 + 0.25 * sin( OpenhoiTime * 3.0 );
 	float strength = lerp( 1.0, 1.0, whole );
 	// a band along the edge, falling off sharply, about as wide on the screen at every height - a province is only a
 	// dozen map pixels across, so a long tail would fill it
-	float band = exp( -( edge * edge ) / ( w * w ) );
-	return colour + float3( 1.0, 0.86, 0.55 ) * sel * ( band * pulse * strength + 0.02 * ( 1.0 - whole ) );
+	float e = max( sd, 0.0 );
+	float band = exp( -( e * e ) / ( w * w ) );
+	return colour + float3( 1.0, 0.86, 0.55 ) * inside * ( band * pulse * strength + 0.02 * ( 1.0 - whole ) );
 }
 
 // How far a point is from its country's edge - a border with another country, or the coast as the land draws it.
