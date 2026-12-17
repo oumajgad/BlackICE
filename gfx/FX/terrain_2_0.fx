@@ -731,6 +731,44 @@ float OpenhoiShade( float2 world )
 	return clamp( 1.0 + ( dot( n, sun ) - sun.y ) * 0.9, 0.6, 1.3 );
 }
 
+// Day and night: OpenHOI3 hands the land effects where the sun is overhead and its declination (OpenhoiSun, degrees;
+// its z 1 when the map has day and night) and where the map's longitudes and latitudes are (OpenhoiGlobe: Greenwich's
+// column and the equator's row counted from the south as shares of the map, and a degree as shares across and up), and the land's lights
+// (OpenhoiLights). The night side is darkened to a cold blue and its towns lit, with a soft twilight between.
+float4 OpenhoiSun;
+float4 OpenhoiGlobe;
+texture OpenhoiLights < string ResourceName = "Base.tga"; >;
+sampler OpenhoiLightsMap =
+sampler_state
+{
+	Texture = <OpenhoiLights>;
+	MinFilter = Linear;
+	MagFilter = Linear;
+	MipFilter = None;
+	AddressU = Wrap;
+	AddressV = Clamp;
+};
+
+float OpenhoiNightAt( float2 uv )
+{
+	float lon = ( uv.x - OpenhoiGlobe.x ) / OpenhoiGlobe.z;
+	float lat = clamp( ( uv.y - OpenhoiGlobe.y ) / OpenhoiGlobe.w, -89.0, 89.0 );
+	float h = ( lon - OpenhoiSun.x ) * 0.0174533;
+	float phi = lat * 0.0174533;
+	float d = OpenhoiSun.y * 0.0174533;
+	float e = sin( phi ) * sin( d ) + cos( phi ) * cos( d ) * cos( h );
+	return smoothstep( 0.10, -0.12, e ) * OpenhoiSun.z;
+}
+
+float3 OpenhoiNight( float3 colour, float2 world )
+{
+	float2 uv = float2( world.x / MapWidth, world.y / MapHeight );
+	float night = OpenhoiNightAt( uv );
+	colour = lerp( colour, colour * float3( 0.34, 0.38, 0.52 ), night );
+	float lights = tex2D( OpenhoiLightsMap, uv ).r;
+	return colour + float3( 1.0, 0.72, 0.36 ) * lights * night * 0.9;
+}
+
 // Which provinces are selected, which OpenHOI3 gives a land effect by this name - a byte a province, laid out as the
 // lookups - and its clock: a selected province's edge glows, pulsing.
 texture OpenhoiSelection < string ResourceName = "Base.tga"; >;
@@ -876,6 +914,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, vProvinceUV, Field, Px );
+	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.a = lerp( TerrainColor.a, 0.3, 0.3 );
 #endif
 	return Color;
@@ -957,6 +996,7 @@ float4 PixelShader_Map2_0( VS_MAP_OUTPUT v ) : COLOR
 #ifdef OPENHOI3_MAP_COLOURS
 	float2 GlowWorld = v.vTexCoord0.xy;
 	OutColor.rgb = OpenhoiGlow( OutColor.rgb, vProvinceUV, OpenhoiBorders( GlowWorld ), 0.5 * ( fwidth( GlowWorld.x ) + fwidth( GlowWorld.y ) ) );
+	OutColor.rgb = OpenhoiNight( OutColor.rgb, GlowWorld );
 #endif
 	return OutColor;
 }
@@ -1055,6 +1095,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, borderoffset, Field, Px );
+	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.a = lerp( y1.a, 0.3, 0.3 );
 #endif
 	return Color;
