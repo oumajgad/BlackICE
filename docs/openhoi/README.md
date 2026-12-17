@@ -202,6 +202,15 @@ kept and its lightness and saturation held to one band, so that none shouts and 
 countries' own colours stay what the game, its ledger and the original show. The part is made by `patch_map_colours.py` of
 the art scripts, its figures given on its command line.
 
+The diplomacy screen (F1, `interface/country_diplomacy.gui`) is the same folder: 01 Nations (the list with its sort
+heads), 02 Factions (a row a faction: BlackICE's sign lifted onto an iron cell, the share of the world's victory points,
+the members), 03 Alignment (the triangle drawn on the page at the engine's own scale from BlackICE's corners in
+`common/ideologies.txt` around `alignment_origo`, so every flag the game places lands in it; the continents and the
+filters as cells in its empty upper corners), 04 Decisions (rows striped under the list, OpenHOI3's alert tick in iron
+before the "?"), 05 Nation (the chosen country's figures as rows, Info / Relations / Wargoals over one well), 06 Actions
+(iron keys, Automate Trade on the strip), 07 Influences. Made by `make_diplo_screen.py` of the art scripts; it drops out
+of the tab plate as the production page does.
+
 The lobby and the top bar have the production screen's legibility (2026-12-17): the lobby's rails are framed panels on dark
 wells with header strips - the campaign's two tabs a segmented control (`GFX_bi_lobby_tab`, `GFX_bi_lobby_tab2`) over a
 dark list, the players and the chat in wells, the nation's two lines as chips and its head of state in a well, the options
