@@ -1,0 +1,161 @@
+# The front end's look under OpenHOI3: the loading screen's pictures fading one into the next, the title music in two
+# parts, and the main menu's animated scene with its entrance. See OpenHOI3's docs/mechanics/frontendlook.md.
+#
+# Read by OpenHOI3 alone, and only in its enhanced mode: the original never opens interface/openhoi/. Times are seconds;
+# places are the .gui files' pixels. A key OpenHOI3 does not know is reported in its validation log.
+
+# Every picture of the folder, each fading in over the last, a new order each loading: timed to the title music, a
+# picture every five beats (3.10 s), the fade two beats.
+loading_slideshow = {
+	folder = "gfx/loadingscreens/openhoi"
+	hold = 3.10
+	fade = 1.24
+	order = shuffled
+	# The loading line small in the lower left, on the picture itself with a soft shadow and a short amber rule beneath,
+	# so that the whole picture is seen; the gold strip is not drawn (the original still draws gfx/load_textbg.dds, a
+	# plain dark band there, and its line on it).
+	line = {
+		align = left
+		margin = 60
+		bottom = 58
+		shadow = 0.8
+		rule = 70
+	}
+}
+
+# Music by Karl Casey @ White Bat Audio, "The Evil Has Returned". The intro plays while the game loads and fades out with
+# the last picture as the loading ends; the menu comes in on the drop, its hit at 44.56 s. Then the whole song, round and
+# round. The song goes at about 97 beats a minute: a beat is 0.62 s, and the entrance below is counted in them.
+title_music = {
+	file = "music/openhoi/the_evil_has_returned.mp3"
+	drop = 44.52
+	fade_out = 1.5
+	intro_loop = 0
+}
+
+main_menu = {
+	# Straight to the main menu: never the Quick Start panel.
+	quick_start = no
+
+	# Four buttons only: Single Player, Multi Player, Options and Exit.
+	hide = { tutorial_button credits_button gg_micro_button toggle_quick_normal }
+
+	# London, 7 September 1940, at night: the smoke over the docks rising, the fires along the river, and lightning now
+	# and then, cold, lighting it all up - and the name, a dark silhouette against the sky, standing out with each strike.
+	scene = {
+		darken = 0.45
+		grain = 0.05
+		vignette = 0.6
+		# The camera creeping in on the city, and back, over a minute and a half.
+		push = 1.06
+		push_time = 45
+
+		# The photograph. Its smoke column rises and billows (the mask); the city and the sky stand still.
+		layer = {
+			texture = "gfx/openhoi/frontend/backdrop.jpg"
+			lit = 2.2
+			lit_tint = { 0.75 0.85 1 }
+			flow = { -0.0010 -0.0045 }
+			flow_cycle = 8
+			flow_turbulence = 0.4
+			warp_scale = 2.2
+			warp_speed = 0.04
+			mask = "gfx/openhoi/frontend/backdrop_mask.png"
+		}
+		# The fires along the skyline, flickering.
+		layer = {
+			texture = "gfx/openhoi/frontend/fireglow.png"
+			alpha = 0.85
+			flicker = 0.35
+			flicker_speed = 4
+			warp = 0.008
+			warp_speed = 0.35
+			warp_scale = 6
+			blend = add
+		}
+		# Embers rising from the fires and dying out above them.
+		layer = {
+			texture = "gfx/openhoi/frontend/embers.png"
+			flow = { 0.004 -0.05 }
+			flow_cycle = 2.5
+			flow_turbulence = 1.5
+			warp_scale = 4
+			warp_speed = 0.3
+			clip = "gfx/openhoi/frontend/embers_clip.png"
+			flicker = 0.3
+			flicker_speed = 6
+			blend = add
+		}
+		# The name: dark letters, faint against the night sky, sharp against the lit one.
+		layer = {
+			texture = "gfx/openhoi/frontend/logo.png"
+			alpha = 0.25
+			lit_alpha = 0.95
+		}
+
+		lightning = {
+			every = { 4 11 }
+			flashes = { 1 3 }
+			flash = 0.09
+			gap = 0.07
+			afterglow = 0.7
+		}
+	}
+
+	# On the drop: a bright strike, and the scene is there; then the buttons rise into place, an eighth note apart, each
+	# over a beat and a half.
+	entrance = {
+		reveal = 0
+		elements = { }
+		from = { 0 70 }
+		delay = 1.24
+		stagger = 0.31
+		time = 0.93
+	}
+}
+
+# Single Player: the menu fades off the map while the camera comes up from low over the Channel, leant back towards the
+# north, and straightens over Europe; the lobby's panels come in from the edges as it settles. On the song's beat
+# (97 a minute, 0.62 s a beat): the fade two beats, the camera six, the panels from the fourth.
+lobby = {
+	fade = 1.24
+	camera = {
+		tilt = 0.95
+		height = 260
+		from = { 0 170 }
+		delay = 0
+		time = 3.72
+	}
+	# from the left: the starts and saves, the players
+	group = {
+		elements = { frontend_tabs_bg newgame_tab scenario_tab cgm_tab savedgame_tab bookmarks_label scenarios_label cgm_label saved_games_label bookmarks save_games multiplayer openhoi_lobby_save_folder }
+		from = { -320 0 }
+		delay = 2.48
+		stagger = 0
+		time = 0.93
+	}
+	# from the top: the start's name
+	group = {
+		elements = { frontend_selected_scenario_bg year_label select_label }
+		from = { 0 -110 }
+		delay = 2.64
+		stagger = 0
+		time = 0.93
+	}
+	# from the right: the country, the options, the rules, Play and Back
+	group = {
+		elements = { singleplayer option_window victoryconditions_button openhoi_lobby_rules openhoi_lobby_replay play_button back_button }
+		from = { 320 0 }
+		delay = 2.79
+		stagger = 0.08
+		time = 0.93
+	}
+	# from below: the chat and the flags
+	group = {
+		elements = { frontend_chat_bg chatlog lobby_chat_edit Shields }
+		from = { 0 220 }
+		delay = 3.1
+		stagger = 0.08
+		time = 0.93
+	}
+}
