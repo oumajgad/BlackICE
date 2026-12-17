@@ -616,6 +616,90 @@ VS_MAP_OUTPUT VertexShader_Map(const VS_INPUT v )
 
 float4 White = float4( 1, 1, 1, 1 );
 
+#ifdef OPENHOI3_MAP_COLOURS
+// BlackICE's own map colours, drawn by OpenHOI3 alone and only while its "Daltonic map colours" is off. The ground is
+// the terrain's own picture, muted and lit; each country's colour is laid over it as a tint, light within the country
+// and strongest along its border, as the lines after each #else mix the colour into a grey ground at three tenths
+// throughout. "known" is the palette's alpha, which OpenHOI3 fills with what the player knows of the province - 1
+// known, 0.5 little - in place of halving the colour: a province known little of is tinted by a muted, darker ghost of
+// its colour. Land nobody owns has 0.6, and is grey either way.
+
+// The map of every province's colour, which OpenHOI3 gives a land effect by this name: how near a border a point is.
+texture OpenhoiCountryMap < string ResourceName = "Base.tga"; >;
+sampler OpenhoiCountries =
+sampler_state
+{
+	Texture = <OpenhoiCountryMap>;
+	MinFilter = Linear;
+	MagFilter = Linear;
+	MipFilter = None;
+	AddressU = Wrap;
+	AddressV = Clamp;
+};
+
+// The ground's own colours: the colour map without its shading, which OpenHOI3 gives a land effect by this texture's
+// name - green and brown and sand and snow over the whole world - with the terrain's pictures laid over it as detail.
+texture OpenhoiGround < string ResourceName = "colormap_no_shadow.dds"; >;
+sampler OpenhoiGroundMap =
+sampler_state
+{
+	Texture = <OpenhoiGround>;
+	MinFilter = Linear;
+	MagFilter = Linear;
+	MipFilter = Linear;
+	AddressU = Wrap;
+	AddressV = Wrap;
+};
+
+float3 OpenhoiEarth( float2 uv, float3 detail )
+{
+	float3 n = pow( tex2D( OpenhoiGroundMap, uv ).rgb, 1.6 );
+	float l = dot( detail, GREYIFY );
+	return n * lerp( 1.0, l / 0.5, 0.45 );
+}
+
+// How far the map's colour at an offset, in map pixels, from a point is from the point's own, 0 to 1 - read smoothly
+// between the map's texels, so that the border's band fades and does not step with them.
+float OpenhoiOther( float2 world, float2 offset, float3 own )
+{
+	float3 there = tex2D( OpenhoiCountries, float2( ( world.x + offset.x ) / MapWidth, ( world.y + offset.y ) / MapHeight ) ).rgb;
+	return saturate( ( abs( there.r - own.r ) + abs( there.g - own.g ) + abs( there.b - own.b ) ) * 5.0 );
+}
+
+// How near another country's colour a point is: 0 well within, 1 at the border - eight points at each of two distances,
+// set beside the map's colour at the point itself, which a selected province's lift does not touch.
+float OpenhoiRim( float2 world )
+{
+	float3 own = tex2D( OpenhoiCountries, float2( world.x / MapWidth, world.y / MapHeight ) ).rgb;
+	float a = 6;
+	float b = a * 0.7071;
+	float c = 22;
+	float d = c * 0.7071;
+	float nearSide = OpenhoiOther( world, float2( a, 0 ), own ) + OpenhoiOther( world, float2( -a, 0 ), own )
+		+ OpenhoiOther( world, float2( 0, a ), own ) + OpenhoiOther( world, float2( 0, -a ), own )
+		+ OpenhoiOther( world, float2( b, b ), own ) + OpenhoiOther( world, float2( -b, b ), own )
+		+ OpenhoiOther( world, float2( b, -b ), own ) + OpenhoiOther( world, float2( -b, -b ), own );
+	float farSide = OpenhoiOther( world, float2( c, 0 ), own ) + OpenhoiOther( world, float2( -c, 0 ), own )
+		+ OpenhoiOther( world, float2( 0, c ), own ) + OpenhoiOther( world, float2( 0, -c ), own )
+		+ OpenhoiOther( world, float2( d, d ), own ) + OpenhoiOther( world, float2( -d, d ), own )
+		+ OpenhoiOther( world, float2( d, -d ), own ) + OpenhoiOther( world, float2( -d, -d ), own );
+	return saturate( nearSide / 4.0 * 0.7 + farSide / 8.0 * 0.6 );
+}
+
+float3 OpenhoiCountry( float3 country, float3 ground, float known, float rim )
+{
+	float g = dot( ground, GREYIFY );
+	float3 earth = ( float3( g, g, g ) + ( ground - float3( g, g, g ) ) * 0.9 ) * 0.95;
+	float k = dot( country, GREYIFY );
+	float3 tint = saturate( float3( k, k, k ) + ( country - float3( k, k, k ) ) * 0.75 );
+	float3 ghost = lerp( tint, float3( k, k, k ), 0.35 ) * 0.88;
+	tint = lerp( ghost, tint, saturate( ( known - 0.5 ) * 4.0 ) );
+	// the tint as a colour multiplied into the lit ground, and as itself, by how near the border
+	float3 shaded = tint * ( 0.55 + 0.9 * g );
+	return lerp( earth, shaded, lerp( 0.42, 0.85, rim ) ) * 1.05;
+}
+#endif
+
 // Shader that seems to be used for the Political map mode, and maybe others -Marnemnan
 
 float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
@@ -628,6 +712,9 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
     s.vTexCoord0 = v.vTexCoord0.xy;
 
     float4 TerrainColor = GenerateTiles( s );
+#ifdef OPENHOI3_MAP_COLOURS
+	float4 TerrainOwn = TerrainColor;
+#endif
 
     float Grey = dot( TerrainColor.rgb, GREYIFY );
  	TerrainColor.rgb = Grey;
@@ -650,6 +737,11 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb = lerp(TerrainColor.rgb, Color.rgb, 0.3);
 	Color.rgb *= COLOR_LIGHTNESS;
 
+#ifdef OPENHOI3_MAP_COLOURS
+	float4 Mixed = lerp( Color1, Color2, vColor ) + 0.7;
+	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vTexCoord1, TerrainOwn.rgb ), Mixed.a, OpenhoiRim( v.vTexCoord0.xy ) );
+	Color.a = lerp( TerrainColor.a, 0.3, 0.3 );
+#endif
 	return Color;
 }
 
@@ -690,6 +782,9 @@ float4 PixelShader_Map2_0_General_Low( VS_MAP_OUTPUT v ) : COLOR
 	//float Grey = dot( OutColor.rgb, float3( 0.212671f, 0.715160f, 0.072169f ) );
     //OutColor.rgb = lerp( OutColor.rgb, Grey.rrr, DESATURATION );
 
+#ifdef OPENHOI3_MAP_COLOURS
+	OutColor.rgb = OpenhoiCountry( Color.rgb + 0.7, ColorColor.rgb, Color.a + 0.7, 0.5 );
+#endif
 	return OutColor;
 }
 
@@ -792,6 +887,9 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
     	s.vTexCoord0 = v.vTexCoordBase;
 
     	float4 y1 = GenerateTiles( s );
+#ifdef OPENHOI3_MAP_COLOURS
+	float4 BeachOwn = y1;
+#endif
 
     	/////////////////
 
@@ -807,6 +905,11 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 
 	Color = lerp(y1, Color, 0.3);
 	Color.rgb *= COLOR_LIGHTNESS;
+#ifdef OPENHOI3_MAP_COLOURS
+	float4 Mixed = lerp( Color1, Color2, vColor );
+	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vColorTexCoord, BeachOwn.rgb ), Mixed.a, OpenhoiRim( v.vTexCoordBase ) );
+	Color.a = lerp( y1.a, 0.3, 0.3 );
+#endif
 	return Color;
 }
 
@@ -825,6 +928,9 @@ float4 PixelShader_Beach_General_Low( VS_OUTPUT_BEACH v ) : COLOR
 
 	OutColor.rgb *= COLOR_LIGHTNESS;
 
+#ifdef OPENHOI3_MAP_COLOURS
+	OutColor.rgb = OpenhoiCountry( Color.rgb + 0.7, ColorColor.rgb, Color.a + 0.7, 1.0 );
+#endif
 	return OutColor;
 }
 
