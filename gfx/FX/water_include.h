@@ -7,6 +7,9 @@ texture FOWTex < string name = "Base.tga"; >;
 texture color0 < string name = "Base.tga"; >;	// province color 0 
 texture color1 < string name = "Base.tga"; >;	// province color 1
 texture stripes < string name = "Base.tga"; >;	// color0 color1 mix
+#ifdef OPENHOI3_MAP_COLOURS
+texture OpenhoiBorderField < string ResourceName = "Base.tga"; >;	// OpenHOI3's distance fields: blue, to the coast
+#endif
 
 
 sampler WorldColor  =
@@ -86,6 +89,19 @@ sampler_state
 	AddressU = Wrap;
 	AddressV = Wrap;
 };
+
+#ifdef OPENHOI3_MAP_COLOURS
+sampler OpenhoiCoast  =
+sampler_state
+{
+	Texture = <OpenhoiBorderField>;
+	MinFilter = Linear;
+	MagFilter = Linear;
+	MipFilter = None;
+	AddressU = Wrap;
+	AddressV = Clamp;
+};
+#endif
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -209,7 +225,15 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 #ifdef OPENHOI3_MAP_COLOURS
 	// OpenHOI3's map colours (BlackICE): the colour map's light drawn as the sea's depth
 	float shallow = saturate( ( gray - 0.5 ) / 0.45 );
-	color = lerp( float3( 0.035, 0.065, 0.11 ), float3( 0.29, 0.37, 0.44 ), pow( shallow, 1.4 ) );
+	color = lerp( float3( 0.03, 0.055, 0.095 ), float3( 0.16, 0.25, 0.34 ), pow( shallow, 1.2 ) );
+	// and the shelf along the coast, by how far the shore is, with a faint light line at it
+	float coastS = tex2D( OpenhoiCoast, IN.WorldTexture ).b * 2.0 - 1.0;
+	// how far out from the coast as the land draws it - given up where it runs past the smoothed line by coast_cut
+	float shore = max( 0.5 - sign( coastS ) * coastS * coastS * 48.0, 0.0 );
+	float px = max( fwidth( shore ), 0.0001 );
+	float shelf = pow( 1.0 - saturate( shore / max( 10, 6.0 * px ) ), 1.4 );
+	color = lerp( color, float3( 0.30, 0.45, 0.53 ), shelf * 0.6 );
+	color += ( 1.0 - smoothstep( 0.0, max( 1.2 * px, 0.5 ), shore ) ) * 0.08;
 #endif
 
 #else
