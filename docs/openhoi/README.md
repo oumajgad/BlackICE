@@ -159,6 +159,12 @@ its end; Menu and Ledger are iron keys at the top right. The game's alerts and t
 under the rail. Under OpenHOI3 `buttons.txt` underlines the screen open in red and the tab under the mouse faintly, and
 `interface/openhoi/topbar.gui` adds the Wiki's key beside Menu and Ledger. Made by `make_hud_top.py` of the art scripts.
 
+The outliner (`interface/outliner.gui`) is an iron drawer out of the right edge, as tall as what it lists: its head with
+the filters, a row of iron for each line - each row's picture carries the drawer's red seam - section titles on the
+bar's grey with a red tick, and a foot under the last row. The top bar's outliner button is its handle, a red chevron in
+the drawer's upper right corner, and a tab at the screen's edge saying OUTLINER while it is shut. Under OpenHOI3
+`windows.txt` slides it out of the edge and back. Made by `make_hud_outliner.py` of the art scripts.
+
 Single Player, under OpenHOI3 (`lobby` in `frontend.txt`): the menu fades off the map while the camera comes up from
 low over the Mediterranean, leant back towards the north, and straightens over Europe; the lobby's panels then come in
 from the edges - on the song's beat, the fade two beats, the camera six. The original opens its lobby as it always has.
