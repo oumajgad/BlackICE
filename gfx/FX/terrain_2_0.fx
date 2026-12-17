@@ -858,19 +858,39 @@ sampler_state
 };
 float OpenhoiTime;
 
-float3 OpenhoiGlow( float3 colour, float2 provinceUV, float4 b, float px )
+// Which province each map pixel is, which OpenHOI3 gives a land effect by this name - the number's low byte in red, its
+// high in green, as the lookups are laid out: the selection read pixel by pixel along the province's true edge, where
+// the land's mesh carries the province only coarsely.
+texture OpenhoiProvinceIds < string ResourceName = "Base.tga"; >;
+sampler OpenhoiProvinceId =
+sampler_state
+{
+	Texture = <OpenhoiProvinceIds>;
+	MinFilter = Point;
+	MagFilter = Point;
+	MipFilter = None;
+	AddressU = Wrap;
+	AddressV = Clamp;
+};
+
+float3 OpenhoiGlow( float3 colour, float2 world, float4 b, float px )
 {
 	// 255 a province selected, its own edge lit; 128 a whole country (the lobby's nation), only its outer edge lit -
 	// its borders with other countries and its coast.
+	float2 id = tex2D( OpenhoiProvinceId, float2( world.x / MapWidth, world.y / MapHeight ) ).rg;
+	float2 provinceUV = ( floor( id * 255.0 + 0.5 ) + 0.5 ) / 256.0;
 	float mark = tex2D( OpenhoiSelected, provinceUV ).r;
 	float sel = step( 0.25, mark );
 	float whole = sel * step( mark, 0.75 );
 	float coast = max( b.w - 0.0, 0.0 );
 	float edge = lerp( min( b.y, coast ), min( lerp( 48.0, b.x, OpenhoiFieldsFresh ), coast ), whole );
-	float w = max( 4 * px, 0.8 );
+	float w = max( 5 * px, 0.35 );
 	float pulse = 0.75 + 0.25 * sin( OpenhoiTime * 3.0 );
-	float strength = lerp( 1.0, 0.6, whole );
-	return colour + float3( 1.0, 0.86, 0.55 ) * sel * ( exp( -edge / w ) * pulse * strength + 0.03 * ( 1.0 - whole ) );
+	float strength = lerp( 1.0, 1.0, whole );
+	// a band along the edge, falling off sharply, about as wide on the screen at every height - a province is only a
+	// dozen map pixels across, so a long tail would fill it
+	float band = exp( -( edge * edge ) / ( w * w ) );
+	return colour + float3( 1.0, 0.86, 0.55 ) * sel * ( band * pulse * strength + 0.02 * ( 1.0 - whole ) );
 }
 
 // How far a point is from its country's edge - a border with another country, or the coast as the land draws it.
@@ -1004,7 +1024,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiFog( Color.rgb, World );
-	Color.rgb = OpenhoiGlow( Color.rgb, vProvinceUV, Field, Px );
+	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.rgb = OpenhoiFront( Color.rgb, World, Px );
 	Color.a = lerp( TerrainColor.a, 0.3, 0.3 );
@@ -1087,7 +1107,7 @@ float4 PixelShader_Map2_0( VS_MAP_OUTPUT v ) : COLOR
 	//return float4(FogColor.rrr,1);
 #ifdef OPENHOI3_MAP_COLOURS
 	float2 GlowWorld = v.vTexCoord0.xy;
-	OutColor.rgb = OpenhoiGlow( OutColor.rgb, vProvinceUV, OpenhoiBorders( GlowWorld ), 0.5 * ( fwidth( GlowWorld.x ) + fwidth( GlowWorld.y ) ) );
+	OutColor.rgb = OpenhoiGlow( OutColor.rgb, GlowWorld, OpenhoiBorders( GlowWorld ), 0.5 * ( fwidth( GlowWorld.x ) + fwidth( GlowWorld.y ) ) );
 	OutColor.rgb = OpenhoiNight( OutColor.rgb, GlowWorld );
 #endif
 	return OutColor;
@@ -1187,7 +1207,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiFog( Color.rgb, World );
-	Color.rgb = OpenhoiGlow( Color.rgb, borderoffset, Field, Px );
+	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.rgb = OpenhoiFront( Color.rgb, World, Px );
 	Color.a = lerp( y1.a, 0.3, 0.3 );
