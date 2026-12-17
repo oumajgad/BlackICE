@@ -211,6 +211,15 @@ before the "?"), 05 Nation (the chosen country's figures as rows, Info / Relatio
 (iron keys, Automate Trade on the strip), 07 Influences. Made by `make_diplo_screen.py` of the art scripts; it drops out
 of the tab plate as the production page does.
 
+The technology screen (F3, `interface/country_technology.gui`) is the same folder: 01 Categories (the 36 folders as iron
+cells, BlackICE's own signs lifted off their tiles and drawn light, the open one lit), 02 the tree (each folder's own
+picture regraded by script - its boxes dark wells, its borders iron, its headings light - in `gfx/interface/technologies/
+bi/`, every picture and the tree's window moved together so the cards still stand in their boxes; the cards iron with
+the difficulty in its disc), 03 Leadership (the four sliders in a column), 04 Skills (regrouped into two rows; the
+chosen technology's detail comes up in their place), 05 Research. Under OpenHOI3 the tree cross-fades from one folder to
+the next (`tech_tree`'s `change` in `interface/openhoi/windows.txt`). Made by `make_tech_screen.py` of the art scripts,
+which keeps what BlackICE's file had in `art/tech_screen/sources.json` so it can be run again.
+
 The lobby and the top bar have the production screen's legibility (2026-12-17): the lobby's rails are framed panels on dark
 wells with header strips - the campaign's two tabs a segmented control (`GFX_bi_lobby_tab`, `GFX_bi_lobby_tab2`) over a
 dark list, the players and the chat in wells, the nation's two lines as chips and its head of state in a well, the options
