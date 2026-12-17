@@ -10128,3 +10128,31 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Bahrain: Bapco's Sitra refinery, the first in the Persian Gulf, began refining Awali crude late in 1936 (about 10,000 barrels a day; date an estimate).
+country_event = {
+	id = 78396
+	fire_only_once = yes
+	trigger = {
+		controls = 14201
+		date = 1936.12.01
+	}
+	title = "The Sitra Refinery"
+	desc = "At Sitra, across the bay from the Awali field, the Bahrain Petroleum Company has finished the first refinery in the Gulf. It can now ship fuel instead of crude."
+	picture = "res_oilfield"
+	option = {
+		name = "Open the refinery"
+		any_country = {
+			limit = { controls = 14201 ai = no }
+			money = -500
+			supplies = -2000
+		}
+		14201 = {
+			oil_refinery = 1
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
