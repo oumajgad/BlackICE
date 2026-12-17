@@ -133,7 +133,8 @@ numbered section headers. Left: 01 Campaign (the tabs as words, the open one und
 saves), 02 Players, and from the foot 03 Communications (the chat). Right: 04 Nation (the flag, the name in large
 stencil capitals kept to one line, the government, war and head of state), 05 Options and 06 Game Rules under the
 windows' own titles, the replays, then Victory Conditions, Play on a red slab with hazard hatching, and Back. The
-start's name stands over the map between the rails. The data is set in JetBrains Mono (SIL Open Font License,
+start's name stands on an iron plate hung from the top edge between the rails (`GFX_bi_lobby_top`, chamfered below, a
+red seam about it), kept to one line (`interface/openhoi/oneline.gui`). The data is set in JetBrains Mono (SIL Open Font License,
 `gfx/fonts/OFL_JetBrainsMono.txt`), the headings in the stencil (fonts `bi_mono`, `bi_mono_w`, `bi_mono_s`,
 `bi_head`, `bi_nation`, `bi_rail`, `bi_word`, `bi_play_dark`). The rails are drawn 1440 tall, so that they reach the
 foot at any interface scale. Under OpenHOI3 `buttons.txt` underlines the words under the mouse and heats Play's slab,
