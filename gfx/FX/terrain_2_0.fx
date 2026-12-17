@@ -880,7 +880,7 @@ float OpenhoiEdgeDistance( float4 b )
 // How much a point's country colour gathers toward its edge: 0 well within, 1 on it.
 float OpenhoiEdge( float edge, float px )
 {
-	float width = max( 5, 18 * px );
+	float width = max( 2.5, 18 * px );
 	return pow( 1.0 - saturate( edge / width ), 1.6 );
 }
 
@@ -914,13 +914,23 @@ sampler_state
 	AddressV = Wrap;
 };
 
-float3 OpenhoiEarth( float2 uv, float3 detail )
+// How close the camera is: 0 from the middle heights out, 1 near the ground - by how many map pixels a screen pixel is.
+float OpenhoiClose( float px )
+{
+	return smoothstep( 0.45, 0.12, px );
+}
+
+float3 OpenhoiEarth( float2 uv, float3 detail, float px )
 {
 	float3 n = pow( tex2D( OpenhoiGroundMap, uv ).rgb, 1.4 );
 	// the snow, the steppe and the desert held down, so that no ground washes a country's colour out
 	n = n / ( n + 0.45 ) * ( 1.0 + 0.45 ) * 0.62;
 	float l = dot( detail, GREYIFY );
-	return n * lerp( 1.0, l / 0.5, 0.45 );
+	float3 far = n * lerp( 1.0, l / 0.5, 0.45 );
+	// near the ground the terrain's own pictures - fields, forest, rock - the natural map only toning them, which is
+	// blurred at that height (a texel is three map pixels)
+	float3 near = detail * 1.0 * lerp( float3( 1.0, 1.0, 1.0 ), n / max( dot( n, GREYIFY ), 0.05 ) * 0.5 + 0.5, 0.5 );
+	return lerp( far, near, OpenhoiClose( px ) * 0.85 );
 }
 
 float3 OpenhoiCountry( float3 country, float3 ground, float known, float rim, float edge, float px )
@@ -934,11 +944,11 @@ float3 OpenhoiCountry( float3 country, float3 ground, float known, float rim, fl
 	// within, the tint multiplied into the lit ground, the ground showing through; toward the edge the country's own
 	// colour, deepening and darkening, as itself on the edge
 	float3 shaded = tint * ( 0.55 + 0.9 * g );
-	float3 body = lerp( earth, shaded, 0.55 );
+	float3 body = lerp( earth, shaded, lerp( 0.55, 0.46, OpenhoiClose( px ) ) );
 	float3 c = lerp( body, tint * 0.6, rim * 0.95 );
 	// and on the edge a band of the country's own colour, solid and much darker, about as wide on the screen at every
 	// height: two such bands meeting are the border, one along the coast and on each bank of a river along a border
-	float pad = max( 3.0 * px, 1.3 );
+	float pad = max( 3.0 * px, 0.7 );
 	float inBand = 1.0 - smoothstep( pad - 0.5 * px, pad + 0.5 * px, edge );
 	c = lerp( c, tint * 0.42, inBand );
 	return c * 1.05;
@@ -988,7 +998,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	float Px = 0.5 * ( fwidth( World.x ) + fwidth( World.y ) );
 	float4 Field = OpenhoiBorders( World );
 	float Edge = OpenhoiEdgeDistance( Field );
-	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vTexCoord1, TerrainOwn.rgb ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
+	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vTexCoord1, TerrainOwn.rgb, Px ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiFog( Color.rgb, World );
@@ -1171,7 +1181,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	float Px = 0.5 * ( fwidth( World.x ) + fwidth( World.y ) );
 	float4 Field = OpenhoiBorders( World );
 	float Edge = OpenhoiEdgeDistance( Field );
-	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vColorTexCoord, BeachOwn.rgb ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
+	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vColorTexCoord, BeachOwn.rgb, Px ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiFog( Color.rgb, World );
