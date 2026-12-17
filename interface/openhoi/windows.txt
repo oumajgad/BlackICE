@@ -1,0 +1,16 @@
+# How windows come in and go out under OpenHOI3, by their names in the .gui files (OpenHOI3's
+# docs/mechanics/frontendlook.md, section 7). The original never opens this folder, and shows and hides them at once.
+#
+#   in  = { ... }   as the window is shown;  out = { ... }  as it is hidden. Either may be left out.
+#     time  = seconds
+#     slide = { x y }  in canvas units: where it comes from, or goes to, kept within its own place - a drawer
+#     fade  = yes/no
+#     blur  = how blurred it is at the far end, in canvas units: it is pulled into focus as it comes in
+# The window is shown and hidden at once for the game; only the picture moves.
+
+# The lobby's victory conditions: a drawer pulled out of the right rail, and pushed back into it
+window_motion = {
+	window = "victory_conditions_window"
+	in = { time = 0.32 slide = { 560 0 } fade = yes blur = 12 }
+	out = { time = 0.24 slide = { 560 0 } fade = yes blur = 6 }
+}
