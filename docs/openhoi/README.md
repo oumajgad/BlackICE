@@ -171,6 +171,12 @@ drawer out of the foot (`GFX_bi_log_bg`), its filters along its top and a red ch
 the foot says LOG. Under OpenHOI3 `windows.txt` makes it rise out of the foot and sink back. Made by
 `make_hud_bottom.py` of the art scripts.
 
+Its buttons are iron too, each sign lifted from BlackICE's own picture of it (`make_hud_map.py`): the map modes as iron
+cells, the sign grey and the chosen one red over a red line (`GFX_bi_mm_*`); the tools and the zoom as iron keys
+(`GFX_bi_tool_*`, `GFX_bi_zoom_*`). The minimap (`GFX_bi_minimap`) is the world at night - a dark sea with the old
+paper's grid faint on it, the land iron grey with its coasts lit - its land taken from `map/terrain.bmp`, so it lies
+exactly where the engine maps the minimap onto the world.
+
 Single Player, under OpenHOI3 (`lobby` in `frontend.txt`): the menu fades off the map while the camera comes up from
 low over the Mediterranean, leant back towards the north, and straightens over Europe; the lobby's panels then come in
 from the edges - on the song's beat, the fade two beats, the camera six. The original opens its lobby as it always has.
