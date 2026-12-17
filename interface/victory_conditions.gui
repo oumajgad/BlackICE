@@ -1,70 +1,72 @@
 guiTypes = {
+	# BlackICE's look (2026-12-17): the lobby's victory conditions as a drawer of black iron pulled out of the right rail,
+	# its seam on the open side; under OpenHOI3 it slides out of the rail as it is shown (interface/openhoi/windows.txt).
 	windowType = {
 		name = "victory_conditions_window"
 		backGround=""
-		position = { x= -245 y = -312 }
-		size = { x=500 y=260 }
+		position = { x= -970 y = 160 }
+		size = { x=560 y=800 }
 		moveable = 0
 		dontRender = ""
 		horizontalBorder= ""
 		verticalBorder= ""
 		fullScreen = no
-		Orientation = "CENTER"
+		Orientation = "UPPER_RIGHT"
 		iconType = {
 			name ="vclobby_bg"
-			position = { x = 0 y = 0 }
-			spriteType = "GFX_vclobby_bg"
+			position = { x = -20 y = -16 }
+			spriteType = "GFX_bi_vc_drawer"
 			Orientation = "UPPER_LEFT"
 		}
 		instantTextBoxType = {
 			name = "vclobby_label"
-			position = { x = 50 y =13 }
-			format = centre
-			font = "Arial_17"
+			position = { x = 76 y = 24 }
+			format = left
+			font = "bi_rail"
 			text = "Axis Victory Conditions"
-			maxWidth = 400
-			maxHeight = 32
+			maxWidth = 440
+			maxHeight = 30
 			Orientation = "UPPER_LEFT"
 		}
 		listboxType = {
 			name ="conditions_list"
-			position = { x=21 y = 44 }
+			position = { x=14 y = 100 }
 			backGround=""
-			size = { x=444 y =408 }
+			size = { x=530 y =630 }
 			spacing = 0
-			scrollbartype = "standardlistbox_slider"
+			scrollbartype = "bi_list_slider"
 			borderSize = {x = 10 y = 10}
 			Orientation = "UPPER_LEFT"
 		}
 		instantTextBoxType = {
 			name = "info"
-			position = { x = 196 y =474 }
-			format = centre
-			font = "Arial_20"
-			maxWidth = 100
-			maxHeight = 32
+			position = { x = 100 y = 66 }
+			format = left
+			font = "bi_mono_w"
+			maxWidth = 160
+			maxHeight = 24
 			Orientation = "UPPER_LEFT"
 		}
 		guiButtonType = {
 			name = "accept_button"
-			position = { x = 320 y = 464 }
-			quadTextureSprite ="GFX_frontend_button5"
+			position = { x = 336 y = 748 }
+			quadTextureSprite ="GFX_bi_vc_accept"
 			tooltip = ""
 			tooltipText =""
 			delayedTooltipText = ""
 			buttonText = "VC_ACCEPT"
-			buttonFont = "frangoth_bold"
+			buttonFont = "bi_rail"
 			Orientation = "UPPER_LEFT"
 		}
 		guiButtonType = {
 			name = "cancel_button"
-			position = { x = 20 y = 464 }
-			quadTextureSprite ="GFX_frontend_button5"
+			position = { x = 24 y = 748 }
+			quadTextureSprite ="GFX_bi_vc_word"
 			tooltip = ""
 			tooltipText =""
 			delayedTooltipText = ""
 			buttonText = "VC_CANCEL"
-			buttonFont = "frangoth_bold"
+			buttonFont = "bi_word"
 			Orientation = "UPPER_LEFT"
 		}
 	}
@@ -74,7 +76,7 @@ guiTypes = {
 		name = "condition_entry"
 		backGround=""
 		position = { x=0 y=0 }
-		size = { x=320 y= 24 }
+		size = { x=498 y= 30 }
 		moveable = 0
 		dontRender = ""
 		horizontalBorder= ""
@@ -82,27 +84,73 @@ guiTypes = {
 		fullScreen = no
 		iconType = {
 			name ="background"
-			spriteType = "GFX_vclobby_entry_bg"
+			spriteType = "GFX_bi_vc_row"
 			position = { x= 0 y = -10 }
 			Orientation = "UPPER_LEFT"
 		}
 		checkboxType = {
 			name = "active"
-			position = { x= 0 y = -13 }
-			quadTextureSprite ="GFX_checkbox_square"
+			position = { x= 12 y = -5 }
+			quadTextureSprite ="GFX_bi_vc_check"
 			tooltip = ""
 			tooltipText =""
 			delayedTooltipText = ""
 		}
 		instantTextBoxType = {
 			name = "name"
-			position = { x = 30 y =-4 }
+			position = { x = 42 y = -7 }
 			format = left
-			font = "Arial12_bold"
-			maxWidth = 380
-			maxHeight = 32
+			font = "bi_text"
+			maxWidth = 440
+			maxHeight = 26
 			Orientation = "UPPER_LEFT"
 			fixedsize = yes
+		}
+	}
+
+	# BlackICE's own: an iron list's scrollbar - a thin thumb on a hairline, small chevrons at its ends
+	scrollbarType = {
+		name = "bi_list_slider"
+		slider = "biListSliderButton"
+		track= "biListTrackButton"
+		leftbutton = "biUpButton"
+		rightbutton = "biDownButton"
+		size = {x =16 y =16 }
+		position = {x= 0 y =0}
+		priority = 100
+		borderSize = {x = 24 y = 24}
+		maxValue =1
+		minValue =0
+		stepSize =0.01
+		startValue = 0
+		horizontal = 0
+		guiButtonType = {
+			name = "biListSliderButton"
+			quadTextureSprite = "bi_scroll_thumb"
+			tooltip = ""
+			tooltipText =""
+			delayedTooltipText = ""
+			position = { x=0 y =0}
+		}
+		guiButtonType = {
+			name = "biListTrackButton"
+			quadTextureSprite = "bi_scroll_track"
+			position = { x=24 y =24}
+			tooltip = ""
+			tooltipText =""
+			delayedTooltipText = ""
+		}
+		guiButtonType = {
+			parent = "biListSliderButton"
+			name = "biUpButton"
+			quadTextureSprite = "bi_scroll_top"
+			position = { x=0 y =0}
+		}
+		guiButtonType = {
+			parent = "biListSliderButton"
+			name = "biDownButton"
+			quadTextureSprite = "bi_scroll_foot"
+			position = { x=0 y =120}
 		}
 	}
 }
