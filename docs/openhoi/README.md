@@ -165,6 +165,12 @@ bar's grey with a red tick, and a foot under the last row. The top bar's outline
 the drawer's upper right corner, and a tab at the screen's edge saying OUTLINER while it is shut. Under OpenHOI3
 `windows.txt` slides it out of the edge and back. Made by `make_hud_outliner.py` of the art scripts.
 
+The lower right is a corner plate of the same iron (`GFX_bi_mm_plate`, the bar's `menubar_panel_bg`): the minimap in it,
+the map modes in a row over it, the tools and the zoom in a column beside it. Left of it the message log is an iron
+drawer out of the foot (`GFX_bi_log_bg`), its filters along its top and a red chevron to put it away; put away, a tab at
+the foot says LOG. Under OpenHOI3 `windows.txt` makes it rise out of the foot and sink back. Made by
+`make_hud_bottom.py` of the art scripts.
+
 Single Player, under OpenHOI3 (`lobby` in `frontend.txt`): the menu fades off the map while the camera comes up from
 low over the Mediterranean, leant back towards the north, and straightens over Europe; the lobby's panels then come in
 from the edges - on the song's beat, the fade two beats, the camera six. The original opens its lobby as it always has.
