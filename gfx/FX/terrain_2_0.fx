@@ -700,6 +700,30 @@ float4 OpenhoiBorders( float2 world )
 	return float4( abs( country ), abs( province ), abs( coast ), coast );
 }
 
+// Which provinces are selected, which OpenHOI3 gives a land effect by this name - a byte a province, laid out as the
+// lookups - and its clock: a selected province's edge glows, pulsing.
+texture OpenhoiSelection < string ResourceName = "Base.tga"; >;
+sampler OpenhoiSelected =
+sampler_state
+{
+	Texture = <OpenhoiSelection>;
+	MinFilter = Point;
+	MagFilter = Point;
+	MipFilter = None;
+	AddressU = Clamp;
+	AddressV = Clamp;
+};
+float OpenhoiTime;
+
+float3 OpenhoiGlow( float3 colour, float2 provinceUV, float4 b, float px )
+{
+	float sel = tex2D( OpenhoiSelected, provinceUV ).r;
+	float edge = min( b.y, max( b.w - 0.0, 0.0 ) );
+	float w = max( 4 * px, 0.8 );
+	float pulse = 0.75 + 0.25 * sin( OpenhoiTime * 3.0 );
+	return colour + float3( 1.0, 0.86, 0.55 ) * sel * ( exp( -edge / w ) * pulse * 1.0 + 0.03 );
+}
+
 // How far a point is from its country's edge - a border with another country, or the coast as the land draws it.
 float OpenhoiEdgeDistance( float4 b )
 {
@@ -819,6 +843,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	float Edge = OpenhoiEdgeDistance( Field );
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vTexCoord1, TerrainOwn.rgb ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
+	Color.rgb = OpenhoiGlow( Color.rgb, vProvinceUV, Field, Px );
 	Color.a = lerp( TerrainColor.a, 0.3, 0.3 );
 #endif
 	return Color;
@@ -897,6 +922,10 @@ float4 PixelShader_Map2_0( VS_MAP_OUTPUT v ) : COLOR
 	///////////////////
 
 	//return float4(FogColor.rrr,1);
+#ifdef OPENHOI3_MAP_COLOURS
+	float2 GlowWorld = v.vTexCoord0.xy;
+	OutColor.rgb = OpenhoiGlow( OutColor.rgb, vProvinceUV, OpenhoiBorders( GlowWorld ), 0.5 * ( fwidth( GlowWorld.x ) + fwidth( GlowWorld.y ) ) );
+#endif
 	return OutColor;
 }
 
@@ -992,6 +1021,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	float Edge = OpenhoiEdgeDistance( Field );
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vColorTexCoord, BeachOwn.rgb ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
+	Color.rgb = OpenhoiGlow( Color.rgb, borderoffset, Field, Px );
 	Color.a = lerp( y1.a, 0.3, 0.3 );
 #endif
 	return Color;
