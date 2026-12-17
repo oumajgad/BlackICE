@@ -11,15 +11,27 @@ loading_slideshow = {
 	hold = 3.10
 	fade = 1.24
 	order = shuffled
-	# The loading line small in the lower left, on the picture itself with a soft shadow and a short amber rule beneath,
-	# so that the whole picture is seen; the gold strip is not drawn (the original still draws gfx/load_textbg.dds, a
-	# plain dark band there, and its line on it).
+	# The loading line on a small plate of black iron flush to the lower left corner, a red seam along its top and right,
+	# so that the whole picture is seen: its step's number and its words, and under them a red segment lit for each
+	# step so far; the gold strip is not drawn (the original still draws gfx/load_textbg.dds, a plain dark band there,
+	# and its line on it).
 	line = {
 		align = left
-		margin = 60
-		bottom = 58
-		shadow = 0.8
-		rule = 70
+		margin = 28
+		bottom = 64
+		shadow = 0
+		number = yes
+		rule_color = { 1 0.2 0.19 }
+		plate = "gfx/openhoi/loading/plate.png"
+		segments = {
+			count = 24
+			width = 13
+			height = 8
+			gap = 6
+			left = 28
+			bottom = 40
+			off_color = { 0.18 0.19 0.21 }
+		}
 	}
 }
 
@@ -49,6 +61,8 @@ main_menu = {
 		# The camera creeping in on the city, and back, over a minute and a half.
 		push = 1.06
 		push_time = 45
+		# lifted a tenth of the screen, so that the skyline stands clear of the iron bar along the foot
+		rise = 0.1
 
 		# The photograph. Its smoke column rises and billows (the mask); the city and the sky stand still.
 		layer = {
@@ -102,12 +116,12 @@ main_menu = {
 		}
 	}
 
-	# On the drop: a bright strike, and the scene is there; then the buttons rise into place, an eighth note apart, each
-	# over a beat and a half.
+	# On the drop: a bright strike, and the scene is there; then the iron bar rises from the foot and its four entries
+	# after it, an eighth note apart, each over a beat and a half.
 	entrance = {
 		reveal = 0
-		elements = { }
-		from = { 0 70 }
+		elements = { bi_menu_bar single_player_button multi_player_button settings_button exit_button }
+		from = { 0 140 }
 		delay = 1.24
 		stagger = 0.31
 		time = 0.93
