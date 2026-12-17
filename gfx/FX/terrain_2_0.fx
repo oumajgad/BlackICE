@@ -1047,6 +1047,8 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	float4 Mixed = lerp( Color1, Color2, OpenhoiStripe( World ) ) + 0.7;
 	float Px = 0.5 * ( fwidth( World.x ) + fwidth( World.y ) );
 	float4 Field = OpenhoiBorders( World );
+	// the coast smooth: the land given up where it runs past the smoothed line between land and sea
+	clip( Field.w - 0.0 );
 	float Edge = OpenhoiEdgeDistance( Field );
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vTexCoord1, TerrainOwn.rgb, Px ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb *= OpenhoiShade( World );
@@ -1173,7 +1175,7 @@ VS_OUTPUT_BEACH VertexShader_Beach_General(const VS_INPUT_BEACH v )
 
 	Out.vProvinceIndexCoord = v.vTerrainIndexColor;
 
-	Out.vBorderTexCoord0.xy = float2( WorldPosition.x/8.0, WorldPosition.z/8.0 );
+	Out.vBorderTexCoord0.xy = float2( WorldPosition.x/X_TILE_STRETCH_FACTOR, WorldPosition.z/Y_TILE_STRETCH_FACTOR );
 	Out.vTexCoordBase.xy = float2( WorldPosition.x, WorldPosition.z );
 
 	float WorldX = (ColorMapWidth * WorldPosition.x) / MapWidth;
@@ -1230,6 +1232,8 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	float2 World = v.vTexCoordBase;
 	float Px = 0.5 * ( fwidth( World.x ) + fwidth( World.y ) );
 	float4 Field = OpenhoiBorders( World );
+	// the coast smooth: the land given up where it runs past the smoothed line between land and sea
+	clip( Field.w - 0.0 );
 	float Edge = OpenhoiEdgeDistance( Field );
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vColorTexCoord, BeachOwn.rgb, Px ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb *= OpenhoiShade( World );
@@ -1376,7 +1380,7 @@ VS_OUTPUT_BEACH VertexShader_Beach(const VS_INPUT_BEACH v )
 
 	float4 WorldPosition = mul( vPosition, AbsoluteWorldMatrix );
 
-	Out.vBorderTexCoord0.xy = float2( WorldPosition.x/8.0, WorldPosition.z/8.0 );
+	Out.vBorderTexCoord0.xy = float2( WorldPosition.x/X_TILE_STRETCH_FACTOR, WorldPosition.z/Y_TILE_STRETCH_FACTOR );
 	Out.vTexCoordBase.xy = float2( WorldPosition.x, WorldPosition.z );
 
 	float WorldX = (ColorMapWidth * WorldPosition.x) / MapWidth;
