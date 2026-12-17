@@ -154,7 +154,7 @@ In game, the top bar (`interface/topbar.gui`, every element's name kept) is an i
 (`GFX_bi_top_rail`, its seam at the foot): the flag framed in red, the country's name in stencil, the date in mono, the
 speed as a small readout (PAUSED, red pips, - and +), and the stocks in their groups - raw materials, industry, stores,
 manpower, politics - their own icons in their colours beside mono figures, two to a column with no labels; after them
-a divider, then the game's alerts and the diplomatic messages' icons, in the rail. The screens are words
+a divider, then the game's alerts in the rail; the diplomatic messages' icons stand under it, beside the screens' plate. The screens are words
 on a plate hung under the rail (`GFX_bi_top_tabs`), their shortcut keys before them; the strategic warfare map, Ledger
 and Menu are iron keys at the top right, and under OpenHOI3 `interface/openhoi/hud.txt` writes manpower short (2.58M). Under OpenHOI3 `buttons.txt` underlines the screen open in red and the tab under the mouse faintly, and
 `interface/openhoi/topbar.gui` adds the Wiki's key beside Menu and Ledger. Made by `make_hud_top.py` of the art scripts.
