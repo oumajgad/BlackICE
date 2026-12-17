@@ -101,15 +101,19 @@ it all, the name a dark silhouette that stands out against the lit sky. The butt
 are hidden there. In the original none of this is read: its own loading pictures, title theme and main menu stay, with the
 four buttons in one column.
 
-The main menu's four buttons are words alone, in capitals of Big Shoulders Stencil (`bi_menu`), each on a soft shadow
-(`GFX_bi_menu_button`, `gfx/interface/bi_menu_button.dds`), centred in one column; the loading line is in the same
-typeface (`Loading_Font`, now the bitmap font `bi_loading`), and the original's strip behind it is a plain dark band
-(`gfx/load_textbg.dds`). Both engines draw those. Under OpenHOI3 `interface/openhoi/buttons.txt` brings a strip of
-frosted glass in behind the word under the mouse - the scene blurred through it, an amber line beneath - and turns the
-word white; and `frontend.txt` writes the loading line small in the lower left, on the picture itself with a soft
-shadow and a short amber rule, so the whole picture is seen. Each font is three files in `gfx/fonts/`: the `.fnt` and
-`.tga` the original reads, made from the typeface, and the `.ttf` OpenHOI3 draws. The other screens' buttons keep their
-pictures for now.
+The main menu's four entries stand on an iron bar along the screen's foot, in the lobby's "iron rails" look (the
+user's choice of mock-ups, 2026-12-17): `bi_menu_bar`, BlackICE's own element in `temp_frontend.gui`'s
+`mainmenu_panel` (`GFX_bi_menu_bar`, 3000 wide, a red seam along its top, the numbers 01-04 over its cells), and the
+four buttons as its cells, 360 apart about the middle, in the stencil capitals `bi_menu_foot` on a picture of nothing
+(`GFX_bi_menu_button`). The loading line is set in JetBrains Mono (`Loading_Font`, now the bitmap font `bi_mono_w`),
+and the original's strip behind it is a plain dark band (`gfx/load_textbg.dds`). Both engines draw those. Under
+OpenHOI3 `interface/openhoi/buttons.txt` lights the cell under the mouse - lighter iron, a red top edge - and turns its
+word white; `frontend.txt` lifts the menu's scene a tenth of the screen (`rise`) so that the skyline stands clear of
+the bar, brings the bar and its entries up from the foot on the drop, and writes the loading line on a small iron
+plate flush to the lower left corner (`gfx/openhoi/loading/plate.png`), its step's number before it and a red segment
+lit under it for each step so far, so that the whole picture is seen. Each font is three files in `gfx/fonts/`: the
+`.fnt` and `.tga` the original reads, made from the typeface, and the `.ttf` OpenHOI3 draws. The pictures are made by
+`make_rails2_art.py` of the art scripts.
 
 The game options window, both the front end's and the in-game one, is laid out anew in the same look
 (`interface/settings.gui`, and `interface/openhoi/videooptions.gui` and `gameoptions.gui` for OpenHOI3's own rows):
