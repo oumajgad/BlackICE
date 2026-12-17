@@ -617,7 +617,7 @@ VS_MAP_OUTPUT VertexShader_Map(const VS_INPUT v )
 float4 White = float4( 1, 1, 1, 1 );
 
 #ifdef OPENHOI3_MAP_COLOURS
-// BlackICE's own map colours, drawn by OpenHOI3 alone and only while its "Daltonic map colours" is off. The ground is
+// BlackICE's own map colours, drawn by OpenHOI3 alone and only while its "Legacy map" is off. The ground is
 // the terrain's own picture, muted and lit; each country's colour is laid over it as a tint, light within the country
 // and strongest along its border, as the lines after each #else mix the colour into a grey ground at three tenths
 // throughout. "known" is the palette's alpha, which OpenHOI3 fills with what the player knows of the province - 1
