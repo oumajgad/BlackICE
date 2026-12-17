@@ -700,6 +700,37 @@ float4 OpenhoiBorders( float2 world )
 	return float4( abs( country ), abs( province ), abs( coast ), coast );
 }
 
+// The land's relief, which OpenHOI3 gives a land effect by this name - a soft height made from the terrain's kinds,
+// mountains highest - lit by the sun from the north-west, so the ranges stand out under the countries' colours.
+texture OpenhoiRelief < string ResourceName = "Base.tga"; >;
+sampler OpenhoiHeights =
+sampler_state
+{
+	Texture = <OpenhoiRelief>;
+	MinFilter = Linear;
+	MagFilter = Linear;
+	MipFilter = None;
+	AddressU = Wrap;
+	AddressV = Clamp;
+};
+
+float OpenhoiHeight( float2 world )
+{
+	return tex2D( OpenhoiHeights, float2( world.x / MapWidth, world.y / MapHeight ) ).r;
+}
+
+// How a point is lit by its slope: 1 on the flat, darker turned away from the sun, lighter towards it. The world's x is
+// east and its y the map's rows, counting south.
+float OpenhoiShade( float2 world )
+{
+	float e = 2.0;
+	float dx = OpenhoiHeight( world + float2( e, 0.0 ) ) - OpenhoiHeight( world - float2( e, 0.0 ) );
+	float dy = OpenhoiHeight( world + float2( 0.0, e ) ) - OpenhoiHeight( world - float2( 0.0, e ) );
+	float3 n = normalize( float3( -dx * 5.0, 1.0, -dy * 5.0 ) );
+	float3 sun = normalize( float3( -0.6, 0.8, -0.45 ) );
+	return clamp( 1.0 + ( dot( n, sun ) - sun.y ) * 0.9, 0.6, 1.3 );
+}
+
 // Which provinces are selected, which OpenHOI3 gives a land effect by this name - a byte a province, laid out as the
 // lookups - and its clock: a selected province's edge glows, pulsing.
 texture OpenhoiSelection < string ResourceName = "Base.tga"; >;
@@ -842,6 +873,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	float4 Field = OpenhoiBorders( World );
 	float Edge = OpenhoiEdgeDistance( Field );
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vTexCoord1, TerrainOwn.rgb ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
+	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, vProvinceUV, Field, Px );
 	Color.a = lerp( TerrainColor.a, 0.3, 0.3 );
@@ -1020,6 +1052,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	float4 Field = OpenhoiBorders( World );
 	float Edge = OpenhoiEdgeDistance( Field );
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vColorTexCoord, BeachOwn.rgb ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
+	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, borderoffset, Field, Px );
 	Color.a = lerp( y1.a, 0.3, 0.3 );
