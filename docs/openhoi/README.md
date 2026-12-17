@@ -82,6 +82,7 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | the decision list's groups, in order | `interface/openhoi/decision_categories.txt` |
 | the front end's look: the loading slideshow, the title music, the main menu's scene | `interface/openhoi/frontend.txt` |
 | the buttons' look: glass, the picture under the mouse, the lightning | `interface/openhoi/buttons.txt` |
+| how windows come in and go out: a drawer's slide, a pull into focus | `interface/openhoi/windows.txt` |
 | their pictures and music | `gfx/loadingscreens/openhoi/`, `gfx/openhoi/frontend/`, `gfx/openhoi/interface/`, `music/openhoi/` |
 | their texts | `localisation/openhoi/*.csv` |
 | an enhanced game's saves | `save games/openhoi/` (the player's folder) |
@@ -141,6 +142,13 @@ foot at any interface scale. Under OpenHOI3 `buttons.txt` underlines the words u
 and the rails slide in whole from the edges as the lobby arrives (`frontend.txt`). The pictures are made by
 `make_lobby_rails_art.py` and the layout by `patch_lobby_rails_layout.py` of the art scripts; the start's row is
 `GFX_bi_lobby_entry`, named as its icon in `common/bookmarks.txt`.
+
+The lobby's victory conditions (`interface/victory_conditions.gui`) are a drawer of the same iron pulled out of the right
+rail, its seam on the open side (`GFX_bi_vc_drawer`): the faction's title on a numbered bar, the count of conditions
+chosen, the conditions as iron rows with red ticks (`GFX_bi_vc_row`, `GFX_bi_vc_check`), an iron scrollbar of its own
+(`bi_list_slider`), Cancel as a word and Accept as an iron key framed in red - unlike Play's slab. Under OpenHOI3
+`windows.txt` slides it out of the rail, pulled from a blur into focus, and pushes it back as it is closed. The
+pictures are made by `make_victory_art.py` of the art scripts.
 
 Single Player, under OpenHOI3 (`lobby` in `frontend.txt`): the menu fades off the map while the camera comes up from
 low over the Mediterranean, leant back towards the north, and straightens over Europe; the lobby's panels then come in
