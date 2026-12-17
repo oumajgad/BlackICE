@@ -628,6 +628,8 @@ float4 White = float4( 1, 1, 1, 1 );
 // nearest border between two colours of the map (red), between two provinces (green) and from the coast (blue), and
 // a class of its colour and of its province (alpha) - read pixel by pixel, and measured smoothly between them here.
 texture OpenhoiBorderField < string ResourceName = "Base.tga"; >;
+// 1 while the fields' borders are those of the colours drawn, 0 while OpenHOI3 is making them again for a mode just shown
+float OpenhoiFieldsFresh;
 sampler OpenhoiField =
 sampler_state
 {
@@ -698,23 +700,31 @@ float4 OpenhoiBorders( float2 world )
 	return float4( abs( country ), abs( province ), abs( coast ), coast );
 }
 
-// How much a point's country colour gathers toward its border: 0 well within, 1 on it - along the coast less.
-float OpenhoiEdge( float4 b, float px )
+// How far a point is from its country's edge - a border with another country, or the coast as the land draws it.
+float OpenhoiEdgeDistance( float4 b )
 {
-	float width = max( 7, 16 * px );
-	float rim = pow( 1.0 - saturate( b.x / width ), 1.6 );
-	float coast = pow( 1.0 - saturate( b.z / width ), 1.6 ) * 0.45;
-	return max( rim, coast );
+	return min( lerp( 48.0, b.x, OpenhoiFieldsFresh ), max( b.w - 0.5, 0.0 ) );
 }
 
-// The borders drawn over a point's colour as lines of about the same width on the screen at every height: a
-// country's a darker shade of the country's own colour on each side, a province's a faint one, gone when far.
-float3 OpenhoiLines( float3 colour, float4 b, float px )
+// How much a point's country colour gathers toward its edge: 0 well within, 1 on it.
+float OpenhoiEdge( float edge, float px )
 {
+	float width = max( 16, 40 * px );
+	return pow( 1.0 - saturate( edge / width ), 1.3 );
+}
+
+// The edges drawn over a point's colour: along every country's edge, the coast's too, its own colour darkened in a band
+// and a darker line on the edge itself, at about the same width on the screen at every height; a province's border a
+// faint line, gone when far.
+float3 OpenhoiLines( float3 colour, float edge, float provinceDistance, float px )
+{
+	float bw = max( 2.5, 7 * px );
+	float band = 1.0 - saturate( edge / bw );
+	colour *= lerp( 1.0, 0.62, band * band );
 	float hc = max( 1.0 * px, 0.3 );
-	float country = 1.0 - smoothstep( hc - 0.5 * px, hc + 0.5 * px, b.x );
+	float country = 1.0 - smoothstep( hc - 0.5 * px, hc + 0.5 * px, edge );
 	float hp = max( 0.5 * px, 0.14 );
-	float province = ( 1.0 - smoothstep( hp - 0.5 * px, hp + 0.5 * px, b.y ) ) * ( 1.0 - smoothstep( 0.45, 0.45 * 2.0, px ) );
+	float province = ( 1.0 - smoothstep( hp - 0.5 * px, hp + 0.5 * px, provinceDistance ) ) * ( 1.0 - smoothstep( 0.45, 0.45 * 2.0, px ) );
 	colour = lerp( colour, colour * 0.8, province * 0.8 );
 	return lerp( colour, colour * 0.38, country * 0.9 );
 }
@@ -752,7 +762,7 @@ float3 OpenhoiCountry( float3 country, float3 ground, float known, float rim )
 	tint = lerp( ghost, tint, saturate( ( known - 0.5 ) * 4.0 ) );
 	// the tint as a colour multiplied into the lit ground, and as itself, by how near the border
 	float3 shaded = tint * ( 0.55 + 0.9 * g );
-	return lerp( earth, shaded, lerp( 0.22, 0.95, rim ) ) * 1.05;
+	return lerp( earth, shaded, lerp( 0.38, 0.95, rim ) ) * 1.05;
 }
 #endif
 
@@ -800,8 +810,9 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	float4 Field = OpenhoiBorders( World );
 	// the coast smooth: the land given up where it runs past the line between the map's pixels of land and sea
 	clip( Field.w - 0.5 );
-	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vTexCoord1, TerrainOwn.rgb ), Mixed.a, OpenhoiEdge( Field, Px ) );
-	Color.rgb = OpenhoiLines( Color.rgb, Field, Px );
+	float Edge = OpenhoiEdgeDistance( Field );
+	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vTexCoord1, TerrainOwn.rgb ), Mixed.a, OpenhoiEdge( Edge, Px ) );
+	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.a = lerp( TerrainColor.a, 0.3, 0.3 );
 #endif
 	return Color;
@@ -974,8 +985,9 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	float4 Field = OpenhoiBorders( World );
 	// the coast smooth: the land given up where it runs past the line between the map's pixels of land and sea
 	clip( Field.w - 0.5 );
-	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vColorTexCoord, BeachOwn.rgb ), Mixed.a, OpenhoiEdge( Field, Px ) );
-	Color.rgb = OpenhoiLines( Color.rgb, Field, Px );
+	float Edge = OpenhoiEdgeDistance( Field );
+	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vColorTexCoord, BeachOwn.rgb ), Mixed.a, OpenhoiEdge( Edge, Px ) );
+	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.a = lerp( y1.a, 0.3, 0.3 );
 #endif
 	return Color;
