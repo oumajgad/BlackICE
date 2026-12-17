@@ -211,12 +211,16 @@ before the "?"), 05 Nation (the chosen country's figures as rows, Info / Relatio
 (iron keys, Automate Trade on the strip), 07 Influences. Made by `make_diplo_screen.py` of the art scripts; it drops out
 of the tab plate as the production page does.
 
-The technology screen (F3, `interface/country_technology.gui`) is the same folder: 01 Categories (the 36 folders as iron
-cells, BlackICE's own signs lifted off their tiles and drawn light, the open one lit), 02 the tree (each folder's own
+The technology screen (F3, `interface/country_technology.gui`) is the same folder: 01 Categories down the whole left
+side (the 36 folders as iron cells two to a row, BlackICE's own signs lifted off their tiles and drawn light beside
+their names, the open one lit), 02 the tree - under OpenHOI3 drawn 1.3 times larger and scrolled within its panel (a
+`window_view` in `interface/openhoi/windows.txt`: the wheel, Shift for across, a drag with the right or middle button);
+a card one can research is bright with a red edge, a locked one dark, hatched and padlocked, a finished one green and
+ticked - (each folder's own
 picture regraded by script - its boxes dark wells, its borders iron, its headings light - in `gfx/interface/technologies/
 bi/`, every picture and the tree's window moved together so the cards still stand in their boxes; the cards iron with
-the difficulty in its disc), 03 Leadership (the four sliders in a column), 04 Skills (regrouped into two rows; the
-chosen technology's detail comes up in their place), 05 Research. Under OpenHOI3 the tree cross-fades from one folder to
+the difficulty in its disc), 05 Research under the tree; on the right 03 Leadership (the four sliders as rows) and
+04 Skills (a column of groups, five to a row; the chosen technology's detail comes up in their place). Under OpenHOI3 the tree cross-fades from one folder to
 the next (`tech_tree`'s `change` in `interface/openhoi/windows.txt`). Made by `make_tech_screen.py` of the art scripts,
 which keeps what BlackICE's file had in `art/tech_screen/sources.json` so it can be run again.
 
