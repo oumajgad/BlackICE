@@ -150,6 +150,15 @@ chosen, the conditions as iron rows with red ticks (`GFX_bi_vc_row`, `GFX_bi_vc_
 `windows.txt` slides it out of the rail, pulled from a blur into focus, and pushes it back as it is closed. The
 pictures are made by `make_victory_art.py` of the art scripts.
 
+In game, the top bar (`interface/topbar.gui`, every element's name kept) is an iron rail along the screen's top
+(`GFX_bi_top_rail`, its seam at the foot): the flag framed in red, the country's name in stencil, the date in mono, the
+speed as a small readout (PAUSED, red pips, - and +), and the stocks in their groups - raw materials, industry, stores,
+manpower, politics - their own icons in their colours over mono figures, each labelled under it. The screens are words
+on a plate hung under the rail (`GFX_bi_top_tabs`), their shortcut keys before them, the strategic warfare map a key at
+its end; Menu and Ledger are iron keys at the top right. The game's alerts and the diplomatic messages' icons stand
+under the rail. Under OpenHOI3 `buttons.txt` underlines the screen open in red and the tab under the mouse faintly, and
+`interface/openhoi/topbar.gui` adds the Wiki's key beside Menu and Ledger. Made by `make_hud_top.py` of the art scripts.
+
 Single Player, under OpenHOI3 (`lobby` in `frontend.txt`): the menu fades off the map while the camera comes up from
 low over the Mediterranean, leant back towards the north, and straightens over Europe; the lobby's panels then come in
 from the edges - on the song's beat, the fade two beats, the camera six. The original opens its lobby as it always has.
