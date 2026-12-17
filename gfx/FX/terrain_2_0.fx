@@ -769,6 +769,40 @@ float3 OpenhoiNight( float3 colour, float2 world )
 	return colour + float3( 1.0, 0.72, 0.36 ) * lights * night * 0.9;
 }
 
+// The fronts: how far each point is from a border between two provinces whose controllers are at war, which OpenHOI3
+// gives a land effect by this name; along them the land reddens and glows, pulsing.
+texture OpenhoiFronts < string ResourceName = "Base.tga"; >;
+sampler OpenhoiFrontMap =
+sampler_state
+{
+	Texture = <OpenhoiFronts>;
+	MinFilter = Linear;
+	MagFilter = Linear;
+	MipFilter = None;
+	AddressU = Wrap;
+	AddressV = Clamp;
+};
+
+float3 OpenhoiFront( float3 colour, float2 world, float px )
+{
+	float v = tex2D( OpenhoiFrontMap, float2( world.x / MapWidth, world.y / MapHeight ) ).r;
+	float d = v * v * 64.0;
+	float w = max( 6 * px, 1.2 );
+	float glow = exp( -d / w );
+	float core = 1.0 - smoothstep( 0.4 * w, 0.9 * w, d );
+	float pulse = 0.7 + 0.3 * sin( OpenhoiTime * 4.0 );
+	colour = lerp( colour, colour * float3( 1.0, 0.55, 0.45 ), core * 0.6 );
+	return colour + float3( 1.0, 0.32, 0.12 ) * glow * pulse * 0.75;
+}
+
+// Occupied land: the owner's colour in thin diagonal stripes over the holder's, fixed to the map.
+float OpenhoiStripe( float2 world )
+{
+	float t = ( world.x - world.y ) / 5.0;
+	float aa = max( fwidth( t ), 0.0001 );
+	return 1.0 - smoothstep( 0.38 - aa, 0.38 + aa, frac( t ) );
+}
+
 // Which provinces are selected, which OpenHOI3 gives a land effect by this name - a byte a province, laid out as the
 // lookups - and its clock: a selected province's edge glows, pulsing.
 texture OpenhoiSelection < string ResourceName = "Base.tga"; >;
@@ -905,8 +939,8 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb *= COLOR_LIGHTNESS;
 
 #ifdef OPENHOI3_MAP_COLOURS
-	float4 Mixed = lerp( Color1, Color2, vColor ) + 0.7;
 	float2 World = v.vTexCoord0.xy;
+	float4 Mixed = lerp( Color1, Color2, OpenhoiStripe( World ) ) + 0.7;
 	float Px = 0.5 * ( fwidth( World.x ) + fwidth( World.y ) );
 	float4 Field = OpenhoiBorders( World );
 	float Edge = OpenhoiEdgeDistance( Field );
@@ -915,6 +949,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, vProvinceUV, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
+	Color.rgb = OpenhoiFront( Color.rgb, World, Px );
 	Color.a = lerp( TerrainColor.a, 0.3, 0.3 );
 #endif
 	return Color;
@@ -1086,7 +1121,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color = lerp(y1, Color, 0.3);
 	Color.rgb *= COLOR_LIGHTNESS;
 #ifdef OPENHOI3_MAP_COLOURS
-	float4 Mixed = lerp( Color1, Color2, vColor );
+	float4 Mixed = lerp( Color1, Color2, OpenhoiStripe( v.vTexCoordBase ) );
 	float2 World = v.vTexCoordBase;
 	float Px = 0.5 * ( fwidth( World.x ) + fwidth( World.y ) );
 	float4 Field = OpenhoiBorders( World );
@@ -1096,6 +1131,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, borderoffset, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
+	Color.rgb = OpenhoiFront( Color.rgb, World, Px );
 	Color.a = lerp( y1.a, 0.3, 0.3 );
 #endif
 	return Color;
