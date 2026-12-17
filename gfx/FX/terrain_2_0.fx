@@ -758,12 +758,12 @@ float3 OpenhoiCountry( float3 country, float3 ground, float known, float rim, fl
 	float3 earth = ( float3( g, g, g ) + ( ground - float3( g, g, g ) ) * 0.9 ) * 1.0;
 	float k = dot( country, GREYIFY );
 	float3 tint = saturate( float3( k, k, k ) + ( country - float3( k, k, k ) ) * 1.0 );
-	float3 ghost = lerp( tint, float3( k, k, k ), 0.35 ) * 0.88;
+	float3 ghost = lerp( tint, float3( k, k, k ), 0.42 ) * 0.62;
 	tint = lerp( ghost, tint, saturate( ( known - 0.5 ) * 4.0 ) );
 	// within, the tint multiplied into the lit ground, the ground showing through; toward the edge the country's own
 	// colour, deepening and darkening, as itself on the edge
 	float3 shaded = tint * ( 0.55 + 0.9 * g );
-	float3 body = lerp( earth, shaded, 0.32 );
+	float3 body = lerp( earth, shaded, 0.55 );
 	float3 c = lerp( body, tint * 0.6, rim * 0.95 );
 	// and on the edge a band of the country's own colour, solid and much darker, about as wide on the screen at every
 	// height: two such bands meeting are the border, one along the coast and on each bank of a river along a border
