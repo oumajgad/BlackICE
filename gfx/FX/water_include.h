@@ -206,6 +206,11 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 
 	//Combine
 	float3 color = light * gray;
+#ifdef OPENHOI3_MAP_COLOURS
+	// OpenHOI3's map colours (BlackICE): the colour map's light drawn as the sea's depth
+	float shallow = saturate( ( gray - 0.5 ) / 0.45 );
+	color = lerp( float3( 0.035, 0.065, 0.11 ), float3( 0.29, 0.37, 0.44 ), pow( shallow, 1.4 ) );
+#endif
 
 #else
 

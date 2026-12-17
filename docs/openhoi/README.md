@@ -80,12 +80,76 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | Lua for the engine | `script/openhoi/`, required with a slash: `require('openhoi/x')` |
 | interface elements for the engine | `interface/openhoi/*.gui` |
 | the decision list's groups, in order | `interface/openhoi/decision_categories.txt` |
+| the front end's look: the loading slideshow, the title music, the main menu's scene | `interface/openhoi/frontend.txt` |
+| the buttons' look: glass, the picture under the mouse, the lightning | `interface/openhoi/buttons.txt` |
+| their pictures and music | `gfx/loadingscreens/openhoi/`, `gfx/openhoi/frontend/`, `gfx/openhoi/interface/`, `music/openhoi/` |
 | their texts | `localisation/openhoi/*.csv` |
 | an enhanced game's saves | `save games/openhoi/` (the player's folder) |
 | the player's settings for it | `openhoi_settings.txt` (the player's folder, beside `settings.txt`) |
 | the engine and its launcher | `engine/` and `launcher/` in the mod's folder (installed, never committed) |
 
 The one thing with neither is a key added to a file the original already reads - see the next section.
+
+## The front end's look
+
+`interface/openhoi/frontend.txt` gives OpenHOI3's front end the mod's own look (OpenHOI3's
+`docs/mechanics/frontendlook.md`): the loading screen shows every picture of `gfx/loadingscreens/openhoi/`, a new one every
+five beats of the title music, each fading in over the last; the title music, Karl Casey's "The Evil Has Returned", plays its intro while the
+game loads and comes in on its drop with the main menu; and the main menu is London on 7 September 1940 at night - the
+photograph's own smoke column rising over the docks, the fires along the river, and cold lightning now and then that lights
+it all, the name a dark silhouette that stands out against the lit sky. The buttons rise in on the drop; Tutorial, Credits, the store and Quick Start
+are hidden there. In the original none of this is read: its own loading pictures, title theme and main menu stay, with the
+four buttons in one column.
+
+The main menu's four buttons are words alone, in capitals of Big Shoulders Stencil (`bi_menu`), each on a soft shadow
+(`GFX_bi_menu_button`, `gfx/interface/bi_menu_button.dds`), centred in one column; the loading line is in the same
+typeface (`Loading_Font`, now the bitmap font `bi_loading`), and the original's strip behind it is a plain dark band
+(`gfx/load_textbg.dds`). Both engines draw those. Under OpenHOI3 `interface/openhoi/buttons.txt` brings a strip of
+frosted glass in behind the word under the mouse - the scene blurred through it, an amber line beneath - and turns the
+word white; and `frontend.txt` writes the loading line small in the lower left, on the picture itself with a soft
+shadow and a short amber rule, so the whole picture is seen. Each font is three files in `gfx/fonts/`: the `.fnt` and
+`.tga` the original reads, made from the typeface, and the `.ttf` OpenHOI3 draws. The other screens' buttons keep their
+pictures for now.
+
+The game options window, both the front end's and the in-game one, is laid out anew in the same look
+(`interface/settings.gui`, and `interface/openhoi/videooptions.gui` and `gameoptions.gui` for OpenHOI3's own rows):
+560 by 700, centred, the title and tabs in the stencil capitals, each row a name on the left and its control on the
+right, with pictures of its own (`GFX_bi_*` in `interface/settings.gfx`) so the sliders, boxes and arrows the other
+screens share keep theirs, and four fonts of its own (`bi_title`, `bi_tab`, `bi_label`, `bi_value`). Under OpenHOI3
+`buttons.txt` makes the panel frosted glass, marks the open tab with an amber line, and lights the arrows and Apply
+and Back under the mouse. The layout is made by `patch_settings_layout.py` of the art scripts, which places every
+element by its name.
+
+The lobby (Single Player) is laid out anew in the same look, in both engines (`interface/lobby.gui`, `options.gui`,
+the rows of `temp_frontend.gui`, and OpenHOI3's own `interface/openhoi/lobbyrules.gui`, `lobbyreplay.gui` and
+`lobbysavefolder.gui`): a panel on the left of the starts or the saves and the players; the start's name written over
+the map at the top on a soft dark plate; on the right the chosen nation, the options, the rules and the replays, each
+a panel; in the lower right corner Victory Conditions, Play and Back as words on dark plates, over a soft shade of
+BlackICE's own (`bi_lobby_corner`, an element no screen looks up); the chat in the lower left. The pictures are its
+own (`GFX_bi_lobby_*` in `interface/temp_frontend.gfx`), with three fonts more (`bi_text`, `bi_small`, `bi_play`); the
+start's row is `GFX_bi_lobby_entry`, named as its icon in `common/bookmarks.txt`. Under OpenHOI3 `buttons.txt` makes
+the panels frosted glass and lights the words under the mouse. The layout is made by `patch_lobby_layout.py` of the
+art scripts.
+
+Single Player, under OpenHOI3 (`lobby` in `frontend.txt`): the menu fades off the map while the camera comes up from
+low over the Mediterranean, leant back towards the north, and straightens over Europe; the lobby's panels then come in
+from the edges - on the song's beat, the fade two beats, the camera six. The original opens its lobby as it always has.
+
+The map's colours, under OpenHOI3: `gfx/FX/terrain_2_0.fx` draws the countries rich, the ground's relief laid over
+them as light and shade, in a part under `#ifdef OPENHOI3_MAP_COLOURS` - a name only OpenHOI3 defines, and only while
+the player's *Daltonic map colours* (Game tab, `openhoi_daltonic_*` in `gameoptions.gui`) is off. On, or in the
+original, the lines after `#else` draw the colours as they always were. With it, the ground is the terrain's own picture,
+muted, and each country's colour a tint over it - light within the country, strongest along its border (OpenHOI3
+hands the shader a map of every province's colour, `OpenhoiCountryMap`, to tell how near a border a point is) - a province the player knows little of is a muted, darker ghost of its colour (OpenHOI3 hands the
+shader what is known in the colour's alpha instead of halving the colour), and the sea has depth: dark over the deep,
+lighter steel over the shelves (`water_include.h`). And `interface/openhoi/maplook.txt` has OpenHOI3 draw the near
+view's ground, sea and borders at every height, so the map keeps one look from the closest zoom to the farthest. The part is made by `patch_map_colours.py` of
+the art scripts, its figures given on its command line.
+
+The photographs are public domain (U.S. National Archives, Imperial War Museums, by way of Wikimedia Commons), graded to
+one look; the glow, the embers and the masks are made by script, and the lettering is set in Big Shoulders
+Display and Big Shoulders Stencil (SIL Open Font License; the stencil cut with its small letters drawn as capitals and
+its spacing widened, as `BI Stencil Caps`). The music is credited in `interface/credits.txt` as its author asks.
 
 ## Rules that are the mod's choice
 
