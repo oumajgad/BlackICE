@@ -202,6 +202,14 @@ kept and its lightness and saturation held to one band, so that none shouts and 
 countries' own colours stay what the game, its ledger and the original show. The part is made by `patch_map_colours.py` of
 the art scripts, its figures given on its command line.
 
+The lobby and the top bar have the production screen's legibility (2026-12-17): the lobby's rails are framed panels on dark
+wells with header strips - the campaign's two tabs a segmented control (`GFX_bi_lobby_tab`, `GFX_bi_lobby_tab2`) over a
+dark list, the players and the chat in wells, the nation's two lines as chips and its head of state in a well, the options
+and rules as rows with boxed pickers, the replay buttons, Victory Conditions and Back as iron keys, a well in the header
+plate (`make_lobby_panels.py`, run after the rails' scripts). The top bar's every group - the nation, the clock, the four
+groups of stocks, the alerts' tray, the keys on the right (`bi_top_keys_well`) - sits in a recessed, bordered well, and
+the screens' tabs are cells, the open one lit with a red edge (`make_hud_top.py`).
+
 The production screen (F2, `interface/country_production.gui`) is a page hung from the top bar's tab plate, flush with
 the screen's left edge and as wide as the plate, down to the foot: framed panels on dark wells - 01 Industry (the IC, the
 sliders' automation, Sliders AI, the six sliders with their need and amount), 02 Resources (eight tiles, the strategic
