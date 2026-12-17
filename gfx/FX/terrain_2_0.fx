@@ -826,13 +826,20 @@ float OpenhoiNoise( float2 p )
 		lerp( OpenhoiHash( i + float2( 0.0, 1.0 ) ), OpenhoiHash( i + float2( 1.0, 1.0 ) ), f.x ), f.y );
 }
 
-float3 OpenhoiFog( float3 colour, float2 world )
+// How far out the camera is for the fog of war: 0 near, 1 at the heights where the country names show - where the fog
+// fades away, the map read as the political map it is from there.
+float OpenhoiFogGone( float px )
+{
+	return smoothstep( 1.05, 1.5, px );
+}
+
+float3 OpenhoiFog( float3 colour, float2 world, float px )
 {
 	float known = tex2D( OpenhoiCountries, float2( world.x / MapWidth, world.y / MapHeight ) ).a;
 	float little = saturate( ( 1.0 - known ) * 2.0 );
 	float2 p = world / 90.0 + OpenhoiTime * float2( 0.012, 0.012 * 0.4 );
 	float cloud = OpenhoiNoise( p ) * 0.55 + OpenhoiNoise( p * 2.3 + 7.1 ) * 0.3 + OpenhoiNoise( p * 5.1 - 3.7 ) * 0.15;
-	return lerp( colour, float3( 0.50, 0.53, 0.58 ), little * 0.16 * ( 0.45 + 0.75 * cloud ) );
+	return lerp( colour, float3( 0.50, 0.53, 0.58 ), little * 0.16 * ( 0.45 + 0.75 * cloud ) * ( 1.0 - OpenhoiFogGone( px ) ) );
 }
 
 // Occupied land: the owner's colour in thin diagonal stripes over the holder's, fixed to the map.
@@ -983,7 +990,7 @@ float3 OpenhoiCountry( float3 country, float3 ground, float known, float rim, fl
 	float k = dot( country, GREYIFY );
 	float3 tint = saturate( float3( k, k, k ) + ( country - float3( k, k, k ) ) * 1.0 );
 	float3 ghost = lerp( tint, float3( k, k, k ), 0.18 ) * 0.84;
-	tint = lerp( ghost, tint, saturate( ( known - 0.5 ) * 4.0 ) );
+	tint = lerp( ghost, tint, max( saturate( ( known - 0.5 ) * 4.0 ), OpenhoiFogGone( px ) ) );
 	// within, the tint multiplied into the lit ground, the ground showing through; toward the edge the country's own
 	// colour, deepening and darkening, as itself on the edge
 	float3 shaded = tint * ( 0.55 + 0.9 * g );
@@ -1044,7 +1051,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vTexCoord1, TerrainOwn.rgb, Px ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
-	Color.rgb = OpenhoiFog( Color.rgb, World );
+	Color.rgb = OpenhoiFog( Color.rgb, World, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.rgb = OpenhoiFront( Color.rgb, World, Px );
@@ -1227,7 +1234,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vColorTexCoord, BeachOwn.rgb, Px ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
-	Color.rgb = OpenhoiFog( Color.rgb, World );
+	Color.rgb = OpenhoiFog( Color.rgb, World, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.rgb = OpenhoiFront( Color.rgb, World, Px );
