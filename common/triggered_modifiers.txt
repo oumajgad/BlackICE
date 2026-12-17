@@ -31399,3 +31399,742 @@ NEP_gurkha_recruitment_war = {
 
 	icon = 5
 }
+
+# Coal imports (energy rework, 2026-12-17). The imported coal is in the importer's port provinces (energy comments say so);
+# each modifier takes one supplier's share away while the route is closed: war with the supplier, or no supplier. Polish coal goes on
+# under German control while Germany is a friend. Italy's British coal is replaced by German rail coal while Germany is a friend.
+# China's imports are mostly a gameplay floor (historically ~1 Mt); the Japanese share ends with the war with Japan.
+# ARG: imports 15.7 energy of 16.0 (3.0 Mt historical net imports, raised to the 0.5 cover floor).
+ARG_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = ARG
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.787
+
+	icon = 13
+}
+ARG_Coal_Imports_GER_Cut = {
+	potential = {
+		tag = ARG
+	}
+	trigger = {
+		or = {
+			war_with = GER
+			not = { exists = GER }
+		}
+	}
+	global_energy = -0.098
+
+	icon = 13
+}
+ARG_Coal_Imports_POL_Cut = {
+	potential = {
+		tag = ARG
+	}
+	trigger = {
+		or = {
+			war_with = POL
+			and = {
+				not = { exists = POL }
+				or = {
+					not = { exists = GER }
+					war_with = GER
+				}
+			}
+		}
+	}
+	global_energy = -0.098
+
+	icon = 13
+}
+# AUS: imports 7.2 energy of 16.5 (3.0 Mt historical net imports, as history).
+AUS_Coal_Imports_CZE_Cut = {
+	potential = {
+		tag = AUS
+	}
+	trigger = {
+		or = {
+			war_with = CZE
+			not = { exists = CZE }
+		}
+	}
+	global_energy = -0.217
+
+	icon = 13
+}
+AUS_Coal_Imports_POL_Cut = {
+	potential = {
+		tag = AUS
+	}
+	trigger = {
+		or = {
+			war_with = POL
+			and = {
+				not = { exists = POL }
+				or = {
+					not = { exists = GER }
+					war_with = GER
+				}
+			}
+		}
+	}
+	global_energy = -0.13
+
+	icon = 13
+}
+AUS_Coal_Imports_GER_Cut = {
+	potential = {
+		tag = AUS
+	}
+	trigger = {
+		or = {
+			war_with = GER
+			not = { exists = GER }
+		}
+	}
+	global_energy = -0.087
+
+	icon = 13
+}
+# BRA: imports 10.3 energy of 20.0 (1.6 Mt historical net imports, raised to the 0.5 cover floor).
+BRA_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = BRA
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.257
+
+	icon = 13
+}
+BRA_Coal_Imports_USA_Cut = {
+	potential = {
+		tag = BRA
+	}
+	trigger = {
+		or = {
+			war_with = USA
+			not = { exists = USA }
+		}
+	}
+	global_energy = -0.154
+
+	icon = 13
+}
+BRA_Coal_Imports_GER_Cut = {
+	potential = {
+		tag = BRA
+	}
+	trigger = {
+		or = {
+			war_with = GER
+			not = { exists = GER }
+		}
+	}
+	global_energy = -0.103
+
+	icon = 13
+}
+# CHI: imports 50.7 energy of 90.0 (1.0 Mt historical net imports, raised to the 0.5 cover floor).
+CHI_Coal_Imports_JAP_Cut = {
+	potential = {
+		tag = CHI
+	}
+	trigger = {
+		or = {
+			war_with = JAP
+			not = { exists = JAP }
+		}
+	}
+	global_energy = -0.338
+
+	icon = 13
+}
+CHI_Coal_Imports_FRA_Cut = {
+	potential = {
+		tag = CHI
+	}
+	trigger = {
+		or = {
+			war_with = FRA
+			not = { exists = FRA }
+		}
+	}
+	global_energy = -0.226
+
+	icon = 13
+}
+# DEN: imports 14.0 energy of 14.0 (5.3 Mt historical net imports, raised to the 0.5 cover floor).
+DEN_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = DEN
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.549
+
+	icon = 13
+}
+DEN_Coal_Imports_POL_Cut = {
+	potential = {
+		tag = DEN
+	}
+	trigger = {
+		or = {
+			war_with = POL
+			and = {
+				not = { exists = POL }
+				or = {
+					not = { exists = GER }
+					war_with = GER
+				}
+			}
+		}
+	}
+	global_energy = -0.349
+
+	icon = 13
+}
+DEN_Coal_Imports_GER_Cut = {
+	potential = {
+		tag = DEN
+	}
+	trigger = {
+		or = {
+			war_with = GER
+			not = { exists = GER }
+		}
+	}
+	global_energy = -0.1
+
+	icon = 13
+}
+# EGY: imports 6.0 energy of 6.0 (1.6 Mt historical net imports, raised to the 0.5 cover floor).
+EGY_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = EGY
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.9
+
+	icon = 13
+}
+# EST: imports 0.2 energy of 0.6 (0.1 Mt historical net imports, as history).
+# FIN: imports 12.6 energy of 14.0 (1.6 Mt historical net imports, raised to the 0.5 cover floor).
+FIN_Coal_Imports_POL_Cut = {
+	potential = {
+		tag = FIN
+	}
+	trigger = {
+		or = {
+			war_with = POL
+			and = {
+				not = { exists = POL }
+				or = {
+					not = { exists = GER }
+					war_with = GER
+				}
+			}
+		}
+	}
+	global_energy = -0.497
+
+	icon = 13
+}
+FIN_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = FIN
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.316
+
+	icon = 13
+}
+FIN_Coal_Imports_GER_Cut = {
+	potential = {
+		tag = FIN
+	}
+	trigger = {
+		or = {
+			war_with = GER
+			not = { exists = GER }
+		}
+	}
+	global_energy = -0.09
+
+	icon = 13
+}
+# FRA: imports 51.4 energy of 286.8 (21.5 Mt historical net imports, as history).
+FRA_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = FRA
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.063
+
+	icon = 13
+}
+FRA_Coal_Imports_GER_Cut = {
+	potential = {
+		tag = FRA
+	}
+	trigger = {
+		or = {
+			war_with = GER
+			not = { exists = GER }
+		}
+	}
+	global_energy = -0.063
+
+	icon = 13
+}
+FRA_Coal_Imports_BEL_Cut = {
+	potential = {
+		tag = FRA
+	}
+	trigger = {
+		or = {
+			war_with = BEL
+			not = { exists = BEL }
+		}
+	}
+	global_energy = -0.036
+
+	icon = 13
+}
+FRA_Coal_Imports_POL_Cut = {
+	potential = {
+		tag = FRA
+	}
+	trigger = {
+		or = {
+			war_with = POL
+			and = {
+				not = { exists = POL }
+				or = {
+					not = { exists = GER }
+					war_with = GER
+				}
+			}
+		}
+	}
+	global_energy = -0.018
+
+	icon = 13
+}
+# GRE: imports 10.8 energy of 11.0 (0.8 Mt historical net imports, raised to the 0.5 cover floor).
+GRE_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = GRE
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.492
+
+	icon = 13
+}
+GRE_Coal_Imports_GER_Cut = {
+	potential = {
+		tag = GRE
+	}
+	trigger = {
+		or = {
+			war_with = GER
+			not = { exists = GER }
+		}
+	}
+	global_energy = -0.295
+
+	icon = 13
+}
+GRE_Coal_Imports_POL_Cut = {
+	potential = {
+		tag = GRE
+	}
+	trigger = {
+		or = {
+			war_with = POL
+			and = {
+				not = { exists = POL }
+				or = {
+					not = { exists = GER }
+					war_with = GER
+				}
+			}
+		}
+	}
+	global_energy = -0.197
+
+	icon = 13
+}
+# HOL: imports 3.6 energy of 58.2 (1.5 Mt historical net imports, as history).
+HOL_Coal_Imports_GER_Cut = {
+	potential = {
+		tag = HOL
+	}
+	trigger = {
+		or = {
+			war_with = GER
+			not = { exists = GER }
+		}
+	}
+	global_energy = -0.043
+
+	icon = 13
+}
+HOL_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = HOL
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.018
+
+	icon = 13
+}
+# HUN: imports 3.0 energy of 17.0 (0.5 Mt historical net imports, raised to the 0.5 cover floor).
+HUN_Coal_Imports_CZE_Cut = {
+	potential = {
+		tag = HUN
+	}
+	trigger = {
+		or = {
+			war_with = CZE
+			not = { exists = CZE }
+		}
+	}
+	global_energy = -0.123
+
+	icon = 13
+}
+# IRE: imports 5.7 energy of 6.8 (2.4 Mt historical net imports, as history).
+IRE_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = IRE
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.806
+
+	icon = 13
+}
+# ITA: imports 30.9 energy of 80.0 (12.0 Mt historical net imports, raised to the 0.5 cover floor).
+ITA_Coal_Imports_GER_Cut = {
+	potential = {
+		tag = ITA
+	}
+	trigger = {
+		or = {
+			war_with = GER
+			not = { exists = GER }
+		}
+	}
+	global_energy = -0.212
+
+	icon = 13
+}
+ITA_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = ITA
+	}
+	trigger = {
+		war_with = ENG
+		or = {
+			not = { exists = GER }
+			war_with = GER
+		}
+	}
+	global_energy = -0.116
+
+	icon = 13
+}
+ITA_Coal_Imports_POL_Cut = {
+	potential = {
+		tag = ITA
+	}
+	trigger = {
+		or = {
+			war_with = POL
+			and = {
+				not = { exists = POL }
+				or = {
+					not = { exists = GER }
+					war_with = GER
+				}
+			}
+		}
+	}
+	global_energy = -0.058
+
+	icon = 13
+}
+# JAP: imports 7.2 energy of 313.0 (3.0 Mt historical net imports, as history).
+JAP_Coal_Imports_MAN_Cut = {
+	potential = {
+		tag = JAP
+	}
+	trigger = {
+		or = {
+			war_with = MAN
+			not = { exists = MAN }
+		}
+	}
+	global_energy = -0.019
+
+	icon = 13
+}
+JAP_Coal_Imports_FRA_Cut = {
+	potential = {
+		tag = JAP
+	}
+	trigger = {
+		or = {
+			war_with = FRA
+			not = { exists = FRA }
+		}
+	}
+	global_energy = -0.004
+
+	icon = 13
+}
+# LAT: imports 5.0 energy of 5.0 (0.5 Mt historical net imports, raised to the 0.5 cover floor).
+LAT_Coal_Imports_POL_Cut = {
+	potential = {
+		tag = LAT
+	}
+	trigger = {
+		or = {
+			war_with = POL
+			and = {
+				not = { exists = POL }
+				or = {
+					not = { exists = GER }
+					war_with = GER
+				}
+			}
+		}
+	}
+	global_energy = -0.5
+
+	icon = 13
+}
+LAT_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = LAT
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.5
+
+	icon = 13
+}
+# LIT: imports 0.7 energy of 0.7 (0.3 Mt historical net imports, as history).
+# NOR: imports 6.2 energy of 25.3 (2.6 Mt historical net imports, as history).
+NOR_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = NOR
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.172
+
+	icon = 13
+}
+NOR_Coal_Imports_POL_Cut = {
+	potential = {
+		tag = NOR
+	}
+	trigger = {
+		or = {
+			war_with = POL
+			and = {
+				not = { exists = POL }
+				or = {
+					not = { exists = GER }
+					war_with = GER
+				}
+			}
+		}
+	}
+	global_energy = -0.074
+
+	icon = 13
+}
+# POR: imports 3.0 energy of 5.0 (1.2 Mt historical net imports, raised to the 0.5 cover floor).
+POR_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = POR
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.546
+
+	icon = 13
+}
+# SCH: imports 7.9 energy of 25.0 (3.3 Mt historical net imports, as history).
+SCH_Coal_Imports_GER_Cut = {
+	potential = {
+		tag = SCH
+	}
+	trigger = {
+		or = {
+			war_with = GER
+			not = { exists = GER }
+		}
+	}
+	global_energy = -0.221
+
+	icon = 13
+}
+SCH_Coal_Imports_FRA_Cut = {
+	potential = {
+		tag = SCH
+	}
+	trigger = {
+		or = {
+			war_with = FRA
+			not = { exists = FRA }
+		}
+	}
+	global_energy = -0.047
+
+	icon = 13
+}
+SCH_Coal_Imports_POL_Cut = {
+	potential = {
+		tag = SCH
+	}
+	trigger = {
+		or = {
+			war_with = POL
+			and = {
+				not = { exists = POL }
+				or = {
+					not = { exists = GER }
+					war_with = GER
+				}
+			}
+		}
+	}
+	global_energy = -0.047
+
+	icon = 13
+}
+# SPR: imports 2.4 energy of 40.9 (1.0 Mt historical net imports, as history).
+SPR_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = SPR
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.041
+
+	icon = 13
+}
+# SWE: imports 17.9 energy of 33.0 (7.5 Mt historical net imports, as history).
+SWE_Coal_Imports_ENG_Cut = {
+	potential = {
+		tag = SWE
+	}
+	trigger = {
+		or = {
+			war_with = ENG
+			not = { exists = ENG }
+		}
+	}
+	global_energy = -0.244
+
+	icon = 13
+}
+SWE_Coal_Imports_POL_Cut = {
+	potential = {
+		tag = SWE
+	}
+	trigger = {
+		or = {
+			war_with = POL
+			and = {
+				not = { exists = POL }
+				or = {
+					not = { exists = GER }
+					war_with = GER
+				}
+			}
+		}
+	}
+	global_energy = -0.217
+
+	icon = 13
+}
+SWE_Coal_Imports_GER_Cut = {
+	potential = {
+		tag = SWE
+	}
+	trigger = {
+		or = {
+			war_with = GER
+			not = { exists = GER }
+		}
+	}
+	global_energy = -0.081
+
+	icon = 13
+}
+# URU: imports 0.7 energy of 0.7 (0.3 Mt historical net imports, as history).
