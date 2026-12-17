@@ -202,6 +202,17 @@ kept and its lightness and saturation held to one band, so that none shouts and 
 countries' own colours stay what the game, its ledger and the original show. The part is made by `patch_map_colours.py` of
 the art scripts, its figures given on its command line.
 
+The production screen (F2, `interface/country_production.gui`) is a page hung from the top bar's tab plate, flush with
+the screen's left edge and as wide as the plate, down to the foot: framed panels on dark wells - 01 Industry (the IC, the
+sliders' automation, Sliders AI, the six sliders with their need and amount), 02 Resources (eight tiles, the strategic
+resources), 03 Theatre needs, 04 New orders (BlackICE's own photographs as the three big keys, its signs on the four
+small ones), 05 Production queue (rows with a coloured edge for on schedule, short of IC and not started), 06 Convoys,
+07 Trade. Every element keeps its name; the page and its keys are BlackICE's own pictures (`bi_prod_*`, made with the
+layout by `make_prod_screen.py` of the art scripts), so the original shows the same page. Under OpenHOI3 the page drops
+out of the tab plate and is drawn back up into it (`interface/openhoi/windows.txt`), the Sliders AI and Trade AI
+buttons fading in once it has landed, and a key lights under the mouse (`buttons.txt`). The country's own skin, which
+the engine lays behind the screen, lies under the page and does not show.
+
 The photographs are public domain (U.S. National Archives, Imperial War Museums, by way of Wikimedia Commons), graded to
 one look; the glow, the embers and the masks are made by script, and the lettering is set in Big Shoulders
 Display and Big Shoulders Stencil (SIL Open Font License; the stencil cut with its small letters drawn as capitals and
