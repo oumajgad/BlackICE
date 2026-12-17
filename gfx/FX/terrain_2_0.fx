@@ -770,7 +770,7 @@ float3 OpenhoiNight( float3 colour, float2 world )
 }
 
 // The fronts: how far each point is from a border between two provinces whose controllers are at war, which OpenHOI3
-// gives a land effect by this name; along them the land reddens and glows, pulsing.
+// gives a land effect by this name; along them the border takes a faint warm glow, slowly pulsing.
 texture OpenhoiFronts < string ResourceName = "Base.tga"; >;
 sampler OpenhoiFrontMap =
 sampler_state
@@ -787,12 +787,14 @@ float3 OpenhoiFront( float3 colour, float2 world, float px )
 {
 	float v = tex2D( OpenhoiFrontMap, float2( world.x / MapWidth, world.y / MapHeight ) ).r;
 	float d = v * v * 64.0;
-	float w = max( 6 * px, 1.2 );
-	float glow = exp( -d / w );
-	float core = 1.0 - smoothstep( 0.4 * w, 0.9 * w, d );
-	float pulse = 0.7 + 0.3 * sin( OpenhoiTime * 4.0 );
-	colour = lerp( colour, colour * float3( 1.0, 0.55, 0.45 ), core * 0.6 );
-	return colour + float3( 1.0, 0.32, 0.12 ) * glow * pulse * 0.75;
+	float w = max( 4 * px, 0.9 );
+	// a faint ember glow on the border as it is drawn, its band warmed a little: screened over the colour, so that it
+	// lightens what is there rather than painting over it
+	float glow = exp( -d * d / ( w * w ) );
+	float pulse = 0.8 + 0.2 * sin( OpenhoiTime * 2.0 );
+	colour = lerp( colour, colour * float3( 1.15, 0.85, 0.75 ), glow * 0.35 );
+	float3 add = float3( 1.0, 0.32, 0.12 ) * glow * pulse * 0.3;
+	return 1.0 - ( 1.0 - colour ) * ( 1.0 - add );
 }
 
 // The fog of war: what the player knows of each land province is the province colours' alpha (1 known, 0.5 little),
