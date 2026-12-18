@@ -107,6 +107,11 @@ fourteen it played as fixes and leaves out the four it went without - `air_defen
 `amphibious_defence` and `sea_defence_counts` - so it plays as it did; `common/openhoi_enhanced.txt` describes each.
 A game saved before the move plays on as it did, each of them it did not go without chosen.
 
+**`strength_lists_all`, since 2026-12-18**: a fleet's or an air unit's strength tooltip - the strength figure in the
+unit panel and in a list of selected units - lists every ship or wing with its strength, those at full strength too,
+where the original lists only the damaged ones. Its heading is `OPENHOI_UW_FOLLOWING_UNITS` in
+`localisation/openhoi/texts.csv`. BlackICE names it.
+
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
 
