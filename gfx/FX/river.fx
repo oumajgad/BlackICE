@@ -22,6 +22,22 @@ float	ColorMapTextureWidth;
 float	MapWidth;
 float	MapHeight;
 
+#ifdef OPENHOI3_MAP_COLOURS
+// OpenHOI3's distance fields (BlackICE's map colours): red, how far a border between two countries is
+texture OpenhoiBorderField < string ResourceName = "Base.tga"; >;
+float OpenhoiFieldsFresh;
+sampler OpenhoiRiverField =
+sampler_state
+{
+	Texture = <OpenhoiBorderField>;
+	MinFilter = Linear;
+	MagFilter = Linear;
+	MipFilter = None;
+	AddressU = Wrap;
+	AddressV = Clamp;
+};
+#endif
+
 sampler BaseTexture  =
 sampler_state
 {
@@ -82,6 +98,9 @@ struct VS_OUTPUT
     float2  vTexCoord1 : TEXCOORD1;
     float2  vTerrainTexCoord : TEXCOORD2;
     float2  vWaterTexCoord : TEXCOORD3;
+#ifdef OPENHOI3_MAP_COLOURS
+    float2  vOpenhoiWorld : TEXCOORD4;
+#endif
 };
 
 
@@ -104,6 +123,9 @@ VS_OUTPUT VertexShader_River(const VS_INPUT v )
 	float WorldY = (ColorMapHeight * WorldPosition.z) / MapHeight;
 
 	Out.vWaterTexCoord = float2( ( WorldX + X_OFFSET)/ColorMapTextureWidth, (WorldY + Z_OFFSET)/ColorMapTextureHeight );
+#ifdef OPENHOI3_MAP_COLOURS
+	Out.vOpenhoiWorld = WorldPosition.xz;
+#endif
 
 	return Out;
 }

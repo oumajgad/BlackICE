@@ -1,0 +1,297 @@
+# How windows come in and go out under OpenHOI3, by their names in the .gui files (OpenHOI3's
+# docs/mechanics/frontendlook.md, section 7). The original never opens this folder, and shows and hides them at once.
+#
+#   in  = { ... }   as the window is shown;  out = { ... }  as it is hidden. Either may be left out.
+#     time  = seconds
+#     slide = { x y }  in canvas units: where it comes from, or goes to, kept within its own place - a drawer
+#     fade  = yes/no
+#     blur  = how blurred it is at the far end, in canvas units: it is pulled into focus as it comes in
+# The window is shown and hidden at once for the game; only the picture moves.
+
+# The lobby's victory conditions: a drawer pulled out of the right rail, and pushed back into it
+window_motion = {
+	window = "victory_conditions_window"
+	in = { time = 0.32 slide = { 560 0 } fade = yes blur = 12 }
+	out = { time = 0.24 slide = { 560 0 } fade = yes blur = 6 }
+}
+
+# The outliner: a drawer pulled out of the right edge by its handle, and pushed back
+window_motion = {
+	window = "outliner"
+	in = { time = 0.28 slide = { 346 0 } fade = yes blur = 8 }
+	out = { time = 0.22 slide = { 346 0 } fade = yes blur = 4 }
+}
+
+# The message log: a drawer that rises out of the foot, and sinks back into it
+window_motion = {
+	window = "messagelog_window"
+	in = { time = 0.26 slide = { 0 170 } fade = yes blur = 6 }
+	out = { time = 0.2 slide = { 0 170 } fade = yes blur = 3 }
+}
+
+# The country screens: each page pulled down out of the screens' tab plate by its tab, as a page by its bookmark, and
+# drawn back up into it (make_prod_screen.py lays the production screen's page under the plate)
+window_motion = {
+	window = "country_production"
+	in = { time = 0.3 slide = { 0 -990 } fade = no blur = 0 }
+	out = { time = 0.22 slide = { 0 -990 } fade = no blur = 0 }
+}
+
+# BlackICE's two buttons on the production page (Sliders AI, Trade AI): windows of their own, so they wait for the page
+# to have dropped and then fade in on it
+window_motion = {
+	window = "openhoi_blackice_prodsliders_opener"
+	in = { time = 0.15 delay = 0.26 fade = yes }
+}
+window_motion = {
+	window = "openhoi_blackice_tradeai_opener"
+	in = { time = 0.15 delay = 0.26 fade = yes }
+}
+window_motion = {
+	window = "country_diplomacy"
+	in = { time = 0.3 slide = { 0 -990 } fade = no blur = 0 }
+	out = { time = 0.22 slide = { 0 -990 } fade = no blur = 0 }
+}
+window_motion = {
+	window = "country_technology"
+	in = { time = 0.3 slide = { 0 -990 } fade = no blur = 0 }
+	out = { time = 0.22 slide = { 0 -990 } fade = no blur = 0 }
+}
+window_motion = {
+	window = "country_espionage"
+	in = { time = 0.3 slide = { 0 -990 } fade = no blur = 0 }
+	out = { time = 0.22 slide = { 0 -990 } fade = no blur = 0 }
+}
+window_motion = {
+	window = "country_politics"
+	in = { time = 0.3 slide = { 0 -990 } fade = no blur = 0 }
+	out = { time = 0.22 slide = { 0 -990 } fade = no blur = 0 }
+}
+# The politics screen's choices (a minister, a law, a policy, a puppet, a country to liberate): the page dims and the
+# card comes forward into focus over it, as the technology home does (make_pol_screen.py)
+window_motion = {
+	window = "minister_select_win"
+	in = { time = 0.24 zoom = 1.06 fade = yes blur = 8 }
+	out = { time = 0.16 zoom = 1.04 fade = yes blur = 4 }
+}
+window_motion = {
+	window = "law_selection_window"
+	in = { time = 0.24 zoom = 1.06 fade = yes blur = 8 }
+	out = { time = 0.16 zoom = 1.04 fade = yes blur = 4 }
+}
+window_motion = {
+	window = "policy_selection_window"
+	in = { time = 0.24 zoom = 1.06 fade = yes blur = 8 }
+	out = { time = 0.16 zoom = 1.04 fade = yes blur = 4 }
+}
+window_motion = {
+	window = "puppet_select"
+	in = { time = 0.24 zoom = 1.06 fade = yes blur = 8 }
+	out = { time = 0.16 zoom = 1.04 fade = yes blur = 4 }
+}
+window_motion = {
+	window = "liberate_select"
+	in = { time = 0.24 zoom = 1.06 fade = yes blur = 8 }
+	out = { time = 0.16 zoom = 1.04 fade = yes blur = 4 }
+}
+# The technology tree, as another folder is chosen: the folder that was fades out over the one that comes
+window_motion = {
+	window = "tech_tree"
+	change = { time = 0.22 fade = yes }
+}
+window_motion = {
+	window = "openhoi_blackice_lssliders_opener"
+	in = { time = 0.15 delay = 0.26 fade = yes }
+}
+
+# The technology tree drawn larger and scrolled within main (the wheel; Shift for across; drag with any button):
+# the tree and every folder's picture. The place and size are the page's, in its own units (make_tech_screen.py:
+# VIEW_AT, VIEW_SIZE). It comes up from further off as a folder is opened from the home, and goes back as it is
+# left - a phone's screens, the user's word (2026-12-17).
+window_view = {
+	window = "country_technology"
+	at = { 32 111 }
+	size = { 826 596 }
+	scale = 1.3
+	elements = { tech_tree bg_tech_* }
+	in = { time = 0.32 zoom = 0.86 fade = yes }
+	out = { time = 0.24 zoom = 0.86 fade = yes }
+}
+# BlackICE's own: the technology screen's home of the folders (make_tech_screen.py) - begin
+# The home of the folders grows past the eye and fades as a folder opens, and comes back down as it is left
+window_motion = {
+	window = "openhoi_tech_home"
+	in = { time = 0.32 zoom = 1.12 fade = yes blur = 6 }
+	out = { time = 0.24 zoom = 1.12 fade = yes blur = 6 }
+}
+# A technology's description scrolled in its dark well (the wheel), where it runs longer than the well
+window_view = {
+	window = "tech_details"
+	at = { 184 56 }
+	size = { 372 118 }
+	elements = { desc }
+}
+window_motion = {
+	window = "openhoi_tech_bar"
+	in = { time = 0.2 fade = yes }
+	out = { time = 0.14 fade = yes }
+}
+# BlackICE's own: the technology screen's home of the folders - end
+# BlackICE's own: the intelligence screen's ministers as one column (make_intel_screen.py) - begin
+window_view = {
+	window = "country_info"
+	at = { 924 801 }
+	size = { 264 148 }
+	elements = { minister_list1 minister_list2 }
+}
+# BlackICE's own: the intelligence screen's ministers as one column - end
+# BlackICE's own: the theatres screen drops from its tab (make_theatre_screen.py) - begin
+window_motion = {
+	window = "country_theatres"
+	in = { time = 0.3 slide = { 0 -990 } fade = no blur = 0 }
+	out = { time = 0.22 slide = { 0 -990 } fade = no blur = 0 }
+}
+# BlackICE's own: the theatres screen drops from its tab - end
+# BlackICE's own: the game menu, its windows, the options and the dialog come in (make_menu_screens.py) - begin
+window_motion = { window = "menu" in = { time = 0.3 fade = yes } out = { time = 0.2 fade = yes blur = 6 } }
+window_motion = { window = "menu_panel" in = { time = 0.2 fade = yes stagger = { step = 0.045 time = 0.36 slide = { -56 0 } } } out = { time = 0.16 fade = yes slide = { -40 0 } } }
+window_motion = { window = "menu_save" in = { time = 0.2 fade = yes stagger = { step = 0.045 time = 0.36 slide = { -56 0 } } } out = { time = 0.16 fade = yes slide = { -40 0 } } }
+window_motion = { window = "menu_message_settings" in = { time = 0.2 fade = yes stagger = { step = 0.045 time = 0.36 slide = { -56 0 } } } out = { time = 0.16 fade = yes slide = { -40 0 } } }
+window_motion = { window = "menu_settings" in = { time = 0.3 fade = yes } out = { time = 0.2 fade = yes blur = 6 } }
+window_motion = { window = "menu_settings_ingame" in = { time = 0.3 fade = yes } out = { time = 0.2 fade = yes blur = 6 } }
+window_motion = { window = "menu_settings_GAME" in = { time = 0.18 fade = yes stagger = { step = 0.012 time = 0.3 slide = { -36 0 } } } out = { time = 0.12 fade = yes } }
+window_motion = { window = "menu_settings_VIDEO" in = { time = 0.18 fade = yes stagger = { step = 0.012 time = 0.3 slide = { -36 0 } } } out = { time = 0.12 fade = yes } }
+window_motion = { window = "menu_settings_AUDIO" in = { time = 0.18 fade = yes stagger = { step = 0.012 time = 0.3 slide = { -36 0 } } } out = { time = 0.12 fade = yes } }
+window_motion = { window = "menu_settings_CONTROLS" in = { time = 0.18 fade = yes stagger = { step = 0.012 time = 0.3 slide = { -36 0 } } } out = { time = 0.12 fade = yes } }
+window_motion = { window = "DefaultDialog" in = { time = 0.24 fade = yes zoom = 1.03 } out = { time = 0.16 fade = yes blur = 4 } }
+window_hush = { window = "menu" fade = 0.35 back = 0.5 echo = 0 level = 0.33 }
+window_hush = { window = "menu_settings" fade = 0.35 back = 0.5 echo = 0 level = 0.33 }
+window_hush = { window = "menu_settings_ingame" fade = 0.35 back = 0.5 echo = 0 level = 0.33 }
+# BlackICE's own: the game menu, its windows, the options and the dialog come in - end
+# BlackICE's own: the statistics and strategic warfare windows fade (make_stats_screens.py) - begin
+window_motion = {
+	window = "ledger"
+	in = { time = 0.26 fade = yes }
+	out = { time = 0.2 fade = yes }
+}
+window_motion = {
+	window = "swm_window"
+	in = { time = 0.24 fade = yes zoom = 1.04 }
+	out = { time = 0.18 fade = yes zoom = 1.03 }
+}
+# BlackICE's own: the statistics and strategic warfare windows fade - end
+# BlackICE's own: events and message popups (make_event_screens.py) - begin
+window_motion = {
+	window = "EventWindow"
+	in = { time = 0.28 fade = yes zoom = 1.03 }
+	out = { time = 0.22 fade = yes zoom = 0.88 }
+}
+window_view = {
+	window = "EventWindow"
+	at = { 24 340 }
+	size = { 452 204 }
+	elements = { Description }
+}
+window_motion = {
+	window = "Event_Province_Window"
+	in = { time = 0.28 fade = yes zoom = 1.03 }
+	out = { time = 0.22 fade = yes zoom = 0.88 }
+}
+window_view = {
+	window = "Event_Province_Window"
+	at = { 24 340 }
+	size = { 452 204 }
+	elements = { Description }
+}
+window_motion = {
+	window = "DefaultPopup"
+	in = { time = 0.24 fade = yes slide = { 0 18 } }
+	out = { time = 0.18 fade = yes zoom = 0.92 }
+}
+window_motion = {
+	window = "CombatStartPopup"
+	in = { time = 0.24 fade = yes slide = { 0 18 } }
+	out = { time = 0.18 fade = yes zoom = 0.92 }
+}
+# BlackICE's own: events and message popups - end
+# BlackICE's own: the remaining windows (make_misc_screens.py) - begin
+window_motion = {
+	window = "battleplans_window"
+	in = { time = 0.26 fade = yes slide = { 0 24 } }
+	out = { time = 0.2 fade = yes slide = { 0 24 } }
+}
+window_motion = {
+	window = "modifier_window"
+	in = { time = 0.26 fade = yes zoom = 1.03 }
+	out = { time = 0.2 fade = yes zoom = 0.96 }
+}
+window_motion = {
+	window = "vc_window"
+	in = { time = 0.26 fade = yes zoom = 1.03 }
+	out = { time = 0.2 fade = yes zoom = 0.96 }
+}
+window_motion = {
+	window = "back_end"
+	in = { time = 0.26 fade = yes zoom = 1.04 }
+	out = { time = 0.2 fade = yes zoom = 0.97 }
+}
+window_motion = {
+	window = "multiplayer_menu"
+	in = { time = 0.26 fade = yes slide = { 0 30 } }
+	out = { time = 0.2 fade = yes slide = { 0 30 } }
+}
+window_motion = {
+	window = "multiplayer_connect_menu"
+	in = { time = 0.26 fade = yes slide = { 0 30 } }
+	out = { time = 0.2 fade = yes slide = { 0 30 } }
+}
+window_motion = {
+	window = "naming_window"
+	in = { time = 0.26 fade = yes zoom = 1.03 }
+	out = { time = 0.2 fade = yes zoom = 0.96 }
+}
+window_motion = {
+	window = "goto_box"
+	in = { time = 0.26 fade = yes slide = { 0 24 } }
+	out = { time = 0.2 fade = yes slide = { 0 24 } }
+}
+# BlackICE's own: the remaining windows - end
+# BlackICE's own: the battle window and the province view (make_battle_screens.py) - begin
+window_motion = {
+	window = "combat"
+	in = { time = 0.26 fade = yes slide = { 0 70 } }
+	out = { time = 0.2 fade = yes slide = { 0 70 } }
+}
+window_motion = {
+	window = "province_view"
+	in = { time = 0.26 fade = yes slide = { 0 70 } }
+	out = { time = 0.2 fade = yes slide = { 0 70 } }
+}
+# BlackICE's own: the battle window and the province view - end
+# BlackICE's own: the unit panel and the order of battle (make_unit_screens.py) - begin
+window_motion = {
+	window = "single_unitpanel"
+	in = { time = 0.26 fade = yes slide = { -60 0 } }
+	out = { time = 0.2 fade = yes slide = { -60 0 } }
+}
+window_motion = {
+	window = "oobbrowser"
+	in = { time = 0.28 fade = yes slide = { -140 0 } }
+	out = { time = 0.22 fade = yes slide = { -140 0 } }
+}
+window_motion = {
+	window = "brigade_view"
+	in = { time = 0.24 fade = yes slide = { -40 0 } }
+	out = { time = 0.18 fade = yes slide = { -40 0 } }
+}
+window_motion = {
+	window = "sunk_ships_view"
+	in = { time = 0.24 fade = yes slide = { -40 0 } }
+	out = { time = 0.18 fade = yes slide = { -40 0 } }
+}
+window_motion = {
+	window = "split_window"
+	in = { time = 0.24 fade = yes slide = { -80 0 } }
+	out = { time = 0.18 fade = yes slide = { -80 0 } }
+}
+# BlackICE's own: the unit panel and the order of battle - end
