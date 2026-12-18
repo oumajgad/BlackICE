@@ -184,7 +184,7 @@ exactly where the engine maps the minimap onto the world.
 
 Single Player, under OpenHOI3 (`lobby` in `frontend.txt`): the menu fades off the map while the camera comes up from
 low over the Mediterranean, leant back towards the north, and straightens over Europe; the lobby's panels then come in
-from the edges - on the song's beat, the fade two beats, the camera six. The original opens its lobby as it always has.
+from the edges - on the song's beat, the fade one beat, the camera three and a half, the panels in on the second. The original opens its lobby as it always has.
 
 The map's colours, under OpenHOI3: `gfx/FX/terrain_2_0.fx` draws the countries rich, the ground's relief laid over
 them as light and shade, in a part under `#ifdef OPENHOI3_MAP_COLOURS` - a name only OpenHOI3 defines, and only while
