@@ -102,6 +102,11 @@ it all, the name a dark silhouette that stands out against the lit sky. The butt
 are hidden there. In the original none of this is read: its own loading pictures, title theme and main menu stay, with the
 four buttons in one column.
 
+Pressing Play, or loading a save, sounds a hit made in code (`sound/openhoi/game_start.wav`, by
+`make_start_sound.py` in the art folder) and starts Karl Casey's "Wretched" under the loading screen at a third of the
+music's loudness; it comes up to the whole of it over three seconds as the game appears, and is the game's first song.
+`music/openhoi_songs.txt` puts it in the rotation after that - in the original too, which reads every `music/*.txt`.
+
 The main menu's four entries stand on an iron bar along the screen's foot, in the lobby's "iron rails" look (the
 user's choice of mock-ups, 2026-12-17): `bi_menu_bar`, BlackICE's own element in `temp_frontend.gui`'s
 `mainmenu_panel` (`GFX_bi_menu_bar`, 3000 wide, a red seam along its top, the numbers 01-04 over its cells), and the
