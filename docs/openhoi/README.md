@@ -1023,3 +1023,8 @@ tab like a drawer and its second view slides out beside it. A unit's rows - the 
 under it and the browser's rows - are tinted by what it is: a division, a corps, an army, an army group, a theatre, a fleet
 or an air unit, with the kind's colour down the left and its name at the right. The original game shows the same pictures
 at their first frame, untinted.
+
+The battle plan editor has a pen under OpenHOI3 (`interface/openhoi/battleplanpen.gui`, its key under the eraser;
+`make_plan_pen.py` in the art folder): a press, the mouse and a release draw a line freehand, kept among the plan's borders.
+Its style, `bb_pen` in `interface/battlearrow.gfx`, is a thin plain line in the plan's colour, offered as the last border
+style of `battleplans/bp_settings.txt` - so the original draws such lines too, and offers the style among the borders.
