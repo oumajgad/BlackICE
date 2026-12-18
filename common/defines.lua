@@ -190,10 +190,9 @@ military = {
 	NAVAL_COMBAT_CRITICAL_HIT_DAMAGE_CHANCE = 1,
 	NAVAL_COMBAT_ORG_DAMAGE_MODIFIER = 0.2, -- Average damage is the same, but it will be more consistent with less randomness.
 	NAVAL_COMBAT_STR_DAMAGE_MODIFIER = 0.2, -- Average Strength damage is a bit higher and there will be much more randomness in it!
-	NAVAL_COMBAT_SUB_SURPRISE_CHANCE = 10, -- Chance of attacking subs getting a surprise bonus (%)
-	NAVAL_COMBAT_SUB_SURPRISE_BONUS = 2, -- Sub surprise attack bonus
+	NAVAL_COMBAT_SUB_SURPRISE_CHANCE = 20, -- Chance of attacking subs getting a surprise bonus (%)
+	NAVAL_COMBAT_SUB_SURPRISE_BONUS = 2.6, -- Sub surprise attack bonus
 	NAVAL_COMBAT_SUB_SURPRISE_ROUNDS = 2, -- Combat rounds that the sub surprise chance lasts
-	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_PER_SUB = 1, -- OpenHOI3 enhanced: surprise chance points lost for each attacking sub past _FREE_SUBS (without this line: no loss)
 	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_FREE_SUBS = 3, -- OpenHOI3 enhanced: attacking subs that cost the surprise chance nothing
 	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_MIN = 2, -- OpenHOI3 enhanced: the least the surprise chance drops to
 	-- OpenHOI3's enhanced engine alone: torpedoes and armour at sea. A ship's openhoi_torpedo_attack,
