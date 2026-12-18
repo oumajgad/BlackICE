@@ -1274,3 +1274,10 @@ for the original; none has been taken out yet. Each is also marked where it stan
 
 Until the first row is taken out, its events still come up on OpenHOI3 and their options change nothing: the
 `zzDsafe_...` conversion variables they set are not read there.
+
+The unit panel and the order of battle (`make_unit_screens.py` in the art folder) are iron panels under the top bar, every
+element of the original's kept: the panel slides in from the left as a unit is selected, the browser opens from its edge
+tab like a drawer and its second view slides out beside it. A unit's rows - the commands above it, its header, the units
+under it and the browser's rows - are tinted by what it is: a division, a corps, an army, an army group, a theatre, a fleet
+or an air unit, with the kind's colour down the left and its name at the right. The original game shows the same pictures
+at their first frame, untinted.
