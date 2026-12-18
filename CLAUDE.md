@@ -93,3 +93,8 @@ maintainer's step and is never done automatically.
 - Scripts go in the scratchpad, written with the `Write` tool. Bash heredocs here mangle
   apostrophes and collapse escape sequences into real bytes; both have corrupted a file.
 - The game install is **reference data**. Read it; never write to it.
+- **No date in what you write, unless the point does not make sense without one** (the
+  maintainer's word): not in a document, a comment or this file. A rule or a decision stands
+  without the day it was made, and "the maintainer's word" needs no day after it. A date stays
+  where the form asks for one - a released version's heading in `docs/changelog/` - and where
+  the reader has to know when: since which day a path is stale, which of two stances is the later.

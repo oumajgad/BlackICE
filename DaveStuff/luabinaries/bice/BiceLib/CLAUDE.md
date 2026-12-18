@@ -117,6 +117,11 @@ demand, so a hook is both cheaper and more honest than a poll that infers.
   apostrophes and collapse `\x00`-style escapes into real bytes; both have corrupted a file.
 - **Only valid for this build of `hoi3_tfh.exe`.** Every offset, address and vftable index is
   build-specific.
+- **No date in what you write, unless the point does not make sense without one** (the
+  maintainer's word): not in a document, a comment in the source or this file. A rule or a
+  decision stands without the day it was made, and "the maintainer's word" needs no day after
+  it. A date stays where the reader has to know when: which of two accounts of the game's
+  behaviour is the later, since which day something moved.
 - **OpenHOI3 must not read anything from here.** The rewrite is its own technology; a
   build-specific offset is meaningless to it and a header of ours is the wrong place for it to
   look. It reads the fact base's prose instead. (2026-11-16: OpenHOI3's normal engine gives
