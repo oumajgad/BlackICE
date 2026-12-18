@@ -27,6 +27,8 @@
 
 ## Playing
 
+- **[Changelog](changelog/README.md)** - what changed in each version, one file for each, and how a line is added
+  to the one in development
 - [Keyboard shortcuts](../Shortcuts.txt)
 
 ## Releasing

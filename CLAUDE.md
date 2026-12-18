@@ -45,6 +45,28 @@ BiceLib function on or off, with a comment saying what it does, as the file's ot
 have. It was on this list until then. Like the DLL beside it, it is edited in this repository
 and **never copied into the game**: moving it there is the maintainer's step.
 
+## The changelog
+
+**`docs/changelog/` holds one file for each version of the mod, in the Keep a Changelog form.**
+Its `README.md` says how a file is laid out. The version in development is **16.0**, so the file
+to add to is `docs/changelog/16.0.md`.
+
+**A change a player would notice gets its line there in the session it is made, without being
+asked** (the maintainer's word, 2026-12-18) - under *Added*, *Changed*, *Removed* or *Fixed*, and
+for the first three under the heading of its area.
+
+- **What counts**: the mod's content; a change to the DLL that shows in play, the Utility's pages
+  among them; a change to the installer a player meets; and what the mod's own files give a
+  player on OpenHOI3 - a window, a text, a rule switched on in `common/openhoi_enhanced.txt`.
+- **What does not**: tooling, the validator, documentation, and a fix to something this same
+  version added - the player never saw that broken.
+- **Write it for a player**: what is different in the game, one line, not which file was edited.
+- **The file is the team's.** Add lines at the end of a list; do not reword, reorder or tidy
+  what somebody else wrote.
+- **It is markdown in UTF-8.** The Windows-1252 rule below is for the game's files, not for this.
+- **A new version's file is begun when the maintainer names the version**, with its row in the
+  table of `docs/changelog/README.md`. Then change the version named in this section.
+
 ## Things that have cost a session
 
 - **Game and mod text is Windows-1252**, not UTF-8. Writing UTF-8 into a mod file turns umlauts

@@ -109,6 +109,10 @@ demand, so a hook is both cheaper and more honest than a poll that infers.
 ## Always
 
 - **Never commit unless asked.**
+- **A change a player would notice gets its line in the mod's changelog, in the session it is
+  made** - a new page of the Utility, a tooltip, a fix, a rule. The file is the one of the
+  version in development, in `docs/changelog/` at the mod's root; the mod's `CLAUDE.md` has the
+  rule and that folder's `README.md` the form.
 - Scripts go in the scratchpad, written with the `Write` tool. Bash heredocs here mangle
   apostrophes and collapse `\x00`-style escapes into real bytes; both have corrupted a file.
 - **Only valid for this build of `hoi3_tfh.exe`.** Every offset, address and vftable index is

@@ -11,6 +11,7 @@ Everything is in **[docs/](docs/README.md)**. The main ones:
 | [Orders of battle](docs/script/oob.md) | The unit files in `history/units/` - the land, naval and air hierarchies, and the production queue |
 | [The Lua API](docs/lua/README.md) | The country AI is code, not data: how the files load, where the engine calls in, and what it hands a script |
 | [One mod, two engines](docs/openhoi/README.md) | From version 16 the mod plays on the original game and on [OpenHOI3](https://github.com/Dsafe1/OpenHOI3). What a file read by both may hold, and where the things for OpenHOI3 go |
+| [Changelog](docs/changelog/README.md) | What changed in each version, one file for each |
 | [Keyboard shortcuts](Shortcuts.txt) | |
 | [The installer](installer/README.md) | How the setup exe is built |
 
