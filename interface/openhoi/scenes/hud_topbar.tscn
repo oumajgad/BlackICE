@@ -81,6 +81,13 @@ var pulse := 0.0
 var slide := Vector2.ZERO
 var going := false
 var motion: Tween
+var drawer := Vector2.ZERO   # where a drawer stands in its slide, nought when fully out
+# The map's camera felt as a little sway that settles, as the lobby's slabs feel it; only by the outermost scenes, the
+# ones held in them (the log, the outliner's rows) going with them.
+var sways := false
+var sway := Vector2.ZERO
+var cam_last := Vector3.ZERO
+const SWAY_PX := 7.0
 var arrival := 1.0      # an alert's light as it comes up, dying away
 var urgent := false     # a diplomatic offer running out (the engine's openhoi_urgent)
 var urgency := 0.0      # eased towards urgent
@@ -94,6 +101,12 @@ var laid := false
 var last_list := Rect2()
 var mode_home := {}     # a map mode's key: where the file lays it, before it is moved into its row
 const MODE_W := 39.0
+# The corner plate's cut is 18 along each edge from (x0, y0); the well's corner lies 6 + 5 inside it, so its cut of 12 runs
+# parallel 5 inside the plate's; the first key's corner lies 10 + 8 inside, its cut of 7 clear of the well's.
+const WELL_CUT := 12.0
+const KEY_CUT := 7.0
+# How far a plate reaches past the screen's edge, so that its sway never shows its end.
+const EDGE := 16.0
 
 func openhoi_ready(w):
 	window = w
@@ -133,6 +146,7 @@ func _ready():
 			was_over[String(child.name)] = false
 	for i in range(WELLS.size()):
 		light['well%d' % i] = 0.0
+	sways = plates.has('Rail') or plates.has('Corner') or plates.has('Outliner') or el.has('alerticon') or el.has('diplomessageicon_button')
 	if el.has('outliner_list'):
 		slide = Vector2(380.0, 0.0)
 	elif el.has('messagelog'):
@@ -148,10 +162,11 @@ func _notification(what):
 	if what == NOTIFICATION_VISIBILITY_CHANGED and slide != Vector2.ZERO and not going and is_visible_in_tree():
 		if motion != null:
 			motion.kill()
-		position = slide
+		drawer = slide
+		position = drawer - sway * SWAY_PX
 		modulate.a = 0.0
 		motion = create_tween().set_parallel()
-		motion.tween_property(self, 'position', Vector2.ZERO, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		motion.tween_property(self, 'drawer', Vector2.ZERO, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		motion.tween_property(self, 'modulate:a', 1.0, 0.12)
 
 # A drawer hidden: the engine holds it on the screen as long as this says, and it slides back into its edge.
@@ -162,7 +177,7 @@ func openhoi_going() -> float:
 	if motion != null:
 		motion.kill()
 	motion = create_tween().set_parallel()
-	motion.tween_property(self, 'position', slide, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	motion.tween_property(self, 'drawer', slide, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	motion.tween_property(self, 'modulate:a', 0.0, 0.12).set_delay(0.08)
 	motion.chain().tween_callback(func(): going = false)
 	return 0.22
@@ -253,6 +268,17 @@ func _process(delta):
 	if el.has('speed_indicator'):
 		var f: int = _state('speed_indicator').get('frame', 1)
 		_ease_at('running', 0.0 if (f == 1 or f > 6) else 1.0, delta, 9.0)
+	if sways:
+		# How fast the map's camera moves across the screen, felt as a sway against it that settles.
+		var cam: Vector3 = window.MapCamera()
+		var felt := Vector2.ZERO
+		if cam_last != Vector3.ZERO and cam != Vector3.ZERO and delta > 0.0:
+			felt = Vector2(cam.x - cam_last.x, cam.y - cam_last.y) * max(cam.z, 0.0001) / delta
+		cam_last = cam
+		var to := Vector2(clampf(felt.x / 2400.0, -1.0, 1.0), clampf(felt.y / 2400.0, -1.0, 1.0))
+		sway += (to - sway) * min(1.0, delta * 3.0)
+	if sways or slide != Vector2.ZERO:
+		position = drawer - sway * SWAY_PX
 	for k in rolls:
 		var roll: Dictionary = rolls[k]
 		if roll['age'] < ROLL_DONE:
@@ -285,7 +311,7 @@ func _lay_out():
 	laid = true
 	var w: float = last_size.x
 	if plates.has('Rail'):
-		_plate('Rail', Rect2(-4.0, 0.0, w + 8.0, 60.0), Vector4(0, 0, 0, 1), 24.0, 0.0, 2)
+		_plate('Rail', Rect2(-EDGE, -EDGE, w + 2.0 * EDGE, 60.0 + EDGE), Vector4(0, 0, 0, 1), 24.0, 0.0, 2)
 	if plates.has('TabPlate'):
 		var first := _rect(TABS[0][0])
 		var last := _rect(TABS[TABS.size() - 1][0])
@@ -312,19 +338,20 @@ func _lay_out():
 				var key: Control = el[n]
 				key.get_parent().position = target - home.position
 				key.scale = Vector2(MODE_W / home.size.x, 1.0)
-			# Room enough about the modes' well that it stays clear of the plate's cut corner.
-			var x0 := first.position.x - 16.0
-			var y0 := first.position.y - 42.0
-			_plate('Corner', Rect2(x0, y0, 381.0 + 16.0 + 4.0, 172.0 + 42.0 + 4.0), Vector4(1, 1, 0, 0), 16.0, 18.0, 0)
+			# Close about the modes' well, which is cut to follow the plate's corner (WELL_CUT, KEY_CUT); past the
+			# screen's edges far enough that the plate's sway never shows them.
+			var x0 := first.position.x - 10.0
+			var y0 := first.position.y - 30.0
+			_plate('Corner', Rect2(x0, y0, 381.0 + 10.0 + EDGE, 172.0 + 30.0 + EDGE), Vector4(1, 1, 0, 0), 16.0, 18.0, 0)
 	if plates.has('Outliner'):
 		# As tall as the list, which the engine sizes to its rows, and a foot under it.
 		var list := _rect('outliner_list')
 		var top := _rect('outliner_view_landunits')
 		laid = list.size.x > 0.0 and top.size.x > 0.0
 		if laid:
-			_plate('Outliner', Rect2(0.0, 0.0, 346.0 + 8.0, list.end.y + 14.0), Vector4(1, 1, 0, 1), 16.0, 16.0, 3)
+			_plate('Outliner', Rect2(0.0, 0.0, 346.0 + EDGE, list.end.y + 14.0), Vector4(1, 1, 0, 1), 16.0, 16.0, 3)
 	if plates.has('Drawer'):
-		_plate('Drawer', Rect2(0.0, 0.0, last_size.x, last_size.y + 4.0), Vector4(1, 1, 0, 0), 16.0, 16.0, 0)
+		_plate('Drawer', Rect2(0.0, 0.0, last_size.x, last_size.y + EDGE), Vector4(1, 1, 0, 0), 16.0, 16.0, 0)
 
 # A plate of iron over that rectangle, the edges open facing the map, its shadow falling beyond them.
 func _plate(n: String, iron: Rect2, open: Vector4, shadow: float, cut: float, corner: int):
@@ -355,6 +382,12 @@ func _soft_shadow(r: Rect2, spread: float, alpha: float):
 	for i in range(5):
 		var g := spread * (i + 1) / 5.0
 		draw_rect(r.grow(g), Color(0, 0, 0, alpha / 5.0))
+
+# A rectangle cut at 45 degrees at its upper left.
+func _cut_ul(r: Rect2, cut: float) -> PackedVector2Array:
+	if cut <= 0.0:
+		return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+	return PackedVector2Array([r.position + Vector2(0, cut), r.position + Vector2(cut, 0), Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 
 func _cut(r: Rect2, cut: float) -> PackedVector2Array:
 	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y - cut),
@@ -647,8 +680,12 @@ func _draw_corner():
 		var r := _rect(m[0])
 		if r.size.x > 0.0:
 			row = r if row.size.x == 0.0 else row.merge(r)
+	# The well and its first key cut at their upper left as the plate's corner is, parallel to it and clear of it.
 	if row.size.x > 0.0:
-		_well(Rect2(row.position.x - 4.0, row.position.y - 3.0, row.size.x + 8.0, row.size.y + 6.0), 0.0)
+		var well := Rect2(row.position.x - 4.0, row.position.y - 3.0, row.size.x + 8.0, row.size.y + 6.0)
+		draw_colored_polygon(_cut_ul(well, WELL_CUT), Color(0.016, 0.016, 0.02, 0.78))
+		draw_line(well.position + Vector2(WELL_CUT, 0), Vector2(well.end.x, well.position.y), Color(0, 0, 0, 0.55), 2.0)
+		draw_line(Vector2(well.position.x, well.end.y), Vector2(well.end.x - 6.0, well.end.y), Color(1, 1, 1, 0.05), 1.0)
 	for m in MODES:
 		var n: String = m[0]
 		var s := _state(n)
@@ -657,11 +694,13 @@ func _draw_corner():
 			continue
 		var t: float = light.get(n, 0.0)
 		var on: bool = s.get('frame', 1) == 2 or s.get('chosen', false)
+		var cell := Rect2(r.position.x + 1.0, r.position.y, r.size.x - 2.0, r.size.y)
+		var cc := KEY_CUT if n == MODES[0][0] else 0.0
 		if on:
-			draw_rect(Rect2(r.position.x + 1.0, r.position.y, r.size.x - 2.0, r.size.y), Color(0.2, 0.06, 0.05, 0.8))
+			draw_colored_polygon(_cut_ul(cell, cc), Color(0.2, 0.06, 0.05, 0.8))
 			draw_rect(Rect2(r.position.x + 2.0, r.end.y - 2.0, r.size.x - 4.0, 2.0), LIT)
 		elif t > 0.01:
-			draw_rect(Rect2(r.position.x + 1.0, r.position.y, r.size.x - 2.0, r.size.y), Color(1, 1, 1, 0.06 * t))
+			draw_colored_polygon(_cut_ul(cell, cc), Color(1, 1, 1, 0.06 * t))
 		var c := (LIT.lerp(WHITE, 0.25) if on else DIM.lerp(WHITE, t))
 		_sign(m[1], r.get_center() + Vector2(0, -1.0 if on else 0.0), 7.0, c)
 	for k in TOOLS:
