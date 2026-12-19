@@ -80,6 +80,12 @@ func _dress(path: String, nodes: Array):
 		get_node(node).add_theme_font_override('font', font)
 
 func _ready():
+	# Each sound played once, unheard, while the loading screen still stands: the first playback of a sound sets itself
+	# up with the audio driver and holds the frame for a moment, which on the menu showed as a stutter.
+	for player in [lift_sound, settle_sound]:
+		if player != null and player.stream != null:
+			player.volume_db = -80.0
+			player.play()
 	var bar: TextureRect = get_node('bar')
 	bar.texture = get_node('bar_view').get_texture()
 	bar.modulate.a = 0.0
