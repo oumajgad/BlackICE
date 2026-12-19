@@ -10,6 +10,10 @@ script/source = "extends Control
 # script draws their faces from how they stand (window.State). The engine's entrance slides the slabs and the plate in
 # by their names (frontend.txt). The options, the rules and the replay keys are windows of their own over the right slab;
 # their section heads and wells are drawn here, under them.
+# The slabs stand turned a few degrees, their outer edges nearer, as panels angled towards the player: they are drawn,
+# with everything on them - the options' windows taken in too - into a view of their own (rails_view), shown by two
+# displays through a perspective (Shader_lean), the pointer's events traced back through it into the view. They sway a
+# little as the map's camera moves, turning further and drifting behind it, and settle as it stops.
 
 const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
 const MONO := 'gfx/fonts/bi_mono.ttf'
@@ -23,6 +27,9 @@ const WELL := Color(0.02, 0.021, 0.025, 0.9)
 const KEYS := ['newgame_tab', 'savedgame_tab', 'victoryconditions_button', 'play_button', 'back_button']
 const LEFT_W := 372.0
 const RIGHT_W := 430.0
+const LEAN := 0.11          # radians the slabs are turned, their inner edges away
+const FOCAL := 1600.0       # the perspective's distance
+const TAKEN_IN := ['option_window', 'openhoi_lobby_rules', 'openhoi_lobby_replay', 'openhoi_lobby_save_folder']
 
 var window
 var stencil: FontFile
@@ -34,6 +41,14 @@ var armed := 0.0        # PLAY's light as it becomes pressable
 var year := ''
 var select := ''
 var strip := RegEx.new()
+var left_face: Control
+var right_face: Control
+var view: SubViewport
+var shows := []             # the two displays, left and right
+var taken := {}             # the options' windows taken into the view
+var looking := 0            # frames spent looking for them
+var cam_last := Vector3.ZERO
+var sway := Vector2.ZERO    # the map's motion as the slabs feel it
 
 func openhoi_ready(w):
 	window = w
@@ -41,7 +56,7 @@ func openhoi_ready(w):
 	mono = _font(MONO)
 	# The slabs' iron, shared with the other scenes that stand beside the map.
 	var shader = load(window.ModFile('interface/openhoi/scenes/common/iron_slab.gdshader'))
-	for side in [['bi_lobby_rail_left/slab', 1.0, LEFT_W], ['bi_lobby_rail_right/slab', 0.0, RIGHT_W]]:
+	for side in [['left_rail/slab', 1.0, LEFT_W], ['right_rail/slab', 0.0, RIGHT_W]]:
 		var slab: ColorRect = get_node(side[0])
 		var material := ShaderMaterial.new()
 		material.shader = shader
@@ -60,11 +75,14 @@ func _font(path: String) -> FontFile:
 	return font
 
 func _ready():
+	left_face = $left_rail/left_face
+	right_face = $right_rail/right_face
+	_make_view()
 	for k in KEYS:
 		lit[k] = 0.0
 		was_over[k] = false
-	$bi_lobby_rail_left/left_face.draw.connect(_draw_left)
-	$bi_lobby_rail_right/right_face.draw.connect(_draw_right)
+	left_face.draw.connect(_draw_left)
+	right_face.draw.connect(_draw_right)
 	$frontend_selected_scenario_bg/head_face.draw.connect(_draw_head)
 	# Played once unheard as the scene is made: a sound's first playback holds the frame for a moment.
 	if lift_sound.stream != null:
@@ -87,14 +105,137 @@ func _process(delta):
 	armed += (ready_to - armed) * min(1.0, delta * 4.0)
 	year = _plain(window.State('year_label').get('text', ''))
 	select = _plain(window.State('select_label').get('text', ''))
+	_take_in()
+	_lean(delta)
 	var veil: ColorRect = $veil
 	veil.material.set_shader_parameter('size', size)
 	$embers_left.position = Vector2(LEFT_W + 50.0, size.y + 6.0)
 	$embers_right.position = Vector2(size.x - RIGHT_W - 50.0, size.y + 6.0)
 	_lay_head()
-	$bi_lobby_rail_left/left_face.queue_redraw()
-	$bi_lobby_rail_right/right_face.queue_redraw()
+	left_face.queue_redraw()
+	right_face.queue_redraw()
 	$frontend_selected_scenario_bg/head_face.queue_redraw()
+
+func _make_view():
+	view = SubViewport.new()
+	view.name = 'rails_view'
+	view.transparent_bg = true
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	view.size = Vector2i(1920, 1080)
+	add_child(view)
+	for rail in [$left_rail, $right_rail]:
+		rail.reparent(view, false)
+	var lean: Shader = $lean_holder.material.shader
+	for side in 2:
+		var show := TextureRect.new()
+		# The engine's entrance slides these in by the names the slabs had.
+		show.name = 'bi_lobby_rail_left' if side == 0 else 'bi_lobby_rail_right'
+		show.texture = view.get_texture()
+		show.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		show.stretch_mode = TextureRect.STRETCH_SCALE
+		var material := ShaderMaterial.new()
+		material.shader = lean
+		material.set_shader_parameter('side', float(side))
+		show.material = material
+		show.mouse_filter = Control.MOUSE_FILTER_STOP
+		var w := LEFT_W if side == 0 else RIGHT_W
+		if side == 0:
+			show.anchor_left = 0.0
+			show.anchor_right = 0.0
+			show.offset_left = 0.0
+			show.offset_right = w
+		else:
+			show.anchor_left = 1.0
+			show.anchor_right = 1.0
+			show.offset_left = -w
+			show.offset_right = 0.0
+		show.anchor_top = 0.0
+		show.anchor_bottom = 1.0
+		show.set_meta('openhoi_view', view)
+		show.gui_input.connect(_show_input.bind(show, side))
+		show.mouse_exited.connect(_show_left)
+		add_child(show)
+		shows.append(show)
+
+# A point on a display traced back through the perspective to where it is on the flat slab in the view.
+func _flat(show: Control, side: int, at: Vector2) -> Vector2:
+	var m: ShaderMaterial = show.material
+	var p: Vector2 = at - m.get_shader_parameter('shift')
+	var x := p.x if side == 0 else show.size.x - p.x
+	var a: float = m.get_shader_parameter('angle')
+	var den := FOCAL * cos(a) - x * sin(a)
+	var u: float = x * FOCAL / maxf(den, 1.0)
+	var k: float = FOCAL / (FOCAL + u * sin(a))
+	var cy := 0.0
+	var v: float = cy + (p.y - cy) / k
+	return Vector2(u if side == 0 else float(view.size.x) - u, v)
+
+func _show_input(event: InputEvent, show: Control, side: int):
+	if event is InputEventMouse:
+		var e: InputEventMouse = event.duplicate()
+		e.position = _flat(show, side, event.position)
+		e.global_position = e.position
+		view.push_input(e, true)
+		show.accept_event()
+
+# The pointer gone from a slab: the view told, so nothing on it stays lit.
+func _show_left():
+	var e := InputEventMouseMotion.new()
+	e.position = Vector2(-10000, -10000)
+	e.global_position = e.position
+	view.push_input(e, true)
+
+func _input(event):
+	# Keys go to what has the focus inside the view - the chat's line between machines.
+	if view != null and event is InputEventKey and view.gui_get_focus_owner() != null:
+		view.push_input(event, true)
+		get_viewport().set_input_as_handled()
+
+# The options' windows are made beside the lobby, not in it: each taken into the view as it appears, where it keeps its
+# place, the screen's size being the view's.
+func _take_in():
+	if taken.size() == TAKEN_IN.size() or looking > 600:
+		return
+	looking += 1
+	var lobby = window.get_parent()
+	if lobby == null:
+		return
+	for name in TAKEN_IN:
+		if taken.has(name):
+			continue
+		var found = null
+		for holder in [lobby, lobby.get_parent()]:
+			if holder == null:
+				continue
+			found = holder.find_child(name, true, false)
+			if found != null and not view.is_ancestor_of(found):
+				break
+			found = null
+		if found != null:
+			found.reparent(view, false)
+			taken[name] = true
+
+func _lean(delta):
+	var canvas := size
+	if Vector2(view.size) != canvas:
+		view.size = Vector2i(canvas)
+	# The map's camera: how fast it moves across the screen, felt by the slabs as a little sway that settles.
+	var cam: Vector3 = window.MapCamera()
+	var felt := Vector2.ZERO
+	if cam_last != Vector3.ZERO and cam != Vector3.ZERO and delta > 0.0:
+		felt = Vector2(cam.x - cam_last.x, cam.y - cam_last.y) * max(cam.z, 0.0001) / delta
+	cam_last = cam
+	var to := Vector2(clampf(felt.x / 2400.0, -1.0, 1.0), clampf(felt.y / 2400.0, -1.0, 1.0))
+	sway += (to - sway) * min(1.0, delta * 3.0)
+	for side in 2:
+		var show: Control = shows[side]
+		var m: ShaderMaterial = show.material
+		var turn := LEAN + (sway.x if side == 0 else -sway.x) * 0.035
+		m.set_shader_parameter('angle', turn)
+		m.set_shader_parameter('shift', Vector2(-sway.x * 7.0, -sway.y * 7.0))
+		m.set_shader_parameter('canvas', canvas)
+		m.set_shader_parameter('size', show.size)
+		m.set_shader_parameter('focal', FOCAL)
 
 func _plain(text: String) -> String:
 	return strip.sub(text, '', true).strip_edges()
@@ -147,7 +288,7 @@ func _head(face: Control, x0: float, x1: float, y: float, number: String, title:
 		_text(face, stencil, title, Vector2(x0 + 52.0, y + 28.0), 28, REST, 1.5)
 
 func _draw_left():
-	var f: Control = $bi_lobby_rail_left/left_face
+	var f: Control = left_face
 	_text(f, mono, window.Localise('OPENHOI_LOBBY_BLACK_ICE'), Vector2(28.0, 44.0), 13, DIM, 7.0)
 	_text(f, stencil, window.Localise('FE_SINGLE_PLAYER').to_upper(), Vector2(25.0, 92.0), 46, WHITE, 1.0)
 	f.draw_rect(Rect2(28.0, 101.0, 54.0, 2.0), LIT)
@@ -188,7 +329,7 @@ func _tab(f: Control, key: String, label: String):
 		_text(f, mono, words, Vector2(plate.get_center().x, plate.end.y - 10.0), 13, REST.lerp(WHITE, t), 2.0, true)
 
 func _draw_right():
-	var f: Control = $bi_lobby_rail_right/right_face
+	var f: Control = right_face
 	_head(f, 44.0, 410.0, 26.0, '04', window.Localise('OPENHOI_LOBBY_NATION'))
 	_well(f, Rect2(44.0, 66.0, 366.0, 202.0))
 	# The options and the rules write their own names over these heads.
@@ -265,7 +406,8 @@ func _lay_head():
 	var holder: Control = $frontend_selected_scenario_bg
 	var plate: ColorRect = $frontend_selected_scenario_bg/plate
 	var w := clampf(_width(stencil, year.to_upper(), 40, 2.0) + 150.0, 620.0, holder.size.x)
-	plate.position = Vector2((holder.size.x - w) / 2.0, -20.0)
+	plate.position = Vector2((holder.size.x - w) / 2.0, -20.0) - sway * 4.0
+	$frontend_selected_scenario_bg/head_face.position = -sway * 4.0
 	plate.size = Vector2(w, 122.0)
 	plate.material.set_shader_parameter('size', plate.size)
 
@@ -368,6 +510,51 @@ shader = SubResource("Shader_head")
 offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
 colors = PackedColorArray(1, 0.55, 0.2, 0, 1, 0.5, 0.18, 0.7, 0.9, 0.25, 0.1, 0.3, 0.6, 0.1, 0.05, 0)
 
+[sub_resource type="Shader" id="Shader_lean"]
+code = "shader_type canvas_item;
+// A slab of the lobby shown turned about its outer edge, its inner edge away from the player, through a perspective: each
+// pixel of the display traced back to the point of the flat view it shows, a little darker as it goes deeper. side 0 is
+// the left slab, hinged at the display's left edge; 1 the right, hinged at its right edge. canvas is the view's size.
+uniform vec2 canvas = vec2(1920.0, 1080.0);
+uniform vec2 size = vec2(372.0, 1080.0);
+uniform float side = 0.0;
+uniform float angle = 0.15;
+uniform float focal = 1600.0;
+uniform vec2 shift = vec2(0.0);
+varying vec4 tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
+void fragment() {
+	vec2 p = UV * size - shift;
+	// As the slab drifts with the map its outer edge and its ends are drawn on, never a gap at the screen's edges.
+	float x = max(mix(p.x, size.x - p.x, side), 0.0);
+	float den = focal * cos(angle) - x * sin(angle);
+	if (den <= 1.0) {
+		discard;
+	}
+	float u = x * focal / den;
+	float k = focal / (focal + u * sin(angle));
+	// Seen from the height of the slab's top: its top stays along the screen's, its foot rising at its inner edge.
+	float cy = 0.0;
+	float v = cy + (p.y - cy) / k;
+	float ends = 12.0 * (1.0 - smoothstep(0.0, 60.0, u));
+	if (v < -ends || v > canvas.y + ends) {
+		discard;
+	}
+	v = clamp(v, 0.5, canvas.y - 0.5);
+	vec2 at = vec2(mix(u, canvas.x - u, side), v);
+	vec4 c = texture(TEXTURE, at / canvas);
+	c.rgb *= 1.0 - 0.12 * clamp(u / size.x, 0.0, 1.0);
+	COLOR = c * tint;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Material_lean"]
+shader = SubResource("Shader_lean")
+
 [node name="LobbyScene" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -377,6 +564,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = SubResource("GDScript_lobby")
+
+[node name="lean_holder" type="Control" parent="."]
+visible = false
+material = SubResource("Material_lean")
+layout_mode = 0
+mouse_filter = 2
 
 [node name="veil" type="ColorRect" parent="."]
 material = SubResource("Material_veil")
@@ -457,7 +650,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
 
-[node name="bi_lobby_rail_left" type="Control" parent="."]
+[node name="left_rail" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
@@ -465,29 +658,21 @@ offset_right = 372.0
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="slab" type="ColorRect" parent="bi_lobby_rail_left"]
+[node name="slab" type="ColorRect" parent="left_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="left_face" type="Control" parent="bi_lobby_rail_left"]
+[node name="left_face" type="Control" parent="left_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="newgame_tab" type="Control" parent="bi_lobby_rail_left"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
-[node name="savedgame_tab" type="Control" parent="bi_lobby_rail_left"]
+[node name="newgame_tab" type="Control" parent="left_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -495,7 +680,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
 
-[node name="bookmarks_label" type="Control" parent="bi_lobby_rail_left"]
+[node name="savedgame_tab" type="Control" parent="left_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -503,7 +688,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
 
-[node name="saved_games_label" type="Control" parent="bi_lobby_rail_left"]
+[node name="bookmarks_label" type="Control" parent="left_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -511,7 +696,15 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
 
-[node name="bookmarks" type="Control" parent="bi_lobby_rail_left"]
+[node name="saved_games_label" type="Control" parent="left_rail"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="bookmarks" type="Control" parent="left_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -519,7 +712,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = true
 
-[node name="save_games" type="Control" parent="bi_lobby_rail_left"]
+[node name="save_games" type="Control" parent="left_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -527,7 +720,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = true
 
-[node name="multiplayer" type="Control" parent="bi_lobby_rail_left"]
+[node name="multiplayer" type="Control" parent="left_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -535,7 +728,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = true
 
-[node name="chatlog" type="Control" parent="bi_lobby_rail_left"]
+[node name="chatlog" type="Control" parent="left_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -543,7 +736,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = true
 
-[node name="lobby_chat_edit" type="Control" parent="bi_lobby_rail_left"]
+[node name="lobby_chat_edit" type="Control" parent="left_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -551,7 +744,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = true
 
-[node name="bi_lobby_rail_right" type="Control" parent="."]
+[node name="right_rail" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
@@ -562,21 +755,21 @@ grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="slab" type="ColorRect" parent="bi_lobby_rail_right"]
+[node name="slab" type="ColorRect" parent="right_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="right_face" type="Control" parent="bi_lobby_rail_right"]
+[node name="right_face" type="Control" parent="right_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="singleplayer" type="Control" parent="bi_lobby_rail_right"]
+[node name="singleplayer" type="Control" parent="right_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -584,7 +777,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = true
 
-[node name="victoryconditions_button" type="Control" parent="bi_lobby_rail_right"]
+[node name="victoryconditions_button" type="Control" parent="right_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -592,7 +785,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
 
-[node name="play_button" type="Control" parent="bi_lobby_rail_right"]
+[node name="play_button" type="Control" parent="right_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -600,7 +793,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
 
-[node name="back_button" type="Control" parent="bi_lobby_rail_right"]
+[node name="back_button" type="Control" parent="right_rail"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
