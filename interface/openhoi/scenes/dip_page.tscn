@@ -41,7 +41,7 @@ const BADGE_W := 210.0
 const BADGE_H := 64.0
 # A badge on end, beside the triangle's side: as long as this, all upright in it - its picture, its share, its name in
 # letters one under another, its members' flags.
-const SPINE := 330.0
+const SPINE := 380.0
 const WIDE := 536.0
 const FILTERS := ['self_button', 'majors_button', 'neighbours_button', 'unaligned_button', 'all_button']
 const RESOURCES := ['energy', 'metal', 'raremet', 'oil', 'supplies', 'fuel', 'money']
@@ -71,6 +71,7 @@ var chips := []         # the continents' buttons, as the engine makes them besi
 var ring_marker = null   # the chosen country's marker on the triangle, found by the country it shows
 var ring_tag := ''
 var ring_look := 0.0
+var marker_half := Vector2.ZERO   # half a marker: the engine puts a marker's corner, not its middle, on its country's point
 var filter_buttons := []
 var badge_symbols := {}   # a faction's box: its picture's button, looked up once
 var last_turn := 0.0  # [name, button] for the list's filters, which the engine builds in the triangle's window
@@ -221,6 +222,8 @@ func _process(delta):
 			ring_marker = null
 			for child in window.get_children():
 				if child != self and child is Control and child.is_visible_in_tree() and not child.is_queued_for_deletion():
+					if marker_half == Vector2.ZERO and child.size.x > 0.0:
+						marker_half = child.size * child.scale / 2.0
 					if window.StateOf(child).get('country', '') == tag:
 						ring_marker = child
 	if KIND == 'faction':
@@ -714,7 +717,8 @@ func _draw_page():
 	_rail('diploaction_list')
 
 func _draw_alignment():
-	var o := ORIGO
+	# Through the markers' middles, so that a country standing on a corner stands on it.
+	var o := ORIGO + marker_half
 	var top := o + Vector2(0, -146)
 	var left := o + Vector2(-200, 200)
 	var rgt := o + Vector2(200, 200)
@@ -911,15 +915,19 @@ func _draw_spine(tint: Color):
 	_text(mono, str(int(round(v * 100.0))) + '%', Vector2(32, 66), 13, WHITE, 0.5, 1)
 	draw_rect(Rect2(10, 71, 44, 3), Color(1, 1, 1, 0.08))
 	draw_rect(Rect2(10, 71, 44.0 * v, 3), tint.lerp(WHITE, 0.15))
+	# The name in stencil letters one under another, large, in a slot sunk into the badge.
 	var name: String = _plain(_st('name').get('text', '')).to_upper()
-	var step := 13.0
-	var px := 15
-	if name.length() * step > 112.0:
-		step = 112.0 / name.length()
-		px = int(max(10.0, step + 1.0))
+	var step := 19.0
+	var px := 21
+	if name.length() * step > 172.0:
+		step = 172.0 / name.length()
+		px = int(max(12.0, step + 2.0))
+	var slot := Rect2(12, 84, 40, 186)
+	draw_colored_polygon(_cut(slot, 6.0), Color(0.012, 0.012, 0.016, 0.85))
+	draw_rect(Rect2(slot.position, Vector2(slot.size.x, 2.0)), Color(0, 0, 0, 0.6))
+	var top := slot.position.y + (slot.size.y - name.length() * step) / 2.0 + step * 0.82
 	for i in range(name.length()):
-		_text(stencil, name.substr(i, 1), Vector2(32, 96.0 + i * step), px, WHITE, 0.0, 1)
-	draw_line(Vector2(14, 218), Vector2(50, 218), Color(1, 1, 1, 0.07), 1.0)
+		_text(stencil, name.substr(i, 1), Vector2(32, top + i * step), px, WHITE, 0.0, 1)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _draw_member():
