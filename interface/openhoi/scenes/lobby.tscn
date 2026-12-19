@@ -320,6 +320,12 @@ func _leave(delta):
 	var majors: Control = $bi_lobby_majors
 	majors.position.y = 170.0 * gone
 	majors.modulate.a = 1.0 - gone
+	# The dark at the map's edges and the embers rising there go with the slabs: the embers stop rising at the strike and
+	# those already up fade out as the slabs do, rather than vanishing as the loading begins.
+	$embers_left.emitting = false
+	$embers_right.emitting = false
+	for node in [$veil, $embers_left, $embers_right]:
+		node.modulate.a = minf(node.modulate.a, 1.0 - gone)
 
 # The dark the slabs sink the map's edges into, and the embers rising there, come in as the slabs do: as far as they have
 # slid in and faded in by the engine's entrance.

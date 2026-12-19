@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[sub_resource type="GDScript" id="GDScript_tip"]
+script/source = "extends Control
+# The tooltip's back, drawn by OpenHOI3 from this scene behind the text instead of the box's picture (interface/openhoi/
+# scenes.txt, under the box's name ToolTip; written by blackice-art/make_hud_scenes.py - change that, not this): a plate
+# of iron, its edge dark, a short red tick at its top, its shadow on what lies under it; the box fading in as it appears.
+
+const SHADOW := 10.0
+const LIT := Color(0.93, 0.16, 0.12)
+
+var box
+var plate: ColorRect
+var last := Vector2.ZERO
+var fade: Tween
+
+func openhoi_ready(b):
+	box = b
+	plate = get_node('Plate')
+	var m := ShaderMaterial.new()
+	m.shader = load(box.ModFile('interface/openhoi/scenes/common/hud_iron.gdshader'))
+	m.set_shader_parameter('open', Vector4(1, 1, 1, 1))
+	m.set_shader_parameter('shadow', SHADOW)
+	m.set_shader_parameter('cut', 9.0)
+	m.set_shader_parameter('corner', 2.0)
+	m.set_shader_parameter('line', Color(0.25, 0.25, 0.28, 1.0))
+	m.set_shader_parameter('plate', Color(0.05, 0.051, 0.058, 0.96))
+	plate.material = m
+
+# Shown: the box fades in, quickly.
+func _notification(what):
+	if what == NOTIFICATION_VISIBILITY_CHANGED and box != null and is_visible_in_tree():
+		if fade != null:
+			fade.kill()
+		box.modulate.a = 0.0
+		fade = create_tween()
+		fade.tween_property(box, 'modulate:a', 1.0, 0.12)
+
+func _process(_delta):
+	if plate == null or not is_visible_in_tree():
+		return
+	if size != last:
+		last = size
+		plate.position = Vector2(-SHADOW, -SHADOW)
+		plate.size = size + Vector2(2.0 * SHADOW, 2.0 * SHADOW)
+		plate.material.set_shader_parameter('size', plate.size)
+		queue_redraw()
+
+func _draw():
+	draw_rect(Rect2(0.0, 0.0, 26.0, 2.0), LIT)
+"
+
+[node name="Tooltip" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = SubResource("GDScript_tip")
+
+[node name="Plate" type="ColorRect" parent="."]
+layout_mode = 0
+mouse_filter = 2
+show_behind_parent = true
+color = Color(1, 1, 1, 1)
+metadata/plate = true
