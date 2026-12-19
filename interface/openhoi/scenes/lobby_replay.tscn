@@ -82,7 +82,8 @@ func _rect(host: Node) -> Rect2:
 	if host.get_child_count() == 0:
 		return Rect2()
 	var key: Control = host.get_child(0)
-	return Rect2(key.global_position - global_position, key.size)
+	var r := key.get_global_rect()
+	return Rect2(r.position - global_position, r.size)
 
 func _width(font: Font, s: String, px: int, spacing: float) -> float:
 	if spacing == 0.0:
