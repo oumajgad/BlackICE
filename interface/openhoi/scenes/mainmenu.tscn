@@ -104,18 +104,29 @@ func _layout():
 	var plate: ColorRect = get_node('bar_view/plate')
 	plate.size = Vector2(wide, H)
 	(plate.material as ShaderMaterial).set_shader_parameter('size', Vector2(wide, H))
-	var keys := 4.0 * KEY_W + 3.0 * GAP
-	var start := MARGIN + (w - keys) * 0.5
-	for k in 4:
-		cols[k] = Vector2(start + k * (KEY_W + GAP), start + k * (KEY_W + GAP) + KEY_W)
-		get_node('bar_view/key_%d' % k).position.x = cols[k].x
 	cols[4] = Vector2(MARGIN + EDGE, MARGIN + EDGE + SIDE_W)
 	cols[5] = Vector2(MARGIN + w - EDGE - SIDE_W, MARGIN + w - EDGE)
+	# The four keys in the middle, as wide as they may be up to their own width, never into the side sections.
+	var room: float = (cols[5].x - GAP) - (cols[4].y + GAP)
+	var key_w := minf(KEY_W, (room - 3.0 * GAP) / 4.0)
+	var keys := 4.0 * key_w + 3.0 * GAP
+	var start := MARGIN + (w - keys) * 0.5
+	for k in 4:
+		cols[k] = Vector2(start + k * (key_w + GAP), start + k * (key_w + GAP) + key_w)
+		var key: Control = get_node('bar_view/key_%d' % k)
+		key.position.x = cols[k].x
+		key.size.x = key_w
+		(key.get_node('icon') as Control).size.x = key_w
+		(key.get_node('label') as Control).size.x = key_w
 	get_node('bar_view/openhoi_menu_continue').position.x = cols[4].x
 	get_node('bar_view/openhoi_menu_credits').position.x = cols[5].x
-	var lines := [cols[4].y + GAP, cols[0].x - GAP * 0.5, cols[0].y + GAP * 0.5, cols[1].y + GAP * 0.5, cols[2].y + GAP * 0.5, cols[3].y + GAP * 0.5, cols[5].x - GAP]
-	for d in lines.size():
-		get_node('bar_view/divider_%d' % d).position.x = lines[d]
+	# One line in the middle of each gap between sections.
+	var order := [4, 0, 1, 2, 3, 5]
+	for d in 7:
+		var line: Control = get_node('bar_view/divider_%d' % d)
+		line.visible = d < 5
+		if d < 5:
+			line.position.x = round((cols[order[d]].y + cols[order[d + 1]].x) * 0.5)
 	var bar: TextureRect = get_node('bar')
 	bar.size = Vector2(w, OUT_H)
 	var warp := bar.material as ShaderMaterial
