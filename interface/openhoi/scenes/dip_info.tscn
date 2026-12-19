@@ -36,6 +36,9 @@ const ORIGO := Vector2(568.0, 517.0)
 # Widths of rows inside the columns.
 const NATION_W := 326.0
 const CARD_W := 496.0
+# A faction's badge at its corner of the triangle.
+const BADGE_W := 236.0
+const BADGE_H := 64.0
 const WIDE := 536.0
 const FILTERS := ['self_button', 'majors_button', 'neighbours_button', 'unaligned_button', 'all_button']
 const RESOURCES := ['energy', 'metal', 'raremet', 'oil', 'supplies', 'fuel', 'money']
@@ -65,7 +68,8 @@ var chips := []         # the continents' buttons, as the engine makes them besi
 var ring_marker = null   # the chosen country's marker on the triangle, found by the country it shows
 var ring_tag := ''
 var ring_look := 0.0
-var filter_buttons := []  # [name, button] for the list's filters, which the engine builds in the triangle's window
+var filter_buttons := []
+var badge_symbols := {}   # a faction's box: its picture's button, looked up once  # [name, button] for the list's filters, which the engine builds in the triangle's window
 
 func openhoi_ready(w):
 	window = w
@@ -253,21 +257,28 @@ func _lay_out():
 		'nation': _lay_nation()
 		'faction': _lay_faction()
 		'decision': _lay_decision()
-		'action': _put(el.get('button_diploaction'), Vector2(0, 1), Vector2(WIDE, 24))
+		'action': _put(el.get('button_diploaction'), Vector2(0, 1), Vector2(WIDE, 26))
 		'drift':
-			_put(el.get('bg_button'), Vector2(0, 0), Vector2(WIDE, 18))
-			_put(el.get('name'), Vector2(10, 1))
-			_put(el.get('influence'), Vector2(WIDE - 74.0, 1))
+			_put(el.get('bg_button'), Vector2(0, 0), Vector2(WIDE, 22))
+			for n in ['name', 'influence']:
+				if el.get(n) != null:
+					el[n].scale = Vector2(1.2, 1.2)
+			_put(el.get('name'), Vector2(10, 2))
+			_put(el.get('influence'), Vector2(WIDE - 90.0, 2))
 		'relation':
-			_put(el.get('name'), Vector2(8, 1))
-			_put(el.get('value'), Vector2(WIDE - 84.0, 1))
+			# The game's own text, its flags in it, a fifth larger to read.
+			for n in ['name', 'value']:
+				if el.get(n) != null:
+					el[n].scale = Vector2(1.2, 1.2)
+			_put(el.get('name'), Vector2(8, 2))
+			_put(el.get('value'), Vector2(WIDE - 100.0, 2))
 		'relations':
 			_put(el.get('sortby_nation_button'), Vector2(0, 0), Vector2(WIDE - 120.0, 20))
 			_put(el.get('sortby_relation_button'), Vector2(WIDE - 118.0, 0), Vector2(104, 20))
 			var rl = el.get('domestictext_relationlist')
 			if rl != null:
 				_put(rl, Vector2(0, 24))
-				rl.Resize(Vector2(WIDE - 12.0, 88))
+				rl.Resize(Vector2(WIDE - 12.0, 240))
 		'goals':
 			_put(el.get('our_label'), Vector2(8, 2))
 			_put(el.get('goals_by_us'), Vector2(8, 20))
@@ -319,8 +330,8 @@ func _lay_page():
 					filter_buttons.append([f, fb])
 		for i in range(filter_buttons.size()):
 			_put(filter_buttons[i][1], Vector2(ix + i * (fw + 4.0), TOP + 42.0), Vector2(fw, 22))
-		# The triangle about the middle column's centre.
-		var origo := Vector2(bx + bw / 2.0, TOP + 34.0 + 16.0 + 146.0)
+		# The triangle about the middle column's centre, room for the Allies' badge above its apex.
+		var origo := Vector2(bx + bw / 2.0, TOP + 114.0 + 146.0)
 		var host: Control = al.get_parent()
 		var g: Vector2 = get_global_transform() * origo
 		host.position = host.get_parent().get_global_transform().affine_inverse() * g - ORIGO - al.position
@@ -347,16 +358,35 @@ func _lay_page():
 	if list != null:
 		_put(list, Vector2(ix, rows_y + 26.0))
 		list.Resize(Vector2(NATION_W + 4.0, foot - 8.0 - (rows_y + 26.0)))
-	# 03 Factions: the boxes one under another, as the file steps them.
+	# The factions at their corners: the Allies over democracy's apex, the Comintern under communism's corner at the left,
+	# the Axis under fascism's at the right - each known by its picture's frame; one the files add beyond those, under.
 	var b0 := bx + (bw - BW) / 2.0
+	var mid := bx + bw / 2.0
 	var fplace = get_node_or_null('faction_start')
 	if fplace != null:
-		var fg: Vector2 = get_global_transform() * Vector2(b0 + 12.0, TOP + 444.0 + 40.0)
-		fplace.position = fplace.get_parent().get_global_transform().affine_inverse() * fg - Vector2(356, 113)
-	# 04 Decisions.
+		fplace.position = Vector2.ZERO
+		var inv: Transform2D = fplace.get_global_transform().affine_inverse() * get_global_transform()
+		var extra := 0
+		for box in fplace.get_children():
+			if not (box is Control):
+				continue
+			if not badge_symbols.has(box.get_instance_id()):
+				badge_symbols[box.get_instance_id()] = box.TryFindButton('faction_symbol_button')
+			var sym = badge_symbols[box.get_instance_id()]
+			var frame: int = window.StateOf(sym).get('frame', 0) if sym != null else 0
+			var at := Vector2(mid - BADGE_W / 2.0, TOP + 42.0)
+			if frame == 1:
+				at = Vector2(mid - 260.0, TOP + 468.0)
+			elif frame == 2:
+				at = Vector2(mid + 260.0 - BADGE_W, TOP + 468.0)
+			elif frame != 3:
+				at = Vector2(mid - BADGE_W / 2.0, TOP + 468.0 + 70.0 * (1 + extra))
+				extra += 1
+			box.position = inv * at
+	# 03 Decisions.
 	var dl = el.get('decisions_listbox')
 	if dl != null:
-		var dy := TOP + 678.0 + 40.0
+		var dy := TOP + 552.0 + 40.0
 		_put(dl, Vector2(b0 + 12.0, dy))
 		dl.Resize(Vector2(CARD_W + 2.0, foot - 8.0 - dy))
 	# 05 The nation's dossier, and its influences under it.
@@ -365,15 +395,15 @@ func _lay_page():
 		_put(info, Vector2(cx, TOP))
 	var drift = el.get('drift_list')
 	if drift != null:
-		_put(drift, Vector2(cx + 12.0, TOP + 456.0))
-		drift.Resize(Vector2(WIDE, 36))
-	_put(el.get('drift_label'), Vector2(cx + 14.0, TOP + 458.0))
-	# 06 Actions, the trade automation's switch in the head.
-	_put(el.get('trade_automate_checkbox'), Vector2(cx + CW - 52.0, TOP + 508.0), Vector2(40, 20))
-	_put(el.get('trade_automate_checkbox_label'), Vector2(cx + CW - 300.0, TOP + 510.0))
+		_put(drift, Vector2(cx + 12.0, TOP + 610.0))
+		drift.Resize(Vector2(WIDE, 44))
+	_put(el.get('drift_label'), Vector2(cx + 14.0, TOP + 612.0))
+	# 05 Actions, the trade automation's switch in the head.
+	_put(el.get('trade_automate_checkbox'), Vector2(cx + CW - 52.0, TOP + 662.0), Vector2(40, 20))
+	_put(el.get('trade_automate_checkbox_label'), Vector2(cx + CW - 300.0, TOP + 664.0))
 	var act = el.get('diploaction_list')
 	if act != null:
-		var ay := TOP + 540.0
+		var ay := TOP + 694.0
 		_put(act, Vector2(cx + 12.0, ay))
 		act.Resize(Vector2(WIDE + 2.0, foot - 8.0 - ay))
 	_put(el.get('headline_diplo'), Vector2(28, 30))
@@ -401,8 +431,8 @@ func _lay_info():
 		_put(el.get(labels[i]), Vector2(12.0 + i * (tbw + 4.0), 284.0))
 	var sl = el.get('diplostatus_list')
 	if sl != null:
-		_put(sl, Vector2(14, 310))
-		sl.Resize(Vector2(WIDE - 4.0, 108))
+		_put(sl, Vector2(14, 312))
+		sl.Resize(Vector2(WIDE - 8.0, 264))
 	_put(el.get('relation_list_window'), Vector2(12, 308))
 	_put(el.get('goal_list_window'), Vector2(12, 308))
 
@@ -415,19 +445,19 @@ func _lay_nation():
 		_put(el.get('icon_' + RESOURCES[i]), Vector2(223.0 + i * 15.0, 8))
 
 func _lay_faction():
-	_put(el.get('faction_symbol_button'), Vector2(10, 4))
-	_put(el.get('name'), Vector2(70, 4), Vector2(200, 22))
-	_put(el.get('victory_progress'), Vector2(CARD_W - 170.0, 14), Vector2(150, 6))
-	_put(el.get('faction_box'), Vector2(70, 28))
+	_put(el.get('faction_symbol_button'), Vector2(6, 8), Vector2(44, 44))
+	_put(el.get('name'), Vector2(58, 4), Vector2(110, 22))
+	_put(el.get('victory_progress'), Vector2(58, 27), Vector2(BADGE_W - 66.0, 3))
+	_put(el.get('faction_box'), Vector2(58, 32))
 
 func _lay_decision():
-	_put(el.get('name'), Vector2(32, 4), Vector2(CARD_W - 120.0, 18))
-	_put(el.get('info_icon'), Vector2(CARD_W - 76.0, 2), Vector2(22, 21))
-	_put(el.get('select_button'), Vector2(CARD_W - 48.0, 2), Vector2(44, 21))
+	_put(el.get('name'), Vector2(34, 4), Vector2(CARD_W - 120.0, 22))
+	_put(el.get('info_icon'), Vector2(CARD_W - 78.0, 4), Vector2(24, 22))
+	_put(el.get('select_button'), Vector2(CARD_W - 48.0, 3), Vector2(44, 24))
 	# The alert's tick the engine puts in the row, at its head.
 	var tick = window.get_node_or_null('openhoi_decision_alert')
 	if tick != null:
-		tick.position = Vector2(6, 3)
+		tick.position = Vector2(6, 5)
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Drawing.
@@ -445,11 +475,11 @@ func _draw():
 		'faction': _draw_faction()
 		'member': _draw_member()
 		'status': _draw_status()
-		'relation': _strip(Rect2(0, 0, WIDE, 18), 0.0)
+		'relation': _strip(Rect2(0, 0, WIDE - 12.0, 24), 0.0)
 		'action': _draw_action()
 		'decision': _draw_decision()
 		'alert': _draw_alert()
-		'drift': _strip(Rect2(0, 0, WIDE, 18), light.get('bg_button', 0.0))
+		'drift': _strip(Rect2(0, 0, WIDE, 22), light.get('bg_button', 0.0))
 
 func _cut(r: Rect2, cut: float) -> PackedVector2Array:
 	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y - cut),
@@ -614,20 +644,19 @@ func _draw_page():
 		draw_line(Vector2(lr2.position.x, lr2.position.y - 3.0), Vector2(lr2.position.x + NATION_W, lr2.position.y - 3.0), Color(1, 1, 1, 0.06), 1.0)
 	_rail('country_listbox')
 	# The middle: 02 alignment, 03 factions, 04 decisions.
-	_section(Rect2(bx, TOP, bw, 432.0), '02', words['OPENHOI_DIP_ALIGNMENT'])
-	_section(Rect2(bx, TOP + 444.0, bw, 222.0), '03', words['OPENHOI_DIP_FACTIONS'], words['OPENHOI_DIP_VP'])
-	_section(Rect2(bx, TOP + 678.0, bw, foot - TOP - 678.0), '04', words['OPENHOI_DIP_DECISIONS'])
+	_section(Rect2(bx, TOP, bw, 540.0), '02', words['OPENHOI_DIP_ALIGNMENT'], words['OPENHOI_DIP_VP'])
+	_section(Rect2(bx, TOP + 552.0, bw, foot - TOP - 552.0), '03', words['OPENHOI_DIP_DECISIONS'])
 	_rail('decisions_listbox')
 	# The right: 05 the nation, its influences, 06 actions.
-	_section(Rect2(cx, TOP, CW, 492.0), '05', words['OPENHOI_DIP_NATION'])
-	var dr := Rect2(cx + 12.0, TOP + 434.0, WIDE, 56.0)
+	_section(Rect2(cx, TOP, CW, 646.0), '04', words['OPENHOI_DIP_NATION'])
+	var dr := Rect2(cx + 12.0, TOP + 588.0, WIDE, 56.0)
 	_text(mono, words['OPENHOI_DIP_INFLUENCES'], Vector2(dr.position.x, dr.position.y + 12.0), 10, DIM, 2.5)
 	draw_line(Vector2(dr.position.x, dr.position.y + 18.0), Vector2(dr.end.x, dr.position.y + 18.0), Color(1, 1, 1, 0.05), 1.0)
 	var ds := _st('drift_label')
 	var dtext: String = _plain(ds.get('text', ''))
 	if dtext != '':
-		_text(text_font, dtext, Vector2(dr.position.x + 2.0, dr.position.y + 36.0), 14, REST)
-	_section(Rect2(cx, TOP + 504.0, CW, foot - TOP - 504.0), '06', words['OPENHOI_DIP_ACTIONS'])
+		_text(text_font, dtext, Vector2(dr.position.x + 2.0, dr.position.y + 40.0), 17, REST)
+	_section(Rect2(cx, TOP + 658.0, CW, foot - TOP - 658.0), '05', words['OPENHOI_DIP_ACTIONS'])
 	var sw := _r('trade_automate_checkbox')
 	if sw.size.x > 0.0:
 		var ss := _st('trade_automate_checkbox')
@@ -668,9 +697,10 @@ func _draw_alignment():
 	draw_polyline(tri + PackedVector2Array([top]), Color(1, 1, 1, 0.14), 1.0)
 	for p in [top, rgt, left]:
 		draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), LIT)
-	_text(mono, words['OPENHOI_DIP_DEMOCRACY'], top + Vector2(0, -12), 10, FACTION_TINT[3].lerp(REST, 0.4), 3.0, 1)
-	_text(mono, words['OPENHOI_DIP_COMMUNISM'], left + Vector2(-6, 30), 10, FACTION_TINT[1].lerp(REST, 0.4), 3.0, 0)
-	_text(mono, words['OPENHOI_DIP_FASCISM'], rgt + Vector2(6, 30), 10, FACTION_TINT[2].lerp(REST, 0.4), 3.0, 2)
+	# Each corner's word along the side leading away from it, inside the triangle, clear of the markers on the corner.
+	_text(mono, words['OPENHOI_DIP_DEMOCRACY'], top + Vector2(-18, 22), 9, FACTION_TINT[3].lerp(REST, 0.5), 1.5, 2)
+	_text(mono, words['OPENHOI_DIP_COMMUNISM'], left + Vector2(8, -22), 9, FACTION_TINT[1].lerp(REST, 0.5), 1.5, 2)
+	_text(mono, words['OPENHOI_DIP_FASCISM'], rgt + Vector2(-8, -22), 9, FACTION_TINT[2].lerp(REST, 0.5), 1.5, 0)
 	# The chosen country's marker ringed, the ring breathing slowly.
 	if ring_marker != null and is_instance_valid(ring_marker):
 		var m: Control = ring_marker
@@ -755,7 +785,7 @@ func _draw_info():
 		draw_rect(Rect2(r.position.x, r.end.y - 2.0, r.size.x, 2.0), Color(LIT, 1.0 if on else 0.12 + 0.5 * t))
 		var word: String = _plain(_st(labels[i]).get('text', '')).to_upper()
 		_text(mono, word, Vector2(r.get_center().x, r.position.y + 16.0), _fit(mono, word, r.size.x - 10.0, 11, 8), WHITE if on else REST.lerp(WHITE, t), 2.0, 1)
-	draw_rect(Rect2(12, 306, WIDE, 114), Color(0.01, 0.01, 0.013, 0.55))
+	draw_rect(Rect2(12, 308, WIDE, 270), Color(0.01, 0.01, 0.013, 0.55))
 	if shown == 0:
 		_rail('diplostatus_list')
 
@@ -803,19 +833,20 @@ func _draw_nation():
 func _draw_faction():
 	var fs := _st('faction_symbol_button')
 	var tint: Color = FACTION_TINT.get(int(fs.get('frame', 0)), REST)
-	var card := Rect2(0, 0, CARD_W, 58)
-	draw_colored_polygon(_cut(card, 10.0), Color(0.07, 0.072, 0.08, 0.94))
+	var card := Rect2(0, 0, BADGE_W, BADGE_H)
+	draw_colored_polygon(_cut(Rect2(card.position + Vector2(0, 3), card.size), 10.0), Color(0, 0, 0, 0.4))
+	draw_colored_polygon(_cut(card, 10.0), Color(0.07, 0.072, 0.08, 0.96))
 	draw_rect(Rect2(card.position, Vector2(card.size.x, 1.0)), Color(1, 1, 1, 0.06))
 	draw_rect(Rect2(0, 0, 3, card.size.y), tint)
 	for i in range(8):
 		draw_rect(Rect2(3.0 + i * 6.0, 0, 6, card.size.y), Color(tint, 0.05 * (1.0 - i / 8.0)))
 	var name: String = _plain(_st('name').get('text', '')).to_upper()
-	_text(stencil, name, Vector2(70, 22), 20, WHITE, 1.5)
+	_text(stencil, name, Vector2(58, 21), _fit(stencil, name, BADGE_W - 120.0, 19, 13), WHITE, 1.5)
 	var v: float = _st('victory_progress').get('value', 0.0)
 	var bar := _r('victory_progress')
 	if bar.size.x > 0.0:
-		_text(mono, str(int(round(v * 100.0))) + '%', Vector2(bar.position.x - 10.0, bar.position.y + 8.0), 14, WHITE, 0.5, 2)
-		draw_rect(bar, Color(0, 0, 0, 0.6))
+		_text(mono, str(int(round(v * 100.0))) + '%', Vector2(BADGE_W - 8.0, 20), 14, WHITE, 0.5, 2)
+		draw_rect(bar, Color(1, 1, 1, 0.08))
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * v, bar.size.y)), tint.lerp(WHITE, 0.15))
 		for k in [0.25, 0.5, 0.75]:
 			draw_rect(Rect2(bar.position.x + bar.size.x * k, bar.position.y, 1.0, bar.size.y), Color(0, 0, 0, 0.6))
@@ -850,8 +881,8 @@ func _draw_status():
 				_: colour = REST
 			p = p.substr(1)
 		if p.length() > 0:
-			draw_string(text_font, Vector2(x, 14), p, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, colour)
-			x += text_font.get_string_size(p, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+			draw_string(text_font, Vector2(x, 18), p, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, colour)
+			x += text_font.get_string_size(p, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 
 func _draw_action():
 	var s := _st('button_diploaction')
@@ -866,17 +897,17 @@ func _draw_action():
 	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.05 + 0.05 * t))
 	draw_rect(Rect2(k.position.x, k.position.y + 3.0, 3.0, k.size.y - 6.0), OFF if off else RED.lerp(LIT, t))
 	var word: String = _plain(s.get('text', '')).to_upper()
-	_text(stencil, word, Vector2(k.position.x + 16.0, k.position.y + 17.0), _fit(stencil, word, k.size.x - 50.0, 16, 11), OFF if off else REST.lerp(WHITE, t), 1.5)
+	_text(stencil, word, Vector2(k.position.x + 16.0, k.position.y + 19.0), _fit(stencil, word, k.size.x - 50.0, 17, 11), OFF if off else REST.lerp(WHITE, t), 1.5)
 	if not off:
 		_chevron(Vector2(k.end.x - 16.0 + 2.0 * t, k.get_center().y), 1.0, Color(LIT, 0.3 + 0.7 * t))
 
 func _draw_decision():
-	var row := Rect2(0, 0, CARD_W, 25)
+	var row := Rect2(0, 0, CARD_W, 30)
 	_strip(row, light.get('select_button', 0.0) * 0.6)
 	var name: String = _plain(_st('name').get('text', ''))
 	var ss := _st('select_button')
 	var off: bool = ss.get('disabled', false)
-	_text(text_font, name, Vector2(32, 18), _fit(text_font, name, CARD_W - 120.0, 15, 11), DIM if off else REST.lerp(WHITE, light.get('select_button', 0.0)))
+	_text(text_font, name, Vector2(34, 21), _fit(text_font, name, CARD_W - 124.0, 18, 12), DIM if off else REST.lerp(WHITE, light.get('select_button', 0.0)))
 	var ir := _r('info_icon')
 	if ir.size.x > 0.0:
 		var c := ir.get_center()
@@ -901,10 +932,16 @@ func _draw_alert():
 	var t: float = light.get('alert', 0.0)
 	var c := r.get_center()
 	var on: bool = s.get('checked', false)
-	var d := PackedVector2Array([c + Vector2(0, -6), c + Vector2(6, 0), c + Vector2(0, 6), c + Vector2(-6, 0)])
+	var col := (MID.lerp(WHITE, t * 0.4) if on else DIM.lerp(REST, t))
+	var bell := PackedVector2Array([c + Vector2(-6, 4), c + Vector2(-4.5, 1), c + Vector2(-4.5, -3), c + Vector2(-2.5, -6),
+		c + Vector2(2.5, -6), c + Vector2(4.5, -3), c + Vector2(4.5, 1), c + Vector2(6, 4)])
 	if on:
-		draw_colored_polygon(d, MID.lerp(WHITE, t * 0.4))
-	draw_polyline(d + PackedVector2Array([d[0]]), (MID if on else DIM.lerp(REST, t)), 1.5)
+		draw_colored_polygon(bell, col)
+	else:
+		draw_polyline(bell + PackedVector2Array([bell[0]]), col, 1.5)
+	draw_rect(Rect2(c + Vector2(-1.5, 5), Vector2(3, 2)), col)
+	if not on:
+		draw_line(c + Vector2(-7, 7), c + Vector2(7, -7), Color(LIT, 0.7 + 0.3 * t), 1.5)
 "
 
 [node name="Window" type="Control"]
@@ -916,6 +953,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = SubResource("GDScript_dip")
+
 
 [node name="country_flag" type="Control" parent="."]
 layout_mode = 1
