@@ -326,7 +326,7 @@ func _process(delta):
 		tween.tween_property(self, 'rise', 0.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tween.tween_property(self, 'lean', deg_to_rad(LEAN), 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	bar.global_position = Vector2(0.0, laid.y - OUT_H + rise + 16.0 * dim)
-	var shade := 1.0 - 0.62 * dim
+	var shade := 1.0 - 0.5 * dim
 	bar.self_modulate = Color(shade, shade, shade, 1.0)
 	for k in raise.size():
 		raise[k] += (raise_to[k] - raise[k]) * minf(1.0, delta * 11.0)
