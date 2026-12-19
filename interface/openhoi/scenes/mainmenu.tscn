@@ -3,24 +3,32 @@
 [sub_resource type="GDScript" id="GDScript_menu"]
 script/source = "extends Control
 # BlackICE's main menu bar, drawn by OpenHOI3 from this scene instead of interface/temp_frontend.gui's mainmenu_panel
-# (interface/openhoi/scenes.txt), the continue and credits sections in it. The bar is drawn flat in bar_view and shown
-# leaning back, as a desk's top, through bi_menu_bar's shader: it swings up into its lean as the engine brings it in, and
-# the section under the mouse swings up out of it to face the player, catching the light. What the engine presses are the
-# invisible keys of the original's names laid over where each section shows; what it writes - the save's country and
-# date, the credits key's words - goes to the nodes of those names.
+# (interface/openhoi/scenes.txt), the continue and credits sections in it. The bar lays itself along the foot of the
+# screen, the whole width of any screen: the four keys in the middle, continue at the left edge, credits at the right.
+# It is drawn flat in bar_view and shown leaning back, as a desk's top, through bar's shader; it rises and swings up into
+# its lean when the engine's entrance marks bi_menu_bar, on the music. The section under the mouse lifts towards the
+# player as a plate of iron - its face turning up, its front edge showing, a shadow and a red glow under it, light
+# running across it. What the engine presses are the invisible keys of the original's names over each section; what it
+# writes - the save's country and date, the credits key's words - goes to the nodes of those names.
 
 const HITS := ['single_player_button', 'multi_player_button', 'settings_button', 'exit_button', 'continue_button', 'credits_key']
-const COLS := [Vector2(788, 1132), Vector2(1148, 1492), Vector2(1508, 1852), Vector2(1868, 2212), Vector2(546, 782), Vector2(2228, 2424)]
-const W := 3000.0        # the bar drawn flat: its size
-const H := 200.0
-const OUT_H := 210.0     # the box it is shown in, its foot the box's foot, tall enough for a section standing up
+const H := 200.0         # the bar drawn flat: its height
+const OUT_H := 236.0     # the box it is shown in, its foot on the screen's foot, with room for a section lifted
 const F := 6000.0        # the perspective: the far edge only a little narrower
 const LEAN := 41.0       # degrees back from facing the player
-const FROM := 72.0       # as it comes in, lying further back
+const FROM := 74.0       # as it comes in, lying further back
+const KEY_W := 344.0
+const GAP := 16.0
+const SIDE_W := 236.0
+const EDGE := 20.0
+const MARGIN := 140.0    # the bar drawn wider than the screen, so its leant ends never show
 
 var window
 var lean := deg_to_rad(FROM)
-var leaning := false
+var rise := 160.0
+var entered := false
+var laid := Vector2.ZERO
+var cols := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
 var raise := PackedFloat32Array([0, 0, 0, 0, 0, 0])
 var raise_to := PackedFloat32Array([0, 0, 0, 0, 0, 0])
 
@@ -30,10 +38,8 @@ func openhoi_ready(w):
 	_dress('gfx/fonts/bi_side_label.ttf', ['bar_view/openhoi_menu_continue/continue_label'])
 	_dress('gfx/fonts/bi_side_name.ttf', ['bar_view/openhoi_menu_continue/continue_country'])
 	_dress('gfx/fonts/bi_side_date.ttf', ['bar_view/openhoi_menu_continue/continue_date'])
-	# The invisible keys over where the sections show, placed before the engine takes their places for its entrance.
 	for k in HITS.size():
 		var hit: Button = get_node(HITS[k])
-		_place(k, false)
 		hit.mouse_entered.connect(_hover.bind(k, true))
 		hit.mouse_exited.connect(_hover.bind(k, false))
 
@@ -45,36 +51,67 @@ func _dress(path: String, nodes: Array):
 		get_node(node).add_theme_font_override('font', font)
 
 func _ready():
-	var bar: TextureRect = get_node('bi_menu_bar')
+	var bar: TextureRect = get_node('bar')
 	bar.texture = get_node('bar_view').get_texture()
+	bar.modulate.a = 0.0
 
 func flash() -> float:
 	return window.Flash() if window != null else 0.0
 
-# How high a section shows above the box's foot at a lean.
+# How high the bar's far edge shows above its foot at a lean.
 func _height(angle: float) -> float:
 	return H * cos(angle) * F / (F + H * sin(angle))
 
-# An invisible key over its section: as it lies in the bar, or as it stands up.
-func _place(k: int, standing: bool):
-	var bar: Control = get_node('bi_menu_bar')
-	var hit: Button = get_node(HITS[k])
-	var high := H if standing else _height(deg_to_rad(LEAN))
-	hit.position = bar.position + Vector2(COLS[k].x - (W * 0.5 - 1500.0), OUT_H - high)
-	hit.size = Vector2(COLS[k].y - COLS[k].x, high)
+# The bar and its sections laid out for the screen's width, again whenever the screen changes.
+func _layout():
+	var screen := get_viewport_rect().size
+	if screen == laid:
+		return
+	laid = screen
+	var w := screen.x
+	var wide := w + 2.0 * MARGIN
+	var view: SubViewport = get_node('bar_view')
+	view.size = Vector2i(int(ceil(wide)), int(H))
+	var plate: ColorRect = get_node('bar_view/plate')
+	plate.size = Vector2(wide, H)
+	(plate.material as ShaderMaterial).set_shader_parameter('size', Vector2(wide, H))
+	var keys := 4.0 * KEY_W + 3.0 * GAP
+	var start := MARGIN + (w - keys) * 0.5
+	for k in 4:
+		cols[k] = Vector2(start + k * (KEY_W + GAP), start + k * (KEY_W + GAP) + KEY_W)
+		get_node('bar_view/key_%d' % k).position.x = cols[k].x
+	cols[4] = Vector2(MARGIN + EDGE, MARGIN + EDGE + SIDE_W)
+	cols[5] = Vector2(MARGIN + w - EDGE - SIDE_W, MARGIN + w - EDGE)
+	get_node('bar_view/openhoi_menu_continue').position.x = cols[4].x
+	get_node('bar_view/openhoi_menu_credits').position.x = cols[5].x
+	var lines := [cols[4].y + GAP, cols[0].x - GAP * 0.5, cols[0].y + GAP * 0.5, cols[1].y + GAP * 0.5, cols[2].y + GAP * 0.5, cols[3].y + GAP * 0.5, cols[5].x - GAP]
+	for d in lines.size():
+		get_node('bar_view/divider_%d' % d).position.x = lines[d]
+	var bar: TextureRect = get_node('bar')
+	bar.size = Vector2(w, OUT_H)
+	var warp := bar.material as ShaderMaterial
+	warp.set_shader_parameter('flat_size', Vector2(wide, H))
+	warp.set_shader_parameter('box', Vector2(w, OUT_H))
+	for k in 6:
+		warp.set_shader_parameter('col%d' % k, cols[k])
+	(get_node('embers') as CPUParticles2D).emission_rect_extents = Vector2(w * 0.5, 3.0)
 
 func _hover(k: int, over: bool):
 	raise_to[k] = 1.0 if over else 0.0
-	_place(k, over)
 
 func _process(delta):
-	var bar: TextureRect = get_node('bi_menu_bar')
-	# The lean begins as the engine starts bringing the bar in.
-	if not leaning and bar.modulate.a > 0.01:
-		leaning = true
-		create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(self, 'lean', deg_to_rad(LEAN), 0.55)
+	_layout()
+	var bar: TextureRect = get_node('bar')
+	# The engine's entrance marks the moment: the bar rises from below the foot and swings up into its lean.
+	if not entered and (get_node('bi_menu_bar') as CanvasItem).modulate.a > 0.01:
+		entered = true
+		var tween := create_tween().set_parallel()
+		tween.tween_property(bar, 'modulate:a', 1.0, 0.35)
+		tween.tween_property(self, 'rise', 0.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(self, 'lean', deg_to_rad(LEAN), 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	bar.global_position = Vector2(0.0, laid.y - OUT_H + rise)
 	for k in raise.size():
-		raise[k] += (raise_to[k] - raise[k]) * minf(1.0, delta * 13.0)
+		raise[k] += (raise_to[k] - raise[k]) * minf(1.0, delta * 11.0)
 	var f := flash()
 	var warp := bar.material as ShaderMaterial
 	warp.set_shader_parameter('lean', lean)
@@ -84,12 +121,19 @@ func _process(delta):
 	(get_node('bar_view/plate').material as ShaderMaterial).set_shader_parameter('flash', f)
 	for k in 4:
 		get_node('bar_view/key_%d/icon' % k).want = raise_to[k]
-	# What the engine shows, hides and writes, followed by what draws it.
-	get_node('continue_button').visible = get_node('bar_view/openhoi_menu_continue').visible
-	get_node('credits_key').visible = get_node('bar_view/openhoi_menu_credits').visible
+	# The invisible keys over where the sections show, a lifted one's room with it; hidden with what they stand for.
+	var high := _height(lean) + 30.0
+	for k in HITS.size():
+		var hit: Button = get_node(HITS[k])
+		hit.global_position = bar.global_position + Vector2(cols[k].x - MARGIN, OUT_H - high)
+		hit.size = Vector2(cols[k].y - cols[k].x, high)
+	get_node('continue_button').visible = get_node('bar_view/openhoi_menu_continue').visible and entered
+	get_node('credits_key').visible = get_node('bar_view/openhoi_menu_credits').visible and entered
+	for k in 4:
+		get_node(HITS[k]).visible = entered
 	get_node('bar_view/openhoi_menu_credits/credits_label').text = get_node('credits_key').text
-	var embers: Node2D = get_node('embers')
-	embers.position = bar.position + Vector2(W * 0.5, OUT_H - _height(lean))
+	var embers: CPUParticles2D = get_node('embers')
+	embers.global_position = bar.global_position + Vector2(laid.x * 0.5, OUT_H - _height(lean))
 	embers.visible = bar.modulate.a > 0.5
 "
 
@@ -233,22 +277,26 @@ shader = SubResource("Shader_iron")
 [sub_resource type="Shader" id="Shader_lean"]
 code = "shader_type canvas_item;
 // The flat bar shown leaning back by 'lean' radians, as a desk's top: its foot on the box's foot, its far edge higher,
-// narrower and dimmer. A section given a raise swings up out of the lean about its foot, to face the player at one,
-// lit as it comes. Each pixel of the box is traced back to the flat bar's. Written out section by section, with no
-// arrays or loops: one driver's compiler fell over them.
-uniform float lean = 1.25;
+// narrower and dimmer. A section given a raise lifts towards the player as a plate of iron: its face turns part way up
+// and comes forward, its front edge shows under it, it shades the bar around it and a red glow spreads beneath, and a
+// band of light runs across it as it comes. Each pixel of the box is traced back to the flat bar's. Written out section
+// by section, with no arrays or loops: one driver's compiler fell over them.
+uniform float lean = 1.29;
 uniform float focal = 6000.0;
-uniform vec2 flat_size = vec2(3000.0, 200.0);
-uniform vec2 box = vec2(3000.0, 210.0);
+uniform vec2 flat_size = vec2(1920.0, 200.0);
+uniform vec2 box = vec2(1920.0, 236.0);
 uniform float flash = 0.0;
 uniform vec4 raise_a = vec4(0.0);   // the four keys
 uniform vec2 raise_b = vec2(0.0);   // continue, credits
-const vec2 COL0 = vec2(788.0, 1132.0);
-const vec2 COL1 = vec2(1148.0, 1492.0);
-const vec2 COL2 = vec2(1508.0, 1852.0);
-const vec2 COL3 = vec2(1868.0, 2212.0);
-const vec2 COL4 = vec2(546.0, 782.0);
-const vec2 COL5 = vec2(2228.0, 2424.0);
+uniform vec2 col0;
+uniform vec2 col1;
+uniform vec2 col2;
+uniform vec2 col3;
+uniform vec2 col4;
+uniform vec2 col5;
+const float LIFT = 18.0;            // how far a lifted plate comes up off the bar
+const float NEAR = 0.07;            // and how much nearer, as a share of its size
+const float TURN = 0.55;            // and how much of the lean it gives up
 
 // Where a pixel of the box lies on the flat bar leant by 'angle': x, y, and 1 where it lies on it at all.
 vec3 trace(vec2 p, float angle) {
@@ -267,38 +315,84 @@ float inside(float x, vec2 col) {
 	return (x >= col.x && x <= col.y) ? 1.0 : 0.0;
 }
 
-// A section standing up by r: 1 where this pixel is on it, then what it shows.
-vec4 stand(vec2 p, float r, vec2 col, sampler2D tex) {
+// The pixel moved back from a plate lifted by r to where it lies on the plate's own lean: brought down by the lift and
+// back from its nearness about the middle of the section's foot.
+vec2 unlift(vec2 p, float r, vec2 col) {
+	// The section's foot in the box: the flat bar is wider than the box by its margins, centred on it.
+	vec2 foot = vec2((col.x + col.y) * 0.5 - (flat_size.x - box.x) * 0.5, box.y);
+	return foot + (p + vec2(0.0, LIFT * r) - foot) / (1.0 + NEAR * r);
+}
+
+// A lifted plate's face by r: what it shows, or nothing where the pixel is not on it.
+vec4 face(vec2 p, float r, vec2 col, sampler2D tex) {
 	if (r < 0.001) {
 		return vec4(0.0);
 	}
-	vec3 q = trace(p, lean * (1.0 - r));
+	vec3 q = trace(unlift(p, r, col), lean * (1.0 - TURN * r));
 	if (q.z * inside(q.x, col) < 0.5) {
 		return vec4(0.0);
 	}
 	vec4 c = texture(tex, q.xy / flat_size);
 	float far = 1.0 - q.y / flat_size.y;
-	c.rgb *= mix(1.0, 0.72, far * (1.0 - flash) * (1.0 - r)) * (1.0 + 0.45 * r);
+	c.rgb *= mix(1.0, 0.72, far * (1.0 - flash) * (1.0 - r)) * (1.0 + 0.3 * r);
+	// Light running across the face as it comes up, a slanted band from left to right.
+	float across = (q.x - col.x) / (col.y - col.x) + q.y / flat_size.y * 0.35;
+	float band = exp(-pow((across - mix(-0.4, 1.3, r)) * 5.0, 2.0)) * r * (1.0 - r) * 4.0;
+	c.rgb += vec3(0.16, 0.16, 0.17) * band;
+	// Its far edge catching the light.
+	c.rgb += vec3(0.22, 0.2, 0.2) * r * (1.0 - smoothstep(0.0, 3.0, q.y));
 	return vec4(c.rgb, max(c.a, 0.002));
+}
+
+// A lifted plate's front edge, under its face: the iron's thickness, darker, with a red line along its foot.
+vec4 front(vec2 p, float r, vec2 col) {
+	if (r < 0.001) {
+		return vec4(0.0);
+	}
+	vec2 q = unlift(p, r, col);
+	float up = box.y - p.y;
+	float x = flat_size.x * 0.5 + (q.x - box.x * 0.5);
+	if (inside(x, col) < 0.5 || up < 0.0 || up > LIFT * r) {
+		return vec4(0.0);
+	}
+	float shade = up / max(LIFT * r, 0.001);
+	vec3 iron = vec3(0.045, 0.047, 0.055) * (0.7 + 0.6 * shade);
+	iron += vec3(0.75, 0.1, 0.07) * (1.0 - smoothstep(0.0, 2.0, up)) * r;
+	return vec4(iron, 1.0);
+}
+
+// How much a lifted plate shades the bar and glows red at a point of it.
+vec2 under(float x, float y, float r, vec2 col) {
+	float dx = max(max(col.x - x, x - col.y), 0.0);
+	float near = exp(-dx / 26.0) * r;
+	float inside_col = inside(x, col);
+	return vec2(near * (0.55 + 0.25 * inside_col), near * (0.5 + 0.5 * y / flat_size.y));
 }
 
 void fragment() {
 	vec2 p = UV * box;
-	vec4 c = stand(p, raise_a.x, COL0, TEXTURE);
-	if (c.a == 0.0) { c = stand(p, raise_a.y, COL1, TEXTURE); }
-	if (c.a == 0.0) { c = stand(p, raise_a.z, COL2, TEXTURE); }
-	if (c.a == 0.0) { c = stand(p, raise_a.w, COL3, TEXTURE); }
-	if (c.a == 0.0) { c = stand(p, raise_b.x, COL4, TEXTURE); }
-	if (c.a == 0.0) { c = stand(p, raise_b.y, COL5, TEXTURE); }
+	vec4 c = face(p, raise_a.x, col0, TEXTURE);
+	if (c.a == 0.0) { c = face(p, raise_a.y, col1, TEXTURE); }
+	if (c.a == 0.0) { c = face(p, raise_a.z, col2, TEXTURE); }
+	if (c.a == 0.0) { c = face(p, raise_a.w, col3, TEXTURE); }
+	if (c.a == 0.0) { c = face(p, raise_b.x, col4, TEXTURE); }
+	if (c.a == 0.0) { c = face(p, raise_b.y, col5, TEXTURE); }
+	if (c.a == 0.0) { c = front(p, raise_a.x, col0); }
+	if (c.a == 0.0) { c = front(p, raise_a.y, col1); }
+	if (c.a == 0.0) { c = front(p, raise_a.z, col2); }
+	if (c.a == 0.0) { c = front(p, raise_a.w, col3); }
+	if (c.a == 0.0) { c = front(p, raise_b.x, col4); }
+	if (c.a == 0.0) { c = front(p, raise_b.y, col5); }
 	if (c.a == 0.0) {
 		vec3 q = trace(p, lean);
-		float under = step(0.001, raise_a.x) * inside(q.x, COL0) + step(0.001, raise_a.y) * inside(q.x, COL1)
-			+ step(0.001, raise_a.z) * inside(q.x, COL2) + step(0.001, raise_a.w) * inside(q.x, COL3)
-			+ step(0.001, raise_b.x) * inside(q.x, COL4) + step(0.001, raise_b.y) * inside(q.x, COL5);
-		if (q.z > 0.5 && under < 0.5) {
+		if (q.z > 0.5) {
 			c = texture(TEXTURE, q.xy / flat_size);
 			float far = 1.0 - q.y / flat_size.y;
 			c.rgb *= mix(1.0, 0.72, far * (1.0 - flash));
+			vec2 u = under(q.x, q.y, raise_a.x, col0) + under(q.x, q.y, raise_a.y, col1) + under(q.x, q.y, raise_a.z, col2)
+				+ under(q.x, q.y, raise_a.w, col3) + under(q.x, q.y, raise_b.x, col4) + under(q.x, q.y, raise_b.y, col5);
+			c.rgb *= 1.0 - 0.6 * clamp(u.x, 0.0, 1.0);
+			c.rgb += vec3(0.5, 0.06, 0.04) * 0.28 * clamp(u.y, 0.0, 1.0);
 		}
 	}
 	COLOR = c;
@@ -324,62 +418,74 @@ grow_vertical = 2
 mouse_filter = 2
 script = SubResource("GDScript_menu")
 
+[node name="bi_menu_bar" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
 [node name="bar_view" type="SubViewport" parent="."]
 disable_3d = true
 transparent_bg = true
 gui_disable_input = true
-size = Vector2i(3000, 200)
+size = Vector2i(1920, 200)
 render_target_update_mode = 4
 
 [node name="plate" type="ColorRect" parent="bar_view"]
 material = SubResource("Material_iron")
-offset_right = 3000.0
+offset_right = 1920.0
 offset_bottom = 200.0
 mouse_filter = 2
 
 [node name="divider_0" type="ColorRect" parent="bar_view"]
-offset_left = 785.0
 offset_top = 40.0
-offset_right = 786.0
+offset_right = 1.0
 offset_bottom = 190.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0.06)
 
 [node name="divider_1" type="ColorRect" parent="bar_view"]
-offset_left = 1140.0
 offset_top = 40.0
-offset_right = 1141.0
+offset_right = 1.0
 offset_bottom = 190.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0.06)
 
 [node name="divider_2" type="ColorRect" parent="bar_view"]
-offset_left = 1500.0
 offset_top = 40.0
-offset_right = 1501.0
+offset_right = 1.0
 offset_bottom = 190.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0.06)
 
 [node name="divider_3" type="ColorRect" parent="bar_view"]
-offset_left = 1860.0
 offset_top = 40.0
-offset_right = 1861.0
+offset_right = 1.0
 offset_bottom = 190.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0.06)
 
 [node name="divider_4" type="ColorRect" parent="bar_view"]
-offset_left = 2220.0
 offset_top = 40.0
-offset_right = 2221.0
+offset_right = 1.0
+offset_bottom = 190.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.06)
+
+[node name="divider_5" type="ColorRect" parent="bar_view"]
+offset_top = 40.0
+offset_right = 1.0
+offset_bottom = 190.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.06)
+
+[node name="divider_6" type="ColorRect" parent="bar_view"]
+offset_top = 40.0
+offset_right = 1.0
 offset_bottom = 190.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0.06)
 
 [node name="key_0" type="Control" parent="bar_view"]
-offset_left = 788.0
-offset_right = 1132.0
+offset_right = 344.0
 offset_bottom = 200.0
 mouse_filter = 2
 
@@ -402,8 +508,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="key_1" type="Control" parent="bar_view"]
-offset_left = 1148.0
-offset_right = 1492.0
+offset_right = 344.0
 offset_bottom = 200.0
 mouse_filter = 2
 
@@ -426,8 +531,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="key_2" type="Control" parent="bar_view"]
-offset_left = 1508.0
-offset_right = 1852.0
+offset_right = 344.0
 offset_bottom = 200.0
 mouse_filter = 2
 
@@ -450,8 +554,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="key_3" type="Control" parent="bar_view"]
-offset_left = 1868.0
-offset_right = 2212.0
+offset_right = 344.0
 offset_bottom = 200.0
 mouse_filter = 2
 
@@ -474,8 +577,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="openhoi_menu_continue" type="Control" parent="bar_view"]
-offset_left = 546.0
-offset_right = 782.0
+offset_right = 236.0
 offset_bottom = 200.0
 mouse_filter = 2
 
@@ -492,7 +594,7 @@ stretch_mode = 5
 offset_left = 72.0
 offset_top = 60.0
 offset_right = 234.0
-offset_bottom = 82.0
+offset_bottom = 80.0
 theme_override_colors/font_color = Color(0.56, 0.57, 0.6, 1)
 theme_override_font_sizes/font_size = 12
 text = "OPENHOI_CONTINUE_LAST"
@@ -502,7 +604,7 @@ clip_text = true
 offset_left = 72.0
 offset_top = 82.0
 offset_right = 234.0
-offset_bottom = 120.0
+offset_bottom = 118.0
 theme_override_colors/font_color = Color(0.86, 0.87, 0.9, 1)
 theme_override_font_sizes/font_size = 26
 clip_text = true
@@ -511,42 +613,39 @@ clip_text = true
 offset_left = 72.0
 offset_top = 122.0
 offset_right = 234.0
-offset_bottom = 146.0
+offset_bottom = 144.0
 theme_override_colors/font_color = Color(0.56, 0.57, 0.6, 1)
 theme_override_font_sizes/font_size = 15
 clip_text = true
 
 [node name="openhoi_menu_credits" type="Control" parent="bar_view"]
-offset_left = 2228.0
-offset_right = 2424.0
+offset_right = 236.0
 offset_bottom = 200.0
 mouse_filter = 2
 
 [node name="credits_label" type="Label" parent="bar_view/openhoi_menu_credits"]
 offset_top = 70.0
-offset_right = 196.0
+offset_right = 236.0
 offset_bottom = 130.0
 theme_override_colors/font_color = Color(0.7, 0.71, 0.74, 1)
 theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="bi_menu_bar" type="TextureRect" parent="."]
+[node name="bar" type="TextureRect" parent="."]
 material = SubResource("Material_lean")
 layout_mode = 0
-offset_left = -1429.0
-offset_top = 512.0
-offset_right = 1571.0
-offset_bottom = 722.0
+offset_right = 1920.0
+offset_bottom = 236.0
 mouse_filter = 2
 expand_mode = 1
 
 [node name="embers" type="CPUParticles2D" parent="."]
-amount = 70
+amount = 90
 lifetime = 5.0
 preprocess = 5.0
 emission_shape = 3
-emission_rect_extents = Vector2(1300, 3)
+emission_rect_extents = Vector2(960, 3)
 direction = Vector2(0, -1)
 spread = 30.0
 gravity = Vector2(0, -4)
