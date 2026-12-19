@@ -3,45 +3,46 @@
 [sub_resource type="GDScript" id="GDScript_menu"]
 script/source = "extends Control
 # BlackICE's main menu bar, drawn by OpenHOI3 from this scene instead of interface/temp_frontend.gui's mainmenu_panel
-# (interface/openhoi/scenes.txt). The bar is drawn flat in bar_view and shown leaning back, as a desk's top, through
-# bi_menu_bar's shader; it rises lying flat and swings up into its lean as the engine brings it in on the music. The keys
-# the engine presses are the four invisible buttons of the original's names, laid over where each key shows; the key under
-# the mouse stands up out of the bar to face the player.
+# (interface/openhoi/scenes.txt), the continue and credits sections in it. The bar is drawn flat in bar_view and shown
+# leaning back, as a desk's top, through bi_menu_bar's shader: it swings up into its lean as the engine brings it in, and
+# the section under the mouse swings up out of it to face the player, catching the light. What the engine presses are the
+# invisible keys of the original's names laid over where each section shows; what it writes - the save's country and
+# date, the credits key's words - goes to the nodes of those names.
 
-const KEYS := ['single_player_button', 'multi_player_button', 'settings_button', 'exit_button']
+const HITS := ['single_player_button', 'multi_player_button', 'settings_button', 'exit_button', 'continue_button', 'credits_key']
+const COLS := [Vector2(788, 1132), Vector2(1148, 1492), Vector2(1508, 1852), Vector2(1868, 2212), Vector2(546, 782), Vector2(2228, 2424)]
 const W := 3000.0        # the bar drawn flat: its size
-const H := 240.0
-const OUT_H := 150.0     # the box it is shown leaning in, its foot the box's foot
-const F := 6000.0        # how strong the perspective is: the far edge only a little narrower
-const LEAN := 48.0       # degrees back from facing the player
-const FLAT := 89.0       # lying all but flat, as it rises
-const KEY_X := [788.0, 1148.0, 1508.0, 1868.0]
-const KEY_W := 344.0
-const POP_H := 150.0     # the key raised: about as tall as the bar's keys once were
+const H := 200.0
+const OUT_H := 210.0     # the box it is shown in, its foot the box's foot, tall enough for a section standing up
+const F := 6000.0        # the perspective: the far edge only a little narrower
+const LEAN := 41.0       # degrees back from facing the player
+const FROM := 72.0       # as it comes in, lying further back
 
 var window
-var lean := deg_to_rad(FLAT)
+var lean := deg_to_rad(FROM)
 var leaning := false
-var hovered := -1
-var pop_tween: Tween
+var raise := PackedFloat32Array([0, 0, 0, 0, 0, 0])
+var raise_to := PackedFloat32Array([0, 0, 0, 0, 0, 0])
 
 func openhoi_ready(w):
 	window = w
-	var stencil := FontFile.new()
-	if stencil.load_dynamic_font(w.ModFile('gfx/fonts/bi_menu_foot.ttf')) == OK:
-		for i in 4:
-			get_node('bar_view/key_%d/label' % i).add_theme_font_override('font', stencil)
-		get_node('pop/label').add_theme_font_override('font', stencil)
-	# The invisible keys over where the real ones show at the full lean: placed now, before the engine takes their places
-	# for its entrance.
-	var bar: Control = get_node('bi_menu_bar')
-	for i in 4:
-		var button: Button = get_node(KEYS[i])
-		var shown := _key_box(i, deg_to_rad(LEAN))
-		button.position = bar.position + shown.position
-		button.size = shown.size
-		button.mouse_entered.connect(_hover.bind(i))
-		button.mouse_exited.connect(_leave.bind(i))
+	_dress('gfx/fonts/bi_menu_foot.ttf', ['bar_view/key_0/label', 'bar_view/key_1/label', 'bar_view/key_2/label', 'bar_view/key_3/label', 'bar_view/openhoi_menu_credits/credits_label'])
+	_dress('gfx/fonts/bi_side_label.ttf', ['bar_view/openhoi_menu_continue/continue_label'])
+	_dress('gfx/fonts/bi_side_name.ttf', ['bar_view/openhoi_menu_continue/continue_country'])
+	_dress('gfx/fonts/bi_side_date.ttf', ['bar_view/openhoi_menu_continue/continue_date'])
+	# The invisible keys over where the sections show, placed before the engine takes their places for its entrance.
+	for k in HITS.size():
+		var hit: Button = get_node(HITS[k])
+		_place(k, false)
+		hit.mouse_entered.connect(_hover.bind(k, true))
+		hit.mouse_exited.connect(_hover.bind(k, false))
+
+func _dress(path: String, nodes: Array):
+	var font := FontFile.new()
+	if font.load_dynamic_font(window.ModFile(path)) != OK:
+		return
+	for node in nodes:
+		get_node(node).add_theme_font_override('font', font)
 
 func _ready():
 	var bar: TextureRect = get_node('bi_menu_bar')
@@ -50,85 +51,52 @@ func _ready():
 func flash() -> float:
 	return window.Flash() if window != null else 0.0
 
-# Where a point of the flat bar shows in bi_menu_bar's box at a lean: its foot stays, its top goes back and narrows.
-func _project(p: Vector2, angle: float) -> Vector2:
-	var t := (H - p.y) / H
-	var s := F / (F + t * H * sin(angle))
-	return Vector2(W * 0.5 + (p.x - W * 0.5) * s, OUT_H - t * H * cos(angle) * s)
+# How high a section shows above the box's foot at a lean.
+func _height(angle: float) -> float:
+	return H * cos(angle) * F / (F + H * sin(angle))
 
-func _key_box(i: int, angle: float) -> Rect2:
-	var foot_left := _project(Vector2(KEY_X[i], H), angle)
-	var foot_right := _project(Vector2(KEY_X[i] + KEY_W, H), angle)
-	var top_left := _project(Vector2(KEY_X[i], 24.0), angle)
-	var top_right := _project(Vector2(KEY_X[i] + KEY_W, 24.0), angle)
-	var left := minf(foot_left.x, top_left.x)
-	var right := maxf(foot_right.x, top_right.x)
-	return Rect2(left, top_left.y, right - left, foot_left.y - top_left.y)
+# An invisible key over its section: as it lies in the bar, or as it stands up.
+func _place(k: int, standing: bool):
+	var bar: Control = get_node('bi_menu_bar')
+	var hit: Button = get_node(HITS[k])
+	var high := H if standing else _height(deg_to_rad(LEAN))
+	hit.position = bar.position + Vector2(COLS[k].x - (W * 0.5 - 1500.0), OUT_H - high)
+	hit.size = Vector2(COLS[k].y - COLS[k].x, high)
 
-func _leant(i: int) -> float:
-	return clampf((OUT_H - _project(Vector2(KEY_X[i], 0.0), lean).y) / POP_H, 0.05, 1.0)
+func _hover(k: int, over: bool):
+	raise_to[k] = 1.0 if over else 0.0
+	_place(k, over)
 
-func _process(_delta):
+func _process(delta):
 	var bar: TextureRect = get_node('bi_menu_bar')
 	# The lean begins as the engine starts bringing the bar in.
 	if not leaning and bar.modulate.a > 0.01:
 		leaning = true
-		var tween := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tween.tween_interval(0.25)
-		tween.tween_property(self, 'lean', deg_to_rad(LEAN), 1.1)
+		create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(self, 'lean', deg_to_rad(LEAN), 0.55)
+	for k in raise.size():
+		raise[k] += (raise_to[k] - raise[k]) * minf(1.0, delta * 13.0)
 	var f := flash()
 	var warp := bar.material as ShaderMaterial
 	warp.set_shader_parameter('lean', lean)
-	warp.set_shader_parameter('focal', F)
+	warp.set_shader_parameter('raise_a', Vector4(raise[0], raise[1], raise[2], raise[3]))
+	warp.set_shader_parameter('raise_b', Vector2(raise[4], raise[5]))
 	warp.set_shader_parameter('flash', f)
-	var iron := get_node('bar_view/plate').material as ShaderMaterial
-	iron.set_shader_parameter('flash', f)
+	(get_node('bar_view/plate').material as ShaderMaterial).set_shader_parameter('flash', f)
+	for k in 4:
+		get_node('bar_view/key_%d/icon' % k).want = raise_to[k]
+	# What the engine shows, hides and writes, followed by what draws it.
+	get_node('continue_button').visible = get_node('bar_view/openhoi_menu_continue').visible
+	get_node('credits_key').visible = get_node('bar_view/openhoi_menu_credits').visible
+	get_node('bar_view/openhoi_menu_credits/credits_label').text = get_node('credits_key').text
 	var embers: Node2D = get_node('embers')
-	embers.position = bar.position + _project(Vector2(W * 0.5, 20.0), lean)
+	embers.position = bar.position + Vector2(W * 0.5, OUT_H - _height(lean))
 	embers.visible = bar.modulate.a > 0.5
-
-func _hover(i: int):
-	hovered = i
-	for j in 4:
-		get_node('bar_view/key_%d' % j).modulate.a = 0.0 if j == i else 1.0
-	var pop: Control = get_node('pop')
-	var mark = get_node('pop/icon')
-	mark.kind = i
-	mark.want = 1.0
-	mark.drawn = 0.0
-	get_node('pop/label').text = get_node('bar_view/key_%d/label' % i).text
-	var bar: Control = get_node('bi_menu_bar')
-	# Standing on its foot, which stays where the key's foot shows; it starts as leant as the bar and comes up to face us.
-	pop.size = Vector2(KEY_W, POP_H)
-	pop.pivot_offset = Vector2(KEY_W * 0.5, POP_H)
-	pop.position = bar.position + Vector2(KEY_X[i], OUT_H - POP_H)
-	pop.scale = Vector2(1.0, _leant(i))
-	pop.visible = true
-	if pop_tween != null:
-		pop_tween.kill()
-	pop_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	pop_tween.tween_property(pop, 'scale', Vector2(1.03, 1.0), 0.24)
-
-func _leave(i: int):
-	if hovered != i:
-		return
-	hovered = -1
-	get_node('pop/icon').want = 0.0
-	if pop_tween != null:
-		pop_tween.kill()
-	pop_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	pop_tween.tween_property(get_node('pop'), 'scale', Vector2(1.0, _leant(i)), 0.16)
-	pop_tween.tween_callback(_lay_down.bind(i))
-
-func _lay_down(i: int):
-	get_node('pop').visible = false
-	get_node('bar_view/key_%d' % i).modulate.a = 1.0
 "
 
 [sub_resource type="GDScript" id="GDScript_icon"]
 script/source = "extends Control
 # A key's mark, drawn rather than pictured: 0 a division's counter, 1 a stack of them, 2 a gear, 3 a white flag. Lit by
-# 'want' as its key is raised, and by the front end's lightning.
+# 'want' as its section stands up, and by the front end's lightning.
 
 @export var kind := 0
 var lit := 0.0
@@ -136,11 +104,15 @@ var want := 0.0
 var time := 0.0
 var turn := 0.0
 var drawn := 1.0
+var was := 0.0
 const REST := Color(0.70, 0.71, 0.74)
 const RED := Color(0.93, 0.16, 0.12)
 
 func _process(delta):
 	time += delta
+	if want > 0.5 and was <= 0.5:
+		drawn = 0.0
+	was = want
 	lit = move_toward(lit, want, delta * 5.0)
 	drawn = move_toward(drawn, 1.0, delta * 2.2)
 	turn += delta * (0.15 + 1.6 * lit)
@@ -226,7 +198,7 @@ func _flag(at: Vector2, ink: Color):
 code = "shader_type canvas_item;
 // The bar's brushed iron, drawn rather than pictured: a lighter strip along the top, a thin red line under it, and below
 // a dark plate of fine vertical streaks that darkens towards the foot - flaring as the front end's lightning strikes.
-uniform vec2 size = vec2(3000.0, 240.0);
+uniform vec2 size = vec2(3000.0, 200.0);
 uniform vec4 strip : source_color = vec4(0.105, 0.105, 0.12, 0.94);
 uniform vec4 line : source_color = vec4(0.72, 0.09, 0.07, 1.0);
 uniform vec4 plate : source_color = vec4(0.062, 0.064, 0.072, 0.97);
@@ -261,30 +233,75 @@ shader = SubResource("Shader_iron")
 [sub_resource type="Shader" id="Shader_lean"]
 code = "shader_type canvas_item;
 // The flat bar shown leaning back by 'lean' radians, as a desk's top: its foot on the box's foot, its far edge higher,
-// narrower and dimmer. Each pixel of the box is traced back to the flat bar's.
-uniform float lean = 1.55;
+// narrower and dimmer. A section given a raise swings up out of the lean about its foot, to face the player at one,
+// lit as it comes. Each pixel of the box is traced back to the flat bar's. Written out section by section, with no
+// arrays or loops: one driver's compiler fell over them.
+uniform float lean = 1.25;
 uniform float focal = 6000.0;
-uniform vec2 flat_size = vec2(3000.0, 240.0);
-uniform vec2 box = vec2(3000.0, 150.0);
+uniform vec2 flat_size = vec2(3000.0, 200.0);
+uniform vec2 box = vec2(3000.0, 210.0);
 uniform float flash = 0.0;
+uniform vec4 raise_a = vec4(0.0);   // the four keys
+uniform vec2 raise_b = vec2(0.0);   // continue, credits
+const vec2 COL0 = vec2(788.0, 1132.0);
+const vec2 COL1 = vec2(1148.0, 1492.0);
+const vec2 COL2 = vec2(1508.0, 1852.0);
+const vec2 COL3 = vec2(1868.0, 2212.0);
+const vec2 COL4 = vec2(546.0, 782.0);
+const vec2 COL5 = vec2(2228.0, 2424.0);
+
+// Where a pixel of the box lies on the flat bar leant by 'angle': x, y, and 1 where it lies on it at all.
+vec3 trace(vec2 p, float angle) {
+	float up = box.y - p.y;
+	float hc = flat_size.y * cos(angle);
+	float hs = flat_size.y * sin(angle);
+	float denom = hc * focal - up * hs;
+	float t = denom > 0.0 ? up * focal / denom : 2.0;
+	float s = focal / (focal + clamp(t, 0.0, 1.0) * hs);
+	float x = flat_size.x * 0.5 + (p.x - box.x * 0.5) / s;
+	float on = (t >= 0.0 && t <= 1.0 && x >= 0.0 && x <= flat_size.x) ? 1.0 : 0.0;
+	return vec3(x, (1.0 - t) * flat_size.y, on);
+}
+
+float inside(float x, vec2 col) {
+	return (x >= col.x && x <= col.y) ? 1.0 : 0.0;
+}
+
+// A section standing up by r: 1 where this pixel is on it, then what it shows.
+vec4 stand(vec2 p, float r, vec2 col, sampler2D tex) {
+	if (r < 0.001) {
+		return vec4(0.0);
+	}
+	vec3 q = trace(p, lean * (1.0 - r));
+	if (q.z * inside(q.x, col) < 0.5) {
+		return vec4(0.0);
+	}
+	vec4 c = texture(tex, q.xy / flat_size);
+	float far = 1.0 - q.y / flat_size.y;
+	c.rgb *= mix(1.0, 0.72, far * (1.0 - flash) * (1.0 - r)) * (1.0 + 0.45 * r);
+	return vec4(c.rgb, max(c.a, 0.002));
+}
 
 void fragment() {
 	vec2 p = UV * box;
-	float up = box.y - p.y;
-	float hc = flat_size.y * cos(lean);
-	float hs = flat_size.y * sin(lean);
-	float denom = hc * focal - up * hs;
-	float t = denom > 0.0 ? up * focal / denom : 2.0;
-	float s = focal / (focal + t * hs);
-	float u = 0.5 + (p.x - box.x * 0.5) / (flat_size.x * s);
-	if (t < 0.0 || t > 1.0 || u < 0.0 || u > 1.0) {
-		COLOR = vec4(0.0);
-	} else {
-		vec4 c = texture(TEXTURE, vec2(u, 1.0 - t));
-		// The far part a little dimmer, as further from the eye - but lit as the rest when the lightning strikes.
-		c.rgb *= mix(1.0, 0.72, t * (1.0 - flash));
-		COLOR = c;
+	vec4 c = stand(p, raise_a.x, COL0, TEXTURE);
+	if (c.a == 0.0) { c = stand(p, raise_a.y, COL1, TEXTURE); }
+	if (c.a == 0.0) { c = stand(p, raise_a.z, COL2, TEXTURE); }
+	if (c.a == 0.0) { c = stand(p, raise_a.w, COL3, TEXTURE); }
+	if (c.a == 0.0) { c = stand(p, raise_b.x, COL4, TEXTURE); }
+	if (c.a == 0.0) { c = stand(p, raise_b.y, COL5, TEXTURE); }
+	if (c.a == 0.0) {
+		vec3 q = trace(p, lean);
+		float under = step(0.001, raise_a.x) * inside(q.x, COL0) + step(0.001, raise_a.y) * inside(q.x, COL1)
+			+ step(0.001, raise_a.z) * inside(q.x, COL2) + step(0.001, raise_a.w) * inside(q.x, COL3)
+			+ step(0.001, raise_b.x) * inside(q.x, COL4) + step(0.001, raise_b.y) * inside(q.x, COL5);
+		if (q.z > 0.5 && under < 0.5) {
+			c = texture(TEXTURE, q.xy / flat_size);
+			float far = 1.0 - q.y / flat_size.y;
+			c.rgb *= mix(1.0, 0.72, far * (1.0 - flash));
+		}
 	}
+	COLOR = c;
 }
 "
 
@@ -296,13 +313,6 @@ offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
 colors = PackedColorArray(1, 0.55, 0.2, 0, 1, 0.5, 0.18, 0.75, 0.9, 0.25, 0.1, 0.35, 0.6, 0.1, 0.05, 0)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBox_none"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_raised"]
-bg_color = Color(0.11, 0.115, 0.13, 0.94)
-border_width_top = 5
-border_color = Color(0.93, 0.16, 0.12, 1)
-shadow_color = Color(0, 0, 0, 0.55)
-shadow_size = 14
 
 [node name="MainMenuScene" type="Control"]
 layout_mode = 3
@@ -318,59 +328,75 @@ script = SubResource("GDScript_menu")
 disable_3d = true
 transparent_bg = true
 gui_disable_input = true
-size = Vector2i(3000, 240)
+size = Vector2i(3000, 200)
 render_target_update_mode = 4
 
 [node name="plate" type="ColorRect" parent="bar_view"]
 material = SubResource("Material_iron")
 offset_right = 3000.0
-offset_bottom = 240.0
+offset_bottom = 200.0
 mouse_filter = 2
+
+[node name="divider_0" type="ColorRect" parent="bar_view"]
+offset_left = 785.0
+offset_top = 40.0
+offset_right = 786.0
+offset_bottom = 190.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.06)
 
 [node name="divider_1" type="ColorRect" parent="bar_view"]
 offset_left = 1140.0
-offset_top = 50.0
+offset_top = 40.0
 offset_right = 1141.0
-offset_bottom = 230.0
+offset_bottom = 190.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0.06)
 
 [node name="divider_2" type="ColorRect" parent="bar_view"]
 offset_left = 1500.0
-offset_top = 50.0
+offset_top = 40.0
 offset_right = 1501.0
-offset_bottom = 230.0
+offset_bottom = 190.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0.06)
 
 [node name="divider_3" type="ColorRect" parent="bar_view"]
 offset_left = 1860.0
-offset_top = 50.0
+offset_top = 40.0
 offset_right = 1861.0
-offset_bottom = 230.0
+offset_bottom = 190.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.06)
+
+[node name="divider_4" type="ColorRect" parent="bar_view"]
+offset_left = 2220.0
+offset_top = 40.0
+offset_right = 2221.0
+offset_bottom = 190.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0.06)
 
 [node name="key_0" type="Control" parent="bar_view"]
 offset_left = 788.0
 offset_right = 1132.0
-offset_bottom = 240.0
+offset_bottom = 200.0
 mouse_filter = 2
 
 [node name="icon" type="Control" parent="bar_view/key_0"]
-offset_top = 70.0
+offset_top = 44.0
 offset_right = 344.0
-offset_bottom = 132.0
+offset_bottom = 100.0
 mouse_filter = 2
 script = SubResource("GDScript_icon")
 kind = 0
 
 [node name="label" type="Label" parent="bar_view/key_0"]
-offset_top = 146.0
+offset_top = 108.0
 offset_right = 344.0
-offset_bottom = 206.0
+offset_bottom = 164.0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 44
 text = "FE_SINGLE_PLAYER"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -378,23 +404,23 @@ vertical_alignment = 1
 [node name="key_1" type="Control" parent="bar_view"]
 offset_left = 1148.0
 offset_right = 1492.0
-offset_bottom = 240.0
+offset_bottom = 200.0
 mouse_filter = 2
 
 [node name="icon" type="Control" parent="bar_view/key_1"]
-offset_top = 70.0
+offset_top = 44.0
 offset_right = 344.0
-offset_bottom = 132.0
+offset_bottom = 100.0
 mouse_filter = 2
 script = SubResource("GDScript_icon")
 kind = 1
 
 [node name="label" type="Label" parent="bar_view/key_1"]
-offset_top = 146.0
+offset_top = 108.0
 offset_right = 344.0
-offset_bottom = 206.0
+offset_bottom = 164.0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 44
 text = "FE_MULTI_PLAYER"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -402,23 +428,23 @@ vertical_alignment = 1
 [node name="key_2" type="Control" parent="bar_view"]
 offset_left = 1508.0
 offset_right = 1852.0
-offset_bottom = 240.0
+offset_bottom = 200.0
 mouse_filter = 2
 
 [node name="icon" type="Control" parent="bar_view/key_2"]
-offset_top = 70.0
+offset_top = 44.0
 offset_right = 344.0
-offset_bottom = 132.0
+offset_bottom = 100.0
 mouse_filter = 2
 script = SubResource("GDScript_icon")
 kind = 2
 
 [node name="label" type="Label" parent="bar_view/key_2"]
-offset_top = 146.0
+offset_top = 108.0
 offset_right = 344.0
-offset_bottom = 206.0
+offset_bottom = 164.0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 44
 text = "FE_OPTIONS"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -426,24 +452,82 @@ vertical_alignment = 1
 [node name="key_3" type="Control" parent="bar_view"]
 offset_left = 1868.0
 offset_right = 2212.0
-offset_bottom = 240.0
+offset_bottom = 200.0
 mouse_filter = 2
 
 [node name="icon" type="Control" parent="bar_view/key_3"]
-offset_top = 70.0
+offset_top = 44.0
 offset_right = 344.0
-offset_bottom = 132.0
+offset_bottom = 100.0
 mouse_filter = 2
 script = SubResource("GDScript_icon")
 kind = 3
 
 [node name="label" type="Label" parent="bar_view/key_3"]
-offset_top = 146.0
+offset_top = 108.0
 offset_right = 344.0
-offset_bottom = 206.0
+offset_bottom = 164.0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 44
 text = "FE_EXIT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="openhoi_menu_continue" type="Control" parent="bar_view"]
+offset_left = 546.0
+offset_right = 782.0
+offset_bottom = 200.0
+mouse_filter = 2
+
+[node name="continue_flag" type="TextureRect" parent="bar_view/openhoi_menu_continue"]
+offset_left = 8.0
+offset_top = 88.0
+offset_right = 62.0
+offset_bottom = 124.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="continue_label" type="Label" parent="bar_view/openhoi_menu_continue"]
+offset_left = 72.0
+offset_top = 60.0
+offset_right = 234.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(0.56, 0.57, 0.6, 1)
+theme_override_font_sizes/font_size = 12
+text = "OPENHOI_CONTINUE_LAST"
+clip_text = true
+
+[node name="continue_country" type="Label" parent="bar_view/openhoi_menu_continue"]
+offset_left = 72.0
+offset_top = 82.0
+offset_right = 234.0
+offset_bottom = 120.0
+theme_override_colors/font_color = Color(0.86, 0.87, 0.9, 1)
+theme_override_font_sizes/font_size = 26
+clip_text = true
+
+[node name="continue_date" type="Label" parent="bar_view/openhoi_menu_continue"]
+offset_left = 72.0
+offset_top = 122.0
+offset_right = 234.0
+offset_bottom = 146.0
+theme_override_colors/font_color = Color(0.56, 0.57, 0.6, 1)
+theme_override_font_sizes/font_size = 15
+clip_text = true
+
+[node name="openhoi_menu_credits" type="Control" parent="bar_view"]
+offset_left = 2228.0
+offset_right = 2424.0
+offset_bottom = 200.0
+mouse_filter = 2
+
+[node name="credits_label" type="Label" parent="bar_view/openhoi_menu_credits"]
+offset_top = 70.0
+offset_right = 196.0
+offset_bottom = 130.0
+theme_override_colors/font_color = Color(0.7, 0.71, 0.74, 1)
+theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -451,7 +535,7 @@ vertical_alignment = 1
 material = SubResource("Material_lean")
 layout_mode = 0
 offset_left = -1429.0
-offset_top = 572.0
+offset_top = 512.0
 offset_right = 1571.0
 offset_bottom = 722.0
 mouse_filter = 2
@@ -474,36 +558,8 @@ scale_amount_min = 1.0
 scale_amount_max = 2.6
 color_ramp = SubResource("Gradient_ember")
 
-[node name="pop" type="Panel" parent="."]
-visible = false
-layout_mode = 0
-offset_right = 344.0
-offset_bottom = 150.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBox_raised")
-
-[node name="icon" type="Control" parent="pop"]
-layout_mode = 0
-offset_top = 20.0
-offset_right = 344.0
-offset_bottom = 70.0
-mouse_filter = 2
-script = SubResource("GDScript_icon")
-
-[node name="label" type="Label" parent="pop"]
-layout_mode = 0
-offset_top = 80.0
-offset_right = 344.0
-offset_bottom = 132.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 40
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="single_player_button" type="Button" parent="."]
 layout_mode = 0
-offset_right = 344.0
-offset_bottom = 118.0
 focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBox_none")
 theme_override_styles/hover = SubResource("StyleBox_none")
@@ -513,8 +569,6 @@ flat = true
 
 [node name="multi_player_button" type="Button" parent="."]
 layout_mode = 0
-offset_right = 344.0
-offset_bottom = 118.0
 focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBox_none")
 theme_override_styles/hover = SubResource("StyleBox_none")
@@ -524,8 +578,6 @@ flat = true
 
 [node name="settings_button" type="Button" parent="."]
 layout_mode = 0
-offset_right = 344.0
-offset_bottom = 118.0
 focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBox_none")
 theme_override_styles/hover = SubResource("StyleBox_none")
@@ -535,11 +587,31 @@ flat = true
 
 [node name="exit_button" type="Button" parent="."]
 layout_mode = 0
-offset_right = 344.0
-offset_bottom = 118.0
 focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBox_none")
 theme_override_styles/hover = SubResource("StyleBox_none")
 theme_override_styles/pressed = SubResource("StyleBox_none")
 theme_override_styles/focus = SubResource("StyleBox_none")
 flat = true
+
+[node name="continue_button" type="Button" parent="."]
+layout_mode = 0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_none")
+theme_override_styles/hover = SubResource("StyleBox_none")
+theme_override_styles/pressed = SubResource("StyleBox_none")
+theme_override_styles/focus = SubResource("StyleBox_none")
+flat = true
+
+[node name="credits_key" type="Button" parent="."]
+layout_mode = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(0, 0, 0, 0)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 0)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 0)
+theme_override_styles/normal = SubResource("StyleBox_none")
+theme_override_styles/hover = SubResource("StyleBox_none")
+theme_override_styles/pressed = SubResource("StyleBox_none")
+theme_override_styles/focus = SubResource("StyleBox_none")
+flat = true
+text = "FE_CREDITS"
