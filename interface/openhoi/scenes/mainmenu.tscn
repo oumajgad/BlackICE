@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[sub_resource type="GDScript" id="GDScript_menu"]
+script/source = "extends Control
+# BlackICE's main menu keys, drawn by OpenHOI3 from this scene instead of interface/temp_frontend.gui's mainmenu_panel
+# (interface/openhoi/scenes.txt). The engine presses the keys by their names, as the .gui's; this script only dresses them:
+# the stencil face from the mod's own fonts, a glow under the mouse, a light running along the bar.
+
+var window
+var sweep_time := 0.0
+const KEYS := [\"single_player_button\", \"multi_player_button\", \"settings_button\", \"exit_button\"]
+
+func openhoi_ready(w):
+	window = w
+	var font := FontFile.new()
+	var loaded := font.load_dynamic_font(w.ModFile(\"gfx/fonts/bi_menu_foot.ttf\")) == OK
+	for key in KEYS:
+		var button: Button = get_node_or_null(key)
+		if button == null:
+			continue
+		if loaded:
+			button.add_theme_font_override(\"font\", font)
+		button.pivot_offset = button.size / 2.0
+		button.mouse_entered.connect(_glow.bind(button, true))
+		button.mouse_exited.connect(_glow.bind(button, false))
+
+func _glow(button: Button, over: bool):
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(button, \"scale\", Vector2.ONE * (1.05 if over else 1.0), 0.18)
+	tween.tween_property(button, \"self_modulate\", Color(1.25, 1.1, 1.1) if over else Color.WHITE, 0.18)
+
+func _process(delta):
+	var bar: Control = get_node_or_null(\"bi_menu_bar\")
+	var sweep: Control = get_node_or_null(\"bi_menu_bar/sweep\")
+	if bar == null or sweep == null:
+		return
+	sweep_time += delta
+	var span := bar.size.x + sweep.size.x
+	sweep.position.x = fmod(sweep_time * 420.0, span) - sweep.size.x
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_bar"]
+bg_color = Color(0.035, 0.04, 0.05, 0.86)
+border_width_top = 2
+border_color = Color(0.72, 0.1, 0.08, 0.95)
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 22
+
+[sub_resource type="Gradient" id="Gradient_sweep"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.8, 0.1, 0.08, 0, 0.9, 0.15, 0.1, 0.22, 0.8, 0.1, 0.08, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture_sweep"]
+gradient = SubResource("Gradient_sweep")
+width = 256
+height = 8
+
+[sub_resource type="StyleBoxEmpty" id="StyleBox_none"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_hover"]
+bg_color = Color(0.42, 0.05, 0.04, 0.5)
+border_width_left = 4
+border_color = Color(0.92, 0.16, 0.1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_pressed"]
+bg_color = Color(0.6, 0.07, 0.05, 0.75)
+border_width_left = 4
+border_color = Color(1, 0.3, 0.2, 1)
+
+[node name="MainMenuScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = SubResource("GDScript_menu")
+
+[node name="bi_menu_bar" type="Panel" parent="."]
+layout_mode = 0
+offset_left = -1429.0
+offset_top = 604.0
+offset_right = 1571.0
+offset_bottom = 742.0
+mouse_filter = 2
+clip_contents = true
+theme_override_styles/panel = SubResource("StyleBox_bar")
+
+[node name="sweep" type="TextureRect" parent="bi_menu_bar"]
+layout_mode = 0
+offset_right = 420.0
+offset_bottom = 138.0
+mouse_filter = 2
+texture = SubResource("GradientTexture_sweep")
+expand_mode = 1
+
+[node name="single_player_button" type="Button" parent="."]
+layout_mode = 0
+offset_left = -641.0
+offset_top = 624.0
+offset_right = -297.0
+offset_bottom = 722.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.85, 0.8, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBox_none")
+theme_override_styles/hover = SubResource("StyleBox_hover")
+theme_override_styles/pressed = SubResource("StyleBox_pressed")
+theme_override_styles/focus = SubResource("StyleBox_none")
+text = "FE_SINGLE_PLAYER"
+
+[node name="multi_player_button" type="Button" parent="."]
+layout_mode = 0
+offset_left = -281.0
+offset_top = 624.0
+offset_right = 63.0
+offset_bottom = 722.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.85, 0.8, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBox_none")
+theme_override_styles/hover = SubResource("StyleBox_hover")
+theme_override_styles/pressed = SubResource("StyleBox_pressed")
+theme_override_styles/focus = SubResource("StyleBox_none")
+text = "FE_MULTI_PLAYER"
+
+[node name="settings_button" type="Button" parent="."]
+layout_mode = 0
+offset_left = 79.0
+offset_top = 624.0
+offset_right = 423.0
+offset_bottom = 722.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.85, 0.8, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBox_none")
+theme_override_styles/hover = SubResource("StyleBox_hover")
+theme_override_styles/pressed = SubResource("StyleBox_pressed")
+theme_override_styles/focus = SubResource("StyleBox_none")
+text = "FE_OPTIONS"
+
+[node name="exit_button" type="Button" parent="."]
+layout_mode = 0
+offset_left = 439.0
+offset_top = 624.0
+offset_right = 783.0
+offset_bottom = 722.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.85, 0.8, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBox_none")
+theme_override_styles/hover = SubResource("StyleBox_hover")
+theme_override_styles/pressed = SubResource("StyleBox_pressed")
+theme_override_styles/focus = SubResource("StyleBox_none")
+text = "FE_EXIT"
