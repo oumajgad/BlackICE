@@ -14,6 +14,9 @@ script/source = "extends Control
 # with everything on them - the options' windows taken in too - into a view of their own (rails_view), shown by two
 # displays through a perspective (Shader_lean), the pointer's events traced back through it into the view. They sway a
 # little as the map's camera moves, turning further and drifting behind it, and settle as it stops.
+# Play pressed, the engine tells the scene how long the lobby has to go (openhoi_leaving): lightning strikes over all of
+# it with its thunder, PLAY slams down white-hot, then the slabs turn away and slide off to the sides, the hung plate
+# lifts off and the nations drop away, while the engine takes the map down into blur and black.
 # The start's major nations are this scene's own: the engine lays no shields of its own (frontend.txt, shields = no) and
 # tells the scene of them (the lobby's Majors()), each shown as a plate of iron with its flag in a well at its head and
 # its tag under it, pressed to choose it (ChooseMajor), its tooltip the engine's (the meta openhoi_tooltip). Only the
@@ -58,6 +61,11 @@ var plates := []            # a key for each: [Button, flag, tag]
 var plate_light := {}
 var asked := 0
 var flag_shader: Shader
+var thunder: AudioStreamPlayer
+var strike: ColorRect
+var leaving := -1.0         # seconds since Play was pressed; below nought while the lobby stays
+var leave_for := 1.4
+var gone := 0.0             # how far the lobby has gone, nought to one
 
 func openhoi_ready(w):
 	window = w
@@ -75,6 +83,9 @@ func openhoi_ready(w):
 	lift_sound = AudioStreamPlayer.new()
 	lift_sound.stream = AudioStreamWAV.load_from_file(window.ModFile('sound/openhoi/menu_lift.wav'))
 	add_child(lift_sound)
+	thunder = AudioStreamPlayer.new()
+	thunder.stream = AudioStreamWAV.load_from_file(window.ModFile('sound/openhoi/play_thunder.wav'))
+	add_child(thunder)
 	# Colour escapes in what the engine writes are its text boxes' business; the faces drawn here show the words alone.
 	strip.compile('§.')
 
@@ -99,9 +110,10 @@ func _ready():
 	$frontend_selected_scenario_bg/head_face.draw.connect(_draw_head)
 	$bi_lobby_majors/majors_face.draw.connect(_draw_majors)
 	# Played once unheard as the scene is made: a sound's first playback holds the frame for a moment.
-	if lift_sound.stream != null:
-		lift_sound.volume_db = -80.0
-		lift_sound.play()
+	for player in [lift_sound, thunder]:
+		if player.stream != null:
+			player.volume_db = -80.0
+			player.play()
 
 func _process(delta):
 	# Nothing to do while the lobby is not shown: it stands behind the main menu all the while the menu does.
@@ -122,7 +134,10 @@ func _process(delta):
 	select = _plain(_state('select_label').get('text', ''))
 	_take_in()
 	_lean(delta)
-	_arrive()
+	if leaving < 0.0:
+		_arrive()
+	else:
+		_leave(delta)
 	_standards(delta)
 	var veil: ColorRect = $veil
 	veil.material.set_shader_parameter('size', size)
@@ -173,6 +188,16 @@ func _make_view():
 		show.mouse_exited.connect(_show_left)
 		add_child(show)
 		shows.append(show)
+	# The lightning's glare over everything, added in light.
+	strike = ColorRect.new()
+	strike.name = 'strike'
+	strike.color = Color(0.78, 0.84, 1.0, 0.0)
+	strike.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strike.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var glare := CanvasItemMaterial.new()
+	glare.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	strike.material = glare
+	add_child(strike)
 
 # A point on a display traced back through the perspective to where it is on the flat slab in the view.
 func _flat(show: Control, side: int, at: Vector2) -> Vector2:
@@ -247,12 +272,51 @@ func _lean(delta):
 	for side in 2:
 		var show: Control = shows[side]
 		var m: ShaderMaterial = show.material
-		var turn := LEAN + (sway.x if side == 0 else -sway.x) * 0.035
+		var turn := LEAN + (sway.x if side == 0 else -sway.x) * 0.035 + gone * 1.15
 		m.set_shader_parameter('angle', turn)
 		m.set_shader_parameter('shift', Vector2(-sway.x * 7.0, -sway.y * 7.0))
 		m.set_shader_parameter('canvas', canvas)
 		m.set_shader_parameter('size', show.size)
 		m.set_shader_parameter('focal', FOCAL)
+
+# Play pressed: the engine gives the lobby so many seconds to go.
+func openhoi_leaving(seconds: float):
+	leaving = 0.0
+	leave_for = maxf(seconds, 0.3)
+	if thunder.stream != null:
+		thunder.volume_db = window.EffectsVolumeDb()
+		thunder.play()
+
+func _leave(delta):
+	leaving += delta
+	var at := leaving
+	# The strike: a flash, a flicker and a second flash in the first fifth of a second, then the glare dying away.
+	var f := 0.0
+	if at < 0.04:
+		f = at / 0.04
+	elif at < 0.1:
+		f = 1.0 - (at - 0.04) / 0.06 * 0.75
+	elif at < 0.15:
+		f = 0.25 + (at - 0.1) / 0.05 * 0.65
+	else:
+		f = 0.9 * exp(-(at - 0.15) / 0.2)
+	strike.color.a = f * 0.75
+	# After the strike the lobby goes, slowly at first and then away.
+	var k := clampf((at - 0.18) / maxf(leave_for - 0.3, 0.1), 0.0, 1.0)
+	gone = k * k
+	var canvas := size
+	var left: Control = shows[0]
+	var right: Control = shows[1]
+	left.position.x = -380.0 * gone
+	right.position.x = canvas.x - right.size.x + 440.0 * gone
+	left.modulate.a = 1.0 - gone
+	right.modulate.a = 1.0 - gone
+	var head: Control = $frontend_selected_scenario_bg
+	head.position.y = -150.0 * gone
+	head.modulate.a = 1.0 - gone
+	var majors: Control = $bi_lobby_majors
+	majors.position.y = 170.0 * gone
+	majors.modulate.a = 1.0 - gone
 
 # The dark the slabs sink the map's edges into, and the embers rising there, come in as the slabs do: as far as they have
 # slid in and faded in by the engine's entrance.
@@ -531,8 +595,10 @@ func _play(f: Control):
 		return
 	var s: Dictionary = _state('play_button')
 	var t: float = lit['play_button']
-	var held: bool = s.get('held', false)
+	var held: bool = s.get('held', false) or leaving >= 0.0
 	var a := armed
+	if leaving >= 0.0:
+		t = 1.0 + strike.color.a
 	var lift := 3.0 * t - (2.0 if held else 0.0)
 	var plate := Rect2(r.position.x, r.position.y - lift, r.size.x, r.size.y)
 	# The lamp's glow spilling from under it.
