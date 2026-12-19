@@ -67,6 +67,8 @@ var was_over := {}
 var words := {}         # a figure's text as last drawn, and its runs of colour
 var runs := {}
 var flag: TextureRect
+var picture: TextureRect     # a button's own picture, its frame, toned into the iron
+var picture_frame := -1
 var flag_country := ''
 var plates := {}        # a plate's name: its ColorRect, drawn as iron by hud_iron.gdshader
 var pulse := 0.0
@@ -74,6 +76,8 @@ var arrival := 1.0      # an alert's light as it comes up, dying away
 var last_size := Vector2.ZERO
 var laid := false
 var last_list := Rect2()
+var mode_home := {}     # a map mode's key: where the file lays it, before it is moved into its row
+const MODE_W := 39.0
 
 func openhoi_ready(w):
 	window = w
@@ -89,6 +93,11 @@ func openhoi_ready(w):
 			m.shader = iron
 			child.material = m
 			plates[String(child.name)] = child
+	picture = get_node_or_null('Picture')
+	if picture != null:
+		var tm := ShaderMaterial.new()
+		tm.shader = load(window.ModFile('interface/openhoi/scenes/common/hud_tone.gdshader'))
+		picture.material = tm
 	flag = get_node_or_null('Flag')
 	if flag != null:
 		var fm := ShaderMaterial.new()
@@ -142,7 +151,7 @@ func _process(delta):
 		last_size = size_now
 		_lay_out()
 	# Keys and tabs: lit and lifted under the pointer, with the menu's quiet lift sound.
-	for k in TABS + KEYS + TOOLS + [['button_speeddown', ''], ['button_speedup', ''], ['pause_bg', ''], ['closebutton', ''], ['OPENbutton', ''], ['topbar_outlinerbutton', ''], ['outliner_standard', ''], ['expand_button', '']] + MODES + FILTERS + SWITCHES:
+	for k in TABS + KEYS + TOOLS + [['button_speeddown', ''], ['button_speedup', ''], ['pause_bg', ''], ['closebutton', ''], ['OPENbutton', ''], ['topbar_outlinerbutton', ''], ['outliner_standard', ''], ['expand_button', ''], ['diplomessageicon_button', '']] + MODES + FILTERS + SWITCHES:
 		var n: String = k[0]
 		if not el.has(n):
 			continue
@@ -174,8 +183,43 @@ func _process(delta):
 		var ar := _rect('alerticon')
 		_ease('alert', 1.0 if ar.grow(2.0).has_point(mouse) else 0.0, delta)
 		arrival = max(0.0, arrival - delta / 1.6)
+	if picture != null:
+		var ps := _state('diplomessageicon_button')
+		var pr := _rect('diplomessageicon_button')
+		var tex = ps.get('picture')
+		var frame: int = ps.get('frame', 1)
+		if tex != null and frame != picture_frame:
+			picture_frame = frame
+			var frames: int = ps.get('frames', 1)
+			var fw: float = tex.get_width() / float(max(frames, 1))
+			var atlas := AtlasTexture.new()
+			atlas.atlas = tex
+			atlas.region = Rect2((frame - 1) * fw, 0.0, fw, tex.get_height())
+			picture.texture = atlas
+		if pr.size.x > 0.0:
+			var t: float = light.get('diplomessageicon_button', 0.0)
+			picture.position = pr.position + Vector2(4.0, 4.0 - 2.0 * t)
+			picture.size = pr.size - Vector2(8.0, 8.0)
+			picture.material.set_shader_parameter('lit', t)
+		picture.visible = tex != null and ps.get('shown', false)
+	if el.has('speed_indicator'):
+		var f: int = _state('speed_indicator').get('frame', 1)
+		_ease_at('running', 0.0 if (f == 1 or f > 6) else 1.0, delta, 9.0)
 	pulse = fmod(pulse + delta, 2.4)
 	queue_redraw()
+
+func _ease_at(key: String, to: float, delta: float, rate: float):
+	var v: float = light.get(key, to)
+	light[key] = to if abs(to - v) < 0.002 else v + (to - v) * min(1.0, delta * rate)
+
+# A block turning into an arrow pointing right as m goes from nought to one: w by h, its upper left corner at o.
+func _morph(o: Vector2, w: float, h: float, m: float) -> PackedVector2Array:
+	var block := [Vector2(0, 0), Vector2(w, 0), Vector2(w, h / 2.0), Vector2(w, h), Vector2(0, h), Vector2(0, h / 2.0)]
+	var arrow := [Vector2(0, 0), Vector2(w * 0.5, 0), Vector2(w, h / 2.0), Vector2(w * 0.5, h), Vector2(0, h), Vector2(w * 0.5, h / 2.0)]
+	var pts := PackedVector2Array()
+	for i in range(6):
+		pts.append(o + block[i].lerp(arrow[i], m))
+	return pts
 
 func _ease(key: String, to: float, delta: float) -> bool:
 	var v: float = light[key]
@@ -195,15 +239,30 @@ func _lay_out():
 		var last := _rect(TABS[TABS.size() - 1][0])
 		laid = first.size.x > 0.0
 		if laid:
-			_plate('TabPlate', Rect2(first.position.x - 16.0, 59.0, last.end.x - first.position.x + 40.0, first.end.y - 55.0), Vector4(1, 0, 0, 1), 16.0, 20.0, 2)
+			_plate('TabPlate', Rect2(first.position.x - 16.0, 59.0, last.end.x - first.position.x + 40.0, first.end.y - 55.0), Vector4(1, 0, 1, 1), 16.0, 20.0, 2)
 	if plates.has('Corner'):
-		# Flush to the screen's lower right corner, from above the map modes' row to the screen's edges.
-		var first := _rect('mapmode_1')
+		# The map modes in two rows of eight wider keys over the minimap, where the file lays one row of narrow ones; the
+		# plate flush to the screen's lower right corner, from above them to the screen's edges.
+		if mode_home.is_empty():
+			for md in MODES:
+				var r := _rect(md[0])
+				if r.size.x > 0.0:
+					mode_home[md[0]] = r
+		var first: Rect2 = mode_home.get('mapmode_1', Rect2())
 		laid = first.size.x > 0.0
 		if laid:
+			for i in range(MODES.size()):
+				var n: String = MODES[i][0]
+				if not mode_home.has(n):
+					continue
+				var home: Rect2 = mode_home[n]
+				var target := Vector2(first.position.x + (i % 8) * (MODE_W + 2.0), first.position.y - 22.0 + (i / 8) * 22.0)
+				var key: Control = el[n]
+				key.get_parent().position = target - home.position
+				key.scale = Vector2(MODE_W / home.size.x, 1.0)
 			var x0 := first.position.x - 13.0
-			var y0 := first.position.y - 28.0
-			_plate('Corner', Rect2(x0, y0, 381.0 + 13.0 + 4.0, 172.0 + 28.0 + 4.0), Vector4(1, 1, 0, 0), 16.0, 18.0, 0)
+			var y0 := first.position.y - 34.0
+			_plate('Corner', Rect2(x0, y0, 381.0 + 13.0 + 4.0, 172.0 + 34.0 + 4.0), Vector4(1, 1, 0, 0), 16.0, 18.0, 0)
 	if plates.has('Outliner'):
 		# As tall as the list, which the engine sizes to its rows, and a foot under it.
 		var list := _rect('outliner_list')
@@ -237,6 +296,12 @@ func _well_rect(i: int) -> Rect2:
 	var x0: float = min(a.position.x, b.position.x) - 7.0
 	var x1: float = max(fa.end.x, fb.end.x) + 3.0
 	return Rect2(x0, 4.0, x1 - x0, 50.0)
+
+# A soft shadow round a rectangle, as much spread out as given, deepest at its edge.
+func _soft_shadow(r: Rect2, spread: float, alpha: float):
+	for i in range(5):
+		var g := spread * (i + 1) / 5.0
+		draw_rect(r.grow(g), Color(0, 0, 0, alpha / 5.0))
 
 func _cut(r: Rect2, cut: float) -> PackedVector2Array:
 	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y - cut),
@@ -303,6 +368,9 @@ func _draw():
 	if el.has('alerticon'):
 		_alert()
 		return
+	if el.has('diplomessageicon_button'):
+		_offer()
+		return
 	if el.has('mapmode_1') or el.has('OPENbutton'):
 		_draw_corner()
 		return
@@ -343,10 +411,6 @@ func _draw():
 		var t: float = light['well%d' % i]
 		_well(wr, t)
 		for pair in WELLS[i]:
-			var ir := _rect(pair[0])
-			if ir.size.x > 0.0:
-				var c: Color = SIGN[pair[2]]
-				_sign(pair[2], ir.get_center(), 8.0, c.lerp(WHITE, 0.25 * t))
 			_figure(pair[1], _rect(pair[1]), 15, t)
 		if i > 0:
 			draw_line(Vector2(wr.position.x - 4.0, 12.0), Vector2(wr.position.x - 4.0, 48.0), Color(1, 1, 1, 0.04), 1.0)
@@ -372,7 +436,7 @@ func _key(n: String, sign: String):
 	var t: float = light.get(n, 0.0)
 	var lift := 2.0 * t - (1.0 if s.get('held', false) else 0.0)
 	var k := Rect2(r.position.x + 2.0, r.position.y + 2.0 - lift, r.size.x - 4.0, r.size.y - 4.0)
-	draw_colored_polygon(_cut(Rect2(k.position + Vector2(0, 2.0 + lift), k.size), 7.0), Color(0, 0, 0, 0.4))
+	_soft_shadow(Rect2(k.position + Vector2(0, 1.0 + lift), k.size), 3.0 + 2.0 * t, 0.35)
 	draw_colored_polygon(_cut(k, 7.0), Color(0.1, 0.102, 0.112, 0.97).lerp(Color(0.15, 0.105, 0.095, 0.98), t))
 	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.07 + 0.05 * t))
 	draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 7.0, k.end.y), Color(LIT, 0.25 + 0.7 * t), 1.0)
@@ -395,17 +459,18 @@ func _draw_clock():
 		draw_string(mono, at, 'PAUSED', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, LIT * Color(glow, glow, glow, 1.0))
 	else:
 		draw_string(mono, at, 'SPEED', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM.lerp(REST, t))
-	# The speed: five bars, rising, those up to the speed set lit - dimmed while paused.
+	# The speed: five blocks while paused, those up to the speed set dimly lit; as the clock runs they turn into arrows,
+	# those up to the speed lit red.
 	var sr := _rect('speed_indicator')
 	if sr.size.x > 0.0:
+		var m: float = light.get('running', 0.0)
 		for i in range(5):
-			var h := 5.0 + 2.0 * i
-			var b := Rect2(sr.position.x + 4.0 + i * 11.0, sr.end.y + 2.0 - h, 7.0, h)
+			var o := Vector2(sr.position.x + 3.0 + i * 12.0, sr.end.y - 9.0)
 			var on := i < speed
 			var colour := Color(0.17, 0.17, 0.19)
 			if on:
-				colour = Color(0.48, 0.16, 0.13) if paused else LIT
-			draw_rect(b, colour)
+				colour = Color(0.48, 0.16, 0.13).lerp(LIT, m)
+			draw_colored_polygon(_morph(o, 9.0, 10.0, m), colour)
 	for k in [['button_speeddown', -1.0], ['button_speedup', 1.0]]:
 		var r := _rect(k[0])
 		if r.size.x <= 0.0:
@@ -478,7 +543,7 @@ func _draw_corner():
 		elif t > 0.01:
 			draw_rect(Rect2(r.position.x + 1.0, r.position.y, r.size.x - 2.0, r.size.y), Color(1, 1, 1, 0.06 * t))
 		var c := (LIT.lerp(WHITE, 0.25) if on else DIM.lerp(WHITE, t))
-		_sign(m[1], r.get_center() + Vector2(0, -1.0 if on else 0.0), 6.0, c)
+		_sign(m[1], r.get_center() + Vector2(0, -1.0 if on else 0.0), 7.0, c)
 	for k in TOOLS:
 		_tool(k[0], k[1])
 	var o := _rect('OPENbutton')
@@ -599,7 +664,7 @@ func _draw_handle():
 		draw_polyline(PackedVector2Array([k.get_center() + Vector2(-2.5, -5), k.get_center() + Vector2(2.5, 0), k.get_center() + Vector2(-2.5, 5)]), LIT.lerp(WHITE, t), 2.0)
 		return
 	var tab := Rect2(r.end.x - 22.0 - 3.0 * t, r.position.y, 22.0 + 3.0 * t + 4.0, r.size.y)
-	draw_rect(Rect2(tab.position + Vector2(-3, 3), tab.size), Color(0, 0, 0, 0.35))
+	_soft_shadow(tab, 6.0, 0.3)
 	draw_colored_polygon(PackedVector2Array([tab.position + Vector2(0, 6), tab.position + Vector2(6, 0), Vector2(tab.end.x, tab.position.y), tab.end, Vector2(tab.position.x + 6.0, tab.end.y), Vector2(tab.position.x, tab.end.y - 6.0)]), Color(0.07, 0.072, 0.08, 0.97).lerp(Color(0.13, 0.09, 0.08, 0.98), t))
 	draw_line(Vector2(tab.position.x, tab.position.y + 6.0), Vector2(tab.position.x, tab.end.y - 6.0), Color(RED, 0.9), 1.0)
 	draw_polyline(PackedVector2Array([tab.position + Vector2(14.5, 10), tab.position + Vector2(9.5, 15), tab.position + Vector2(14.5, 20)]), LIT.lerp(WHITE, t), 2.0)
@@ -630,6 +695,23 @@ func _alert():
 	var frame: int = s.get('frame', 1)
 	var kind: String = ALERT_SIGNS[clamp(frame - 1, 0, ALERT_SIGNS.size() - 1)]
 	_sign(kind, k.get_center(), min(k.size.x, k.size.y) * 0.3, AMBER.lerp(WHITE, 0.35 * glow))
+
+# A diplomatic offer: a key of iron under the offer's own sign, toned into the iron, over a red lamp - an offer waits on
+# the player - lifting under the pointer; the offering country's flag hangs under it, as the engine writes it.
+func _offer():
+	var s := _state('diplomessageicon_button')
+	var r := _rect('diplomessageicon_button')
+	if not s.get('shown', false) or r.size.x <= 0.0:
+		return
+	var t: float = light.get('diplomessageicon_button', 0.0)
+	var glow: float = max(t, arrival * arrival)
+	var k := Rect2(r.position.x + 1.0, r.position.y + 1.0 - 2.0 * t, r.size.x - 2.0, r.size.y - 2.0)
+	_soft_shadow(Rect2(k.position + Vector2(0, 1.0 + 2.0 * t), k.size), 3.0 + 2.0 * t, 0.4)
+	draw_colored_polygon(_cut(k, 7.0), Color(0.085, 0.086, 0.095, 0.97).lerp(Color(0.16, 0.08, 0.07, 0.98), glow))
+	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.06 * glow))
+	for g in range(5):
+		draw_rect(Rect2(k.position.x + 3.0, k.end.y - 2.0 - g * 2.0, k.size.x - 10.0, 2.0), Color(LIT, (0.05 + 0.12 * glow) * (1.0 - g / 5.0)))
+	draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 7.0, k.end.y), Color(LIT, 0.45 + 0.5 * glow), 1.0)
 
 # A small mark on a sign's upper right corner: a minus, a plus, an arrow up, a cross or a bang, in a red disc.
 func _badge(c: Vector2, r: float, mark: String):
@@ -958,23 +1040,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
 
-[node name="icon_energy_small" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
 [node name="energy_number" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
-[node name="icon_metal_small" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -990,23 +1056,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
 
-[node name="icon_raremat_small" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
 [node name="raremat_number" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
-[node name="icon_oil_small" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1022,23 +1072,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
 
-[node name="icon_ic_small" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
 [node name="ic_number" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
-[node name="icon_money_small" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1054,23 +1088,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
 
-[node name="icon_supplies_small" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
 [node name="supplies_number" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
-[node name="icon_fuel_small" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1086,23 +1104,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
 
-[node name="icon_manpower" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
 [node name="manpower_number" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
-[node name="icon_leadership" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1118,23 +1120,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
 
-[node name="icon_diplomacy" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
 [node name="diplomacy_number" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
-[node name="icon_espionage" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1150,23 +1136,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
 
-[node name="icon_dissent" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
 [node name="dissent_number" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = "bare"
-
-[node name="icon_national_unity" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1261,6 +1231,118 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
+
+[node name="icon_energy_small" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="icon_metal_small" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="icon_raremat_small" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="icon_oil_small" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="icon_ic_small" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="icon_money_small" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="icon_supplies_small" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="icon_fuel_small" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="icon_manpower" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="icon_leadership" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="icon_diplomacy" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="icon_espionage" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="icon_dissent" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="icon_national_unity" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
 
 [node name="Flag" type="TextureRect" parent="."]
 layout_mode = 0
