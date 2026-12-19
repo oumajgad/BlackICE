@@ -284,6 +284,9 @@ func openhoi_leaving(seconds: float):
 	leaving = 0.0
 	leave_for = maxf(seconds, 0.3)
 	if thunder.stream != null:
+		# Handed to the top of the tree, so that it rolls on to its end after the lobby is gone, and goes with it.
+		thunder.reparent(get_tree().root)
+		thunder.finished.connect(thunder.queue_free)
 		thunder.volume_db = window.EffectsVolumeDb()
 		thunder.play()
 
