@@ -127,6 +127,7 @@ func _chevron(c: Vector2, pointing: float, colour: Color, lift: float):
 func _draw():
 	if window == null:
 		return
+	_draw_under()
 	for h in hosts:
 		var node: Node = h[0]
 		var s: Dictionary = _state_of(node)
@@ -216,6 +217,9 @@ func _draw_more():
 	var at: Vector2 = $flag.position
 	draw_rect(Rect2(at.x - 4.0, at.y - 5.0, 2.0, 50.0), Color(0.2, 0.19, 0.19))
 	draw_rect(Rect2(at.x - 5.0, at.y - 7.0, 4.0, 3.0), Color(0.5, 0.42, 0.3))
+
+func _draw_under():
+	pass
 "
 
 [sub_resource type="Shader" id="Shader_flag"]
