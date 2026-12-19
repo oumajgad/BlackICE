@@ -297,6 +297,7 @@ uniform vec2 col5;
 const float LIFT = 18.0;            // how far a lifted plate comes up off the bar
 const float NEAR = 0.07;            // and how much nearer, as a share of its size
 const float TURN = 0.55;            // and how much of the lean it gives up
+const float CUT = 16.0;             // its far corners cut off by this much
 
 // Where a pixel of the box lies on the flat bar leant by 'angle': x, y, and 1 where it lies on it at all.
 vec3 trace(vec2 p, float angle) {
@@ -332,7 +333,15 @@ vec4 face(vec2 p, float r, vec2 col, sampler2D tex) {
 	if (q.z * inside(q.x, col) < 0.5) {
 		return vec4(0.0);
 	}
+	// Its two far corners cut off at forty-five degrees, as the iron's other plates are.
+	float from_side = min(q.x - col.x, col.y - q.x);
+	if (from_side + q.y < CUT) {
+		return vec4(0.0);
+	}
 	vec4 c = texture(tex, q.xy / flat_size);
+	// Its sides and cut edges darkened a little, as an edge turned from the light.
+	float rim = min(from_side, (from_side + q.y - CUT) * 0.7071);
+	c.rgb *= mix(0.62, 1.0, smoothstep(0.0, 5.0, rim));
 	float far = 1.0 - q.y / flat_size.y;
 	c.rgb *= mix(1.0, 0.72, far * (1.0 - flash) * (1.0 - r)) * (1.0 + 0.3 * r);
 	// Light running across the face as it comes up, a slanted band from left to right.
@@ -490,9 +499,9 @@ offset_bottom = 200.0
 mouse_filter = 2
 
 [node name="icon" type="Control" parent="bar_view/key_0"]
-offset_top = 44.0
+offset_top = 54.0
 offset_right = 344.0
-offset_bottom = 100.0
+offset_bottom = 99.0
 mouse_filter = 2
 script = SubResource("GDScript_icon")
 kind = 0
@@ -513,9 +522,9 @@ offset_bottom = 200.0
 mouse_filter = 2
 
 [node name="icon" type="Control" parent="bar_view/key_1"]
-offset_top = 44.0
+offset_top = 54.0
 offset_right = 344.0
-offset_bottom = 100.0
+offset_bottom = 99.0
 mouse_filter = 2
 script = SubResource("GDScript_icon")
 kind = 1
@@ -536,9 +545,9 @@ offset_bottom = 200.0
 mouse_filter = 2
 
 [node name="icon" type="Control" parent="bar_view/key_2"]
-offset_top = 44.0
+offset_top = 54.0
 offset_right = 344.0
-offset_bottom = 100.0
+offset_bottom = 99.0
 mouse_filter = 2
 script = SubResource("GDScript_icon")
 kind = 2
@@ -559,9 +568,9 @@ offset_bottom = 200.0
 mouse_filter = 2
 
 [node name="icon" type="Control" parent="bar_view/key_3"]
-offset_top = 44.0
+offset_top = 54.0
 offset_right = 344.0
-offset_bottom = 100.0
+offset_bottom = 99.0
 mouse_filter = 2
 script = SubResource("GDScript_icon")
 kind = 3
