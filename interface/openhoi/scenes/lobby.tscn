@@ -107,6 +107,7 @@ func _process(delta):
 	select = _plain(window.State('select_label').get('text', ''))
 	_take_in()
 	_lean(delta)
+	_arrive()
 	var veil: ColorRect = $veil
 	veil.material.set_shader_parameter('size', size)
 	$embers_left.position = Vector2(LEFT_W + 50.0, size.y + 6.0)
@@ -236,6 +237,18 @@ func _lean(delta):
 		m.set_shader_parameter('canvas', canvas)
 		m.set_shader_parameter('size', show.size)
 		m.set_shader_parameter('focal', FOCAL)
+
+# The dark the slabs sink the map's edges into, and the embers rising there, come in as the slabs do: as far as they have
+# slid in and faded in by the engine's entrance.
+func _arrive():
+	var canvas := size
+	var left: Control = shows[0]
+	var right: Control = shows[1]
+	var l := (1.0 - clampf(-left.position.x / 400.0, 0.0, 1.0)) * left.modulate.a
+	var r := (1.0 - clampf((right.position.x - (canvas.x - right.size.x)) / 440.0, 0.0, 1.0)) * right.modulate.a
+	var come := minf(l, r) if left.visible and right.visible else 0.0
+	for node in [$veil, $embers_left, $embers_right]:
+		node.modulate.a = come
 
 func _plain(text: String) -> String:
 	return strip.sub(text, '', true).strip_edges()
@@ -540,10 +553,8 @@ void fragment() {
 	// Seen from the height of the slab's top: its top stays along the screen's, its foot rising at its inner edge.
 	float cy = 0.0;
 	float v = cy + (p.y - cy) / k;
-	float ends = 12.0 * (1.0 - smoothstep(0.0, 60.0, u));
-	if (v < -ends || v > canvas.y + ends) {
-		discard;
-	}
+	// The slab always reaches the screen's top and foot: beyond its ends its first and last rows go on, its streaks
+	// running down as they do, so neither its turn nor its sway leaves the map showing under it.
 	v = clamp(v, 0.5, canvas.y - 0.5);
 	vec2 at = vec2(mix(u, canvas.x - u, side), v);
 	vec4 c = texture(TEXTURE, at / canvas);
