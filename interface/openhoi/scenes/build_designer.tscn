@@ -1,0 +1,1660 @@
+[gd_scene format=3]
+
+[sub_resource type="GDScript" id="GDScript_build"]
+script/source = "extends Control
+# The division designer, drawn by OpenHOI3 from this scene instead of its window in the interface's .gui file
+# (interface/openhoi/scenes.txt; written by blackice-art/make_build_scenes.py - change that, not this). The engine builds
+# the elements it binds by name in the nodes of their names here: bare ones have their faces drawn by this script from how
+# each stands (window.StateOf), the rest are the game's own pictures, moved into place.
+
+const KIND := 'designer'
+const TYPE := ''
+const SORTS := ['str', 'org', 'cw', 'sa', 'ha', 'piercing', 'armored', 'aa', 'def', 'tou', 'ad', 'sof', 'speed', 'sup', 'sc', 'fc', 'off', 'ic', 'mp', 'time']
+const TOTALS := ['str', 'org', 'cw', 'sa', 'ha', 'piercing', 'armored', 'aa', 'def', 'tou', 'ad', 'sof', 'speed', 'sup', 'sc', 'fc']
+const M := 18.0
+const GAP := 16.0
+const TOP := 80.0
+const EDGE := 16.0
+const RIGHT_ROOM := 404.0
+# The top band's height; the order's column; the designer's combined arms' and templates' columns.
+const TB := 330.0
+const OW := 380.0
+const CAW := 296.0
+const TW := 268.0
+# The table: its name column; the least and most room a figure's column takes; a row's height.
+const NAME_W := 280.0
+const PITCH_LEAST := 30.0
+const PITCH_MOST := 64.0
+const ROW_H := 30.0
+const PHOTO := Vector2(258, 176)
+const LIGHTS := ['selected_brigade_green', 'selected_brigade_orange', 'selected_brigade_red']
+const CA_GROUPS := [['ca_headquarters', 1, 4], ['ca_manoeuvre', 5, 8], ['ca_fire_support', 9, 13], ['ca_support', 14, 16],
+	['ca_battlegroups', 17, 19]]
+
+var drop := 0.0         # the page dropping in: one up out of sight, nought in place
+var motion: Tween
+var sweep := 1.0
+var row_w := 600.0
+
+const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
+const MONO := 'gfx/fonts/bi_mono.ttf'
+const TEXT := 'gfx/fonts/bi_text.ttf'
+const RED := Color(0.72, 0.09, 0.07)
+const LIT := Color(0.93, 0.16, 0.12)
+const REST := Color(0.745, 0.76, 0.79)
+const WHITE := Color(0.95, 0.93, 0.89)
+const DIM := Color(0.46, 0.47, 0.51)
+const OFF := Color(0.3, 0.3, 0.33)
+const GOOD := Color(0.52, 0.78, 0.46)
+const BAD := Color(0.96, 0.36, 0.28)
+const MID := Color(0.93, 0.74, 0.38)
+const WELL := Color(0.018, 0.018, 0.022, 0.62)
+const TILE := Color(0.07, 0.072, 0.08, 0.92)
+const SLOT := Color(0.012, 0.012, 0.016, 0.9)
+
+var window
+var stencil: FontFile
+var mono: FontFile
+var text_font: FontFile
+var el := {}            # an element's name: the element the engine built in its host here
+var light := {}         # a hoverable's light, nought to one, eased
+var plates := {}
+var words := {}         # this scene's own words, localised once
+var strip := RegEx.new()
+var laid := 0           # frames laid out since shown; laid every frame for a few, then on a new screen size
+var last_view := Vector2.ZERO
+
+func _kit_ready(w, keys: Array):
+	window = w
+	stencil = _font(STENCIL)
+	mono = _font(MONO)
+	text_font = _font(TEXT)
+	strip.compile('§.')
+	var iron = load(window.ModFile('interface/openhoi/scenes/common/hud_iron.gdshader'))
+	for child in get_children():
+		if child is ColorRect and child.has_meta('plate'):
+			var m := ShaderMaterial.new()
+			m.shader = iron
+			child.material = m
+			plates[String(child.name)] = child
+	for k in keys:
+		words[k] = window.Localise(k)
+
+func _font(path: String) -> FontFile:
+	var font := FontFile.new()
+	font.load_dynamic_font(window.ModFile(path))
+	return font
+
+func _collect(n: Node):
+	for child in n.get_children():
+		if child.has_meta('openhoi_element') and child.get_child_count() > 0:
+			el[String(child.name)] = child.get_child(0)
+		elif not child.has_meta('openhoi_element') and child is Control and not (child is ColorRect):
+			_collect(child)
+
+func _ease_lights(delta: float):
+	for n in el:
+		var s := _st(n)
+		var over: bool = s.get('hovered', false) and not s.get('disabled', false) and s.get('shown', false)
+		var to := 1.0 if over else 0.0
+		var v: float = light.get(n, 0.0)
+		light[n] = to if abs(to - v) < 0.003 else v + (to - v) * min(1.0, delta * 12.0)
+
+func _st(n: String) -> Dictionary:
+	var e = el.get(n)
+	if e == null:
+		return {}
+	return window.StateOf(e)
+
+func _txt(n: String) -> String:
+	return _plain(_st(n).get('text', ''))
+
+func _plain(t: String) -> String:
+	return strip.sub(t, '', true).strip_edges()
+
+# Where an element stands, in this scene's coordinates.
+func _r(n: String) -> Rect2:
+	var e = el.get(n)
+	if e == null:
+		return Rect2()
+	return _rect_of(e)
+
+func _rect_of(e: Control) -> Rect2:
+	if not e.is_visible_in_tree():
+		return Rect2()
+	var t: Transform2D = get_global_transform().affine_inverse() * e.get_global_transform()
+	return Rect2(t.origin, e.size * t.get_scale())
+
+# An element moved so that it stands at a point of this scene, sized to fill a rectangle where one is given: its host
+# moved, the element scaled.
+func _put(e, at: Vector2, size := Vector2.ZERO):
+	if e == null:
+		return
+	var host: Control = e.get_parent()
+	if size != Vector2.ZERO and e.size.x > 0.0 and e.size.y > 0.0:
+		e.scale = size / e.size
+	var g: Vector2 = get_global_transform() * at
+	var local: Vector2 = host.get_parent().get_global_transform().affine_inverse() * g
+	host.position = local - e.position
+
+# A picture of the game's own fitted into a box, kept in proportion, about the box's middle.
+func _fit_in(e, box: Rect2):
+	if e == null or e.size.x <= 0.0 or e.size.y <= 0.0:
+		return
+	var k: float = min(box.size.x / e.size.x, box.size.y / e.size.y)
+	_put(e, box.get_center() - e.size * k / 2.0, e.size * k)
+
+# The colour a figure's text asks for by its escapes: the first of red, green or yellow in it, or the base.
+func _tone(raw: String, base: Color) -> Color:
+	var parts := raw.split(char(167))
+	for i in range(1, parts.size()):
+		var c := parts[i].substr(0, 1)
+		if c == 'R':
+			return BAD
+		if c == 'G':
+			return GOOD
+		if c == 'Y' or c == 'O':
+			return MID
+	return base
+
+func _cut(r: Rect2, cut: float) -> PackedVector2Array:
+	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y - cut),
+		Vector2(r.end.x - cut, r.end.y), Vector2(r.position.x, r.end.y)])
+
+func _width(font: Font, s: String, px: int, spacing: float) -> float:
+	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	return w + spacing * max(s.length() - 1, 0)
+
+# The largest size from px down to least at which the text, its letters spaced, fits the room.
+func _fit(font: Font, s: String, room: float, px: int, least: int, spacing := 0.0) -> int:
+	while px > least and _width(font, s, px, spacing) > room:
+		px -= 1
+	return px
+
+# Text with letters spaced, from its left, about its centre or to its right.
+func _text(font: Font, s: String, at: Vector2, px: int, colour: Color, spacing := 0.0, align := 0):
+	var x := at.x
+	if align == 1:
+		x -= _width(font, s, px, spacing) / 2.0
+	elif align == 2:
+		x -= _width(font, s, px, spacing)
+	if spacing == 0.0:
+		draw_string(font, Vector2(x, at.y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, colour)
+		return
+	for ch in s:
+		draw_string(font, Vector2(x, at.y), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, px, colour)
+		x += font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + spacing
+
+# Text cut with an ellipsis to the room it has.
+func _clip(font: Font, s: String, room: float, px: int) -> String:
+	if font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= room:
+		return s
+	var t := s
+	while t.length() > 1 and font.get_string_size(t + '...', HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		t = t.substr(0, t.length() - 1)
+	return t.strip_edges() + '...'
+
+# Lines broken at a width, for a text the scene draws itself.
+func _wrap(font: Font, s: String, room: float, px: int) -> Array:
+	var lines := []
+	for para in s.split(char(10)):
+		var line := ''
+		for word in para.split(' '):
+			var tried: String = word if line == '' else line + ' ' + word
+			if line != '' and font.get_string_size(tried, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+				lines.append(line)
+				line = word
+			else:
+				line = tried
+		lines.append(line)
+	return lines
+
+# The page's plate of iron: from past the screen's left edge to its right, open (in shadow) at its right, cut there.
+func _lay_plate(name: String, r: Rect2):
+	if not plates.has(name):
+		return
+	var p: ColorRect = plates[name]
+	var shadow := 26.0
+	p.position = r.position
+	p.size = r.size + Vector2(shadow, 0)
+	p.material.set_shader_parameter('size', p.size)
+	p.material.set_shader_parameter('open', Vector4(0, 0, 1, 0))
+	p.material.set_shader_parameter('shadow', shadow)
+	p.material.set_shader_parameter('cut', 26.0)
+	p.material.set_shader_parameter('corner', 1.0)
+
+# A section of the page: a well sunk into the iron, its head - a red index in mono and the title in stencil - and a red
+# line under the head, drawn out as the page lands.
+func _section(r: Rect2, index: String, title: String, note := '', sweep := 1.0):
+	draw_colored_polygon(_cut(r, 12.0), WELL)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 2.0)), Color(0, 0, 0, 0.5))
+	draw_line(Vector2(r.position.x, r.end.y), Vector2(r.end.x - 12.0, r.end.y), Color(1, 1, 1, 0.05), 1.0)
+	draw_rect(Rect2(r.position.x, r.position.y + 6.0, 3.0, 22.0), RED)
+	_text(mono, index, Vector2(r.position.x + 12.0, r.position.y + 23.0), 11, Color(LIT, 0.9), 1.0)
+	_text(stencil, title.to_upper(), Vector2(r.position.x + 36.0, r.position.y + 26.0), _fit(stencil, title.to_upper(), r.size.x - 48.0 - (_width(mono, note, 9, 2.0) + 20.0 if note != '' else 0.0), 22, 14, 1.5), WHITE, 1.5)
+	if note != '':
+		_text(mono, note.to_upper(), Vector2(r.end.x - 12.0, r.position.y + 22.0), 9, DIM, 2.0, 2)
+	var y := r.position.y + 34.0
+	var long := (r.size.x - 20.0) * sweep
+	draw_line(Vector2(r.position.x + 10.0, y), Vector2(r.position.x + 10.0 + long, y), Color(1, 1, 1, 0.06), 1.0)
+	draw_line(Vector2(r.position.x + 10.0, y), Vector2(r.position.x + 10.0 + min(long, 56.0), y), RED, 1.0)
+
+# A row's strip: a faint band and a line under it; warmed and marked at its left under the pointer.
+func _strip(r: Rect2, t: float):
+	draw_rect(Rect2(r.position.x, r.end.y - 1.0, r.size.x, 1.0), Color(1, 1, 1, 0.035))
+	if t > 0.01:
+		draw_rect(r, Color(0.16, 0.07, 0.06, 0.45 * t))
+		draw_rect(Rect2(r.position.x, r.position.y + 2.0, 2.0, r.size.y - 4.0), Color(LIT, t))
+
+# A recess sunk into the iron, its upper edge in shadow.
+func _recess(r: Rect2, cut := 6.0, a := 0.9):
+	draw_colored_polygon(_cut(r, cut), Color(SLOT, a))
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 2.0)), Color(0, 0, 0, 0.6))
+
+# A tile standing a little out of its well.
+func _tile(r: Rect2, cut := 7.0):
+	draw_colored_polygon(_cut(r, cut), TILE)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 1.0)), Color(1, 1, 1, 0.06))
+
+# A list's rail drawn where its bare bar takes the mouse, at the list's right edge.
+func _rail(list_name: String):
+	var e = el.get(list_name)
+	if e == null:
+		return
+	var s: Dictionary = window.StateOf(e)
+	if not s.get('scrolls', false):
+		return
+	var r := _rect_of(e)
+	var x := r.end.x + 5.0
+	draw_rect(Rect2(x, r.position.y, 3.0, r.size.y), Color(0, 0, 0, 0.5))
+	var view: float = s.get('view', 1.0)
+	var h: float = max(r.size.y * view, 18.0)
+	var y: float = r.position.y + (r.size.y - h) * float(s.get('value', 0.0))
+	draw_rect(Rect2(x, y, 3.0, h), Color(0.5, 0.5, 0.54, 0.8))
+	draw_rect(Rect2(x, y, 3.0, 2.0), LIT)
+
+# A key of iron with words: lifted and lit from below under the pointer, greyed where it may not be pressed.
+func _key(r: Rect2, label: String, t: float, off: bool, held := false, chosen := false, px := 11):
+	var lift := 1.5 * t - (1.0 if held else 0.0)
+	var k := Rect2(r.position.x, r.position.y - lift, r.size.x, r.size.y)
+	draw_colored_polygon(_cut(Rect2(k.position + Vector2(0, 2.0 + lift), k.size), 5.0), Color(0, 0, 0, 0.35))
+	var base := Color(0.095, 0.097, 0.107, 0.97)
+	if chosen:
+		base = Color(0.17, 0.075, 0.065, 0.98)
+	if off:
+		base = Color(0.06, 0.06, 0.066, 0.9)
+	draw_colored_polygon(_cut(k, 5.0), base.lerp(Color(0.15, 0.1, 0.092, 0.98), t))
+	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.05 * t))
+	if not off:
+		draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 5.0, k.end.y), Color(LIT, (0.9 if chosen else 0.18) + 0.7 * t), 1.0)
+	if label != '':
+		var size := _fit(mono, label, k.size.x - 12.0, px, 7, 1.0)
+		var col := OFF if off else (WHITE if chosen else REST.lerp(WHITE, t))
+		_text(mono, label, Vector2(k.get_center().x, k.get_center().y + size * 0.36), size, col, 1.0, 1)
+
+# A key drawn for a bare button of that name, with its own words or those given.
+func _key_for(n: String, label := '', chosen := false, px := 11):
+	var r := _r(n)
+	if r.size.x <= 0.0:
+		return
+	var s := _st(n)
+	if not s.get('shown', false):
+		return
+	var word: String = label if label != '' else _plain(s.get('text', '')).to_upper()
+	_key(r, word, light.get(n, 0.0), s.get('disabled', false), s.get('held', false), chosen, px)
+
+func _chevron(c: Vector2, pointing: float, colour: Color, w := 2.0):
+	draw_polyline(PackedVector2Array([c + Vector2(-3.0 * pointing, -6.0), c + Vector2(3.0 * pointing, 0.0), c + Vector2(-3.0 * pointing, 6.0)]), colour, w)
+
+func _vchevron(c: Vector2, up: float, colour: Color):
+	draw_polyline(PackedVector2Array([c + Vector2(-5.0, 2.5 * up), c + Vector2(0.0, -2.5 * up), c + Vector2(5.0, 2.5 * up)]), colour, 2.0)
+
+# A switch of iron: a track, red when on, its knob at the side it is set to; its words at its left.
+func _switch(n: String, label_name: String, room: float):
+	var sw := _r(n)
+	if sw.size.x <= 0.0:
+		return
+	var on: bool = _st(n).get('checked', false)
+	var t: float = light.get(n, 0.0)
+	var off: bool = _st(n).get('disabled', false)
+	var track := Rect2(sw.position.x, sw.position.y + 3.0, 40.0, 14.0)
+	draw_rect(track, Color(0.012, 0.012, 0.016, 0.95).lerp(Color(0.2, 0.05, 0.04, 0.95), 1.0 if on else 0.0))
+	draw_rect(track, Color(1, 1, 1, 0.08 + 0.2 * t), false, 1.0)
+	var knob_r := Rect2(track.position.x + (22.0 if on else 2.0), track.position.y + 2.0, 16.0, 10.0)
+	draw_rect(knob_r, OFF if off else (LIT if on else REST.lerp(WHITE, t)))
+	if label_name != '':
+		var word: String = _txt(label_name).to_upper()
+		_text(mono, word, Vector2(track.position.x - 10.0, track.position.y + 11.0), _fit(mono, word, room, 10, 6, 2.0), REST.lerp(WHITE, t), 2.0, 2)
+
+# A small iron key with a minus or a plus, for the steppers.
+func _pm(n: String, plus: bool):
+	var r := _r(n)
+	if r.size.x <= 0.0:
+		return
+	var t: float = light.get(n, 0.0)
+	var s := _st(n)
+	_key(r, '', t, s.get('disabled', false), s.get('held', false))
+	var c := r.get_center() - Vector2(0, 1.5 * t)
+	var col := REST.lerp(WHITE, t)
+	draw_line(c + Vector2(-5, 0), c + Vector2(5, 0), col, 2.0)
+	if plus:
+		draw_line(c + Vector2(0, -5), c + Vector2(0, 5), col, 2.0)
+
+func openhoi_ready(w):
+	_kit_ready(w, ['OPENHOI_LOBBY_BLACK_ICE', 'OPENHOI_BUILD_DIVISION', 'OPENHOI_BUILD_AIR', 'OPENHOI_BUILD_SHIP',
+		'OPENHOI_BUILD_BRIGADE', 'OPENHOI_BUILD_PRODUCTION', 'OPENHOI_BUILD_DESIGN', 'OPENHOI_BUILD_COMBINED',
+		'OPENHOI_BUILD_TEMPLATES', 'OPENHOI_BUILD_ORDER', 'OPENHOI_BUILD_BRIGADES', 'OPENHOI_BUILD_WINGS',
+		'OPENHOI_BUILD_SHIPS', 'OPENHOI_BUILD_SELECTED', 'OPENHOI_BUILD_TOTALS', 'OPENHOI_BUILD_CHANGE',
+		'OPENHOI_BUILD_MODELS', 'OPENHOI_BUILD_NONE', 'OPENHOI_BUILD_TYPE', 'OPENHOI_BUILD_BONUS',
+		'OPENHOI_BUILD_PRACTICALS', 'OPENHOI_BUILD_TERRAIN'])
+
+func _ready():
+	_collect(self)
+	if _owner():
+		drop = 1.0
+
+# The windows that draw the page and move it: the designer and the three builders.
+func _owner() -> bool:
+	return KIND == 'designer' or KIND == 'builder'
+
+# Those that stand on the page: the owners, the designer's table and the builders' panels.
+func _on_page() -> bool:
+	return _owner() or KIND == 'picker' or KIND == 'selected' or KIND == 'models'
+
+func _notification(what):
+	if not _owner() or what != NOTIFICATION_VISIBILITY_CHANGED or not is_visible_in_tree():
+		return
+	laid = 0
+	if motion != null:
+		motion.kill()
+	drop = 1.0
+	sweep = 0.0
+	motion = create_tween()
+	motion.tween_property(self, 'drop', 0.0, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	motion.tween_property(self, 'sweep', 1.0, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+# Where the production page stands - its scene keeps it - in the screen's coordinates.
+func _origin() -> Vector2:
+	return Engine.get_meta('bi_prod_origin', Vector2(0, 97))
+
+func _right() -> float:
+	return get_viewport_rect().size.x - RIGHT_ROOM - _origin().x
+
+func _foot() -> float:
+	return get_viewport_rect().size.y - _origin().y - 17.0
+
+func _process(delta):
+	if window == null or not is_visible_in_tree():
+		return
+	if _on_page():
+		# This scene's own coordinates are the page's, as the page drops.
+		var lowered: float = drop * (_foot() + 60.0) if _owner() else Engine.get_meta('bi_build_drop', 0.0)
+		if _owner():
+			Engine.set_meta('bi_build_drop', lowered)
+		global_position = _origin() - Vector2(0, lowered)
+	var view := get_viewport_rect().size
+	if view != last_view:
+		last_view = view
+		laid = 0
+	if laid < 12:
+		laid += 1
+		_lay_out()
+	_ease_lights(delta)
+	if KIND == 'picker' or KIND == 'builder':
+		_publish_table()
+	if KIND == 'designer':
+		Engine.set_meta('bi_build_picked', '')
+	if KIND == 'row' and _pinned():
+		Engine.set_meta('bi_build_picked', _txt('name'))
+	queue_redraw()
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The page's parts, in its coordinates.
+
+func _table_rect() -> Rect2:
+	return Rect2(M, TOP + TB + 12.0, _right() - 2.0 * M, _foot() - (TOP + TB + 12.0))
+
+func _order_rect() -> Rect2:
+	return Rect2(_right() - M - OW, TOP, OW, TB)
+
+# The designer's top band: the division, its combined arms, the templates, the order.
+func _division_rect() -> Rect2:
+	var o := _order_rect()
+	return Rect2(M, TOP, o.position.x - 3.0 * GAP - CAW - TW - M, TB)
+
+func _combined_rect() -> Rect2:
+	var d := _division_rect()
+	return Rect2(d.end.x + GAP, TOP, CAW, TB)
+
+func _templates_rect() -> Rect2:
+	var c := _combined_rect()
+	return Rect2(c.end.x + GAP, TOP, TW, TB)
+
+# A builder's top band: the type picked, the order.
+func _picked_rect() -> Rect2:
+	var o := _order_rect()
+	return Rect2(M, TOP, o.position.x - GAP - M, TB)
+
+# The table's columns: the name's, then one a figure, as wide as the table lets them be.
+func _pitch() -> float:
+	var t := _table_rect()
+	var w := t.size.x - 24.0 - 10.0
+	return clampf((w - NAME_W) / max(SORTS.size(), 1), PITCH_LEAST, PITCH_MOST)
+
+func _column_x(i: int) -> float:
+	var t := _table_rect()
+	return t.position.x + 12.0 + NAME_W + _pitch() * (i + 0.5)
+
+func _publish_table():
+	var cols := {}
+	var g := get_global_transform()
+	for i in range(SORTS.size()):
+		cols[SORTS[i]] = (g * Vector2(_column_x(i), 0)).x
+	Engine.set_meta('bi_build_cols', cols)
+	var t := _table_rect()
+	Engine.set_meta('bi_build_pin', Rect2(g * Vector2(t.position.x + 12.0, t.position.y + 72.0), Vector2(t.size.x - 34.0, ROW_H)))
+
+# The type picked, as the builder's panel says it (the panel's scene tells it): the table lights its row.
+func _picked_name() -> String:
+	return Engine.get_meta('bi_build_picked', '')
+
+# Whether this row is the builder's picked line, pinned under the table's heads (its list is stats_pos).
+var pinned_known := false
+var is_pinned := false
+func _pinned() -> bool:
+	if not pinned_known:
+		pinned_known = true
+		var p = window.get_parent()
+		while p != null:
+			if String(p.name) == 'stats_pos':
+				is_pinned = true
+				break
+			p = p.get_parent()
+	return is_pinned
+
+# A row's width, its list's: the first parent wide enough to be the list, less its rail's room.
+func _list_width() -> float:
+	var p = window.get_parent()
+	while p != null and p is Control and p.size.x < 120.0:
+		p = p.get_parent()
+	if p is Control:
+		return p.size.x - 4.0
+	return row_w
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Laying out.
+
+func _lay_out():
+	match KIND:
+		'designer': _lay_designer()
+		'picker': _lay_picker()
+		'builder': _lay_builder()
+		'selected': _lay_selected()
+		'models': _lay_models()
+		'row':
+			row_w = _list_width()
+			_put(el.get('select'), Vector2(0, 0), Vector2(row_w, ROW_H))
+			var ct = el.get('counter_type')
+			if ct != null:
+				_put(ct, Vector2(26, 15) - ct.size / 2.0)
+		'design':
+			row_w = _list_width()
+			var dt = el.get('counter_type')
+			if dt != null:
+				_put(dt, Vector2(26, 15) - dt.size / 2.0)
+			_put(el.get('cancel'), Vector2(row_w - 28.0, 4), Vector2(22, 22))
+		'model':
+			row_w = _list_width()
+			_put(el.get('select'), Vector2(row_w - 96.0, 7), Vector2(92, 26))
+		'choice':
+			row_w = _list_width()
+			_put(el.get('change'), Vector2(0, 0), Vector2(row_w, 72))
+
+# The header: the back key at the right.
+func _lay_header():
+	_put(el.get('cancel'), Vector2(_right() - M - 190.0, 20.0), Vector2(190, 34))
+
+# The order's column: serial and parallel as steppers, three figures as tiles, the practicals, a switch, Start.
+func _lay_order():
+	var r := _order_rect()
+	var x := r.position.x + 12.0
+	var w := r.size.x - 24.0
+	for row in [['serial_minus', 'serial_plus', r.position.y + 44.0], ['parallel_minus', 'parallell_plus', r.position.y + 78.0]]:
+		_put(el.get(row[0]), Vector2(x + w - 124.0, row[2]), Vector2(30, 28))
+		_put(el.get(row[1]), Vector2(x + w - 30.0, row[2]), Vector2(30, 28))
+	var tw := (w - 16.0) / 3.0
+	var y := r.position.y + 116.0
+	for i in range(3):
+		var n: String = ['build_time', 'ic_cost', 'mp_cost'][i]
+		_put(el.get(n + '_value'), Vector2(x + i * (tw + 8.0) + 8.0, y + 20.0), Vector2(tw - 16.0, 26))
+	var box = el.get('on_complete_box')
+	if box != null:
+		box.size = Vector2(w - 120.0, 50)
+		_put(box, Vector2(x + 116.0, r.position.y + 174.0))
+	_fit_in(el.get('on_complete_icon'), Rect2(x + 116.0, r.position.y + 176.0, 40, 40))
+	for n in ['as_reserves', 'add_cag']:
+		_put(el.get(n), Vector2(x + w - 40.0, r.position.y + 238.0), Vector2(40, 20))
+	_put(el.get('accept'), Vector2(x, r.end.y - 58.0), Vector2(w, 46))
+
+func _lay_designer():
+	_lay_header()
+	_lay_order()
+	var d := _division_rect()
+	_fit_in(el.get('selected_photo'), Rect2(d.position.x + 12.0, TOP + 44.0, 200, 136))
+	_fit_in(el.get('terrainbonus'), Rect2(d.position.x + 12.0, TOP + 246.0, 28, 28))
+	var dl = el.get('brigade_queue')
+	if dl != null:
+		_put(dl, Vector2(d.position.x + 224.0, TOP + 72.0))
+		dl.Resize(Vector2(d.size.x - 236.0 - 10.0, TB - 72.0 - 12.0))
+	# Combined arms: the five groups' indicators in rows, the bonus at the foot.
+	var c := _combined_rect()
+	for g in range(CA_GROUPS.size()):
+		var y := TOP + 56.0 + g * 48.0
+		for k in range(CA_GROUPS[g][1], CA_GROUPS[g][2] + 1):
+			var i: int = k - int(CA_GROUPS[g][1])
+			_fit_in(el.get('combined_arms_indicator_' + str(k)), Rect2(c.position.x + 116.0 + i * 34.0, y, 30, 30))
+	# Templates: twelve keys in two columns, save under them.
+	var t := _templates_rect()
+	var kw := (t.size.x - 24.0 - 8.0) / 2.0
+	for i in range(12):
+		_put(el.get('divdesign_button' + str(i + 1)), Vector2(t.position.x + 12.0 + (i % 2) * (kw + 8.0), TOP + 44.0 + (i / 2) * 36.0), Vector2(kw, 30))
+	_put(el.get('save_template'), Vector2(t.position.x + 12.0, TOP + TB - 46.0), Vector2(t.size.x - 24.0, 32))
+
+func _lay_picker():
+	var t := _table_rect()
+	var hy := t.position.y + 42.0
+	_put(el.get('sort_prio'), Vector2(t.position.x + 12.0 + 48.0, hy), Vector2(22, 22))
+	for i in range(SORTS.size()):
+		_fit_in(el.get('sort_' + SORTS[i]), Rect2(_column_x(i) - 11.0, hy, 22, 22))
+	var q = el.get('queue')
+	if q != null:
+		_put(q, Vector2(t.position.x + 12.0, t.position.y + 110.0))
+		q.Resize(Vector2(t.size.x - 24.0 - 10.0, _foot() - 8.0 - (t.position.y + 110.0)))
+
+func _lay_builder():
+	_lay_header()
+	_lay_order()
+	_lay_picker()
+
+# A builder's panel: the picture, the name, the words or the equipment; the picked line pinned in the table.
+func _lay_selected():
+	var p := _picked_rect()
+	for n in ['selected_ship_photo', 'selected_plane_photo', 'selected_brigade_photo']:
+		_fit_in(el.get(n), Rect2(p.position.x + 12.0, TOP + 44.0, PHOTO.x, PHOTO.y))
+	var x := p.position.x + 12.0 + PHOTO.x + 16.0
+	var w := p.end.x - 12.0 - x
+	for n in ['selected_plane_desc_list', 'selected_brigade_description_list', 'models']:
+		var l = el.get(n)
+		if l != null:
+			_put(l, Vector2(x, TOP + 96.0))
+			l.Resize(Vector2(w - 10.0, TB - 96.0 - 12.0))
+	_put(el.get('selected_brigade_description'), Vector2(x, TOP + 96.0), Vector2(w, TB - 108.0))
+	var s = el.get('stats_pos')
+	if s != null:
+		var t := _table_rect()
+		_put(s, Vector2(t.position.x + 12.0, t.position.y + 72.0))
+		s.Resize(Vector2(t.size.x - 34.0, ROW_H))
+
+# A slot's equipment to choose from, over the panel's right part.
+func _lay_models():
+	var p := _picked_rect()
+	var x := p.position.x + 12.0 + PHOTO.x + 16.0
+	var r := Rect2(x - 8.0, TOP + 38.0, p.end.x - x, TB - 46.0)
+	_put(el.get('back_button'), Vector2(r.end.x - 130.0, r.position.y + 8.0), Vector2(120, 28))
+	var l = el.get('list')
+	if l != null:
+		_put(l, Vector2(r.position.x + 10.0, r.position.y + 46.0))
+		l.Resize(Vector2(r.size.x - 30.0, r.size.y - 54.0))
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Drawing.
+
+func _draw():
+	if window == null:
+		return
+	match KIND:
+		'designer': _draw_designer()
+		'picker': _draw_table_over()
+		'builder': _draw_builder()
+		'selected': _draw_selected()
+		'models': _draw_models()
+		'row': _draw_row()
+		'design': _draw_design()
+		'model': _draw_model()
+		'choice': _draw_choice()
+		'desc':
+			var line: String = _txt('selected_plane_description')
+			_text(text_font, _clip(text_font, line, _list_width() - 8.0, 15), Vector2(2, 16), 15, REST)
+
+func _draw_page(title: String):
+	var right := _right()
+	_lay_plate('Page', Rect2(-EDGE, -4.0, right + EDGE, _foot() + 40.0))
+	_text(mono, words['OPENHOI_LOBBY_BLACK_ICE'] + '  /  ' + words['OPENHOI_BUILD_PRODUCTION'].to_upper(), Vector2(28, 26), 11, DIM, 4.0)
+	_text(stencil, title.to_upper(), Vector2(26, 66), 44, WHITE, 2.0)
+	draw_line(Vector2(28, 74), Vector2(28 + 64.0 * sweep, 74), RED, 2.0)
+	# Back to the production page.
+	var cr := _r('cancel')
+	if cr.size.x > 0.0:
+		var t: float = light.get('cancel', 0.0)
+		_key(cr, '', t, false, _st('cancel').get('held', false))
+		var lift := 1.5 * t
+		_chevron(Vector2(cr.position.x + 18.0, cr.get_center().y - lift), -1.0, REST.lerp(LIT, t))
+		var back: String = words['OPENHOI_BUILD_PRODUCTION'].to_upper()
+		_text(mono, back, Vector2(cr.position.x + 34.0, cr.get_center().y + 4.5 - lift), _fit(mono, back, cr.size.x - 44.0, 13, 8, 2.0), REST.lerp(WHITE, t), 2.0)
+
+func _draw_order(index: String):
+	var r := _order_rect()
+	_section(r, index, words['OPENHOI_BUILD_ORDER'], '', sweep)
+	var x := r.position.x + 12.0
+	var w := r.size.x - 24.0
+	for row in [['serial_label', 'serial_value', 'serial_minus', 'serial_plus', r.position.y + 44.0],
+			['paralell_label', 'paralell_value', 'parallel_minus', 'parallell_plus', r.position.y + 78.0]]:
+		var y: float = row[4]
+		var lw: String = _txt(row[0]).to_upper()
+		_text(mono, lw, Vector2(x + 2.0, y + 19.0), _fit(mono, lw, w - 140.0, 12, 8, 2.0), REST, 2.0)
+		_recess(Rect2(x + w - 92.0, y, 60.0, 28.0), 4.0)
+		_text(mono, _txt(row[1]), Vector2(x + w - 62.0, y + 20.0), 16, WHITE, 0.5, 1)
+		_pm(row[2], false)
+		_pm(row[3], true)
+	# The build time, the IC and the manpower as tiles; the IC's edge lit as the order can be paid for.
+	var lamp := DIM
+	for i in range(LIGHTS.size()):
+		if _st(LIGHTS[i]).get('shown', false):
+			lamp = [GOOD, MID, BAD][i]
+	var tw := (w - 16.0) / 3.0
+	var y2 := r.position.y + 116.0
+	for i in range(3):
+		var n: String = ['build_time', 'ic_cost', 'mp_cost'][i]
+		var t := Rect2(x + i * (tw + 8.0), y2, tw, 50.0)
+		_tile(t)
+		if i == 1:
+			draw_rect(Rect2(t.position.x, t.position.y + 5.0, 3.0, t.size.y - 10.0), lamp)
+		var lw2: String = _txt(n + '_label').to_upper()
+		_text(mono, lw2, Vector2(t.position.x + 10.0, t.position.y + 15.0), _fit(mono, lw2, tw - 16.0, 9, 6, 1.5), DIM, 1.5)
+		var raw: String = _st(n + '_value').get('text', '')
+		var fig := _plain(raw)
+		_text(mono, fig, Vector2(t.position.x + 10.0, t.position.y + 39.0), _fit(mono, fig, tw - 16.0, 18, 10, 0.5), _tone(raw, WHITE), 0.5)
+	# What building it teaches: the practicals gained.
+	var py := r.position.y + 174.0
+	var pw: String = words['OPENHOI_BUILD_PRACTICALS'].to_upper()
+	_text(mono, pw, Vector2(x + 2.0, py + 18.0), _fit(mono, pw, 104.0, 10, 7, 2.0), DIM, 2.0)
+	_recess(Rect2(x + 110.0, py - 2.0, w - 110.0, 54.0), 6.0, 0.55)
+	var imp: String = _txt('on_complete_impact')
+	if imp != '' and _r('on_complete_icon').size.x > 0.0:
+		_text(mono, imp, Vector2(x + 166.0, py + 30.0), 16, GOOD, 0.5)
+	# The reserves or the carrier's air groups.
+	for pair in [['as_reserves', 'reserves_label'], ['add_cag', 'add_cag_label']]:
+		if el.has(pair[0]):
+			draw_line(Vector2(x, r.position.y + 230.0), Vector2(x + w, r.position.y + 230.0), Color(1, 1, 1, 0.05), 1.0)
+			_switch(pair[0], pair[1], w - 60.0)
+	# Start production: a red plate.
+	var ar := _r('accept')
+	if ar.size.x > 0.0:
+		var s := _st('accept')
+		var t2: float = light.get('accept', 0.0)
+		var off: bool = s.get('disabled', false)
+		var lift := 2.0 * t2 - (1.0 if s.get('held', false) else 0.0)
+		var k := Rect2(ar.position.x, ar.position.y - lift, ar.size.x, ar.size.y)
+		draw_colored_polygon(_cut(Rect2(k.position + Vector2(0, 3.0 + lift), k.size), 10.0), Color(0, 0, 0, 0.45))
+		var base := Color(0.07, 0.07, 0.075, 0.95) if off else Color(0.42, 0.06, 0.045, 0.98).lerp(Color(0.62, 0.09, 0.06, 0.99), t2)
+		draw_colored_polygon(_cut(k, 10.0), base)
+		draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.12 + 0.1 * t2))
+		for j in range(5):
+			draw_rect(Rect2(k.position.x, k.end.y - 5.0 - j * 4.0, k.size.x - 10.0, 4.0), Color(1.0, 0.36, 0.12, (0.04 + 0.06 * t2) * (1.0 - j / 5.0)))
+		var word: String = _plain(s.get('text', '')).to_upper()
+		_text(stencil, word, Vector2(k.get_center().x, k.get_center().y + 9.0), _fit(stencil, word, k.size.x - 40.0, 24, 14, 2.0), OFF if off else WHITE, 2.0, 1)
+
+func _draw_designer():
+	_draw_page(words['OPENHOI_BUILD_DIVISION'])
+	var d := _division_rect()
+	_section(d, '01', words['OPENHOI_BUILD_DESIGN'], '', sweep)
+	_recess(Rect2(d.position.x + 12.0, TOP + 44.0, 200.0, 136.0), 8.0, 0.7)
+	# How many brigades of how many allowed, over the division's list.
+	var size: String = _txt('size_value')
+	var allowed: String = _txt('allowed_value')
+	var bw: String = words['OPENHOI_BUILD_BRIGADES'].to_upper()
+	_text(mono, bw, Vector2(d.position.x + 226.0, TOP + 62.0), 10, DIM, 2.0)
+	_text(mono, size + ' / ' + allowed, Vector2(d.end.x - 14.0, TOP + 63.0), 16, WHITE, 0.5, 2)
+	_rail('brigade_queue')
+	var tn: String = _txt('terrainbonusname')
+	if tn != '':
+		_text(mono, tn.to_upper(), Vector2(d.position.x + 48.0, TOP + 265.0), 11, REST, 2.0)
+	# Combined arms.
+	var c := _combined_rect()
+	_section(c, '02', words['OPENHOI_BUILD_COMBINED'], '', sweep)
+	for g in range(CA_GROUPS.size()):
+		var y := TOP + 56.0 + g * 48.0
+		var gw: String = _txt(CA_GROUPS[g][0]).to_upper()
+		_text(mono, gw, Vector2(c.position.x + 12.0, y + 19.0), _fit(mono, gw, 98.0, 9, 6, 1.5), DIM, 1.5)
+		draw_line(Vector2(c.position.x + 12.0, y + 38.0), Vector2(c.end.x - 12.0, y + 38.0), Color(1, 1, 1, 0.035), 1.0)
+	var bonus_raw: String = _st('combined_arms_bonus_value').get('text', '')
+	var bonus := _plain(bonus_raw)
+	_text(mono, words['OPENHOI_BUILD_BONUS'].to_upper(), Vector2(c.position.x + 12.0, TOP + TB - 16.0), 9, DIM, 2.0)
+	_text(stencil, bonus, Vector2(c.end.x - 14.0, TOP + TB - 12.0), 28, _tone(bonus_raw, WHITE), 1.0, 2)
+	# Templates.
+	var t := _templates_rect()
+	_section(t, '03', words['OPENHOI_BUILD_TEMPLATES'], '', sweep)
+	for i in range(12):
+		var n := 'divdesign_button' + str(i + 1)
+		var s := _st(n)
+		var word: String = _plain(s.get('text', ''))
+		var r := _r(n)
+		if r.size.x <= 0.0:
+			continue
+		var tt: float = light.get(n, 0.0)
+		var empty := word == '' or word.begins_with('PW_TEMPLATE') or word.begins_with('Template')
+		_key(r, '', tt, s.get('disabled', false), s.get('held', false))
+		var lift := 1.5 * tt - (1.0 if s.get('held', false) else 0.0)
+		_text(text_font, _clip(text_font, word, r.size.x - 16.0, 14), Vector2(r.position.x + 8.0, r.get_center().y + 5.0 - lift), 14, DIM if empty else REST.lerp(WHITE, tt))
+	_key_for('save_template', '', true)
+	_draw_order('04')
+	_draw_table(words['OPENHOI_BUILD_BRIGADES'], '05')
+	# The division's totals on the table's pinned line, under the columns' heads.
+	if Engine.has_meta('bi_build_pin'):
+		var pin: Rect2 = Engine.get_meta('bi_build_pin')
+		var inv := get_global_transform().affine_inverse()
+		var at: Vector2 = inv * pin.position
+		var line := Rect2(at, pin.size)
+		draw_rect(line, Color(0.16, 0.07, 0.06, 0.55))
+		draw_rect(Rect2(line.position.x, line.position.y, 3.0, line.size.y), LIT)
+		var lw: String = (_txt('Div stats') if el.has('Div stats') else words['OPENHOI_BUILD_TOTALS']).to_upper()
+		_text(mono, lw, Vector2(line.position.x + 14.0, line.position.y + 20.0), _fit(mono, lw, NAME_W - 24.0, 11, 8, 2.0), WHITE, 2.0)
+		var cols: Dictionary = Engine.get_meta('bi_build_cols', {})
+		for n in TOTALS:
+			if not cols.has(n):
+				continue
+			var x: float = (inv * Vector2(cols[n], 0)).x
+			var raw: String = _st(n + '_value').get('text', '')
+			var fig := _plain(raw)
+			_text(mono, fig, Vector2(x, line.position.y + 20.0), _fit(mono, fig, _pitch() - 4.0, 12, 8), _tone(raw, WHITE), 0.0, 1)
+
+func _draw_builder():
+	var title: String = words['OPENHOI_BUILD_BRIGADE']
+	var table: String = words['OPENHOI_BUILD_BRIGADES']
+	if TYPE == 'air':
+		title = words['OPENHOI_BUILD_AIR']
+		table = words['OPENHOI_BUILD_WINGS']
+	elif TYPE == 'ship':
+		title = words['OPENHOI_BUILD_SHIP']
+		table = words['OPENHOI_BUILD_SHIPS']
+	_draw_page(title)
+	var p := _picked_rect()
+	_section(p, '01', words['OPENHOI_BUILD_SELECTED'], '', sweep)
+	_recess(Rect2(p.position.x + 12.0, TOP + 44.0, PHOTO.x, PHOTO.y), 8.0, 0.7)
+	_draw_order('02')
+	_draw_table(table, '03')
+
+# The table: its well, the columns' bands, the pinned line's recess; drawn by the page's owner, under the rows.
+func _draw_table(title: String, index: String):
+	var t := _table_rect()
+	_section(t, index, title, '', sweep)
+	var hy := t.position.y + 42.0
+	_text(mono, words['OPENHOI_BUILD_TYPE'].to_upper(), Vector2(t.position.x + 12.0 + 76.0, hy + 16.0), 10, DIM, 2.0)
+	if KIND == 'builder':
+		_draw_heads_light()
+	for i in range(SORTS.size()):
+		if i % 2 == 1:
+			draw_rect(Rect2(_column_x(i) - _pitch() / 2.0, hy + 30.0, _pitch(), t.end.y - hy - 40.0), Color(1, 1, 1, 0.018))
+	draw_line(Vector2(t.position.x + 12.0, hy + 28.0), Vector2(t.end.x - 22.0, hy + 28.0), Color(1, 1, 1, 0.06), 1.0)
+	var pin := Rect2(t.position.x + 12.0, t.position.y + 72.0, t.size.x - 34.0, ROW_H)
+	draw_rect(pin.grow(2.0), Color(SLOT, 0.8))
+	if KIND == 'builder' and _picked_name() == '':
+		_text(mono, words['OPENHOI_BUILD_NONE'].to_upper(), Vector2(pin.position.x + 14.0, pin.position.y + 20.0), 10, DIM, 2.0)
+	_rail('queue')
+
+# The heads under the pointer lit, the column's band under them: drawn by whichever window holds the heads.
+func _draw_heads_light():
+	var hy := _table_rect().position.y + 42.0
+	for i in range(SORTS.size()):
+		var tt: float = light.get('sort_' + SORTS[i], 0.0)
+		if tt > 0.01:
+			var x := _column_x(i)
+			draw_rect(Rect2(x - _pitch() / 2.0 + 1.0, hy - 4.0, _pitch() - 2.0, 30.0), Color(0.16, 0.07, 0.06, 0.6 * tt))
+			draw_rect(Rect2(x - _pitch() / 2.0 + 1.0, hy + 25.0, _pitch() - 2.0, 1.0), Color(LIT, tt))
+
+# The designer's table window, over the designer's page: the heads' light and the list's rail.
+func _draw_table_over():
+	_draw_heads_light()
+	_rail('queue')
+
+# The panel of the type picked: its name large, its picture framed.
+func _draw_selected():
+	var p := _picked_rect()
+	var x := p.position.x + 12.0 + PHOTO.x + 16.0
+	for n in ['selected_ship_label', 'selected_plane_label', 'selected_brigade_label']:
+		if el.has(n):
+			var name: String = _txt(n).to_upper()
+			if name == '':
+				name = words['OPENHOI_BUILD_NONE'].to_upper()
+				_text(mono, name, Vector2(x, TOP + 66.0), _fit(mono, name, p.end.x - 12.0 - x, 12, 8, 2.0), DIM, 2.0)
+			else:
+				_text(stencil, name, Vector2(x, TOP + 70.0), _fit(stencil, name, p.end.x - 12.0 - x, 28, 16, 1.5), WHITE, 1.5)
+	if el.has('models'):
+		_text(mono, words['OPENHOI_BUILD_MODELS'].to_upper(), Vector2(x, TOP + 90.0), 9, DIM, 2.0)
+		_rail('models')
+	for n in ['selected_plane_desc_list', 'selected_brigade_description_list']:
+		_rail(n)
+	if el.has('selected_brigade_description'):
+		_draw_lines(_st('selected_brigade_description').get('text', ''), Rect2(x, TOP + 96.0, p.end.x - 12.0 - x, TB - 108.0))
+
+# Lines of 'what : how far', in as many columns as the room takes: the name dim, the level in the colour it is written in,
+# none greyed.
+func _draw_lines(raw: String, r: Rect2):
+	var lines := []
+	for l in raw.split(char(10)):
+		if _plain(l) != '':
+			lines.append(l)
+	if lines.is_empty():
+		return
+	var step := 16.0
+	var per := int(max(1.0, floor(r.size.y / step)))
+	var cols := int(ceil(lines.size() / float(per)))
+	var cw: float = r.size.x / max(cols, 1)
+	for i in range(lines.size()):
+		var at := Vector2(r.position.x + (i / per) * cw, r.position.y + 12.0 + (i % per) * step)
+		var line: String = lines[i]
+		var cut := line.find(' : ')
+		var name := _plain(line.substr(0, cut)) if cut >= 0 else _plain(line)
+		var value := _plain(line.substr(cut + 3)) if cut >= 0 else ''
+		var vcol := _tone(line.substr(cut + 3), REST) if cut >= 0 else REST
+		if value == 'No':
+			vcol = OFF
+		var vw := _width(mono, value, 11, 0.0)
+		_text(text_font, _clip(text_font, name, cw - vw - 22.0, 13), at, 13, DIM.lerp(REST, 0.4))
+		_text(mono, value, Vector2(at.x + cw - 12.0, at.y), 11, vcol, 0.0, 2)
+
+func _draw_models():
+	var p := _picked_rect()
+	var x := p.position.x + 12.0 + PHOTO.x + 16.0
+	var r := Rect2(x - 8.0, TOP + 38.0, p.end.x - x, TB - 46.0)
+	draw_colored_polygon(_cut(Rect2(r.position + Vector2(0, 4), r.size), 10.0), Color(0, 0, 0, 0.5))
+	draw_colored_polygon(_cut(r, 10.0), Color(0.06, 0.062, 0.07, 0.99))
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 1.0)), Color(1, 1, 1, 0.08))
+	draw_rect(Rect2(r.position.x, r.position.y + 8.0, 3.0, 22.0), RED)
+	var name: String = _txt('name').to_upper()
+	_text(stencil, name, Vector2(r.position.x + 14.0, r.position.y + 29.0), _fit(stencil, name, r.size.x - 170.0, 22, 13, 1.5), WHITE, 1.5)
+	_key_for('back_button')
+	_rail('list')
+
+# A table's row: its counter, its name, its figures under the columns' heads; the picked one lit.
+func _draw_row():
+	var w := row_w
+	var row := Rect2(0, 0, w, ROW_H)
+	var name: String = _txt('name')
+	var picked: bool = _pinned() or (name != '' and name == Engine.get_meta('bi_build_picked', ''))
+	var t: float = light.get('select', 0.0)
+	if picked:
+		draw_rect(row, Color(0.17, 0.065, 0.055, 0.6))
+		draw_rect(Rect2(0, 0, 3, ROW_H), LIT)
+	_strip(row, t if not picked else 0.0)
+	_text(text_font, _clip(text_font, name, NAME_W - 64.0, 15), Vector2(52, 20), 15, WHITE if picked else REST.lerp(WHITE, t))
+	var cols: Dictionary = Engine.get_meta('bi_build_cols', {})
+	var inv := get_global_transform().affine_inverse()
+	var pitch: float = PITCH_MOST
+	if cols.size() > 1:
+		var xs := cols.values()
+		xs.sort()
+		pitch = float(xs[1]) - float(xs[0])
+	for n in el:
+		if not cols.has(n):
+			continue
+		var raw: String = _st(n).get('text', '')
+		var fig := _plain(raw)
+		if fig == '':
+			continue
+		var x: float = (inv * Vector2(cols[n], 0)).x
+		_text(mono, fig, Vector2(x, 20), _fit(mono, fig, pitch - 4.0, 12, 8), _tone(raw, REST.lerp(WHITE, max(t, 1.0 if picked else 0.0))), 0.0, 1)
+
+func _draw_design():
+	var w := row_w
+	var t: float = light.get('cancel', 0.0)
+	_strip(Rect2(0, 0, w, ROW_H), t * 0.6)
+	_text(text_font, _clip(text_font, _txt('name'), w - 96.0, 15), Vector2(52, 20), 15, REST.lerp(WHITE, t))
+	var xr := _r('cancel')
+	if xr.size.x > 0.0:
+		_key(xr, '', t, false, _st('cancel').get('held', false))
+		var c := xr.get_center() - Vector2(0, 1.5 * t)
+		var xc := Color(BAD, 0.7).lerp(LIT.lightened(0.2), t)
+		draw_line(c + Vector2(-4.5, -4.5), c + Vector2(4.5, 4.5), xc, 2.0)
+		draw_line(c + Vector2(-4.5, 4.5), c + Vector2(4.5, -4.5), xc, 2.0)
+
+func _draw_model():
+	var w := row_w
+	var t: float = light.get('select', 0.0)
+	_strip(Rect2(0, 0, w, 40), t * 0.5)
+	var title: String = _txt('title').to_upper()
+	_text(mono, _clip(mono, title, w - 116.0, 9), Vector2(8, 14), 9, DIM, 1.5)
+	_text(text_font, _clip(text_font, _txt('name'), w - 116.0, 15), Vector2(8, 33), 15, REST.lerp(WHITE, t))
+	_key_for('select', words['OPENHOI_BUILD_CHANGE'].to_upper())
+
+func _draw_choice():
+	var w := row_w
+	var t: float = light.get('change', 0.0)
+	var current: bool = _st('current_model').get('shown', false)
+	var row := Rect2(0, 0, w, 72)
+	if current:
+		draw_rect(row, Color(0.17, 0.065, 0.055, 0.6))
+		draw_rect(Rect2(0, 2, 3, 68), LIT)
+	_strip(row, t if not current else 0.0)
+	_text(text_font, _clip(text_font, _txt('name'), w - 20.0, 15), Vector2(12, 20), 15, WHITE if current else REST.lerp(WHITE, t))
+	var raw: String = _st('effect').get('text', '')
+	var lines := _wrap(text_font, _plain(raw), w - 24.0, 13)
+	for i in range(min(lines.size(), 3)):
+		_text(text_font, lines[i], Vector2(12, 38.0 + i * 15.0), 13, DIM.lerp(REST, 0.5))
+"
+
+[node name="Window" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = SubResource("GDScript_build")
+
+
+[node name="Page" type="ColorRect" parent="."]
+layout_mode = 0
+mouse_filter = 0
+show_behind_parent = true
+color = Color(1, 1, 1, 1)
+metadata/plate = true
+
+[node name="build_time_label" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="build_time_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="ic_cost_label" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="ic_cost_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="mp_cost_label" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="mp_cost_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="serial_label" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="serial_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="serial_minus" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="serial_plus" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="paralell_label" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="paralell_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="parallel_minus" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="parallell_plus" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="accept" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="cancel" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="selected_brigade_green" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="selected_brigade_orange" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="selected_brigade_red" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="practicals" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="divdesign_button1" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="divdesign_button2" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="divdesign_button3" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="divdesign_button4" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="divdesign_button5" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="divdesign_button6" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="divdesign_button7" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="divdesign_button8" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="divdesign_button9" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="divdesign_button10" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="divdesign_button11" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="divdesign_button12" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="save_template" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="size_label" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="size_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="allowed_label" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="allowed_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="Div stats" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="combined_arms" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="ca_headquarters" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="ca_manoeuvre" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="ca_fire_support" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="ca_support" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="ca_battlegroups" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="combined_arms_bonus_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="as_reserves" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="reserves_label" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="terrainbonusname" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="str_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="org_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="cw_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="sa_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="ha_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="piercing_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="armored_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="aa_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="def_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="tou_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="ad_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="sof_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="speed_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="sup_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="sc_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="fc_value" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="combined_arms_indicator_1" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_2" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_3" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_4" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_5" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_6" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_7" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_8" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_9" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_10" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_11" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_12" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_13" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_14" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_15" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_16" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_17" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_18" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="combined_arms_indicator_19" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="selected_photo" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="terrainbonus" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+
+[node name="brigade_queue" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+metadata/openhoi_bar = "bare"
+
+[node name="on_complete_box" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+metadata/openhoi_size = Vector2(236, 50)
