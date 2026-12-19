@@ -14,6 +14,9 @@ script/source = "extends Control
 # with everything on them - the options' windows taken in too - into a view of their own (rails_view), shown by two
 # displays through a perspective (Shader_lean), the pointer's events traced back through it into the view. They sway a
 # little as the map's camera moves, turning further and drifting behind it, and settle as it stops.
+# The major nations' shields the engine lays over the map, beside this window under its node Shields, are left there
+# unseen - their presses and tooltips the engine's - and stood in for by their flags waving on staffs in a rack of iron,
+# each nation's tag under its flag, the one under the pointer lifting over a red lamp, the chosen one marked.
 
 const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
 const MONO := 'gfx/fonts/bi_mono.ttf'
@@ -49,6 +52,11 @@ var taken := {}             # the options' windows taken into the view
 var looking := 0            # frames spent looking for them
 var cam_last := Vector3.ZERO
 var sway := Vector2.ZERO    # the map's motion as the slabs feel it
+var flags := []             # a waving flag for each of the major shields
+var standards := []         # each shown: [rect, light, tag, chosen]
+var flag_light := {}
+var flag_over := {}
+var flag_shader: Shader
 
 func openhoi_ready(w):
 	window = w
@@ -84,6 +92,7 @@ func _ready():
 	left_face.draw.connect(_draw_left)
 	right_face.draw.connect(_draw_right)
 	$frontend_selected_scenario_bg/head_face.draw.connect(_draw_head)
+	$standards/standards_face.draw.connect(_draw_standards)
 	# Played once unheard as the scene is made: a sound's first playback holds the frame for a moment.
 	if lift_sound.stream != null:
 		lift_sound.volume_db = -80.0
@@ -108,6 +117,7 @@ func _process(delta):
 	_take_in()
 	_lean(delta)
 	_arrive()
+	_standards(delta)
 	var veil: ColorRect = $veil
 	veil.material.set_shader_parameter('size', size)
 	$embers_left.position = Vector2(LEFT_W + 50.0, size.y + 6.0)
@@ -249,6 +259,106 @@ func _arrive():
 	var come := minf(l, r) if left.visible and right.visible else 0.0
 	for node in [$veil, $embers_left, $embers_right]:
 		node.modulate.a = come
+
+func _chosen_tag() -> String:
+	var host = window.FindSceneNode('singleplayer')
+	if host == null or host.get_child_count() == 0 or not host.get_child(0).has_method('State'):
+		return ''
+	return String(host.get_child(0).State('player_shield').get('country', ''))
+
+func _standards(delta):
+	var holder = null
+	if window.get_parent() != null:
+		holder = window.get_parent().get_node_or_null('Shields')
+	var shields := []
+	if holder != null and holder.is_visible_in_tree():
+		for c in holder.get_children():
+			if c is Control and c.visible:
+				shields.append(c)
+	if flag_shader == null:
+		flag_shader = $flag_holder.material.shader
+	while flags.size() < shields.size():
+		var flag := TextureRect.new()
+		flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		flag.stretch_mode = TextureRect.STRETCH_SCALE
+		flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var m := ShaderMaterial.new()
+		m.shader = flag_shader
+		m.set_shader_parameter('seed', randf() * 10.0)
+		flag.material = m
+		$standards.add_child(flag)
+		flags.append(flag)
+	var chosen := _chosen_tag()
+	var origin: Vector2 = $standards.global_position
+	standards.clear()
+	for i in flags.size():
+		var flag: TextureRect = flags[i]
+		if i >= shields.size():
+			flag.visible = false
+			continue
+		var shield: Control = shields[i]
+		shield.modulate.a = 0.0
+		var s: Dictionary = window.StateOf(shield)
+		var id := shield.get_instance_id()
+		var over: bool = s.get('hovered', false)
+		if over and not flag_over.get(id, false) and is_visible_in_tree() and lift_sound.stream != null:
+			lift_sound.volume_db = window.EffectsVolumeDb() - 11.0
+			lift_sound.play()
+		flag_over[id] = over
+		var t: float = flag_light.get(id, 0.0)
+		t += ((1.0 if over else 0.0) - t) * min(1.0, delta * 11.0)
+		flag_light[id] = t
+		var texture = s.get('flag', null)
+		flag.visible = texture != null
+		if texture == null:
+			continue
+		if flag.texture != texture:
+			flag.texture = texture
+		var r := Rect2(shield.global_position - origin, shield.size)
+		var w := 52.0 + 8.0 * t
+		var h := 35.0 + 5.0 * t
+		flag.position = Vector2(r.get_center().x - w / 2.0 + 3.0, r.get_center().y - h / 2.0 - 8.0 - 5.0 * t)
+		flag.size = Vector2(w, h)
+		flag.modulate.a = holder.modulate.a
+		standards.append([Rect2(flag.position, flag.size), t, String(s.get('country', '')), String(s.get('country', '')) == chosen and chosen != ''])
+	$standards/standards_face.modulate.a = holder.modulate.a if holder != null else 0.0
+	$standards/standards_face.queue_redraw()
+
+# The rack the flags stand in: a low plate of iron over the map, a red hairline along its top, each flag on its staff,
+# its nation's tag under it.
+func _draw_standards():
+	var f: Control = $standards/standards_face
+	if standards.is_empty():
+		return
+	var x0: float = standards[0][0].position.x
+	var x1: float = standards[0][0].end.x
+	var y: float = standards[0][0].end.y
+	for st in standards:
+		x0 = minf(x0, st[0].position.x)
+		x1 = maxf(x1, st[0].end.x)
+		y = maxf(y, st[0].end.y)
+	var plate := Rect2(x0 - 30.0, y - 12.0, x1 - x0 + 60.0, 44.0)
+	var cut := 14.0
+	f.draw_colored_polygon(PackedVector2Array([plate.position + Vector2(0, 8.0), Vector2(plate.end.x, plate.position.y + 8.0), Vector2(plate.end.x, plate.end.y - cut), Vector2(plate.end.x - cut, plate.end.y), Vector2(plate.position.x + cut, plate.end.y), Vector2(plate.position.x, plate.end.y - cut)]), Color(0, 0, 0, 0.45))
+	f.draw_colored_polygon(PackedVector2Array([plate.position, Vector2(plate.end.x, plate.position.y), Vector2(plate.end.x, plate.end.y - cut), Vector2(plate.end.x - cut, plate.end.y), Vector2(plate.position.x + cut, plate.end.y), Vector2(plate.position.x, plate.end.y - cut)]), Color(0.06, 0.062, 0.07, 0.93))
+	f.draw_rect(Rect2(plate.position, Vector2(plate.size.x, 1.0)), Color(LIT, 0.8))
+	f.draw_rect(Rect2(plate.position.x, plate.position.y + 1.0, plate.size.x, 1.0), Color(1, 1, 1, 0.05))
+	for st in standards:
+		var r: Rect2 = st[0]
+		var t: float = st[1]
+		var chosen: bool = st[3]
+		if t > 0.01 or chosen:
+			var a := maxf(t, 0.6 if chosen else 0.0)
+			for i in 6:
+				var g := float(i + 1) * 4.0
+				f.draw_rect(Rect2(r.position.x - g, r.position.y - g * 0.6, r.size.x + 2.0 * g, r.size.y + 1.2 * g), Color(LIT, 0.035 * a * (1.0 - float(i) / 6.0)))
+		# The staff, from the plate up past the flag's head.
+		f.draw_rect(Rect2(r.position.x - 4.0, r.position.y - 5.0, 2.0, plate.position.y - r.position.y + 6.0), Color(0.22, 0.2, 0.2))
+		f.draw_rect(Rect2(r.position.x - 5.0, r.position.y - 7.0, 4.0, 3.0), Color(0.55, 0.45, 0.3))
+		var tag_colour := WHITE if chosen else DIM.lerp(WHITE, t)
+		_text(f, mono, st[2], Vector2(r.get_center().x, plate.position.y + 25.0), 12, tag_colour, 3.0, true)
+		if chosen:
+			f.draw_rect(Rect2(r.get_center().x - 16.0, plate.position.y + 30.0, 32.0, 2.0), LIT)
 
 func _plain(text: String) -> String:
 	return strip.sub(text, '', true).strip_edges()
@@ -566,6 +676,36 @@ void fragment() {
 [sub_resource type="ShaderMaterial" id="Material_lean"]
 shader = SubResource("Shader_lean")
 
+[sub_resource type="Shader" id="Shader_flag"]
+code = "shader_type canvas_item;
+// A flag on cloth: waves running out from the staff at its left, growing towards its free end, the folds shaded.
+uniform float seed = 0.0;
+varying vec4 tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
+void fragment() {
+	float x = UV.x;
+	float t = TIME * 2.4 + seed;
+	float wave = sin(x * 9.0 - t) * 0.5 + sin(x * 15.0 - t * 1.6 + 1.3) * 0.22;
+	float amp = 0.07 * smoothstep(0.0, 0.85, x);
+	vec2 uv = vec2(x, (UV.y - 0.5) * (1.0 + 0.12 * amp) + 0.5 + wave * amp);
+	if (uv.y < 0.0 || uv.y > 1.0) {
+		discard;
+	}
+	vec4 c = texture(TEXTURE, uv);
+	float slope = cos(x * 9.0 - t) * 0.5 + cos(x * 15.0 - t * 1.6 + 1.3) * 0.33;
+	c.rgb *= 1.0 + slope * 0.28 * smoothstep(0.0, 0.6, x);
+	c.rgb *= 0.82 + 0.18 * smoothstep(0.0, 0.25, x);
+	COLOR = c * tint;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Material_flag"]
+shader = SubResource("Shader_flag")
+
 [node name="LobbyScene" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -621,6 +761,26 @@ initial_velocity_max = 34.0
 scale_amount_min = 1.0
 scale_amount_max = 2.4
 color_ramp = SubResource("Gradient_ember")
+
+[node name="flag_holder" type="Control" parent="."]
+visible = false
+material = SubResource("Material_flag")
+layout_mode = 0
+mouse_filter = 2
+
+[node name="standards" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="standards_face" type="Control" parent="standards"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="frontend_selected_scenario_bg" type="Control" parent="."]
 layout_mode = 1
