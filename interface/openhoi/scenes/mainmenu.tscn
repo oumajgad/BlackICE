@@ -378,9 +378,15 @@ vec2 under(float x, float y, float r, vec2 col) {
 	return vec2(near * (0.55 + 0.25 * inside_col), near * (0.5 + 0.5 * y / flat_size.y));
 }
 
+// What the bar is faded by - its own and every parent's modulation, the menu's fading off among them - taken where it
+// is only that, in the vertex stage: in the fragment stage COLOR comes already multiplied by the texture.
+varying vec4 tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
 void fragment() {
-	// What the bar is faded by - its own and every parent's modulation, the menu's fading off among them - kept.
-	vec4 tint = COLOR;
 	vec2 p = UV * box;
 	vec4 c = face(p, raise_a.x, col0, TEXTURE);
 	if (c.a == 0.0) { c = face(p, raise_a.y, col1, TEXTURE); }
