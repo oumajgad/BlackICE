@@ -159,7 +159,7 @@ func _process(delta):
 	was = want
 	lit = move_toward(lit, want, delta * 5.0)
 	drawn = move_toward(drawn, 1.0, delta * 2.2)
-	turn += delta * (0.15 + 1.6 * lit)
+	turn += delta * 1.6 * lit
 	queue_redraw()
 
 func _flash() -> float:
@@ -379,6 +379,8 @@ vec2 under(float x, float y, float r, vec2 col) {
 }
 
 void fragment() {
+	// What the bar is faded by - its own and every parent's modulation, the menu's fading off among them - kept.
+	vec4 tint = COLOR;
 	vec2 p = UV * box;
 	vec4 c = face(p, raise_a.x, col0, TEXTURE);
 	if (c.a == 0.0) { c = face(p, raise_a.y, col1, TEXTURE); }
@@ -404,7 +406,7 @@ void fragment() {
 			c.rgb += vec3(0.5, 0.06, 0.04) * 0.28 * clamp(u.y, 0.0, 1.0);
 		}
 	}
-	COLOR = c;
+	COLOR = c * tint;
 }
 "
 
