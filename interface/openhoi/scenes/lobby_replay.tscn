@@ -64,7 +64,7 @@ func _process(delta):
 		return
 	for h in hosts:
 		var name: String = h[0].name
-		var s: Dictionary = window.State(name)
+		var s: Dictionary = _state_of(h[0])
 		var over: bool = s.get('hovered', false) and not s.get('disabled', false) and s.get('shown', false)
 		if over and not was_over[name] and is_visible_in_tree() and lift_sound.stream != null:
 			lift_sound.volume_db = window.EffectsVolumeDb() - 14.0
@@ -73,6 +73,13 @@ func _process(delta):
 		light[name] += ((1.0 if over else 0.0) - light[name]) * min(1.0, delta * 11.0)
 	_process_more(delta)
 	queue_redraw()
+
+# An element asked by itself, not by its name: a name crosses into the engine as a new string each time, and asked every
+# frame for every element the collector stopped the frames every two seconds.
+func _state_of(host: Node) -> Dictionary:
+	if host.get_child_count() == 0:
+		return {}
+	return window.StateOf(host.get_child(0))
 
 func _plain(text: String) -> String:
 	return strip.sub(text, '', true).strip_edges()
@@ -121,7 +128,7 @@ func _draw():
 		return
 	for h in hosts:
 		var node: Node = h[0]
-		var s: Dictionary = window.State(node.name)
+		var s: Dictionary = _state_of(node)
 		if not s.get('shown', false):
 			continue
 		var r := _rect(node)
@@ -145,7 +152,7 @@ func _draw():
 			'prev', 'next':
 				var pointing := -1.0 if h[1] == 'prev' else 1.0
 				if h[1] == 'prev' and node.has_meta('pair'):
-					var other = window.FindSceneNode(String(node.get_meta('pair')))
+					var other = get_node_or_null(String(node.get_meta('pair')))
 					if other != null:
 						var o := _rect(other)
 						var tt: float = max(t, light.get(other.name, 0.0))
