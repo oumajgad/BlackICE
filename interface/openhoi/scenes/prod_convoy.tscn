@@ -254,7 +254,9 @@ func _publish(up: bool):
 	var cx: float = c[3]
 	var foot: float = _height() - 17.0
 	var g := get_global_transform()
-	Engine.set_meta('bi_prod_opener_sliders', Rect2(g * Vector2(ax + AW - 12.0 - 214.0, TOP + 86.0), Vector2(214, 28)))
+	# Where the page stands, for the order windows that come up in its place (make_build_scenes.py).
+	Engine.set_meta('bi_prod_origin', window.global_position)
+	Engine.set_meta('bi_prod_opener_sliders', Rect2(g * Vector2(ax + AW - 12.0 - 214.0, TOP + 88.0), Vector2(214, 32)))
 	Engine.set_meta('bi_prod_opener_trade', Rect2(g * Vector2(cx + 12.0, foot - 40.0), Vector2(CW - 24.0, 28)))
 
 func _follow_page():
@@ -276,6 +278,10 @@ func _follow_page():
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Laying out.
+
+# The sliders' automation's slot, beside the IC's tile, level with its top; Sliders AI under it, level with its foot.
+func _slider_slot(ax: float) -> Rect2:
+	return Rect2(ax + AW - 12.0 - 214.0, TOP + 44.0, 214.0, 36.0)
 
 func _columns() -> Array:
 	var right: float = get_viewport_rect().size.x - RIGHT_ROOM - window.global_position.x
@@ -330,10 +336,10 @@ func _lay_page():
 	_put(el.get('headline_prod'), Vector2(28, 30))
 	# 01 Industry: the IC, the sliders' automation in a slot at the right, the six sliders.
 	_put(el.get('ic_value'), Vector2(ax + 12.0, TOP + 44.0), Vector2(160, 60))
-	var slot := Rect2(ax + AW - 12.0 - 214.0, TOP + 48.0, 214.0, 30.0)
-	_put(el.get('slider_arrow_left'), Vector2(slot.position.x + 4.0, slot.position.y + 3.0), Vector2(24, 24))
-	_put(el.get('slider_arrow_right'), Vector2(slot.end.x - 28.0, slot.position.y + 3.0), Vector2(24, 24))
-	_put(el.get('slider_automation_setting'), Vector2(slot.position.x + 30.0, slot.position.y + 6.0))
+	var slot := _slider_slot(ax)
+	_put(el.get('slider_arrow_left'), Vector2(slot.position.x + 4.0, slot.position.y + 6.0), Vector2(24, 24))
+	_put(el.get('slider_arrow_right'), Vector2(slot.end.x - 28.0, slot.position.y + 6.0), Vector2(24, 24))
+	_put(el.get('slider_automation_setting'), Vector2(slot.position.x + 30.0, slot.position.y + 10.0))
 	var place = get_node_or_null('domestic_eco_slider_start')
 	if place != null:
 		place.position = Vector2.ZERO
@@ -393,7 +399,7 @@ func _lay_page():
 	_put(el.get('transports_value'), Vector2(cx + 50.0, cy + 48.0), Vector2(90, 20))
 	_fit_in(el.get('icon_escort_small'), Rect2(cx + 148.0, cy + 48.0, 26, 20))
 	_put(el.get('escorts_value'), Vector2(cx + 180.0, cy + 48.0), Vector2(90, 20))
-	_put(el.get('convoy_button'), Vector2(cx + CW - 12.0 - 124.0, cy + 44.0), Vector2(124, 28))
+	_put(el.get('convoy_button'), Vector2(cx + CW - 12.0 - 124.0, cy + 42.0), Vector2(124, 32))
 	var cl = el.get('convoy_queue')
 	if cl != null:
 		_put(cl, Vector2(cx + 12.0, cy + 82.0))
@@ -755,10 +761,15 @@ func _draw_industry(ax: float):
 	_text(stencil, 'IC', Vector2(ic.position.x + 22.0 + fw, ic.position.y + 50.0), 22, DIM, 1.0)
 	var it: String = _txt('IC_title').to_upper()
 	_text(mono, it, Vector2(ic.position.x + 14.0, ic.end.y - 9.0), _fit(mono, it, ic.size.x - 24.0, 9, 6, 2.0), DIM, 2.0)
-	_stepper('slider_arrow_left', 'slider_arrow_right', _txt('slider_automation_setting'), '')
-	var lr := _r('slider_arrow_left')
-	if lr.size.x > 0.0:
-		_text(mono, words['OPENHOI_PROD_SLIDERS'].to_upper(), Vector2(lr.position.x - 4.0, lr.position.y - 9.0), 9, DIM, 2.5)
+	# The sliders' automation: its word over the setting, inside the slot.
+	var slot := _slider_slot(ax)
+	if _r('slider_arrow_left').size.x > 0.0:
+		_recess(slot)
+		_chevron(_r('slider_arrow_left').get_center(), -1.0, REST.lerp(LIT, light.get('slider_arrow_left', 0.0)))
+		_chevron(_r('slider_arrow_right').get_center(), 1.0, REST.lerp(LIT, light.get('slider_arrow_right', 0.0)))
+		_text(mono, words['OPENHOI_PROD_SLIDERS'].to_upper(), Vector2(slot.get_center().x, slot.position.y + 13.0), 8, DIM, 2.5, 1)
+		var auto: String = _txt('slider_automation_setting').to_upper()
+		_text(mono, auto, Vector2(slot.get_center().x, slot.position.y + 29.0), _fit(mono, auto, slot.size.x - 64.0, 13, 8, 1.5), WHITE, 1.5, 1)
 	# The sliders' rows: a strip each under the slider the engine lays there.
 	for i in range(6):
 		var y := TOP + SLIDERS_Y + i * SLIDER_ROW
