@@ -87,6 +87,10 @@ func _ready():
 	left_face = $left_rail/left_face
 	right_face = $right_rail/right_face
 	_make_view()
+	# The slabs' view drawn only while the lobby is shown.
+	visibility_changed.connect(func():
+		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED)
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
 	for k in KEYS:
 		lit[k] = 0.0
 		was_over[k] = false
@@ -100,7 +104,8 @@ func _ready():
 		lift_sound.play()
 
 func _process(delta):
-	if window == null:
+	# Nothing to do while the lobby is not shown: it stands behind the main menu all the while the menu does.
+	if window == null or not is_visible_in_tree():
 		return
 	for k in KEYS:
 		var s: Dictionary = _state(k)
@@ -113,7 +118,7 @@ func _process(delta):
 	var play: Dictionary = _state('play_button')
 	var ready_to: float = 1.0 if play.get('found', false) and not play.get('disabled', true) else 0.0
 	armed += (ready_to - armed) * min(1.0, delta * 4.0)
-	year = _plain(_state('year_label').get('text', ''))
+	year = _start_name(_plain(_state('year_label').get('text', '')))
 	select = _plain(_state('select_label').get('text', ''))
 	_take_in()
 	_lean(delta)
@@ -386,6 +391,14 @@ func _word(key: String) -> String:
 	if not words.has(key):
 		words[key] = window.Localise(key)
 	return words[key]
+
+# The start's name alone over the map: the engine writes it with the start's date after a comma, which the start's row and
+# the nation's panel already show. A line that is only a date - a save's - is kept as it is.
+var date_tail := RegEx.create_from_string(',[ ]*[0-9]{1,2}[^0-9].*[0-9]{4}[ ]*$')
+
+func _start_name(text: String) -> String:
+	var cut := date_tail.sub(text, '').strip_edges()
+	return cut if cut != '' else text
 
 func _plain(text: String) -> String:
 	return strip.sub(text, '', true).strip_edges()

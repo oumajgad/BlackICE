@@ -60,7 +60,8 @@ func _collect(node: Node):
 		_collect(child)
 
 func _process(delta):
-	if window == null:
+	# Nothing to do while the window is not shown: the lobby stands behind the main menu all the while the menu does.
+	if window == null or not is_visible_in_tree():
 		return
 	for h in hosts:
 		var name: String = h[0].name
