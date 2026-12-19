@@ -66,6 +66,7 @@ var light := {}         # a key's or a well's light, nought to one, eased
 var was_over := {}
 var words := {}         # a figure's text as last drawn, and its runs of colour
 var rolls := {}         # a figure's characters as they were and are, and how far it has rolled from one to the other
+const URGENT_PERIOD := 0.9
 const ROLL_TIME := 0.28
 const ROLL_STAGGER := 0.045
 const ROLL_DONE := 9.0
@@ -81,6 +82,13 @@ var slide := Vector2.ZERO
 var going := false
 var motion: Tween
 var arrival := 1.0      # an alert's light as it comes up, dying away
+var urgent := false     # a diplomatic offer running out (the engine's openhoi_urgent)
+var urgency := 0.0      # eased towards urgent
+var throb := 0.0        # the pulse's phase
+
+# A diplomatic offer running out, or no longer: it throbs, smoothly, a red light swelling and ebbing about it.
+func openhoi_urgent(now: bool):
+	urgent = now
 var last_size := Vector2.ZERO
 var laid := false
 var last_list := Rect2()
@@ -219,6 +227,10 @@ func _process(delta):
 		var ar := _rect('alerticon')
 		_ease('alert', 1.0 if ar.grow(2.0).has_point(mouse) else 0.0, delta)
 		arrival = max(0.0, arrival - delta / 1.6)
+	if el.has('diplomessageicon_button'):
+		_ease_at('urgency', 1.0 if urgent else 0.0, delta, 6.0)
+		urgency = light['urgency']
+		throb = fmod(throb + delta / URGENT_PERIOD, 1.0)
 	if picture != null:
 		var ps := _state('diplomessageicon_button')
 		var pr := _rect('diplomessageicon_button')
@@ -236,7 +248,7 @@ func _process(delta):
 			var t: float = light.get('diplomessageicon_button', 0.0)
 			picture.position = pr.position + Vector2(4.0, 4.0 - 2.0 * t)
 			picture.size = pr.size - Vector2(8.0, 8.0)
-			picture.material.set_shader_parameter('lit', t)
+			picture.material.set_shader_parameter('lit', max(t, urgency * _pulse()))
 		picture.visible = tex != null and ps.get('shown', false)
 	if el.has('speed_indicator'):
 		var f: int = _state('speed_indicator').get('frame', 1)
@@ -812,14 +824,25 @@ func _offer():
 	if not s.get('shown', false) or r.size.x <= 0.0:
 		return
 	var t: float = light.get('diplomessageicon_button', 0.0)
-	var glow: float = max(t, arrival * arrival)
+	var p := urgency * _pulse()
+	var glow: float = max(max(t, arrival * arrival), p)
 	var k := Rect2(r.position.x + 1.0, r.position.y + 1.0 - 2.0 * t, r.size.x - 2.0, r.size.y - 2.0)
+	# Running out: a red light swelling about the key and ebbing, smoothly.
+	if p > 0.01:
+		for g in range(7):
+			draw_rect(k.grow(1.0 + g * 1.5), Color(LIT, 0.2 * p * (1.0 - g / 7.0)), false, 1.6)
+		draw_rect(k.grow(0.5), Color(LIT, 0.75 * p), false, 1.0)
 	_soft_shadow(Rect2(k.position + Vector2(0, 1.0 + 2.0 * t), k.size), 3.0 + 2.0 * t, 0.4)
 	draw_colored_polygon(_cut(k, 7.0), Color(0.085, 0.086, 0.095, 0.97).lerp(Color(0.16, 0.08, 0.07, 0.98), glow))
 	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.06 * glow))
 	for g in range(5):
 		draw_rect(Rect2(k.position.x + 3.0, k.end.y - 2.0 - g * 2.0, k.size.x - 10.0, 2.0), Color(LIT, (0.05 + 0.12 * glow) * (1.0 - g / 5.0)))
 	draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 7.0, k.end.y), Color(LIT, 0.45 + 0.5 * glow), 1.0)
+
+# The urgent pulse, nought to one: a smooth swell and ebb, quick to rise and slower to fall.
+func _pulse() -> float:
+	var x := sin(throb * TAU) * 0.5 + 0.5
+	return x * x * (3.0 - 2.0 * x)
 
 # A small mark on a sign's upper right corner: a minus, a plus, an arrow up, a cross or a bang, in a red disc.
 func _badge(c: Vector2, r: float, mark: String):
