@@ -123,7 +123,14 @@ func _layout():
 		key.position.x = cols[k].x
 		key.size.x = key_w
 		(key.get_node('icon') as Control).size.x = key_w
-		(key.get_node('label') as Control).size.x = key_w
+		var label: Label = key.get_node('label')
+		label.size.x = key_w
+		# Its name as large as the key has room for: keys narrow on a small screen or a large interface scale.
+		var font: Font = label.get_theme_font('font')
+		var px := 44
+		while px > 18 and font.get_string_size(label.text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > key_w - 28.0:
+			px -= 1
+		label.add_theme_font_size_override('font_size', px)
 	get_node('bar_view/openhoi_menu_continue').position.x = cols[4].x
 	get_node('bar_view/openhoi_menu_credits').position.x = cols[5].x
 	# One line in the middle of each gap between sections.
