@@ -455,20 +455,26 @@ func _notification(what):
 		return
 	if KIND == 'page':
 		_page_shown()
-	elif KIND == 'home' and is_visible_in_tree():
-		Engine.set_meta('bi_tech_home_up', true)
-		_zoom_to(1.12, 0.0, 1.0, 1.0, 0.32)
-	elif (KIND == 'bar' or KIND == 'detail') and is_visible_in_tree():
-		if KIND == 'bar':
-			# A folder open: the tree comes up in the page's well.
-			Engine.set_meta('bi_tech_home_up', false)
+	elif KIND == 'home' or KIND == 'bar':
+		# While it goes the engine holds it outside its hidden window, which tells it it is shown: its window says.
+		if not is_visible_in_tree() or window == null or not window.visible:
+			return
+		going = false
+		if KIND == 'home':
+			_zoom_to(1.12, 0.0, 1.0, 1.0, 0.32)
+			return
 		if motion != null:
 			motion.kill()
 		modulate.a = 0.0
 		motion = create_tween()
-		motion.tween_property(self, 'modulate:a', 1.0, 0.2 if KIND == 'bar' else 0.18)
-		if KIND == 'detail':
-			desc_top = 0
+		motion.tween_property(self, 'modulate:a', 1.0, 0.2)
+	elif KIND == 'detail' and is_visible_in_tree():
+		if motion != null:
+			motion.kill()
+		modulate.a = 0.0
+		motion = create_tween()
+		motion.tween_property(self, 'modulate:a', 1.0, 0.18)
+		desc_top = 0
 
 # The page shown: it drops from under the screens' tabs, as a sheet pulled down by its bookmark; its sections' red lines
 # drawn out after it lands.
@@ -514,16 +520,27 @@ func openhoi_going() -> float:
 			_publish(false))
 		return 0.25
 	if KIND == 'home':
-		Engine.set_meta('bi_tech_home_up', false)
+		going = true
 		_zoom_to(zoom, modulate.a, 1.12, 0.0, 0.24)
 		return 0.25
 	if KIND == 'bar':
+		going = true
 		if motion != null:
 			motion.kill()
 		motion = create_tween()
 		motion.tween_property(self, 'modulate:a', 0.0, 0.14)
 		return 0.15
 	return 0.0
+
+# Whether the home of the folders is up: its own window, beside the page's in the screen's window.
+var home_window: Control = null
+
+func _home_up() -> bool:
+	if home_window == null or not is_instance_valid(home_window):
+		home_window = window.get_node_or_null('openhoi_tech_home')
+		if home_window == null:
+			return false
+	return home_window.visible
 
 func _height() -> float:
 	return get_viewport_rect().size.y - window.global_position.y
@@ -612,7 +629,7 @@ func _sig() -> String:
 		'page':
 			return str([sweep, open, scroll, bounds, _st('leader_ship_label').get('text', ''),
 				_st('current_research_label').get('text', ''), _st('automation_setting').get('text', ''),
-				Engine.get_meta('bi_tech_home_up', true), _st('tech_details').get('shown', false), skill_heads.size(),
+				_home_up(), _st('tech_details').get('shown', false), skill_heads.size(),
 				_st('current_research').get('value', 0.0), _st('current_research').get('scrolls', false), _held(), last_view])
 	return str(Time.get_ticks_msec())
 
@@ -677,7 +694,7 @@ func _follow_page():
 func _follow_tree(delta: float):
 	if view_node == null:
 		return
-	var home_up: bool = Engine.get_meta('bi_tech_home_up', true)
+	var home_up: bool = _home_up()
 	var to := 0.0 if home_up else 1.0
 	open = to if abs(to - open) < 0.002 else open + (to - open) * min(1.0, delta * 9.0)
 	var folder := ''
@@ -1085,7 +1102,7 @@ func _draw_page():
 	_stepper('mode_arrow_left', 'mode_arrow_right', _txt('automation_setting'), words['OPENHOI_DIP_AUTOMATION'])
 	# 02 The folders, or the open one's tree: its head is the bar's, beside it.
 	var main := _main_rect()
-	var home_up: bool = Engine.get_meta('bi_tech_home_up', true)
+	var home_up: bool = _home_up()
 	if home_up:
 		var note: String = str(FOLDERS.size()) + ' ' + words['OPENHOI_TECH_FOLDERS'] + '  -  ' + words['OPENHOI_TECH_CHOOSE']
 		_section(main, '02', words['OPENHOI_TECH_CATEGORIES'], note, sweep)
