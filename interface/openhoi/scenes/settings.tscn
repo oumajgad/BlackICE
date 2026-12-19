@@ -364,6 +364,15 @@ func _strips(left: float, right: float):
 
 var slab_shader
 var slab_width := 1010.0
+var slide := 0.0          # the panel coming in from the left as the window is shown, in pixels
+
+# The panel slides in by itself as the window comes up: the window's own motion only fades it, since a motion that slides
+# clips the window, and what is clipped cannot read the screen behind it - the veil and the tab came out white.
+func _slide_in():
+	visibility_changed.connect(func():
+		if is_visible_in_tree():
+			slide = -60.0
+			create_tween().tween_property(self, 'slide', 0.0, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT))
 
 func _dress_slab(width: float):
 	slab_width = width
@@ -382,7 +391,7 @@ func _dress_slab(width: float):
 func _lay_slab(origin: Vector2):
 	var screen := get_viewport_rect().size
 	var veil: ColorRect = $veil
-	veil.position = origin - Vector2(80.0, 0.0)
+	veil.position = origin - Vector2(80.0 + slide, 0.0)
 	veil.size = screen + Vector2(160.0, 0.0)
 	var slab: ColorRect = $slab
 	slab.position = origin - Vector2(80.0, 0.0)
@@ -402,11 +411,14 @@ func _heading(origin: Vector2, title: String, number: int, under: String):
 var tabs := []
 
 func _ready_more():
+	lift_sound.stream = null
 	for i in 4:
 		tabs.append(get_node('settings_tab_%d' % (i + 1)))
 	_dress_slab(1010.0)
+	_slide_in()
 
 func _process_more(_delta):
+	position.x = slide
 	_lay_slab(Vector2.ZERO)
 
 func _draw_under():
