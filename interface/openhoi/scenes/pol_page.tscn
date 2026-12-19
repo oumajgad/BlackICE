@@ -17,12 +17,13 @@ const RIGHT_ROOM := 404.0
 const AW := 400.0
 const CW := 420.0
 const GOV_H := 236.0
-const PARTIES_H := 520.0
 const SW_H := 150.0
+const OCC_H := 200.0
 # A cabinet card's height (the rows' own, as the lists count them), a party's line, the ring's breadth.
 const CARD_H := 136.0
-const PARTY_H := 26.0
-const RING := 168.0
+const PARTY_H := 32.0
+const RING := 210.0
+const WHEEL := 72.0
 # The choices: each window's title, list, cancel key and description, and the words over its title.
 const CHOICE := {
 	'cmin': ['minister_position', 'minister_list_select_new', 'cancel', '', 'OPENHOI_POL_K_MINISTER'],
@@ -45,6 +46,10 @@ var slices_ref = null
 var veil: ColorRect
 var bars := {}          # the organisation bars, by their names
 var seen_frame := 0
+var cab_view: Control
+var cab_canvas: Control
+var cab_scroll := 0.0
+var cab_total := 0.0
 
 const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
 const MONO := 'gfx/fonts/bi_mono.ttf'
@@ -381,6 +386,10 @@ func openhoi_ready(w):
 func _ready():
 	_collect(self)
 	veil = get_node_or_null('Veil')
+	cab_view = get_node_or_null('CabView')
+	if cab_view != null:
+		cab_canvas = cab_view.get_node('CabCanvas')
+	set_process_input(KIND == 'page')
 	if veil != null:
 		veil.gui_input.connect(_veil_input)
 	if KIND == 'page':
@@ -398,6 +407,10 @@ func _ready():
 		for n in el:
 			if String(n).ends_with('_org'):
 				bars[n] = el[n]
+
+# The pointer in this scene's terms, from the viewport's own (the interface's canvas layer makes the canvas's wrong).
+func _mouse() -> Vector2:
+	return get_global_transform_with_canvas().affine_inverse() * get_viewport().get_mouse_position()
 
 func _is_choice() -> bool:
 	return CHOICE.has(KIND)
@@ -502,6 +515,9 @@ func _process(delta):
 	if KIND == 'page':
 		position.y = -drop * (_height() + 40.0)
 		_publish(true)
+		if cab_canvas != null:
+			cab_scroll = clamp(cab_scroll, 0.0, max(0.0, cab_total - cab_view.size.y))
+			cab_canvas.position.y = -cab_scroll
 	var sig := _sig()
 	if moved or sig != last_sig:
 		last_sig = sig
@@ -539,7 +555,7 @@ func _sig() -> String:
 			var h := _hovered_slice()
 			var changed := h != hover
 			hover = h
-			return '%s|%s|%s|%s|%s|%s|%s|%d|%d|%s|%s' % [drop, sweep, _txt('government_type'), _txt('government_desc'),
+			return '%s|%s|%s|%s|%s|%s|%s|%s|%d|%d|%s|%s' % [cab_scroll, drop, sweep, _txt('government_type'), _txt('government_desc'),
 				_txt('ruling_ideology'), _txt('automation_setting'), _txt('headline_politics'), hover, _held(),
 				changed, _occupied_seen()]
 		'minister', 'mrow':
@@ -600,20 +616,19 @@ func _laws_rect() -> Rect2:
 
 func _cab_rect() -> Rect2:
 	var c := _cols()
-	return Rect2(c[1], TOP, c[2], c[5] - TOP)
-
-func _parties_rect() -> Rect2:
-	var c := _cols()
-	return Rect2(c[3], TOP, CW, PARTIES_H)
-
-func _sw_rect() -> Rect2:
-	var c := _cols()
-	return Rect2(c[3], TOP + PARTIES_H + GAP, CW, SW_H)
+	return Rect2(c[1], TOP, c[2], c[5] - TOP - GAP - OCC_H)
 
 func _occ_rect() -> Rect2:
 	var c := _cols()
-	var y := TOP + PARTIES_H + GAP + SW_H + GAP
-	return Rect2(c[3], y, CW, c[5] - y)
+	return Rect2(c[1], c[5] - OCC_H, c[2], OCC_H)
+
+func _parties_rect() -> Rect2:
+	var c := _cols()
+	return Rect2(c[3], TOP, CW, c[5] - TOP - GAP - SW_H)
+
+func _sw_rect() -> Rect2:
+	var c := _cols()
+	return Rect2(c[3], c[5] - SW_H, CW, SW_H)
 
 func _ring_rect() -> Rect2:
 	var p := _parties_rect()
@@ -643,7 +658,7 @@ func _slice_colour(i: int) -> String:
 func _hovered_slice() -> int:
 	var sl: Array = _st('political_popularity_chart').get('slices', [])
 	var rr := _ring_rect()
-	var off := get_local_mouse_position() - rr.get_center()
+	var off := _mouse() - rr.get_center()
 	var radius := RING / 2.0
 	if off.length() <= radius + 6.0 and off.length() >= radius * 0.55:
 		var turn := fposmod(atan2(-off.y, off.x) / TAU, 1.0) * 100.0
@@ -662,6 +677,34 @@ func _hovered_slice() -> int:
 
 func _occupied_seen() -> bool:
 	return Engine.get_process_frames() - int(Engine.get_meta('bi_pol_occupied', -10)) < 3
+
+# The wheel over the cabinet scrolls it, while no choice is up over the page.
+func _input(event):
+	if not (event is InputEventMouseButton) or not event.pressed or cab_view == null or not is_visible_in_tree():
+		return
+	if event.button_index != MOUSE_BUTTON_WHEEL_UP and event.button_index != MOUSE_BUTTON_WHEEL_DOWN:
+		return
+	var at: Vector2 = cab_view.get_global_transform_with_canvas().affine_inverse() * event.position
+	if not Rect2(Vector2.ZERO, cab_view.size).has_point(at):
+		return
+	for w in ['minister_select_win', 'law_selection_window', 'policy_selection_window', 'puppet_select', 'liberate_select']:
+		var e = el.get(w)
+		if e != null and e.visible:
+			return
+	cab_scroll += WHEEL * (-1.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0)
+	get_viewport().set_input_as_handled()
+
+# The cabinet's rail at its view's right.
+func _cab_rail():
+	if cab_view == null or cab_total <= cab_view.size.y + 1.0:
+		return
+	var r := Rect2(cab_view.position, cab_view.size)
+	var x := r.end.x + 5.0
+	draw_rect(Rect2(x, r.position.y, 3.0, r.size.y), Color(0, 0, 0, 0.5))
+	var h: float = max(r.size.y * r.size.y / cab_total, 18.0)
+	var y: float = r.position.y + (r.size.y - h) * cab_scroll / max(cab_total - r.size.y, 1.0)
+	draw_rect(Rect2(x, y, 3.0, h), Color(0.5, 0.5, 0.54, 0.8))
+	draw_rect(Rect2(x, y, 3.0, 2.0), LIT)
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Laying out.
@@ -701,18 +744,22 @@ func _lay_page():
 	if ll != null:
 		_put(ll, laws.position + Vector2(12.0, 48.0))
 		ll.Resize(Vector2(laws.size.x - 24.0 - 10.0, laws.size.y - 60.0))
-	# 03 The cabinet: two lists of cards side by side.
+	# 03 The cabinet: one column of cards, the game's two lists one under the other on a canvas the wheel scrolls.
 	var cab := _cab_rect()
-	var half: float = (cab.size.x - 24.0 - 14.0 - 20.0) / 2.0
-	var l1 = el.get('minister_list1')
-	var l2 = el.get('minister_list2')
-	var lh: float = min(cab.size.y - 60.0, CARD_H * 6.0 + 4.0)
-	if l1 != null:
-		_put(l1, cab.position + Vector2(12.0, 48.0))
-		l1.Resize(Vector2(half, lh))
-	if l2 != null:
-		_put(l2, cab.position + Vector2(12.0 + half + 24.0, 48.0))
-		l2.Resize(Vector2(half, lh))
+	if cab_view != null:
+		cab_view.position = cab.position + Vector2(12.0, 48.0)
+		cab_view.size = Vector2(cab.size.x - 24.0 - 12.0, cab.size.y - 58.0)
+		var y := 0.0
+		for n in ['minister_list1', 'minister_list2']:
+			var l = el.get(n)
+			if l == null:
+				continue
+			var h: float = l.Count * CARD_H
+			var host: Control = l.get_parent()
+			host.position = Vector2(0.0, y) - l.position
+			l.Resize(Vector2(cab_view.size.x, max(h, 1.0)))
+			y += h
+		cab_total = y
 	# 04 The parties: the game's pie over the ring, for its tooltips; the table under it.
 	var rr := _ring_rect()
 	_put(el.get('political_popularity_chart'), rr.position, rr.size)
@@ -726,19 +773,18 @@ func _lay_page():
 	_put(el.get('strat_warfare'), sw.position + Vector2(12.0, 46.0))
 	# 06 Occupation: the occupied countries, Liberate and Create puppet along its foot.
 	var occ := _occ_rect()
-	var keys_y: float = occ.end.y - 12.0 - 34.0
-	var kw: float = (occ.size.x - 24.0 - 10.0) / 2.0
-	_put(el.get('liberate_country'), Vector2(occ.position.x + 12.0, keys_y), Vector2(kw, 34))
-	_put(el.get('create_puppet'), Vector2(occ.position.x + 22.0 + kw, keys_y), Vector2(kw, 34))
+	var kw := 176.0
+	_put(el.get('create_puppet'), Vector2(occ.end.x - 12.0 - kw, occ.position.y + 6.0), Vector2(kw, 28))
+	_put(el.get('liberate_country'), Vector2(occ.end.x - 22.0 - 2.0 * kw, occ.position.y + 6.0), Vector2(kw, 28))
 	var pol = el.get('policies_listbox')
 	if pol != null:
 		_put(pol, occ.position + Vector2(12.0, 46.0))
-		pol.Resize(Vector2(occ.size.x - 24.0 - 10.0, keys_y - 8.0 - (occ.position.y + 46.0)))
+		pol.Resize(Vector2(occ.size.x - 24.0 - 10.0, occ.size.y - 56.0))
 
 func _lay_minister():
 	var w := _list_width()
-	_fit_in(el.get('photo'), Rect2(14, 12, 56, 74))
-	_put(el.get('replace_minister'), Vector2(12, 94), Vector2(60, 24))
+	_fit_in(el.get('photo'), Rect2(14, 10, 64, 84))
+	_put(el.get('replace_minister'), Vector2(12, 100), Vector2(68, 22))
 
 func _lay_mrow():
 	var w := _list_width()
@@ -748,7 +794,8 @@ func _lay_mrow():
 func _lay_policy():
 	var w := _list_width()
 	_put(el.get('country_icon'), Vector2(10, 9), Vector2(48, 32))
-	_put(el.get('select_button'), Vector2(70, 24), Vector2(w - 70.0 - 8.0, 24))
+	var kw: float = min(300.0, w * 0.5)
+	_put(el.get('select_button'), Vector2(w - 8.0 - kw, 13.0), Vector2(kw, 26))
 
 func _lay_lrow():
 	var w := _list_width()
@@ -796,7 +843,7 @@ func _lay_choice():
 func _veil_input(event):
 	if not (event is InputEventMouseButton) or event.button_index != MOUSE_BUTTON_LEFT or event.pressed:
 		return
-	if _card_rect().has_point(get_local_mouse_position()):
+	if _card_rect().has_point(_mouse()):
 		return
 	var c: Array = CHOICE.get(KIND, ['', '', '', '', ''])
 	var b = el.get(String(c[2]))
@@ -830,7 +877,7 @@ func _party_figures() -> String:
 	return '%s|%s|%s' % [pct, org, Engine.get_meta('bi_pol_hover', '') == key]
 
 func _row_over() -> bool:
-	return Rect2(Vector2.ZERO, Vector2(_list_width(), PARTY_H)).has_point(get_local_mouse_position())
+	return Rect2(Vector2.ZERO, Vector2(_list_width(), PARTY_H)).has_point(_mouse())
 
 func _publish_party():
 	var key := _colour().to_html(false)
@@ -970,8 +1017,7 @@ func _draw_page():
 	_rail('laws_listbox')
 	var cab := _cab_rect()
 	_section(cab, '03', words['OPENHOI_POL_CABINET'], words['OPENHOI_POL_CABINET_NOTE'], sweep)
-	_rail('minister_list1')
-	_rail('minister_list2')
+	_cab_rail()
 	_draw_parties()
 	_section(_sw_rect(), '05', words['OPENHOI_POL_WARFARE'], words['OPENHOI_POL_WARFARE_NOTE'], sweep)
 	var occ := _occ_rect()
@@ -1103,23 +1149,23 @@ func _draw_party():
 	_strip(Rect2(0, 0, w, PARTY_H - 1.0), 0.7 if over else 0.0)
 	draw_rect(Rect2(4, 5, 4, PARTY_H - 11.0), col)
 	var name: String = _txt('title')
-	_text(text_font, _clip(text_font, name, w * 0.42 - 20.0, 14), Vector2(16, 18), 14, WHITE if over else REST)
+	_text(text_font, _clip(text_font, name, w * 0.42 - 20.0, 15), Vector2(16, 21), 15, WHITE if over else REST)
 	var pct := -1.0
 	for s in Engine.get_meta('bi_pol_slices', []):
 		var c2: Color = s[1]
 		if c2.to_html(false) == key:
 			pct = float(s[0])
-	var pr := Rect2(w * 0.44, 9, w * 0.26 - 40.0, 7)
+	var pr := Rect2(w * 0.44, 12, w * 0.26 - 40.0, 8)
 	draw_rect(pr, Color(0, 0, 0, 0.55))
 	if pct > 0.0:
 		draw_rect(Rect2(pr.position, Vector2(pr.size.x * pct / 100.0, pr.size.y)), col.darkened(0.05))
-	_text(mono, '%d%%' % int(max(pct, 0.0)), Vector2(w * 0.7 - 6.0, 18), 12, REST, 0.0, 2)
+	_text(mono, '%d%%' % int(max(pct, 0.0)), Vector2(w * 0.7 - 6.0, 21), 13, REST, 0.0, 2)
 	var orgs: Dictionary = Engine.get_meta('bi_pol_org', {})
 	var org: float = float(orgs.get(key, 0.0))
-	var orr := Rect2(w * 0.7, 9, w * 0.3 - 44.0, 7)
+	var orr := Rect2(w * 0.7, 12, w * 0.3 - 44.0, 8)
 	draw_rect(orr, Color(0, 0, 0, 0.55))
 	draw_rect(Rect2(orr.position, Vector2(orr.size.x * org, orr.size.y)), col.lerp(Color(0.6, 0.6, 0.6), 0.35))
-	_text(mono, '%d%%' % int(round(org * 100.0)), Vector2(w - 4.0, 18), 12, REST, 0.0, 2)
+	_text(mono, '%d%%' % int(round(org * 100.0)), Vector2(w - 4.0, 21), 13, REST, 0.0, 2)
 
 # A card of the cabinet: the post's portrait, its name, the minister, Replace, his personality and every effect.
 func _draw_minister():
@@ -1136,18 +1182,27 @@ func _draw_minister():
 	for j in range(6):
 		draw_rect(Rect2(4.0 + j * 6.0, 0, 6, h), Color(col, 0.035 * (1.0 - j / 6.0)))
 	# The portrait in a sunk frame.
-	draw_rect(Rect2(12, 10, 60, 78), Color(0, 0, 0, 0.75))
-	draw_rect(Rect2(12, 10, 60, 78), Color(1, 1, 1, 0.1), false, 1.0)
+	draw_rect(Rect2(12, 8, 68, 88), Color(0, 0, 0, 0.75))
+	draw_rect(Rect2(12, 8, 68, 88), Color(1, 1, 1, 0.1), false, 1.0)
 	var post: String = _txt('title').to_upper()
-	_text(mono, _clip(mono, post, w - 84.0 - 12.0, 10), Vector2(84, 24), 10, LIT, 1.5)
+	var proom: float = max(330.0, w * 0.48) - 94.0 - 14.0
+	var ppx := _fit(mono, post, proom, 12, 8, 1.0)
+	while post.length() > 4 and _width(mono, post, ppx, 1.0) > proom:
+		post = post.substr(0, post.length() - 2) + '.'
+	_text(mono, post, Vector2(94, 28), ppx, LIT, 1.0)
+	var split: float = max(330.0, w * 0.48)
 	var name: String = _txt('name')
-	_text(text_font, _clip(text_font, name, w - 84.0 - 12.0, 18), Vector2(84, 48), 18, OFF if vacant else WHITE)
+	_text(text_font, _clip(text_font, name, split - 94.0 - 12.0, 23), Vector2(94, 56), 23, OFF if vacant else WHITE)
 	var pers: String = _txt('personality')
-	_text(text_font, _clip(text_font, pers, w - 84.0 - 12.0, 14), Vector2(84, 70), 14, MID)
-	_key_for('replace_minister', '', false, 9)
+	for line in _wrap(text_font, pers, split - 94.0 - 14.0, 17).slice(0, 2):
+		_text(text_font, line, Vector2(94, 84), 17, MID)
+		break
+	_key_for('replace_minister', '', false, 10)
+	# Every effect, at the right of a hairline.
 	var raw: String = _st('ability').get('text', '')
-	draw_line(Vector2(84, 78), Vector2(w - 12.0, 78), Color(1, 1, 1, 0.05), 1.0)
-	_effect_lines(raw, Vector2(84, 95), Vector2(w - 84.0 - 10.0, h - 82.0), 13, 15.0, 1)
+	draw_line(Vector2(split, 14), Vector2(split, h - 14.0), Color(1, 1, 1, 0.06), 1.0)
+	_text(mono, words['OPENHOI_POL_EFFECTS'].to_upper(), Vector2(split + 14.0, 26), 10, DIM, 2.0)
+	_effect_lines(raw, Vector2(split + 14.0, 50), Vector2(w - split - 26.0, h - 40.0), 15, 18.0, 1)
 
 # A minister to choose: as the card, wider, with Select.
 func _draw_mrow():
@@ -1162,9 +1217,9 @@ func _draw_mrow():
 	draw_rect(Rect2(14, 10, 68, 90), Color(0, 0, 0, 0.75))
 	draw_rect(Rect2(14, 10, 68, 90), Color(1, 1, 1, 0.1), false, 1.0)
 	var room: float = w - 96.0 - 150.0
-	_text(text_font, _clip(text_font, _txt('name'), room, 20), Vector2(96, 32), 20, WHITE)
-	_text(text_font, _clip(text_font, _txt('personality'), room, 15), Vector2(96, 54), 15, MID)
-	_effect_lines(_st('ability').get('text', ''), Vector2(96, 76), Vector2(w - 96.0 - 16.0, 30.0), 13, 15.0, 2)
+	_text(text_font, _clip(text_font, _txt('name'), room, 22), Vector2(96, 34), 22, WHITE)
+	_text(text_font, _clip(text_font, _txt('personality'), room, 16), Vector2(96, 57), 16, MID)
+	_effect_lines(_st('ability').get('text', ''), Vector2(96, 80), Vector2(w - 96.0 - 16.0, 34.0), 14, 16.0, 2)
 	var s := _st('replace_minister')
 	_key(_r('replace_minister'), _plain(s.get('text', '')).to_upper(), t, s.get('disabled', false), s.get('held', false), true, 12)
 
@@ -1191,12 +1246,12 @@ func _draw_policy():
 	if flag != null:
 		draw_rect(Rect2(9, 8, 50, 34), Color(0, 0, 0, 0.7))
 		draw_texture_rect(flag, Rect2(10, 9, 48, 32), false)
-	_text(text_font, _clip(text_font, _txt('country'), w - 80.0, 15), Vector2(70, 19), 15, WHITE)
+	_text(text_font, _clip(text_font, _txt('country'), w - 90.0 - min(300.0, w * 0.5), 17), Vector2(70, 31), 17, WHITE)
 	var kr := _r('select_button')
 	if kr.size.x > 0.0:
 		_recess(kr, 5.0, 0.8)
 		draw_rect(Rect2(kr.position.x, kr.end.y - 1.0, kr.size.x, 1.0), Color(LIT, 0.2 + 0.7 * t))
-		_text(mono, _clip(mono, _txt('which').to_upper(), kr.size.x - 34.0, 11), Vector2(kr.position.x + 8.0, kr.position.y + 16.0), 11, REST.lerp(WHITE, t), 1.0)
+		_text(mono, _clip(mono, _txt('which').to_upper(), kr.size.x - 34.0, 11), Vector2(kr.position.x + 10.0, kr.position.y + 17.0), 11, REST.lerp(WHITE, t), 1.0)
 		_chevron(Vector2(kr.end.x - 12.0, kr.get_center().y), 1.0, REST.lerp(LIT, t), 2.0)
 
 # A law or policy to choose: its name, every effect, Enact (or Apply); the one in force marked.
@@ -1445,24 +1500,6 @@ mouse_filter = 2
 metadata/openhoi_element = true
 metadata/openhoi_bar = "bare"
 
-[node name="minister_list1" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = true
-metadata/openhoi_bar = "bare"
-
-[node name="minister_list2" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-metadata/openhoi_element = true
-metadata/openhoi_bar = "bare"
-
 [node name="political_legend" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -1473,6 +1510,33 @@ metadata/openhoi_element = true
 metadata/openhoi_bar = "bare"
 
 [node name="policies_listbox" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+metadata/openhoi_bar = "bare"
+
+[node name="CabView" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+clip_contents = true
+
+[node name="CabCanvas" type="Control" parent="CabView"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="minister_list1" type="Control" parent="CabView/CabCanvas"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
+metadata/openhoi_bar = "bare"
+
+[node name="minister_list2" type="Control" parent="CabView/CabCanvas"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
