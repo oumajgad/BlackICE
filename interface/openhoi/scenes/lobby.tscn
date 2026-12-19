@@ -14,9 +14,10 @@ script/source = "extends Control
 # with everything on them - the options' windows taken in too - into a view of their own (rails_view), shown by two
 # displays through a perspective (Shader_lean), the pointer's events traced back through it into the view. They sway a
 # little as the map's camera moves, turning further and drifting behind it, and settle as it stops.
-# The major nations' shields the engine lays over the map, beside this window under its node Shields, are left there
-# unseen - their presses and tooltips the engine's - and stood in for by their flags waving on staffs in a rack of iron,
-# each nation's tag under its flag, the one under the pointer lifting over a red lamp, the chosen one marked.
+# The start's major nations are this scene's own: the engine lays no shields of its own (frontend.txt, shields = no) and
+# tells the scene of them (the lobby's Majors()), each shown as a plate of iron with its flag in a well at its head and
+# its tag under it, pressed to choose it (ChooseMajor), its tooltip the engine's (the meta openhoi_tooltip). Only the
+# chosen nation's flag waves.
 
 const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
 const MONO := 'gfx/fonts/bi_mono.ttf'
@@ -52,10 +53,10 @@ var taken := {}             # the options' windows taken into the view
 var looking := 0            # frames spent looking for them
 var cam_last := Vector3.ZERO
 var sway := Vector2.ZERO    # the map's motion as the slabs feel it
-var flags := []             # a waving flag for each of the major shields
-var standards := []         # each shown: [rect, light, tag, chosen]
-var flag_light := {}
-var flag_over := {}
+var majors := []            # the start's major nations as the lobby gives them
+var plates := []            # a key for each: [Button, flag, tag]
+var plate_light := {}
+var asked := 0
 var flag_shader: Shader
 
 func openhoi_ready(w):
@@ -92,7 +93,7 @@ func _ready():
 	left_face.draw.connect(_draw_left)
 	right_face.draw.connect(_draw_right)
 	$frontend_selected_scenario_bg/head_face.draw.connect(_draw_head)
-	$standards/standards_face.draw.connect(_draw_standards)
+	$bi_lobby_majors/majors_face.draw.connect(_draw_majors)
 	# Played once unheard as the scene is made: a sound's first playback holds the frame for a moment.
 	if lift_sound.stream != null:
 		lift_sound.volume_db = -80.0
@@ -260,108 +261,110 @@ func _arrive():
 	for node in [$veil, $embers_left, $embers_right]:
 		node.modulate.a = come
 
-func _chosen_tag() -> String:
-	var host = window.FindSceneNode('singleplayer')
-	if host == null or host.get_child_count() == 0 or not host.get_child(0).has_method('State'):
-		return ''
-	return String(host.get_child(0).State('player_shield').get('country', ''))
-
 func _standards(delta):
-	var holder = null
-	if window.get_parent() != null:
-		holder = window.get_parent().get_node_or_null('Shields')
-	var shields := []
-	if holder != null and holder.is_visible_in_tree():
-		for c in holder.get_children():
-			if c is Control and c.visible:
-				shields.append(c)
+	var lobby = window.get_parent()
+	if lobby == null or not lobby.has_method('Majors'):
+		return
 	if flag_shader == null:
 		flag_shader = $flag_holder.material.shader
-	while flags.size() < shields.size():
+	asked += 1
+	if asked % 6 == 1:
+		majors = lobby.Majors()
+		var tags := []
+		for m in majors:
+			tags.append(String(m['tag']))
+		var had := []
+		for p in plates:
+			had.append(p[2])
+		if tags != had:
+			_make_plates(lobby)
+	var holder: Control = $bi_lobby_majors
+	var n := plates.size()
+	var step := 70.0
+	var x0 := size.x * 0.5 - step * float(n - 1) * 0.5
+	for i in n:
+		var key: Button = plates[i][0]
+		var flag: TextureRect = plates[i][1]
+		var m: Dictionary = majors[i] if i < majors.size() else {}
+		var chosen: bool = m.get('chosen', false)
+		var tag: String = plates[i][2]
+		var t: float = plate_light.get(tag, 0.0)
+		var over := key.is_hovered()
+		t += ((1.0 if over else 0.0) - t) * min(1.0, delta * 11.0)
+		plate_light[tag] = t
+		key.position = Vector2(x0 + step * float(i) - 29.0, size.y - 282.0)
+		key.set_meta('openhoi_tooltip', String(m.get('tip', '')))
+		flag.position = Vector2(5.0, 5.0 - 3.0 * t)
+		var mat: ShaderMaterial = flag.material
+		mat.set_shader_parameter('lit', maxf(t, 1.0 if chosen else 0.0))
+		var wave: float = mat.get_shader_parameter('flutter')
+		mat.set_shader_parameter('flutter', wave + ((1.0 if chosen else 0.0) - wave) * min(1.0, delta * 3.0))
+	holder.get_node('majors_face').queue_redraw()
+
+func _make_plates(lobby):
+	var holder: Control = $bi_lobby_majors
+	for p in plates:
+		p[0].queue_free()
+	plates.clear()
+	for m in majors:
+		var key := Button.new()
+		key.flat = true
+		key.focus_mode = Control.FOCUS_NONE
+		key.size = Vector2(58.0, 68.0)
+		key.add_theme_stylebox_override('normal', StyleBoxEmpty.new())
+		key.add_theme_stylebox_override('hover', StyleBoxEmpty.new())
+		key.add_theme_stylebox_override('pressed', StyleBoxEmpty.new())
+		key.add_theme_stylebox_override('focus', StyleBoxEmpty.new())
+		var tag := String(m['tag'])
+		key.pressed.connect(func():
+			window.PlaySound('click')
+			lobby.ChooseMajor(tag))
+		key.mouse_entered.connect(func():
+			if lift_sound.stream != null and is_visible_in_tree():
+				lift_sound.volume_db = window.EffectsVolumeDb() - 11.0
+				lift_sound.play())
 		var flag := TextureRect.new()
 		flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		flag.stretch_mode = TextureRect.STRETCH_SCALE
 		flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var m := ShaderMaterial.new()
-		m.shader = flag_shader
-		m.set_shader_parameter('seed', randf() * 10.0)
-		m.set_shader_parameter('wave', 0.0)
-		flag.material = m
-		$standards.add_child(flag)
-		flags.append(flag)
-	var chosen := _chosen_tag()
-	var origin: Vector2 = $standards.global_position
-	standards.clear()
-	for i in flags.size():
-		var flag: TextureRect = flags[i]
-		if i >= shields.size():
-			flag.visible = false
-			continue
-		var shield: Control = shields[i]
-		shield.modulate.a = 0.0
-		# The engine's shield is larger than what it draws, its neighbours overlapping it: it is made the size of the
-		# plate drawn over it, about its own centre, so what takes the pointer is the plate itself.
-		var centre := shield.get_global_rect().get_center()
-		if shield.size != Vector2(58.0, 68.0):
-			shield.size = Vector2(58.0, 68.0)
-		shield.global_position = centre - Vector2(29.0, 34.0)
-		var s: Dictionary = window.StateOf(shield)
-		var id := shield.get_instance_id()
-		var over: bool = s.get('hovered', false)
-		if over and not flag_over.get(id, false) and is_visible_in_tree() and lift_sound.stream != null:
-			lift_sound.volume_db = window.EffectsVolumeDb() - 11.0
-			lift_sound.play()
-		flag_over[id] = over
-		var t: float = flag_light.get(id, 0.0)
-		t += ((1.0 if over else 0.0) - t) * min(1.0, delta * 11.0)
-		flag_light[id] = t
-		var texture = s.get('flag', null)
-		flag.visible = texture != null
-		if texture == null:
-			continue
-		if flag.texture != texture:
-			flag.texture = texture
-		var sr := shield.get_global_rect()
-		var r := Rect2(sr.position - origin, sr.size)
-		var is_chosen: bool = String(s.get('country', '')) == chosen and chosen != ''
-		# A plate of iron where the shield is, lifting under the pointer; the flag waving in a well at its head.
-		var plate := Rect2(r.get_center().x - 29.0, r.get_center().y - 34.0 - 3.0 * t, 58.0, 68.0)
-		var wave: float = flag.material.get_shader_parameter('wave')
-		flag.material.set_shader_parameter('wave', wave + ((1.0 if is_chosen else 0.0) - wave) * min(1.0, delta * 3.0))
-		flag.position = plate.position + Vector2(5.0, 5.0)
 		flag.size = Vector2(48.0, 32.0)
-		flag.modulate.a = holder.modulate.a
-		flag.material.set_shader_parameter('lit', maxf(t, 1.0 if is_chosen else 0.0))
-		standards.append([plate, t, String(s.get('country', '')), is_chosen])
-	$standards/standards_face.modulate.a = holder.modulate.a if holder != null else 0.0
-	$standards/standards_face.queue_redraw()
+		flag.texture = m.get('flag', null)
+		var mat := ShaderMaterial.new()
+		mat.shader = flag_shader
+		mat.set_shader_parameter('seed', randf() * 10.0)
+		mat.set_shader_parameter('flutter', 0.0)
+		flag.material = mat
+		key.add_child(flag)
+		holder.add_child(key)
+		plates.append([key, flag, tag])
 
-# Each major nation a plate of iron like the keys: its flag waving in a dark well at its head, its tag in stencil under it;
+# Each major nation a plate of iron like the keys: its flag in a dark well at its head, its tag in stencil under it;
 # lifting and warming under the pointer over a red lamp, the chosen one lit along its foot.
-func _draw_standards():
-	var f: Control = $standards/standards_face
-	for st in standards:
-		var p: Rect2 = st[0]
-		var t: float = st[1]
-		var chosen: bool = st[3]
+func _draw_majors():
+	var f: Control = $bi_lobby_majors/majors_face
+	for i in plates.size():
+		var key: Button = plates[i][0]
+		var tag: String = plates[i][2]
+		var t: float = plate_light.get(tag, 0.0)
+		var chosen: bool = majors[i].get('chosen', false) if i < majors.size() else false
+		var p := Rect2(key.position + Vector2(0, -3.0 * t), key.size)
 		var cut := 8.0
 		var glow := maxf(t, 0.55 if chosen else 0.0)
 		if glow > 0.01:
-			for i in 6:
-				var g := float(i + 1) * 4.0
-				f.draw_colored_polygon(_cut(p.grow(g), cut + g), Color(LIT, 0.03 * glow * (1.0 - float(i) / 6.0)))
+			for g_i in 6:
+				var g := float(g_i + 1) * 4.0
+				f.draw_colored_polygon(_cut(p.grow(g), cut + g), Color(LIT, 0.03 * glow * (1.0 - float(g_i) / 6.0)))
 		f.draw_colored_polygon(_cut(Rect2(p.position + Vector2(0, 4.0 + 3.0 * t), p.size), cut), Color(0, 0, 0, 0.5))
 		var iron := Color(0.065, 0.067, 0.075, 0.97).lerp(Color(0.12, 0.09, 0.085, 0.98), t)
 		if chosen:
 			iron = iron.lerp(Color(0.13, 0.07, 0.06, 0.98), 0.6)
 		f.draw_colored_polygon(_cut(p, cut), iron)
 		f.draw_rect(Rect2(p.position, Vector2(p.size.x, 1.0)), Color(1, 1, 1, 0.07 + 0.06 * t))
-		# The well the flag hangs in.
 		f.draw_rect(Rect2(p.position + Vector2(3.0, 3.0), Vector2(p.size.x - 6.0, 36.0)), Color(0.01, 0.01, 0.013, 0.95))
 		var foot := Color(LIT, 0.9) if chosen else Color(LIT, 0.15 + 0.7 * t)
 		f.draw_line(Vector2(p.position.x, p.end.y), Vector2(p.end.x - cut, p.end.y), foot, 2.0 if chosen else 1.0)
 		f.draw_line(Vector2(p.end.x - cut, p.end.y), Vector2(p.end.x, p.end.y - cut), foot, 2.0 if chosen else 1.0)
-		_text(f, stencil, st[2], Vector2(p.get_center().x, p.end.y - 9.0), 19, WHITE if chosen else REST.lerp(WHITE, t), 2.0, true)
+		_text(f, stencil, tag, Vector2(p.get_center().x, p.end.y - 9.0), 19, WHITE if chosen else REST.lerp(WHITE, t), 2.0, true)
 
 func _plain(text: String) -> String:
 	return strip.sub(text, '', true).strip_edges()
@@ -685,7 +688,7 @@ code = "shader_type canvas_item;
 // A flag on cloth: waves running out from the staff at its left, growing towards its free end, the folds shaded.
 uniform float seed = 0.0;
 uniform float lit = 0.0;
-uniform float wave = 1.0;
+uniform float flutter = 1.0;
 varying vec4 tint;
 
 void vertex() {
@@ -696,14 +699,14 @@ void fragment() {
 	float x = UV.x;
 	float t = TIME * 2.4 + seed;
 	float wave = sin(x * 9.0 - t) * 0.5 + sin(x * 15.0 - t * 1.6 + 1.3) * 0.22;
-	float amp = 0.07 * wave * smoothstep(0.0, 0.85, x);
+	float amp = 0.07 * flutter * smoothstep(0.0, 0.85, x);
 	vec2 uv = vec2(x, (UV.y - 0.5) * (1.0 + 0.12 * amp) + 0.5 + wave * amp);
 	if (uv.y < 0.0 || uv.y > 1.0) {
 		discard;
 	}
 	vec4 c = texture(TEXTURE, uv);
 	float slope = cos(x * 9.0 - t) * 0.5 + cos(x * 15.0 - t * 1.6 + 1.3) * 0.33;
-	c.rgb *= 1.0 + slope * 0.28 * wave * smoothstep(0.0, 0.6, x);
+	c.rgb *= 1.0 + slope * 0.28 * flutter * smoothstep(0.0, 0.6, x);
 	c.rgb *= 0.82 + 0.18 * smoothstep(0.0, 0.25, x);
 	// At rest a flag in the smoke and the dark: duller and dimmer, warmed a little by the fires; lit, its own colours.
 	float grey = dot(c.rgb, vec3(0.3, 0.59, 0.11));
@@ -778,14 +781,14 @@ material = SubResource("Material_flag")
 layout_mode = 0
 mouse_filter = 2
 
-[node name="standards" type="Control" parent="."]
+[node name="bi_lobby_majors" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="standards_face" type="Control" parent="standards"]
+[node name="majors_face" type="Control" parent="bi_lobby_majors"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
