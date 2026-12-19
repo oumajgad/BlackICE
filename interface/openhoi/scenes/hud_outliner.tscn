@@ -1,0 +1,976 @@
+[gd_scene format=3]
+
+[sub_resource type="GDScript" id="GDScript_hud"]
+script/source = "extends Control
+# The outliner, a drawer out of the right edge, drawn by OpenHOI3 from this scene instead of its window in interface/outliner.gui (interface/openhoi/scenes.txt; written by
+# blackice-art/make_hud_scenes.py - change that, not this). The engine builds the elements it binds by name in the nodes
+# of their names here, bare: their presses, tooltips and states stay the engine's, their faces are drawn by this script
+# from how each stands (window.StateOf).
+
+const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
+const MONO := 'gfx/fonts/bi_mono.ttf'
+const RED := Color(0.72, 0.09, 0.07)
+const LIT := Color(0.93, 0.16, 0.12)
+const REST := Color(0.745, 0.76, 0.79)
+const WHITE := Color(0.95, 0.93, 0.89)
+const DIM := Color(0.46, 0.47, 0.51)
+const OFF := Color(0.28, 0.28, 0.31)
+# The engine's colours in a figure, toned to the iron: good, bad, between.
+const GOOD := Color(0.52, 0.78, 0.46)
+const BAD := Color(0.96, 0.36, 0.28)
+const MID := Color(0.93, 0.74, 0.38)
+# Each stock's sign in a muted colour of its own: coal, steel, rare stones, oil, industry, gold, supplies, fuel, men,
+# officers, diplomats, spies, unrest, unity.
+const SIGN := {
+	'energy': Color(0.86, 0.66, 0.36), 'metal': Color(0.62, 0.68, 0.76), 'rare': Color(0.58, 0.72, 0.74),
+	'oil': Color(0.6, 0.56, 0.52), 'ic': Color(0.9, 0.55, 0.3), 'money': Color(0.88, 0.76, 0.42),
+	'supplies': Color(0.66, 0.68, 0.46), 'fuel': Color(0.86, 0.46, 0.34), 'manpower': Color(0.7, 0.66, 0.52),
+	'leadership': Color(0.86, 0.8, 0.6), 'diplomacy': Color(0.54, 0.66, 0.84), 'espionage': Color(0.5, 0.74, 0.62),
+	'dissent': Color(0.9, 0.4, 0.34), 'unity': Color(0.7, 0.74, 0.86),
+}
+
+# An alert's sign by its frame, the alert's number plus one (OpenHOI3's EAlert): a pact running out, units to deploy, troops
+# abroad, a revolt, a faction to invite into, a stock running out, a law to pass, research to start, industry wasted,
+# research far ahead of its year, too few troops, supply short, a decision to take, mobilised in peace, the victory
+# conditions, the allies' objectives.
+const ALERT_SIGNS := ['hourglass', 'deploy', 'abroad', 'flame', 'invite', 'panic', 'law', 'flask', 'wasted', 'ahead',
+	'lack', 'short', 'decision', 'mobilise', 'victory', 'objective']
+const AMBER := Color(0.95, 0.68, 0.3)
+
+# The map modes' keys over the minimap, the tools beside it, and the log's filters: each by name, with its sign.
+const MODES := [['mapmode_1', 'terrain'], ['mapmode_14', 'terrain2'], ['mapmode_2', 'political'], ['mapmode_3', 'weather'],
+	['mapmode_4', 'espionage'], ['mapmode_5', 'flame'], ['mapmode_6', 'diplomatic'], ['mapmode_7', 'region'],
+	['mapmode_8', 'supplies'], ['mapmode_9', 'infra'], ['mapmode_10', 'leadership'], ['mapmode_11', 'theatre'],
+	['mapmode_15', 'air'], ['mapmode_16', 'naval'], ['mapmode_12', 'ledger'], ['mapmode_13', 'rare']]
+const TOOLS := [['menubar_plans_toggle', 'plans'], ['menubar_plans_open', 'planlist'], ['menubar_goals_button', 'victory'],
+	['menubar_modifiers_button', 'effects'], ['button_goto', 'goto'], ['map_zoom_in', 'zoomin'], ['map_zoom_out', 'zoomout']]
+const FILTERS := [['messagecat_combat', 'combat'], ['messagecat_diplomacy', 'diplomacy'], ['messagecat_units', 'unit'],
+	['messagecat_provinces', 'objective'], ['messagecat_events', 'event'], ['messagecat_others', 'others']]
+
+# The outliner's switches, each showing a section of it: land, air and naval units, their battles, the bombing of us and
+# by us, the allies' objectives.
+const SWITCHES := [['outliner_view_landunits', 'unit'], ['outliner_view_airunits', 'air'], ['outliner_view_navalunits', 'naval'],
+	['outliner_view_landcombat', 'combat'], ['outliner_view_aircombat', 'aircombat'], ['outliner_view_navalcombat', 'navalcombat'],
+	['outliner_view_bombonus', 'bombus'], ['outliner_view_bombonthem', 'bombthem'], ['outliner_view_ao', 'objective']]
+
+const TABS := [['topbarbutton_diplo', 'F1'], ['topbarbutton_prod', 'F2'], ['topbarbutton_tech', 'F3'], ['topbarbutton_politics', 'F4'], ['topbarbutton_intelligence', 'F5'], ['topbarbutton_theatre', 'F6']]
+const KEYS := [['swm_open', 'swm'], ['topbarbutton_statistics', 'ledger'], ['topbar_menubutton', 'menu'], ['topbarbutton_openhoiwiki', 'wiki']]
+const WELLS := [[['icon_energy_small', 'energy_number', 'energy'], ['icon_metal_small', 'metal_number', 'metal']], [['icon_raremat_small', 'raremat_number', 'rare'], ['icon_oil_small', 'oil_number', 'oil']], [['icon_ic_small', 'ic_number', 'ic'], ['icon_money_small', 'money_number', 'money']], [['icon_supplies_small', 'supplies_number', 'supplies'], ['icon_fuel_small', 'fuel_number', 'fuel']], [['icon_manpower', 'manpower_number', 'manpower'], ['icon_leadership', 'leadership_number', 'leadership']], [['icon_diplomacy', 'diplomacy_number', 'diplomacy'], ['icon_espionage', 'espionage_number', 'espionage']], [['icon_dissent', 'dissent_number', 'dissent'], ['icon_national_unity', 'national_unity_number', 'unity']]]
+
+var window
+var stencil: FontFile
+var mono: FontFile
+var lift_sound: AudioStreamPlayer
+var el := {}            # an element's name: the element the engine built in its host
+var light := {}         # a key's or a well's light, nought to one, eased
+var was_over := {}
+var words := {}         # a figure's text as last drawn, and its runs of colour
+var runs := {}
+var flag: TextureRect
+var flag_country := ''
+var plates := {}        # a plate's name: its ColorRect, drawn as iron by hud_iron.gdshader
+var pulse := 0.0
+var arrival := 1.0      # an alert's light as it comes up, dying away
+var last_size := Vector2.ZERO
+var laid := false
+var last_list := Rect2()
+
+func openhoi_ready(w):
+	window = w
+	stencil = _font(STENCIL)
+	mono = _font(MONO)
+	lift_sound = AudioStreamPlayer.new()
+	lift_sound.stream = AudioStreamWAV.load_from_file(window.ModFile('sound/openhoi/menu_lift.wav'))
+	add_child(lift_sound)
+	var iron = load(window.ModFile('interface/openhoi/scenes/common/hud_iron.gdshader'))
+	for child in get_children():
+		if child is ColorRect and child.has_meta('plate'):
+			var m := ShaderMaterial.new()
+			m.shader = iron
+			child.material = m
+			plates[String(child.name)] = child
+	flag = get_node_or_null('Flag')
+	if flag != null:
+		var fm := ShaderMaterial.new()
+		fm.shader = load(window.ModFile('interface/openhoi/scenes/common/hud_flag.gdshader'))
+		flag.material = fm
+
+func _font(path: String) -> FontFile:
+	var font := FontFile.new()
+	font.load_dynamic_font(window.ModFile(path))
+	return font
+
+func _ready():
+	for child in get_children():
+		if child.has_meta('openhoi_element') and child.get_child_count() > 0:
+			el[String(child.name)] = child.get_child(0)
+			light[String(child.name)] = 0.0
+			was_over[String(child.name)] = false
+	for i in range(WELLS.size()):
+		light['well%d' % i] = 0.0
+	light['clock'] = 0.0
+	light['alert'] = 0.0
+	if lift_sound.stream != null:
+		lift_sound.volume_db = -80.0
+		lift_sound.play()
+
+func _state(nm: String) -> Dictionary:
+	var e = el.get(nm)
+	if e == null:
+		return {}
+	return window.StateOf(e)
+
+# Where an element stands, in this scene's coordinates.
+func _rect(nm: String) -> Rect2:
+	var e = el.get(nm)
+	if e == null or not e.is_visible_in_tree():
+		return Rect2()
+	var r: Rect2 = e.get_global_rect()
+	var inv := get_global_transform().affine_inverse()
+	return Rect2(inv * r.position, inv.basis_xform(r.size))
+
+func _process(delta):
+	if window == null or not is_visible_in_tree():
+		return
+	var moving := false
+	var size_now := get_rect().size
+	var list := _rect('outliner_list')
+	if list != last_list:
+		last_list = list
+		laid = false
+	if size_now != last_size or not laid:
+		last_size = size_now
+		_lay_out()
+	# Keys and tabs: lit and lifted under the pointer, with the menu's quiet lift sound.
+	for k in TABS + KEYS + TOOLS + [['button_speeddown', ''], ['button_speedup', ''], ['pause_bg', ''], ['closebutton', ''], ['OPENbutton', ''], ['topbar_outlinerbutton', ''], ['outliner_standard', ''], ['expand_button', '']] + MODES + FILTERS + SWITCHES:
+		var n: String = k[0]
+		if not el.has(n):
+			continue
+		var s := _state(n)
+		var over: bool = s.get('hovered', false) and not s.get('disabled', false) and s.get('shown', false)
+		var quiet: bool = n == 'pause_bg' or n.begins_with('mapmode_') or n.begins_with('messagecat_') or n.begins_with('outliner_') or n == 'expand_button'
+		if over and not was_over[n] and lift_sound.stream != null and not quiet:
+			lift_sound.volume_db = window.EffectsVolumeDb() - 16.0
+			lift_sound.play()
+		was_over[n] = over
+		moving = _ease(n, 1.0 if over else 0.0, delta) or moving
+	# The wells: lit while the pointer is over one of their stocks.
+	var mouse := get_local_mouse_position()
+	for i in range(WELLS.size()):
+		moving = _ease('well%d' % i, 1.0 if _well_rect(i).has_point(mouse) else 0.0, delta) or moving
+	# The flag: the player's, as the engine gives it to the icon.
+	if flag != null:
+		var fs := _state('player_flag')
+		var tag: String = fs.get('country', '')
+		if tag != flag_country:
+			flag_country = tag
+			flag.texture = fs.get('flag')
+		var fr := _rect('player_flag')
+		if fr.size.x > 0.0:
+			flag.position = fr.position + Vector2(3, 3)
+			flag.size = fr.size - Vector2(6, 6)
+		flag.visible = flag.texture != null and fr.size.x > 0.0
+	if el.has('alerticon'):
+		var ar := _rect('alerticon')
+		_ease('alert', 1.0 if ar.grow(2.0).has_point(mouse) else 0.0, delta)
+		arrival = max(0.0, arrival - delta / 1.6)
+	pulse = fmod(pulse + delta, 2.4)
+	queue_redraw()
+
+func _ease(key: String, to: float, delta: float) -> bool:
+	var v: float = light[key]
+	var n: float = v + (to - v) * min(1.0, delta * 11.0)
+	if abs(n - to) < 0.002:
+		n = to
+	light[key] = n
+	return n != v
+
+func _lay_out():
+	laid = true
+	var w: float = last_size.x
+	if plates.has('Rail'):
+		_plate('Rail', Rect2(-4.0, 0.0, w + 8.0, 60.0), Vector4(0, 0, 0, 1), 24.0, 0.0, 2)
+	if plates.has('TabPlate'):
+		var first := _rect(TABS[0][0])
+		var last := _rect(TABS[TABS.size() - 1][0])
+		laid = first.size.x > 0.0
+		if laid:
+			_plate('TabPlate', Rect2(first.position.x - 16.0, 59.0, last.end.x - first.position.x + 40.0, first.end.y - 55.0), Vector4(1, 0, 0, 1), 16.0, 20.0, 2)
+	if plates.has('Corner'):
+		# Flush to the screen's lower right corner, from above the map modes' row to the screen's edges.
+		var first := _rect('mapmode_1')
+		laid = first.size.x > 0.0
+		if laid:
+			var x0 := first.position.x - 13.0
+			var y0 := first.position.y - 28.0
+			_plate('Corner', Rect2(x0, y0, 381.0 + 13.0 + 4.0, 172.0 + 28.0 + 4.0), Vector4(1, 1, 0, 0), 16.0, 18.0, 0)
+	if plates.has('Outliner'):
+		# As tall as the list, which the engine sizes to its rows, and a foot under it.
+		var list := _rect('outliner_list')
+		var top := _rect('outliner_view_landunits')
+		laid = list.size.x > 0.0 and top.size.x > 0.0
+		if laid:
+			_plate('Outliner', Rect2(0.0, 0.0, 346.0 + 8.0, list.end.y + 14.0), Vector4(1, 1, 0, 1), 16.0, 16.0, 3)
+	if plates.has('Drawer'):
+		_plate('Drawer', Rect2(0.0, 0.0, last_size.x, last_size.y + 4.0), Vector4(1, 1, 0, 0), 16.0, 16.0, 0)
+
+# A plate of iron over that rectangle, the edges open facing the map, its shadow falling beyond them.
+func _plate(n: String, iron: Rect2, open: Vector4, shadow: float, cut: float, corner: int):
+	var r: ColorRect = plates[n]
+	var lo := Vector2(open.x, open.y) * shadow
+	var hi := Vector2(open.z, open.w) * shadow
+	r.position = iron.position - lo
+	r.size = iron.size + lo + hi
+	r.material.set_shader_parameter('size', r.size)
+	r.material.set_shader_parameter('open', open)
+	r.material.set_shader_parameter('shadow', shadow)
+	r.material.set_shader_parameter('cut', cut)
+	r.material.set_shader_parameter('corner', float(corner))
+
+func _well_rect(i: int) -> Rect2:
+	var a := _rect(WELLS[i][0][0])
+	var b := _rect(WELLS[i][1][0])
+	var fa := _rect(WELLS[i][0][1])
+	var fb := _rect(WELLS[i][1][1])
+	if a.size.x <= 0.0 and b.size.x <= 0.0:
+		return Rect2()
+	var x0: float = min(a.position.x, b.position.x) - 7.0
+	var x1: float = max(fa.end.x, fb.end.x) + 3.0
+	return Rect2(x0, 4.0, x1 - x0, 50.0)
+
+func _cut(r: Rect2, cut: float) -> PackedVector2Array:
+	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y - cut),
+		Vector2(r.end.x - cut, r.end.y), Vector2(r.position.x, r.end.y)])
+
+# A well sunk into the iron: dark, its upper lip in shadow, its lower lip catching the light.
+func _well(r: Rect2, t: float):
+	draw_colored_polygon(_cut(r, 6.0), Color(0.016, 0.016, 0.02, 0.78).lerp(Color(0.06, 0.035, 0.03, 0.85), t))
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 2.0)), Color(0, 0, 0, 0.55))
+	draw_line(Vector2(r.position.x, r.end.y), Vector2(r.end.x - 6.0, r.end.y), Color(1, 1, 1, 0.05 + 0.05 * t), 1.0)
+	if t > 0.01:
+		draw_rect(Rect2(r.position.x, r.end.y - 2.0, 3.0 + 22.0 * t, 2.0), Color(LIT, t))
+
+func _fit(font: Font, s: String, room: float, px: int, least: int) -> int:
+	while px > least and font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		px -= 1
+	return px
+
+# A figure as the engine writes it - runs of colour each opened by a section sign and a letter - in mono, its colours
+# toned to the iron.
+func _runs(nm: String, text: String) -> Array:
+	if words.get(nm, null) == text:
+		return runs[nm]
+	var out := []
+	var colour := WHITE
+	var parts := text.split(char(167))
+	for i in range(parts.size()):
+		var p: String = parts[i]
+		if i > 0:
+			if p.length() == 0:
+				continue
+			var code := p.substr(0, 1)
+			p = p.substr(1)
+			match code:
+				'G': colour = GOOD
+				'R': colour = BAD
+				'Y', 'O': colour = MID
+				_: colour = WHITE
+		if p.length() > 0:
+			out.append([p, colour])
+	words[nm] = text
+	runs[nm] = out
+	return out
+
+func _figure(nm: String, r: Rect2, px: int, t: float):
+	var s := _state(nm)
+	if not s.get('shown', false) or r.size.x <= 0.0:
+		return
+	var parts := _runs(nm, s.get('text', ''))
+	var whole := ''
+	for p in parts:
+		whole += p[0]
+	var fsz := _fit(mono, whole, r.size.x + 6.0, px, 10)
+	var x := r.position.x
+	var y := r.position.y + 15.0
+	for p in parts:
+		var c: Color = p[1]
+		draw_string(mono, Vector2(x, y), p[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, c.lerp(Color(1, 1, 1), 0.15 * t))
+		x += mono.get_string_size(p[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
+
+func _draw():
+	if window == null:
+		return
+	if el.has('alerticon'):
+		_alert()
+		return
+	if el.has('mapmode_1') or el.has('OPENbutton'):
+		_draw_corner()
+		return
+	if el.has('messagelog'):
+		_draw_log()
+		return
+	if el.has('outliner_list'):
+		_draw_outliner()
+		return
+	if el.has('outliner_standard') or el.has('outliner_header') or el.has('expand_button'):
+		_draw_row()
+		return
+	# The nation: its flag in a recess (the flag drawn over it), its name and the date.
+	var fr := _rect('player_flag')
+	if fr.size.x > 0.0:
+		draw_colored_polygon(_cut(fr, 8.0), Color(0.01, 0.01, 0.012, 0.9))
+		draw_polyline(_cut(fr, 8.0) + PackedVector2Array([fr.position]), Color(1, 1, 1, 0.07), 1.0)
+		draw_line(Vector2(fr.position.x, fr.end.y + 1.0), Vector2(fr.end.x - 8.0, fr.end.y + 1.0), Color(RED, 0.8), 1.0)
+	var nr := _rect('CountryName')
+	var ns := _state('CountryName')
+	if nr.size.x > 0.0 and ns.get('shown', false):
+		var title: String = String(ns.get('text', '')).to_upper()
+		var px := _fit(stencil, title, max(nr.size.x, 200.0), 34, 18)
+		draw_string(stencil, Vector2(nr.position.x, nr.position.y + 34.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, px, WHITE)
+	var dr := _rect('DateText')
+	var ds := _state('DateText')
+	if dr.size.x > 0.0 and ds.get('shown', false):
+		var date: String = String(ds.get('text', '')).to_upper()
+		var dp := _fit(mono, date, dr.size.x, 13, 9)
+		draw_string(mono, Vector2(dr.position.x, dr.position.y + 13.0), date, HORIZONTAL_ALIGNMENT_LEFT, -1, dp, REST)
+	_draw_clock()
+	# The stocks.
+	var mouse := get_local_mouse_position()
+	for i in range(WELLS.size()):
+		var wr := _well_rect(i)
+		if wr.size.x <= 0.0:
+			continue
+		var t: float = light['well%d' % i]
+		_well(wr, t)
+		for pair in WELLS[i]:
+			var ir := _rect(pair[0])
+			if ir.size.x > 0.0:
+				var c: Color = SIGN[pair[2]]
+				_sign(pair[2], ir.get_center(), 8.0, c.lerp(WHITE, 0.25 * t))
+			_figure(pair[1], _rect(pair[1]), 15, t)
+		if i > 0:
+			draw_line(Vector2(wr.position.x - 4.0, 12.0), Vector2(wr.position.x - 4.0, 48.0), Color(1, 1, 1, 0.04), 1.0)
+	# The keys at the right, in a well of their own.
+	var kr := Rect2()
+	for k in KEYS:
+		var r := _rect(k[0])
+		if r.size.x > 0.0:
+			kr = r if kr.size.x == 0.0 else kr.merge(r)
+	if kr.size.x > 0.0 and el.has('topbar_menubutton'):
+		_well(Rect2(kr.position.x - 6.0, 4.0, kr.size.x + 12.0, 50.0), 0.0)
+	for k in KEYS:
+		_key(k[0], k[1])
+	_draw_tabs()
+	_draw_handle()
+
+# A key of iron with its sign: lifting a little and lit from below under the pointer.
+func _key(n: String, sign: String):
+	var s := _state(n)
+	var r := _rect(n)
+	if not s.get('shown', false) or r.size.x <= 0.0:
+		return
+	var t: float = light.get(n, 0.0)
+	var lift := 2.0 * t - (1.0 if s.get('held', false) else 0.0)
+	var k := Rect2(r.position.x + 2.0, r.position.y + 2.0 - lift, r.size.x - 4.0, r.size.y - 4.0)
+	draw_colored_polygon(_cut(Rect2(k.position + Vector2(0, 2.0 + lift), k.size), 7.0), Color(0, 0, 0, 0.4))
+	draw_colored_polygon(_cut(k, 7.0), Color(0.1, 0.102, 0.112, 0.97).lerp(Color(0.15, 0.105, 0.095, 0.98), t))
+	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.07 + 0.05 * t))
+	draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 7.0, k.end.y), Color(LIT, 0.25 + 0.7 * t), 1.0)
+	var c := (OFF if s.get('disabled', false) else REST.lerp(WHITE, t))
+	_sign(sign, k.get_center(), 9.0, c)
+
+func _draw_clock():
+	var pr := _rect('pause_bg')
+	var ps := _state('pause_bg')
+	if pr.size.x <= 0.0 or not ps.get('shown', false):
+		return
+	var t: float = light.get('pause_bg', 0.0)
+	_well(Rect2(pr.position.x - 6.0, 4.0, pr.size.x + 12.0, 50.0), t * 0.6)
+	var frame: int = _state('speed_indicator').get('frame', 1)
+	var paused := frame == 1 or frame > 6
+	var speed := 0 if frame == 1 else (frame - 6 if frame > 6 else frame - 1)
+	var at := Vector2(pr.position.x + 4.0, pr.position.y + 14.0)
+	if paused:
+		var glow := 0.72 + 0.28 * cos(pulse / 2.4 * TAU)
+		draw_string(mono, at, 'PAUSED', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, LIT * Color(glow, glow, glow, 1.0))
+	else:
+		draw_string(mono, at, 'SPEED', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM.lerp(REST, t))
+	# The speed: five bars, rising, those up to the speed set lit - dimmed while paused.
+	var sr := _rect('speed_indicator')
+	if sr.size.x > 0.0:
+		for i in range(5):
+			var h := 5.0 + 2.0 * i
+			var b := Rect2(sr.position.x + 4.0 + i * 11.0, sr.end.y + 2.0 - h, 7.0, h)
+			var on := i < speed
+			var colour := Color(0.17, 0.17, 0.19)
+			if on:
+				colour = Color(0.48, 0.16, 0.13) if paused else LIT
+			draw_rect(b, colour)
+	for k in [['button_speeddown', -1.0], ['button_speedup', 1.0]]:
+		var r := _rect(k[0])
+		if r.size.x <= 0.0:
+			continue
+		var kt: float = light.get(k[0], 0.0)
+		var held: bool = _state(k[0]).get('held', false)
+		var box := Rect2(r.position.x - 1.0, r.position.y - 1.0 - kt + (1.0 if held else 0.0), r.size.x + 2.0, r.size.y + 2.0)
+		draw_rect(box, Color(0.1, 0.102, 0.112).lerp(Color(0.16, 0.1, 0.09), kt))
+		draw_rect(Rect2(box.position.x, box.end.y - 1.0, box.size.x, 1.0), Color(LIT, 0.3 + 0.6 * kt))
+		var c := box.get_center()
+		var col := REST.lerp(WHITE, kt)
+		draw_line(c + Vector2(-4.5, 0), c + Vector2(4.5, 0), col, 2.0)
+		if k[1] > 0.0:
+			draw_line(c + Vector2(0, -4.5), c + Vector2(0, 4.5), col, 2.0)
+
+# The screens' tabs on their plate: the shortcut in mono, the screen's name in stencil; the open screen's tab lit from
+# below by a red lamp, the tab under the pointer lifting a little.
+func _draw_tabs():
+	for i in range(TABS.size()):
+		var n: String = TABS[i][0]
+		var s := _state(n)
+		var r := _rect(n)
+		if not s.get('shown', false) or r.size.x <= 0.0:
+			continue
+		var t: float = light.get(n, 0.0)
+		var chosen: bool = s.get('chosen', false)
+		var lift := 2.0 * t
+		var tab := Rect2(r.position.x, r.position.y + 1.0 - lift, r.size.x, r.size.y - 2.0)
+		if chosen or t > 0.01:
+			var warm := 1.0 if chosen else t
+			draw_colored_polygon(_cut(tab, 8.0), Color(0.15, 0.08, 0.07, 0.55 * warm))
+			# The lamp under it: a glow rising from its foot.
+			for g in range(6):
+				var a := (0.16 if chosen else 0.08 * t) * (1.0 - g / 6.0)
+				draw_rect(Rect2(tab.position.x + 6.0, tab.end.y - 3.0 - g * 3.0, tab.size.x - 20.0, 3.0), Color(LIT, a))
+			draw_rect(Rect2(tab.position.x + 6.0, tab.end.y - 2.0, tab.size.x - 20.0, 2.0), Color(LIT, 1.0 if chosen else 0.6 * t))
+		if i > 0:
+			draw_line(Vector2(r.position.x - 10.0, r.position.y + 7.0), Vector2(r.position.x - 10.0, r.end.y - 7.0), Color(1, 1, 1, 0.06), 1.0)
+		var label: String = String(s.get('text', '')).to_upper()
+		var key: String = TABS[i][1]
+		var off: bool = s.get('disabled', false)
+		var kc := (Color(LIT, 0.9) if chosen else DIM.lerp(REST, t))
+		draw_string(mono, Vector2(tab.position.x + 8.0, tab.position.y + tab.size.y / 2.0 + 4.0), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, kc)
+		var room := tab.size.x - 44.0
+		var px := _fit(stencil, label, room, 22, 14)
+		var wc := OFF if off else (WHITE if chosen else REST.lerp(WHITE, t))
+		draw_string(stencil, Vector2(tab.position.x + 34.0, tab.position.y + tab.size.y / 2.0 + 8.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, px, wc)
+
+# The lower right: the map modes in a row of small cells over the minimap, the chosen one lit red; the tools in a column
+# beside it as keys; the log's tab at the foot while the log is shut.
+func _draw_corner():
+	var row := Rect2()
+	for m in MODES:
+		var r := _rect(m[0])
+		if r.size.x > 0.0:
+			row = r if row.size.x == 0.0 else row.merge(r)
+	if row.size.x > 0.0:
+		_well(Rect2(row.position.x - 4.0, row.position.y - 3.0, row.size.x + 8.0, row.size.y + 6.0), 0.0)
+	for m in MODES:
+		var n: String = m[0]
+		var s := _state(n)
+		var r := _rect(n)
+		if not s.get('shown', false) or r.size.x <= 0.0:
+			continue
+		var t: float = light.get(n, 0.0)
+		var on: bool = s.get('frame', 1) == 2 or s.get('chosen', false)
+		if on:
+			draw_rect(Rect2(r.position.x + 1.0, r.position.y, r.size.x - 2.0, r.size.y), Color(0.2, 0.06, 0.05, 0.8))
+			draw_rect(Rect2(r.position.x + 2.0, r.end.y - 2.0, r.size.x - 4.0, 2.0), LIT)
+		elif t > 0.01:
+			draw_rect(Rect2(r.position.x + 1.0, r.position.y, r.size.x - 2.0, r.size.y), Color(1, 1, 1, 0.06 * t))
+		var c := (LIT.lerp(WHITE, 0.25) if on else DIM.lerp(WHITE, t))
+		_sign(m[1], r.get_center() + Vector2(0, -1.0 if on else 0.0), 6.0, c)
+	for k in TOOLS:
+		_tool(k[0], k[1])
+	var o := _rect('OPENbutton')
+	var os := _state('OPENbutton')
+	if os.get('shown', false) and o.size.x > 0.0:
+		var t: float = light.get('OPENbutton', 0.0)
+		var tab := Rect2(o.position.x, o.position.y - 2.0 * t, o.size.x, o.size.y + 2.0 * t + 4.0)
+		draw_colored_polygon(PackedVector2Array([tab.position + Vector2(0, 8.0), tab.position + Vector2(8.0, 0), Vector2(tab.end.x, tab.position.y), tab.end, Vector2(tab.position.x, tab.end.y)]), Color(0.07, 0.072, 0.08, 0.97).lerp(Color(0.13, 0.09, 0.08, 0.98), t))
+		draw_line(tab.position + Vector2(8.0, 0), Vector2(tab.end.x, tab.position.y), Color(RED, 0.9), 1.0)
+		draw_line(tab.position + Vector2(0, 8.0), tab.position + Vector2(8.0, 0), Color(RED, 0.9), 1.0)
+		draw_string(mono, Vector2(tab.position.x + 16.0, tab.position.y + 17.0), 'LOG', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, REST.lerp(WHITE, t))
+		_chevron(Vector2(tab.end.x - 18.0, tab.position.y + 12.0), -1.0, LIT)
+
+func _tool(n: String, sign: String):
+	var s := _state(n)
+	var r := _rect(n)
+	if not s.get('shown', false) or r.size.x <= 0.0:
+		return
+	var t: float = light.get(n, 0.0)
+	var off: bool = s.get('disabled', false)
+	var k := Rect2(r.position.x + 1.0, r.position.y + 1.0 - 1.5 * t, r.size.x - 2.0, r.size.y - 2.0)
+	draw_colored_polygon(_cut(k, 5.0), Color(0.1, 0.102, 0.112, 0.97).lerp(Color(0.15, 0.105, 0.095, 0.98), t))
+	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.05 * t))
+	draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 5.0, k.end.y), Color(LIT, 0.15 + 0.7 * t), 1.0)
+	var c := (OFF if off else REST.lerp(WHITE, t))
+	var shut: bool = n == 'menubar_plans_toggle' and s.get('frame', 1) == 2
+	_sign(sign, k.get_center(), min(k.size.x, k.size.y) * 0.32, DIM if shut else c)
+	if shut:
+		draw_line(k.get_center() + Vector2(-7, 6), k.get_center() + Vector2(7, -6), LIT, 1.6)
+
+# The log: its drawer of iron, LOG and the filters along its head - each sign lit while its messages are shown, dimmed and
+# struck while they are hidden - a line under them, and the key that pushes the drawer shut.
+func _draw_log():
+	draw_string(mono, Vector2(14.0, 24.0), 'LOG', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, REST)
+	draw_rect(Rect2(14.0, 34.0, last_size.x - 28.0, 1.0), Color(1, 1, 1, 0.06))
+	draw_rect(Rect2(14.0, 34.0, 26.0, 1.0), Color(RED, 0.9))
+	for f in FILTERS:
+		var n: String = f[0]
+		var s := _state(n)
+		var r := _rect(n)
+		if not s.get('shown', false) or r.size.x <= 0.0:
+			continue
+		var t: float = light.get(n, 0.0)
+		var hidden: bool = s.get('checked', false)
+		if t > 0.01:
+			draw_rect(Rect2(r.position.x, r.position.y, r.size.x, r.size.y), Color(1, 1, 1, 0.06 * t))
+		var c := (OFF if hidden else REST.lerp(WHITE, t))
+		_sign(f[1], r.get_center(), min(r.size.x, r.size.y) * 0.34, c)
+		if hidden:
+			draw_line(r.get_center() + Vector2(-7, 6), r.get_center() + Vector2(7, -6), Color(LIT, 0.8), 1.4)
+	var cr := _rect('closebutton')
+	if cr.size.x > 0.0 and _state('closebutton').get('shown', false):
+		var t: float = light.get('closebutton', 0.0)
+		if t > 0.01:
+			draw_rect(cr, Color(1, 1, 1, 0.06 * t))
+		_chevron(cr.get_center() + Vector2(0, -2.0), 1.0, LIT.lerp(WHITE, t))
+
+# The outliner: its switches along the head, each lit while its section is shown, a line under them.
+func _draw_outliner():
+	var first := _rect(SWITCHES[0][0])
+	if first.size.x <= 0.0:
+		return
+	draw_rect(Rect2(first.position.x - 10.0, first.end.y + 6.0, 300.0, 1.0), Color(1, 1, 1, 0.06))
+	draw_rect(Rect2(first.position.x - 10.0, first.end.y + 6.0, 26.0, 1.0), Color(RED, 0.9))
+	for sw in SWITCHES:
+		var n: String = sw[0]
+		var s := _state(n)
+		var r := _rect(n)
+		if not s.get('shown', false) or r.size.x <= 0.0:
+			continue
+		var t: float = light.get(n, 0.0)
+		var on: bool = s.get('checked', false)
+		if on:
+			draw_rect(Rect2(r.position.x + 2.0, r.end.y + 2.0, r.size.x - 4.0, 2.0), Color(LIT, 0.85))
+		if t > 0.01:
+			draw_rect(r, Color(1, 1, 1, 0.06 * t))
+		var c := (REST.lerp(WHITE, t) if on else OFF.lerp(DIM, t))
+		_sign(sw[1], r.get_center(), min(r.size.x, r.size.y) * 0.34, c)
+
+# A row of the outliner: its section's title on a darker band with a red tick, or a row lighting under the pointer with
+# a red mark at its open edge; the expand key of a unit with subordinates.
+func _draw_row():
+	var w: float = last_size.x
+	var h: float = last_size.y
+	if el.has('outliner_header'):
+		draw_rect(Rect2(0, 1.0, w, h - 1.0), Color(0, 0, 0, 0.45))
+		draw_rect(Rect2(4.0, h / 2.0 - 1.0, 12.0, 2.0), LIT)
+		return
+	var n := 'outliner_standard' if el.has('outliner_standard') else 'expand_button'
+	var t: float = light.get(n, 0.0)
+	draw_rect(Rect2(0, h - 1.0, w, 1.0), Color(1, 1, 1, 0.025))
+	if t > 0.01:
+		draw_rect(Rect2(0, 0, w, h), Color(0.95, 0.4, 0.25, 0.08 * t))
+		draw_rect(Rect2(0, 0, 2.0, h), Color(LIT, t))
+	if el.has('expand_button'):
+		var r := _rect('expand_button')
+		var s := _state('expand_button')
+		if s.get('shown', false) and r.size.x > 0.0:
+			var c := r.get_center()
+			var col := REST.lerp(WHITE, t)
+			draw_rect(Rect2(c - Vector2(5.5, 5.5), Vector2(11, 11)), Color(1, 1, 1, 0.08 + 0.08 * t), false, 1.0)
+			draw_line(c + Vector2(-3, 0), c + Vector2(3, 0), col, 1.6)
+			if s.get('frame', 1) == 1 and not s.get('checked', false):
+				draw_line(c + Vector2(0, -3), c + Vector2(0, 3), col, 1.6)
+
+# The outliner's handle, in the top bar: shut, a tab at the screen's edge saying OUTLINER; open, a key in the drawer's
+# corner with a chevron pointing back.
+func _draw_handle():
+	var s := _state('topbar_outlinerbutton')
+	var r := _rect('topbar_outlinerbutton')
+	if not s.get('shown', false) or r.size.x <= 0.0:
+		return
+	var t: float = light.get('topbar_outlinerbutton', 0.0)
+	if s.get('frame', 1) == 2:
+		var k := Rect2(r.position.x + 2.0, r.position.y + 2.0, 26.0, 28.0)
+		draw_colored_polygon(_cut(k, 5.0), Color(0.1, 0.102, 0.112, 0.97).lerp(Color(0.15, 0.105, 0.095, 0.98), t))
+		draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 5.0, k.end.y), Color(LIT, 0.3 + 0.6 * t), 1.0)
+		draw_polyline(PackedVector2Array([k.get_center() + Vector2(-2.5, -5), k.get_center() + Vector2(2.5, 0), k.get_center() + Vector2(-2.5, 5)]), LIT.lerp(WHITE, t), 2.0)
+		return
+	var tab := Rect2(r.end.x - 22.0 - 3.0 * t, r.position.y, 22.0 + 3.0 * t + 4.0, r.size.y)
+	draw_rect(Rect2(tab.position + Vector2(-3, 3), tab.size), Color(0, 0, 0, 0.35))
+	draw_colored_polygon(PackedVector2Array([tab.position + Vector2(0, 6), tab.position + Vector2(6, 0), Vector2(tab.end.x, tab.position.y), tab.end, Vector2(tab.position.x + 6.0, tab.end.y), Vector2(tab.position.x, tab.end.y - 6.0)]), Color(0.07, 0.072, 0.08, 0.97).lerp(Color(0.13, 0.09, 0.08, 0.98), t))
+	draw_line(Vector2(tab.position.x, tab.position.y + 6.0), Vector2(tab.position.x, tab.end.y - 6.0), Color(RED, 0.9), 1.0)
+	draw_polyline(PackedVector2Array([tab.position + Vector2(14.5, 10), tab.position + Vector2(9.5, 15), tab.position + Vector2(14.5, 20)]), LIT.lerp(WHITE, t), 2.0)
+	draw_set_transform(Vector2(tab.position.x + 16.0, tab.position.y + 30.0), PI / 2.0, Vector2.ONE)
+	draw_string(mono, Vector2.ZERO, 'OUTLINER', HORIZONTAL_ALIGNMENT_LEFT, -1, 11, DIM.lerp(WHITE, t))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+# A chevron, pointing down (1) or up (-1).
+func _chevron(c: Vector2, pointing: float, col: Color):
+	draw_polyline(PackedVector2Array([c + Vector2(-5.0, -2.5 * pointing), c + Vector2(0, 2.5 * pointing), c + Vector2(5.0, -2.5 * pointing)]), col, 2.0)
+
+# An alert: a small key of iron with the alert's sign in amber over a warm lamp, lit as it comes up and lifting under the
+# pointer.
+func _alert():
+	var s := _state('alerticon')
+	var r := _rect('alerticon')
+	if not s.get('shown', false) or r.size.x <= 0.0:
+		return
+	var t: float = light.get('alert', 0.0)
+	var glow: float = max(t, arrival * arrival)
+	var k := Rect2(r.position.x + 1.0, r.position.y + 1.0 - 2.0 * t, r.size.x - 2.0, r.size.y - 2.0)
+	draw_colored_polygon(_cut(Rect2(k.position + Vector2(0, 2.0 + 2.0 * t), k.size), 6.0), Color(0, 0, 0, 0.45))
+	draw_colored_polygon(_cut(k, 6.0), Color(0.085, 0.086, 0.095, 0.97).lerp(Color(0.17, 0.11, 0.07, 0.98), glow))
+	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.06 * glow))
+	for g in range(5):
+		draw_rect(Rect2(k.position.x + 3.0, k.end.y - 2.0 - g * 2.0, k.size.x - 9.0, 2.0), Color(AMBER, (0.05 + 0.12 * glow) * (1.0 - g / 5.0)))
+	draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 6.0, k.end.y), Color(AMBER, 0.45 + 0.5 * glow), 1.0)
+	var frame: int = s.get('frame', 1)
+	var kind: String = ALERT_SIGNS[clamp(frame - 1, 0, ALERT_SIGNS.size() - 1)]
+	_sign(kind, k.get_center(), min(k.size.x, k.size.y) * 0.3, AMBER.lerp(WHITE, 0.35 * glow))
+
+# A small mark on a sign's upper right corner: a minus, a plus, an arrow up, a cross or a bang, in a red disc.
+func _badge(c: Vector2, r: float, mark: String):
+	var b := c + Vector2(0.75 * r, -0.7 * r)
+	var br := 0.48 * r
+	draw_circle(b, br + 1.0, Color(0.03, 0.03, 0.035))
+	draw_circle(b, br, Color(0.82, 0.18, 0.13))
+	var w := Color(0.97, 0.94, 0.9)
+	match mark:
+		'-':
+			draw_line(b + Vector2(-0.5 * br, 0), b + Vector2(0.5 * br, 0), w, 1.6)
+		'+':
+			draw_line(b + Vector2(-0.5 * br, 0), b + Vector2(0.5 * br, 0), w, 1.6)
+			draw_line(b + Vector2(0, -0.5 * br), b + Vector2(0, 0.5 * br), w, 1.6)
+		'up':
+			draw_polyline(PackedVector2Array([b + Vector2(-0.5 * br, 0.2 * br), b + Vector2(0, -0.45 * br), b + Vector2(0.5 * br, 0.2 * br)]), w, 1.6)
+		'x':
+			draw_line(b + Vector2(-0.42 * br, -0.42 * br), b + Vector2(0.42 * br, 0.42 * br), w, 1.6)
+			draw_line(b + Vector2(0.42 * br, -0.42 * br), b + Vector2(-0.42 * br, 0.42 * br), w, 1.6)
+		'!':
+			draw_line(b + Vector2(0, -0.55 * br), b + Vector2(0, 0.15 * br), w, 1.6)
+			draw_rect(Rect2(b + Vector2(-0.8, 0.35 * br), Vector2(1.6, 1.6)), w)
+
+# The signs, drawn here: solid, about 2 r across, at c.
+func _sign(kind: String, c: Vector2, r: float, col: Color):
+	match kind:
+		'energy':   # coal: a lump, faceted
+			var pts := PackedVector2Array([c + Vector2(-r, 0.2 * r), c + Vector2(-0.5 * r, -0.7 * r), c + Vector2(0.3 * r, -0.85 * r), c + Vector2(r, -0.1 * r), c + Vector2(0.7 * r, 0.75 * r), c + Vector2(-0.4 * r, 0.85 * r)])
+			draw_colored_polygon(pts, col)
+			draw_line(c + Vector2(-0.5 * r, -0.7 * r), c + Vector2(0.1 * r, 0.1 * r), Color(0, 0, 0, 0.45), 1.5)
+			draw_line(c + Vector2(0.1 * r, 0.1 * r), c + Vector2(r, -0.1 * r), Color(0, 0, 0, 0.45), 1.5)
+		'metal':    # an ingot
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.6 * r), c + Vector2(-0.6 * r, -0.3 * r), c + Vector2(0.6 * r, -0.3 * r), c + Vector2(r, 0.6 * r)]), col)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.6 * r, -0.3 * r), c + Vector2(-0.35 * r, -0.75 * r), c + Vector2(0.35 * r, -0.75 * r), c + Vector2(0.6 * r, -0.3 * r)]), col.lightened(0.25))
+		'rare':     # a cut stone
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, -0.25 * r), c + Vector2(-0.5 * r, -0.8 * r), c + Vector2(0.5 * r, -0.8 * r), c + Vector2(r, -0.25 * r), c + Vector2(0, 0.95 * r)]), col)
+			draw_line(c + Vector2(-r, -0.25 * r), c + Vector2(r, -0.25 * r), Color(0, 0, 0, 0.45), 1.2)
+			draw_line(c + Vector2(-0.3 * r, -0.25 * r), c + Vector2(0, 0.95 * r), Color(0, 0, 0, 0.3), 1.0)
+			draw_line(c + Vector2(0.3 * r, -0.25 * r), c + Vector2(0, 0.95 * r), Color(0, 0, 0, 0.3), 1.0)
+		'oil':      # a drop
+			draw_circle(c + Vector2(0, 0.3 * r), 0.62 * r, col)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(0.6 * r, 0.15 * r), c + Vector2(-0.6 * r, 0.15 * r)]), col)
+			draw_circle(c + Vector2(-0.22 * r, 0.25 * r), 0.16 * r, Color(1, 1, 1, 0.35))
+		'ic':       # a works: saw-tooth roofs and a chimney
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.85 * r), c + Vector2(-r, -0.1 * r), c + Vector2(-0.35 * r, -0.55 * r), c + Vector2(-0.35 * r, -0.1 * r), c + Vector2(0.25 * r, -0.55 * r), c + Vector2(0.25 * r, -0.1 * r), c + Vector2(0.55 * r, -0.1 * r), c + Vector2(0.55 * r, -r), c + Vector2(0.9 * r, -r), c + Vector2(0.9 * r, 0.85 * r)]), col)
+		'money':    # a coin
+			draw_circle(c, 0.88 * r, col)
+			draw_arc(c, 0.6 * r, 0.0, TAU, 20, Color(0, 0, 0, 0.4), 1.2)
+			draw_line(c + Vector2(0, -0.35 * r), c + Vector2(0, 0.35 * r), Color(0, 0, 0, 0.5), 1.6)
+		'supplies': # a crate, braced
+			var b := Rect2(c - Vector2(0.85 * r, 0.75 * r), Vector2(1.7 * r, 1.5 * r))
+			draw_rect(b, col)
+			draw_rect(b.grow(-1.5), Color(0, 0, 0, 0.35), false, 1.2)
+			draw_line(b.position + Vector2(1.5, 1.5), b.end - Vector2(1.5, 1.5), Color(0, 0, 0, 0.4), 1.4)
+		'fuel':     # a jerrycan
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.7 * r, -0.55 * r), c + Vector2(-0.35 * r, -r), c + Vector2(0.75 * r, -r), c + Vector2(0.75 * r, r), c + Vector2(-0.7 * r, r)]), col)
+			draw_line(c + Vector2(-0.35 * r, -0.2 * r), c + Vector2(0.45 * r, 0.7 * r), Color(0, 0, 0, 0.4), 1.4)
+			draw_line(c + Vector2(0.45 * r, -0.2 * r), c + Vector2(-0.35 * r, 0.7 * r), Color(0, 0, 0, 0.4), 1.4)
+		'manpower': # a helmet
+			draw_colored_polygon(_arc_poly(c + Vector2(0, 0.25 * r), 0.8 * r, PI, TAU), col)
+			draw_rect(Rect2(c + Vector2(-r, 0.2 * r), Vector2(2.0 * r, 0.28 * r)), col)
+			draw_rect(Rect2(c + Vector2(-0.3 * r, 0.55 * r), Vector2(0.6 * r, 0.35 * r)), col.darkened(0.2))
+		'leadership': # an officer's star
+			draw_colored_polygon(_star(c, r, 0.42 * r), col)
+		'diplomacy': # a sealed letter
+			var d := Rect2(c - Vector2(0.75 * r, 0.9 * r), Vector2(1.5 * r, 1.6 * r))
+			draw_rect(d, col)
+			draw_line(d.position + Vector2(3.0, 4.0), Vector2(d.end.x - 3.0, d.position.y + 4.0), Color(0, 0, 0, 0.35), 1.0)
+			draw_line(d.position + Vector2(3.0, 7.0), Vector2(d.end.x - 5.0, d.position.y + 7.0), Color(0, 0, 0, 0.35), 1.0)
+			draw_circle(Vector2(d.end.x - 1.5, d.end.y - 1.5), 0.36 * r, Color(0.72, 0.16, 0.12))
+		'espionage': # an eye
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0), c + Vector2(-0.5 * r, -0.55 * r), c + Vector2(0.5 * r, -0.55 * r), c + Vector2(r, 0), c + Vector2(0.5 * r, 0.55 * r), c + Vector2(-0.5 * r, 0.55 * r)]), col)
+			draw_circle(c, 0.38 * r, Color(0.02, 0.02, 0.025))
+			draw_circle(c + Vector2(-0.1 * r, -0.1 * r), 0.1 * r, col)
+		'dissent':  # a warning: a triangle with its mark
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0.85 * r), c + Vector2(-r, 0.85 * r)]), col)
+			draw_line(c + Vector2(0, -0.35 * r), c + Vector2(0, 0.3 * r), Color(0.02, 0.02, 0.025), 2.0)
+			draw_rect(Rect2(c + Vector2(-1.0, 0.48 * r), Vector2(2.0, 2.0)), Color(0.02, 0.02, 0.025))
+		'unity':    # a shield
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.8 * r, -0.85 * r), c + Vector2(0.8 * r, -0.85 * r), c + Vector2(0.8 * r, 0.1 * r), c + Vector2(0, r), c + Vector2(-0.8 * r, 0.1 * r)]), col)
+			draw_line(c + Vector2(0, -0.6 * r), c + Vector2(0, 0.65 * r), Color(0, 0, 0, 0.4), 1.4)
+		'swm':      # a target: the strategic warfare map
+			draw_arc(c, 0.85 * r, 0.0, TAU, 24, col, 2.0)
+			draw_arc(c, 0.38 * r, 0.0, TAU, 16, col, 2.0)
+			for v in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+				draw_line(c + v * 0.55 * r, c + v * 1.2 * r, col, 2.0)
+		'ledger':   # bars: the ledger
+			for i in range(3):
+				var h := (0.8 + 0.45 * i) * r
+				draw_rect(Rect2(c.x - 0.95 * r + i * 0.7 * r, c.y + r - h, 0.5 * r, h), col)
+			draw_line(c + Vector2(-1.1 * r, r + 1.0), c + Vector2(1.1 * r, r + 1.0), col, 1.5)
+		'menu':     # three bars: the menu
+			for i in range(3):
+				draw_rect(Rect2(c.x - r, c.y - 0.75 * r + i * 0.65 * r, 2.0 * r, 0.32 * r), col)
+		'hourglass':
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.7 * r, -r), c + Vector2(0.7 * r, -r), c + Vector2(0.08 * r, 0), c + Vector2(0.7 * r, r), c + Vector2(-0.7 * r, r), c + Vector2(-0.08 * r, 0)]), col)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.4 * r, -0.72 * r), c + Vector2(0.4 * r, -0.72 * r), c + Vector2(0, -0.2 * r)]), Color(0.03, 0.03, 0.035))
+		'deploy':   # a unit's counter, with an arrow up
+			_counter(c + Vector2(-0.1 * r, 0.1 * r), r * 0.85, col)
+			_badge(c, r, 'up')
+		'abroad':   # a counter over a frontier
+			draw_line(c + Vector2(-r, 0.85 * r), c + Vector2(r, -0.15 * r), col, 2.0)
+			_counter(c + Vector2(-0.15 * r, -0.1 * r), r * 0.75, col)
+		'flame':    # a revolt: a torch's flame
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(0.55 * r, -0.1 * r), c + Vector2(0.62 * r, 0.45 * r), c + Vector2(0.3 * r, 0.9 * r), c + Vector2(-0.3 * r, 0.9 * r), c + Vector2(-0.62 * r, 0.45 * r), c + Vector2(-0.4 * r, -0.2 * r), c + Vector2(-0.1 * r, 0.05 * r)]), col)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, 0.05 * r), c + Vector2(0.28 * r, 0.5 * r), c + Vector2(0, 0.85 * r), c + Vector2(-0.28 * r, 0.5 * r)]), Color(0.03, 0.03, 0.035, 0.7))
+		'invite':   # a faction's shield, with a plus
+			_sign('unity', c + Vector2(-0.12 * r, 0.05 * r), r * 0.85, col)
+			_badge(c, r, '+')
+		'panic':    # a stock running out: a drop, with a bang
+			_sign('oil', c + Vector2(-0.12 * r, 0.08 * r), r * 0.85, col)
+			_badge(c, r, '!')
+		'law':      # a law: a page with its section sign's lines and a seal
+			_sign('diplomacy', c, r * 0.9, col)
+		'flask':    # research: a flask
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.22 * r, -r), c + Vector2(0.22 * r, -r), c + Vector2(0.22 * r, -0.3 * r), c + Vector2(0.85 * r, 0.85 * r), c + Vector2(-0.85 * r, 0.85 * r), c + Vector2(-0.22 * r, -0.3 * r)]), col)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.55 * r, 0.3 * r), c + Vector2(0.55 * r, 0.3 * r), c + Vector2(0.72 * r, 0.72 * r), c + Vector2(-0.72 * r, 0.72 * r)]), Color(0.03, 0.03, 0.035, 0.55))
+		'wasted':   # industry wasted
+			_sign('ic', c + Vector2(-0.12 * r, 0.08 * r), r * 0.85, col)
+			_badge(c, r, 'x')
+		'ahead':    # research far ahead of its year
+			_sign('flask', c + Vector2(-0.12 * r, 0.08 * r), r * 0.85, col)
+			_badge(c, r, '!')
+		'lack':     # too few troops
+			_sign('manpower', c + Vector2(-0.12 * r, 0.12 * r), r * 0.85, col)
+			_badge(c, r, '-')
+		'short':    # supply short
+			_sign('supplies', c + Vector2(-0.12 * r, 0.08 * r), r * 0.85, col)
+			_badge(c, r, 'x')
+		'decision': # a decision: a seal's tick
+			draw_arc(c, 0.9 * r, 0.0, TAU, 24, col, 2.0)
+			draw_polyline(PackedVector2Array([c + Vector2(-0.45 * r, 0.02 * r), c + Vector2(-0.1 * r, 0.4 * r), c + Vector2(0.5 * r, -0.38 * r)]), col, 2.4)
+		'mobilise': # mobilised in peace
+			_sign('manpower', c + Vector2(-0.12 * r, 0.12 * r), r * 0.85, col)
+			_badge(c, r, 'up')
+		'victory':  # the victory conditions: a laurel's star
+			draw_arc(c, 0.92 * r, PI * 0.15, PI * 0.85, 12, col, 2.0)
+			draw_arc(c, 0.92 * r, PI * 1.15, PI * 1.85, 12, col, 2.0)
+			draw_colored_polygon(_star(c, 0.62 * r, 0.26 * r), col)
+		'objective': # the allies' objectives: a pennant on a staff
+			draw_line(c + Vector2(-0.55 * r, -r), c + Vector2(-0.55 * r, r), col, 2.0)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.5 * r, -r), c + Vector2(0.85 * r, -0.62 * r), c + Vector2(-0.5 * r, -0.2 * r)]), col)
+		'terrain':  # mountains
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.8 * r), c + Vector2(-0.3 * r, -0.6 * r), c + Vector2(0.05 * r, 0.05 * r), c + Vector2(0.4 * r, -0.3 * r), c + Vector2(r, 0.8 * r)]), col)
+		'terrain2': # mountains and a fir
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.8 * r), c + Vector2(-0.35 * r, -0.5 * r), c + Vector2(0.3 * r, 0.8 * r)]), col)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0.55 * r, -0.9 * r), c + Vector2(r, 0.5 * r), c + Vector2(0.1 * r, 0.5 * r)]), col)
+			draw_line(c + Vector2(0.55 * r, 0.4 * r), c + Vector2(0.55 * r, 0.85 * r), col, 1.5)
+		'political': # a flag on its staff
+			draw_line(c + Vector2(-0.7 * r, -r), c + Vector2(-0.7 * r, r), col, 1.5)
+			draw_rect(Rect2(c + Vector2(-0.6 * r, -r), Vector2(1.6 * r, 1.1 * r)), col)
+		'weather':  # a cloud
+			draw_circle(c + Vector2(-0.35 * r, 0.15 * r), 0.48 * r, col)
+			draw_circle(c + Vector2(0.2 * r, -0.12 * r), 0.6 * r, col)
+			draw_rect(Rect2(c + Vector2(-0.8 * r, 0.15 * r), Vector2(1.6 * r, 0.48 * r)), col)
+		'diplomatic': # two rings, joined
+			draw_arc(c + Vector2(-0.35 * r, 0), 0.55 * r, 0.0, TAU, 16, col, 1.6)
+			draw_arc(c + Vector2(0.35 * r, 0), 0.55 * r, 0.0, TAU, 16, col, 1.6)
+		'region':   # regions: a grid of four
+			for i in range(4):
+				draw_rect(Rect2(c + Vector2(-0.9 * r + (i % 2) * 0.95 * r, -0.9 * r + (i / 2) * 0.95 * r), Vector2(0.82 * r, 0.82 * r)), col)
+		'infra':    # a railway: two rails and their sleepers
+			draw_line(c + Vector2(-0.45 * r, -r), c + Vector2(-0.45 * r, r), col, 1.4)
+			draw_line(c + Vector2(0.45 * r, -r), c + Vector2(0.45 * r, r), col, 1.4)
+			for i in range(4):
+				draw_line(c + Vector2(-0.8 * r, -0.75 * r + i * 0.5 * r), c + Vector2(0.8 * r, -0.75 * r + i * 0.5 * r), col, 1.2)
+		'theatre':  # a compass rose
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(0.25 * r, 0), c + Vector2(0, r), c + Vector2(-0.25 * r, 0)]), col)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0), c + Vector2(0, -0.25 * r), c + Vector2(r, 0), c + Vector2(0, 0.25 * r)]), col)
+		'air':      # an aeroplane, seen from above
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(0.15 * r, -0.15 * r), c + Vector2(r, 0.05 * r), c + Vector2(r, 0.3 * r), c + Vector2(0.15 * r, 0.2 * r), c + Vector2(0.12 * r, 0.65 * r), c + Vector2(0.4 * r, 0.9 * r), c + Vector2(-0.4 * r, 0.9 * r), c + Vector2(-0.12 * r, 0.65 * r), c + Vector2(-0.15 * r, 0.2 * r), c + Vector2(-r, 0.3 * r), c + Vector2(-r, 0.05 * r), c + Vector2(-0.15 * r, -0.15 * r)]), col)
+		'naval':    # a warship, side on
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.15 * r), c + Vector2(r, 0.15 * r), c + Vector2(0.75 * r, 0.65 * r), c + Vector2(-0.8 * r, 0.65 * r)]), col)
+			draw_rect(Rect2(c + Vector2(-0.35 * r, -0.3 * r), Vector2(0.7 * r, 0.45 * r)), col)
+			draw_rect(Rect2(c + Vector2(-0.05 * r, -0.85 * r), Vector2(0.18 * r, 0.6 * r)), col)
+		'plans':    # a battle plan's arrow
+			draw_polyline(PackedVector2Array([c + Vector2(-r, 0.7 * r), c + Vector2(-0.2 * r, 0.1 * r), c + Vector2(0.5 * r, -0.35 * r)]), col, 2.2)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(r, -0.75 * r), c + Vector2(0.15 * r, -0.65 * r), c + Vector2(0.7 * r, 0.05 * r)]), col)
+		'planlist': # the plans' list
+			for i in range(3):
+				draw_rect(Rect2(c + Vector2(-r, -0.75 * r + i * 0.65 * r), Vector2(0.3 * r, 0.3 * r)), col)
+				draw_rect(Rect2(c + Vector2(-0.5 * r, -0.72 * r + i * 0.65 * r), Vector2(1.5 * r, 0.24 * r)), col)
+		'effects':  # strategic effects: three sliders
+			for i in range(3):
+				var y := c.y - 0.7 * r + i * 0.7 * r
+				draw_line(Vector2(c.x - r, y), Vector2(c.x + r, y), col, 1.4)
+				draw_rect(Rect2(c.x - 0.7 * r + [0.9, 0.2, 1.2][i] * r - 0.18 * r, y - 0.3 * r, 0.36 * r, 0.6 * r), col)
+		'goto':     # a lens: go to a province
+			draw_arc(c + Vector2(-0.2 * r, -0.2 * r), 0.58 * r, 0.0, TAU, 18, col, 2.0)
+			draw_line(c + Vector2(0.22 * r, 0.22 * r), c + Vector2(0.9 * r, 0.9 * r), col, 2.6)
+		'zoomin':
+			draw_line(c + Vector2(-0.7 * r, 0), c + Vector2(0.7 * r, 0), col, 2.0)
+			draw_line(c + Vector2(0, -0.7 * r), c + Vector2(0, 0.7 * r), col, 2.0)
+		'zoomout':
+			draw_line(c + Vector2(-0.7 * r, 0), c + Vector2(0.7 * r, 0), col, 2.0)
+		'combat':   # crossed swords
+			draw_line(c + Vector2(-0.85 * r, -0.85 * r), c + Vector2(0.85 * r, 0.85 * r), col, 2.0)
+			draw_line(c + Vector2(0.85 * r, -0.85 * r), c + Vector2(-0.85 * r, 0.85 * r), col, 2.0)
+			draw_line(c + Vector2(-0.75 * r, 0.25 * r), c + Vector2(-0.25 * r, 0.75 * r), col, 2.0)
+			draw_line(c + Vector2(0.75 * r, 0.25 * r), c + Vector2(0.25 * r, 0.75 * r), col, 2.0)
+		'unit':     # a unit's counter
+			_counter(c, 0.9 * r, col)
+		'event':    # an event: a page with a bang
+			draw_rect(Rect2(c - Vector2(0.7 * r, 0.9 * r), Vector2(1.4 * r, 1.8 * r)), col)
+			draw_line(c + Vector2(0, -0.55 * r), c + Vector2(0, 0.25 * r), Color(0.03, 0.03, 0.035), 1.8)
+			draw_rect(Rect2(c + Vector2(-1.0, 0.45 * r), Vector2(2.0, 2.0)), Color(0.03, 0.03, 0.035))
+		'others':   # the rest: three dots
+			for i in range(3):
+				draw_circle(c + Vector2((i - 1) * 0.7 * r, 0), 0.22 * r, col)
+		'aircombat': # air battles
+			_sign('air', c + Vector2(-0.15 * r, 0.12 * r), 0.8 * r, col)
+			_badge(c, r, 'x')
+		'navalcombat': # sea battles
+			_sign('naval', c + Vector2(-0.15 * r, 0.15 * r), 0.85 * r, col)
+			_badge(c, r, 'x')
+		'bombus', 'bombthem': # bombs falling: on us, a bomb over a roof; by us, a bomb under a wing
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -0.95 * r), c + Vector2(0.35 * r, -0.55 * r), c + Vector2(0.35 * r, 0.2 * r), c + Vector2(0, 0.55 * r), c + Vector2(-0.35 * r, 0.2 * r), c + Vector2(-0.35 * r, -0.55 * r)]), col)
+			if kind == 'bombus':
+				draw_polyline(PackedVector2Array([c + Vector2(-r, r), c + Vector2(-0.6 * r, 0.7 * r), c + Vector2(0.6 * r, 0.7 * r), c + Vector2(r, r)]), col, 1.5)
+			else:
+				draw_line(c + Vector2(-r, -0.95 * r), c + Vector2(r, -0.95 * r), col, 1.8)
+		'wiki':     # an open book: the Wiki
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-1.05 * r, -0.65 * r), c + Vector2(-0.1 * r, -0.4 * r), c + Vector2(-0.1 * r, 0.85 * r), c + Vector2(-1.05 * r, 0.6 * r)]), col)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(1.05 * r, -0.65 * r), c + Vector2(0.1 * r, -0.4 * r), c + Vector2(0.1 * r, 0.85 * r), c + Vector2(1.05 * r, 0.6 * r)]), col)
+
+# A unit's counter: a box with the infantry's cross.
+func _counter(c: Vector2, r: float, col: Color):
+	var b := Rect2(c - Vector2(r, 0.68 * r), Vector2(2.0 * r, 1.36 * r))
+	draw_rect(b, col, false, 2.0)
+	draw_line(b.position, b.end, col, 1.6)
+	draw_line(Vector2(b.position.x, b.end.y), Vector2(b.end.x, b.position.y), col, 1.6)
+
+func _arc_poly(c: Vector2, r: float, a0: float, a1: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in range(13):
+		var a := a0 + (a1 - a0) * i / 12.0
+		pts.append(c + Vector2(cos(a), sin(a)) * r)
+	return pts
+
+func _star(c: Vector2, r: float, inner: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in range(10):
+		var a := -PI / 2.0 + i * PI / 5.0
+		var d := r if i % 2 == 0 else inner
+		pts.append(c + Vector2(cos(a), sin(a)) * d)
+	return pts
+"
+
+[node name="Window" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = SubResource("GDScript_hud")
+
+[node name="Outliner" type="ColorRect" parent="."]
+layout_mode = 0
+mouse_filter = 2
+show_behind_parent = true
+color = Color(1, 1, 1, 1)
+metadata/plate = true
+
+[node name="outliner_view_landunits" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="outliner_view_airunits" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="outliner_view_navalunits" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="outliner_view_landcombat" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="outliner_view_aircombat" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="outliner_view_navalcombat" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="outliner_view_bombonus" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="outliner_view_bombonthem" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="outliner_view_ao" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="outliner_list" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = true
