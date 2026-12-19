@@ -2,70 +2,75 @@
 
 [sub_resource type="GDScript" id="GDScript_menu"]
 script/source = "extends Control
-# BlackICE's main menu keys, drawn by OpenHOI3 from this scene instead of interface/temp_frontend.gui's mainmenu_panel
-# (interface/openhoi/scenes.txt). The engine presses the keys by their names, as the .gui's; this script only dresses them:
-# the stencil face from the mod's own fonts, a glow under the mouse, a light running along the bar.
+# BlackICE's main menu keys and their bar, drawn by OpenHOI3 from this scene instead of interface/temp_frontend.gui's
+# mainmenu_panel (interface/openhoi/scenes.txt). The engine presses the keys by their names, as the .gui's, and brings the
+# bar and keys in on the music by those names; this script gives them BlackICE's own faces.
 
-var window
-var sweep_time := 0.0
 const KEYS := [\"single_player_button\", \"multi_player_button\", \"settings_button\", \"exit_button\"]
+const NUMBERS := [\"number_01\", \"number_02\", \"number_03\", \"number_04\"]
 
-func openhoi_ready(w):
-	window = w
-	var font := FontFile.new()
-	var loaded := font.load_dynamic_font(w.ModFile(\"gfx/fonts/bi_menu_foot.ttf\")) == OK
+func openhoi_ready(window):
+	var stencil := _font(window, \"gfx/fonts/bi_menu_foot.ttf\")
+	var mono := _font(window, \"gfx/fonts/bi_mono_s.ttf\")
 	for key in KEYS:
 		var button: Button = get_node_or_null(key)
-		if button == null:
-			continue
-		if loaded:
-			button.add_theme_font_override(\"font\", font)
-		button.pivot_offset = button.size / 2.0
-		button.mouse_entered.connect(_glow.bind(button, true))
-		button.mouse_exited.connect(_glow.bind(button, false))
+		if button != null and stencil != null:
+			button.add_theme_font_override(\"font\", stencil)
+	for number in NUMBERS:
+		var label: Label = get_node_or_null(\"bi_menu_bar/\" + number)
+		if label != null and mono != null:
+			label.add_theme_font_override(\"font\", mono)
 
-func _glow(button: Button, over: bool):
-	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_property(button, \"scale\", Vector2.ONE * (1.05 if over else 1.0), 0.18)
-	tween.tween_property(button, \"self_modulate\", Color(1.25, 1.1, 1.1) if over else Color.WHITE, 0.18)
-
-func _process(delta):
-	var bar: Control = get_node_or_null(\"bi_menu_bar\")
-	var sweep: Control = get_node_or_null(\"bi_menu_bar/sweep\")
-	if bar == null or sweep == null:
-		return
-	sweep_time += delta
-	var span := bar.size.x + sweep.size.x
-	sweep.position.x = fmod(sweep_time * 420.0, span) - sweep.size.x
+func _font(window, path: String) -> FontFile:
+	var font := FontFile.new()
+	return font if font.load_dynamic_font(window.ModFile(path)) == OK else null
 "
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_bar"]
-bg_color = Color(0.035, 0.04, 0.05, 0.86)
-border_width_top = 2
-border_color = Color(0.72, 0.1, 0.08, 0.95)
-shadow_color = Color(0, 0, 0, 0.55)
-shadow_size = 22
+[sub_resource type="Shader" id="Shader_iron"]
+code = "shader_type canvas_item;
+// The bar's brushed iron, drawn rather than pictured: a lighter strip along the top, a thin red line under it, and below
+// a dark plate of fine vertical streaks that darkens towards the foot.
+uniform vec2 size = vec2(3000.0, 220.0);
+uniform vec4 strip : source_color = vec4(0.105, 0.105, 0.12, 0.94);
+uniform vec4 line : source_color = vec4(0.72, 0.09, 0.07, 1.0);
+uniform vec4 plate : source_color = vec4(0.062, 0.064, 0.072, 0.97);
+uniform float strip_px = 18.0;
+uniform float line_px = 2.0;
 
-[sub_resource type="Gradient" id="Gradient_sweep"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.8, 0.1, 0.08, 0, 0.9, 0.15, 0.1, 0.22, 0.8, 0.1, 0.08, 0)
+float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 
-[sub_resource type="GradientTexture2D" id="GradientTexture_sweep"]
-gradient = SubResource("Gradient_sweep")
-width = 256
-height = 8
+void fragment() {
+	vec2 px = UV * size;
+	if (px.y < strip_px) {
+		float grain = (hash(floor(px.x) + floor(px.y) * 157.0) - 0.5) * 0.02;
+		COLOR = vec4(strip.rgb + grain, strip.a);
+	} else if (px.y < strip_px + line_px) {
+		COLOR = line;
+	} else {
+		float fine = hash(floor(px.x));
+		float wide = hash(floor(px.x / 3.0) + 17.0);
+		float broken = hash(floor(px.x) * 0.37 + floor(px.y / 37.0) * 91.0);
+		float streak = 0.78 + 0.22 * fine + 0.2 * wide + 0.08 * (broken - 0.5);
+		float foot = 1.0 - 0.25 * smoothstep(strip_px, size.y, px.y);
+		COLOR = vec4(plate.rgb * streak * foot, plate.a);
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Material_iron"]
+shader = SubResource("Shader_iron")
 
 [sub_resource type="StyleBoxEmpty" id="StyleBox_none"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_hover"]
-bg_color = Color(0.42, 0.05, 0.04, 0.5)
-border_width_left = 4
-border_color = Color(0.92, 0.16, 0.1, 1)
+bg_color = Color(0.11, 0.115, 0.13, 0.88)
+border_width_top = 5
+border_color = Color(0.93, 0.16, 0.12, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_pressed"]
-bg_color = Color(0.6, 0.07, 0.05, 0.75)
-border_width_left = 4
-border_color = Color(1, 0.3, 0.2, 1)
+bg_color = Color(0.15, 0.13, 0.14, 0.92)
+border_width_top = 5
+border_color = Color(1, 0.28, 0.2, 1)
 
 [node name="MainMenuScene" type="Control"]
 layout_mode = 3
@@ -77,34 +82,96 @@ grow_vertical = 2
 mouse_filter = 2
 script = SubResource("GDScript_menu")
 
-[node name="bi_menu_bar" type="Panel" parent="."]
+[node name="bi_menu_bar" type="ColorRect" parent="."]
+material = SubResource("Material_iron")
 layout_mode = 0
 offset_left = -1429.0
 offset_top = 604.0
 offset_right = 1571.0
-offset_bottom = 742.0
+offset_bottom = 824.0
 mouse_filter = 2
-clip_contents = true
-theme_override_styles/panel = SubResource("StyleBox_bar")
 
-[node name="sweep" type="TextureRect" parent="bi_menu_bar"]
+[node name="number_01" type="Label" parent="bi_menu_bar"]
 layout_mode = 0
-offset_right = 420.0
-offset_bottom = 138.0
+offset_left = 788.0
+offset_top = 36.0
+offset_right = 1132.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(0.5, 0.51, 0.54, 1)
+theme_override_font_sizes/font_size = 13
+text = "01"
+horizontal_alignment = 1
+
+[node name="number_02" type="Label" parent="bi_menu_bar"]
+layout_mode = 0
+offset_left = 1148.0
+offset_top = 36.0
+offset_right = 1492.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(0.5, 0.51, 0.54, 1)
+theme_override_font_sizes/font_size = 13
+text = "02"
+horizontal_alignment = 1
+
+[node name="number_03" type="Label" parent="bi_menu_bar"]
+layout_mode = 0
+offset_left = 1508.0
+offset_top = 36.0
+offset_right = 1852.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(0.5, 0.51, 0.54, 1)
+theme_override_font_sizes/font_size = 13
+text = "03"
+horizontal_alignment = 1
+
+[node name="number_04" type="Label" parent="bi_menu_bar"]
+layout_mode = 0
+offset_left = 1868.0
+offset_top = 36.0
+offset_right = 2212.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(0.5, 0.51, 0.54, 1)
+theme_override_font_sizes/font_size = 13
+text = "04"
+horizontal_alignment = 1
+
+[node name="divider_1" type="ColorRect" parent="bi_menu_bar"]
+layout_mode = 0
+offset_left = 1140.0
+offset_top = 52.0
+offset_right = 1141.0
+offset_bottom = 128.0
 mouse_filter = 2
-texture = SubResource("GradientTexture_sweep")
-expand_mode = 1
+color = Color(1, 1, 1, 0.06)
+
+[node name="divider_2" type="ColorRect" parent="bi_menu_bar"]
+layout_mode = 0
+offset_left = 1500.0
+offset_top = 52.0
+offset_right = 1501.0
+offset_bottom = 128.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.06)
+
+[node name="divider_3" type="ColorRect" parent="bi_menu_bar"]
+layout_mode = 0
+offset_left = 1860.0
+offset_top = 52.0
+offset_right = 1861.0
+offset_bottom = 128.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.06)
 
 [node name="single_player_button" type="Button" parent="."]
 layout_mode = 0
 offset_left = -641.0
 offset_top = 624.0
 offset_right = -297.0
-offset_bottom = 722.0
+offset_bottom = 742.0
 focus_mode = 0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.85, 0.8, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBox_none")
 theme_override_styles/hover = SubResource("StyleBox_hover")
@@ -117,11 +184,11 @@ layout_mode = 0
 offset_left = -281.0
 offset_top = 624.0
 offset_right = 63.0
-offset_bottom = 722.0
+offset_bottom = 742.0
 focus_mode = 0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.85, 0.8, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBox_none")
 theme_override_styles/hover = SubResource("StyleBox_hover")
@@ -134,11 +201,11 @@ layout_mode = 0
 offset_left = 79.0
 offset_top = 624.0
 offset_right = 423.0
-offset_bottom = 722.0
+offset_bottom = 742.0
 focus_mode = 0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.85, 0.8, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBox_none")
 theme_override_styles/hover = SubResource("StyleBox_hover")
@@ -151,11 +218,11 @@ layout_mode = 0
 offset_left = 439.0
 offset_top = 624.0
 offset_right = 783.0
-offset_bottom = 722.0
+offset_bottom = 742.0
 focus_mode = 0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.85, 0.8, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBox_none")
 theme_override_styles/hover = SubResource("StyleBox_hover")
