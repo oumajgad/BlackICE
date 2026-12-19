@@ -704,10 +704,14 @@ uniform vec4 logo_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float has_logo = 0.0;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 varying vec2 local;
+// The menu's fading - its own modulation and every parent's, the lobby's arrival fading the menu off among them - taken
+// where it is only that, in the vertex stage.
+varying vec4 tint;
 const vec3 LAMP = vec3(0.8, 0.84, 0.97);
 
 void vertex() {
 	local = VERTEX;
+	tint = COLOR;
 }
 
 float hash2(vec2 v) {
@@ -766,7 +770,7 @@ void fragment() {
 			light += vec3(0.75, 0.85, 1.0) * edge * strength * 1.8 * (1.0 - 0.5 * a);
 		}
 	}
-	COLOR = vec4(light, 1.0);
+	COLOR = vec4(light * tint.rgb * tint.a, 1.0);
 }
 "
 
