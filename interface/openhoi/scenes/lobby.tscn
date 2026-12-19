@@ -103,18 +103,18 @@ func _process(delta):
 	if window == null:
 		return
 	for k in KEYS:
-		var s: Dictionary = window.State(k)
+		var s: Dictionary = _state(k)
 		var over: bool = s.get('found', false) and s.get('hovered', false) and not s.get('disabled', false)
 		if over and not was_over[k] and is_visible_in_tree() and lift_sound.stream != null:
 			lift_sound.volume_db = window.EffectsVolumeDb() - 11.0
 			lift_sound.play()
 		was_over[k] = over
 		lit[k] += ((1.0 if over else 0.0) - lit[k]) * min(1.0, delta * 11.0)
-	var play: Dictionary = window.State('play_button')
+	var play: Dictionary = _state('play_button')
 	var ready_to: float = 1.0 if play.get('found', false) and not play.get('disabled', true) else 0.0
 	armed += (ready_to - armed) * min(1.0, delta * 4.0)
-	year = _plain(window.State('year_label').get('text', ''))
-	select = _plain(window.State('select_label').get('text', ''))
+	year = _plain(_state('year_label').get('text', ''))
+	select = _plain(_state('select_label').get('text', ''))
 	_take_in()
 	_lean(delta)
 	_arrive()
@@ -268,7 +268,7 @@ func _standards(delta):
 	if flag_shader == null:
 		flag_shader = $flag_holder.material.shader
 	asked += 1
-	if asked % 6 == 1:
+	if asked % 30 == 1:
 		majors = lobby.Majors()
 		var tags := []
 		for m in majors:
@@ -318,7 +318,8 @@ func _make_plates(lobby):
 		var tag := String(m['tag'])
 		key.pressed.connect(func():
 			window.PlaySound('click')
-			lobby.ChooseMajor(tag))
+			lobby.ChooseMajor(tag)
+			asked = 0)
 		key.mouse_entered.connect(func():
 			if lift_sound.stream != null and is_visible_in_tree():
 				lift_sound.volume_db = window.EffectsVolumeDb() - 11.0
@@ -366,16 +367,35 @@ func _draw_majors():
 		f.draw_line(Vector2(p.end.x - cut, p.end.y), Vector2(p.end.x, p.end.y - cut), foot, 2.0 if chosen else 1.0)
 		_text(f, stencil, tag, Vector2(p.get_center().x, p.end.y - 9.0), 19, WHITE if chosen else REST.lerp(WHITE, t), 2.0, true)
 
+# The engine's elements looked up once and asked by themselves, not by name: a name crosses into the engine as a new string
+# each time, and at a few hundred questions a frame the collector stopped the frames every two seconds.
+var built := {}
+var words := {}
+
+func _el(name: String):
+	if not built.has(name):
+		var host = window.FindSceneNode(name)
+		built[name] = host.get_child(0) if host != null and host.get_child_count() > 0 else null
+	return built[name]
+
+func _state(name: String) -> Dictionary:
+	var element = _el(name)
+	return window.StateOf(element) if element != null else {}
+
+func _word(key: String) -> String:
+	if not words.has(key):
+		words[key] = window.Localise(key)
+	return words[key]
+
 func _plain(text: String) -> String:
 	return strip.sub(text, '', true).strip_edges()
 
 # Where a key the engine built bare stands, in a face's own coordinates.
 func _key_rect(face: Control, name: String) -> Rect2:
-	var host = window.FindSceneNode(name)
-	if host == null or host.get_child_count() == 0:
+	var key = _el(name)
+	if key == null:
 		return Rect2()
-	var key: Control = host.get_child(0)
-	var r := key.get_global_rect()
+	var r: Rect2 = key.get_global_rect()
 	return Rect2(r.position - face.global_position, r.size)
 
 func _width(font: Font, s: String, px: int, spacing: float) -> float:
@@ -419,19 +439,19 @@ func _head(face: Control, x0: float, x1: float, y: float, number: String, title:
 
 func _draw_left():
 	var f: Control = left_face
-	_text(f, mono, window.Localise('OPENHOI_LOBBY_BLACK_ICE'), Vector2(28.0, 44.0), 13, DIM, 7.0)
-	_text(f, stencil, window.Localise('FE_SINGLE_PLAYER').to_upper(), Vector2(25.0, 92.0), 46, WHITE, 1.0)
+	_text(f, mono, _word('OPENHOI_LOBBY_BLACK_ICE'), Vector2(28.0, 44.0), 13, DIM, 7.0)
+	_text(f, stencil, _word('FE_SINGLE_PLAYER').to_upper(), Vector2(25.0, 92.0), 46, WHITE, 1.0)
 	f.draw_rect(Rect2(28.0, 101.0, 54.0, 2.0), LIT)
-	_head(f, 16.0, 356.0, 108.0, '01', window.Localise('OPENHOI_LOBBY_CAMPAIGN'))
+	_head(f, 16.0, 356.0, 108.0, '01', _word('OPENHOI_LOBBY_CAMPAIGN'))
 	_well(f, Rect2(16.0, 186.0, 340.0, 244.0))
 	_tab(f, 'newgame_tab', 'bookmarks_label')
 	_tab(f, 'savedgame_tab', 'saved_games_label')
-	_head(f, 16.0, 356.0, 446.0, '02', window.Localise('OPENHOI_LOBBY_PLAYERS'))
+	_head(f, 16.0, 356.0, 446.0, '02', _word('OPENHOI_LOBBY_PLAYERS'))
 	_well(f, Rect2(16.0, 488.0, 340.0, 164.0))
-	_head(f, 16.0, 356.0, 664.0, '03', window.Localise('OPENHOI_LOBBY_COMMS'))
+	_head(f, 16.0, 356.0, 664.0, '03', _word('OPENHOI_LOBBY_COMMS'))
 	_well(f, Rect2(16.0, 706.0, 340.0, 308.0))
 	# The line to type into, only where the chat takes lines: between machines.
-	if window.State('lobby_chat_edit').get('shown', false):
+	if _state('lobby_chat_edit').get('shown', false):
 		_well(f, Rect2(16.0, 1019.0, 340.0, 40.0))
 		_text(f, mono, '>', Vector2(30.0, 1045.0), 16, LIT)
 
@@ -441,10 +461,10 @@ func _tab(f: Control, key: String, label: String):
 	var r := _key_rect(f, key)
 	if r.size.x <= 0.0:
 		return
-	var s: Dictionary = window.State(key)
+	var s: Dictionary = _state(key)
 	var shown: bool = s.get('frame', 1) >= 2
 	var t: float = lit[key]
-	var words: String = _plain(window.State(label).get('text', '')).to_upper()
+	var words: String = _plain(_state(label).get('text', '')).to_upper()
 	r = Rect2(r.position.x, r.position.y + 2.0, r.size.x - 6.0, r.size.y - 2.0)
 	if shown:
 		f.draw_rect(r, Color(0.02, 0.021, 0.025, 0.95))
@@ -460,7 +480,7 @@ func _tab(f: Control, key: String, label: String):
 
 func _draw_right():
 	var f: Control = right_face
-	_head(f, 44.0, 410.0, 26.0, '04', window.Localise('OPENHOI_LOBBY_NATION'))
+	_head(f, 44.0, 410.0, 26.0, '04', _word('OPENHOI_LOBBY_NATION'))
 	_well(f, Rect2(44.0, 66.0, 366.0, 202.0))
 	# The options and the rules write their own names over these heads.
 	_head(f, 48.0, 410.0, 279.0, '05', '')
@@ -476,7 +496,7 @@ func _small_key(f: Control, key: String):
 	var r := _key_rect(f, key)
 	if r.size.x <= 0.0:
 		return
-	var s: Dictionary = window.State(key)
+	var s: Dictionary = _state(key)
 	var off: bool = s.get('disabled', false)
 	var t: float = lit[key]
 	var held: bool = s.get('held', false)
@@ -496,7 +516,7 @@ func _play(f: Control):
 	var r := _key_rect(f, 'play_button')
 	if r.size.x <= 0.0:
 		return
-	var s: Dictionary = window.State('play_button')
+	var s: Dictionary = _state('play_button')
 	var t: float = lit['play_button']
 	var held: bool = s.get('held', false)
 	var a := armed

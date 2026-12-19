@@ -46,7 +46,7 @@ func _ready():
 func _process(delta):
 	if window == null:
 		return
-	var s: Dictionary = window.State(KEY)
+	var s: Dictionary = _state_of(KEY)
 	var over: bool = s.get('hovered', false)
 	if over and not was_over and is_visible_in_tree() and lift_sound.stream != null:
 		lift_sound.volume_db = window.EffectsVolumeDb() - 14.0
@@ -57,12 +57,19 @@ func _process(delta):
 	if absf(light - before) > 0.001 or Engine.get_process_frames() % 15 == 0:
 		$face.queue_redraw()
 
+# An element asked by itself, not by its name: a name crosses into the engine as a new string each time.
+func _state_of(name: String) -> Dictionary:
+	var host := get_node_or_null(name)
+	if host == null or host.get_child_count() == 0:
+		return {}
+	return window.StateOf(host.get_child(0))
+
 func _words(name: String) -> String:
-	return strip.sub(window.State(name).get('text', ''), '', true).strip_edges()
+	return strip.sub(_state_of(name).get('text', ''), '', true).strip_edges()
 
 func _draw_face():
 	var f: Control = $face
-	var s: Dictionary = window.State(KEY)
+	var s: Dictionary = _state_of(KEY)
 	var chosen: bool = s.get('checked', false)
 	var t := light
 	var lift := 1.5 * t
