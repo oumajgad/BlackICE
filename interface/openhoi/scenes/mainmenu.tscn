@@ -468,7 +468,7 @@ func _flag(at: Vector2, ink: Color):
 script/source = "extends Node2D
 # Searchlights behind the city: pale beams sweeping slowly over the smoke, each now and then going out and coming back. The
 # light itself is worked out in the material's shader, pixel by pixel, from where each lamp stands and where it points -
-# narrow and sharp at the lamp, spreading, its edge softening and its light thinning as it goes out into the smoke, the
+# each lamp standing below the bar's far edge, so that every beam rises from behind the foreground; narrow and sharp at the lamp, spreading, its edge softening and its light thinning as it goes out into the smoke, the
 # same on either side - so that no shape it might be drawn with shows. This keeps the lamps and draws one rectangle over
 # the screen for the shader to light. On the menu's first strike all three are on.
 
@@ -503,7 +503,7 @@ func _process(delta):
 		alive[k] = move_toward(alive[k], want[k], delta * 0.6)
 		var b = BEAMS[k]
 		var angle := deg_to_rad(-90.0 + b[2] * sin(time * 0.09 + b[1]))
-		shade.set_shader_parameter(NAMES[k], Vector4(screen.x * b[0], screen.y - 150.0, angle, alive[k]))
+		shade.set_shader_parameter(NAMES[k], Vector4(screen.x * b[0], screen.y - 100.0, angle, alive[k]))
 	shade.set_shader_parameter('reach', screen.y * 0.95)
 	if screen != drawn:
 		drawn = screen
@@ -721,7 +721,7 @@ float beam(vec2 p, vec4 b, float roofs) {
 	float core = 1.0 - smoothstep(w - soft, w + soft, d);
 	float glow = exp(-d / (w * 1.3 + 12.0));
 	float out_far = 1.0 - smoothstep(0.0, 1.0, t / reach);
-	float hidden = mix(roofs, 1.0, smoothstep(60.0, 170.0, t));
+	float hidden = mix(roofs, 1.0, smoothstep(90.0, 220.0, t));
 	return (core * 0.15 + glow * 0.04) * out_far * smoothstep(0.0, 3.0, t) * hidden * b.w;
 }
 
