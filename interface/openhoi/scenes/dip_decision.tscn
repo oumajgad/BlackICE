@@ -142,14 +142,18 @@ func _collect(n: Node):
 # The page shown: it drops from under the screens' tabs, as a sheet pulled down by its bookmark; its sections' red lines
 # drawn out after it lands.
 func _notification(what):
-	if KIND != 'page' or what != NOTIFICATION_VISIBILITY_CHANGED or going or not is_visible_in_tree():
+	if KIND != 'page' or what != NOTIFICATION_VISIBILITY_CHANGED or not is_visible_in_tree():
 		return
 	laid = 0
 	if motion != null:
 		motion.kill()
-	drop = 1.0
-	sweep = 0.0
-	position.y = -_height() - 40.0
+	# Opened again while it went: it comes back down from where it got to.
+	if going:
+		going = false
+	else:
+		drop = 1.0
+		sweep = 0.0
+		position.y = -_height() - 40.0
 	motion = create_tween()
 	motion.tween_property(self, 'drop', 0.0, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	motion.tween_property(self, 'sweep', 1.0, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
