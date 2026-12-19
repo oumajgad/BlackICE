@@ -39,6 +39,9 @@ const CARD_W := 496.0
 # A faction's badge at its corner of the triangle.
 const BADGE_W := 210.0
 const BADGE_H := 64.0
+# A badge on end, beside the triangle's side: as long as this, all upright in it - its picture, its share, its name in
+# letters one under another, its members' flags.
+const SPINE := 330.0
 const WIDE := 536.0
 const FILTERS := ['self_button', 'majors_button', 'neighbours_button', 'unaligned_button', 'all_button']
 const RESOURCES := ['energy', 'metal', 'raremet', 'oil', 'supplies', 'fuel', 'money']
@@ -69,7 +72,8 @@ var ring_marker = null   # the chosen country's marker on the triangle, found by
 var ring_tag := ''
 var ring_look := 0.0
 var filter_buttons := []
-var badge_symbols := {}   # a faction's box: its picture's button, looked up once  # [name, button] for the list's filters, which the engine builds in the triangle's window
+var badge_symbols := {}   # a faction's box: its picture's button, looked up once
+var last_turn := 0.0  # [name, button] for the list's filters, which the engine builds in the triangle's window
 
 func openhoi_ready(w):
 	window = w
@@ -221,6 +225,9 @@ func _process(delta):
 						ring_marker = child
 	if KIND == 'faction':
 		var turned: float = get_global_transform().get_rotation()
+		if abs(turned - last_turn) > 0.01:
+			last_turn = turned
+			laid = 0
 		var sym = el.get('faction_symbol_button')
 		if sym != null:
 			sym.pivot_offset = sym.size / 2.0
@@ -385,10 +392,10 @@ func _lay_page():
 			var at := Vector2(mid - BADGE_W / 2.0, TOP + 42.0)
 			var turn := 0.0
 			if frame == 1:
-				at = Vector2(mid - 262.0, TOP + 120.0 + BADGE_W)
+				at = Vector2(mid - 262.0, TOP + 56.0 + SPINE)
 				turn = -PI / 2.0
 			elif frame == 2:
-				at = Vector2(mid + 262.0, TOP + 120.0)
+				at = Vector2(mid + 262.0, TOP + 56.0)
 				turn = PI / 2.0
 			elif frame != 3:
 				at = Vector2(mid - 262.0 + 70.0 * extra, TOP + 42.0)
@@ -456,7 +463,30 @@ func _lay_nation():
 	for i in range(RESOURCES.size()):
 		_put(el.get('icon_' + RESOURCES[i]), Vector2(223.0 + i * 15.0, 8))
 
+# A badge on end is laid out upright, in a column 64 wide and SPINE long (u across, v down), and that turned into the
+# badge's own coordinates.
+func _upright() -> Transform2D:
+	if last_turn < -0.5:
+		return Transform2D(Vector2(0, 1), Vector2(-1, 0), Vector2(SPINE, 0))
+	return Transform2D(Vector2(0, -1), Vector2(1, 0), Vector2(0, 64))
+
 func _lay_faction():
+	if abs(last_turn) > 0.5:
+		var up := _upright()
+		var c: Vector2 = up * Vector2(32, 28)
+		_put(el.get('faction_symbol_button'), c - Vector2(22, 22), Vector2(44, 44))
+		_put(el.get('name'), up * Vector2(8, 80) if last_turn > 0.0 else up * Vector2(8, 210), Vector2(64, 20))
+		_put(el.get('victory_progress'), Vector2(0, 0), Vector2(1, 1))
+		# The members' box along the badge, its flags down the column's foot.
+		var box = el.get('faction_box')
+		if box != null:
+			box.size = Vector2(100, 32)
+			var host: Control = box.get_parent()
+			host.position = (Vector2(4, 16) if last_turn < -0.5 else Vector2(SPINE - 104.0, 16)) - box.position
+		return
+	var flat_box = el.get('faction_box')
+	if flat_box != null:
+		flat_box.size = Vector2(146, 32)
 	_put(el.get('faction_symbol_button'), Vector2(6, 8), Vector2(44, 44))
 	_put(el.get('name'), Vector2(58, 4), Vector2(110, 22))
 	_put(el.get('victory_progress'), Vector2(58, 27), Vector2(BADGE_W - 66.0, 3))
@@ -845,6 +875,9 @@ func _draw_nation():
 func _draw_faction():
 	var fs := _st('faction_symbol_button')
 	var tint: Color = FACTION_TINT.get(int(fs.get('frame', 0)), REST)
+	if abs(last_turn) > 0.5:
+		_draw_spine(tint)
+		return
 	var card := Rect2(0, 0, BADGE_W, BADGE_H)
 	draw_colored_polygon(_cut(Rect2(card.position + Vector2(0, 3), card.size), 10.0), Color(0, 0, 0, 0.4))
 	draw_colored_polygon(_cut(card, 10.0), Color(0.07, 0.072, 0.08, 0.96))
@@ -862,6 +895,32 @@ func _draw_faction():
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * v, bar.size.y)), tint.lerp(WHITE, 0.15))
 		for k in [0.25, 0.5, 0.75]:
 			draw_rect(Rect2(bar.position.x + bar.size.x * k, bar.position.y, 1.0, bar.size.y), Color(0, 0, 0, 0.6))
+
+# A badge on end, drawn upright: the card, a band of its faction's colour down its outer side, the share over a short bar
+# under the picture, and the name in stencil letters one under another.
+func _draw_spine(tint: Color):
+	draw_set_transform_matrix(_upright())
+	var card := Rect2(0, 0, 64, SPINE)
+	draw_colored_polygon(_cut(Rect2(card.position + Vector2(3, 3), card.size), 10.0), Color(0, 0, 0, 0.4))
+	draw_colored_polygon(_cut(card, 10.0), Color(0.07, 0.072, 0.08, 0.96))
+	draw_rect(Rect2(0, 0, 64, 1), Color(1, 1, 1, 0.06))
+	draw_rect(Rect2(0, 0, 64, 3), tint)
+	for i in range(8):
+		draw_rect(Rect2(0, 3.0 + i * 6.0, 64, 6), Color(tint, 0.05 * (1.0 - i / 8.0)))
+	var v: float = _st('victory_progress').get('value', 0.0)
+	_text(mono, str(int(round(v * 100.0))) + '%', Vector2(32, 66), 13, WHITE, 0.5, 1)
+	draw_rect(Rect2(10, 71, 44, 3), Color(1, 1, 1, 0.08))
+	draw_rect(Rect2(10, 71, 44.0 * v, 3), tint.lerp(WHITE, 0.15))
+	var name: String = _plain(_st('name').get('text', '')).to_upper()
+	var step := 13.0
+	var px := 15
+	if name.length() * step > 112.0:
+		step = 112.0 / name.length()
+		px = int(max(10.0, step + 1.0))
+	for i in range(name.length()):
+		_text(stencil, name.substr(i, 1), Vector2(32, 96.0 + i * step), px, WHITE, 0.0, 1)
+	draw_line(Vector2(14, 218), Vector2(50, 218), Color(1, 1, 1, 0.07), 1.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _draw_member():
 	var s := _st('faction_button')
