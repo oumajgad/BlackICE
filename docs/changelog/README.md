@@ -1,13 +1,27 @@
 # BlackICE changelog
 
-What changed in each version of the mod, one file for each version. The files follow
+What changed in each version of the mod, one file for each version. From 16.0 on the files follow
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 | Version | Released | In short |
 | --- | --- | --- |
 | [16.0](16.0.md) | in development | The installer, the in-game Utility, the reworked map |
 
-Versions before 16.0 have no file here.
+## Earlier versions
+
+| | |
+| --- | --- |
+| **15** | [15.1](15.1.md) · [15.0](15.0.md) |
+| **14** | [14.1.2](14.1.2.md) · [14.1.1](14.1.1.md) · [14.1](14.1.md) · [14.0](14.0.md) |
+| **13** | [13.1.0](13.1.0.md) · [13.0.0](13.0.0.md) |
+| **12** | [12.1.1](12.1.1.md) · [12.1.0](12.1.0.md) · [12.0.4](12.0.4.md) · [12.0.3](12.0.3.md) · [12.0.2](12.0.2.md) · [12.0.1](12.0.1.md) · [12.0](12.0.md) |
+| **11** | [11.3.5](11.3.5.md) · [11.3.4](11.3.4.md) · [11.3.3](11.3.3.md) · [11.3.2](11.3.2.md) · [11.3.1](11.3.1.md) · [11.3](11.3.md) · [11.2](11.2.md) · [11.1](11.1.md) · [11.0](11.0.md) |
+| **10** | [10.5](10.5.md) · [10.42](10.42.md) |
+
+These are the changelogs as they were written for each release, converted to markdown and otherwise left alone: the
+sections are the ones of the time (Major Changes, General, Bug Fixes and so on) and not the four kinds of change
+below, a section with nothing in it is left out, and no day of release is recorded. Versions before 10.42 have no
+file here.
 
 ## How a file is laid out
 
