@@ -124,11 +124,11 @@ func _ready():
 	dot.fill = GradientTexture2D.FILL_RADIAL
 	dot.fill_from = Vector2(0.5, 0.5)
 	dot.fill_to = Vector2(1.0, 0.5)
+	var flak = get_node('flak')
+	flak.profile = profile
+	flak.dot = dot
 	for part in ['beams', 'flak']:
-		var node = get_node(part)
-		node.profile = profile
-		node.dot = dot
-		var shade := (node as CanvasItem).material as ShaderMaterial
+		var shade := (get_node(part) as CanvasItem).material as ShaderMaterial
 		shade.set_shader_parameter('has_logo', 1.0 if logo != null else 0.0)
 		if logo != null:
 			shade.set_shader_parameter('logo', logo)
@@ -466,20 +466,19 @@ func _flag(at: Vector2, ink: Color):
 
 [sub_resource type="GDScript" id="GDScript_beams"]
 script/source = "extends Node2D
-# Searchlights behind the city, drawn rather than pictured: pale beams sweeping slowly over the smoke, each now and then
-# going out and coming back. Drawn soft - each beam's light falling off across it, a faint wider glow about it and a glare
-# at its foot - so that none shows as the shape it is drawn with; added on, as light is. Where a beam passes behind the name
-# the letters hold its light back and stand dark in it, their worn edges catching a thin cold light: the material's shader,
-# given the name's picture and where it lies by the menu's script. On the menu's first strike all three are on.
+# Searchlights behind the city: pale beams sweeping slowly over the smoke, each now and then going out and coming back. The
+# light itself is worked out in the material's shader, pixel by pixel, from where each lamp stands and where it points -
+# narrow and sharp at the lamp, spreading, its edge softening and its light thinning as it goes out into the smoke, the
+# same on either side - so that no shape it might be drawn with shows. This keeps the lamps and draws one rectangle over
+# the screen for the shader to light. On the menu's first strike all three are on.
 
 const BEAMS := [[0.16, 0.0, 26.0], [0.52, 2.1, 34.0], [0.84, 4.4, 22.0]]   # where, phase, how far it swings (degrees)
+const NAMES := ['beam0', 'beam1', 'beam2']
 var time := 0.0
 var alive := [1.0, 1.0, 1.0]
 var want := [1.0, 1.0, 1.0]
 var next_change := 6.0
-var profile: Texture2D     # a soft fall-off across a beam, from the menu's script
-var dot: Texture2D         # a soft round glow
-var uvs := PackedVector2Array([Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0)])
+var drawn := Vector2.ZERO
 
 # The menu's first strike: every beam on, and none going out for a while.
 func open():
@@ -498,41 +497,20 @@ func _process(delta):
 		next_change = randf_range(5.0, 12.0)
 		var k := randi() % BEAMS.size()
 		want[k] = 0.0 if want[k] > 0.5 else 1.0
+	var screen := get_viewport_rect().size
+	var shade := material as ShaderMaterial
 	for k in BEAMS.size():
 		alive[k] = move_toward(alive[k], want[k], delta * 0.6)
-	queue_redraw()
-
-# A length of beam from a to b, so wide at each end, its light falling off across it.
-func _quad(a: Vector2, b: Vector2, wa: float, wb: float, ca: Color, cb: Color, side: Vector2):
-	draw_polygon(PackedVector2Array([a - side * wa, a + side * wa, b + side * wb, b - side * wb]), PackedColorArray([ca, ca, cb, cb]), uvs, profile)
-
-func _draw():
-	if profile == null:
-		return
-	var screen := get_viewport_rect().size
-	var foot := screen.y - 150.0
-	for k in BEAMS.size():
-		if alive[k] <= 0.01:
-			continue
 		var b = BEAMS[k]
 		var angle := deg_to_rad(-90.0 + b[2] * sin(time * 0.09 + b[1]))
-		var dir := Vector2(cos(angle), sin(angle))
-		var side := Vector2(-dir.y, dir.x)
-		var base := Vector2(screen.x * b[0], foot)
-		var length := screen.y * 0.95
-		var mid := base + dir * length * 0.18
-		var end := base + dir * length
-		var on: float = alive[k]
-		var glow := Color(0.8, 0.84, 0.97, 0.13 * on)
-		var halo := Color(0.8, 0.84, 0.97, 0.035 * on)
-		var none := Color(0.8, 0.84, 0.97, 0.0)
-		# A wide faint glow about it, the beam's own light within.
-		_quad(base, mid, 12.0, 64.0, none, halo, side)
-		_quad(mid, end, 64.0, 270.0, halo, none, side)
-		_quad(base, mid, 4.0, 30.0, none, glow, side)
-		_quad(mid, end, 30.0, 140.0, glow, none, side)
-		# The lamp's glare where it stands behind the roofs.
-		draw_texture_rect(dot, Rect2(base - Vector2(46, 46), Vector2(92, 92)), false, Color(0.85, 0.88, 1.0, 0.3 * on))
+		shade.set_shader_parameter(NAMES[k], Vector4(screen.x * b[0], screen.y - 150.0, angle, alive[k]))
+	shade.set_shader_parameter('reach', screen.y * 0.95)
+	if screen != drawn:
+		drawn = screen
+		queue_redraw()
+
+func _draw():
+	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color.WHITE)
 "
 
 [sub_resource type="GDScript" id="GDScript_flak"]
@@ -693,33 +671,77 @@ func _draw():
 [sub_resource type="Shader" id="Shader_beams"]
 code = "shader_type canvas_item;
 render_mode blend_add;
-// The searchlights' light, added on. Where it passes behind the name (the main menu's logo layer, given as a picture and the
-// rectangle it covers in this node's own space) the letters hold it back and stand dark in it, and their edges - worn, as
-// the letters are - catch a thin cold rim of it.
+// The searchlights' light, added on, worked out for each pixel from the three lamps (beam0..2: where the lamp stands, the
+// way it points in radians, how far it is on). A beam leaves its lamp narrow and sharp-edged and spreads; its edge softens
+// and its light thins the farther it goes into the smoke, and a faint glow hangs about it, thickening and thinning with the
+// smoke it passes through. Where it passes behind the name (the main menu's logo layer, given as a picture and the
+// rectangle it covers in this node's own space) the letters hold it back and stand dark in it, and their outline catches a
+// thin cold rim of it.
+uniform vec4 beam0 = vec4(0.0);
+uniform vec4 beam1 = vec4(0.0);
+uniform vec4 beam2 = vec4(0.0);
+uniform float reach = 1000.0;
 uniform sampler2D logo : filter_linear_mipmap, repeat_disable;
 uniform vec4 logo_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float has_logo = 0.0;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 varying vec2 local;
+const vec3 LAMP = vec3(0.8, 0.84, 0.97);
 
 void vertex() {
 	local = VERTEX;
 }
 
+float hash2(vec2 v) {
+	return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float noise(vec2 v) {
+	vec2 i = floor(v);
+	vec2 f = fract(v);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// roofs: 0 where the city's dark roofs stand in front of the pixel, 1 against the sky - so that the first stretch of a beam,
+// rising from its lamp behind them, shows only above them.
+float beam(vec2 p, vec4 b, float roofs) {
+	if (b.w <= 0.001) {
+		return 0.0;
+	}
+	vec2 dir = vec2(cos(b.z), sin(b.z));
+	vec2 rel = p - b.xy;
+	float t = dot(rel, dir);
+	if (t <= 0.0) {
+		return 0.0;
+	}
+	float d = abs(rel.x * dir.y - rel.y * dir.x);
+	float w = 2.5 + t * 0.11;
+	float soft = 0.6 + t * 0.07;
+	float core = 1.0 - smoothstep(w - soft, w + soft, d);
+	float glow = exp(-d / (w * 1.3 + 12.0));
+	float out_far = 1.0 - smoothstep(0.0, 1.0, t / reach);
+	float hidden = mix(roofs, 1.0, smoothstep(60.0, 170.0, t));
+	return (core * 0.15 + glow * 0.04) * out_far * smoothstep(0.0, 3.0, t) * hidden * b.w;
+}
+
 // The letters softened, their worn specks gone: their outline alone catches the rim.
-float soft(vec2 uv) {
+float soft_letter(vec2 uv) {
 	return textureLod(logo, uv, 3.0).a;
 }
 
 void fragment() {
-	vec4 c = COLOR;
-	vec3 light = c.rgb * c.a;
+	vec2 p = local;
+	float smoke = 0.78 + 0.44 * noise(p / 170.0 + vec2(TIME * 0.05, -TIME * 0.02));
+	float roofs = smoothstep(0.035, 0.09, dot(texture(screen_tex, SCREEN_UV).rgb, vec3(0.3, 0.59, 0.11)));
+	vec3 light = LAMP * (beam(p, beam0, roofs) + beam(p, beam1, roofs) + beam(p, beam2, roofs)) * smoke;
 	if (has_logo > 0.5) {
-		vec2 uv = (local - logo_rect.xy) / logo_rect.zw;
+		vec2 uv = (p - logo_rect.xy) / logo_rect.zw;
 		if (uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0) {
 			float a = texture(logo, uv).a;
 			vec2 d = 6.0 / logo_rect.zw;
-			float gx = soft(uv + vec2(d.x, 0.0)) - soft(uv - vec2(d.x, 0.0));
-			float gy = soft(uv + vec2(0.0, d.y)) - soft(uv - vec2(0.0, d.y));
+			float gx = soft_letter(uv + vec2(d.x, 0.0)) - soft_letter(uv - vec2(d.x, 0.0));
+			float gy = soft_letter(uv + vec2(0.0, d.y)) - soft_letter(uv - vec2(0.0, d.y));
 			float edge = clamp(length(vec2(gx, gy)) * 1.2, 0.0, 1.0);
 			float strength = dot(light, vec3(0.333));
 			light *= 1.0 - 0.92 * a;
