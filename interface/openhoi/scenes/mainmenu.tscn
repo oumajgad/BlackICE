@@ -4,38 +4,153 @@
 script/source = "extends Control
 # BlackICE's main menu keys and their bar, drawn by OpenHOI3 from this scene instead of interface/temp_frontend.gui's
 # mainmenu_panel (interface/openhoi/scenes.txt). The engine presses the keys by their names, as the .gui's, and brings the
-# bar and keys in on the music by those names; this script gives them BlackICE's own faces.
+# bar and keys in on the music by those names; this script gives them BlackICE's faces and lets the bar catch the lightning.
 
-const KEYS := [\"single_player_button\", \"multi_player_button\", \"settings_button\", \"exit_button\"]
-const NUMBERS := [\"number_01\", \"number_02\", \"number_03\", \"number_04\"]
+const KEYS := ['single_player_button', 'multi_player_button', 'settings_button', 'exit_button']
+var window
+var bar_material: ShaderMaterial
 
-func openhoi_ready(window):
-	var stencil := _font(window, \"gfx/fonts/bi_menu_foot.ttf\")
-	var mono := _font(window, \"gfx/fonts/bi_mono_s.ttf\")
-	for key in KEYS:
-		var button: Button = get_node_or_null(key)
-		if button != null and stencil != null:
-			button.add_theme_font_override(\"font\", stencil)
-	for number in NUMBERS:
-		var label: Label = get_node_or_null(\"bi_menu_bar/\" + number)
-		if label != null and mono != null:
-			label.add_theme_font_override(\"font\", mono)
+func openhoi_ready(w):
+	window = w
+	var stencil := FontFile.new()
+	if stencil.load_dynamic_font(w.ModFile('gfx/fonts/bi_menu_foot.ttf')) == OK:
+		for key in KEYS:
+			var button: Button = get_node_or_null(key)
+			if button != null:
+				button.add_theme_font_override('font', stencil)
+	var bar = get_node_or_null('bi_menu_bar')
+	if bar != null:
+		bar_material = bar.material
 
-func _font(window, path: String) -> FontFile:
-	var font := FontFile.new()
-	return font if font.load_dynamic_font(window.ModFile(path)) == OK else null
+func flash() -> float:
+	return window.Flash() if window != null else 0.0
+
+func _process(_delta):
+	if bar_material != null:
+		bar_material.set_shader_parameter('flash', flash())
+"
+
+[sub_resource type="GDScript" id="GDScript_icon"]
+script/source = "extends Control
+# A key's mark, drawn rather than pictured, and lit by the mouse over its key: 0 a division's counter, 1 a stack of them,
+# 2 a gear, 3 a white flag.
+
+@export var kind := 0
+var lit := 0.0
+var want := 0.0
+var time := 0.0
+var turn := 0.0
+var drawn := 1.0
+const REST := Color(0.70, 0.71, 0.74)
+const RED := Color(0.93, 0.16, 0.12)
+
+func _ready():
+	var key := get_parent() as Button
+	if key != null:
+		key.mouse_entered.connect(_enter)
+		key.mouse_exited.connect(_leave)
+
+func _enter():
+	want = 1.0
+	drawn = 0.0
+
+func _leave():
+	want = 0.0
+
+func _process(delta):
+	time += delta
+	lit = move_toward(lit, want, delta * 5.0)
+	drawn = move_toward(drawn, 1.0, delta * 2.2)
+	turn += delta * (0.15 + 1.6 * lit)
+	queue_redraw()
+
+func _flash() -> float:
+	var root = owner
+	return root.flash() if root != null and root.has_method('flash') else 0.0
+
+func _draw():
+	var f := _flash()
+	var ink := REST.lerp(Color.WHITE, max(lit, f * 0.8))
+	# Drawn about the middle at a size of 1, then scaled to the mark's box.
+	draw_set_transform(size / 2.0, 0.0, Vector2.ONE * (size.y / 52.0))
+	var c := Vector2.ZERO
+	match kind:
+		0:
+			_counter(c, ink, lit, drawn)
+		1:
+			var spread := 3.0 + 3.0 * lit
+			_counter(c + Vector2(-2.0, -2.0) * spread, ink.darkened(0.45), 0.0, 1.0, false)
+			_counter(c + Vector2(-1.0, -1.0) * spread, ink.darkened(0.25), 0.0, 1.0, false)
+			_counter(c, ink, lit, 1.0)
+		2:
+			_gear(c, ink)
+		3:
+			_flag(c, ink)
+
+func _counter(at: Vector2, ink: Color, fill: float, progress: float, size_mark := true):
+	var half := Vector2(30.0, 19.0)
+	var box := Rect2(at - half + Vector2(0, 6), half * 2.0)
+	if fill > 0.0:
+		draw_rect(box, Color(RED.r * 0.55, RED.g * 0.55, RED.b * 0.55, 0.55 * fill))
+	draw_rect(box, ink, false, 2.5)
+	var a := box.position
+	var b := box.end
+	var p := clampf(progress * 2.0, 0.0, 1.0)
+	var q := clampf(progress * 2.0 - 1.0, 0.0, 1.0)
+	draw_line(a, a.lerp(b, p), ink, 2.5, true)
+	if q > 0.0:
+		draw_line(Vector2(b.x, a.y), Vector2(b.x, a.y).lerp(Vector2(a.x, b.y), q), ink, 2.5, true)
+	for i in (2 if size_mark else 0):
+		var x := at.x - 7.0 + 14.0 * i
+		var y := box.position.y - 9.0
+		draw_line(Vector2(x - 4, y - 4), Vector2(x + 4, y + 4), ink, 2.0, true)
+		draw_line(Vector2(x + 4, y - 4), Vector2(x - 4, y + 4), ink, 2.0, true)
+
+func _gear(at: Vector2, ink: Color):
+	var points := PackedVector2Array()
+	var teeth := 9
+	for i in teeth * 4:
+		var angle := turn + TAU * float(i) / float(teeth * 4)
+		var radius := 25.0 if (i % 4) < 2 else 19.0
+		points.append(at + Vector2(cos(angle), sin(angle)) * radius)
+	points.append(points[0])
+	if lit > 0.0:
+		draw_colored_polygon(points, Color(RED.r * 0.55, RED.g * 0.55, RED.b * 0.55, 0.55 * lit))
+	draw_polyline(points, ink, 2.5, true)
+	draw_arc(at, 8.0, 0.0, TAU, 24, ink, 2.5, true)
+
+func _flag(at: Vector2, ink: Color):
+	var pole := at + Vector2(-22.0, -24.0)
+	draw_line(pole, pole + Vector2(0, 50), ink, 3.0, true)
+	var amp := 1.5 + 3.5 * lit
+	var top := PackedVector2Array()
+	var foot := PackedVector2Array()
+	var steps := 14
+	for i in steps + 1:
+		var x := float(i) / float(steps) * 44.0
+		var wave := sin(x * 0.16 - time * (2.0 + 4.0 * lit)) * amp * (x / 44.0)
+		top.append(pole + Vector2(x + 1.5, 2.0 + wave))
+		foot.append(pole + Vector2(x + 1.5, 28.0 + wave))
+	var cloth := PackedVector2Array(top)
+	for i in range(foot.size() - 1, -1, -1):
+		cloth.append(foot[i])
+	var white := Color(0.86, 0.86, 0.84).lerp(Color.WHITE, lit)
+	draw_colored_polygon(cloth, Color(white.r, white.g, white.b, 0.18 + 0.6 * lit))
+	cloth.append(cloth[0])
+	draw_polyline(cloth, ink, 2.0, true)
 "
 
 [sub_resource type="Shader" id="Shader_iron"]
 code = "shader_type canvas_item;
 // The bar's brushed iron, drawn rather than pictured: a lighter strip along the top, a thin red line under it, and below
-// a dark plate of fine vertical streaks that darkens towards the foot.
+// a dark plate of fine vertical streaks that darkens towards the foot - flaring as the front end's lightning strikes.
 uniform vec2 size = vec2(3000.0, 220.0);
 uniform vec4 strip : source_color = vec4(0.105, 0.105, 0.12, 0.94);
 uniform vec4 line : source_color = vec4(0.72, 0.09, 0.07, 1.0);
 uniform vec4 plate : source_color = vec4(0.062, 0.064, 0.072, 0.97);
 uniform float strip_px = 18.0;
 uniform float line_px = 2.0;
+uniform float flash = 0.0;
 
 float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 
@@ -43,16 +158,18 @@ void fragment() {
 	vec2 px = UV * size;
 	if (px.y < strip_px) {
 		float grain = (hash(floor(px.x) + floor(px.y) * 157.0) - 0.5) * 0.02;
-		COLOR = vec4(strip.rgb + grain, strip.a);
+		COLOR = vec4(strip.rgb + grain + flash * 0.18, strip.a);
 	} else if (px.y < strip_px + line_px) {
-		COLOR = line;
+		COLOR = vec4(line.rgb * (1.0 + 1.6 * flash) + vec3(flash * 0.25), 1.0);
 	} else {
 		float fine = hash(floor(px.x));
 		float wide = hash(floor(px.x / 3.0) + 17.0);
 		float broken = hash(floor(px.x) * 0.37 + floor(px.y / 37.0) * 91.0);
 		float streak = 0.78 + 0.22 * fine + 0.2 * wide + 0.08 * (broken - 0.5);
 		float foot = 1.0 - 0.25 * smoothstep(strip_px, size.y, px.y);
-		COLOR = vec4(plate.rgb * streak * foot, plate.a);
+		// The lightning catches the streaks most near the top edge, as on metal lit from above.
+		float sheen = flash * (0.5 + 0.5 * fine) * (1.0 - smoothstep(strip_px, strip_px + 90.0, px.y)) * 0.35;
+		COLOR = vec4(plate.rgb * streak * foot + vec3(sheen * 0.8, sheen * 0.82, sheen * 0.9), plate.a);
 	}
 }
 "
@@ -60,14 +177,21 @@ void fragment() {
 [sub_resource type="ShaderMaterial" id="Material_iron"]
 shader = SubResource("Shader_iron")
 
+[sub_resource type="Gradient" id="Gradient_ember"]
+offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
+colors = PackedColorArray(1, 0.55, 0.2, 0, 1, 0.5, 0.18, 0.75, 0.9, 0.25, 0.1, 0.35, 0.6, 0.1, 0.05, 0)
+
 [sub_resource type="StyleBoxEmpty" id="StyleBox_none"]
+content_margin_top = 14.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_hover"]
+content_margin_top = 14.0
 bg_color = Color(0.11, 0.115, 0.13, 0.88)
 border_width_top = 5
 border_color = Color(0.93, 0.16, 0.12, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_pressed"]
+content_margin_top = 14.0
 bg_color = Color(0.15, 0.13, 0.14, 0.92)
 border_width_top = 5
 border_color = Color(1, 0.28, 0.2, 1)
@@ -91,54 +215,28 @@ offset_right = 1571.0
 offset_bottom = 824.0
 mouse_filter = 2
 
-[node name="number_01" type="Label" parent="bi_menu_bar"]
-layout_mode = 0
-offset_left = 788.0
-offset_top = 36.0
-offset_right = 1132.0
-offset_bottom = 54.0
-theme_override_colors/font_color = Color(0.5, 0.51, 0.54, 1)
-theme_override_font_sizes/font_size = 13
-text = "01"
-horizontal_alignment = 1
-
-[node name="number_02" type="Label" parent="bi_menu_bar"]
-layout_mode = 0
-offset_left = 1148.0
-offset_top = 36.0
-offset_right = 1492.0
-offset_bottom = 54.0
-theme_override_colors/font_color = Color(0.5, 0.51, 0.54, 1)
-theme_override_font_sizes/font_size = 13
-text = "02"
-horizontal_alignment = 1
-
-[node name="number_03" type="Label" parent="bi_menu_bar"]
-layout_mode = 0
-offset_left = 1508.0
-offset_top = 36.0
-offset_right = 1852.0
-offset_bottom = 54.0
-theme_override_colors/font_color = Color(0.5, 0.51, 0.54, 1)
-theme_override_font_sizes/font_size = 13
-text = "03"
-horizontal_alignment = 1
-
-[node name="number_04" type="Label" parent="bi_menu_bar"]
-layout_mode = 0
-offset_left = 1868.0
-offset_top = 36.0
-offset_right = 2212.0
-offset_bottom = 54.0
-theme_override_colors/font_color = Color(0.5, 0.51, 0.54, 1)
-theme_override_font_sizes/font_size = 13
-text = "04"
-horizontal_alignment = 1
+[node name="embers" type="CPUParticles2D" parent="bi_menu_bar"]
+position = Vector2(1500, 4)
+amount = 70
+lifetime = 5.0
+preprocess = 5.0
+emission_shape = 3
+emission_rect_extents = Vector2(1500, 3)
+direction = Vector2(0, -1)
+spread = 30.0
+gravity = Vector2(0, -4)
+initial_velocity_min = 6.0
+initial_velocity_max = 22.0
+angular_velocity_min = -40.0
+angular_velocity_max = 40.0
+scale_amount_min = 1.0
+scale_amount_max = 2.6
+color_ramp = SubResource("Gradient_ember")
 
 [node name="divider_1" type="ColorRect" parent="bi_menu_bar"]
 layout_mode = 0
 offset_left = 1140.0
-offset_top = 52.0
+offset_top = 40.0
 offset_right = 1141.0
 offset_bottom = 128.0
 mouse_filter = 2
@@ -147,7 +245,7 @@ color = Color(1, 1, 1, 0.06)
 [node name="divider_2" type="ColorRect" parent="bi_menu_bar"]
 layout_mode = 0
 offset_left = 1500.0
-offset_top = 52.0
+offset_top = 40.0
 offset_right = 1501.0
 offset_bottom = 128.0
 mouse_filter = 2
@@ -156,7 +254,7 @@ color = Color(1, 1, 1, 0.06)
 [node name="divider_3" type="ColorRect" parent="bi_menu_bar"]
 layout_mode = 0
 offset_left = 1860.0
-offset_top = 52.0
+offset_top = 40.0
 offset_right = 1861.0
 offset_bottom = 128.0
 mouse_filter = 2
@@ -172,12 +270,21 @@ focus_mode = 0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 34
 theme_override_styles/normal = SubResource("StyleBox_none")
 theme_override_styles/hover = SubResource("StyleBox_hover")
 theme_override_styles/pressed = SubResource("StyleBox_pressed")
 theme_override_styles/focus = SubResource("StyleBox_none")
 text = "FE_SINGLE_PLAYER"
+
+[node name="icon" type="Control" parent="single_player_button"]
+layout_mode = 0
+offset_top = 2.0
+offset_right = 344.0
+offset_bottom = 36.0
+mouse_filter = 2
+script = SubResource("GDScript_icon")
+kind = 0
 
 [node name="multi_player_button" type="Button" parent="."]
 layout_mode = 0
@@ -189,12 +296,21 @@ focus_mode = 0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 34
 theme_override_styles/normal = SubResource("StyleBox_none")
 theme_override_styles/hover = SubResource("StyleBox_hover")
 theme_override_styles/pressed = SubResource("StyleBox_pressed")
 theme_override_styles/focus = SubResource("StyleBox_none")
 text = "FE_MULTI_PLAYER"
+
+[node name="icon" type="Control" parent="multi_player_button"]
+layout_mode = 0
+offset_top = 2.0
+offset_right = 344.0
+offset_bottom = 36.0
+mouse_filter = 2
+script = SubResource("GDScript_icon")
+kind = 1
 
 [node name="settings_button" type="Button" parent="."]
 layout_mode = 0
@@ -206,12 +322,21 @@ focus_mode = 0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 34
 theme_override_styles/normal = SubResource("StyleBox_none")
 theme_override_styles/hover = SubResource("StyleBox_hover")
 theme_override_styles/pressed = SubResource("StyleBox_pressed")
 theme_override_styles/focus = SubResource("StyleBox_none")
 text = "FE_OPTIONS"
+
+[node name="icon" type="Control" parent="settings_button"]
+layout_mode = 0
+offset_top = 2.0
+offset_right = 344.0
+offset_bottom = 36.0
+mouse_filter = 2
+script = SubResource("GDScript_icon")
+kind = 2
 
 [node name="exit_button" type="Button" parent="."]
 layout_mode = 0
@@ -223,9 +348,18 @@ focus_mode = 0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 34
 theme_override_styles/normal = SubResource("StyleBox_none")
 theme_override_styles/hover = SubResource("StyleBox_hover")
 theme_override_styles/pressed = SubResource("StyleBox_pressed")
 theme_override_styles/focus = SubResource("StyleBox_none")
 text = "FE_EXIT"
+
+[node name="icon" type="Control" parent="exit_button"]
+layout_mode = 0
+offset_top = 2.0
+offset_right = 344.0
+offset_bottom = 36.0
+mouse_filter = 2
+script = SubResource("GDScript_icon")
+kind = 3
