@@ -77,13 +77,31 @@ func _kit_ready(w, keys: Array):
 			m.shader = iron
 			child.material = m
 			plates[String(child.name)] = child
-	for k in keys:
-		words[k] = window.Localise(k)
+	_words(keys)
 
+# A typeface read from the mod once and kept for every scene after (a list's rows are made by the dozen: each reading
+# its own three files stalled the frame).
 func _font(path: String) -> FontFile:
+	# Kept on the scene tree's root, which is freed before the renderer is: kept on the engine, the typefaces outlived it
+	# and their glyphs' textures were reported leaked as the game quit.
+	var keeper: Node = (Engine.get_main_loop() as SceneTree).root
+	var key := 'bi_font_' + path.get_file().get_basename()
+	if keeper.has_meta(key):
+		return keeper.get_meta(key)
 	var font := FontFile.new()
 	font.load_dynamic_font(window.ModFile(path))
+	keeper.set_meta(key, font)
 	return font
+
+# The scene's words, localised once for every scene after: kept by key.
+func _words(keys: Array):
+	var keeper: Node = (Engine.get_main_loop() as SceneTree).root
+	var kept: Dictionary = keeper.get_meta('bi_words', {})
+	for k in keys:
+		if not kept.has(k):
+			kept[k] = window.Localise(k)
+	keeper.set_meta('bi_words', kept)
+	words = kept
 
 func _collect(n: Node):
 	for child in n.get_children():
