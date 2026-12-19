@@ -145,14 +145,16 @@ func _notification(what):
 		if not going:
 			_publish(false)
 		return
-	if going:
-		return
 	laid = 0
 	if motion != null:
 		motion.kill()
-	drop = 1.0
-	sweep = 0.0
-	position.y = -_height() - 40.0
+	# Opened again while it went: it comes back down from where it got to.
+	if going:
+		going = false
+	else:
+		drop = 1.0
+		sweep = 0.0
+		position.y = -_height() - 40.0
 	motion = create_tween()
 	motion.tween_property(self, 'drop', 0.0, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	motion.tween_property(self, 'sweep', 1.0, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -439,8 +441,9 @@ func _lay_page():
 func _lay_slider():
 	var bar = el.get('actual_slider')
 	if bar != null:
-		bar.scale = Vector2(BAR_W / BAR_FILE.x, 22.0 / BAR_FILE.y)
-		bar.get_parent().position = Vector2(0, -3.0)
+		# The bar's own length and place, whichever slider's file it is (production's, the technology screen's).
+		bar.scale = Vector2(BAR_W / bar.size.x, 22.0 / bar.size.y)
+		bar.get_parent().position = Vector2(0, -3.0) - bar.position
 		knob = bar.get_node_or_null('Slider')
 	_put(el.get('title'), Vector2(0, -30.0), Vector2(BAR_W - 104.0, 16))
 	_put(el.get('ic_need_button'), Vector2(BAR_W - 98.0, -32.0), Vector2(98, 22))
@@ -951,7 +954,7 @@ func _draw_slider():
 	var fig := _plain(raw)
 	_text(mono, fig, Vector2(vr.end.x - 8.0, vr.position.y + 31.0), _fit(mono, fig, VALUE_W - 14.0, 24, 14), _tone(raw, WHITE), 0.5, 2)
 	# The bar: its ends as small keys, a groove between with the share filled red, the knob of iron.
-	var k := BAR_W / BAR_FILE.x
+	var k: float = BAR_W / bar.size.x
 	var less := Rect2(br.position.x, br.position.y, BAR_ENDS * k, br.size.y)
 	var more := Rect2(br.end.x - BAR_ENDS * k, br.position.y, BAR_ENDS * k, br.size.y)
 	for end in [[less, -1.0], [more, 1.0]]:
