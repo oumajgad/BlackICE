@@ -1173,3 +1173,111 @@ country_event = {
 		name = "Who needs them?"
 	}
 }
+# Soviet-Lithuanian Mutual Assistance Treaty (10 October 1939): Vilnius, most of Wilno-Troki county
+# and half of Swieciany county go to Lithuania, which accepts Soviet bases (about 20,000 troops).
+# Zarasai (1355) stays Soviet: only fragments of Braslaw county were transferred.
+country_event = {
+	id = 1523
+	trigger = {
+		tag = SOV
+		GER = {
+			has_country_flag = germany_honors_the_pact
+		}
+		1532 = {
+			owned_by = SOV
+		}
+		exists = LIT
+		LIT = {
+			not = {
+				faction = axis
+			}
+		}
+		not = {
+			war_with = LIT
+			war_with = GER
+			has_country_flag = vilnius_question
+		}
+	}
+	mean_time_to_happen = {
+		days = 12
+	}
+	title = "EVTNAME1523"
+	desc = "EVTDESC1523"
+	picture = "Mol_Rib"
+	option = {
+		name = "EVTOPTA1523"     # Offer Vilnius for a treaty
+		ai_chance = {
+			factor = 100
+		}
+		set_country_flag = vilnius_question
+		LIT = {
+			country_event = 1524
+		}
+	}
+	option = {
+		name = "EVTOPTB1523"     # Keep Vilnius
+		ai_chance = {
+			factor = 0
+		}
+		set_country_flag = vilnius_question
+		relation = {
+			who = LIT
+			value = -25
+		}
+	}
+}
+# Lithuania - the Vilnius offer
+country_event = {
+	id = 1524
+	is_triggered_only = yes
+	title = "EVTNAME1524"
+	desc = "EVTDESC1524"
+	picture = "SOV_Baltics_1940"
+	option = {
+		name = "EVTOPTA1524"     # Sign the treaty
+		ai_chance = {
+			factor = 100
+		}
+		1532 = { # Wilno
+			limit = {
+				owned_by = SOV
+			}
+			secede_province = LIT
+		}
+		1531 = { # Trakai
+			limit = {
+				owned_by = SOV
+			}
+			secede_province = LIT
+		}
+		1444 = { # Swieziany
+			limit = {
+				owned_by = SOV
+			}
+			secede_province = LIT
+		}
+		1355 = { # Zaracai
+			limit = {
+				owned_by = SOV
+			}
+			secede_province = LIT
+		}
+		military_access = SOV
+		relation = {
+			who = SOV
+			value = 25
+		}
+		set_country_flag = vilnius_returned
+	}
+	option = {
+		name = "EVTOPTB1524"     # No Soviet troops on our soil
+		ai_chance = {
+			factor = 0
+		}
+		relation = {
+			who = SOV
+			value = -50
+		}
+		set_country_flag = vilnius_refused
+	}
+}
