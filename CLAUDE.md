@@ -51,8 +51,12 @@ and **never copied into the game**: moving it there is the maintainer's step.
 Its `README.md` says how a file is laid out. The version in development is **16.0**, so the file
 to add to is `docs/changelog/16.0.md`.
 
+**The files of 10.42 to 15.1 are the changelogs as they were written for those releases**,
+converted from the team's documents: their own sections, no day of release. Leave them as they
+are - they are not to be regrouped into the four kinds of change or reworded.
+
 **A change a player would notice gets its line there in the session it is made, without being
-asked** (the maintainer's word, 2026-12-18) - under *Added*, *Changed*, *Removed* or *Fixed*, and
+asked** (the maintainer's word) - under *Added*, *Changed*, *Removed* or *Fixed*, and
 for the first three under the heading of its area.
 
 - **What counts**: the mod's content; a change to the DLL that shows in play, the Utility's pages
