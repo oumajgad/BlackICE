@@ -12,6 +12,7 @@ uniform float shadow = 24.0;
 uniform float cut = 0.0;
 uniform float corner = 2.0;
 uniform float lit = 0.0;            // a warm light over the plate, nought to one
+uniform float face_px = 3.0;        // the plate's thickness, showing along the edges that face the map
 uniform vec4 plate : source_color = vec4(0.062, 0.064, 0.072, 0.97);
 uniform vec4 line : source_color = vec4(0.72, 0.09, 0.07, 1.0);
 uniform vec4 fire : source_color = vec4(1.0, 0.36, 0.12, 1.0);
@@ -53,7 +54,7 @@ void fragment() {
 	float inside = min(min(min(dl, dt), min(dr, db)), diag);
 	// Beyond the plate, its shadow on the map, deepest under its edge.
 	float s = 1.0 - smoothstep(0.0, shadow, -inside);
-	vec4 shade = vec4(0.0, 0.0, 0.0, 0.5 * s * s);
+	vec4 shade = vec4(0.0, 0.0, 0.0, 0.62 * pow(s, 1.6));
 	float fine = hash(floor(px.x));
 	float wide = hash(floor(px.x / 3.0) + 17.0);
 	float broken = hash(floor(px.x) * 0.37 + floor(px.y / 41.0) * 91.0);
@@ -65,8 +66,12 @@ void fragment() {
 	float flicker = 0.7 + 0.3 * noise(vec2((px.x + px.y) / 240.0, TIME * 0.7));
 	c += fire.rgb * 0.035 * (1.0 - smoothstep(0.0, 16.0, edge)) * flicker;
 	c += fire.rgb * 0.05 * lit;
-	// The edge: a faint warm bevel, then the red hairline, along the map and along the cut.
-	c = mix(c, c + vec3(0.08, 0.05, 0.04), (1.0 - smoothstep(1.0, 3.0, edge)) * step(1.0, edge));
+	// The edge, as a plate of some thickness seen from above: the top's lip catching the light, then the plate's narrow
+	// face below it, darker and warmed by the fires out on the map, and the red hairline on its corner.
+	float lip = (1.0 - smoothstep(0.0, 1.2, abs(edge - face_px - 0.6)));
+	c += vec3(0.075, 0.068, 0.062) * lip;
+	vec3 side = plate.rgb * (0.5 + 0.15 * fine) + fire.rgb * 0.07 * flicker;
+	c = mix(c, side, (1.0 - smoothstep(face_px - 0.5, face_px + 0.3, edge)) * step(1.0, edge));
 	c = mix(c, line.rgb, 1.0 - smoothstep(0.0, 1.1, edge));
 	COLOR = (inside < 0.0 ? shade : vec4(c, plate.a)) * tint;
 }
