@@ -72,6 +72,10 @@ var picture_frame := -1
 var flag_country := ''
 var plates := {}        # a plate's name: its ColorRect, drawn as iron by hud_iron.gdshader
 var pulse := 0.0
+# A drawer's own coming and going: where it slides from and back to, as the window is shown and hidden.
+var slide := Vector2.ZERO
+var going := false
+var motion: Tween
 var arrival := 1.0      # an alert's light as it comes up, dying away
 var last_size := Vector2.ZERO
 var laid := false
@@ -117,11 +121,39 @@ func _ready():
 			was_over[String(child.name)] = false
 	for i in range(WELLS.size()):
 		light['well%d' % i] = 0.0
+	if el.has('outliner_list'):
+		slide = Vector2(380.0, 0.0)
+	elif el.has('messagelog'):
+		slide = Vector2(0.0, 190.0)
 	light['clock'] = 0.0
 	light['alert'] = 0.0
 	if lift_sound.stream != null:
 		lift_sound.volume_db = -80.0
 		lift_sound.play()
+
+# A drawer shown: it slides out of the edge it lives in, by itself, the engine taking no picture of it.
+func _notification(what):
+	if what == NOTIFICATION_VISIBILITY_CHANGED and slide != Vector2.ZERO and not going and is_visible_in_tree():
+		if motion != null:
+			motion.kill()
+		position = slide
+		modulate.a = 0.0
+		motion = create_tween().set_parallel()
+		motion.tween_property(self, 'position', Vector2.ZERO, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		motion.tween_property(self, 'modulate:a', 1.0, 0.12)
+
+# A drawer hidden: the engine holds it on the screen as long as this says, and it slides back into its edge.
+func openhoi_going() -> float:
+	if slide == Vector2.ZERO:
+		return 0.0
+	going = true
+	if motion != null:
+		motion.kill()
+	motion = create_tween().set_parallel()
+	motion.tween_property(self, 'position', slide, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	motion.tween_property(self, 'modulate:a', 0.0, 0.12).set_delay(0.08)
+	motion.chain().tween_callback(func(): going = false)
+	return 0.22
 
 func _state(nm: String) -> Dictionary:
 	var e = el.get(nm)
@@ -260,9 +292,10 @@ func _lay_out():
 				var key: Control = el[n]
 				key.get_parent().position = target - home.position
 				key.scale = Vector2(MODE_W / home.size.x, 1.0)
-			var x0 := first.position.x - 13.0
-			var y0 := first.position.y - 34.0
-			_plate('Corner', Rect2(x0, y0, 381.0 + 13.0 + 4.0, 172.0 + 34.0 + 4.0), Vector4(1, 1, 0, 0), 16.0, 18.0, 0)
+			# Room enough about the modes' well that it stays clear of the plate's cut corner.
+			var x0 := first.position.x - 16.0
+			var y0 := first.position.y - 42.0
+			_plate('Corner', Rect2(x0, y0, 381.0 + 16.0 + 4.0, 172.0 + 42.0 + 4.0), Vector4(1, 1, 0, 0), 16.0, 18.0, 0)
 	if plates.has('Outliner'):
 		# As tall as the list, which the engine sizes to its rows, and a foot under it.
 		var list := _rect('outliner_list')
