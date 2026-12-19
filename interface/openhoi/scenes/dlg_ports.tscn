@@ -10,7 +10,7 @@ script/source = "extends Control
 const KIND := 'ports'
 const TOP := 80.0
 const RIGHT_ROOM := 404.0
-const SIZES := {'confirm': Vector2(420, 560), 'settings': Vector2(440, 330), 'ports': Vector2(360, 420),
+const SIZES := {'confirm': Vector2(420, 560), 'settings': Vector2(440, 370), 'ports': Vector2(380, 500),
 	'details': Vector2(470, 500), 'lend': Vector2(470, 540)}
 const RESOURCES := ['energy', 'metal', 'raremat', 'oil', 'supplies', 'fuel']
 const LIGHTS := ['selected_brigade_green', 'selected_brigade_orange', 'selected_brigade_red']
@@ -18,6 +18,8 @@ const LIGHTS := ['selected_brigade_green', 'selected_brigade_orange', 'selected_
 var appear := 1.0
 var motion: Tween
 var row_w := 400.0
+var search: LineEdit = null   # the ports' search, the scene's own
+var query := ''
 
 const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
 const MONO := 'gfx/fonts/bi_mono.ttf'
@@ -60,13 +62,31 @@ func _kit_ready(w, keys: Array):
 			m.shader = iron
 			child.material = m
 			plates[String(child.name)] = child
-	for k in keys:
-		words[k] = window.Localise(k)
+	_words(keys)
 
+# A typeface read from the mod once and kept for every scene after (a list's rows are made by the dozen: each reading
+# its own three files stalled the frame).
 func _font(path: String) -> FontFile:
+	# Kept on the scene tree's root, which is freed before the renderer is: kept on the engine, the typefaces outlived it
+	# and their glyphs' textures were reported leaked as the game quit.
+	var keeper: Node = (Engine.get_main_loop() as SceneTree).root
+	var key := 'bi_font_' + path.get_file().get_basename()
+	if keeper.has_meta(key):
+		return keeper.get_meta(key)
 	var font := FontFile.new()
 	font.load_dynamic_font(window.ModFile(path))
+	keeper.set_meta(key, font)
 	return font
+
+# The scene's words, localised once for every scene after: kept by key.
+func _words(keys: Array):
+	var keeper: Node = (Engine.get_main_loop() as SceneTree).root
+	var kept: Dictionary = keeper.get_meta('bi_words', {})
+	for k in keys:
+		if not kept.has(k):
+			kept[k] = window.Localise(k)
+	keeper.set_meta('bi_words', kept)
+	words = kept
 
 func _collect(n: Node):
 	for child in n.get_children():
@@ -325,12 +345,40 @@ func _pm(n: String, plus: bool):
 
 func openhoi_ready(w):
 	_kit_ready(w, ['OPENHOI_DLG_CONVOYS', 'OPENHOI_DLG_PORTS', 'OPENHOI_DLG_LEND', 'OPENHOI_DLG_CARGO',
-		'OPENHOI_DLG_SHIPS', 'OPENHOI_DLG_NO_LEND', 'OPENHOI_BUILD_PRACTICALS'])
+		'OPENHOI_DLG_SHIPS', 'OPENHOI_DLG_NO_LEND', 'OPENHOI_BUILD_PRACTICALS', 'OPENHOI_DLG_AUTOMATION',
+		'OPENHOI_DLG_NEW', 'OPENHOI_DLG_SEARCH', 'OPENHOI_DLG_COUNT'])
 
 func _ready():
 	_collect(self)
 	if SIZES.has(KIND):
 		appear = 0.0
+	search = get_node_or_null('Search')
+	if search != null:
+		# A field of the scene's own: no box of its own, the scene draws the recess it sits in.
+		for style in ['normal', 'focus', 'read_only']:
+			search.add_theme_stylebox_override(style, StyleBoxEmpty.new())
+		search.add_theme_font_override('font', text_font)
+		search.add_theme_font_size_override('font_size', 16)
+		search.add_theme_color_override('font_color', WHITE)
+		search.add_theme_color_override('font_placeholder_color', DIM)
+		search.add_theme_color_override('caret_color', LIT)
+		search.add_theme_color_override('selection_color', Color(LIT, 0.35))
+		search.placeholder_text = words['OPENHOI_DLG_SEARCH']
+		search.text_changed.connect(_searched)
+
+# The ports listed as the search has it: those whose name holds what is typed, without case.
+func _searched(text: String):
+	query = text.strip_edges().to_lower()
+	var l = el.get('list')
+	if l == null:
+		return
+	if query == '':
+		l.ClearFilter()
+	else:
+		l.Filter(Callable(self, '_port_kept'))
+
+func _port_kept(entry) -> bool:
+	return _plain(String(entry.GetText('name'))).to_lower().contains(query)
 
 func _plate_kind() -> bool:
 	return SIZES.has(KIND)
@@ -340,6 +388,9 @@ func _notification(what):
 	if not _plate_kind() or what != NOTIFICATION_VISIBILITY_CHANGED or not is_visible_in_tree():
 		return
 	laid = 0
+	if search != null:
+		search.text = ''
+		query = ''
 	if motion != null:
 		motion.kill()
 	appear = 0.0
@@ -409,7 +460,7 @@ func _lay_out():
 		'lend': _lay_lend()
 		'port':
 			row_w = _list_width()
-			_put(el.get('select'), Vector2(0, 0), Vector2(row_w, 28))
+			_put(el.get('select'), Vector2(0, 1), Vector2(row_w, 30))
 		'lendrow':
 			row_w = _list_width()
 			var bar = el.get('actual_slider')
@@ -443,19 +494,22 @@ func _lay_confirm():
 func _lay_settings():
 	var b := _box()
 	for i in range(3):
-		_put(el.get(['auto_resource', 'auto_supply', 'auto_maintain'][i]), Vector2(b.end.x - 20.0 - 40.0, b.position.y + 62.0 + i * 36.0), Vector2(40, 20))
+		_put(el.get(['auto_resource', 'auto_supply', 'auto_maintain'][i]), Vector2(b.end.x - 20.0 - 52.0, b.position.y + 86.0 + i * 38.0), Vector2(40, 20))
 	var w := (b.size.x - 40.0 - 12.0) / 2.0
-	_put(el.get('create_resource'), Vector2(b.position.x + 20.0, b.position.y + 186.0), Vector2(w, 34))
-	_put(el.get('create_supply'), Vector2(b.end.x - 20.0 - w, b.position.y + 186.0), Vector2(w, 34))
+	_put(el.get('create_resource'), Vector2(b.position.x + 20.0, b.position.y + 238.0), Vector2(w, 36))
+	_put(el.get('create_supply'), Vector2(b.end.x - 20.0 - w, b.position.y + 238.0), Vector2(w, 36))
 	_lay_foot('', 'close')
 
 func _lay_ports():
 	var b := _box()
 	_put(el.get('cancel'), Vector2(b.end.x - 20.0 - 30.0, b.position.y + 14.0), Vector2(30, 30))
+	if search != null:
+		search.position = Vector2(b.position.x + 50.0, b.position.y + 64.0)
+		search.size = Vector2(b.size.x - 74.0, 30.0)
 	var l = el.get('list')
 	if l != null:
-		_put(l, Vector2(b.position.x + 16.0, b.position.y + 58.0))
-		l.Resize(Vector2(b.size.x - 32.0 - 10.0, b.size.y - 58.0 - 16.0))
+		_put(l, Vector2(b.position.x + 18.0, b.position.y + 112.0))
+		l.Resize(Vector2(b.size.x - 36.0 - 10.0, b.size.y - 112.0 - 46.0))
 
 func _lay_details():
 	var b := _box()
@@ -501,7 +555,7 @@ func _head(title: String, note := ''):
 	var b := _box()
 	draw_rect(Rect2(b.position.x, b.position.y + 16.0, 3.0, 26.0), RED)
 	var t := title.to_upper()
-	_text(stencil, t, Vector2(b.position.x + 20.0, b.position.y + 38.0), _fit(stencil, t, b.size.x - 80.0, 26, 14, 1.5), WHITE, 1.5)
+	_text(stencil, t, Vector2(b.position.x + 20.0, b.position.y + 38.0), _fit(stencil, t, b.size.x - 90.0, 24, 12, 1.0), WHITE, 1.0)
 	if note != '':
 		_text(mono, note, Vector2(b.position.x + 20.0, b.position.y + 58.0), _fit(mono, note, b.size.x - 40.0, 11, 8, 1.0), DIM, 1.0)
 	draw_line(Vector2(b.position.x + 16.0, b.position.y + 48.0), Vector2(b.end.x - 16.0, b.position.y + 48.0), Color(1, 1, 1, 0.06), 1.0)
@@ -568,21 +622,43 @@ func _draw_confirm():
 func _draw_settings():
 	var b := _box()
 	_head(words['OPENHOI_DLG_CONVOYS'])
+	# What runs by itself: a strip a switch, its words at the left.
+	_text(mono, words['OPENHOI_DLG_AUTOMATION'].to_upper(), Vector2(b.position.x + 22.0, b.position.y + 72.0), 9, DIM, 2.5)
 	for i in range(3):
-		var y := b.position.y + 62.0 + i * 36.0
-		if i > 0:
-			draw_line(Vector2(b.position.x + 20.0, y - 8.0), Vector2(b.end.x - 20.0, y - 8.0), Color(1, 1, 1, 0.04), 1.0)
+		var y := b.position.y + 80.0 + i * 38.0
 		var n: String = ['auto_resource', 'auto_supply', 'auto_maintain'][i]
 		var label: String = ['a_r_label', 'a_s_label', 'a_m_label'][i]
+		var t: float = light.get(n, 0.0)
+		var on: bool = _st(n).get('checked', false)
+		var strip_r := Rect2(b.position.x + 16.0, y, b.size.x - 32.0, 32.0)
+		_tile(strip_r, 5.0)
+		draw_rect(Rect2(strip_r.position.x, strip_r.position.y + 5.0, 2.0, strip_r.size.y - 10.0), LIT if on else Color(1, 1, 1, 0.12))
 		var word: String = _txt(label)
-		_text(text_font, _clip(text_font, word, b.size.x - 100.0, 15), Vector2(b.position.x + 22.0, y + 15.0), 15, REST.lerp(WHITE, light.get(n, 0.0)))
+		_text(text_font, _clip(text_font, word, b.size.x - 110.0, 15), Vector2(b.position.x + 28.0, y + 21.0), 15, (WHITE if on else REST).lerp(WHITE, t))
 		_switch(n, '', 0.0)
+	# A convoy made by hand: the two keys under their heading.
+	_text(mono, words['OPENHOI_DLG_NEW'].to_upper(), Vector2(b.position.x + 22.0, b.position.y + 230.0), 9, DIM, 2.5)
 	_key_for('create_resource', '', true)
 	_key_for('create_supply', '', true)
 	_key_for('close')
 
 func _draw_ports():
-	_head(_txt('title'), words['OPENHOI_DLG_PORTS'].to_upper())
+	var b := _box()
+	_head(_txt('title'))
+	# The search: a recess with a glass drawn at its left, the field in it.
+	var sr := Rect2(b.position.x + 18.0, b.position.y + 62.0, b.size.x - 36.0, 34.0)
+	_recess(sr, 6.0)
+	var focused: bool = search != null and search.has_focus()
+	draw_line(Vector2(sr.position.x, sr.end.y), Vector2(sr.end.x - 6.0, sr.end.y), Color(LIT, 0.9 if focused else 0.25), 1.0)
+	var g := Vector2(sr.position.x + 17.0, sr.get_center().y - 1.0)
+	draw_arc(g, 6.0, 0.0, TAU, 16, (WHITE if focused else DIM), 2.0)
+	draw_line(g + Vector2(4.5, 4.5), g + Vector2(9.0, 9.0), (WHITE if focused else DIM), 2.5)
+	# How many are listed, at the foot.
+	var l = el.get('list')
+	if l != null:
+		var count: String = words['OPENHOI_DLG_COUNT'].to_upper() + '  ' + str(l.Count)
+		_text(mono, count, Vector2(b.position.x + 22.0, b.end.y - 18.0), 10, DIM, 2.0)
+	draw_line(Vector2(b.position.x + 16.0, b.end.y - 38.0), Vector2(b.end.x - 16.0, b.end.y - 38.0), Color(1, 1, 1, 0.05), 1.0)
 	var cr := _r('cancel')
 	if cr.size.x > 0.0:
 		var t: float = light.get('cancel', 0.0)
@@ -636,9 +712,11 @@ func _draw_lend():
 
 func _draw_port():
 	var t: float = light.get('select', 0.0)
-	_strip(Rect2(0, 0, row_w, 28), t)
-	_chevron(Vector2(12, 14), 1.0, Color(LIT, 0.4 + 0.6 * t))
-	_text(text_font, _clip(text_font, _txt('name'), row_w - 40.0, 16), Vector2(26, 20), 16, REST.lerp(WHITE, t))
+	var r := Rect2(0, 1, row_w, 30)
+	draw_rect(r, Color(1, 1, 1, 0.018))
+	_strip(r, t)
+	_chevron(Vector2(14 + 2.0 * t, 16), 1.0, Color(LIT, 0.35 + 0.65 * t))
+	_text(text_font, _clip(text_font, _txt('name'), row_w - 44.0, 17), Vector2(30, 22), 17, REST.lerp(WHITE, t))
 
 func _draw_lendrow():
 	var w := row_w
@@ -719,3 +797,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
+
+[node name="Search" type="LineEdit" parent="."]
+layout_mode = 0
+offset_right = 300.0
+offset_bottom = 30.0
+mouse_filter = 0
+clear_button_enabled = false
