@@ -31,6 +31,10 @@ var laid := Vector2.ZERO
 var cols := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
 var raise := PackedFloat32Array([0, 0, 0, 0, 0, 0])
 var raise_to := PackedFloat32Array([0, 0, 0, 0, 0, 0])
+var chosen := -1                   # the section lifted, by the mouse or the keys
+const ORDER := [4, 0, 1, 2, 3, 5]  # left to right: continue, the four keys, credits
+var lift_sound: AudioStreamPlayer
+var settle_sound: AudioStreamPlayer
 
 func openhoi_ready(w):
 	window = w
@@ -42,6 +46,24 @@ func openhoi_ready(w):
 		var hit: Button = get_node(HITS[k])
 		hit.mouse_entered.connect(_hover.bind(k, true))
 		hit.mouse_exited.connect(_hover.bind(k, false))
+		hit.pressed.connect(_click)
+	# The mod's own two sounds, made by code (make_menu_sounds.py), for a section lifting and settling.
+	lift_sound = _sound('sound/openhoi/menu_lift.wav')
+	settle_sound = _sound('sound/openhoi/menu_settle.wav')
+
+func _sound(path: String) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.stream = AudioStreamWAV.load_from_file(window.ModFile(path))
+	add_child(player)
+	return player
+
+func _play(player: AudioStreamPlayer):
+	if player != null and player.stream != null and player.is_inside_tree():
+		player.volume_db = window.EffectsVolumeDb()
+		player.play()
+
+func _click():
+	window.PlaySound('click')
 
 func _dress(path: String, nodes: Array):
 	var font := FontFile.new()
@@ -95,9 +117,50 @@ func _layout():
 	for k in 6:
 		warp.set_shader_parameter('col%d' % k, cols[k])
 	(get_node('embers') as CPUParticles2D).emission_rect_extents = Vector2(w * 0.5, 3.0)
+	(get_node('beams') as Node2D).global_position = Vector2.ZERO
+	(get_node('flak') as Node2D).global_position = Vector2.ZERO
+	# The red marks beside the two corner labels (the menu window's, set in the mono face).
+	(get_node('mark_left') as Control).global_position = Vector2(11.0, 13.0)
+	(get_node('mark_right') as Control).global_position = Vector2(w - 14.0, 13.0)
 
 func _hover(k: int, over: bool):
-	raise_to[k] = 1.0 if over else 0.0
+	if over:
+		_choose(k)
+	elif chosen == k:
+		_choose(-1)
+
+# One section lifted at a time, by the mouse or the keys, with its sound; the one before settles with its own.
+func _choose(k: int):
+	if k == chosen:
+		return
+	if chosen >= 0:
+		raise_to[chosen] = 0.0
+		_play(settle_sound)
+	chosen = k
+	if k >= 0:
+		raise_to[k] = 1.0
+		_play(lift_sound)
+
+# The keys: left and right walk the sections shown, Enter or Space presses the one lifted.
+func _unhandled_input(event):
+	if not entered or not is_visible_in_tree() or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var shown := []
+	for k in ORDER:
+		if get_node(HITS[k]).visible:
+			shown.append(k)
+	if shown.is_empty():
+		return
+	var at := shown.find(chosen)
+	if event.keycode == KEY_LEFT or event.keycode == KEY_RIGHT:
+		var step := -1 if event.keycode == KEY_LEFT else 1
+		var next := (shown.size() - 1 if step < 0 else 0) if at < 0 else clampi(at + step, 0, shown.size() - 1)
+		_choose(shown[next])
+		get_viewport().set_input_as_handled()
+	elif (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_SPACE) and at >= 0:
+		_click()
+		window.Press(HITS[chosen])
+		get_viewport().set_input_as_handled()
 
 func _process(delta):
 	_layout()
@@ -188,21 +251,21 @@ func _draw():
 func _counter(at: Vector2, ink: Color, fill: float, progress: float, size_mark := true):
 	var half := Vector2(30.0, 19.0)
 	var box := Rect2(at - half + Vector2(0, 6), half * 2.0)
-	if fill > 0.0:
-		draw_rect(box, Color(RED.r * 0.55, RED.g * 0.55, RED.b * 0.55, 0.55 * fill))
-	draw_rect(box, ink, false, 2.5)
+	# A solid ground under the marks, as a stencil's paint, reddening as its section lifts.
+	draw_rect(box, Color(ink.r, ink.g, ink.b, 0.16).lerp(Color(RED.r * 0.6, RED.g * 0.6, RED.b * 0.6, 0.7), fill))
+	draw_rect(box, ink, false, 4.0)
 	var a := box.position
 	var b := box.end
 	var p := clampf(progress * 2.0, 0.0, 1.0)
 	var q := clampf(progress * 2.0 - 1.0, 0.0, 1.0)
-	draw_line(a, a.lerp(b, p), ink, 2.5, true)
+	draw_line(a, a.lerp(b, p), ink, 4.0, true)
 	if q > 0.0:
-		draw_line(Vector2(b.x, a.y), Vector2(b.x, a.y).lerp(Vector2(a.x, b.y), q), ink, 2.5, true)
+		draw_line(Vector2(b.x, a.y), Vector2(b.x, a.y).lerp(Vector2(a.x, b.y), q), ink, 4.0, true)
 	for i in (2 if size_mark else 0):
 		var x := at.x - 7.0 + 14.0 * i
 		var y := box.position.y - 9.0
-		draw_line(Vector2(x - 4, y - 4), Vector2(x + 4, y + 4), ink, 2.0, true)
-		draw_line(Vector2(x + 4, y - 4), Vector2(x - 4, y + 4), ink, 2.0, true)
+		draw_line(Vector2(x - 4, y - 4), Vector2(x + 4, y + 4), ink, 3.2, true)
+		draw_line(Vector2(x + 4, y - 4), Vector2(x - 4, y + 4), ink, 3.2, true)
 
 func _gear(at: Vector2, ink: Color):
 	var points := PackedVector2Array()
@@ -211,15 +274,15 @@ func _gear(at: Vector2, ink: Color):
 		var angle := turn + TAU * float(i) / float(teeth * 4)
 		var radius := 25.0 if (i % 4) < 2 else 19.0
 		points.append(at + Vector2(cos(angle), sin(angle)) * radius)
+	# A solid gear, its hub cut through, as a stencil's.
+	draw_colored_polygon(points, ink.lerp(Color(0.85, 0.2, 0.15), lit * 0.6))
 	points.append(points[0])
-	if lit > 0.0:
-		draw_colored_polygon(points, Color(RED.r * 0.55, RED.g * 0.55, RED.b * 0.55, 0.55 * lit))
-	draw_polyline(points, ink, 2.5, true)
-	draw_arc(at, 8.0, 0.0, TAU, 24, ink, 2.5, true)
+	draw_polyline(points, ink, 2.0, true)
+	draw_circle(at, 8.5, Color(0.06, 0.064, 0.072))
 
 func _flag(at: Vector2, ink: Color):
 	var pole := at + Vector2(-22.0, -24.0)
-	draw_line(pole, pole + Vector2(0, 50), ink, 3.0, true)
+	draw_line(pole, pole + Vector2(0, 50), ink, 4.4, true)
 	var amp := 1.5 + 3.5 * lit
 	var top := PackedVector2Array()
 	var foot := PackedVector2Array()
@@ -233,10 +296,99 @@ func _flag(at: Vector2, ink: Color):
 	for i in range(foot.size() - 1, -1, -1):
 		cloth.append(foot[i])
 	var white := Color(0.86, 0.86, 0.84).lerp(Color.WHITE, lit)
-	draw_colored_polygon(cloth, Color(white.r, white.g, white.b, 0.18 + 0.6 * lit))
+	draw_colored_polygon(cloth, Color(white.r, white.g, white.b, 0.55 + 0.4 * lit))
 	cloth.append(cloth[0])
-	draw_polyline(cloth, ink, 2.0, true)
+	draw_polyline(cloth, ink, 3.0, true)
 "
+
+[sub_resource type="GDScript" id="GDScript_beams"]
+script/source = "extends Node2D
+# Searchlights behind the city, drawn rather than pictured: a few pale beams sweeping slowly over the smoke, each now
+# and then going out and coming back. Added on, as light is.
+
+const BEAMS := [[0.16, 0.0, 26.0], [0.52, 2.1, 34.0], [0.84, 4.4, 22.0]]   # where, phase, how far it swings (degrees)
+var time := 0.0
+var alive := [1.0, 1.0, 1.0]
+var want := [1.0, 1.0, 1.0]
+var next_change := 6.0
+
+func _process(delta):
+	time += delta
+	next_change -= delta
+	if next_change <= 0.0:
+		next_change = randf_range(5.0, 12.0)
+		var k := randi() % BEAMS.size()
+		want[k] = 0.0 if want[k] > 0.5 else 1.0
+	for k in BEAMS.size():
+		alive[k] = move_toward(alive[k], want[k], delta * 0.6)
+	queue_redraw()
+
+func _draw():
+	var screen := get_viewport_rect().size
+	var foot := screen.y - 150.0
+	for k in BEAMS.size():
+		if alive[k] <= 0.01:
+			continue
+		var b = BEAMS[k]
+		var angle := deg_to_rad(-90.0 + b[2] * sin(time * 0.09 + b[1]))
+		var dir := Vector2(cos(angle), sin(angle))
+		var side := Vector2(-dir.y, dir.x)
+		var base := Vector2(screen.x * b[0], foot)
+		var length := screen.y * 0.95
+		var mid := base + dir * length * 0.18
+		var end := base + dir * length
+		var glow := Color(0.78, 0.82, 0.95, 0.075 * alive[k])
+		var none := Color(0.78, 0.82, 0.95, 0.0)
+		draw_polygon(PackedVector2Array([base - side * 3.0, base + side * 3.0, mid + side * 22.0, mid - side * 22.0]), PackedColorArray([none, none, glow, glow]))
+		draw_polygon(PackedVector2Array([mid - side * 22.0, mid + side * 22.0, end + side * 110.0, end - side * 110.0]), PackedColorArray([glow, glow, none, none]))
+"
+
+[sub_resource type="GDScript" id="GDScript_flak"]
+script/source = "extends Node2D
+# Flak far off over the city, drawn rather than pictured: now and then a burst high in the smoke - a brief flash, a few
+# sparks - leaving a small dark puff that spreads and fades.
+
+var bursts := []   # each: where, age, size
+var wait := 2.0
+
+func _process(delta):
+	wait -= delta
+	if wait <= 0.0:
+		wait = randf_range(1.2, 5.0)
+		var screen := get_viewport_rect().size
+		var count := 1 if randf() < 0.6 else 3
+		var at := Vector2(randf_range(0.08, 0.92) * screen.x, randf_range(0.1, 0.42) * screen.y)
+		for i in count:
+			bursts.append([at + Vector2(randf_range(-60, 60), randf_range(-30, 30)), -i * 0.18, randf_range(0.7, 1.2)])
+	for b in bursts:
+		b[1] += delta
+	bursts = bursts.filter(func(b): return b[1] < 3.0)
+	queue_redraw()
+
+func _draw():
+	for b in bursts:
+		var age: float = b[1]
+		if age < 0.0:
+			continue
+		var at: Vector2 = b[0]
+		var size: float = b[2]
+		# The puff: a few soft grey rounds, spreading and thinning.
+		var puff := clampf(age / 0.25, 0.0, 1.0) * (1.0 - age / 3.0)
+		for i in 4:
+			var off := Vector2(cos(i * 1.7) * 7.0, sin(i * 2.3) * 5.0) * (1.0 + age)
+			draw_circle(at + off, (6.0 + 9.0 * age) * size, Color(0.07, 0.07, 0.08, 0.28 * puff))
+		# The flash and its sparks, in the first tenths of a second.
+		if age < 0.16:
+			var f := 1.0 - age / 0.16
+			draw_circle(at, (5.0 + 10.0 * (1.0 - f)) * size, Color(1.0, 0.82, 0.55, 0.85 * f))
+			draw_circle(at, 22.0 * size, Color(1.0, 0.55, 0.25, 0.12 * f))
+			for i in 6:
+				var d := Vector2(cos(i * 1.05 + size * 9.0), sin(i * 1.05 + size * 9.0))
+				draw_line(at + d * 4.0, at + d * (10.0 + 28.0 * (1.0 - f)) * size, Color(1.0, 0.7, 0.4, 0.8 * f), 1.5)
+"
+
+[sub_resource type="CanvasItemMaterial" id="Material_add"]
+blend_mode = 1
 
 [sub_resource type="Shader" id="Shader_iron"]
 code = "shader_type canvas_item;
@@ -298,6 +450,28 @@ const float LIFT = 18.0;            // how far a lifted plate comes up off the b
 const float NEAR = 0.07;            // and how much nearer, as a share of its size
 const float TURN = 0.55;            // and how much of the lean it gives up
 const float CUT = 16.0;             // its far corners cut off by this much
+const vec3 FIRE = vec3(1.0, 0.36, 0.12);   // the burning city's light on the iron
+const vec3 LAMP = vec3(0.95, 0.12, 0.07);  // a lifted plate's red lamp beneath it
+
+float hash2(vec2 v) {
+	return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float noise(vec2 v) {
+	vec2 i = floor(v);
+	vec2 f = fract(v);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+float smoke_at(vec2 v) {
+	return noise(v) * 0.55 + noise(v * 2.1 + 7.3) * 0.3 + noise(v * 4.3 + 3.1) * 0.15;
+}
+
+// The fires behind the city, flickering slowly: how strongly they light the bar's far edge just now.
+float fire_now(float x) {
+	return 0.75 + 0.25 * noise(vec2(x / 380.0, TIME * 0.9));
+}
 
 // Where a pixel of the box lies on the flat bar leant by 'angle': x, y, and 1 where it lies on it at all.
 vec3 trace(vec2 p, float angle) {
@@ -343,13 +517,16 @@ vec4 face(vec2 p, float r, vec2 col, sampler2D tex) {
 	float rim = min(from_side, (from_side + q.y - CUT) * 0.7071);
 	c.rgb *= mix(0.62, 1.0, smoothstep(0.0, 5.0, rim));
 	float far = 1.0 - q.y / flat_size.y;
-	c.rgb *= mix(1.0, 0.72, far * (1.0 - flash) * (1.0 - r)) * (1.0 + 0.3 * r);
-	// Light running across the face as it comes up, a slanted band from left to right.
-	float across = (q.x - col.x) / (col.y - col.x) + q.y / flat_size.y * 0.35;
-	float band = exp(-pow((across - mix(-0.4, 1.3, r)) * 5.0, 2.0)) * r * (1.0 - r) * 4.0;
-	c.rgb += vec3(0.16, 0.16, 0.17) * band;
-	// Its far edge catching the light.
-	c.rgb += vec3(0.22, 0.2, 0.2) * r * (1.0 - smoothstep(0.0, 3.0, q.y));
+	c.rgb *= mix(1.0, 0.72, far * (1.0 - flash) * (1.0 - r));
+	// The iron stays dark; what is written on it comes up bright, as if lit from within.
+	float bright = smoothstep(0.32, 0.55, dot(c.rgb, vec3(0.3, 0.59, 0.11)));
+	c.rgb *= mix(1.0 - 0.12 * r, 1.0 + 0.5 * r, bright);
+	// A red lamp beneath it, flickering as it catches and then steady: strongest at its foot, fading up the face.
+	float catching = smoothstep(0.55, 0.95, r);
+	float flick = mix(step(0.45, hash2(vec2(floor(TIME * 24.0), col.x))), 1.0, catching);
+	c.rgb += LAMP * 0.22 * r * flick * smoothstep(0.25, 1.0, q.y / flat_size.y);
+	// Its far edge catching the fires.
+	c.rgb += FIRE * 0.3 * r * (1.0 - smoothstep(0.0, 3.0, q.y));
 	return vec4(c.rgb, max(c.a, 0.002));
 }
 
@@ -410,7 +587,19 @@ void fragment() {
 				+ under(q.x, q.y, raise_a.w, col3) + under(q.x, q.y, raise_b.x, col4) + under(q.x, q.y, raise_b.y, col5);
 			c.rgb *= 1.0 - 0.6 * clamp(u.x, 0.0, 1.0);
 			c.rgb += vec3(0.5, 0.06, 0.04) * 0.28 * clamp(u.y, 0.0, 1.0);
+			// The fires behind the city lighting the bar's far edge, warm and slowly flickering.
+			c.rgb += FIRE * 0.16 * fire_now(q.x) * (1.0 - smoothstep(0.0, 26.0, q.y)) * (1.0 - 0.5 * flash);
 		}
+	}
+	// Smoke drifting low over the bar's far edge, the city sinking into it.
+	float edge = flat_size.y * cos(lean) * focal / (focal + flat_size.y * sin(lean));
+	float above = (box.y - p.y) - edge;
+	float band = smoothstep(-10.0, 6.0, above) * (1.0 - smoothstep(6.0, 70.0, above));
+	if (band > 0.0) {
+		float d = smoke_at(vec2(p.x / 140.0 + TIME * 0.035, p.y / 46.0 - TIME * 0.02));
+		float a = band * smoothstep(0.35, 0.8, d) * 0.55;
+		vec3 haze = mix(vec3(0.05, 0.05, 0.06), FIRE * 0.18, 0.35 * fire_now(p.x));
+		c = vec4(mix(c.rgb, haze, a), max(c.a, a));
 	}
 	COLOR = c * tint;
 }
@@ -434,6 +623,13 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = SubResource("GDScript_menu")
+
+[node name="beams" type="Node2D" parent="."]
+material = SubResource("Material_add")
+script = SubResource("GDScript_beams")
+
+[node name="flak" type="Node2D" parent="."]
+script = SubResource("GDScript_flak")
 
 [node name="bi_menu_bar" type="Control" parent="."]
 layout_mode = 0
@@ -648,6 +844,20 @@ theme_override_colors/font_color = Color(0.7, 0.71, 0.74, 1)
 theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="mark_left" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 3.0
+offset_bottom = 12.0
+mouse_filter = 2
+color = Color(0.85, 0.14, 0.1, 1)
+
+[node name="mark_right" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 3.0
+offset_bottom = 12.0
+mouse_filter = 2
+color = Color(0.85, 0.14, 0.1, 1)
 
 [node name="embers" type="CPUParticles2D" parent="."]
 amount = 90
