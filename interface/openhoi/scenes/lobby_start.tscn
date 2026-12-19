@@ -44,7 +44,8 @@ func _ready():
 	$face.draw.connect(_draw_face)
 
 func _process(delta):
-	if window == null:
+	# Nothing to do while the row is not shown.
+	if window == null or not is_visible_in_tree():
 		return
 	var s: Dictionary = _state_of(KEY)
 	var over: bool = s.get('hovered', false)

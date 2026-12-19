@@ -88,6 +88,9 @@ func _ready():
 			player.play()
 	var bar: TextureRect = get_node('bar')
 	bar.texture = get_node('bar_view').get_texture()
+	# The flat bar drawn only while the menu is shown.
+	visibility_changed.connect(func():
+		(get_node('bar_view') as SubViewport).render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED)
 	bar.modulate.a = 0.0
 
 func flash() -> float:
@@ -194,6 +197,9 @@ func _unhandled_input(event):
 		get_viewport().set_input_as_handled()
 
 func _process(delta):
+	# Nothing to do while the menu is not shown: it stands hidden behind the lobby and the game.
+	if not is_visible_in_tree():
+		return
 	_layout()
 	var bar: TextureRect = get_node('bar')
 	# The engine's entrance marks the moment: the bar rises from below the foot and swings up into its lean.
@@ -247,6 +253,9 @@ const REST := Color(0.70, 0.71, 0.74)
 const RED := Color(0.93, 0.16, 0.12)
 
 func _process(delta):
+	# Nothing to do while the menu is not shown: it stands hidden behind the lobby and the game.
+	if not is_visible_in_tree():
+		return
 	time += delta
 	if want > 0.5 and was <= 0.5:
 		drawn = 0.0
@@ -344,6 +353,9 @@ var want := [1.0, 1.0, 1.0]
 var next_change := 6.0
 
 func _process(delta):
+	# Nothing to do while the menu is not shown: it stands hidden behind the lobby and the game.
+	if not is_visible_in_tree():
+		return
 	time += delta
 	next_change -= delta
 	if next_change <= 0.0:
@@ -393,6 +405,9 @@ func _skyline() -> float:
 	return get_viewport_rect().size.y - 178.0
 
 func _process(delta):
+	# Nothing to do while the menu is not shown: it stands hidden behind the lobby and the game.
+	if not is_visible_in_tree():
+		return
 	var screen := get_viewport_rect().size
 	wait -= delta
 	if wait <= 0.0:
