@@ -162,9 +162,9 @@ func _r(n: String) -> Rect2:
 func _rect_of(e: Control) -> Rect2:
 	if not e.is_visible_in_tree():
 		return Rect2()
-	var r: Rect2 = e.get_global_rect()
-	var inv := get_global_transform().affine_inverse()
-	return Rect2(inv * r.position, inv.basis_xform(r.size))
+	# Through the transforms, so that a scene turned with its window (a faction's badge on end) still finds its elements.
+	var t: Transform2D = get_global_transform().affine_inverse() * e.get_global_transform()
+	return Rect2(t.origin, e.size * t.get_scale())
 
 # An element moved so that it stands at a point of this scene, sized to fill a rectangle where one is given: its host
 # moved, the element scaled.
@@ -219,6 +219,12 @@ func _process(delta):
 				if child != self and child is Control and child.is_visible_in_tree() and not child.is_queued_for_deletion():
 					if window.StateOf(child).get('country', '') == tag:
 						ring_marker = child
+	if KIND == 'faction':
+		var turned: float = get_global_transform().get_rotation()
+		var sym = el.get('faction_symbol_button')
+		if sym != null:
+			sym.pivot_offset = sym.size / 2.0
+			sym.rotation = -turned
 	if KIND == 'info':
 		var fs := _st('country_flag')
 		var tag: String = fs.get('country', '')
@@ -358,9 +364,10 @@ func _lay_page():
 	if list != null:
 		_put(list, Vector2(ix, rows_y + 26.0))
 		list.Resize(Vector2(NATION_W + 4.0, foot - 8.0 - (rows_y + 26.0)))
-	# The factions about the triangle, on no marker: the Allies over democracy's apex, the Comintern and the Axis in the
-	# room beside its two sides just under the apex - communism's side at the left, fascism's at the right - each known by
-	# its picture's frame; one the files add beyond those, under the left one.
+	# The factions about the triangle, on no marker: the Allies over democracy's apex; the Comintern and the Axis standing
+	# on end like books' spines at the outer edges of the room beside the triangle's sides - communism's side at the left,
+	# reading upwards, fascism's at the right, reading downwards - each known by its picture's frame; one the files add
+	# beyond those, over the Allies' at the left.
 	var b0 := bx + (bw - BW) / 2.0
 	var mid := bx + bw / 2.0
 	var fplace = get_node_or_null('faction_start')
@@ -376,13 +383,17 @@ func _lay_page():
 			var sym = badge_symbols[box.get_instance_id()]
 			var frame: int = window.StateOf(sym).get('frame', 0) if sym != null else 0
 			var at := Vector2(mid - BADGE_W / 2.0, TOP + 42.0)
+			var turn := 0.0
 			if frame == 1:
-				at = Vector2(mid - 48.0 - BADGE_W, TOP + 120.0)
+				at = Vector2(mid - 262.0, TOP + 120.0 + BADGE_W)
+				turn = -PI / 2.0
 			elif frame == 2:
-				at = Vector2(mid + 48.0, TOP + 120.0)
+				at = Vector2(mid + 262.0, TOP + 120.0)
+				turn = PI / 2.0
 			elif frame != 3:
-				at = Vector2(mid - 48.0 - BADGE_W, TOP + 192.0 + 70.0 * extra)
+				at = Vector2(mid - 262.0 + 70.0 * extra, TOP + 42.0)
 				extra += 1
+			box.rotation = turn
 			box.position = inv * at
 	# 03 Decisions.
 	var dl = el.get('decisions_listbox')
@@ -860,10 +871,13 @@ func _draw_member():
 	var t: float = light.get('faction_button', 0.0)
 	var tag: String = s.get('country', '')
 	var chosen: bool = tag != '' and tag == Engine.get_meta('bi_diplomacy_chosen', '')
-	var f := Rect2(r.position.x + 2.0, r.position.y + 4.0 - 2.0 * t, 24.0, 16.0)
+	# Upright whatever its badge's turn: drawn about its middle, turned back.
+	draw_set_transform(r.get_center() + Vector2(0, -2.0 * t), -get_global_transform().get_rotation(), Vector2.ONE)
+	var f := Rect2(-12.0, -10.0, 24.0, 16.0)
 	_flag(s.get('flag'), f, 1.0 if (chosen or t > 0.2) else 0.7)
 	if chosen or t > 0.01:
 		draw_rect(Rect2(f.position.x, f.end.y + 3.0, f.size.x, 2.0), Color(LIT, 1.0 if chosen else t))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _draw_status():
 	var raw: String = _st('text').get('text', '')
