@@ -37,7 +37,7 @@ const ORIGO := Vector2(568.0, 517.0)
 const NATION_W := 326.0
 const CARD_W := 496.0
 # A faction's badge at its corner of the triangle.
-const BADGE_W := 236.0
+const BADGE_W := 210.0
 const BADGE_H := 64.0
 const WIDE := 536.0
 const FILTERS := ['self_button', 'majors_button', 'neighbours_button', 'unaligned_button', 'all_button']
@@ -358,8 +358,9 @@ func _lay_page():
 	if list != null:
 		_put(list, Vector2(ix, rows_y + 26.0))
 		list.Resize(Vector2(NATION_W + 4.0, foot - 8.0 - (rows_y + 26.0)))
-	# The factions at their corners: the Allies over democracy's apex, the Comintern under communism's corner at the left,
-	# the Axis under fascism's at the right - each known by its picture's frame; one the files add beyond those, under.
+	# The factions about the triangle, on no marker: the Allies over democracy's apex, the Comintern and the Axis in the
+	# room beside its two sides just under the apex - communism's side at the left, fascism's at the right - each known by
+	# its picture's frame; one the files add beyond those, under the left one.
 	var b0 := bx + (bw - BW) / 2.0
 	var mid := bx + bw / 2.0
 	var fplace = get_node_or_null('faction_start')
@@ -376,17 +377,17 @@ func _lay_page():
 			var frame: int = window.StateOf(sym).get('frame', 0) if sym != null else 0
 			var at := Vector2(mid - BADGE_W / 2.0, TOP + 42.0)
 			if frame == 1:
-				at = Vector2(mid - 260.0, TOP + 468.0)
+				at = Vector2(mid - 48.0 - BADGE_W, TOP + 120.0)
 			elif frame == 2:
-				at = Vector2(mid + 260.0 - BADGE_W, TOP + 468.0)
+				at = Vector2(mid + 48.0, TOP + 120.0)
 			elif frame != 3:
-				at = Vector2(mid - BADGE_W / 2.0, TOP + 468.0 + 70.0 * (1 + extra))
+				at = Vector2(mid - 48.0 - BADGE_W, TOP + 192.0 + 70.0 * extra)
 				extra += 1
 			box.position = inv * at
 	# 03 Decisions.
 	var dl = el.get('decisions_listbox')
 	if dl != null:
-		var dy := TOP + 552.0 + 40.0
+		var dy := TOP + 484.0 + 40.0
 		_put(dl, Vector2(b0 + 12.0, dy))
 		dl.Resize(Vector2(CARD_W + 2.0, foot - 8.0 - dy))
 	# 05 The nation's dossier, and its influences under it.
@@ -644,8 +645,8 @@ func _draw_page():
 		draw_line(Vector2(lr2.position.x, lr2.position.y - 3.0), Vector2(lr2.position.x + NATION_W, lr2.position.y - 3.0), Color(1, 1, 1, 0.06), 1.0)
 	_rail('country_listbox')
 	# The middle: 02 alignment, 03 factions, 04 decisions.
-	_section(Rect2(bx, TOP, bw, 540.0), '02', words['OPENHOI_DIP_ALIGNMENT'], words['OPENHOI_DIP_VP'])
-	_section(Rect2(bx, TOP + 552.0, bw, foot - TOP - 552.0), '03', words['OPENHOI_DIP_DECISIONS'])
+	_section(Rect2(bx, TOP, bw, 472.0), '02', words['OPENHOI_DIP_ALIGNMENT'], words['OPENHOI_DIP_VP'])
+	_section(Rect2(bx, TOP + 484.0, bw, foot - TOP - 484.0), '03', words['OPENHOI_DIP_DECISIONS'])
 	_rail('decisions_listbox')
 	# The right: 05 the nation, its influences, 06 actions.
 	_section(Rect2(cx, TOP, CW, 646.0), '04', words['OPENHOI_DIP_NATION'])
@@ -697,8 +698,8 @@ func _draw_alignment():
 	draw_polyline(tri + PackedVector2Array([top]), Color(1, 1, 1, 0.14), 1.0)
 	for p in [top, rgt, left]:
 		draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), LIT)
-	# Each corner's word along the side leading away from it, inside the triangle, clear of the markers on the corner.
-	_text(mono, words['OPENHOI_DIP_DEMOCRACY'], top + Vector2(-18, 22), 9, FACTION_TINT[3].lerp(REST, 0.5), 1.5, 2)
+	# The two lower corners' words outside the sides, clear of the markers on the corners; the apex is named by the Allies'
+	# badge over it.
 	_text(mono, words['OPENHOI_DIP_COMMUNISM'], left + Vector2(8, -22), 9, FACTION_TINT[1].lerp(REST, 0.5), 1.5, 2)
 	_text(mono, words['OPENHOI_DIP_FASCISM'], rgt + Vector2(-8, -22), 9, FACTION_TINT[2].lerp(REST, 0.5), 1.5, 0)
 	# The chosen country's marker ringed, the ring breathing slowly.
@@ -841,7 +842,7 @@ func _draw_faction():
 	for i in range(8):
 		draw_rect(Rect2(3.0 + i * 6.0, 0, 6, card.size.y), Color(tint, 0.05 * (1.0 - i / 8.0)))
 	var name: String = _plain(_st('name').get('text', '')).to_upper()
-	_text(stencil, name, Vector2(58, 21), _fit(stencil, name, BADGE_W - 120.0, 19, 13), WHITE, 1.5)
+	_text(stencil, name, Vector2(58, 21), _fit(stencil, name, BADGE_W - 108.0, 19, 12), WHITE, 1.0)
 	var v: float = _st('victory_progress').get('value', 0.0)
 	var bar := _r('victory_progress')
 	if bar.size.x > 0.0:
@@ -986,4 +987,4 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = true
-metadata/openhoi_size = Vector2(172, 32)
+metadata/openhoi_size = Vector2(146, 32)
