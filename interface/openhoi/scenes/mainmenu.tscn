@@ -6,7 +6,8 @@ script/source = "extends Control
 # (interface/openhoi/scenes.txt), the continue and credits sections in it. The bar lays itself along the foot of the
 # screen, the whole width of any screen: the four keys in the middle, continue at the left edge, credits at the right.
 # It is drawn flat in bar_view and shown leaning back, as a desk's top, through bar's shader; it rises and swings up into
-# its lean when the engine's entrance marks bi_menu_bar, on the music. The section under the mouse lifts towards the
+# its lean when the engine's entrance marks bi_menu_bar, on the music. Each section sits on a plate let into the bar, a red
+# mark at its corner and a caption under its name, bolts between them. The section under the mouse lifts towards the
 # player as a plate of iron - its face turning up, its front edge showing, a shadow and a red glow under it, light
 # running across it. What the engine presses are the invisible keys of the original's names over each section; what it
 # writes - the save's country and date, the credits key's words - goes to the nodes of those names.
@@ -36,6 +37,11 @@ const ORDER := [4, 0, 1, 2, 3, 5]  # left to right: continue, the four keys, cre
 var lift_sound: AudioStreamPlayer
 var quiet_until := 0.0             # no lift or settle sounds until then: the menu is being left
 var settle_sound: AudioStreamPlayer
+var thunder: AudioStreamPlayer
+var opened := false                # the menu's first strike seen: the searchlights and the guns opened with it
+var logo: Texture2D                # the name's picture, as the engine's logo layer draws it, for the beams and the guns
+var going := false                 # Continue pressed: the menu on its way out
+const LOGO := 'gfx/openhoi/frontend/logo.png'
 
 func openhoi_ready(w):
 	window = w
@@ -43,6 +49,12 @@ func openhoi_ready(w):
 	_dress('gfx/fonts/bi_side_label.ttf', ['bar_view/openhoi_menu_continue/continue_label'])
 	_dress('gfx/fonts/bi_side_name.ttf', ['bar_view/openhoi_menu_continue/continue_country'])
 	_dress('gfx/fonts/bi_side_date.ttf', ['bar_view/openhoi_menu_continue/continue_date'])
+	_dress('gfx/fonts/bi_mono.ttf', ['bar_view/key_0/note', 'bar_view/key_1/note', 'bar_view/key_2/note', 'bar_view/key_3/note'], 3)
+	var picture := Image.load_from_file(window.ModFile(LOGO))
+	if picture != null:
+		picture.generate_mipmaps()
+		logo = ImageTexture.create_from_image(picture)
+	thunder = _sound('sound/openhoi/play_thunder.wav')
 	for k in HITS.size():
 		var hit: Button = get_node(HITS[k])
 		hit.mouse_entered.connect(_hover.bind(k, true))
@@ -72,10 +84,16 @@ func _click():
 	# A press takes the player somewhere: the section settling as the menu goes is not heard.
 	quiet_until = Time.get_ticks_msec() / 1000.0 + 1.5
 
-func _dress(path: String, nodes: Array):
-	var font := FontFile.new()
-	if font.load_dynamic_font(window.ModFile(path)) != OK:
+func _dress(path: String, nodes: Array, spacing := 0):
+	var file := FontFile.new()
+	if file.load_dynamic_font(window.ModFile(path)) != OK:
 		return
+	var font: Font = file
+	if spacing != 0:
+		var spaced := FontVariation.new()
+		spaced.base_font = file
+		spaced.spacing_glyph = spacing
+		font = spaced
 	for node in nodes:
 		get_node(node).add_theme_font_override('font', font)
 
@@ -83,6 +101,52 @@ func _ready():
 	# Each sound played once, unheard, while the loading screen still stands: the first playback of a sound sets itself
 	# up with the audio driver and holds the frame for a moment, which on the menu showed as a stutter.
 	for player in [lift_sound, settle_sound]:
+		if player != null and player.stream != null:
+			player.volume_db = -80.0
+			player.play()
+	# The soft shapes the beams, the guns and the snow are drawn with: a fall-off across a streak, and a round glow.
+	var across := Gradient.new()
+	across.offsets = PackedFloat32Array([0.0, 0.18, 0.5, 0.82, 1.0])
+	across.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.35), Color(1, 1, 1, 1), Color(1, 1, 1, 0.35), Color(1, 1, 1, 0)])
+	var profile := GradientTexture2D.new()
+	profile.gradient = across
+	profile.width = 4
+	profile.height = 64
+	profile.fill_from = Vector2(0, 0)
+	profile.fill_to = Vector2(0, 1)
+	var soft := Gradient.new()
+	soft.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
+	soft.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)])
+	var dot := GradientTexture2D.new()
+	dot.gradient = soft
+	dot.width = 64
+	dot.height = 64
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(1.0, 0.5)
+	for part in ['beams', 'flak']:
+		var node = get_node(part)
+		node.profile = profile
+		node.dot = dot
+		var shade := (node as CanvasItem).material as ShaderMaterial
+		shade.set_shader_parameter('has_logo', 1.0 if logo != null else 0.0)
+		if logo != null:
+			shade.set_shader_parameter('logo', logo)
+	# Snow over the city from the first of December to Epiphany, by the player's own clock.
+	var day := Time.get_date_dict_from_system()
+	var season: bool = day.month == 12 or (day.month == 1 and day.day <= 6)
+	for part in ['snow_far', 'snow_near']:
+		var snow: CPUParticles2D = get_node(part)
+		snow.texture = dot
+		snow.visible = season
+		snow.emitting = season
+	# Each section's plate its own material, to be sized and lit on its own.
+	for k in 6:
+		var inset: ColorRect = get_node('bar_view/inset_%d' % k)
+		inset.material = inset.material.duplicate()
+	for d in 7:
+		get_node('bar_view/divider_%d' % d).visible = false
+	for player in [thunder]:
 		if player != null and player.stream != null:
 			player.volume_db = -80.0
 			player.play()
@@ -143,6 +207,23 @@ func _layout():
 		line.visible = d < 5
 		if d < 5:
 			line.position.x = round((cols[order[d]].y + cols[order[d + 1]].x) * 0.5)
+	# The plates the sections sit on, and the bolts in the gaps between them.
+	var bolts := PackedFloat32Array()
+	for d in 5:
+		bolts.append(round((cols[order[d]].y + cols[order[d + 1]].x) * 0.5))
+	var rivets = get_node('bar_view/rivets')
+	rivets.size = Vector2(wide, H)
+	rivets.at = bolts
+	rivets.queue_redraw()
+	for k in 6:
+		var inset: ColorRect = get_node('bar_view/inset_%d' % k)
+		inset.position = Vector2(cols[k].x, 32.0)
+		inset.size = Vector2(cols[k].y - cols[k].x, 160.0)
+		(inset.material as ShaderMaterial).set_shader_parameter('size', inset.size)
+	for part in ['snow_far', 'snow_near']:
+		var snow: CPUParticles2D = get_node(part)
+		snow.position = Vector2(w * 0.5, -30.0)
+		snow.emission_rect_extents = Vector2(w * 0.6, 10.0)
 	var bar: TextureRect = get_node('bar')
 	bar.size = Vector2(w, OUT_H)
 	var warp := bar.material as ShaderMaterial
@@ -157,7 +238,28 @@ func _layout():
 	(get_node('mark_left') as Control).global_position = Vector2(11.0, 13.0)
 	(get_node('mark_right') as Control).global_position = Vector2(w - 14.0, 13.0)
 
+# Continue pressed (the engine's going, frontendlook.md section 3): the thunder rolling on after the menu, the bar dropping
+# away under the strike, and everything the scene draws going into the dark with the menu's own scene.
+func openhoi_leaving(seconds: float):
+	going = true
+	quiet_until = Time.get_ticks_msec() / 1000.0 + 60.0
+	if thunder != null and thunder.stream != null:
+		# Handed to the top of the tree, so that it rolls on to its end after the menu is gone, and goes with it.
+		thunder.reparent(get_tree().root)
+		thunder.finished.connect(thunder.queue_free)
+		thunder.volume_db = window.EffectsVolumeDb()
+		thunder.play()
+	var bar: TextureRect = get_node('bar')
+	var drop := create_tween().set_parallel()
+	drop.tween_property(self, 'rise', 300.0, 0.9).set_delay(0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	drop.tween_property(self, 'lean', deg_to_rad(FROM), 0.9).set_delay(0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	drop.tween_property(bar, 'modulate:a', 0.0, 0.7).set_delay(0.4)
+	var dark := create_tween()
+	dark.tween_property(self, 'modulate:a', 0.0, maxf(seconds, 0.3)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
 func _hover(k: int, over: bool):
+	if going:
+		return
 	if over:
 		_choose(k)
 	elif chosen == k:
@@ -213,6 +315,27 @@ func _process(delta):
 	for k in raise.size():
 		raise[k] += (raise_to[k] - raise[k]) * minf(1.0, delta * 11.0)
 	var f := flash()
+	# The menu's first strike, on the drop: the searchlights all on and the guns already firing as it lights the city.
+	if not opened and f > 0.5:
+		opened = true
+		get_node('beams').open()
+		get_node('flak').open()
+	# Where the name lies just now - the scene's layers creep in and out - for the beams and the guns to stand behind it.
+	if logo != null:
+		var cover: Rect2 = window.MenuSceneCover(logo.get_size())
+		var beams: Node2D = get_node('beams')
+		var inv := beams.get_global_transform_with_canvas().affine_inverse()
+		var at := inv * cover.position
+		var span := inv.basis_xform(cover.size)
+		var rect := Vector4(at.x, at.y, maxf(span.x, 1.0), maxf(span.y, 1.0))
+		(beams.material as ShaderMaterial).set_shader_parameter('logo_rect', rect)
+		((get_node('flak') as CanvasItem).material as ShaderMaterial).set_shader_parameter('logo_rect', rect)
+	for k in 6:
+		((get_node('bar_view/inset_%d' % k) as CanvasItem).material as ShaderMaterial).set_shader_parameter('lit', raise[k])
+	# The snow lit up by the lightning.
+	var lit := Color(1.0 + 0.5 * f, 1.0 + 0.5 * f, 1.0 + 0.6 * f, 0.85 + 0.6 * f)
+	(get_node('snow_far') as CanvasItem).modulate = lit
+	(get_node('snow_near') as CanvasItem).modulate = lit
 	var warp := bar.material as ShaderMaterial
 	warp.set_shader_parameter('lean', lean)
 	warp.set_shader_parameter('raise_a', Vector4(raise[0], raise[1], raise[2], raise[3]))
@@ -343,14 +466,27 @@ func _flag(at: Vector2, ink: Color):
 
 [sub_resource type="GDScript" id="GDScript_beams"]
 script/source = "extends Node2D
-# Searchlights behind the city, drawn rather than pictured: a few pale beams sweeping slowly over the smoke, each now
-# and then going out and coming back. Added on, as light is.
+# Searchlights behind the city, drawn rather than pictured: pale beams sweeping slowly over the smoke, each now and then
+# going out and coming back. Drawn soft - each beam's light falling off across it, a faint wider glow about it and a glare
+# at its foot - so that none shows as the shape it is drawn with; added on, as light is. Where a beam passes behind the name
+# the letters hold its light back and stand dark in it, their worn edges catching a thin cold light: the material's shader,
+# given the name's picture and where it lies by the menu's script. On the menu's first strike all three are on.
 
 const BEAMS := [[0.16, 0.0, 26.0], [0.52, 2.1, 34.0], [0.84, 4.4, 22.0]]   # where, phase, how far it swings (degrees)
 var time := 0.0
 var alive := [1.0, 1.0, 1.0]
 var want := [1.0, 1.0, 1.0]
 var next_change := 6.0
+var profile: Texture2D     # a soft fall-off across a beam, from the menu's script
+var dot: Texture2D         # a soft round glow
+var uvs := PackedVector2Array([Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0)])
+
+# The menu's first strike: every beam on, and none going out for a while.
+func open():
+	for k in BEAMS.size():
+		alive[k] = 1.0
+		want[k] = 1.0
+	next_change = randf_range(14.0, 20.0)
 
 func _process(delta):
 	# Nothing to do while the menu is not shown: it stands hidden behind the lobby and the game.
@@ -366,7 +502,13 @@ func _process(delta):
 		alive[k] = move_toward(alive[k], want[k], delta * 0.6)
 	queue_redraw()
 
+# A length of beam from a to b, so wide at each end, its light falling off across it.
+func _quad(a: Vector2, b: Vector2, wa: float, wb: float, ca: Color, cb: Color, side: Vector2):
+	draw_polygon(PackedVector2Array([a - side * wa, a + side * wa, b + side * wb, b - side * wb]), PackedColorArray([ca, ca, cb, cb]), uvs, profile)
+
 func _draw():
+	if profile == null:
+		return
 	var screen := get_viewport_rect().size
 	var foot := screen.y - 150.0
 	for k in BEAMS.size():
@@ -380,18 +522,26 @@ func _draw():
 		var length := screen.y * 0.95
 		var mid := base + dir * length * 0.18
 		var end := base + dir * length
-		var glow := Color(0.78, 0.82, 0.95, 0.075 * alive[k])
-		var none := Color(0.78, 0.82, 0.95, 0.0)
-		draw_polygon(PackedVector2Array([base - side * 3.0, base + side * 3.0, mid + side * 22.0, mid - side * 22.0]), PackedColorArray([none, none, glow, glow]))
-		draw_polygon(PackedVector2Array([mid - side * 22.0, mid + side * 22.0, end + side * 110.0, end - side * 110.0]), PackedColorArray([glow, glow, none, none]))
+		var on: float = alive[k]
+		var glow := Color(0.8, 0.84, 0.97, 0.13 * on)
+		var halo := Color(0.8, 0.84, 0.97, 0.035 * on)
+		var none := Color(0.8, 0.84, 0.97, 0.0)
+		# A wide faint glow about it, the beam's own light within.
+		_quad(base, mid, 12.0, 64.0, none, halo, side)
+		_quad(mid, end, 64.0, 270.0, halo, none, side)
+		_quad(base, mid, 4.0, 30.0, none, glow, side)
+		_quad(mid, end, 30.0, 140.0, glow, none, side)
+		# The lamp's glare where it stands behind the roofs.
+		draw_texture_rect(dot, Rect2(base - Vector2(46, 46), Vector2(92, 92)), false, Color(0.85, 0.88, 1.0, 0.3 * on))
 "
 
 [sub_resource type="GDScript" id="GDScript_flak"]
 script/source = "extends Node2D
-# The guns over the city, drawn rather than pictured. Now and then a burst high in the smoke - a brief flash, a few
-# sparks - leaving a small dark puff that spreads and fades. Streams of tracer rising from behind the roofs in short
-# bursts, each round a short streak, the gun's flash at its foot. And guns on the horizon, their flashes lighting the
-# smoke above them for a moment.
+# The guns over the city, drawn rather than pictured, and soft - every light a glow falling off from its middle, every
+# streak fading across its width - so that none shows as the shape it is drawn with. Now and then a burst high in the
+# smoke - a brief flash, a few sparks - leaving a small dark puff that spreads and fades. Streams of tracer rising from
+# behind the roofs in short bursts, each round a short streak, the gun's flash at its foot. And guns on the horizon, their
+# flashes lighting the smoke above them for a moment. On the menu's first strike the guns are already firing.
 
 var bursts := []    # each: where, age, size
 var streams := []   # each: where, angle, age, how long it fires, time to the next round
@@ -400,9 +550,28 @@ var flashes := []   # each: where, age, size
 var wait := 2.0
 var wait_stream := 1.0
 var wait_flash := 1.5
+var profile: Texture2D     # a soft fall-off across a streak, from the menu's script
+var dot: Texture2D         # a soft round glow
+var uvs := PackedVector2Array([Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0)])
 
 func _skyline() -> float:
 	return get_viewport_rect().size.y - 178.0
+
+# The menu's first strike: the barrage already going - a cluster of bursts high up, two streams of tracer climbing, the
+# guns on the horizon flashing.
+func open():
+	var screen := get_viewport_rect().size
+	var at := Vector2(0.63 * screen.x, 0.22 * screen.y)
+	for i in 3:
+		bursts.append([at + Vector2(randf_range(-80, 80), randf_range(-40, 40)), -i * 0.16, randf_range(0.85, 1.2)])
+	bursts.append([Vector2(0.29 * screen.x, 0.34 * screen.y), -0.55, 1.0])
+	streams.append([Vector2(0.37 * screen.x, _skyline() + 6.0), deg_to_rad(-79.0), 0.0, 1.7, 0.0])
+	streams.append([Vector2(0.72 * screen.x, _skyline() + 2.0), deg_to_rad(-102.0), -0.3, 1.5, 0.0])
+	for i in 3:
+		flashes.append([Vector2(randf_range(0.08, 0.92) * screen.x, _skyline() + randf_range(0, 20)), -i * 0.22, randf_range(0.9, 1.4)])
+	wait = 2.2
+	wait_stream = 1.6
+	wait_flash = 1.0
 
 func _process(delta):
 	# Nothing to do while the menu is not shown: it stands hidden behind the lobby and the game.
@@ -428,7 +597,7 @@ func _process(delta):
 	for st in streams:
 		st[2] += delta
 		st[4] -= delta
-		if st[2] < st[3] and st[4] <= 0.0:
+		if st[2] >= 0.0 and st[2] < st[3] and st[4] <= 0.0:
 			st[4] = randf_range(0.05, 0.09)
 			var angle: float = st[1] + randf_range(-0.04, 0.04)
 			rounds.append([st[0], Vector2(cos(angle), sin(angle)) * randf_range(780.0, 980.0), 0.0])
@@ -446,25 +615,43 @@ func _process(delta):
 	flashes = flashes.filter(func(f): return f[1] < 0.5)
 	queue_redraw()
 
+# A soft round glow of radius r: its light falls off from the middle, its edge never shows.
+func _blob(at: Vector2, r: float, c: Color):
+	draw_texture_rect(dot, Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false, c)
+
+# A soft streak from a to b, w either side of its line, fading across its width and from ca to cb along it.
+func _streak(a: Vector2, b: Vector2, w: float, ca: Color, cb: Color):
+	var d := b - a
+	if d.length() < 0.01:
+		return
+	var side := Vector2(-d.y, d.x).normalized()
+	draw_polygon(PackedVector2Array([a - side * w, a + side * w, b + side * w, b - side * w]), PackedColorArray([ca, ca, cb, cb]), uvs, profile)
+
 func _draw():
+	if dot == null:
+		return
 	# Guns on the horizon: a soft orange light swelling up from behind the roofs and gone.
 	for f in flashes:
 		var age: float = f[1]
+		if age < 0.0:
+			continue
 		var k := (1.0 - age / 0.5) * minf(1.0, age / 0.04)
 		var at: Vector2 = f[0]
-		draw_circle(at, 70.0 * f[2], Color(1.0, 0.5, 0.2, 0.06 * k))
-		draw_circle(at, 34.0 * f[2], Color(1.0, 0.6, 0.3, 0.1 * k))
+		_blob(at, 120.0 * f[2], Color(1.0, 0.5, 0.2, 0.08 * k))
+		_blob(at, 56.0 * f[2], Color(1.0, 0.62, 0.32, 0.14 * k))
 	# The tracer: each round a short bright streak along its way, fading as it climbs; the gun's flash at its foot.
 	for st in streams:
-		if st[2] < st[3] and st[4] > 0.03:
-			draw_circle(st[0], 5.0, Color(1.0, 0.75, 0.4, 0.5))
+		if st[2] >= 0.0 and st[2] < st[3] and st[4] > 0.03:
+			_blob(st[0], 16.0, Color(1.0, 0.78, 0.45, 0.6))
 	for r in rounds:
 		var age: float = r[2]
 		var v: Vector2 = r[1]
 		var head: Vector2 = r[0]
+		var dir := v.normalized()
 		var k := 1.0 - age / 1.1
-		draw_line(head - v.normalized() * 16.0, head, Color(1.0, 0.72, 0.35, 0.85 * k), 2.0)
-		draw_line(head - v.normalized() * 30.0, head - v.normalized() * 16.0, Color(1.0, 0.45, 0.2, 0.3 * k), 2.0)
+		_streak(head - dir * 42.0, head - dir * 12.0, 2.6, Color(1.0, 0.42, 0.18, 0.0), Color(1.0, 0.5, 0.22, 0.35 * k))
+		_streak(head - dir * 14.0, head, 2.2, Color(1.0, 0.7, 0.35, 0.5 * k), Color(1.0, 0.86, 0.56, 0.95 * k))
+		_blob(head, 9.0, Color(1.0, 0.7, 0.4, 0.22 * k))
 	for b in bursts:
 		var age: float = b[1]
 		if age < 0.0:
@@ -475,19 +662,162 @@ func _draw():
 		var puff := clampf(age / 0.25, 0.0, 1.0) * (1.0 - age / 3.0)
 		for i in 4:
 			var off := Vector2(cos(i * 1.7) * 7.0, sin(i * 2.3) * 5.0) * (1.0 + age)
-			draw_circle(at + off, (6.0 + 9.0 * age) * size, Color(0.07, 0.07, 0.08, 0.28 * puff))
+			_blob(at + off, (10.0 + 15.0 * age) * size, Color(0.07, 0.07, 0.08, 0.34 * puff))
 		# The flash and its sparks, in the first tenths of a second.
 		if age < 0.16:
 			var f := 1.0 - age / 0.16
-			draw_circle(at, (5.0 + 10.0 * (1.0 - f)) * size, Color(1.0, 0.82, 0.55, 0.85 * f))
-			draw_circle(at, 22.0 * size, Color(1.0, 0.55, 0.25, 0.12 * f))
+			_blob(at, (10.0 + 16.0 * (1.0 - f)) * size, Color(1.0, 0.84, 0.58, 0.95 * f))
+			_blob(at, 40.0 * size, Color(1.0, 0.55, 0.25, 0.2 * f))
 			for i in 6:
 				var d := Vector2(cos(i * 1.05 + size * 9.0), sin(i * 1.05 + size * 9.0))
-				draw_line(at + d * 4.0, at + d * (10.0 + 28.0 * (1.0 - f)) * size, Color(1.0, 0.7, 0.4, 0.8 * f), 1.5)
+				_streak(at + d * 4.0, at + d * (10.0 + 28.0 * (1.0 - f)) * size, 1.3, Color(1.0, 0.72, 0.42, 0.85 * f), Color(1.0, 0.6, 0.3, 0.0))
 "
 
-[sub_resource type="CanvasItemMaterial" id="Material_add"]
-blend_mode = 1
+[sub_resource type="GDScript" id="GDScript_rivets"]
+script/source = "extends Control
+# The bolts holding the bar's plates: one above and one below in each gap between its sections, dark iron domes catching a
+# little of the fires' light on their far side. The menu's script gives them their places.
+
+var at := PackedFloat32Array()
+
+func _draw():
+	for x in at:
+		for y in [44.0, 178.0]:
+			var c := Vector2(x, y)
+			draw_circle(c + Vector2(0.8, 1.8), 6.2, Color(0.0, 0.0, 0.0, 0.6))
+			draw_circle(c, 5.4, Color(0.11, 0.11, 0.12))
+			draw_circle(c + Vector2(-1.1, -1.4), 3.2, Color(0.2, 0.19, 0.19))
+			draw_circle(c + Vector2(-1.8, -2.2), 1.3, Color(0.6, 0.4, 0.3, 0.85))
+"
+
+[sub_resource type="Shader" id="Shader_beams"]
+code = "shader_type canvas_item;
+render_mode blend_add;
+// The searchlights' light, added on. Where it passes behind the name (the main menu's logo layer, given as a picture and the
+// rectangle it covers in this node's own space) the letters hold it back and stand dark in it, and their edges - worn, as
+// the letters are - catch a thin cold rim of it.
+uniform sampler2D logo : filter_linear_mipmap, repeat_disable;
+uniform vec4 logo_rect = vec4(0.0, 0.0, 1.0, 1.0);
+uniform float has_logo = 0.0;
+varying vec2 local;
+
+void vertex() {
+	local = VERTEX;
+}
+
+// The letters softened, their worn specks gone: their outline alone catches the rim.
+float soft(vec2 uv) {
+	return textureLod(logo, uv, 3.0).a;
+}
+
+void fragment() {
+	vec4 c = COLOR;
+	vec3 light = c.rgb * c.a;
+	if (has_logo > 0.5) {
+		vec2 uv = (local - logo_rect.xy) / logo_rect.zw;
+		if (uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0) {
+			float a = texture(logo, uv).a;
+			vec2 d = 6.0 / logo_rect.zw;
+			float gx = soft(uv + vec2(d.x, 0.0)) - soft(uv - vec2(d.x, 0.0));
+			float gy = soft(uv + vec2(0.0, d.y)) - soft(uv - vec2(0.0, d.y));
+			float edge = clamp(length(vec2(gx, gy)) * 1.2, 0.0, 1.0);
+			float strength = dot(light, vec3(0.333));
+			light *= 1.0 - 0.92 * a;
+			light += vec3(0.75, 0.85, 1.0) * edge * strength * 1.8 * (1.0 - 0.5 * a);
+		}
+	}
+	COLOR = vec4(light, 1.0);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Material_beams"]
+shader = SubResource("Shader_beams")
+
+[sub_resource type="Shader" id="Shader_flak"]
+code = "shader_type canvas_item;
+// The guns' lights and puffs, laid over the scene; where one lies behind the name (the main menu's logo layer, given as a
+// picture and the rectangle it covers in this node's own space) the letters stand in front of it.
+uniform sampler2D logo : filter_linear, repeat_disable;
+uniform vec4 logo_rect = vec4(0.0, 0.0, 1.0, 1.0);
+uniform float has_logo = 0.0;
+varying vec2 local;
+
+void vertex() {
+	local = VERTEX;
+}
+
+void fragment() {
+	vec4 c = COLOR;
+	if (has_logo > 0.5) {
+		vec2 uv = (local - logo_rect.xy) / logo_rect.zw;
+		if (uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0) {
+			c.a *= 1.0 - 0.92 * texture(logo, uv).a;
+		}
+	}
+	COLOR = c;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Material_flak"]
+shader = SubResource("Shader_flak")
+
+[sub_resource type="Shader" id="Shader_inset"]
+code = "shader_type canvas_item;
+// A section's plate let into the bar: darker iron, its upper left and lower right corners cut, its upper edge in the shadow
+// of the bar's lip and its lower edge catching a little light; a red mark at its upper left, as the lobby's heads have, and,
+// as the section is lifted (lit), a red hairline running out from it along the top and fading.
+uniform vec2 size = vec2(344.0, 160.0);
+uniform float cut = 12.0;
+uniform float lit = 0.0;
+varying vec4 tint;
+
+float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+
+void vertex() {
+	tint = COLOR;
+}
+
+void fragment() {
+	vec2 px = UV * size;
+	if (px.x + px.y < cut || (size.x - px.x) + (size.y - px.y) < cut) {
+		discard;
+	}
+	float fine = hash(floor(px.x) + 3.0);
+	float wide = hash(floor(px.x / 4.0) + 29.0);
+	vec3 c = vec3(0.036, 0.038, 0.044) * (0.8 + 0.25 * fine + 0.15 * wide);
+	c *= mix(0.35, 1.0, smoothstep(0.0, 10.0, px.y));
+	c *= mix(0.6, 1.0, smoothstep(0.0, 4.0, px.x));
+	float a = 0.95;
+	float low = size.y - px.y;
+	float right = size.x - px.x;
+	// Its machined edge: dark where the bar's iron stands over it, catching the light where it meets the bar below.
+	if (px.y < 1.2 || px.x < 1.2 || px.x + px.y < cut + 1.7) {
+		c = vec3(0.0);
+		a = 1.0;
+	} else if (low < 1.4 || right < 1.4 || right + low < cut + 1.7) {
+		c = vec3(0.2, 0.19, 0.19) + vec3(1.0, 0.36, 0.12) * 0.06;
+		a = 1.0;
+	}
+	if (px.x >= 5.0 && px.x < 8.0 && px.y >= cut && px.y < cut + 26.0) {
+		c = vec3(0.72, 0.09, 0.07) * (0.8 + 0.7 * lit);
+		a = 1.0;
+	}
+	float run = (size.x - cut - 6.0) * lit;
+	if (px.y >= 1.0 && px.y < 2.2 && px.x > cut && px.x < cut + run) {
+		float fade = 1.0 - (px.x - cut) / max(size.x - cut, 1.0);
+		c = mix(c, vec3(0.86, 0.15, 0.1), 0.95 * fade);
+		a = 1.0;
+	}
+	COLOR = vec4(c, a) * tint;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Material_inset"]
+shader = SubResource("Shader_inset")
+
+[sub_resource type="Gradient" id="Gradient_snow"]
+offsets = PackedFloat32Array(0, 0.06, 0.9, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
 
 [sub_resource type="Shader" id="Shader_iron"]
 code = "shader_type canvas_item;
@@ -726,11 +1056,46 @@ mouse_filter = 2
 script = SubResource("GDScript_menu")
 
 [node name="beams" type="Node2D" parent="."]
-material = SubResource("Material_add")
+material = SubResource("Material_beams")
 script = SubResource("GDScript_beams")
 
 [node name="flak" type="Node2D" parent="."]
+material = SubResource("Material_flak")
 script = SubResource("GDScript_flak")
+
+[node name="snow_far" type="CPUParticles2D" parent="."]
+visible = false
+amount = 220
+lifetime = 34.0
+preprocess = 34.0
+emission_shape = 3
+emission_rect_extents = Vector2(1150, 10)
+direction = Vector2(0.12, 1)
+spread = 10.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 28.0
+initial_velocity_max = 44.0
+scale_amount_min = 0.04
+scale_amount_max = 0.09
+color = Color(0.82, 0.86, 0.95, 0.5)
+color_ramp = SubResource("Gradient_snow")
+
+[node name="snow_near" type="CPUParticles2D" parent="."]
+visible = false
+amount = 36
+lifetime = 13.0
+preprocess = 13.0
+emission_shape = 3
+emission_rect_extents = Vector2(1150, 10)
+direction = Vector2(0.18, 1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 80.0
+initial_velocity_max = 120.0
+scale_amount_min = 0.16
+scale_amount_max = 0.32
+color = Color(0.86, 0.9, 1.0, 0.42)
+color_ramp = SubResource("Gradient_snow")
 
 [node name="bi_menu_bar" type="Control" parent="."]
 layout_mode = 0
@@ -748,6 +1113,54 @@ material = SubResource("Material_iron")
 offset_right = 1920.0
 offset_bottom = 200.0
 mouse_filter = 2
+
+[node name="inset_0" type="ColorRect" parent="bar_view"]
+material = SubResource("Material_inset")
+offset_top = 32.0
+offset_right = 344.0
+offset_bottom = 192.0
+mouse_filter = 2
+
+[node name="inset_1" type="ColorRect" parent="bar_view"]
+material = SubResource("Material_inset")
+offset_top = 32.0
+offset_right = 344.0
+offset_bottom = 192.0
+mouse_filter = 2
+
+[node name="inset_2" type="ColorRect" parent="bar_view"]
+material = SubResource("Material_inset")
+offset_top = 32.0
+offset_right = 344.0
+offset_bottom = 192.0
+mouse_filter = 2
+
+[node name="inset_3" type="ColorRect" parent="bar_view"]
+material = SubResource("Material_inset")
+offset_top = 32.0
+offset_right = 344.0
+offset_bottom = 192.0
+mouse_filter = 2
+
+[node name="inset_4" type="ColorRect" parent="bar_view"]
+material = SubResource("Material_inset")
+offset_top = 32.0
+offset_right = 344.0
+offset_bottom = 192.0
+mouse_filter = 2
+
+[node name="inset_5" type="ColorRect" parent="bar_view"]
+material = SubResource("Material_inset")
+offset_top = 32.0
+offset_right = 344.0
+offset_bottom = 192.0
+mouse_filter = 2
+
+[node name="rivets" type="Control" parent="bar_view"]
+offset_right = 1920.0
+offset_bottom = 200.0
+mouse_filter = 2
+script = SubResource("GDScript_rivets")
 
 [node name="divider_0" type="ColorRect" parent="bar_view"]
 offset_top = 40.0
@@ -812,12 +1225,22 @@ script = SubResource("GDScript_icon")
 kind = 0
 
 [node name="label" type="Label" parent="bar_view/key_0"]
-offset_top = 108.0
+offset_top = 102.0
 offset_right = 344.0
-offset_bottom = 164.0
+offset_bottom = 158.0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
 theme_override_font_sizes/font_size = 44
 text = "FE_SINGLE_PLAYER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="note" type="Label" parent="bar_view/key_0"]
+offset_top = 160.0
+offset_right = 344.0
+offset_bottom = 180.0
+theme_override_colors/font_color = Color(0.47, 0.48, 0.51, 1)
+theme_override_font_sizes/font_size = 13
+text = "OPENHOI_MENU_NOTE_SP"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -835,12 +1258,22 @@ script = SubResource("GDScript_icon")
 kind = 1
 
 [node name="label" type="Label" parent="bar_view/key_1"]
-offset_top = 108.0
+offset_top = 102.0
 offset_right = 344.0
-offset_bottom = 164.0
+offset_bottom = 158.0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
 theme_override_font_sizes/font_size = 44
 text = "FE_MULTI_PLAYER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="note" type="Label" parent="bar_view/key_1"]
+offset_top = 160.0
+offset_right = 344.0
+offset_bottom = 180.0
+theme_override_colors/font_color = Color(0.47, 0.48, 0.51, 1)
+theme_override_font_sizes/font_size = 13
+text = "OPENHOI_MENU_NOTE_MP"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -858,12 +1291,22 @@ script = SubResource("GDScript_icon")
 kind = 2
 
 [node name="label" type="Label" parent="bar_view/key_2"]
-offset_top = 108.0
+offset_top = 102.0
 offset_right = 344.0
-offset_bottom = 164.0
+offset_bottom = 158.0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
 theme_override_font_sizes/font_size = 44
 text = "FE_OPTIONS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="note" type="Label" parent="bar_view/key_2"]
+offset_top = 160.0
+offset_right = 344.0
+offset_bottom = 180.0
+theme_override_colors/font_color = Color(0.47, 0.48, 0.51, 1)
+theme_override_font_sizes/font_size = 13
+text = "OPENHOI_MENU_NOTE_OPTIONS"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -881,12 +1324,22 @@ script = SubResource("GDScript_icon")
 kind = 3
 
 [node name="label" type="Label" parent="bar_view/key_3"]
-offset_top = 108.0
+offset_top = 102.0
 offset_right = 344.0
-offset_bottom = 164.0
+offset_bottom = 158.0
 theme_override_colors/font_color = Color(0.745, 0.76, 0.79, 1)
 theme_override_font_sizes/font_size = 44
 text = "FE_EXIT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="note" type="Label" parent="bar_view/key_3"]
+offset_top = 160.0
+offset_right = 344.0
+offset_bottom = 180.0
+theme_override_colors/font_color = Color(0.47, 0.48, 0.51, 1)
+theme_override_font_sizes/font_size = 13
+text = "OPENHOI_MENU_NOTE_EXIT"
 horizontal_alignment = 1
 vertical_alignment = 1
 
