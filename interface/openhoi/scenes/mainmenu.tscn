@@ -41,6 +41,8 @@ var thunder: AudioStreamPlayer
 var opened := false                # the menu's first strike seen: the searchlights and the guns opened with it
 var logo: Texture2D                # the name's picture, as the engine's logo layer draws it, for the beams and the guns
 var going := false                 # Continue pressed: the menu on its way out
+var dim := 0.0                     # how far the bar is dimmed under a window opened over the menu, 0 to 1
+var dimmed := false
 const LOGO := 'gfx/openhoi/frontend/logo.png'
 
 func openhoi_ready(w):
@@ -257,8 +259,20 @@ func openhoi_leaving(seconds: float):
 	var dark := create_tween()
 	dark.tween_property(self, 'modulate:a', 0.0, maxf(seconds, 0.3)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
+# Something opened over the menu - the options, the multiplayer menu - or closed again (the engine's openhoi_dimmed,
+# frontendlook.md section 10): the bar sinks a little into the dark and back, its sections answering nothing meanwhile.
+func openhoi_dimmed(on: bool):
+	if on == dimmed:
+		return
+	dimmed = on
+	if on:
+		quiet_until = Time.get_ticks_msec() / 1000.0 + 0.4
+		_choose(-1)
+	var tween := create_tween()
+	tween.tween_property(self, 'dim', 1.0 if on else 0.0, 0.35 if on else 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
 func _hover(k: int, over: bool):
-	if going:
+	if going or dimmed:
 		return
 	if over:
 		_choose(k)
@@ -279,7 +293,7 @@ func _choose(k: int):
 
 # The keys: left and right walk the sections shown, Enter or Space presses the one lifted.
 func _unhandled_input(event):
-	if not entered or not is_visible_in_tree() or not (event is InputEventKey) or not event.pressed or event.echo:
+	if not entered or dimmed or not is_visible_in_tree() or not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var shown := []
 	for k in ORDER:
@@ -311,7 +325,9 @@ func _process(delta):
 		tween.tween_property(bar, 'modulate:a', 1.0, 0.35)
 		tween.tween_property(self, 'rise', 0.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tween.tween_property(self, 'lean', deg_to_rad(LEAN), 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	bar.global_position = Vector2(0.0, laid.y - OUT_H + rise)
+	bar.global_position = Vector2(0.0, laid.y - OUT_H + rise + 16.0 * dim)
+	var shade := 1.0 - 0.62 * dim
+	bar.self_modulate = Color(shade, shade, shade, 1.0)
 	for k in raise.size():
 		raise[k] += (raise_to[k] - raise[k]) * minf(1.0, delta * 11.0)
 	var f := flash()
@@ -350,14 +366,16 @@ func _process(delta):
 		var hit: Button = get_node(HITS[k])
 		hit.global_position = bar.global_position + Vector2(cols[k].x - MARGIN, OUT_H - high)
 		hit.size = Vector2(cols[k].y - cols[k].x, high)
-	get_node('continue_button').visible = get_node('bar_view/openhoi_menu_continue').visible and entered
-	get_node('credits_key').visible = get_node('bar_view/openhoi_menu_credits').visible and entered
+	var live := entered and not dimmed
+	get_node('continue_button').visible = get_node('bar_view/openhoi_menu_continue').visible and live
+	get_node('credits_key').visible = get_node('bar_view/openhoi_menu_credits').visible and live
 	for k in 4:
-		get_node(HITS[k]).visible = entered
+		get_node(HITS[k]).visible = live
 	get_node('bar_view/openhoi_menu_credits/credits_label').text = get_node('credits_key').text
 	var embers: CPUParticles2D = get_node('embers')
 	embers.global_position = bar.global_position + Vector2(laid.x * 0.5, OUT_H - _height(lean))
 	embers.visible = bar.modulate.a > 0.5
+	embers.modulate.a = 1.0 - 0.7 * dim
 "
 
 [sub_resource type="GDScript" id="GDScript_icon"]
