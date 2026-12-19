@@ -900,8 +900,18 @@ func _lay_page():
 	_put(el.get('mode_arrow_right'), Vector2(close_at.x - 44.0, 25.0), Vector2(24, 24))
 	_put(el.get('mode_arrow_left'), Vector2(close_at.x - 214.0, 25.0), Vector2(24, 24))
 	_put(el.get('automation_setting'), Vector2(close_at.x - 186.0, 30.0))
-	# 02 The tree's view, inside its well under the head.
+	# 02 The tree's view, inside its well under the head; the folders' pictures with their headings made bold.
 	var main := _main_rect()
+	var heads = load(window.ModFile('interface/openhoi/scenes/common/tech_heads.gdshader'))
+	for f in FOLDERS:
+		var pic = el.get('bg_tech_' + f)
+		if pic != null and pic.material == null:
+			var m := ShaderMaterial.new()
+			m.shader = heads
+			pic.material = m
+			for child in pic.get_children():
+				if child is CanvasItem:
+					child.use_parent_material = true
 	if view_node != null:
 		view_node.position = main.position + Vector2(8.0, 42.0)
 		view_node.size = main.size - Vector2(16.0, 50.0)
@@ -1024,7 +1034,8 @@ func _lay_home():
 		_put(el.get('openhoi_techhome_' + f), tiles[f].position, tiles[f].size)
 
 func _lay_bar():
-	_put(el.get('openhoi_tech_back'), Vector2(38, 7), Vector2(150, 26))
+	# Level with the section's red mark and index beside it.
+	_put(el.get('openhoi_tech_back'), Vector2(38, 4), Vector2(150, 26))
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Drawing.
@@ -1559,10 +1570,10 @@ func _draw_bar():
 		_text(mono, word, Vector2(b.position.x + 28.0, b.get_center().y + 4.0 - lift), _fit(mono, word, b.size.x - 36.0, 11, 8, 1.5), REST.lerp(WHITE, t), 1.5)
 	var title: String = _txt('openhoi_tech_folder').to_upper()
 	var px := _fit(stencil, title, size.x - 204.0 - 560.0, 22, 14, 1.5)
-	_text(stencil, title, Vector2(204, 27), px, WHITE, 1.5)
+	_text(stencil, title, Vector2(204, 25), px, WHITE, 1.5)
 	# How the tree moves, said once beside its name.
 	var hint: String = words['OPENHOI_TECH_DRAG'].to_upper()
-	_text(mono, hint, Vector2(204.0 + _width(stencil, title, px, 1.5) + 22.0, 23), 9, DIM, 2.0)
+	_text(mono, hint, Vector2(204.0 + _width(stencil, title, px, 1.5) + 22.0, 21), 9, DIM, 2.0)
 
 # ---------------------------------------------------------------------------------------------------------------------
 # BlackICE's LS Sliders AI key, put where the page keeps room for it under the sliders.
