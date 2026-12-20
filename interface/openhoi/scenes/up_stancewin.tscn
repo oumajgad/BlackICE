@@ -32,6 +32,11 @@ var slide := 0.0          # the panel's way to its new place beside the order of
 var last_x := -99999.0
 var pending := false      # a window the engine has just placed, to be placed again once it has
 var last_right := -1.0    # where the panel's right edge was last said to be
+var scroll := 0.0         # the panel's list scrolled up this far, where it is longer than the room under it
+var scroll_to := 0.0
+var room := 0.0           # the panel's room, from its top to the screen's foot
+var content := 0.0        # how long its list is
+var fresh := 0            # the last header made: a new unit's panel starts at its top
 
 const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
 const MONO := 'gfx/fonts/bi_mono.ttf'
@@ -375,7 +380,11 @@ func _ready():
 		'loaded': lit_names = ['select_land', 'select_air']
 		'uprow': lit_names = ['target']
 		'multi': lit_names = MULTI.keys() + ['close_multiunit']
-	if not KIND in ['panel', 'upgrade', 'mupgrade', 'stancewin', 'multi']:
+		'reorg': lit_names = ['closebutton']
+		'reorg_l', 'reorg_r': lit_names = ['transferbutton']
+	if KIND == 'header':
+		Engine.set_meta('bi_up_fresh', get_instance_id())
+	if not KIND in ['panel', 'upgrade', 'mupgrade', 'stancewin', 'multi', 'reorg']:
 		# An entry fades up as the panel makes it.
 		come = 1.0
 		motion = create_tween()
@@ -392,7 +401,7 @@ func _notification(what):
 	set_process(is_visible_in_tree())
 	if window == null or not is_visible_in_tree() or not window.visible:
 		return
-	if KIND == 'panel' or KIND == 'multi':
+	if KIND == 'panel' or KIND == 'multi' or KIND == 'reorg':
 		_shown()
 	elif KIND == 'upgrade' or KIND == 'mupgrade' or KIND == 'stancewin':
 		pending = true
@@ -413,7 +422,7 @@ func _shown():
 	motion.tween_property(self, 'come', 0.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func openhoi_going() -> float:
-	if KIND != 'panel' and KIND != 'multi':
+	if KIND != 'panel' and KIND != 'multi' and KIND != 'reorg':
 		return 0.0
 	going = true
 	if motion != null:
@@ -435,6 +444,12 @@ func _apply_come(delta: float):
 		modulate.a = 1.0 - come
 	elif KIND == 'multi':
 		position.x = -60.0 * come
+		modulate.a = 1.0 - come
+	elif KIND == 'reorg':
+		# Beside the panel of the units selected, under the top bar.
+		var right: float = Engine.get_meta('bi_up_right', window.global_position.x - 10.0)
+		var off := Vector2(right + 10.0 - window.global_position.x, 104.0 - window.global_position.y)
+		position = off + Vector2(-30.0 * come, 0)
 		modulate.a = 1.0 - come
 	elif KIND == 'upgrade' or KIND == 'mupgrade' or KIND == 'stancewin':
 		position.y = -10.0 * come
@@ -458,6 +473,8 @@ func _process(delta):
 	if pending:
 		pending = false
 		_place_beside()
+	if KIND == 'panel':
+		_scroll_step(delta)
 	_apply_come(delta)
 	if KIND == 'panel' or KIND == 'multi':
 		# Where the panel's right edge stands, for the cards that come up beside it.
@@ -568,6 +585,12 @@ func _sig() -> String:
 			return '%s|%.3f|%d' % [_txt('desc'), float(_st('progress').get('value', 0.0)), _held()]
 		'upgrade', 'mupgrade', 'stancewin':
 			return '%d' % [_list_count()]
+		'reorg':
+			return '%s|%s|%s|%s|%s|%s|%.0f|%d' % [_txt('unitname_1'), _txt('unitname_2'), _txt('positioning_left'),
+				_txt('positioning_right'), _txt('ships_ratio_left'), _txt('ships_ratio_right'), get_viewport_rect().size.y, _held()]
+		'reorg_l', 'reorg_r':
+			return '%s|%s|%s|%s|%s|%s|%d' % [_txt('subunit_name'), _txt('subunit_type'), _txt('subunit_level'),
+				_txt('subunit_strength'), _bars_sig(), _st('transferbutton').get('disabled', false), _held()]
 		'multi':
 			var m := ''
 			for n in MULTI:
@@ -626,6 +649,46 @@ func _rows_bottom() -> float:
 			bottom = max(bottom, t.origin.y + ROW_H)
 	return bottom
 
+# The panel's list, clipped to the room under it, scrolled by the wheel and eased.
+func _scroll_step(delta: float):
+	var f: int = Engine.get_meta('bi_up_fresh', 0)
+	if f != fresh:
+		fresh = f
+		scroll = 0.0
+		scroll_to = 0.0
+	var top: float = (get_global_transform() * Vector2.ZERO).y
+	var r: float = max(get_viewport_rect().size.y - top - 22.0, 200.0)
+	var c: float = _content_bottom() + scroll
+	var most: float = max(c - r, 0.0)
+	scroll_to = clamp(scroll_to, 0.0, most)
+	var was := scroll
+	scroll = scroll_to if abs(scroll_to - scroll) < 0.5 else scroll + (scroll_to - scroll) * min(1.0, delta * 14.0)
+	var v = get_node_or_null('View')
+	if v != null and (abs(v.size.y - r) > 0.5 or r != room):
+		v.position = Vector2(TAB - 6.0, 0)
+		v.size = Vector2(W + 30.0, r)
+	if scroll != was or r != room or abs(c - content) > 0.5:
+		room = r
+		content = c
+		_put(el.get('list'), Vector2(TAB, -scroll))
+		_lay_plate('Panel', Rect2(TAB, 0, W, min(content, room) + 10.0))
+		queue_redraw()
+
+func _input(event):
+	if KIND != 'panel' or window == null or not is_visible_in_tree():
+		return
+	if not (event is InputEventMouseButton) or not event.pressed:
+		return
+	if event.button_index != MOUSE_BUTTON_WHEEL_UP and event.button_index != MOUSE_BUTTON_WHEEL_DOWN:
+		return
+	if content <= room:
+		return
+	var m: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+	if not Rect2(TAB, 0, W, room).has_point(m):
+		return
+	scroll_to += -72.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 72.0
+	get_viewport().set_input_as_handled()
+
 # Where the entries the list holds end, in this scene's terms: the panel's plate goes down to there.
 func _content_bottom() -> float:
 	var l = el.get('list')
@@ -658,10 +721,10 @@ func _list_count() -> int:
 func _lay_out():
 	match KIND:
 		'panel':
-			_put(el.get('list'), Vector2(TAB, 0))
+			_put(el.get('list'), Vector2(TAB, -scroll))
 			_put(el.get('oob_button'), Vector2(0, 60), Vector2(TAB - 4.0, 220))
-			var bottom: float = max(_content_bottom(), 40.0)
-			_lay_plate('Panel', Rect2(TAB, 0, W, bottom + 10.0))
+			var bottom: float = max(_content_bottom() + scroll, 40.0)
+			_lay_plate('Panel', Rect2(TAB, 0, W, (min(bottom, room) if room > 0.0 else bottom) + 10.0))
 		'parent':
 			_put(el.get('unit'), Vector2.ZERO, Vector2(W, 30))
 		'header':
@@ -756,6 +819,20 @@ func _lay_out():
 			for n in MULTI:
 				_put(el.get(n), Vector2(MULTI[n], 11), Vector2(34, 32))
 			_lay_plate('Panel', Rect2(0, 8, right, bottom + 40.0 - 8.0))
+		'reorg':
+			var lh: float = max(get_viewport_rect().size.y - 104.0 - 140.0 - 24.0, 120.0)
+			_put(el.get('closebutton'), Vector2(RW - 30.0 - 38.0, 12), Vector2(38, 32))
+			for side in [['left_list', 16.0], ['right_list', 16.0 + RCOL + RGAP]]:
+				var l4 = el.get(side[0])
+				if l4 != null:
+					_put(l4, Vector2(side[1], 140))
+					l4.Resize(Vector2(RCOL, lh))
+			_lay_plate('Panel', Rect2(0, 0, RW, 140.0 + lh + 16.0))
+		'reorg_l', 'reorg_r':
+			var left: bool = KIND == 'reorg_l'
+			var cx: float = 12.0 if left else 50.0
+			_counters(Rect2(cx, 15, 44, 23))
+			_put(el.get('transferbutton'), Vector2(RCOL - 44.0 if left else 6.0, 8), Vector2(36, 34))
 		'upgrade', 'mupgrade':
 			var l3 = el.get('list')
 			if l3 != null:
@@ -819,6 +896,8 @@ func _draw():
 		'combat': _draw_combat()
 		'upgrade', 'mupgrade': _draw_card(_r('list'))
 		'multi': _draw_multi()
+		'reorg': _draw_reorg()
+		'reorg_l', 'reorg_r': _draw_reorg_row()
 		'stancewin': _draw_card(_r('list'))
 		'uprow': _draw_uprow()
 
@@ -851,6 +930,14 @@ func _long_bar(r: Rect2, label: String, v: float, colour: Color):
 	_text(mono, '%d%%' % int(round(v * 100.0)), r.position + Vector2(r.size.x, 9), 10, REST, 1.0, 2)
 
 func _draw_panel():
+	# The list's rail, where it is longer than the room.
+	if content > room and room > 0.0:
+		var x: float = TAB + W - 7.0
+		draw_rect(Rect2(x, 6, 3, room - 12.0), Color(0, 0, 0, 0.55))
+		var h: float = max((room - 12.0) * room / content, 24.0)
+		var y: float = 6.0 + (room - 12.0 - h) * (scroll / max(content - room, 1.0))
+		draw_rect(Rect2(x, y, 3, h), Color(0.5, 0.5, 0.54, 0.85))
+		draw_rect(Rect2(x, y, 3, 2), LIT)
 	# The order of battle's tab, down the screen's left edge.
 	var tr := _r('oob_button')
 	if tr.size.x > 0.0:
@@ -1088,6 +1175,74 @@ func _draw_multi():
 			col = MID.lerp(WHITE, t2 * 0.5)
 		_sign(MULTI_SIGN.get(n, n), r.get_center() - Vector2(0, 1.5 * t2), col)
 	draw_rect(Rect2(10, 46.5, TAB + W - 20.0, 1.0), Color(LIT, 0.5))
+
+# The reorganising of two units: their brigades in two columns, each a key to the other side.
+const RCOL := 380.0
+const RGAP := 56.0
+const RW := 16.0 + RCOL + RGAP + RCOL + 16.0
+
+func _draw_reorg():
+	var title: String = _txt('reorg_label').to_upper()
+	draw_rect(Rect2(16, 16, 3, 26), RED)
+	_text(stencil, title, Vector2(28, 39), _fit(stencil, title, RW - 28.0 - 90.0, 24, 14, 1.4), WHITE, 1.4)
+	var cr := _r('closebutton')
+	if cr.size.x > 0.0:
+		var t: float = light.get('closebutton', 0.0)
+		_key(cr, '', t, false, _st('closebutton').get('held', false))
+		var c := cr.get_center() - Vector2(0, 1.5 * t)
+		var xc := REST.lerp(WHITE, t)
+		draw_line(c + Vector2(-6, -6), c + Vector2(6, 6), xc, 2.0)
+		draw_line(c + Vector2(-6, 6), c + Vector2(6, -6), xc, 2.0)
+	# The two units' heads, and the trade between them.
+	for side in [['unitname_1', 'positioning_left', 'ships_ratio_left', 16.0], ['unitname_2', 'positioning_right', 'ships_ratio_right', 16.0 + RCOL + RGAP]]:
+		var x: float = side[3]
+		var r := Rect2(x, 54, RCOL, 80)
+		_tile(r, 6.0)
+		_text(text_font, _clip(text_font, _txt(side[0]), RCOL - 24.0, 19), Vector2(x + 12.0, 82), 19, WHITE)
+		var y := 104.0
+		for n in [side[1], side[2]]:
+			if _st(n).get('shown', false) and _txt(n) != '':
+				_text(text_font, _clip(text_font, _txt(n), RCOL - 24.0, 14), Vector2(x + 12.0, y), 14, DIM)
+				y += 18.0
+	var mid := Vector2(16.0 + RCOL + RGAP / 2.0, 94)
+	draw_line(mid + Vector2(-14, -5), mid + Vector2(13, -5), REST, 2.0)
+	_chevron(mid + Vector2(11, -5), 1.0, REST)
+	draw_line(mid + Vector2(14, 5), mid + Vector2(-13, 5), REST, 2.0)
+	_chevron(mid + Vector2(-11, 5), -1.0, REST)
+	# The wells under the columns.
+	var lh: float = max(get_viewport_rect().size.y - 104.0 - 140.0 - 24.0, 120.0)
+	for x in [16.0, 16.0 + RCOL + RGAP]:
+		draw_colored_polygon(_cut(Rect2(x - 4.0, 136, RCOL + 8.0, lh + 8.0), 8.0), WELL)
+	_rail('left_list')
+	_rail('right_list')
+
+func _draw_reorg_row():
+	var left: bool = KIND == 'reorg_l'
+	var t: float = light.get('transferbutton', 0.0)
+	draw_rect(Rect2(4, 49, RCOL - 8.0, 1), Color(1, 1, 1, 0.04))
+	if t > 0.01:
+		draw_rect(Rect2(0, 0, RCOL, 49), Color(0.16, 0.07, 0.06, 0.45 * t))
+	var cx: float = 12.0 if left else 50.0
+	draw_rect(Rect2(cx - 2.0, 9, 50, 32), Color(0, 0, 0, 0.35))
+	var nx: float = cx + 56.0
+	var right_end: float = RCOL - 52.0 if left else RCOL - 8.0
+	var men: String = _txt('subunit_strength')
+	var mw: float = _width(mono, men, 15, 0.0)
+	_text(text_font, _clip(text_font, _txt('subunit_name'), right_end - 30.0 - mw - 8.0 - nx, 16), Vector2(nx, 22), 16, REST.lerp(WHITE, 0.6 + 0.4 * t))
+	var lvl: String = _txt('subunit_level')
+	_text(mono, lvl, Vector2(nx, 41), 12, MID)
+	_text(text_font, _clip(text_font, _txt('subunit_type'), 170.0, 14), Vector2(nx + _width(mono, lvl, 12, 0.0) + 8.0, 41), 14, DIM)
+	_text(mono, men, Vector2(right_end - 22.0, 30), 15, WHITE, 0.0, 2)
+	_bars(right_end - 16.0, 8.0, 34.0)
+	var kr := _r('transferbutton')
+	if kr.size.x > 0.0:
+		var off: bool = _st('transferbutton').get('disabled', false)
+		_key(kr, '', t, off, _st('transferbutton').get('held', false))
+		var c := kr.get_center() - Vector2(0, 1.5 * t)
+		var col := OFF if off else REST.lerp(WHITE, t)
+		var d: float = 1.0 if left else -1.0
+		draw_line(c + Vector2(-7 * d, 0), c + Vector2(6 * d, 0), col, 2.5)
+		_chevron(c + Vector2(4 * d, 0), d, col)
 
 # The square keys, each with its sign drawn here.
 func _draw_buttons():
