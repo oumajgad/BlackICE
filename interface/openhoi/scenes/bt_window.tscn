@@ -532,7 +532,8 @@ func _counter(e, box: Rect2):
 	_put(e, box.get_center() - Vector2(32.5, 23.5) / 64.0 * drawn, drawn)
 
 func _lay_window():
-	_lay_plate('Panel', Rect2(-16.0, TOPY, W + 16.0, FOOT - TOPY + 20.0))
+	# Well past the screen's left edge and its foot, so that leant with the bar its ends never show.
+	_lay_plate('Panel', Rect2(-120.0, TOPY, W + 120.0, FOOT - TOPY + 140.0))
 	_put(el.get('retreat_button'), Vector2(12, TOPY + 8.0), Vector2(46, 32))
 	# Clear of the plate's cut corner.
 	_put(el.get('closebutton'), Vector2(W - 30.0 - 36.0, TOPY + 8.0), Vector2(36, 32))
