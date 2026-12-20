@@ -61,6 +61,25 @@ const SWITCHES := [['outliner_view_landunits', 'unit'], ['outliner_view_airunits
 
 const TABS := [['topbarbutton_diplo', 'F1'], ['topbarbutton_prod', 'F2'], ['topbarbutton_tech', 'F3'], ['topbarbutton_politics', 'F4'], ['topbarbutton_intelligence', 'F5'], ['topbarbutton_theatre', 'F6']]
 const KEYS := [['swm_open', 'swm'], ['topbarbutton_statistics', 'ledger'], ['topbar_menubutton', 'menu'], ['topbarbutton_openhoiwiki', 'wiki']]
+
+# The top bar's two layouts (blackice-art/hud_top_layout.py): the files lay it out to fit a screen 1280 wide, the clock
+# on the screens' plate and the alerts and offers in a row under it - what the original shows at every width; at
+# WIDE_MIN and more in the interface's units (every 16:9 screen at the interface's own scale) the scene moves what the
+# engine laid out to the wide bar: the clock and the alerts on the rail, the stocks after the clock, the tabs wider, the
+# offers beside the plate. Each name: how far its element moves from the files' place (its host moved; an alert's and
+# an offer's whole scene, which draws round it).
+const WIDE_MIN := 1920.0
+const WIDE_SHIFTS := {'pause_bg': Vector2(304.0, -51.0), 'speed_indicator': Vector2(304.0, -51.0), 'button_speeddown': Vector2(304.0, -51.0), 'button_speedup': Vector2(304.0, -51.0), 'swm_open': Vector2(-46.0, 0.0), 'topbarbutton_openhoiwiki': Vector2(46.0, 0.0), 'alerticon': Vector2(1232.0, -100.0), 'diplomessageicon_button': Vector2(1010.0, -48.0)}
+const STOCK_SHIFT := Vector2(138.0, 0.0)
+const ROOT_SHIFTED := ['alerticon', 'diplomessageicon_button']
+const TAB_X := 162.0
+const TAB_W := 172.0
+const WIDE_TAB_X := 22.0
+const WIDE_TAB_W := 196.0
+const WIKI_X := -188.0
+const WIDE_WIKI_X := -142.0
+var root_shift := Vector2.ZERO
+var widened := -1
 const WELLS := [[['icon_energy_small', 'energy_number', 'energy'], ['icon_metal_small', 'metal_number', 'metal']], [['icon_raremat_small', 'raremat_number', 'rare'], ['icon_oil_small', 'oil_number', 'oil']], [['icon_ic_small', 'ic_number', 'ic'], ['icon_money_small', 'money_number', 'money']], [['icon_supplies_small', 'supplies_number', 'supplies'], ['icon_fuel_small', 'fuel_number', 'fuel']], [['icon_manpower', 'manpower_number', 'manpower'], ['icon_leadership', 'leadership_number', 'leadership']], [['icon_diplomacy', 'diplomacy_number', 'diplomacy'], ['icon_espionage', 'espionage_number', 'espionage']], [['icon_dissent', 'dissent_number', 'dissent'], ['icon_national_unity', 'national_unity_number', 'unity']]]
 
 var window
@@ -205,7 +224,48 @@ func _make_tilt():
 
 # Where the scene stands: its drawer's slide, the camera's sway against it, and the zoom's depth out from the middle.
 func _swayed() -> Vector2:
-	return drawer - sway * SWAY_PX
+	return drawer - sway * SWAY_PX + root_shift
+
+# The interface's width in its own units: the screen's, over the interface's scale.
+func _hud_width() -> float:
+	var k: float = get_global_transform_with_canvas().get_scale().x
+	return get_viewport_rect().size.x / maxf(k, 0.01)
+
+# The keys' left edge, the Wiki's key with them: it is in a scene of its own (hud_topbar_wiki), at the left of the three
+# in the files' layout and among them in the wide one.
+func _keys_left(kr: Rect2) -> float:
+	return minf(kr.position.x, last_size.x + (WIDE_WIKI_X if widened == 1 else WIKI_X))
+
+# The wide bar or the files' (see WIDE_SHIFTS): the elements' hosts moved, the tabs moved and widened - or, narrower
+# than the files' tabs fit beside BlackICE's tab, narrowed to fit - an alert's or an offer's scene moved whole.
+func _widen():
+	var w := _hud_width()
+	var wide := w >= WIDE_MIN
+	widened = 1 if wide else 0
+	for n in ROOT_SHIFTED:
+		if el.has(n):
+			root_shift = WIDE_SHIFTS[n] if wide else Vector2.ZERO
+	for n in WIDE_SHIFTS:
+		if el.has(n) and not ROOT_SHIFTED.has(n):
+			el[n].get_parent().position = WIDE_SHIFTS[n] if wide else Vector2.ZERO
+	for well in WELLS:
+		for pair in well:
+			for n in [pair[0], pair[1]]:
+				if el.has(n):
+					el[n].get_parent().position = STOCK_SHIFT if wide else Vector2.ZERO
+	if not el.has(TABS[0][0]):
+		return
+	var x0: float = WIDE_TAB_X if wide else TAB_X
+	var tw: float = WIDE_TAB_W if wide else TAB_W
+	if not wide:
+		# Room up to the outliner's handle, BlackICE's tab after the six where it is docked.
+		var more := BICE_TAB_W + 16.0 if find_child('BiceTab', true, false) != null else 0.0
+		tw = clampf((w - 44.0 - more - 24.0 - TAB_X) / TABS.size(), 120.0, TAB_W)
+	for i in range(TABS.size()):
+		var n: String = TABS[i][0]
+		if el.has(n):
+			el[n].get_parent().position = Vector2(x0 + i * tw - (TAB_X + i * TAB_W), 0.0)
+			el[n].scale = Vector2(tw / TAB_W, 1.0)
 
 # A drawer shown: it slides out of the edge it lives in, by itself, the engine taking no picture of it.
 func _notification(what):
@@ -255,6 +315,9 @@ func _process(delta):
 	var list := _rect('outliner_list')
 	if list != last_list:
 		last_list = list
+		laid = false
+	# The interface narrowed past the wide bar or widened to it (an alert's scene does not change its size with it).
+	if widened != (1 if _hud_width() >= WIDE_MIN else 0):
 		laid = false
 	if size_now != last_size or not laid:
 		last_size = size_now
@@ -378,6 +441,7 @@ func _ease(key: String, to: float, delta: float) -> bool:
 func _lay_out():
 	laid = true
 	var w: float = last_size.x
+	_widen()
 	if plates.has('Rail'):
 		_plate('Rail', Rect2(-EDGE, -EDGE, w + 2.0 * EDGE, 60.0 + EDGE), Vector4(0, 0, 0, 1), 24.0, 0.0, 2)
 	if plates.has('TabPlate'):
@@ -392,7 +456,14 @@ func _lay_out():
 				bt.position = Vector2(last.end.x + 16.0, last.position.y)
 				bt.size = Vector2(BICE_TAB_W, last.size.y)
 				more = BICE_TAB_W + 16.0
-			_plate('TabPlate', Rect2(first.position.x - 16.0, 59.0, last.end.x - first.position.x + 40.0 + more, first.end.y - 55.0), Vector4(1, 0, 1, 1), 16.0, 20.0, 2)
+			# The files' layout has the clock on the plate, left of the tabs: the plate reaches under it too.
+			var x0 := first.position.x - 16.0
+			var foot := first.end.y
+			var pr := _rect('pause_bg')
+			if pr.size.x > 0.0 and pr.position.y > 40.0:
+				x0 = minf(x0, pr.position.x - 8.0)
+				foot = maxf(foot, pr.end.y + 2.0)
+			_plate('TabPlate', Rect2(x0, 59.0, last.end.x - x0 + 24.0 + more, foot - 55.0), Vector4(1, 0, 1, 1), 16.0, 20.0, 2)
 	# BlackICE's readouts and key, docked by the engine in BiceHud: on the rail just left of the keys, as small as the
 	# stocks' wells.
 	var bice = find_child('BiceHud', true, false)
@@ -403,7 +474,16 @@ func _lay_out():
 			if kr.size.x > 0.0:
 				keys = kr if keys.size.x == 0.0 else keys.merge(kr)
 		if keys.size.x > 0.0:
-			bice.position = Vector2(keys.position.x - 6.0 - 14.0 - BICE_W, 0.0)
+			var x := _keys_left(keys) - 6.0 - 14.0 - BICE_W
+			var stocks_end := 0.0
+			for i in range(WELLS.size()):
+				stocks_end = maxf(stocks_end, _well_rect(i).end.x)
+			if x >= stocks_end + 8.0:
+				bice.position = Vector2(x, 0.0)
+			else:
+				# No room on the rail between the stocks and the keys: in the row under the plate, clear of the outliner's
+				# drawer (346 wide and its handle 30, make_hud_outliner.py) and of eight offers from their place.
+				bice.position = Vector2(maxf(w - 30.0 - 346.0 - 16.0 - BICE_W, 360.0 + 8.0 * 40.0), 106.0)
 			bice.size = Vector2(BICE_W, 58.0)
 	if plates.has('Corner'):
 		# The map modes in two rows of eight wider keys over the minimap, where the file lays one row of narrow ones; the
@@ -666,7 +746,8 @@ func _paint():
 		if r.size.x > 0.0:
 			kr = r if kr.size.x == 0.0 else kr.merge(r)
 	if kr.size.x > 0.0 and el.has('topbar_menubutton'):
-		_well(Rect2(kr.position.x - 6.0, 4.0, kr.size.x + 12.0, 50.0), 0.0)
+		var kl := _keys_left(kr)
+		_well(Rect2(kl - 6.0, 4.0, kr.end.x - kl + 12.0, 50.0), 0.0)
 	for k in KEYS:
 		_key(k[0], k[1])
 	_draw_tabs()
@@ -694,7 +775,7 @@ func _draw_clock():
 	if pr.size.x <= 0.0 or not ps.get('shown', false):
 		return
 	var t: float = light.get('pause_bg', 0.0)
-	_well(Rect2(pr.position.x - 6.0, 4.0, pr.size.x + 12.0, 50.0), t * 0.6)
+	_well(Rect2(pr.position.x - 6.0, pr.position.y - 6.0, pr.size.x + 12.0, 50.0), t * 0.6)
 	var frame: int = _state('speed_indicator').get('frame', 1)
 	var paused := frame == 1 or frame > 6
 	var speed := 0 if frame == 1 else (frame - 6 if frame > 6 else frame - 1)
