@@ -367,6 +367,8 @@ func openhoi_ready(w):
 	for k in words:
 		words[k] = String(words[k]).replace('$BR$', char(10))
 	if KIND == 'window':
+		# The screen's close key is the engine's, as the country screens' are - Escape its shortcut - its face drawn here.
+		_collect(self)
 		window.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if is_visible_in_tree():
 			_shown()
@@ -491,7 +493,8 @@ func _gui_input(ev):
 func _press(action: String, value):
 	if action == 'none':
 		return
-	window.PlaySound('click')
+	# The tab sounds as the screens' tabs do.
+	window.PlaySound('message' if action == 'bice' else 'click')
 	match action:
 		'screen': window.OpenScreen(String(value).split('_')[0])
 		'bice': window.ToggleScreen('bice')
@@ -900,11 +903,12 @@ func _draw_window():
 		_hit(tr, 'tab', i)
 		tx += lw + 6.0
 	var cr := Rect2(right - M - 34.0, top + 20.0, 34.0, 34.0)
-	var tc := _lit('close', '')
-	_key(cr, '', tc, false)
+	_put(el.get('close_button'), cr.position, cr.size)
+	var cs := _st('close_button')
+	var tc := 1.0 if cs.get('hovered', false) else 0.0
+	_key(cr, '', tc, false, cs.get('held', false))
 	draw_line(cr.get_center() + Vector2(-7, -7), cr.get_center() + Vector2(7, 7), REST.lerp(WHITE, tc), 2.0)
 	draw_line(cr.get_center() + Vector2(7, -7), cr.get_center() + Vector2(-7, 7), REST.lerp(WHITE, tc), 2.0)
-	_hit(cr, 'close', '', words['OPENHOI_BICE_CLOSE'])
 	var page := Rect2(M, top + 80.0, right - 2.0 * M, size.y - (top + 80.0) - 17.0)
 	if not data.has('market_key'):
 		_text(text_font, words['OPENHOI_BICE_LOADING'], page.position + Vector2(4.0, 30.0), 16, DIM)
