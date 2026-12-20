@@ -36,7 +36,7 @@ var scroll := 0.0         # the panel's list scrolled up this far, where it is l
 var scroll_to := 0.0
 var room := 0.0           # the panel's room, from its top to the screen's foot
 var content := 0.0        # how long its list is
-var fresh := 0            # the last header made: a new unit's panel starts at its top
+var scrolls_from := false # the list told where its part that scrolls begins
 
 const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
 const MONO := 'gfx/fonts/bi_mono.ttf'
@@ -382,8 +382,6 @@ func _ready():
 		'multi': lit_names = MULTI.keys() + ['close_multiunit']
 		'reorg': lit_names = ['closebutton']
 		'reorg_l', 'reorg_r': lit_names = ['transferbutton']
-	if KIND == 'header':
-		Engine.set_meta('bi_up_fresh', get_instance_id())
 	if not KIND in ['panel', 'upgrade', 'mupgrade', 'stancewin', 'multi', 'reorg']:
 		# An entry fades up as the panel makes it.
 		come = 1.0
@@ -649,45 +647,27 @@ func _rows_bottom() -> float:
 			bottom = max(bottom, t.origin.y + ROW_H)
 	return bottom
 
-# The panel's list, clipped to the room under it, scrolled by the wheel and eased.
-func _scroll_step(delta: float):
-	var f: int = Engine.get_meta('bi_up_fresh', 0)
-	if f != fresh:
-		fresh = f
-		scroll = 0.0
-		scroll_to = 0.0
+# The panel's list: the units above, the header, the status, the order and the keys stay; the brigades and all under
+# them scroll together in the room left under those, the wheel over them moving them (the engine's ScrollFrom).
+func _scroll_step(_delta: float):
+	var l = el.get('list')
+	if l == null:
+		return
+	if not scrolls_from:
+		scrolls_from = true
+		l.ScrollFrom('sup_subunits')
 	var top: float = (get_global_transform() * Vector2.ZERO).y
-	var r: float = max(get_viewport_rect().size.y - top - 22.0, 200.0)
-	var c: float = _content_bottom() + scroll
-	var most: float = max(c - r, 0.0)
-	scroll_to = clamp(scroll_to, 0.0, most)
-	var was := scroll
-	scroll = scroll_to if abs(scroll_to - scroll) < 0.5 else scroll + (scroll_to - scroll) * min(1.0, delta * 14.0)
-	var v = get_node_or_null('View')
-	if v != null and (abs(v.size.y - r) > 0.5 or r != room):
-		v.position = Vector2(TAB - 6.0, 0)
-		v.size = Vector2(W + 30.0, r)
-	if scroll != was or r != room or abs(c - content) > 0.5:
+	var r: float = max(get_viewport_rect().size.y - top - 22.0, 240.0)
+	if r != room:
 		room = r
-		content = c
-		_put(el.get('list'), Vector2(TAB, -scroll))
-		_lay_plate('Panel', Rect2(TAB, 0, W, min(content, room) + 10.0))
+		l.Resize(Vector2(470, room))
+	var shown: float = float(l.ScrolledTop) + min(float(l.ScrolledLength), float(l.ScrolledRoom))
+	var off: float = float(l.ScrolledOffset)
+	if abs(shown - content) > 0.5 or off != scroll:
+		content = shown
+		scroll = off
+		_lay_plate('Panel', Rect2(TAB, 0, W, max(content, 40.0) + 10.0))
 		queue_redraw()
-
-func _input(event):
-	if KIND != 'panel' or window == null or not is_visible_in_tree():
-		return
-	if not (event is InputEventMouseButton) or not event.pressed:
-		return
-	if event.button_index != MOUSE_BUTTON_WHEEL_UP and event.button_index != MOUSE_BUTTON_WHEEL_DOWN:
-		return
-	if content <= room:
-		return
-	var m: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
-	if not Rect2(TAB, 0, W, room).has_point(m):
-		return
-	scroll_to += -72.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 72.0
-	get_viewport().set_input_as_handled()
 
 # Where the entries the list holds end, in this scene's terms: the panel's plate goes down to there.
 func _content_bottom() -> float:
@@ -721,10 +701,9 @@ func _list_count() -> int:
 func _lay_out():
 	match KIND:
 		'panel':
-			_put(el.get('list'), Vector2(TAB, -scroll))
+			_put(el.get('list'), Vector2(TAB, 0))
 			_put(el.get('oob_button'), Vector2(0, 60), Vector2(TAB - 4.0, 220))
-			var bottom: float = max(_content_bottom() + scroll, 40.0)
-			_lay_plate('Panel', Rect2(TAB, 0, W, (min(bottom, room) if room > 0.0 else bottom) + 10.0))
+			_lay_plate('Panel', Rect2(TAB, 0, W, max(content, 40.0) + 10.0))
 		'parent':
 			_put(el.get('unit'), Vector2.ZERO, Vector2(W, 30))
 		'header':
@@ -930,12 +909,15 @@ func _long_bar(r: Rect2, label: String, v: float, colour: Color):
 	_text(mono, '%d%%' % int(round(v * 100.0)), r.position + Vector2(r.size.x, 9), 10, REST, 1.0, 2)
 
 func _draw_panel():
-	# The list's rail, where it is longer than the room.
-	if content > room and room > 0.0:
+	# The rail of the part that scrolls, where it is longer than its room.
+	var l = el.get('list')
+	if l != null and float(l.ScrolledLength) > float(l.ScrolledRoom) + 0.5:
 		var x: float = TAB + W - 7.0
-		draw_rect(Rect2(x, 6, 3, room - 12.0), Color(0, 0, 0, 0.55))
-		var h: float = max((room - 12.0) * room / content, 24.0)
-		var y: float = 6.0 + (room - 12.0 - h) * (scroll / max(content - room, 1.0))
+		var top: float = float(l.ScrolledTop) + 4.0
+		var span: float = float(l.ScrolledRoom) - 8.0
+		draw_rect(Rect2(x, top, 3, span), Color(0, 0, 0, 0.55))
+		var h: float = max(span * float(l.ScrolledRoom) / float(l.ScrolledLength), 24.0)
+		var y: float = top + (span - h) * (scroll / max(float(l.ScrolledLength) - float(l.ScrolledRoom), 1.0))
 		draw_rect(Rect2(x, y, 3, h), Color(0.5, 0.5, 0.54, 0.85))
 		draw_rect(Rect2(x, y, 3, 2), LIT)
 	# The order of battle's tab, down the screen's left edge.
@@ -1474,7 +1456,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = SubResource("GDScript_up")
-metadata/openhoi_size = Vector2(460, 576)
+metadata/openhoi_size = Vector2(460, 4836)
 
 [node name="children_label_bg" type="Control" parent="."]
 layout_mode = 1
