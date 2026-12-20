@@ -378,8 +378,7 @@ func openhoi_ready(w):
 		'OPENHOI_POL_CABINET', 'OPENHOI_POL_PARTIES', 'OPENHOI_POL_WARFARE', 'OPENHOI_POL_OCCUPATION',
 		'OPENHOI_POL_RULING', 'OPENHOI_POL_POPULARITY', 'OPENHOI_POL_ORGANISATION', 'OPENHOI_POL_PARTY',
 		'OPENHOI_POL_CONVOYS', 'OPENHOI_POL_ALLIES', 'OPENHOI_POL_BOMBING', 'OPENHOI_POL_ENACT', 'OPENHOI_POL_APPLY',
-		'OPENHOI_POL_IN_FORCE', 'OPENHOI_POL_NONE_OCCUPIED', 'OPENHOI_POL_LAWS_NOTE', 'OPENHOI_POL_CABINET_NOTE',
-		'OPENHOI_POL_PARTIES_NOTE', 'OPENHOI_POL_WARFARE_NOTE', 'OPENHOI_POL_K_MINISTER', 'OPENHOI_POL_K_LAW',
+		'OPENHOI_POL_IN_FORCE', 'OPENHOI_POL_NONE_OCCUPIED', 'OPENHOI_POL_K_MINISTER', 'OPENHOI_POL_K_LAW',
 		'OPENHOI_POL_K_POLICY', 'OPENHOI_POL_K_PUPPET', 'OPENHOI_POL_K_LIBERATE', 'OPENHOI_POL_CHOOSE',
 		'OPENHOI_POL_VACANT', 'OPENHOI_POL_SELECT', 'OPENHOI_POL_NOT_ALLOWED', 'OPENHOI_POL_EFFECTS'])
 
@@ -784,12 +783,12 @@ func _lay_page():
 func _lay_minister():
 	var w := _list_width()
 	_fit_in(el.get('photo'), Rect2(14, 10, 64, 84))
-	_put(el.get('replace_minister'), Vector2(12, 100), Vector2(68, 22))
+	_put(el.get('replace_minister'), Vector2.ZERO, Vector2(w, CARD_H - 8.0))
 
 func _lay_mrow():
 	var w := _list_width()
 	_fit_in(el.get('photo'), Rect2(16, 12, 64, 86))
-	_put(el.get('replace_minister'), Vector2(w - 14.0 - 120.0, 14.0), Vector2(120, 32))
+	_put(el.get('replace_minister'), Vector2.ZERO, Vector2(w, 106))
 
 func _lay_policy():
 	var w := _list_width()
@@ -1013,13 +1012,13 @@ func _draw_page():
 	_stepper('mode_arrow_left', 'mode_arrow_right', _txt('automation_setting'), words['OPENHOI_DIP_AUTOMATION'])
 	_draw_government()
 	var laws := _laws_rect()
-	_section(laws, '02', words['OPENHOI_POL_LAWS'], words['OPENHOI_POL_LAWS_NOTE'], sweep)
+	_section(laws, '02', words['OPENHOI_POL_LAWS'], '', sweep)
 	_rail('laws_listbox')
 	var cab := _cab_rect()
-	_section(cab, '03', words['OPENHOI_POL_CABINET'], words['OPENHOI_POL_CABINET_NOTE'], sweep)
+	_section(cab, '03', words['OPENHOI_POL_CABINET'], '', sweep)
 	_cab_rail()
 	_draw_parties()
-	_section(_sw_rect(), '05', words['OPENHOI_POL_WARFARE'], words['OPENHOI_POL_WARFARE_NOTE'], sweep)
+	_section(_sw_rect(), '05', words['OPENHOI_POL_WARFARE'], '', sweep)
 	var occ := _occ_rect()
 	_section(occ, '06', words['OPENHOI_POL_OCCUPATION'], '', sweep)
 	_rail('policies_listbox')
@@ -1062,7 +1061,7 @@ func _draw_government():
 
 func _draw_parties():
 	var p := _parties_rect()
-	_section(p, '04', words['OPENHOI_POL_PARTIES'], words['OPENHOI_POL_PARTIES_NOTE'], sweep)
+	_section(p, '04', words['OPENHOI_POL_PARTIES'], '', sweep)
 	var rr := _ring_rect()
 	var c := rr.get_center()
 	var outer := RING / 2.0
@@ -1197,7 +1196,9 @@ func _draw_minister():
 	for line in _wrap(text_font, pers, split - 94.0 - 14.0, 17).slice(0, 2):
 		_text(text_font, line, Vector2(94, 84), 17, MID)
 		break
-	_key_for('replace_minister', '', false, 10)
+	var rs := _st('replace_minister')
+	if rs.get('shown', false):
+		_key(Rect2(12, 100, 68, 22), _plain(rs.get('text', '')).to_upper(), t, rs.get('disabled', false), rs.get('held', false), false, 10)
 	# Every effect, at the right of a hairline.
 	var raw: String = _st('ability').get('text', '')
 	draw_line(Vector2(split, 14), Vector2(split, h - 14.0), Color(1, 1, 1, 0.06), 1.0)
@@ -1221,7 +1222,7 @@ func _draw_mrow():
 	_text(text_font, _clip(text_font, _txt('personality'), room, 16), Vector2(96, 57), 16, MID)
 	_effect_lines(_st('ability').get('text', ''), Vector2(96, 80), Vector2(w - 96.0 - 16.0, 34.0), 14, 16.0, 2)
 	var s := _st('replace_minister')
-	_key(_r('replace_minister'), _plain(s.get('text', '')).to_upper(), t, s.get('disabled', false), s.get('held', false), true, 12)
+	_key(Rect2(w - 14.0 - 120.0, 14.0, 120, 32), _plain(s.get('text', '')).to_upper(), t, s.get('disabled', false), s.get('held', false), true, 12)
 
 # A law group: its name above its law in force, the whole line a key to change it.
 func _draw_law():
