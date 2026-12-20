@@ -1101,7 +1101,8 @@ func _draw_target():
 	_text(mono, _txt('label_active_spies').to_upper(), Vector2(x, t.position.y + 124.0), 9, DIM, 2.0)
 	_text(mono, _plain(sraw), Vector2(x, t.position.y + 158.0), 30, _tone(sraw, WHITE), 0.5)
 	var br := _r('spy_bar')
-	if br.size.x > 0.0:
+	# Its ten cells cut at a corner, so only where each is wider than its cut (a narrow interface leaves the column thin).
+	if br.size.x > 9.0 * 4.0 + 10.0 * 7.0:
 		var level: int = clamp(int(_st('spy_bar').get('frame', 1)) - 1, 0, 10)
 		var pw: float = (br.size.x - 9.0 * 4.0) / 10.0
 		for i in range(10):
