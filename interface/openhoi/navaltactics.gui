@@ -1,66 +1,189 @@
-# The tactic each side of a battle at sea fights by (common/openhoi_naval_tactics.txt). OpenHOI3's enhanced mode
-# hangs openhoi_naval_tactic_l on the attacker's half of the battle window (naval_l_combat_side, interface/combat.gui)
-# and openhoi_naval_tactic_r on the defender's (naval_r_combat_side), at the place given here, measured from the
-# half's upper left corner. Read by OpenHOI3 alone - the original does not open this folder, and its battles at sea
-# have no tactics.
+# The two halves of the window of a battle at sea, as OpenHOI3's enhanced mode draws them: the original's
+# naval_l_combat_side and naval_r_combat_side (interface/combat.gui), with each side's tactic
+# (common/openhoi_naval_tactics.txt) shown as a land battle's halves show theirs. Read by OpenHOI3 alone - the original
+# does not open this folder, and its battles at sea have no tactics - and a window declared here takes the place of the
+# original's of that name in OpenHOI3 alone, so the original's halves stay as they were.
 #
-# tactic_name is the side's tactic by its name (localisation/openhoi/naval_tactics.csv), and its tooltip what the
-# tactic does and what counters it, as on land. A tactic_picture, an iconType of the sprite GFX_empty_tactics as the
-# land halves have it (72 x 52), would be filled with the tactic's picture; none is placed for now, the halves'
-# ship lists taking the room the land halves give theirs. The arrow between the two tactics (combat_attack_indicator)
-# shows at sea too while the game has tactics there.
+# What differs from the original's halves: tactic_name and tactic_picture, at the places and in the sizes the land
+# halves have them (combat_side_l and combat_side_r), so the picture stands beside the arrow between the two tactics
+# (combat_attack_indicator) as on land; and the number of ships and their list moved down by 80 to make room, the list
+# 80 shorter. tactic_name is the side's tactic by its name (localisation/openhoi/naval_tactics.csv), its tooltip what
+# the tactic does and what counters it; tactic_picture is gfx/pictures/tactics/ and the tactic's picture.
 #
-# Without this file the tactics are fought by and not shown.
+# Without this file the original's halves are drawn and the tactics are fought by and not shown.
 guiTypes = {
+	# NAVAL COMBAT LEFT #
 	windowType = {
-		name = "openhoi_naval_tactic_l"
-		backGround = ""
-		# Below the leader's name (y = 20, 16 high) and above the number of ships (ships_label, y = 72), across the
-		# same 160 as both.
-		position = { x = 7 y = 46 }
-		size = { x = 160 y = 18 }
+		name = "naval_l_combat_side"
+		backGround=""
+		position = { x=00 y=263 }
+		size = { x=256 y=320 }
 		moveable = 0
 		dontRender = ""
-		horizontalBorder = ""
-		verticalBorder = ""
+		horizontalBorder= ""
+		verticalBorder= ""
 		fullScreen = no
 
+		iconType =	{
+			name ="tactic_picture"
+			spriteType = "GFX_empty_tactics"
+			position = { x = 72 y = 93 }
+			orientation = "UPPER_LEFT"
+		}
 		textBoxType = {
 			name = "tactic_name"
-			position = { x = 0 y = 0 }
+			position = { x = 14 y = 70 }
 			textureFile = ""
 			font = "Arial12_bold"
-			borderSize = { x = 0 y = 0 }
+			borderSize = {x = 0 y = 0}
 			text = ""
 			maxWidth = 160
 			maxHeight = 16
 			format = centre
-			fixedsize = yes
+		}
+		instantTextBoxType = {
+			name = "ships_label"
+			position = { x = 7 y = 152 }
+			textureFile = ""
+			font = "Arial12_bold_black"
+			borderSize = {x = 0 y = 0}
+			text = "ships_label"
+			maxWidth = 160
+			maxHeight = 32
+			format = centre
+		}
+		listboxType = {
+			name ="ships"
+			position = { x = 0 y = 170 }
+			backGround=""
+			size = { x= 172 y = 415 }
+			orientation = "UPPER_LEFT"
+			spacing = 1
+			scrollbartype = "standardlistbox_slider"
+			borderSize = {x = 0 y = 0}
+		}
+		iconType = {
+			name ="shield"
+			spriteType = "GFX_thinshield"
+			position = { x= 20 y = -39 }
+			orientation = "UPPER_LEFT"
+			rotation = -1.5708
+		}
+		iconType =	{
+			name ="leader_photo"
+			spriteType = "GFX_empty_position"
+			position = { x = 105 y = -32 }
+			orientation = "UPPER_LEFT"
+		}
+		textBoxType = {
+			name = "leader_name"
+			position = { x = 40 y = 20 }
+			textureFile = ""
+			font = "Arial12"
+			borderSize = {x = 0 y = 0}
+			text = ""
+			maxWidth = 160
+			maxHeight = 16
+			format = centre
+		}
+		textBoxType = {
+			name = "positioning"
+			position = { x = 80 y = -5 }
+			textureFile = ""
+			font = "Arial12"
+			borderSize = {x = 0 y = 0}
+			text = ""
+			maxWidth = 160
+			maxHeight = 16
+			format = centre
 		}
 	}
 
+	# NAVAL COMBAT RIGHT #
 	windowType = {
-		name = "openhoi_naval_tactic_r"
-		backGround = ""
-		position = { x = 7 y = 46 }
-		size = { x = 160 y = 18 }
+		name = "naval_r_combat_side"
+		backGround=""
+		position = { x=00 y=263 }
+		size = { x=256 y=320 }
 		moveable = 0
 		dontRender = ""
-		horizontalBorder = ""
-		verticalBorder = ""
+		horizontalBorder= ""
+		verticalBorder= ""
 		fullScreen = no
 
+		iconType =	{
+			name ="tactic_picture"
+			spriteType = "GFX_empty_tactics"
+			position = { x = 38 y = 93 }
+			orientation = "UPPER_LEFT"
+		}
 		textBoxType = {
 			name = "tactic_name"
-			position = { x = 0 y = 0 }
+			position = { x = 13 y = 70 }
 			textureFile = ""
 			font = "Arial12_bold"
-			borderSize = { x = 0 y = 0 }
+			borderSize = {x = 0 y = 0}
+			text = ""
+			maxWidth = 140
+			maxHeight = 18
+			format = centre
+			fixedsize = yes
+		}
+		instantTextBoxType = {
+			name = "ships_label"
+			position = { x = 7 y = 152 }
+			textureFile = ""
+			font = "Arial12_bold_black"
+			borderSize = {x = 0 y = 0}
+			text = "ships_label"
+			maxWidth = 160
+			maxHeight = 32
+			format = centre
+		}
+		listboxType = {
+			name ="ships"
+			position = { x = 0 y = 170 }
+			backGround=""
+			size = { x= 161 y = 415}
+			orientation = "UPPER_LEFT"
+			spacing = 1
+			scrollbartype = "standardlistbox_slider"
+			borderSize = {x = 0 y = 0}
+		}
+		iconType = {
+			name ="shield"
+			spriteType = "GFX_thinshield"
+			position = { x= 20 y = -39 }
+			orientation = "UPPER_LEFT"
+			rotation = -1.5708
+		}
+		iconType =	{
+			name ="leader_photo"
+			spriteType = "GFX_empty_position"
+			position = { x = 105 y = -32 }
+			orientation = "UPPER_LEFT"
+		}
+		textBoxType = {
+			name = "leader_name"
+			position = { x = 40 y = 20 }
+			textureFile = ""
+			font = "Arial12"
+			borderSize = {x = 0 y = 0}
 			text = ""
 			maxWidth = 160
 			maxHeight = 16
 			format = centre
-			fixedsize = yes
+		}
+		textBoxType = {
+			name = "positioning"
+			position = { x = 80 y = -5 }
+			textureFile = ""
+			font = "Arial12"
+			borderSize = {x = 0 y = 0}
+			text = ""
+			maxWidth = 160
+			maxHeight = 16
+			format = centre
 		}
 	}
 }
