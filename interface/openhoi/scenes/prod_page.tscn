@@ -45,8 +45,10 @@ const IND_H := 128.0 + 6.0 * 64.0 + 10.0
 const TILE_H := 48.0
 const TILE_GAP := 6.0
 const ORDERS_H := 172.0
-const NEEDS_H := 290.0
-const CONVOYS_H := 246.0
+const NEEDS_H := 262.0
+# BlackICE's Industry card, between the convoys and the trade (script/openhoi/windows/bice/industry.lua).
+const BICE_H := 146.0
+const CONVOYS_H := 222.0
 const RESOURCES := ['energy', 'metal', 'rm', 'oil', 'supplies', 'fuel', 'money', 'nuke']
 const SLIDER_ICONS := ['slider_icon_upgrades', 'slider_icon_reinf', 'slider_icon_supplies', 'slider_icon_production',
 	'slider_icon_cgoods', 'slider_icon_lendlease']
@@ -424,8 +426,13 @@ func _lay_page():
 	if cl != null:
 		_put(cl, Vector2(cx + 12.0, cy + 82.0))
 		cl.Resize(Vector2(CW - 24.0 - 10.0, CONVOYS_H - 82.0 - 10.0))
+	# 08 BlackICE's Industry, docked by the engine in its node.
+	var bice = get_node_or_null('BiceIndustry')
+	if bice != null:
+		bice.position = Vector2(cx, cy + CONVOYS_H + 12.0)
+		bice.size = Vector2(CW, BICE_H)
 	# 07 Trade: its columns' heads over the list, BlackICE's Trade AI at the foot.
-	var ty := cy + CONVOYS_H + 12.0
+	var ty := cy + CONVOYS_H + 12.0 + (BICE_H + 12.0 if bice != null else 0.0)
 	_put(el.get('trades_label'), Vector2(cx + 20.0, ty + 44.0))
 	# Over the rows' own columns: a row is the list's width, its icons 196 and 110 from its right.
 	var lw := CW - 24.0 - 10.0 - 4.0
@@ -912,7 +919,7 @@ func _page_convoys(cx: float):
 	_rail('convoy_queue')
 
 func _page_trade(cx: float, foot: float):
-	var ty := TOP + NEEDS_H + 12.0 + CONVOYS_H + 12.0
+	var ty := TOP + NEEDS_H + 12.0 + CONVOYS_H + 12.0 + (BICE_H + 12.0 if has_node('BiceIndustry') else 0.0)
 	_section(Rect2(cx, ty, CW, foot - ty), '07', words['OPENHOI_PROD_TRADE'])
 	for n in ['trades_label', 'export_label', 'import_label']:
 		var r := _r(n)
@@ -1669,6 +1676,10 @@ anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = true
 metadata/openhoi_bar = "bare"
+
+[node name="BiceIndustry" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
 
 [node name="domestic_eco_slider_start" type="Control" parent="."]
 layout_mode = 1

@@ -15,6 +15,8 @@ const REST := Color(0.745, 0.76, 0.79)
 const WHITE := Color(0.95, 0.93, 0.89)
 const DIM := Color(0.46, 0.47, 0.51)
 const OFF := Color(0.28, 0.28, 0.31)
+# The width of BlackICE's readouts and key on the rail, left of the keys (make_bice_scenes.py).
+const BICE_W := 196.0
 # Each screen's tab its own hue, as BlackICE's own tabs are (olive, copper, rose, steel, violet, sand), kept faint.
 const TAB_TINTS := [Color(0.56, 0.62, 0.34), Color(0.78, 0.5, 0.3), Color(0.7, 0.42, 0.46),
 	Color(0.42, 0.56, 0.78), Color(0.6, 0.5, 0.8), Color(0.78, 0.72, 0.44)]
@@ -383,6 +385,18 @@ func _lay_out():
 		laid = first.size.x > 0.0
 		if laid:
 			_plate('TabPlate', Rect2(first.position.x - 16.0, 59.0, last.end.x - first.position.x + 40.0, first.end.y - 55.0), Vector4(1, 0, 1, 1), 16.0, 20.0, 2)
+	# BlackICE's readouts and key, docked by the engine in BiceHud: on the rail just left of the keys, as small as the
+	# stocks' wells.
+	var bice = find_child('BiceHud', true, false)
+	if bice != null:
+		var keys := Rect2()
+		for k in KEYS:
+			var kr := _rect(k[0])
+			if kr.size.x > 0.0:
+				keys = kr if keys.size.x == 0.0 else keys.merge(kr)
+		if keys.size.x > 0.0:
+			bice.position = Vector2(keys.position.x - 6.0 - 14.0 - BICE_W, 0.0)
+			bice.size = Vector2(BICE_W, 58.0)
 	if plates.has('Corner'):
 		# The map modes in two rows of eight wider keys over the minimap, where the file lays one row of narrow ones; the
 		# plate flush to the screen's lower right corner, from above them to the screen's edges.

@@ -18,6 +18,8 @@ const H_ORDERS := 330.0
 const ROW_H := 56.0
 const CARD_H := 186.0
 const FORCE_H := 34.0
+# BlackICE's Readiness, at the foot of the left column (script/openhoi/windows/bice/readiness.lua).
+const READY_H := 262.0
 const STANCES := [['land_stance', 'land_stance_icon', 'OPENHOI_TH_LAND'], ['air_stance', 'air_stance_icon', 'OPENHOI_TH_AIR'],
 	['naval_stance', 'naval_stance_icon', 'OPENHOI_TH_NAVAL']]
 
@@ -442,14 +444,19 @@ func _geo() -> Array:
 
 func _ours_rect() -> Rect2:
 	var g := _geo()
-	var h: float = (g[6] - TOP - GAP) * 0.5
+	var h: float = (g[6] - TOP - GAP - (READY_H + GAP if has_node('BiceReadiness') else 0.0)) * 0.5
 	return Rect2(g[0], TOP, g[1], h)
 
 func _allied_rect() -> Rect2:
 	var g := _geo()
 	var o := _ours_rect()
 	var y: float = o.end.y + GAP
-	return Rect2(g[0], y, g[1], g[6] - y)
+	var foot: float = g[6] - (READY_H + GAP if has_node('BiceReadiness') else 0.0)
+	return Rect2(g[0], y, g[1], foot - y)
+
+func _ready_rect() -> Rect2:
+	var g := _geo()
+	return Rect2(g[0], g[6] - READY_H, g[1], READY_H)
 
 func _head_rect() -> Rect2:
 	var g := _geo()
@@ -578,6 +585,12 @@ func _lay_page():
 	var right: float = g[7]
 	_lay_plate('Page', Rect2(-EDGE, -4.0, right + EDGE, _height() + 4.0 + EDGE))
 	_put(el.get('close_button'), Vector2(right - M - 34.0, 20.0), Vector2(34, 34))
+	# 07 BlackICE's Readiness, docked by the engine in its node at the left column's foot.
+	var bice = get_node_or_null('BiceReadiness')
+	if bice != null:
+		var rr := _ready_rect()
+		bice.position = rr.position
+		bice.size = rr.size
 	for pair in [['my_theatres', _ours_rect()], ['allied_theatres', _allied_rect()]]:
 		var l = el.get(pair[0])
 		var r: Rect2 = pair[1]

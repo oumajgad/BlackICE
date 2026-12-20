@@ -1,0 +1,1112 @@
+[gd_scene format=3]
+
+[sub_resource type="GDScript" id="GDScript_bice"]
+script/source = "extends Control
+# The technology screen's research efficiency: drawn by OpenHOI3 from this scene for the window openhoi_bice_research (interface/openhoi/bice.gui), filled by the page
+# script/openhoi/windows/bice/research.lua (written by blackice-art/make_bice_scenes.py - change that, not this). The
+# page hands what it gathered to openhoi_page and is asked to act through window.PageAct; nothing here reads the game.
+
+const KIND := 'research'
+const FOCUS_ORDER := ['ground_forces', 'air_force', 'navy', 'economy', 'science', 'health_and_education', 'natural_resources']
+const TABS := ['OPENHOI_BICE_TAB_RESOURCES', 'OPENHOI_BICE_TAB_TRADE', 'OPENHOI_BICE_TAB_PUPPETS']
+
+var data := {}
+var hits := []          # [Rect2, action, value, tip] laid by the last drawing
+var over := -1          # the hit under the pointer
+var lit := {}           # a hit's light by its action and value, eased
+var tab := 0
+var drag := -1.0        # the payback slider's share while held, else below nought
+var slider_box := Rect2()
+var edits := {}         # the conversion's numbers as typed by the steps, until applied
+var shown_at := 0.0
+var going := false
+var icons := {}
+var resource_page := 0
+var market_choice := ''
+
+const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
+const MONO := 'gfx/fonts/bi_mono.ttf'
+const TEXT := 'gfx/fonts/bi_text.ttf'
+const RED := Color(0.72, 0.09, 0.07)
+const LIT := Color(0.93, 0.16, 0.12)
+const REST := Color(0.745, 0.76, 0.79)
+const WHITE := Color(0.95, 0.93, 0.89)
+const DIM := Color(0.46, 0.47, 0.51)
+const OFF := Color(0.3, 0.3, 0.33)
+const GOOD := Color(0.52, 0.78, 0.46)
+const BAD := Color(0.96, 0.36, 0.28)
+const MID := Color(0.93, 0.74, 0.38)
+const WELL := Color(0.018, 0.018, 0.022, 0.62)
+const TILE := Color(0.07, 0.072, 0.08, 0.92)
+const SLOT := Color(0.012, 0.012, 0.016, 0.9)
+
+var window
+var stencil: FontFile
+var mono: FontFile
+var text_font: FontFile
+var el := {}            # an element's name: the element the engine built in its host here
+var light := {}         # a hoverable's light, nought to one, eased
+var plates := {}
+var words := {}         # this scene's own words, localised once
+var strip := RegEx.new()
+var laid := 0           # frames laid out since shown; laid every frame for a few, then on a new screen size
+var last_view := Vector2.ZERO
+
+func _kit_ready(w, keys: Array):
+	window = w
+	stencil = _font(STENCIL)
+	mono = _font(MONO)
+	text_font = _font(TEXT)
+	strip.compile('§.')
+	var iron = load(window.ModFile('interface/openhoi/scenes/common/hud_iron.gdshader'))
+	for child in get_children():
+		if child is ColorRect and child.has_meta('plate'):
+			var m := ShaderMaterial.new()
+			m.shader = iron
+			child.material = m
+			plates[String(child.name)] = child
+	_words(keys)
+
+# A typeface read from the mod once and kept for every scene after (a list's rows are made by the dozen: each reading
+# its own three files stalled the frame).
+func _font(path: String) -> FontFile:
+	# Kept on the scene tree's root, which is freed before the renderer is: kept on the engine, the typefaces outlived it
+	# and their glyphs' textures were reported leaked as the game quit.
+	var keeper: Node = (Engine.get_main_loop() as SceneTree).root
+	var key := 'bi_font_' + path.get_file().get_basename()
+	if keeper.has_meta(key):
+		return keeper.get_meta(key)
+	var font := FontFile.new()
+	font.load_dynamic_font(window.ModFile(path))
+	keeper.set_meta(key, font)
+	return font
+
+# The scene's words, localised once for every scene after: kept by key.
+func _words(keys: Array):
+	var keeper: Node = (Engine.get_main_loop() as SceneTree).root
+	var kept: Dictionary = keeper.get_meta('bi_words', {})
+	for k in keys:
+		if not kept.has(k):
+			kept[k] = window.Localise(k)
+	keeper.set_meta('bi_words', kept)
+	words = kept
+
+func _collect(n: Node):
+	for child in n.get_children():
+		if child.has_meta('openhoi_element') and child.get_child_count() > 0:
+			el[String(child.name)] = child.get_child(0)
+		elif not child.has_meta('openhoi_element') and child is Control and not (child is ColorRect):
+			_collect(child)
+
+func _ease_lights(delta: float):
+	for n in el:
+		var s := _st(n)
+		var over: bool = s.get('hovered', false) and not s.get('disabled', false) and s.get('shown', false)
+		var to := 1.0 if over else 0.0
+		var v: float = light.get(n, 0.0)
+		light[n] = to if abs(to - v) < 0.003 else v + (to - v) * min(1.0, delta * 12.0)
+
+func _st(n: String) -> Dictionary:
+	var e = el.get(n)
+	if e == null:
+		return {}
+	return window.StateOf(e)
+
+func _txt(n: String) -> String:
+	return _plain(_st(n).get('text', ''))
+
+func _plain(t: String) -> String:
+	return strip.sub(t, '', true).strip_edges()
+
+# Where an element stands, in this scene's coordinates.
+func _r(n: String) -> Rect2:
+	var e = el.get(n)
+	if e == null:
+		return Rect2()
+	return _rect_of(e)
+
+func _rect_of(e: Control) -> Rect2:
+	if not e.is_visible_in_tree():
+		return Rect2()
+	var t: Transform2D = get_global_transform().affine_inverse() * e.get_global_transform()
+	return Rect2(t.origin, e.size * t.get_scale())
+
+# An element moved so that it stands at a point of this scene, sized to fill a rectangle where one is given: its host
+# moved, the element scaled.
+func _put(e, at: Vector2, size := Vector2.ZERO):
+	if e == null:
+		return
+	var host: Control = e.get_parent()
+	if size != Vector2.ZERO and e.size.x > 0.0 and e.size.y > 0.0:
+		e.scale = size / e.size
+	var g: Vector2 = get_global_transform() * at
+	var local: Vector2 = host.get_parent().get_global_transform().affine_inverse() * g
+	host.position = local - e.position
+
+# A picture of the game's own fitted into a box, kept in proportion, about the box's middle.
+func _fit_in(e, box: Rect2):
+	if e == null or e.size.x <= 0.0 or e.size.y <= 0.0:
+		return
+	var k: float = min(box.size.x / e.size.x, box.size.y / e.size.y)
+	_put(e, box.get_center() - e.size * k / 2.0, e.size * k)
+
+# The colour a figure's text asks for by its escapes: the first of red, green or yellow in it, or the base.
+func _tone(raw: String, base: Color) -> Color:
+	var parts := raw.split(char(167))
+	for i in range(1, parts.size()):
+		var c := parts[i].substr(0, 1)
+		if c == 'R':
+			return BAD
+		if c == 'G':
+			return GOOD
+		if c == 'Y' or c == 'O':
+			return MID
+	return base
+
+func _cut(r: Rect2, cut: float) -> PackedVector2Array:
+	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y - cut),
+		Vector2(r.end.x - cut, r.end.y), Vector2(r.position.x, r.end.y)])
+
+func _width(font: Font, s: String, px: int, spacing: float) -> float:
+	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	return w + spacing * max(s.length() - 1, 0)
+
+# The largest size from px down to least at which the text, its letters spaced, fits the room.
+func _fit(font: Font, s: String, room: float, px: int, least: int, spacing := 0.0) -> int:
+	while px > least and _width(font, s, px, spacing) > room:
+		px -= 1
+	return px
+
+# Text with letters spaced, from its left, about its centre or to its right.
+func _text(font: Font, s: String, at: Vector2, px: int, colour: Color, spacing := 0.0, align := 0):
+	var x := at.x
+	if align == 1:
+		x -= _width(font, s, px, spacing) / 2.0
+	elif align == 2:
+		x -= _width(font, s, px, spacing)
+	if spacing == 0.0:
+		draw_string(font, Vector2(x, at.y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, colour)
+		return
+	for ch in s:
+		draw_string(font, Vector2(x, at.y), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, px, colour)
+		x += font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + spacing
+
+# Text cut with an ellipsis to the room it has.
+func _clip(font: Font, s: String, room: float, px: int) -> String:
+	if font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= room:
+		return s
+	var t := s
+	while t.length() > 1 and font.get_string_size(t + '...', HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		t = t.substr(0, t.length() - 1)
+	return t.strip_edges() + '...'
+
+# Lines broken at a width, for a text the scene draws itself.
+func _wrap(font: Font, s: String, room: float, px: int) -> Array:
+	var lines := []
+	for para in s.split(char(10)):
+		var line := ''
+		for word in para.split(' '):
+			var tried: String = word if line == '' else line + ' ' + word
+			if line != '' and font.get_string_size(tried, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+				lines.append(line)
+				line = word
+			else:
+				line = tried
+		lines.append(line)
+	return lines
+
+# The page's plate of iron: from past the screen's left edge to its right, open (in shadow) at its right, cut there.
+func _lay_plate(name: String, r: Rect2):
+	if not plates.has(name):
+		return
+	var p: ColorRect = plates[name]
+	var shadow := 26.0
+	p.position = r.position
+	p.size = r.size + Vector2(shadow, 0)
+	p.material.set_shader_parameter('size', p.size)
+	p.material.set_shader_parameter('open', Vector4(0, 0, 1, 0))
+	p.material.set_shader_parameter('shadow', shadow)
+	p.material.set_shader_parameter('cut', 26.0)
+	p.material.set_shader_parameter('corner', 1.0)
+
+# A section of the page: a well sunk into the iron, its head - a red index in mono and the title in stencil - and a red
+# line under the head, drawn out as the page lands.
+func _section(r: Rect2, index: String, title: String, note := '', sweep := 1.0):
+	draw_colored_polygon(_cut(r, 12.0), WELL)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 2.0)), Color(0, 0, 0, 0.5))
+	draw_line(Vector2(r.position.x, r.end.y), Vector2(r.end.x - 12.0, r.end.y), Color(1, 1, 1, 0.05), 1.0)
+	draw_rect(Rect2(r.position.x, r.position.y + 6.0, 3.0, 22.0), RED)
+	_text(mono, index, Vector2(r.position.x + 12.0, r.position.y + 23.0), 11, Color(LIT, 0.9), 1.0)
+	_text(stencil, title.to_upper(), Vector2(r.position.x + 36.0, r.position.y + 26.0), _fit(stencil, title.to_upper(), r.size.x - 48.0 - (_width(mono, note, 9, 2.0) + 20.0 if note != '' else 0.0), 22, 14, 1.5), WHITE, 1.5)
+	if note != '':
+		_text(mono, note.to_upper(), Vector2(r.end.x - 12.0, r.position.y + 22.0), 9, DIM, 2.0, 2)
+	var y := r.position.y + 34.0
+	var long := (r.size.x - 20.0) * sweep
+	draw_line(Vector2(r.position.x + 10.0, y), Vector2(r.position.x + 10.0 + long, y), Color(1, 1, 1, 0.06), 1.0)
+	draw_line(Vector2(r.position.x + 10.0, y), Vector2(r.position.x + 10.0 + min(long, 56.0), y), RED, 1.0)
+
+# A row's strip: a faint band and a line under it; warmed and marked at its left under the pointer.
+func _strip(r: Rect2, t: float):
+	draw_rect(Rect2(r.position.x, r.end.y - 1.0, r.size.x, 1.0), Color(1, 1, 1, 0.035))
+	if t > 0.01:
+		draw_rect(r, Color(0.16, 0.07, 0.06, 0.45 * t))
+		draw_rect(Rect2(r.position.x, r.position.y + 2.0, 2.0, r.size.y - 4.0), Color(LIT, t))
+
+# A recess sunk into the iron, its upper edge in shadow.
+func _recess(r: Rect2, cut := 6.0, a := 0.9):
+	draw_colored_polygon(_cut(r, cut), Color(SLOT, a))
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 2.0)), Color(0, 0, 0, 0.6))
+
+# A tile standing a little out of its well.
+func _tile(r: Rect2, cut := 7.0):
+	draw_colored_polygon(_cut(r, cut), TILE)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 1.0)), Color(1, 1, 1, 0.06))
+
+# A list's rail drawn where its bare bar takes the mouse, at the list's right edge.
+func _rail(list_name: String):
+	var e = el.get(list_name)
+	if e == null:
+		return
+	var s: Dictionary = window.StateOf(e)
+	if not s.get('scrolls', false):
+		return
+	var r := _rect_of(e)
+	var x := r.end.x + 5.0
+	draw_rect(Rect2(x, r.position.y, 3.0, r.size.y), Color(0, 0, 0, 0.5))
+	var view: float = s.get('view', 1.0)
+	var h: float = max(r.size.y * view, 18.0)
+	var y: float = r.position.y + (r.size.y - h) * float(s.get('value', 0.0))
+	draw_rect(Rect2(x, y, 3.0, h), Color(0.5, 0.5, 0.54, 0.8))
+	draw_rect(Rect2(x, y, 3.0, 2.0), LIT)
+
+# A key of iron with words: lifted and lit from below under the pointer, greyed where it may not be pressed.
+func _key(r: Rect2, label: String, t: float, off: bool, held := false, chosen := false, px := 11):
+	var lift := 1.5 * t - (1.0 if held else 0.0)
+	var k := Rect2(r.position.x, r.position.y - lift, r.size.x, r.size.y)
+	draw_colored_polygon(_cut(Rect2(k.position + Vector2(0, 2.0 + lift), k.size), 5.0), Color(0, 0, 0, 0.35))
+	var base := Color(0.095, 0.097, 0.107, 0.97)
+	if chosen:
+		base = Color(0.17, 0.075, 0.065, 0.98)
+	if off:
+		base = Color(0.06, 0.06, 0.066, 0.9)
+	draw_colored_polygon(_cut(k, 5.0), base.lerp(Color(0.15, 0.1, 0.092, 0.98), t))
+	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.05 * t))
+	if not off:
+		draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 5.0, k.end.y), Color(LIT, (0.9 if chosen else 0.18) + 0.7 * t), 1.0)
+	if label != '':
+		var size := _fit(mono, label, k.size.x - 12.0, px, 7, 1.0)
+		var col := OFF if off else (WHITE if chosen else REST.lerp(WHITE, t))
+		_text(mono, label, Vector2(k.get_center().x, k.get_center().y + size * 0.36), size, col, 1.0, 1)
+
+# A key drawn for a bare button of that name, with its own words or those given.
+func _key_for(n: String, label := '', chosen := false, px := 11):
+	var r := _r(n)
+	if r.size.x <= 0.0:
+		return
+	var s := _st(n)
+	if not s.get('shown', false):
+		return
+	var word: String = label if label != '' else _plain(s.get('text', '')).to_upper()
+	_key(r, word, light.get(n, 0.0), s.get('disabled', false), s.get('held', false), chosen, px)
+
+func _chevron(c: Vector2, pointing: float, colour: Color, w := 2.0):
+	draw_polyline(PackedVector2Array([c + Vector2(-3.0 * pointing, -6.0), c + Vector2(3.0 * pointing, 0.0), c + Vector2(-3.0 * pointing, 6.0)]), colour, w)
+
+func _vchevron(c: Vector2, up: float, colour: Color):
+	draw_polyline(PackedVector2Array([c + Vector2(-5.0, 2.5 * up), c + Vector2(0.0, -2.5 * up), c + Vector2(5.0, 2.5 * up)]), colour, 2.0)
+
+# A switch of iron: a track, red when on, its knob at the side it is set to; its words at its left.
+func _switch(n: String, label_name: String, room: float):
+	var sw := _r(n)
+	if sw.size.x <= 0.0:
+		return
+	var on: bool = _st(n).get('checked', false)
+	var t: float = light.get(n, 0.0)
+	var off: bool = _st(n).get('disabled', false)
+	var track := Rect2(sw.position.x, sw.position.y + 3.0, 40.0, 14.0)
+	draw_rect(track, Color(0.012, 0.012, 0.016, 0.95).lerp(Color(0.2, 0.05, 0.04, 0.95), 1.0 if on else 0.0))
+	draw_rect(track, Color(1, 1, 1, 0.08 + 0.2 * t), false, 1.0)
+	var knob_r := Rect2(track.position.x + (22.0 if on else 2.0), track.position.y + 2.0, 16.0, 10.0)
+	draw_rect(knob_r, OFF if off else (LIT if on else REST.lerp(WHITE, t)))
+	if label_name != '':
+		var word: String = _txt(label_name).to_upper()
+		_text(mono, word, Vector2(track.position.x - 10.0, track.position.y + 11.0), _fit(mono, word, room, 10, 6, 2.0), REST.lerp(WHITE, t), 2.0, 2)
+
+# A small iron key with a minus or a plus, for the steppers.
+func _pm(n: String, plus: bool):
+	var r := _r(n)
+	if r.size.x <= 0.0:
+		return
+	var t: float = light.get(n, 0.0)
+	var s := _st(n)
+	_key(r, '', t, s.get('disabled', false), s.get('held', false))
+	var c := r.get_center() - Vector2(0, 1.5 * t)
+	var col := REST.lerp(WHITE, t)
+	draw_line(c + Vector2(-5, 0), c + Vector2(5, 0), col, 2.0)
+	if plus:
+		draw_line(c + Vector2(0, -5), c + Vector2(0, 5), col, 2.0)
+
+func openhoi_ready(w):
+	_kit_ready(w, ['OPENHOI_BICE_FOCUS', 'OPENHOI_BICE_NO_FOCUS', 'OPENHOI_BICE_TIER', 'OPENHOI_BICE_DAYS',
+		'OPENHOI_BICE_WAR', 'OPENHOI_BICE_ICDAYS', 'OPENHOI_BICE_KEY', 'OPENHOI_BICE_INDUSTRY', 'OPENHOI_BICE_PAYBACK',
+		'OPENHOI_BICE_PER_DAY', 'OPENHOI_BICE_NO_DEBT', 'OPENHOI_BICE_EFFICIENCY', 'OPENHOI_BICE_READINESS',
+		'OPENHOI_BICE_TITLE', 'OPENHOI_BICE_TAB_RESOURCES', 'OPENHOI_BICE_TAB_TRADE', 'OPENHOI_BICE_TAB_PUPPETS',
+		'OPENHOI_BICE_STRATEGIC', 'OPENHOI_BICE_CONVERSION', 'OPENHOI_BICE_SELLING', 'OPENHOI_BICE_STOPPED',
+		'OPENHOI_BICE_BALANCE', 'OPENHOI_BICE_SALES', 'OPENHOI_BICE_BUYS', 'OPENHOI_BICE_OWN', 'OPENHOI_BICE_APPLY',
+		'OPENHOI_BICE_KEEP', 'OPENHOI_BICE_TARGET', 'OPENHOI_BICE_ENERGY', 'OPENHOI_BICE_CRUDE', 'OPENHOI_BICE_OUR_TRADES',
+		'OPENHOI_BICE_MARKET', 'OPENHOI_BICE_NO_TRADES', 'OPENHOI_BICE_EXPIRES', 'OPENHOI_BICE_SPARE', 'OPENHOI_BICE_NO_SPARE',
+		'OPENHOI_BICE_PUPPETS', 'OPENHOI_BICE_NO_PUPPETS', 'OPENHOI_BICE_DECISION', 'OPENHOI_BICE_LOADING',
+		'OPENHOI_BICE_FOCUS_TIP', 'OPENHOI_BICE_NEXT_TIER', 'OPENHOI_BICE_TOP_TIER', 'OPENHOI_BICE_SET_FOCUS',
+		'OPENHOI_BICE_WAR_TIP', 'OPENHOI_BICE_ICDAYS_TIP', 'OPENHOI_BICE_KEY_TIP', 'OPENHOI_BICE_CLOSE',
+		'OPENHOI_BICE_PAYBACK_TIP', 'OPENHOI_BICE_SELL_TIP', 'OPENHOI_BICE_PER_DAY_LABEL', 'OPENHOI_LOBBY_BLACK_ICE'])
+	for k in words:
+		words[k] = String(words[k]).replace('$BR$', char(10))
+	if KIND == 'window':
+		window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if is_visible_in_tree():
+			_shown()
+
+func _ready():
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	set_process(true)
+
+func openhoi_page(d):
+	data = d if d is Dictionary else {}
+	if not data.has('market_key'):
+		return
+	if market_choice == '':
+		market_choice = String(data.get('market_key', ''))
+	queue_redraw()
+
+func _notification(what):
+	if what == NOTIFICATION_VISIBILITY_CHANGED and KIND == 'window' and is_visible_in_tree():
+		_shown()
+
+func _shown():
+	shown_at = 0.0
+	going = false
+	modulate.a = 0.0
+
+func _process(delta):
+	if window == null:
+		return
+	if KIND == 'window':
+		shown_at = min(shown_at + delta, 1.0)
+		var e := 1.0 - pow(1.0 - min(shown_at / 0.22, 1.0), 3.0)
+		modulate.a = max(0.0, modulate.a - delta / 0.14) if going else e
+		var box := _box()
+		pivot_offset = box.get_center()
+		scale = Vector2.ONE * (0.97 + 0.03 * e)
+	var mouse := get_local_mouse_position()
+	var now := -1
+	if get_global_rect().has_point(get_global_mouse_position()) or KIND == 'window':
+		for i in range(hits.size()):
+			if hits[i][0].has_point(mouse):
+				now = i
+	if now != over:
+		over = now
+		window.SetTip(str(hits[over][3]) if over >= 0 else '')
+	var moving := false
+	for i in range(hits.size()):
+		var id: String = str(hits[i][1]) + '|' + str(hits[i][2])
+		var to := 1.0 if i == over else 0.0
+		var v: float = lit.get(id, 0.0)
+		var n := to if abs(to - v) < 0.01 else v + (to - v) * minf(1.0, delta * 14.0)
+		if n != v:
+			moving = true
+		lit[id] = n
+	if drag >= 0.0:
+		var share: float = clamp((mouse.x - slider_box.position.x) / max(slider_box.size.x, 1.0), 0.0, 1.0)
+		drag = share
+		moving = true
+	if moving or KIND == 'window' or laid < 3:
+		laid += 1
+		queue_redraw()
+
+# Only what is drawn to be pressed takes the mouse: a docked readout leaves the rest of its node to what lies under it.
+func _has_point(point: Vector2) -> bool:
+	if KIND == 'window':
+		return true
+	for h in hits:
+		if h[0].has_point(point):
+			return true
+	return false
+
+# A list as the page gave it: an empty Lua table comes as an empty object, which is no list.
+func _arr(v) -> Array:
+	return v if v is Array else []
+
+func _lit(action: String, value) -> float:
+	return lit.get(action + '|' + str(value), 0.0)
+
+func _hit(r: Rect2, action: String, value = '', tip := ''):
+	hits.append([r, action, value, tip])
+
+func _gui_input(ev):
+	if not (ev is InputEventMouseButton) or ev.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var at: Vector2 = ev.position
+	if ev.pressed:
+		# The topmost first: what was drawn last over what was drawn before it.
+		for i in range(hits.size() - 1, -1, -1):
+			var h: Array = hits[i]
+			if h[0].has_point(at):
+				if String(h[1]) == 'payback':
+					slider_box = h[0]
+					drag = clamp((at.x - h[0].position.x) / max(h[0].size.x, 1.0), 0.0, 1.0)
+				else:
+					_press(String(h[1]), h[2])
+				accept_event()
+				return
+	elif drag >= 0.0:
+		var d: Dictionary = data.get('icdays', {})
+		var least: float = d.get('least', 20.0)
+		var most: float = d.get('most', 90.0)
+		var want := roundi(least + drag * (most - least))
+		drag = -1.0
+		window.PageAct('investment', want)
+		window.PlaySound('click')
+		accept_event()
+
+func _press(action: String, value):
+	if action == 'none':
+		return
+	window.PlaySound('click')
+	match action:
+		'screen': window.OpenScreen(String(value).split('_')[0])
+		'bice': window.TogglePage('bice/window')
+		'focus': window.PageAct('focus', value)
+		'tab': tab = int(value)
+		'close': _close()
+		'sell': window.PageAct('sell', value)
+		'market':
+			market_choice = String(value)
+			window.PageAct('market', value)
+		'puppet': window.PageAct('puppet', value)
+		'decision': window.PageAct('puppet_decision', value)
+		'own', 'step', 'apply': _conversion(action, String(value))
+	queue_redraw()
+
+func _close():
+	going = true
+	await get_tree().create_timer(0.14).timeout
+	window.TogglePage('bice/window')
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Drawing.
+
+func _draw():
+	hits.clear()
+	if window == null or stencil == null:
+		return
+	match KIND:
+		'hud': _draw_hud()
+		'focus': _draw_focus()
+		'industry': _draw_industry()
+		'research': _draw_research()
+		'readiness': _draw_readiness()
+		'window': _draw_window()
+
+func _fig(v: float, decimals := 1) -> String:
+	var s := ('%.' + str(decimals) + 'f') % v
+	return s
+
+func _signed(v: float, decimals := 1) -> String:
+	return ('+' if v >= 0.0 else '') + _fig(v, decimals)
+
+# The focuses' signs, drawn in code: a helmet, a plane, an anchor, a gear, a flask, a cross, a pick.
+func _focus_sign(key: String, c: Vector2, r: float, col: Color):
+	var w: float = maxf(1.5, r * 0.16)
+	match key:
+		'ground_forces':
+			draw_arc(c + Vector2(0, r * 0.25), r * 0.8, PI, TAU, 16, col, w)
+			draw_line(c + Vector2(-r, r * 0.25), c + Vector2(r, r * 0.25), col, w)
+			draw_line(c + Vector2(-r * 0.4, r * 0.25), c + Vector2(-r * 0.25, r * 0.75), col, w)
+		'air_force':
+			draw_line(c + Vector2(0, -r), c + Vector2(0, r), col, w)
+			draw_line(c + Vector2(-r, -r * 0.05), c + Vector2(r, -r * 0.05), col, w)
+			draw_line(c + Vector2(-r * 0.45, r * 0.75), c + Vector2(r * 0.45, r * 0.75), col, w)
+		'navy':
+			draw_line(c + Vector2(0, -r * 0.6), c + Vector2(0, r), col, w)
+			draw_arc(c + Vector2(0, -r * 0.78), r * 0.2, 0.0, TAU, 10, col, w)
+			draw_line(c + Vector2(-r * 0.45, -r * 0.25), c + Vector2(r * 0.45, -r * 0.25), col, w)
+			draw_arc(c + Vector2(0, r * 0.2), r * 0.8, 0.2, PI - 0.2, 12, col, w)
+		'economy':
+			draw_arc(c, r * 0.55, 0.0, TAU, 18, col, w)
+			for i in range(8):
+				var a := i * TAU / 8.0
+				draw_line(c + Vector2(cos(a), sin(a)) * r * 0.62, c + Vector2(cos(a), sin(a)) * r, col, w + 0.5)
+		'science':
+			var pts := PackedVector2Array([c + Vector2(-r * 0.22, -r), c + Vector2(-r * 0.22, -r * 0.2), c + Vector2(-r * 0.8, r * 0.85),
+				c + Vector2(r * 0.8, r * 0.85), c + Vector2(r * 0.22, -r * 0.2), c + Vector2(r * 0.22, -r)])
+			draw_polyline(pts, col, w)
+			draw_line(c + Vector2(-r * 0.5, r * 0.3), c + Vector2(r * 0.5, r * 0.3), Color(col, 0.6), w)
+		'health_and_education':
+			draw_rect(Rect2(c + Vector2(-r * 0.22, -r * 0.85), Vector2(r * 0.44, r * 1.7)), col)
+			draw_rect(Rect2(c + Vector2(-r * 0.85, -r * 0.22), Vector2(r * 1.7, r * 0.44)), col)
+		_:
+			draw_line(c + Vector2(-r * 0.7, r * 0.9), c + Vector2(r * 0.4, -r * 0.3), col, w)
+			draw_arc(c + Vector2(r * 0.2, -r * 0.1), r * 0.75, -PI * 0.95, -PI * 0.1, 12, col, w + 0.5)
+
+# BlackICE's sign: an ice crystal, six arms with a barb on each.
+func _crystal(c: Vector2, r: float, col: Color):
+	for i in range(3):
+		var a := i * PI / 3.0 + PI / 2.0
+		var d := Vector2(cos(a), sin(a))
+		draw_line(c - d * r, c + d * r, col, 1.6)
+		for s in [-1.0, 1.0]:
+			var sg: float = s
+			var tip: Vector2 = c + d * r * 0.62 * sg
+			var side: Vector2 = d.orthogonal() * r * 0.24
+			draw_line(tip, tip + d * r * 0.22 * sg + side, col, 1.3)
+			draw_line(tip, tip + d * r * 0.22 * sg - side, col, 1.3)
+
+func _pips(at: Vector2, tier: int, of: int, col: Color):
+	for i in range(of):
+		var p := at + Vector2(i * 9.0, 0)
+		var on := i < tier
+		var d := PackedVector2Array([p + Vector2(0, -3.5), p + Vector2(3.5, 0), p + Vector2(0, 3.5), p + Vector2(-3.5, 0)])
+		if on:
+			draw_colored_polygon(d, col)
+		else:
+			d.append(d[0])
+			draw_polyline(d, Color(col, 0.45), 1.0)
+
+func _roman(n: int) -> String:
+	return ['0', 'I', 'II', 'III', 'IV', 'V'][clamp(n, 0, 5)]
+
+func _focus_tip(row: Dictionary) -> String:
+	var lines := []
+	lines.append(String(row.get('name', '')))
+	var tier: int = row.get('tier', 0)
+	var days: int = row.get('days', 0)
+	lines.append(words['OPENHOI_BICE_TIER'] + ' ' + _roman(tier) + '  -  ' + str(days) + ' ' + words['OPENHOI_BICE_DAYS'])
+	var next: int = row.get('next', 0)
+	if next > 0:
+		lines.append(words['OPENHOI_BICE_NEXT_TIER'].replace('$DAYS$', str(next - days)))
+	else:
+		lines.append(words['OPENHOI_BICE_TOP_TIER'])
+	var tiers: Array = _arr(row.get('effects'))
+	for t in range(tiers.size()):
+		var fx: Array = _arr(tiers[t])
+		if fx.is_empty():
+			continue
+		lines.append('')
+		lines.append(('§G' if t < tier else '§Y') + words['OPENHOI_BICE_TIER'] + ' ' + _roman(t + 1) + '§W')
+		for e in fx:
+			lines.append('  ' + String(e.get('label', '')) + ' ' + String(e.get('value', '')))
+	if not row.get('active', false):
+		lines.append('')
+		lines.append(words['OPENHOI_BICE_SET_FOCUS'])
+	return char(10).join(lines)
+
+# ----------------------------------------------------------------------------------------------------------- the top bar
+func _draw_hud():
+	var w := size.x
+	if data.is_empty():
+		return
+	# On the rail left of the keys, laid from the right: the BICE key, then a well of two rows as the stocks' are - the
+	# focus's sign, tier and days over the war exhaustion - and the IC days owed beside it where any are. Signs and
+	# figures only; what each means is in its tooltip.
+	var ic: Dictionary = data.get('icdays', {})
+	var left: float = ic.get('left', 0.0)
+	var kr := Rect2(w - 44.0, 6.0, 42.0, 46.0)
+	var wide := 100.0 + (70.0 if left > 0.0 else 0.0)
+	var well := Rect2(kr.position.x - 8.0 - wide, 4.0, wide, 50.0)
+	draw_colored_polygon(_cut(well, 6.0), Color(0.016, 0.016, 0.02, 0.78))
+	draw_rect(Rect2(well.position, Vector2(well.size.x, 2.0)), Color(0, 0, 0, 0.55))
+	draw_line(Vector2(well.position.x, well.end.y), Vector2(well.end.x - 6.0, well.end.y), Color(1, 1, 1, 0.05), 1.0)
+	var x := well.position.x
+	# The focus: its sign, its tier as pips, its days.
+	var fr := Rect2(x, well.position.y, 100.0, 25.0)
+	var f: Dictionary = data.get('focus', {})
+	var t := _lit('screen', 'politics_f')
+	if t > 0.01:
+		draw_rect(fr.grow(-2.0), Color(0.16, 0.07, 0.06, 0.4 * t))
+	if f.is_empty():
+		draw_arc(Vector2(x + 14.0, fr.get_center().y), 6.0, 0.0, TAU, 14, OFF.lerp(REST, t), 1.5)
+		draw_line(Vector2(x + 10.0, fr.get_center().y + 4.0), Vector2(x + 18.0, fr.get_center().y - 4.0), OFF.lerp(REST, t), 1.5)
+		_text(mono, '-', Vector2(fr.end.x - 8.0, fr.position.y + 18.0), 12, OFF.lerp(REST, t), 0.5, 2)
+	else:
+		var tier: int = f.get('tier', 0)
+		var hue := MID if tier > 0 else REST
+		_focus_sign(String(f.get('key', '')), Vector2(x + 14.0, fr.get_center().y), 7.0, hue.lerp(WHITE, t))
+		_pips(Vector2(x + 30.0, fr.get_center().y), tier, 3, hue)
+		_text(mono, str(int(f.get('days', 0))) + 'D', Vector2(fr.end.x - 8.0, fr.position.y + 18.0), 12, REST.lerp(WHITE, t), 0.5, 2)
+	_hit(fr, 'screen', 'politics_f', _focus_tip(_active_row(f)) if not f.is_empty() else words['OPENHOI_BICE_NO_FOCUS'])
+	# The war exhaustion: crossed swords and its figure.
+	var wr := Rect2(x, fr.end.y, 100.0, well.end.y - fr.end.y)
+	var war: Dictionary = data.get('war', {})
+	var now: float = war.get('now', 0.0)
+	var monthly: float = war.get('monthly', 0.0)
+	var tw := _lit('screen', 'politics_w')
+	if tw > 0.01:
+		draw_rect(wr.grow(-2.0), Color(0.16, 0.07, 0.06, 0.4 * tw))
+	var sc := Vector2(x + 14.0, wr.get_center().y)
+	var swc := (BAD if monthly > 0.0 else DIM).lerp(WHITE, tw * 0.5)
+	draw_line(sc + Vector2(-6, 6), sc + Vector2(6, -6), swc, 1.6)
+	draw_line(sc + Vector2(-6, -6), sc + Vector2(6, 6), swc, 1.6)
+	draw_line(sc + Vector2(-6, 1), sc + Vector2(-1, 6), swc, 1.6)
+	draw_line(sc + Vector2(6, 1), sc + Vector2(1, 6), swc, 1.6)
+	_text(mono, _short(now), Vector2(wr.end.x - 8.0, wr.position.y + 18.0), 12, (MID if now > 0.0 else REST).lerp(WHITE, tw * 0.5), 0.5, 2)
+	_hit(wr, 'screen', 'politics_w', words['OPENHOI_BICE_WAR_TIP'].replace('$NOW$', _fig(now)).replace('$MONTH$', _signed(monthly)))
+	# The IC days owed, where any are: a gear and the figure.
+	if left > 0.0:
+		var ir := Rect2(x + 100.0, well.position.y, 70.0, well.size.y)
+		draw_line(Vector2(ir.position.x, ir.position.y + 8.0), Vector2(ir.position.x, ir.end.y - 8.0), Color(1, 1, 1, 0.05), 1.0)
+		var ti := _lit('screen', 'production')
+		if ti > 0.01:
+			draw_rect(ir.grow(-2.0), Color(0.16, 0.07, 0.06, 0.4 * ti))
+		_focus_sign('economy', Vector2(ir.get_center().x, ir.position.y + 13.0), 7.0, MID.lerp(WHITE, ti))
+		_text(mono, _short(left), Vector2(ir.get_center().x, ir.end.y - 8.0), 12, MID.lerp(WHITE, ti * 0.5), 0.5, 1)
+		_hit(ir, 'screen', 'production', words['OPENHOI_BICE_ICDAYS_TIP'].replace('$LEFT$', _fig(left, 0)).replace('$DAILY$', _fig(ic.get('daily', 0.0), 0)).replace('$SHARE$', str(int(ic.get('investment', 0)))))
+	# The key, with BlackICE's emblem.
+	var tk := _lit('bice', '')
+	var k := Rect2(kr.position.x, kr.position.y - 2.0 * tk, kr.size.x, kr.size.y)
+	draw_colored_polygon(_cut(Rect2(k.position + Vector2(0, 2.0), k.size), 7.0), Color(0, 0, 0, 0.35))
+	draw_colored_polygon(_cut(k, 7.0), Color(0.1, 0.102, 0.112, 0.97).lerp(Color(0.15, 0.105, 0.095, 0.98), tk))
+	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.07 + 0.05 * tk))
+	draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 7.0, k.end.y), Color(LIT, 0.25 + 0.7 * tk), 1.0)
+	_emblem(k.get_center(), 1.0, tk)
+	_hit(kr, 'bice', '', words['OPENHOI_BICE_KEY_TIP'])
+
+# BlackICE's emblem, after the mod's own: a red frame of two brackets, an eagle with its wings spread over it, ICE
+# across its foot - drawn, so it stays sharp at every size.
+func _emblem(c: Vector2, s: float, t: float):
+	var red := RED.lerp(LIT, t)
+	# The frame: a bracket either side, its ends turned in.
+	for side in [-1.0, 1.0]:
+		var sd: float = side
+		var bx := c.x + sd * 15.0 * s
+		draw_rect(Rect2(Vector2(bx - 2.0 * s, c.y - 16.0 * s), Vector2(4.0 * s, 32.0 * s)), red)
+		for yy in [-16.0, 13.0]:
+			var y0: float = yy
+			draw_rect(Rect2(Vector2(min(bx, bx - sd * 6.0 * s) - (0.0 if sd < 0.0 else 0.0), c.y + y0 * s), Vector2(6.0 * s + 2.0 * s, 3.0 * s)), red)
+	# The eagle: its wings in fanned feathers, a body and a head turned to the left.
+	var ink := REST.lerp(WHITE, 0.3 + 0.7 * t)
+	for side in [-1.0, 1.0]:
+		var sd2: float = side
+		for i in range(4):
+			var from := c + Vector2(sd2 * 2.5 * s, (-6.0 + i * 2.2) * s)
+			var to := c + Vector2(sd2 * (13.0 - i * 1.2) * s, (-11.0 + i * 3.6) * s)
+			draw_line(from, to, ink, 1.6 * s)
+	draw_rect(Rect2(c + Vector2(-2.0, -7.0) * s, Vector2(4.0, 10.0) * s), ink)
+	draw_circle(c + Vector2(0.0, -10.0) * s, 2.6 * s, ink)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-2.0, -10.5) * s, c + Vector2(-5.5, -9.0) * s, c + Vector2(-2.0, -8.5) * s]), ink)
+	# ICE across its foot.
+	_text(stencil, 'ICE', Vector2(c.x, c.y + 12.0 * s), int(10.0 * s), WHITE, 0.5, 1)
+
+# A large figure shortened: 16827.5 as 16.8K.
+func _short(v: float) -> String:
+	if absf(v) >= 10000.0:
+		return _fig(v / 1000.0, 1) + 'K'
+	if absf(v) >= 1000.0:
+		return _fig(v, 0)
+	return _fig(v, 1)
+
+func _active_row(f: Dictionary) -> Dictionary:
+	var row := f.duplicate()
+	row['active'] = true
+	row['effects'] = []
+	return row
+
+# ----------------------------------------------------------------------------------------------- the politics' focus card
+func _draw_focus():
+	var r := Rect2(Vector2.ZERO, size)
+	var rows: Array = _arr(data.get('rows'))
+	var active: Dictionary = {}
+	for row in rows:
+		if row.get('active', false):
+			active = row
+	var note := ''
+	if not active.is_empty():
+		note = words['OPENHOI_BICE_TIER'] + ' ' + _roman(active.get('tier', 0)) + '  ' + str(int(active.get('days', 0))) + ' ' + words['OPENHOI_BICE_DAYS']
+	_section(r, '07', words['OPENHOI_BICE_FOCUS'], note)
+	if rows.is_empty():
+		_text(text_font, words['OPENHOI_BICE_LOADING'], Vector2(14.0, 70.0), 15, DIM)
+		return
+	var gap := 6.0
+	var tw := (r.size.x - 24.0 - gap * 6.0) / 7.0
+	var th := 62.0
+	var y := 46.0
+	var shown_row: Dictionary = active
+	for key in FOCUS_ORDER:
+		for row in rows:
+			if String(row.get('key', '')) != key:
+				continue
+			var i := FOCUS_ORDER.find(key)
+			var tr := Rect2(12.0 + i * (tw + gap), y, tw, th)
+			var t := _lit('focus', int(row.get('index', 0)))
+			if t > 0.5:
+				shown_row = row
+			var on: bool = row.get('active', false)
+			var lift := 2.0 * t
+			var k := Rect2(tr.position.x, tr.position.y - lift, tr.size.x, tr.size.y)
+			draw_colored_polygon(_cut(Rect2(k.position + Vector2(0, 2.0 + lift), k.size), 6.0), Color(0, 0, 0, 0.35))
+			var base := Color(0.17, 0.075, 0.065, 0.98) if on else Color(0.075, 0.077, 0.087, 0.95)
+			draw_colored_polygon(_cut(k, 6.0), base.lerp(Color(0.15, 0.1, 0.092, 0.98), t * 0.7))
+			draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.05 * t))
+			draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 6.0, k.end.y), Color(LIT, (0.95 if on else 0.15) + 0.6 * t), 1.0)
+			var tier: int = row.get('tier', 0)
+			var col := WHITE if on else (MID if tier > 0 else REST).lerp(WHITE, t)
+			_focus_sign(key, Vector2(k.get_center().x, k.position.y + 24.0), 12.0, col)
+			_pips(Vector2(k.get_center().x - 9.0, k.end.y - 13.0), tier, 3, MID if tier > 0 else DIM)
+			_hit(tr, 'focus', int(row.get('index', 0)), _focus_tip(row))
+	# The focus shown: the one under the pointer, else the active one - its name, and its way to the next tier.
+	var ny := y + th + 22.0
+	if shown_row.is_empty():
+		_text(mono, words['OPENHOI_BICE_NO_FOCUS'].to_upper(), Vector2(14.0, ny), 12, DIM, 1.5)
+		return
+	var name: String = String(shown_row.get('name', '')).to_upper()
+	_text(stencil, name, Vector2(14.0, ny + 4.0), _fit(stencil, name, r.size.x - 160.0, 18, 12, 1.0), WHITE if shown_row.get('active', false) else REST, 1.0)
+	var days: int = shown_row.get('days', 0)
+	var next: int = shown_row.get('next', 0)
+	var tiers: Array = _arr(data.get('tiers'))
+	var label: String = (str(days) + ' / ' + str(next) + ' ' + words['OPENHOI_BICE_DAYS']) if next > 0 else String(words['OPENHOI_BICE_TOP_TIER'])
+	_text(mono, label.to_upper(), Vector2(r.size.x - 14.0, ny + 2.0), 10, DIM, 1.0, 2)
+	var bar := Rect2(14.0, ny + 14.0, r.size.x - 28.0, 6.0)
+	_recess(bar.grow(2.0), 3.0, 0.8)
+	var most: float = float(tiers[tiers.size() - 1]) if tiers.size() > 0 else 720.0
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clamp(days / most, 0.0, 1.0), bar.size.y)), Color(MID if shown_row.get('active', false) else REST, 0.85))
+	for d in tiers:
+		var x: float = bar.position.x + bar.size.x * clamp(float(d) / most, 0.0, 1.0)
+		draw_line(Vector2(x, bar.position.y - 3.0), Vector2(x, bar.end.y + 3.0), Color(WHITE, 0.5), 1.0)
+
+# --------------------------------------------------------------------------------------------- the production's industry
+func _draw_industry():
+	var r := Rect2(Vector2.ZERO, size)
+	_section(r, '08', words['OPENHOI_BICE_INDUSTRY'])
+	var ic: Dictionary = data.get('icdays', {})
+	# The debt, and the payback's slider.
+	var left: float = ic.get('left', 0.0)
+	var box := Rect2(12.0, 42.0, 128.0, 48.0)
+	_recess(box, 6.0, 0.85)
+	_text(mono, words['OPENHOI_BICE_ICDAYS'].to_upper(), Vector2(box.position.x + 10.0, box.position.y + 15.0), 8, DIM, 1.5)
+	if left > 0.0:
+		_text(mono, _fig(left, 0), Vector2(box.position.x + 10.0, box.position.y + 39.0), 20, MID, 0.5)
+	else:
+		_text(mono, words['OPENHOI_BICE_NO_DEBT'].to_upper(), Vector2(box.position.x + 10.0, box.position.y + 37.0), 11, GOOD, 1.0)
+	var least: float = ic.get('least', 20.0)
+	var most: float = ic.get('most', 90.0)
+	var share: float = clamp((float(ic.get('investment', least)) - least) / max(most - least, 1.0), 0.0, 1.0)
+	if drag >= 0.0:
+		share = drag
+	var want := roundi(least + share * (most - least))
+	var sx := box.end.x + 16.0
+	var sw := r.size.x - sx - 14.0
+	var t := 1.0 if drag >= 0.0 else _lit('payback', '')
+	_text(mono, words['OPENHOI_BICE_PAYBACK'].to_upper(), Vector2(sx, 58.0), 9, DIM.lerp(REST, t), 1.5)
+	_text(mono, str(want) + '%', Vector2(r.size.x - 14.0, 58.0), 13, WHITE, 0.5, 2)
+	var groove := Rect2(sx, 70.0, sw, 6.0)
+	_recess(groove.grow(2.0), 3.0, 0.85)
+	draw_rect(Rect2(groove.position, Vector2(groove.size.x * share, groove.size.y)), Color(RED, 0.9))
+	var kx := groove.position.x + groove.size.x * share
+	draw_colored_polygon(_cut(Rect2(kx - 6.0, 63.0 - 1.5 * t, 12.0, 20.0), 3.0), Color(0.16, 0.16, 0.18).lerp(Color(0.26, 0.2, 0.18), t))
+	draw_line(Vector2(kx, 66.0 - 1.5 * t), Vector2(kx, 80.0 - 1.5 * t), Color(LIT, 0.6 + 0.4 * t), 1.0)
+	var daily: float = float(ic.get('base', 0.0)) * want / 100.0
+	_text(mono, (words['OPENHOI_BICE_PER_DAY'].replace('$N$', _fig(daily, 0))).to_upper(), Vector2(sx, 90.0), 9, DIM, 1.0)
+	_hit(Rect2(sx - 6.0, 60.0, sw + 12.0, 26.0), 'payback', '', words['OPENHOI_BICE_PAYBACK_TIP'])
+	# The figures.
+	var figs: Array = _arr(data.get('figures'))
+	var n: int = maxi(figs.size(), 1)
+	var gap := 6.0
+	var fw := (r.size.x - 24.0 - gap * (n - 1)) / n
+	for i in range(figs.size()):
+		var row: Dictionary = figs[i]
+		var tr := Rect2(12.0 + i * (fw + gap), 100.0, fw, r.size.y - 100.0 - 10.0)
+		_tile(tr, 5.0)
+		var label: String = String(row.get('label', '')).to_upper()
+		_text(mono, label, Vector2(tr.position.x + 7.0, tr.position.y + 12.0), _fit(mono, label, fw - 12.0, 8, 6, 1.0), DIM, 1.0)
+		var v: String = String(row.get('value', ''))
+		_text(mono, v, Vector2(tr.position.x + 7.0, tr.end.y - 6.0), _fit(mono, v, fw - 12.0, 14, 9, 0.5), WHITE, 0.5)
+
+# -------------------------------------------------------------------------------------------- the technology's efficiency
+func _draw_research():
+	var r := Rect2(Vector2.ZERO, size)
+	_recess(r, 5.0, 0.7)
+	_text(mono, words['OPENHOI_BICE_EFFICIENCY'].to_upper(), Vector2(10.0, r.size.y * 0.5 + 4.0), 9, DIM, 1.5)
+	if data.has('text'):
+		var v := String(data.get('text', ''))
+		var e: float = data.get('efficiency', 1.0)
+		_text(mono, v, Vector2(r.size.x - 10.0, r.size.y * 0.5 + 6.0), 15, GOOD if e > 1.0 else (MID if e < 1.0 else WHITE), 0.5, 2)
+
+# --------------------------------------------------------------------------------------------- the theatres' readiness
+func _draw_readiness():
+	var r := Rect2(Vector2.ZERO, size)
+	_section(r, '07', words['OPENHOI_BICE_READINESS'])
+	var rows: Array = _arr(data.get('rows'))
+	if rows.is_empty():
+		_text(text_font, words['OPENHOI_BICE_LOADING'], Vector2(14.0, 70.0), 15, DIM)
+		return
+	var rh: float = min(32.0, (r.size.y - 52.0) / rows.size())
+	for i in range(rows.size()):
+		var row: Dictionary = rows[i]
+		var y := 46.0 + i * rh
+		var sr := Rect2(10.0, y, r.size.x - 20.0, rh)
+		draw_rect(Rect2(sr.position.x, sr.end.y - 1.0, sr.size.x, 1.0), Color(1, 1, 1, 0.035))
+		_text(text_font, String(row.get('label', '')), Vector2(sr.position.x + 6.0, sr.position.y + rh * 0.5 + 6.0), 15, REST)
+		_text(mono, String(row.get('value', '')), Vector2(sr.end.x - 6.0, sr.position.y + rh * 0.5 + 6.0), 15, WHITE, 0.5, 2)
+
+# ------------------------------------------------------------------------------------------------- the BlackICE window
+func _box() -> Rect2:
+	var w: float = min(1180.0, size.x - 80.0)
+	var h: float = min(760.0, size.y - 140.0)
+	return Rect2((size.x - w) * 0.5, (size.y - h) * 0.5 + 20.0, w, h)
+
+func _draw_window():
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))
+	var b := _box()
+	_hit(Rect2(Vector2.ZERO, size), 'none', '', '')
+	draw_colored_polygon(_cut(Rect2(b.position + Vector2(0, 8), b.size), 16.0), Color(0, 0, 0, 0.5))
+	draw_colored_polygon(_cut(b, 16.0), Color(0.035, 0.036, 0.042, 0.97))
+	draw_rect(Rect2(b.position, Vector2(b.size.x, 2.0)), Color(RED, 0.9))
+	_emblem(b.position + Vector2(34.0, 44.0), 1.4, 0.0)
+	_text(mono, String(words.get('OPENHOI_LOBBY_BLACK_ICE', 'Black Ice')).to_upper(), Vector2(b.position.x + 62.0, b.position.y + 26.0), 9, DIM, 3.0)
+	_text(stencil, words['OPENHOI_BICE_TITLE'].to_upper(), Vector2(b.position.x + 62.0, b.position.y + 58.0), 34, WHITE, 2.0)
+	# The tabs.
+	var tx := b.position.x + 420.0
+	for i in range(TABS.size()):
+		var label: String = words[TABS[i]].to_upper()
+		var lw := _width(stencil, label, 18, 1.5) + 28.0
+		var tr := Rect2(tx, b.position.y + 26.0, lw, 36.0)
+		var t := _lit('tab', i)
+		var on := i == tab
+		_text(stencil, label, Vector2(tr.position.x + 14.0, tr.position.y + 25.0), 18, WHITE if on else REST.lerp(WHITE, t), 1.5)
+		if on or t > 0.01:
+			draw_rect(Rect2(tr.position.x + 14.0, tr.end.y - 3.0, lw - 28.0, 2.0), Color(LIT, 1.0 if on else 0.6 * t))
+		_hit(tr, 'tab', i)
+		tx += lw + 6.0
+	var cr := Rect2(b.end.x - 52.0, b.position.y + 22.0, 36.0, 36.0)
+	var tc := _lit('close', '')
+	_key(cr, '', tc, false)
+	draw_line(cr.get_center() + Vector2(-7, -7), cr.get_center() + Vector2(7, 7), REST.lerp(WHITE, tc), 2.0)
+	draw_line(cr.get_center() + Vector2(7, -7), cr.get_center() + Vector2(-7, 7), REST.lerp(WHITE, tc), 2.0)
+	_hit(cr, 'close', '', words['OPENHOI_BICE_CLOSE'])
+	var page := Rect2(b.position.x + 18.0, b.position.y + 84.0, b.size.x - 36.0, b.size.y - 102.0)
+	if not data.has('market_key'):
+		_text(text_font, words['OPENHOI_BICE_LOADING'], page.position + Vector2(4.0, 30.0), 16, DIM)
+		return
+	match tab:
+		0: _page_resources(page)
+		1: _page_trade(page)
+		2: _page_puppets(page)
+
+func _icon(key: String) -> Texture2D:
+	if not icons.has(key):
+		icons[key] = window.GamePicture('gfx/mapitems/strategic_resources/strategic_resource_' + key + '.dds')
+	return icons[key]
+
+func _flag(tag: String) -> Texture2D:
+	var k := 'flag_' + tag
+	if not icons.has(k):
+		icons[k] = window.GamePicture('gfx/flags/' + tag + '.tga')
+	return icons[k]
+
+func _picture(tex: Texture2D, box: Rect2):
+	if tex == null:
+		return
+	var s: float = min(box.size.x / tex.get_width(), box.size.y / tex.get_height())
+	var sz := Vector2(tex.get_width(), tex.get_height()) * s
+	draw_texture_rect(tex, Rect2(box.get_center() - sz * 0.5, sz), false)
+
+func _switch_at(r: Rect2, on: bool, t: float):
+	draw_colored_polygon(_cut(r, 4.0), Color(0.012, 0.012, 0.016, 0.9))
+	var knob := Rect2(r.position.x + (r.size.x * 0.5 if on else 2.0), r.position.y + 2.0, r.size.x * 0.5 - 2.0, r.size.y - 4.0)
+	draw_colored_polygon(_cut(knob, 3.0), (Color(RED, 1.0) if on else Color(0.2, 0.2, 0.22)).lerp(Color(LIT, 1.0) if on else Color(0.3, 0.3, 0.32), t))
+
+func _page_resources(p: Rect2):
+	var lw := p.size.x * 0.56
+	var lr := Rect2(p.position, Vector2(lw, p.size.y))
+	_section(lr, '01', words['OPENHOI_BICE_STRATEGIC'])
+	var rows: Array = _arr(data.get('resources'))
+	var hy := lr.position.y + 52.0
+	_text(mono, words['OPENHOI_BICE_BALANCE'].to_upper(), Vector2(lr.position.x + 300.0, hy), 9, DIM, 1.5, 2)
+	_text(mono, words['OPENHOI_BICE_SALES'].to_upper(), Vector2(lr.position.x + 390.0, hy), 9, DIM, 1.5, 2)
+	_text(mono, words['OPENHOI_BICE_BUYS'].to_upper(), Vector2(lr.position.x + 460.0, hy), 9, DIM, 1.5, 2)
+	var rh: float = min(52.0, (lr.size.y - 70.0) / max(rows.size(), 1))
+	for i in range(rows.size()):
+		var row: Dictionary = rows[i]
+		var y := hy + 10.0 + i * rh
+		var sr := Rect2(lr.position.x + 10.0, y, lr.size.x - 20.0, rh)
+		var key := String(row.get('key', ''))
+		var selling: bool = row.get('selling', true)
+		var t := _lit('sell', key + ':' + ('0' if selling else '1'))
+		_strip(sr, t * 0.5)
+		_picture(_icon(key), Rect2(sr.position.x + 4.0, sr.position.y + 4.0, rh - 8.0, rh - 8.0))
+		_text(text_font, String(row.get('name', '')), Vector2(sr.position.x + rh + 8.0, sr.position.y + rh * 0.5 + 6.0), 16, WHITE)
+		var bal: float = row.get('balance', 0.0)
+		# The mod's balance stands 1000 under nought until its monthly reckoning has run: nothing to show yet.
+		var bal_text := '-' if bal <= -1000.0 else _signed(bal, 0)
+		_text(mono, bal_text, Vector2(lr.position.x + 300.0, sr.position.y + rh * 0.5 + 6.0), 16, DIM if bal <= -1000.0 else (GOOD if bal > 0.0 else (BAD if bal < 0.0 else REST)), 0.5, 2)
+		_text(mono, str(int(row.get('sell', 0))), Vector2(lr.position.x + 390.0, sr.position.y + rh * 0.5 + 6.0), 15, REST, 0.5, 2)
+		_text(mono, str(int(row.get('buy', 0))), Vector2(lr.position.x + 460.0, sr.position.y + rh * 0.5 + 6.0), 15, REST, 0.5, 2)
+		var swr := Rect2(sr.end.x - 132.0, sr.position.y + rh * 0.5 - 10.0, 40.0, 20.0)
+		_switch_at(swr, selling, t)
+		_text(mono, (words['OPENHOI_BICE_SELLING'] if selling else words['OPENHOI_BICE_STOPPED']).to_upper(), Vector2(swr.end.x + 8.0, swr.position.y + 14.0), 10, (WHITE if selling else DIM).lerp(WHITE, t), 1.0)
+		_hit(Rect2(swr.position.x - 4.0, sr.position.y, sr.end.x - swr.position.x + 4.0, rh), 'sell', key + ':' + ('0' if selling else '1'), words['OPENHOI_BICE_SELL_TIP'])
+	# The conversion.
+	var cr := Rect2(lr.end.x + 16.0, p.position.y, p.size.x - lw - 16.0, p.size.y)
+	_section(cr, '02', words['OPENHOI_BICE_CONVERSION'])
+	var conv: Dictionary = data.get('conversion', {}) if data.get('conversion') is Dictionary else {}
+	if conv.is_empty():
+		_text(text_font, words['OPENHOI_BICE_LOADING'], Vector2(cr.position.x + 14.0, cr.position.y + 70.0), 15, DIM)
+		return
+	var halves := [['energy', 'energy_conversion', 'OPENHOI_BICE_ENERGY'], ['crude_oil', 'crude_oil_conversion', 'OPENHOI_BICE_CRUDE']]
+	var hh := (cr.size.y - 56.0) / 2.0
+	for i in range(2):
+		var which: String = halves[i][0]
+		var setting: Dictionary = conv.get(halves[i][1], {})
+		var e: Dictionary = edits.get(which, {})
+		if e.is_empty():
+			e = {'own': setting.get('own', false), 'per_day': float(setting.get('per_day', 0.0)), 'keep': float(setting.get('keep', 0.0)), 'target': float(setting.get('target', 0.0)), 'dirty': false}
+			edits[which] = e
+		var y := cr.position.y + 48.0 + i * hh
+		var hr := Rect2(cr.position.x + 12.0, y, cr.size.x - 24.0, hh - 10.0)
+		_tile(hr, 8.0)
+		_text(stencil, words[halves[i][2]].to_upper(), Vector2(hr.position.x + 12.0, hr.position.y + 26.0), 17, WHITE, 1.0)
+		var so := Rect2(hr.end.x - 150.0, hr.position.y + 10.0, 40.0, 20.0)
+		var to := _lit('own', which)
+		_switch_at(so, e['own'], to)
+		_text(mono, words['OPENHOI_BICE_OWN'].to_upper(), Vector2(so.end.x + 8.0, so.position.y + 14.0), 10, (WHITE if e['own'] else DIM).lerp(WHITE, to), 1.0)
+		_hit(Rect2(so.position.x - 4.0, so.position.y - 4.0, 150.0, 28.0), 'own', which)
+		var fields := [['per_day', 'OPENHOI_BICE_PER_DAY_LABEL', 1.0], ['keep', 'OPENHOI_BICE_KEEP', 100.0], ['target', 'OPENHOI_BICE_TARGET', 100.0]]
+		for j in range(3):
+			var fy := hr.position.y + 46.0 + j * 40.0
+			var field: String = fields[j][0]
+			var label: String = words[fields[j][1]]
+			_text(text_font, label, Vector2(hr.position.x + 14.0, fy + 20.0), 15, REST if e['own'] else OFF)
+			var vr := Rect2(hr.end.x - 170.0, fy + 2.0, 110.0, 28.0)
+			_recess(vr, 5.0, 0.85)
+			_text(mono, _fig(e[field], 0), Vector2(vr.end.x - 8.0, vr.position.y + 20.0), 15, WHITE if e['own'] else OFF, 0.5, 2)
+			for s in [-1, 1]:
+				var br := Rect2((vr.position.x - 34.0) if s < 0 else (vr.end.x + 6.0), vr.position.y, 28.0, 28.0)
+				var v := which + ':' + field + ':' + str(s * fields[j][2])
+				var tb := _lit('step', v)
+				_key(br, '-' if s < 0 else '+', tb, not e['own'])
+				if e['own']:
+					_hit(br, 'step', v)
+		var ar := Rect2(hr.end.x - 132.0, hr.end.y - 42.0, 120.0, 32.0)
+		var ta := _lit('apply', which)
+		_key(ar, words['OPENHOI_BICE_APPLY'].to_upper(), ta, not e.get('dirty', false), false, e.get('dirty', false), 12)
+		if e.get('dirty', false):
+			_hit(ar, 'apply', which)
+
+func _conversion(action: String, value: String):
+	var parts := value.split(':')
+	var which := parts[0]
+	var e: Dictionary = edits.get(which, {})
+	if e.is_empty():
+		return
+	match action:
+		'own':
+			e['own'] = not e['own']
+			e['dirty'] = true
+		'step':
+			var field := parts[1]
+			e[field] = max(0.0, float(e[field]) + float(parts[2]))
+			e['dirty'] = true
+		'apply':
+			window.PageAct('conversion', '%s:%d:%d:%d:%d' % [which, 1 if e['own'] else 0, int(e['per_day']), int(e['keep']), int(e['target'])])
+			edits.erase(which)
+
+func _page_trade(p: Rect2):
+	var lw := p.size.x * 0.48
+	var lr := Rect2(p.position, Vector2(lw, p.size.y))
+	_section(lr, '01', words['OPENHOI_BICE_OUR_TRADES'])
+	var rows := []
+	for t in _arr(data.get('buys')):
+		rows.append([t, true])
+	for t in _arr(data.get('sales')):
+		rows.append([t, false])
+	rows.sort_custom(func(a, b): return float(a[0].get('expires_in', 0)) < float(b[0].get('expires_in', 0)))
+	if rows.is_empty():
+		_text(text_font, words['OPENHOI_BICE_NO_TRADES'], Vector2(lr.position.x + 14.0, lr.position.y + 70.0), 15, DIM)
+	var rh := 44.0
+	var most: int = int((lr.size.y - 56.0) / rh)
+	for i in range(min(rows.size(), most)):
+		var tr: Dictionary = rows[i][0]
+		var buying: bool = rows[i][1]
+		var y := lr.position.y + 48.0 + i * rh
+		var sr := Rect2(lr.position.x + 10.0, y, lr.size.x - 20.0, rh)
+		_strip(sr, 0.0)
+		_picture(_icon(String(tr.get('resource', ''))), Rect2(sr.position.x + 4.0, y + 6.0, 32.0, 32.0))
+		var other := String(tr.get('seller', '')) if buying else String(tr.get('buyer', ''))
+		_picture(_flag(other), Rect2(sr.position.x + 44.0, y + 12.0, 30.0, 20.0))
+		var who: String = window.Localise(other)
+		_text(text_font, who, Vector2(sr.position.x + 82.0, y + 28.0), 15, WHITE)
+		_text(mono, (words['OPENHOI_BICE_BUYS'] if buying else words['OPENHOI_BICE_SALES']).to_upper(), Vector2(sr.end.x - 120.0, y + 27.0), 10, GOOD if buying else MID, 1.0, 2)
+		var days: int = int(tr.get('expires_in', 0))
+		_text(mono, str(days) + ' ' + words['OPENHOI_BICE_DAYS'].to_upper(), Vector2(sr.end.x - 8.0, y + 27.0), 13, BAD if days < 30 else REST, 0.5, 2)
+	# The market for one resource.
+	var mr := Rect2(lr.end.x + 16.0, p.position.y, p.size.x - lw - 16.0, p.size.y)
+	_section(mr, '02', words['OPENHOI_BICE_MARKET'])
+	var res: Array = _arr(data.get('resources'))
+	var kw: float = (mr.size.x - 24.0) / maxi(res.size(), 1)
+	for i in range(res.size()):
+		var key := String(res[i].get('key', ''))
+		var kr := Rect2(mr.position.x + 12.0 + i * kw, mr.position.y + 46.0, kw - 4.0, 44.0)
+		var t := _lit('market', key)
+		_key(kr, '', t, false, false, key == market_choice)
+		_picture(_icon(key), kr.grow(-6.0))
+		_hit(kr, 'market', key, String(res[i].get('name', '')))
+	var rows2: Array = _arr(data.get('market'))
+	var hy := mr.position.y + 112.0
+	_text(mono, words['OPENHOI_BICE_SPARE'].to_upper(), Vector2(mr.end.x - 14.0, hy), 9, DIM, 1.5, 2)
+	if rows2.is_empty():
+		_text(text_font, words['OPENHOI_BICE_NO_SPARE'], Vector2(mr.position.x + 14.0, hy + 30.0), 15, DIM)
+	var most2: int = int((mr.end.y - hy - 16.0) / 40.0)
+	for i in range(min(rows2.size(), most2)):
+		var row: Dictionary = rows2[i]
+		var y := hy + 10.0 + i * 40.0
+		var sr := Rect2(mr.position.x + 10.0, y, mr.size.x - 20.0, 40.0)
+		_strip(sr, 0.0)
+		var tag := String(row.get('tag', ''))
+		_picture(_flag(tag), Rect2(sr.position.x + 4.0, y + 10.0, 30.0, 20.0))
+		_text(text_font, window.Localise(tag), Vector2(sr.position.x + 44.0, y + 26.0), 15, WHITE)
+		_text(mono, _fig(float(row.get('available', 0)), 0), Vector2(sr.end.x - 8.0, y + 26.0), 15, GOOD, 0.5, 2)
+
+func _page_puppets(p: Rect2):
+	var pp: Dictionary = data.get('puppets', {}) if data.get('puppets') is Dictionary else {}
+	_section(p, '01', words['OPENHOI_BICE_PUPPETS'])
+	var dr := Rect2(p.end.x - 330.0, p.position.y + 8.0, 40.0, 20.0)
+	var td := _lit('decision', '')
+	var on: bool = pp.get('decision', false)
+	_switch_at(dr, on, td)
+	_text(mono, words['OPENHOI_BICE_DECISION'].to_upper(), Vector2(dr.end.x + 8.0, dr.position.y + 14.0), 9, (WHITE if on else DIM).lerp(WHITE, td), 1.0)
+	_hit(Rect2(dr.position.x - 4.0, dr.position.y - 4.0, 320.0, 28.0), 'decision', 0 if on else 1)
+	var rows: Array = _arr(pp.get('rows'))
+	var names: Array = _arr(pp.get('names'))
+	if rows.is_empty():
+		_text(text_font, words['OPENHOI_BICE_NO_PUPPETS'], Vector2(p.position.x + 14.0, p.position.y + 70.0), 15, DIM)
+		return
+	var rh := 56.0
+	for i in range(rows.size()):
+		var row: Dictionary = rows[i]
+		var y := p.position.y + 48.0 + i * rh
+		if y + rh > p.end.y:
+			break
+		var sr := Rect2(p.position.x + 10.0, y, p.size.x - 20.0, rh)
+		_strip(sr, 0.0)
+		var tag := String(row.get('tag', ''))
+		_picture(_flag(tag), Rect2(sr.position.x + 6.0, y + 12.0, 46.0, 32.0))
+		_text(text_font, window.Localise(tag), Vector2(sr.position.x + 64.0, y + 34.0), 17, WHITE)
+		var cur: int = int(row.get('focus', 0))
+		var kx := sr.position.x + 330.0
+		var kw: float = (sr.end.x - 8.0 - kx) / maxi(names.size(), 1)
+		for j in range(names.size()):
+			var kr := Rect2(kx + j * kw, y + 10.0, kw - 4.0, 36.0)
+			var v := tag + ':' + str(j + 1)
+			var t := _lit('puppet', v)
+			_key(kr, String(names[j]).to_upper(), t, false, false, cur == j + 1, 9)
+			if cur != j + 1:
+				_hit(kr, 'puppet', v, String(names[j]))
+"
+
+[node name="Window" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = SubResource("GDScript_bice")
