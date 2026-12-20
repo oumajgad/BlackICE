@@ -740,6 +740,8 @@ func _lay_page():
 	var g := _geo()
 	var right: float = g[9]
 	_lay_plate('Page', Rect2(-EDGE, -4.0, right + EDGE, _height() + 4.0 + EDGE))
+	# Tooltips of this page and what is docked in it to its right, over the blurred map, level with what is hovered.
+	set_meta('openhoi_tips_at', right + 34.0)
 	# The header: the automation's slot and the close key at the right.
 	var close_at := Vector2(right - M - 34.0, 20.0)
 	_put(el.get('close_button'), close_at, Vector2(34, 34))
