@@ -18,10 +18,7 @@ return {
 		local puppets = {}
 		for _, entry in ipairs(answer.puppets or {}) do
 			local tag = tostring(entry.tag)
-			local index = 0
-			if BiceData ~= nil and BiceData.Puppets ~= nil then
-				index = tonumber(BiceData.Puppets.Focus(tag)) or 0
-			end
+			local index = Bice.PuppetFocus(tag)
 			puppets[tag] = { focus = index, name = tostring(entry.focus or '') }
 		end
 		return { puppets = puppets }

@@ -4,7 +4,9 @@
 -- interface/openhoi/scenes/bice_tutorial.tscn (OpenHOI3's docs/mechanics/nativepages.md, section 7). In an enhanced game
 -- the help events are not fired at the start (decisions/OMG_Decisions.txt); the original fires them as before.
 
--- The topics in the order a newcomer needs them: the event, its title as the event gives it, its picture.
+-- The topics in the order a newcomer needs them: the event, its title as the event gives it, its picture. The title is
+-- shown by its key, OPENHOI_BICE_TUT_<id> (localisation/openhoi/bice.csv) - the events write theirs in English rather
+-- than by a key - and the English here stands where no table has the key.
 local TOPICS = {
 	{ id = 61001, title = 'Ministers and Economy', picture = 'minister_resign' },
 	{ id = 61006, title = 'Buildings each Minister type gives', picture = 'minister_resign' },
@@ -36,7 +38,12 @@ return {
 			-- The texts break their lines with a written \n, as the event window reads them.
 			local text = tostring(OpenHOI3.Localise('EVTDESC' .. topic.id) or '')
 			text = string.gsub(text, '\\n', '\n')
-			topics[i] = { title = topic.title, text = text, picture = 'gfx/pictures/events/' .. topic.picture .. '.tga' }
+			local key = 'OPENHOI_BICE_TUT_' .. topic.id
+			local title = tostring(OpenHOI3.Localise(key) or '')
+			if title == '' or title == key then
+				title = topic.title
+			end
+			topics[i] = { title = title, text = text, picture = 'gfx/pictures/events/' .. topic.picture .. '.tga' }
 		end
 		shown = { topics = topics }
 		return shown

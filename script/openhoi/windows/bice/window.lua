@@ -98,10 +98,7 @@ return {
 			local rows = {}
 			for _, entry in ipairs(puppets.puppets or {}) do
 				local tag = tostring(entry.tag)
-				local index = 0
-				if BiceData ~= nil and BiceData.Puppets ~= nil then
-					index = tonumber(BiceData.Puppets.Focus(tag)) or 0
-				end
+				local index = Bice.PuppetFocus(tag)
 				rows[#rows + 1] = { tag = tag, focus = index, focus_name = tostring(entry.focus or '') }
 			end
 			shown.puppets = { rows = rows, names = puppets.focus_names or {}, decision = puppets.decision_enabled == true }
@@ -110,6 +107,8 @@ return {
 		return shown
 	end,
 	Act = function(action, value, player)
+		-- What the scene hands is a word; nothing, or anything else, is taken as an empty one, which no action matches.
+		value = type(value) == 'string' and value or (type(value) == 'number' and tostring(value) or '')
 		if action == 'sell' then
 			-- "key:1" sells, "key:0" stops.
 			local key, on = string.match(value, '^([%w_]+):(%d)$')
@@ -117,7 +116,10 @@ return {
 				Bice.Ask('StratResources', 'SetSelling', key, tonumber(on))
 			end
 		elseif action == 'market' then
-			market = value
+			-- A resource's key, as the resources' list gives them.
+			if string.match(value, '^[%w_]+$') then
+				market = value
+			end
 		elseif action == 'puppet' then
 			-- "TAG:index".
 			local tag, index = string.match(value, '^(%w+):(%d+)$')

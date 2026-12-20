@@ -21,6 +21,16 @@ function Bice.Ask(name, call, ...)
 	return answer
 end
 
+-- The production focus BlackICE has a puppet of ours run, by its index (BiceData.Puppets.Focus); 0 where it cannot be
+-- read, as an answer that is not there is taken by Ask.
+function Bice.PuppetFocus(tag)
+	if BiceData == nil or BiceData.Puppets == nil or type(BiceData.Puppets.Focus) ~= 'function' then
+		return 0
+	end
+	local ok, index = pcall(BiceData.Puppets.Focus, tag)
+	return ok and tonumber(index) or 0
+end
+
 -- The country's figures by section and label, as the Country Modifiers page lists them: rows of { label, value, raw }.
 function Bice.CountryInfo()
 	local answer = Bice.Ask('CountryInfo', 'Collect')
@@ -67,9 +77,12 @@ function Bice.Focus()
 		}
 	end
 	local tiers = {}
-	if BiceData ~= nil and BiceData.NatFocus ~= nil then
-		for _, days in ipairs(BiceData.NatFocus.Tiers()) do
-			tiers[#tiers + 1] = days
+	if BiceData ~= nil and BiceData.NatFocus ~= nil and type(BiceData.NatFocus.Tiers) == 'function' then
+		local ok, list = pcall(BiceData.NatFocus.Tiers)
+		if ok and type(list) == 'table' then
+			for _, days in ipairs(list) do
+				tiers[#tiers + 1] = days
+			end
 		end
 	end
 	return { active = tonumber(answer.active) or 0, rows = rows, tiers = tiers }
