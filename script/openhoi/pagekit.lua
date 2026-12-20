@@ -295,6 +295,8 @@ end
 
 Kit.WARNING = { 0.80, 0.60, 0.20, 1.0 }
 Kit.ERROR = { 0.85, 0.35, 0.35, 1.0 }
+-- The same, said more quietly: the overlay's dim red, 158, 87, 87.
+Kit.ERROR_DIM = { 0.62, 0.34, 0.34, 1.0 }
 Kit.SUCCESS = { 0.45, 0.85, 0.45, 1.0 }
 
 function Kit.Coloured(colour, text)

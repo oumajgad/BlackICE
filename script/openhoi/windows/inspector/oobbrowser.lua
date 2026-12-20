@@ -8,9 +8,9 @@
 -- The whole tree is read when Refresh is pressed and when the country is another - not on a timer, a whole
 -- order of battle being thousands of units.
 --
--- Not carried over from the overlay: "Move to", which centres the game's map on the unit - OpenHOI3 gives a
--- page no way to move the map yet - the Auto box, and the colours of a unit without a commander, which is
--- marked with "!" here.
+-- As on the overlay, a unit missing a commander is red and every formation above one a dimmer red, so that a gap
+-- deep in a shut tree shows from the top; and "Move to" centres the map on the unit chosen
+-- (OpenHOI3.Map.CentreOn). Not carried over: the Auto box.
 
 local ImGui = OpenHOI3.ImGui
 local L = OpenHOI3.Localise
@@ -206,14 +206,18 @@ return {
 				end
 				ImGui.SameLine()
 				local label = unit.name
-				if unit.leader == nil then
-					label = label .. " !"
-				end
 				if unit.below ~= nil and unit.below.units > 0 then
 					label = label .. string.format("  (%d)", unit.below.units)
 				end
+				-- Red for a unit nobody commands, dimmer red for every formation above one: the bright shade marks
+				-- what is missing, the dim one the way down to it.
+				local colour = unit.unled and Kit.ERROR or (unit.below ~= nil and unit.below.leaderless > 0 and Kit.ERROR_DIM) or nil
+				local pushed = colour ~= nil and ImGui.PushStyleColor("Text", colour[1], colour[2], colour[3], colour[4])
 				if ImGui.Selectable(label, unit.id == chosen) then
 					choose(unit)
+				end
+				if pushed then
+					ImGui.PopStyleColor()
 				end
 				if ImGui.IsItemHovered() and unit.below ~= nil and unit.below.units > 0 then
 					ImGui.SetTooltip(Oob.Branches(unit.below) .. " below"
@@ -269,6 +273,18 @@ return {
 				end
 				if ImGui.IsItemHovered() then
 					ImGui.SetTooltip(L("OPENHOI_WIN_OOB_COPY_TIP"))
+				end
+				-- What the unit panel's location button does. Greyed where the unit stands in no province: one
+				-- being built has none.
+				local province = unit.province or 0
+				ImGui.SameLine()
+				ImGui.BeginDisabled(province == 0)
+				if ImGui.SmallButton(L("OPENHOI_WIN_OOB_MOVE_TO")) then
+					OpenHOI3.Map.CentreOn(province)
+				end
+				ImGui.EndDisabled()
+				if ImGui.IsItemHovered() then
+					ImGui.SetTooltip(L("OPENHOI_WIN_OOB_MOVE_TO_TIP"))
 				end
 				Kit.LabelTable("details", detailRows(unit))
 

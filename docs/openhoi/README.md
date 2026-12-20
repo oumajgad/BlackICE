@@ -562,8 +562,10 @@ engine gives the same things to the mod's Lua:
   from it, for the OOB Browser and the OOB Report. It is read on Refresh and when the selected country is
   another, not on a timer.
 
-Not carried over on those pages: the browser's "Move to" (a page cannot move the map), the Auto boxes, and the
-red of a unit without a commander, which is marked with `!` in the tree instead.
+As on the overlay, the browser's tree draws a unit missing a commander in red and every formation above one in a
+dimmer red (`ImGui.PushStyleColor`), a division of exactly one regiment taking none and so missing none - the rule
+both pages count by. Its "Move to" centres the map on the unit chosen (`OpenHOI3.Map.CentreOn`), greyed for a unit
+in no province. Not carried over: the Auto boxes.
 
 **The Inspector's last three pages, as decided on 2026-11-22** (OpenHOI3's `docs/enhanced.md`, *Interface*):
 
