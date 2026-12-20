@@ -91,7 +91,16 @@ const SWAY_PX := 7.0
 # And the zoom felt as depth: diving in, the plates draw apart towards the screen's edges, pulling out they close in, and
 # settle again - each by how far out from the screen's middle it stands.
 var depth := 0.0
-const DEPTH_PX := 11.0
+# The panels tilting with it, as one plane through the screen's middle (common/hud_tilt.gdshader): the zoom pitches it -
+# diving in, the top comes nearer and the foot goes away - and the camera's sway pitches and turns it after its motion.
+var face: Control = self     # what the scene draws on: itself, or in its group the face under its panels
+var group: CanvasGroup
+var content: Control
+var tilt: ShaderMaterial
+const PITCH := 0.085
+const PITCH_SWAY := 0.045
+const YAW_SWAY := 0.06
+const PUSH := 0.012
 var arrival := 1.0      # an alert's light as it comes up, dying away
 var urgent := false     # a diplomatic offer running out (the engine's openhoi_urgent)
 var urgency := 0.0      # eased towards urgent
@@ -160,16 +169,37 @@ func _ready():
 	if lift_sound.stream != null:
 		lift_sound.volume_db = -80.0
 		lift_sound.play()
+	if sways:
+		_make_tilt()
+
+# The outermost scenes' panels gathered in a canvas group drawn tilted: the scene's own drawing on a face under them.
+func _make_tilt():
+	var kids := get_children()
+	group = CanvasGroup.new()
+	group.name = 'Tilt'
+	group.fit_margin = 64.0
+	group.clear_margin = 64.0
+	tilt = ShaderMaterial.new()
+	tilt.shader = load(window.ModFile('interface/openhoi/scenes/common/hud_tilt.gdshader'))
+	group.material = tilt
+	content = Control.new()
+	content.name = 'Content'
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.size = size
+	face = Control.new()
+	face.name = 'Face'
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.size = size
+	face.draw.connect(_paint)
+	add_child(group)
+	group.add_child(content)
+	content.add_child(face)
+	for kid in kids:
+		kid.reparent(content, false)
 
 # Where the scene stands: its drawer's slide, the camera's sway against it, and the zoom's depth out from the middle.
 func _swayed() -> Vector2:
-	var at := drawer - sway * SWAY_PX
-	if depth != 0.0 and window != null:
-		var screen := get_viewport_rect().size
-		var home: Rect2 = window.get_global_rect()
-		var out := (home.get_center() - screen * 0.5) / (screen * 0.5)
-		at += Vector2(clampf(out.x, -1.0, 1.0), clampf(out.y, -1.0, 1.0)) * DEPTH_PX * depth
-	return at
+	return drawer - sway * SWAY_PX
 
 # A drawer shown: it slides out of the edge it lives in, by itself, the engine taking no picture of it.
 func _notification(what):
@@ -222,6 +252,9 @@ func _process(delta):
 		laid = false
 	if size_now != last_size or not laid:
 		last_size = size_now
+		if content != null:
+			content.size = size_now
+			face.size = size_now
 		_lay_out()
 	# Keys and tabs: lit and lifted under the pointer, with the menu's quiet lift sound.
 	for k in TABS + KEYS + TOOLS + [['button_speeddown', ''], ['button_speedup', ''], ['pause_bg', ''], ['closebutton', ''], ['OPENbutton', ''], ['topbar_outlinerbutton', ''], ['outliner_standard', ''], ['expand_button', ''], ['diplomessageicon_button', '']] + MODES + FILTERS + SWITCHES:
@@ -295,6 +328,15 @@ func _process(delta):
 		var to := Vector2(clampf(felt.x / 2400.0, -1.0, 1.0), clampf(felt.y / 2400.0, -1.0, 1.0))
 		sway += (to - sway) * min(1.0, delta * 3.0)
 		depth += (clampf(dive / 3.0, -1.0, 1.0) - depth) * min(1.0, delta * (4.0 if absf(dive) > 0.05 else 2.5))
+		if tilt != null:
+			var p := depth * PITCH + sway.y * PITCH_SWAY
+			var y := sway.x * YAW_SWAY
+			var push := depth * PUSH
+			tilt.set_shader_parameter('pitch', p)
+			tilt.set_shader_parameter('yaw', y)
+			tilt.set_shader_parameter('push', push)
+			# For the engine, which carries what it lays beside the scene - the minimap - by the same sum.
+			set_meta('openhoi_tilt', Vector3(p, y, push))
 	if sways or slide != Vector2.ZERO:
 		position = _swayed()
 	for k in rolls:
@@ -302,7 +344,7 @@ func _process(delta):
 		if roll['age'] < ROLL_DONE:
 			roll['age'] = min(ROLL_DONE, roll['age'] + delta)
 	pulse = fmod(pulse + delta, 2.4)
-	queue_redraw()
+	face.queue_redraw()
 
 func _ease_at(key: String, to: float, delta: float, rate: float):
 	var v: float = light.get(key, to)
@@ -399,7 +441,7 @@ func _well_rect(i: int) -> Rect2:
 func _soft_shadow(r: Rect2, spread: float, alpha: float):
 	for i in range(5):
 		var g := spread * (i + 1) / 5.0
-		draw_rect(r.grow(g), Color(0, 0, 0, alpha / 5.0))
+		face.draw_rect(r.grow(g), Color(0, 0, 0, alpha / 5.0))
 
 # A rectangle cut at 45 degrees at its upper left.
 func _cut_ul(r: Rect2, cut: float) -> PackedVector2Array:
@@ -413,11 +455,11 @@ func _cut(r: Rect2, cut: float) -> PackedVector2Array:
 
 # A well sunk into the iron: dark, its upper lip in shadow, its lower lip catching the light.
 func _well(r: Rect2, t: float):
-	draw_colored_polygon(_cut(r, 6.0), Color(0.016, 0.016, 0.02, 0.78).lerp(Color(0.06, 0.035, 0.03, 0.85), t))
-	draw_rect(Rect2(r.position, Vector2(r.size.x, 2.0)), Color(0, 0, 0, 0.55))
-	draw_line(Vector2(r.position.x, r.end.y), Vector2(r.end.x - 6.0, r.end.y), Color(1, 1, 1, 0.05 + 0.05 * t), 1.0)
+	face.draw_colored_polygon(_cut(r, 6.0), Color(0.016, 0.016, 0.02, 0.78).lerp(Color(0.06, 0.035, 0.03, 0.85), t))
+	face.draw_rect(Rect2(r.position, Vector2(r.size.x, 2.0)), Color(0, 0, 0, 0.55))
+	face.draw_line(Vector2(r.position.x, r.end.y), Vector2(r.end.x - 6.0, r.end.y), Color(1, 1, 1, 0.05 + 0.05 * t), 1.0)
 	if t > 0.01:
-		draw_rect(Rect2(r.position.x, r.end.y - 2.0, 3.0 + 22.0 * t, 2.0), Color(LIT, t))
+		face.draw_rect(Rect2(r.position.x, r.end.y - 2.0, 3.0 + 22.0 * t, 2.0), Color(LIT, t))
 
 func _fit(font: Font, s: String, room: float, px: int, least: int) -> int:
 	while px > least and font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
@@ -488,17 +530,17 @@ func _figure(nm: String, r: Rect2, px: int, t: float):
 		nc = nc.lerp(Color(1, 1, 1), 0.15 * t)
 		if age >= ROLL_DONE or (a[0] == b[0] and a[1] == b[1]):
 			if b[0] != '':
-				draw_string(mono, Vector2(x, y), b[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, nc)
+				face.draw_string(mono, Vector2(x, y), b[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, nc)
 			continue
 		var k: float = clamp((age - order * ROLL_STAGGER) / ROLL_TIME, 0.0, 1.0)
 		order += 1
 		var e: float = 1.0 - pow(1.0 - k, 3.0)
 		if a[0] != '':
 			var oc: Color = a[1]
-			draw_string(mono, Vector2(x, y - dir * e * drop), a[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color(oc, (1.0 - e) * oc.a))
+			face.draw_string(mono, Vector2(x, y - dir * e * drop), a[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color(oc, (1.0 - e) * oc.a))
 		if b[0] != '':
 			var spark := nc.lerp(Color(1, 0.97, 0.9), 0.55 * (1.0 - k) * min(1.0, k * 4.0))
-			draw_string(mono, Vector2(x, y + dir * (1.0 - e) * drop), b[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color(spark, e))
+			face.draw_string(mono, Vector2(x, y + dir * (1.0 - e) * drop), b[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color(spark, e))
 
 # A figure's characters, each with its colour.
 func _chars(parts: Array) -> Array:
@@ -534,6 +576,11 @@ func _value(text: String) -> float:
 	return digits.to_float() * scale
 
 func _draw():
+	if face == self:
+		_paint()
+
+# What the scene draws: on itself, or where its panels tilt, on the face in their group.
+func _paint():
 	if window == null:
 		return
 	if el.has('alerticon'):
@@ -557,21 +604,21 @@ func _draw():
 	# The nation: its flag in a recess (the flag drawn over it), its name and the date.
 	var fr := _rect('player_flag')
 	if fr.size.x > 0.0:
-		draw_colored_polygon(_cut(fr, 8.0), Color(0.01, 0.01, 0.012, 0.9))
-		draw_polyline(_cut(fr, 8.0) + PackedVector2Array([fr.position]), Color(1, 1, 1, 0.07), 1.0)
-		draw_line(Vector2(fr.position.x, fr.end.y + 1.0), Vector2(fr.end.x - 8.0, fr.end.y + 1.0), Color(RED, 0.8), 1.0)
+		face.draw_colored_polygon(_cut(fr, 8.0), Color(0.01, 0.01, 0.012, 0.9))
+		face.draw_polyline(_cut(fr, 8.0) + PackedVector2Array([fr.position]), Color(1, 1, 1, 0.07), 1.0)
+		face.draw_line(Vector2(fr.position.x, fr.end.y + 1.0), Vector2(fr.end.x - 8.0, fr.end.y + 1.0), Color(RED, 0.8), 1.0)
 	var nr := _rect('CountryName')
 	var ns := _state('CountryName')
 	if nr.size.x > 0.0 and ns.get('shown', false):
 		var title: String = String(ns.get('text', '')).to_upper()
 		var px := _fit(stencil, title, max(nr.size.x, 200.0), 34, 18)
-		draw_string(stencil, Vector2(nr.position.x, nr.position.y + 34.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, px, WHITE)
+		face.draw_string(stencil, Vector2(nr.position.x, nr.position.y + 34.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, px, WHITE)
 	var dr := _rect('DateText')
 	var ds := _state('DateText')
 	if dr.size.x > 0.0 and ds.get('shown', false):
 		var date: String = String(ds.get('text', '')).to_upper()
 		var dp := _fit(mono, date, dr.size.x, 13, 9)
-		draw_string(mono, Vector2(dr.position.x, dr.position.y + 13.0), date, HORIZONTAL_ALIGNMENT_LEFT, -1, dp, REST)
+		face.draw_string(mono, Vector2(dr.position.x, dr.position.y + 13.0), date, HORIZONTAL_ALIGNMENT_LEFT, -1, dp, REST)
 	_draw_clock()
 	# The stocks.
 	var mouse := get_local_mouse_position()
@@ -584,7 +631,7 @@ func _draw():
 		for pair in WELLS[i]:
 			_figure(pair[1], _rect(pair[1]), 15, t)
 		if i > 0:
-			draw_line(Vector2(wr.position.x - 4.0, 12.0), Vector2(wr.position.x - 4.0, 48.0), Color(1, 1, 1, 0.04), 1.0)
+			face.draw_line(Vector2(wr.position.x - 4.0, 12.0), Vector2(wr.position.x - 4.0, 48.0), Color(1, 1, 1, 0.04), 1.0)
 	# The keys at the right, in a well of their own.
 	var kr := Rect2()
 	for k in KEYS:
@@ -608,9 +655,9 @@ func _key(n: String, sign: String):
 	var lift := 2.0 * t - (1.0 if s.get('held', false) else 0.0)
 	var k := Rect2(r.position.x + 2.0, r.position.y + 2.0 - lift, r.size.x - 4.0, r.size.y - 4.0)
 	_soft_shadow(Rect2(k.position + Vector2(0, 1.0 + lift), k.size), 3.0 + 2.0 * t, 0.35)
-	draw_colored_polygon(_cut(k, 7.0), Color(0.1, 0.102, 0.112, 0.97).lerp(Color(0.15, 0.105, 0.095, 0.98), t))
-	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.07 + 0.05 * t))
-	draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 7.0, k.end.y), Color(LIT, 0.25 + 0.7 * t), 1.0)
+	face.draw_colored_polygon(_cut(k, 7.0), Color(0.1, 0.102, 0.112, 0.97).lerp(Color(0.15, 0.105, 0.095, 0.98), t))
+	face.draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.07 + 0.05 * t))
+	face.draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 7.0, k.end.y), Color(LIT, 0.25 + 0.7 * t), 1.0)
 	var c := (OFF if s.get('disabled', false) else REST.lerp(WHITE, t))
 	_sign(sign, k.get_center(), 9.0, c)
 
@@ -627,9 +674,9 @@ func _draw_clock():
 	var at := Vector2(pr.position.x + 4.0, pr.position.y + 14.0)
 	if paused:
 		var glow := 0.72 + 0.28 * cos(pulse / 2.4 * TAU)
-		draw_string(mono, at, 'PAUSED', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, LIT * Color(glow, glow, glow, 1.0))
+		face.draw_string(mono, at, 'PAUSED', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, LIT * Color(glow, glow, glow, 1.0))
 	else:
-		draw_string(mono, at, 'SPEED', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM.lerp(REST, t))
+		face.draw_string(mono, at, 'SPEED', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM.lerp(REST, t))
 	# The speed: five blocks while paused, those up to the speed set dimly lit; as the clock runs they turn into arrows,
 	# those up to the speed lit red.
 	var sr := _rect('speed_indicator')
@@ -641,7 +688,7 @@ func _draw_clock():
 			var colour := Color(0.17, 0.17, 0.19)
 			if on:
 				colour = Color(0.48, 0.16, 0.13).lerp(LIT, m)
-			draw_colored_polygon(_morph(o, 9.0, 10.0, m), colour)
+			face.draw_colored_polygon(_morph(o, 9.0, 10.0, m), colour)
 	for k in [['button_speeddown', -1.0], ['button_speedup', 1.0]]:
 		var r := _rect(k[0])
 		if r.size.x <= 0.0:
@@ -649,13 +696,13 @@ func _draw_clock():
 		var kt: float = light.get(k[0], 0.0)
 		var held: bool = _state(k[0]).get('held', false)
 		var box := Rect2(r.position.x - 1.0, r.position.y - 1.0 - kt + (1.0 if held else 0.0), r.size.x + 2.0, r.size.y + 2.0)
-		draw_rect(box, Color(0.1, 0.102, 0.112).lerp(Color(0.16, 0.1, 0.09), kt))
-		draw_rect(Rect2(box.position.x, box.end.y - 1.0, box.size.x, 1.0), Color(LIT, 0.3 + 0.6 * kt))
+		face.draw_rect(box, Color(0.1, 0.102, 0.112).lerp(Color(0.16, 0.1, 0.09), kt))
+		face.draw_rect(Rect2(box.position.x, box.end.y - 1.0, box.size.x, 1.0), Color(LIT, 0.3 + 0.6 * kt))
 		var c := box.get_center()
 		var col := REST.lerp(WHITE, kt)
-		draw_line(c + Vector2(-4.5, 0), c + Vector2(4.5, 0), col, 2.0)
+		face.draw_line(c + Vector2(-4.5, 0), c + Vector2(4.5, 0), col, 2.0)
 		if k[1] > 0.0:
-			draw_line(c + Vector2(0, -4.5), c + Vector2(0, 4.5), col, 2.0)
+			face.draw_line(c + Vector2(0, -4.5), c + Vector2(0, 4.5), col, 2.0)
 
 # The screens' tabs on their plate: the shortcut in mono, the screen's name in stencil; the open screen's tab lit from
 # below by a red lamp, the tab under the pointer lifting a little.
@@ -672,23 +719,23 @@ func _draw_tabs():
 		var tab := Rect2(r.position.x, r.position.y + 1.0 - lift, r.size.x, r.size.y - 2.0)
 		if chosen or t > 0.01:
 			var warm := 1.0 if chosen else t
-			draw_colored_polygon(_cut(tab, 8.0), Color(0.15, 0.08, 0.07, 0.55 * warm))
+			face.draw_colored_polygon(_cut(tab, 8.0), Color(0.15, 0.08, 0.07, 0.55 * warm))
 			# The lamp under it: a glow rising from its foot.
 			for g in range(6):
 				var a := (0.16 if chosen else 0.08 * t) * (1.0 - g / 6.0)
-				draw_rect(Rect2(tab.position.x + 6.0, tab.end.y - 3.0 - g * 3.0, tab.size.x - 20.0, 3.0), Color(LIT, a))
-			draw_rect(Rect2(tab.position.x + 6.0, tab.end.y - 2.0, tab.size.x - 20.0, 2.0), Color(LIT, 1.0 if chosen else 0.6 * t))
+				face.draw_rect(Rect2(tab.position.x + 6.0, tab.end.y - 3.0 - g * 3.0, tab.size.x - 20.0, 3.0), Color(LIT, a))
+			face.draw_rect(Rect2(tab.position.x + 6.0, tab.end.y - 2.0, tab.size.x - 20.0, 2.0), Color(LIT, 1.0 if chosen else 0.6 * t))
 		if i > 0:
-			draw_line(Vector2(r.position.x - 10.0, r.position.y + 7.0), Vector2(r.position.x - 10.0, r.end.y - 7.0), Color(1, 1, 1, 0.06), 1.0)
+			face.draw_line(Vector2(r.position.x - 10.0, r.position.y + 7.0), Vector2(r.position.x - 10.0, r.end.y - 7.0), Color(1, 1, 1, 0.06), 1.0)
 		var label: String = String(s.get('text', '')).to_upper()
 		var key: String = TABS[i][1]
 		var off: bool = s.get('disabled', false)
 		var kc := (Color(LIT, 0.9) if chosen else DIM.lerp(REST, t))
-		draw_string(mono, Vector2(tab.position.x + 8.0, tab.position.y + tab.size.y / 2.0 + 4.0), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, kc)
+		face.draw_string(mono, Vector2(tab.position.x + 8.0, tab.position.y + tab.size.y / 2.0 + 4.0), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, kc)
 		var room := tab.size.x - 44.0
 		var px := _fit(stencil, label, room, 22, 14)
 		var wc := OFF if off else (WHITE if chosen else REST.lerp(WHITE, t))
-		draw_string(stencil, Vector2(tab.position.x + 34.0, tab.position.y + tab.size.y / 2.0 + 8.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, px, wc)
+		face.draw_string(stencil, Vector2(tab.position.x + 34.0, tab.position.y + tab.size.y / 2.0 + 8.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, px, wc)
 
 # The lower right: the map modes in a row of small cells over the minimap, the chosen one lit red; the tools in a column
 # beside it as keys; the log's tab at the foot while the log is shut.
@@ -701,9 +748,9 @@ func _draw_corner():
 	# The well and its first key cut at their upper left as the plate's corner is, parallel to it and clear of it.
 	if row.size.x > 0.0:
 		var well := Rect2(row.position.x - 4.0, row.position.y - 3.0, row.size.x + 8.0, row.size.y + 6.0)
-		draw_colored_polygon(_cut_ul(well, WELL_CUT), Color(0.016, 0.016, 0.02, 0.78))
-		draw_line(well.position + Vector2(WELL_CUT, 0), Vector2(well.end.x, well.position.y), Color(0, 0, 0, 0.55), 2.0)
-		draw_line(Vector2(well.position.x, well.end.y), Vector2(well.end.x - 6.0, well.end.y), Color(1, 1, 1, 0.05), 1.0)
+		face.draw_colored_polygon(_cut_ul(well, WELL_CUT), Color(0.016, 0.016, 0.02, 0.78))
+		face.draw_line(well.position + Vector2(WELL_CUT, 0), Vector2(well.end.x, well.position.y), Color(0, 0, 0, 0.55), 2.0)
+		face.draw_line(Vector2(well.position.x, well.end.y), Vector2(well.end.x - 6.0, well.end.y), Color(1, 1, 1, 0.05), 1.0)
 	for m in MODES:
 		var n: String = m[0]
 		var s := _state(n)
@@ -715,10 +762,10 @@ func _draw_corner():
 		var cell := Rect2(r.position.x + 1.0, r.position.y, r.size.x - 2.0, r.size.y)
 		var cc := KEY_CUT if n == MODES[0][0] else 0.0
 		if on:
-			draw_colored_polygon(_cut_ul(cell, cc), Color(0.2, 0.06, 0.05, 0.8))
-			draw_rect(Rect2(r.position.x + 2.0, r.end.y - 2.0, r.size.x - 4.0, 2.0), LIT)
+			face.draw_colored_polygon(_cut_ul(cell, cc), Color(0.2, 0.06, 0.05, 0.8))
+			face.draw_rect(Rect2(r.position.x + 2.0, r.end.y - 2.0, r.size.x - 4.0, 2.0), LIT)
 		elif t > 0.01:
-			draw_colored_polygon(_cut_ul(cell, cc), Color(1, 1, 1, 0.06 * t))
+			face.draw_colored_polygon(_cut_ul(cell, cc), Color(1, 1, 1, 0.06 * t))
 		var c := (LIT.lerp(WHITE, 0.25) if on else DIM.lerp(WHITE, t))
 		_sign(m[1], r.get_center() + Vector2(0, -1.0 if on else 0.0), 7.0, c)
 	for k in TOOLS:
@@ -728,10 +775,10 @@ func _draw_corner():
 	if os.get('shown', false) and o.size.x > 0.0:
 		var t: float = light.get('OPENbutton', 0.0)
 		var tab := Rect2(o.position.x, o.position.y - 2.0 * t, o.size.x, o.size.y + 2.0 * t + 4.0)
-		draw_colored_polygon(PackedVector2Array([tab.position + Vector2(0, 8.0), tab.position + Vector2(8.0, 0), Vector2(tab.end.x, tab.position.y), tab.end, Vector2(tab.position.x, tab.end.y)]), Color(0.07, 0.072, 0.08, 0.97).lerp(Color(0.13, 0.09, 0.08, 0.98), t))
-		draw_line(tab.position + Vector2(8.0, 0), Vector2(tab.end.x, tab.position.y), Color(RED, 0.9), 1.0)
-		draw_line(tab.position + Vector2(0, 8.0), tab.position + Vector2(8.0, 0), Color(RED, 0.9), 1.0)
-		draw_string(mono, Vector2(tab.position.x + 16.0, tab.position.y + 17.0), 'LOG', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, REST.lerp(WHITE, t))
+		face.draw_colored_polygon(PackedVector2Array([tab.position + Vector2(0, 8.0), tab.position + Vector2(8.0, 0), Vector2(tab.end.x, tab.position.y), tab.end, Vector2(tab.position.x, tab.end.y)]), Color(0.07, 0.072, 0.08, 0.97).lerp(Color(0.13, 0.09, 0.08, 0.98), t))
+		face.draw_line(tab.position + Vector2(8.0, 0), Vector2(tab.end.x, tab.position.y), Color(RED, 0.9), 1.0)
+		face.draw_line(tab.position + Vector2(0, 8.0), tab.position + Vector2(8.0, 0), Color(RED, 0.9), 1.0)
+		face.draw_string(mono, Vector2(tab.position.x + 16.0, tab.position.y + 17.0), 'LOG', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, REST.lerp(WHITE, t))
 		_chevron(Vector2(tab.end.x - 18.0, tab.position.y + 12.0), -1.0, LIT)
 
 func _tool(n: String, sign: String):
@@ -742,21 +789,21 @@ func _tool(n: String, sign: String):
 	var t: float = light.get(n, 0.0)
 	var off: bool = s.get('disabled', false)
 	var k := Rect2(r.position.x + 1.0, r.position.y + 1.0 - 1.5 * t, r.size.x - 2.0, r.size.y - 2.0)
-	draw_colored_polygon(_cut(k, 5.0), Color(0.1, 0.102, 0.112, 0.97).lerp(Color(0.15, 0.105, 0.095, 0.98), t))
-	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.05 * t))
-	draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 5.0, k.end.y), Color(LIT, 0.15 + 0.7 * t), 1.0)
+	face.draw_colored_polygon(_cut(k, 5.0), Color(0.1, 0.102, 0.112, 0.97).lerp(Color(0.15, 0.105, 0.095, 0.98), t))
+	face.draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.05 * t))
+	face.draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 5.0, k.end.y), Color(LIT, 0.15 + 0.7 * t), 1.0)
 	var c := (OFF if off else REST.lerp(WHITE, t))
 	var shut: bool = n == 'menubar_plans_toggle' and s.get('frame', 1) == 2
 	_sign(sign, k.get_center(), min(k.size.x, k.size.y) * 0.32, DIM if shut else c)
 	if shut:
-		draw_line(k.get_center() + Vector2(-7, 6), k.get_center() + Vector2(7, -6), LIT, 1.6)
+		face.draw_line(k.get_center() + Vector2(-7, 6), k.get_center() + Vector2(7, -6), LIT, 1.6)
 
 # The log: its drawer of iron, LOG and the filters along its head - each sign lit while its messages are shown, dimmed and
 # struck while they are hidden - a line under them, and the key that pushes the drawer shut.
 func _draw_log():
-	draw_string(mono, Vector2(14.0, 24.0), 'LOG', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, REST)
-	draw_rect(Rect2(14.0, 34.0, last_size.x - 28.0, 1.0), Color(1, 1, 1, 0.06))
-	draw_rect(Rect2(14.0, 34.0, 26.0, 1.0), Color(RED, 0.9))
+	face.draw_string(mono, Vector2(14.0, 24.0), 'LOG', HORIZONTAL_ALIGNMENT_LEFT, -1, 12, REST)
+	face.draw_rect(Rect2(14.0, 34.0, last_size.x - 28.0, 1.0), Color(1, 1, 1, 0.06))
+	face.draw_rect(Rect2(14.0, 34.0, 26.0, 1.0), Color(RED, 0.9))
 	for f in FILTERS:
 		var n: String = f[0]
 		var s := _state(n)
@@ -766,16 +813,16 @@ func _draw_log():
 		var t: float = light.get(n, 0.0)
 		var hidden: bool = s.get('checked', false)
 		if t > 0.01:
-			draw_rect(Rect2(r.position.x, r.position.y, r.size.x, r.size.y), Color(1, 1, 1, 0.06 * t))
+			face.draw_rect(Rect2(r.position.x, r.position.y, r.size.x, r.size.y), Color(1, 1, 1, 0.06 * t))
 		var c := (OFF if hidden else REST.lerp(WHITE, t))
 		_sign(f[1], r.get_center(), min(r.size.x, r.size.y) * 0.34, c)
 		if hidden:
-			draw_line(r.get_center() + Vector2(-7, 6), r.get_center() + Vector2(7, -6), Color(LIT, 0.8), 1.4)
+			face.draw_line(r.get_center() + Vector2(-7, 6), r.get_center() + Vector2(7, -6), Color(LIT, 0.8), 1.4)
 	var cr := _rect('closebutton')
 	if cr.size.x > 0.0 and _state('closebutton').get('shown', false):
 		var t: float = light.get('closebutton', 0.0)
 		if t > 0.01:
-			draw_rect(cr, Color(1, 1, 1, 0.06 * t))
+			face.draw_rect(cr, Color(1, 1, 1, 0.06 * t))
 		_chevron(cr.get_center() + Vector2(0, -2.0), 1.0, LIT.lerp(WHITE, t))
 
 # The outliner: its switches along the head, each lit while its section is shown, a line under them.
@@ -783,8 +830,8 @@ func _draw_outliner():
 	var first := _rect(SWITCHES[0][0])
 	if first.size.x <= 0.0:
 		return
-	draw_rect(Rect2(first.position.x - 10.0, first.end.y + 6.0, 300.0, 1.0), Color(1, 1, 1, 0.06))
-	draw_rect(Rect2(first.position.x - 10.0, first.end.y + 6.0, 26.0, 1.0), Color(RED, 0.9))
+	face.draw_rect(Rect2(first.position.x - 10.0, first.end.y + 6.0, 300.0, 1.0), Color(1, 1, 1, 0.06))
+	face.draw_rect(Rect2(first.position.x - 10.0, first.end.y + 6.0, 26.0, 1.0), Color(RED, 0.9))
 	for sw in SWITCHES:
 		var n: String = sw[0]
 		var s := _state(n)
@@ -794,9 +841,9 @@ func _draw_outliner():
 		var t: float = light.get(n, 0.0)
 		var on: bool = s.get('checked', false)
 		if on:
-			draw_rect(Rect2(r.position.x + 2.0, r.end.y + 2.0, r.size.x - 4.0, 2.0), Color(LIT, 0.85))
+			face.draw_rect(Rect2(r.position.x + 2.0, r.end.y + 2.0, r.size.x - 4.0, 2.0), Color(LIT, 0.85))
 		if t > 0.01:
-			draw_rect(r, Color(1, 1, 1, 0.06 * t))
+			face.draw_rect(r, Color(1, 1, 1, 0.06 * t))
 		var c := (REST.lerp(WHITE, t) if on else OFF.lerp(DIM, t))
 		_sign(sw[1], r.get_center(), min(r.size.x, r.size.y) * 0.34, c)
 
@@ -806,25 +853,25 @@ func _draw_row():
 	var w: float = last_size.x
 	var h: float = last_size.y
 	if el.has('outliner_header'):
-		draw_rect(Rect2(0, 1.0, w, h - 1.0), Color(0, 0, 0, 0.45))
-		draw_rect(Rect2(4.0, h / 2.0 - 1.0, 12.0, 2.0), LIT)
+		face.draw_rect(Rect2(0, 1.0, w, h - 1.0), Color(0, 0, 0, 0.45))
+		face.draw_rect(Rect2(4.0, h / 2.0 - 1.0, 12.0, 2.0), LIT)
 		return
 	var n := 'outliner_standard' if el.has('outliner_standard') else 'expand_button'
 	var t: float = light.get(n, 0.0)
-	draw_rect(Rect2(0, h - 1.0, w, 1.0), Color(1, 1, 1, 0.025))
+	face.draw_rect(Rect2(0, h - 1.0, w, 1.0), Color(1, 1, 1, 0.025))
 	if t > 0.01:
-		draw_rect(Rect2(0, 0, w, h), Color(0.95, 0.4, 0.25, 0.08 * t))
-		draw_rect(Rect2(0, 0, 2.0, h), Color(LIT, t))
+		face.draw_rect(Rect2(0, 0, w, h), Color(0.95, 0.4, 0.25, 0.08 * t))
+		face.draw_rect(Rect2(0, 0, 2.0, h), Color(LIT, t))
 	if el.has('expand_button'):
 		var r := _rect('expand_button')
 		var s := _state('expand_button')
 		if s.get('shown', false) and r.size.x > 0.0:
 			var c := r.get_center()
 			var col := REST.lerp(WHITE, t)
-			draw_rect(Rect2(c - Vector2(5.5, 5.5), Vector2(11, 11)), Color(1, 1, 1, 0.08 + 0.08 * t), false, 1.0)
-			draw_line(c + Vector2(-3, 0), c + Vector2(3, 0), col, 1.6)
+			face.draw_rect(Rect2(c - Vector2(5.5, 5.5), Vector2(11, 11)), Color(1, 1, 1, 0.08 + 0.08 * t), false, 1.0)
+			face.draw_line(c + Vector2(-3, 0), c + Vector2(3, 0), col, 1.6)
 			if s.get('frame', 1) == 1 and not s.get('checked', false):
-				draw_line(c + Vector2(0, -3), c + Vector2(0, 3), col, 1.6)
+				face.draw_line(c + Vector2(0, -3), c + Vector2(0, 3), col, 1.6)
 
 # The outliner's handle, in the top bar: shut, a tab at the screen's edge saying OUTLINER; open, a key in the drawer's
 # corner with a chevron pointing back.
@@ -836,22 +883,22 @@ func _draw_handle():
 	var t: float = light.get('topbar_outlinerbutton', 0.0)
 	if s.get('frame', 1) == 2:
 		var k := Rect2(r.position.x + 2.0, r.position.y + 2.0, 26.0, 28.0)
-		draw_colored_polygon(_cut(k, 5.0), Color(0.1, 0.102, 0.112, 0.97).lerp(Color(0.15, 0.105, 0.095, 0.98), t))
-		draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 5.0, k.end.y), Color(LIT, 0.3 + 0.6 * t), 1.0)
-		draw_polyline(PackedVector2Array([k.get_center() + Vector2(-2.5, -5), k.get_center() + Vector2(2.5, 0), k.get_center() + Vector2(-2.5, 5)]), LIT.lerp(WHITE, t), 2.0)
+		face.draw_colored_polygon(_cut(k, 5.0), Color(0.1, 0.102, 0.112, 0.97).lerp(Color(0.15, 0.105, 0.095, 0.98), t))
+		face.draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 5.0, k.end.y), Color(LIT, 0.3 + 0.6 * t), 1.0)
+		face.draw_polyline(PackedVector2Array([k.get_center() + Vector2(-2.5, -5), k.get_center() + Vector2(2.5, 0), k.get_center() + Vector2(-2.5, 5)]), LIT.lerp(WHITE, t), 2.0)
 		return
 	var tab := Rect2(r.end.x - 22.0 - 3.0 * t, r.position.y, 22.0 + 3.0 * t + 4.0, r.size.y)
 	_soft_shadow(tab, 6.0, 0.3)
-	draw_colored_polygon(PackedVector2Array([tab.position + Vector2(0, 6), tab.position + Vector2(6, 0), Vector2(tab.end.x, tab.position.y), tab.end, Vector2(tab.position.x + 6.0, tab.end.y), Vector2(tab.position.x, tab.end.y - 6.0)]), Color(0.07, 0.072, 0.08, 0.97).lerp(Color(0.13, 0.09, 0.08, 0.98), t))
-	draw_line(Vector2(tab.position.x, tab.position.y + 6.0), Vector2(tab.position.x, tab.end.y - 6.0), Color(RED, 0.9), 1.0)
-	draw_polyline(PackedVector2Array([tab.position + Vector2(14.5, 10), tab.position + Vector2(9.5, 15), tab.position + Vector2(14.5, 20)]), LIT.lerp(WHITE, t), 2.0)
-	draw_set_transform(Vector2(tab.position.x + 16.0, tab.position.y + 30.0), PI / 2.0, Vector2.ONE)
-	draw_string(mono, Vector2.ZERO, 'OUTLINER', HORIZONTAL_ALIGNMENT_LEFT, -1, 11, DIM.lerp(WHITE, t))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	face.draw_colored_polygon(PackedVector2Array([tab.position + Vector2(0, 6), tab.position + Vector2(6, 0), Vector2(tab.end.x, tab.position.y), tab.end, Vector2(tab.position.x + 6.0, tab.end.y), Vector2(tab.position.x, tab.end.y - 6.0)]), Color(0.07, 0.072, 0.08, 0.97).lerp(Color(0.13, 0.09, 0.08, 0.98), t))
+	face.draw_line(Vector2(tab.position.x, tab.position.y + 6.0), Vector2(tab.position.x, tab.end.y - 6.0), Color(RED, 0.9), 1.0)
+	face.draw_polyline(PackedVector2Array([tab.position + Vector2(14.5, 10), tab.position + Vector2(9.5, 15), tab.position + Vector2(14.5, 20)]), LIT.lerp(WHITE, t), 2.0)
+	face.draw_set_transform(Vector2(tab.position.x + 16.0, tab.position.y + 30.0), PI / 2.0, Vector2.ONE)
+	face.draw_string(mono, Vector2.ZERO, 'OUTLINER', HORIZONTAL_ALIGNMENT_LEFT, -1, 11, DIM.lerp(WHITE, t))
+	face.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 # A chevron, pointing down (1) or up (-1).
 func _chevron(c: Vector2, pointing: float, col: Color):
-	draw_polyline(PackedVector2Array([c + Vector2(-5.0, -2.5 * pointing), c + Vector2(0, 2.5 * pointing), c + Vector2(5.0, -2.5 * pointing)]), col, 2.0)
+	face.draw_polyline(PackedVector2Array([c + Vector2(-5.0, -2.5 * pointing), c + Vector2(0, 2.5 * pointing), c + Vector2(5.0, -2.5 * pointing)]), col, 2.0)
 
 # An alert: a small key of iron with the alert's sign in amber over a warm lamp, lit as it comes up and lifting under the
 # pointer.
@@ -863,12 +910,12 @@ func _alert():
 	var t: float = light.get('alert', 0.0)
 	var glow: float = max(t, arrival * arrival)
 	var k := Rect2(r.position.x + 1.0, r.position.y + 1.0 - 2.0 * t, r.size.x - 2.0, r.size.y - 2.0)
-	draw_colored_polygon(_cut(Rect2(k.position + Vector2(0, 2.0 + 2.0 * t), k.size), 6.0), Color(0, 0, 0, 0.45))
-	draw_colored_polygon(_cut(k, 6.0), Color(0.085, 0.086, 0.095, 0.97).lerp(Color(0.17, 0.11, 0.07, 0.98), glow))
-	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.06 * glow))
+	face.draw_colored_polygon(_cut(Rect2(k.position + Vector2(0, 2.0 + 2.0 * t), k.size), 6.0), Color(0, 0, 0, 0.45))
+	face.draw_colored_polygon(_cut(k, 6.0), Color(0.085, 0.086, 0.095, 0.97).lerp(Color(0.17, 0.11, 0.07, 0.98), glow))
+	face.draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.06 * glow))
 	for g in range(5):
-		draw_rect(Rect2(k.position.x + 3.0, k.end.y - 2.0 - g * 2.0, k.size.x - 9.0, 2.0), Color(AMBER, (0.05 + 0.12 * glow) * (1.0 - g / 5.0)))
-	draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 6.0, k.end.y), Color(AMBER, 0.45 + 0.5 * glow), 1.0)
+		face.draw_rect(Rect2(k.position.x + 3.0, k.end.y - 2.0 - g * 2.0, k.size.x - 9.0, 2.0), Color(AMBER, (0.05 + 0.12 * glow) * (1.0 - g / 5.0)))
+	face.draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 6.0, k.end.y), Color(AMBER, 0.45 + 0.5 * glow), 1.0)
 	var frame: int = s.get('frame', 1)
 	var kind: String = ALERT_SIGNS[clamp(frame - 1, 0, ALERT_SIGNS.size() - 1)]
 	_sign(kind, k.get_center(), min(k.size.x, k.size.y) * 0.3, AMBER.lerp(WHITE, 0.35 * glow))
@@ -887,14 +934,14 @@ func _offer():
 	# Running out: a red light swelling about the key and ebbing, smoothly.
 	if p > 0.01:
 		for g in range(7):
-			draw_rect(k.grow(1.0 + g * 1.5), Color(LIT, 0.2 * p * (1.0 - g / 7.0)), false, 1.6)
-		draw_rect(k.grow(0.5), Color(LIT, 0.75 * p), false, 1.0)
+			face.draw_rect(k.grow(1.0 + g * 1.5), Color(LIT, 0.2 * p * (1.0 - g / 7.0)), false, 1.6)
+		face.draw_rect(k.grow(0.5), Color(LIT, 0.75 * p), false, 1.0)
 	_soft_shadow(Rect2(k.position + Vector2(0, 1.0 + 2.0 * t), k.size), 3.0 + 2.0 * t, 0.4)
-	draw_colored_polygon(_cut(k, 7.0), Color(0.085, 0.086, 0.095, 0.97).lerp(Color(0.16, 0.08, 0.07, 0.98), glow))
-	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.06 * glow))
+	face.draw_colored_polygon(_cut(k, 7.0), Color(0.085, 0.086, 0.095, 0.97).lerp(Color(0.16, 0.08, 0.07, 0.98), glow))
+	face.draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.06 * glow))
 	for g in range(5):
-		draw_rect(Rect2(k.position.x + 3.0, k.end.y - 2.0 - g * 2.0, k.size.x - 10.0, 2.0), Color(LIT, (0.05 + 0.12 * glow) * (1.0 - g / 5.0)))
-	draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 7.0, k.end.y), Color(LIT, 0.45 + 0.5 * glow), 1.0)
+		face.draw_rect(Rect2(k.position.x + 3.0, k.end.y - 2.0 - g * 2.0, k.size.x - 10.0, 2.0), Color(LIT, (0.05 + 0.12 * glow) * (1.0 - g / 5.0)))
+	face.draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 7.0, k.end.y), Color(LIT, 0.45 + 0.5 * glow), 1.0)
 
 # The urgent pulse, nought to one: a smooth swell and ebb, quick to rise and slower to fall.
 func _pulse() -> float:
@@ -905,107 +952,107 @@ func _pulse() -> float:
 func _badge(c: Vector2, r: float, mark: String):
 	var b := c + Vector2(0.75 * r, -0.7 * r)
 	var br := 0.48 * r
-	draw_circle(b, br + 1.0, Color(0.03, 0.03, 0.035))
-	draw_circle(b, br, Color(0.82, 0.18, 0.13))
+	face.draw_circle(b, br + 1.0, Color(0.03, 0.03, 0.035))
+	face.draw_circle(b, br, Color(0.82, 0.18, 0.13))
 	var w := Color(0.97, 0.94, 0.9)
 	match mark:
 		'-':
-			draw_line(b + Vector2(-0.5 * br, 0), b + Vector2(0.5 * br, 0), w, 1.6)
+			face.draw_line(b + Vector2(-0.5 * br, 0), b + Vector2(0.5 * br, 0), w, 1.6)
 		'+':
-			draw_line(b + Vector2(-0.5 * br, 0), b + Vector2(0.5 * br, 0), w, 1.6)
-			draw_line(b + Vector2(0, -0.5 * br), b + Vector2(0, 0.5 * br), w, 1.6)
+			face.draw_line(b + Vector2(-0.5 * br, 0), b + Vector2(0.5 * br, 0), w, 1.6)
+			face.draw_line(b + Vector2(0, -0.5 * br), b + Vector2(0, 0.5 * br), w, 1.6)
 		'up':
-			draw_polyline(PackedVector2Array([b + Vector2(-0.5 * br, 0.2 * br), b + Vector2(0, -0.45 * br), b + Vector2(0.5 * br, 0.2 * br)]), w, 1.6)
+			face.draw_polyline(PackedVector2Array([b + Vector2(-0.5 * br, 0.2 * br), b + Vector2(0, -0.45 * br), b + Vector2(0.5 * br, 0.2 * br)]), w, 1.6)
 		'x':
-			draw_line(b + Vector2(-0.42 * br, -0.42 * br), b + Vector2(0.42 * br, 0.42 * br), w, 1.6)
-			draw_line(b + Vector2(0.42 * br, -0.42 * br), b + Vector2(-0.42 * br, 0.42 * br), w, 1.6)
+			face.draw_line(b + Vector2(-0.42 * br, -0.42 * br), b + Vector2(0.42 * br, 0.42 * br), w, 1.6)
+			face.draw_line(b + Vector2(0.42 * br, -0.42 * br), b + Vector2(-0.42 * br, 0.42 * br), w, 1.6)
 		'!':
-			draw_line(b + Vector2(0, -0.55 * br), b + Vector2(0, 0.15 * br), w, 1.6)
-			draw_rect(Rect2(b + Vector2(-0.8, 0.35 * br), Vector2(1.6, 1.6)), w)
+			face.draw_line(b + Vector2(0, -0.55 * br), b + Vector2(0, 0.15 * br), w, 1.6)
+			face.draw_rect(Rect2(b + Vector2(-0.8, 0.35 * br), Vector2(1.6, 1.6)), w)
 
 # The signs, drawn here: solid, about 2 r across, at c.
 func _sign(kind: String, c: Vector2, r: float, col: Color):
 	match kind:
 		'energy':   # coal: a lump, faceted
 			var pts := PackedVector2Array([c + Vector2(-r, 0.2 * r), c + Vector2(-0.5 * r, -0.7 * r), c + Vector2(0.3 * r, -0.85 * r), c + Vector2(r, -0.1 * r), c + Vector2(0.7 * r, 0.75 * r), c + Vector2(-0.4 * r, 0.85 * r)])
-			draw_colored_polygon(pts, col)
-			draw_line(c + Vector2(-0.5 * r, -0.7 * r), c + Vector2(0.1 * r, 0.1 * r), Color(0, 0, 0, 0.45), 1.5)
-			draw_line(c + Vector2(0.1 * r, 0.1 * r), c + Vector2(r, -0.1 * r), Color(0, 0, 0, 0.45), 1.5)
+			face.draw_colored_polygon(pts, col)
+			face.draw_line(c + Vector2(-0.5 * r, -0.7 * r), c + Vector2(0.1 * r, 0.1 * r), Color(0, 0, 0, 0.45), 1.5)
+			face.draw_line(c + Vector2(0.1 * r, 0.1 * r), c + Vector2(r, -0.1 * r), Color(0, 0, 0, 0.45), 1.5)
 		'metal':    # an ingot
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.6 * r), c + Vector2(-0.6 * r, -0.3 * r), c + Vector2(0.6 * r, -0.3 * r), c + Vector2(r, 0.6 * r)]), col)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.6 * r, -0.3 * r), c + Vector2(-0.35 * r, -0.75 * r), c + Vector2(0.35 * r, -0.75 * r), c + Vector2(0.6 * r, -0.3 * r)]), col.lightened(0.25))
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.6 * r), c + Vector2(-0.6 * r, -0.3 * r), c + Vector2(0.6 * r, -0.3 * r), c + Vector2(r, 0.6 * r)]), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.6 * r, -0.3 * r), c + Vector2(-0.35 * r, -0.75 * r), c + Vector2(0.35 * r, -0.75 * r), c + Vector2(0.6 * r, -0.3 * r)]), col.lightened(0.25))
 		'rare':     # a cut stone
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, -0.25 * r), c + Vector2(-0.5 * r, -0.8 * r), c + Vector2(0.5 * r, -0.8 * r), c + Vector2(r, -0.25 * r), c + Vector2(0, 0.95 * r)]), col)
-			draw_line(c + Vector2(-r, -0.25 * r), c + Vector2(r, -0.25 * r), Color(0, 0, 0, 0.45), 1.2)
-			draw_line(c + Vector2(-0.3 * r, -0.25 * r), c + Vector2(0, 0.95 * r), Color(0, 0, 0, 0.3), 1.0)
-			draw_line(c + Vector2(0.3 * r, -0.25 * r), c + Vector2(0, 0.95 * r), Color(0, 0, 0, 0.3), 1.0)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-r, -0.25 * r), c + Vector2(-0.5 * r, -0.8 * r), c + Vector2(0.5 * r, -0.8 * r), c + Vector2(r, -0.25 * r), c + Vector2(0, 0.95 * r)]), col)
+			face.draw_line(c + Vector2(-r, -0.25 * r), c + Vector2(r, -0.25 * r), Color(0, 0, 0, 0.45), 1.2)
+			face.draw_line(c + Vector2(-0.3 * r, -0.25 * r), c + Vector2(0, 0.95 * r), Color(0, 0, 0, 0.3), 1.0)
+			face.draw_line(c + Vector2(0.3 * r, -0.25 * r), c + Vector2(0, 0.95 * r), Color(0, 0, 0, 0.3), 1.0)
 		'oil':      # a drop
-			draw_circle(c + Vector2(0, 0.3 * r), 0.62 * r, col)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(0.6 * r, 0.15 * r), c + Vector2(-0.6 * r, 0.15 * r)]), col)
-			draw_circle(c + Vector2(-0.22 * r, 0.25 * r), 0.16 * r, Color(1, 1, 1, 0.35))
+			face.draw_circle(c + Vector2(0, 0.3 * r), 0.62 * r, col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(0.6 * r, 0.15 * r), c + Vector2(-0.6 * r, 0.15 * r)]), col)
+			face.draw_circle(c + Vector2(-0.22 * r, 0.25 * r), 0.16 * r, Color(1, 1, 1, 0.35))
 		'ic':       # a works: saw-tooth roofs and a chimney
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.85 * r), c + Vector2(-r, -0.1 * r), c + Vector2(-0.35 * r, -0.55 * r), c + Vector2(-0.35 * r, -0.1 * r), c + Vector2(0.25 * r, -0.55 * r), c + Vector2(0.25 * r, -0.1 * r), c + Vector2(0.55 * r, -0.1 * r), c + Vector2(0.55 * r, -r), c + Vector2(0.9 * r, -r), c + Vector2(0.9 * r, 0.85 * r)]), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.85 * r), c + Vector2(-r, -0.1 * r), c + Vector2(-0.35 * r, -0.55 * r), c + Vector2(-0.35 * r, -0.1 * r), c + Vector2(0.25 * r, -0.55 * r), c + Vector2(0.25 * r, -0.1 * r), c + Vector2(0.55 * r, -0.1 * r), c + Vector2(0.55 * r, -r), c + Vector2(0.9 * r, -r), c + Vector2(0.9 * r, 0.85 * r)]), col)
 		'money':    # a coin
-			draw_circle(c, 0.88 * r, col)
-			draw_arc(c, 0.6 * r, 0.0, TAU, 20, Color(0, 0, 0, 0.4), 1.2)
-			draw_line(c + Vector2(0, -0.35 * r), c + Vector2(0, 0.35 * r), Color(0, 0, 0, 0.5), 1.6)
+			face.draw_circle(c, 0.88 * r, col)
+			face.draw_arc(c, 0.6 * r, 0.0, TAU, 20, Color(0, 0, 0, 0.4), 1.2)
+			face.draw_line(c + Vector2(0, -0.35 * r), c + Vector2(0, 0.35 * r), Color(0, 0, 0, 0.5), 1.6)
 		'supplies': # a crate, braced
 			var b := Rect2(c - Vector2(0.85 * r, 0.75 * r), Vector2(1.7 * r, 1.5 * r))
-			draw_rect(b, col)
-			draw_rect(b.grow(-1.5), Color(0, 0, 0, 0.35), false, 1.2)
-			draw_line(b.position + Vector2(1.5, 1.5), b.end - Vector2(1.5, 1.5), Color(0, 0, 0, 0.4), 1.4)
+			face.draw_rect(b, col)
+			face.draw_rect(b.grow(-1.5), Color(0, 0, 0, 0.35), false, 1.2)
+			face.draw_line(b.position + Vector2(1.5, 1.5), b.end - Vector2(1.5, 1.5), Color(0, 0, 0, 0.4), 1.4)
 		'fuel':     # a jerrycan
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.7 * r, -0.55 * r), c + Vector2(-0.35 * r, -r), c + Vector2(0.75 * r, -r), c + Vector2(0.75 * r, r), c + Vector2(-0.7 * r, r)]), col)
-			draw_line(c + Vector2(-0.35 * r, -0.2 * r), c + Vector2(0.45 * r, 0.7 * r), Color(0, 0, 0, 0.4), 1.4)
-			draw_line(c + Vector2(0.45 * r, -0.2 * r), c + Vector2(-0.35 * r, 0.7 * r), Color(0, 0, 0, 0.4), 1.4)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.7 * r, -0.55 * r), c + Vector2(-0.35 * r, -r), c + Vector2(0.75 * r, -r), c + Vector2(0.75 * r, r), c + Vector2(-0.7 * r, r)]), col)
+			face.draw_line(c + Vector2(-0.35 * r, -0.2 * r), c + Vector2(0.45 * r, 0.7 * r), Color(0, 0, 0, 0.4), 1.4)
+			face.draw_line(c + Vector2(0.45 * r, -0.2 * r), c + Vector2(-0.35 * r, 0.7 * r), Color(0, 0, 0, 0.4), 1.4)
 		'manpower': # a helmet
-			draw_colored_polygon(_arc_poly(c + Vector2(0, 0.25 * r), 0.8 * r, PI, TAU), col)
-			draw_rect(Rect2(c + Vector2(-r, 0.2 * r), Vector2(2.0 * r, 0.28 * r)), col)
-			draw_rect(Rect2(c + Vector2(-0.3 * r, 0.55 * r), Vector2(0.6 * r, 0.35 * r)), col.darkened(0.2))
+			face.draw_colored_polygon(_arc_poly(c + Vector2(0, 0.25 * r), 0.8 * r, PI, TAU), col)
+			face.draw_rect(Rect2(c + Vector2(-r, 0.2 * r), Vector2(2.0 * r, 0.28 * r)), col)
+			face.draw_rect(Rect2(c + Vector2(-0.3 * r, 0.55 * r), Vector2(0.6 * r, 0.35 * r)), col.darkened(0.2))
 		'leadership': # an officer's star
-			draw_colored_polygon(_star(c, r, 0.42 * r), col)
+			face.draw_colored_polygon(_star(c, r, 0.42 * r), col)
 		'diplomacy': # a sealed letter
 			var d := Rect2(c - Vector2(0.75 * r, 0.9 * r), Vector2(1.5 * r, 1.6 * r))
-			draw_rect(d, col)
-			draw_line(d.position + Vector2(3.0, 4.0), Vector2(d.end.x - 3.0, d.position.y + 4.0), Color(0, 0, 0, 0.35), 1.0)
-			draw_line(d.position + Vector2(3.0, 7.0), Vector2(d.end.x - 5.0, d.position.y + 7.0), Color(0, 0, 0, 0.35), 1.0)
-			draw_circle(Vector2(d.end.x - 1.5, d.end.y - 1.5), 0.36 * r, Color(0.72, 0.16, 0.12))
+			face.draw_rect(d, col)
+			face.draw_line(d.position + Vector2(3.0, 4.0), Vector2(d.end.x - 3.0, d.position.y + 4.0), Color(0, 0, 0, 0.35), 1.0)
+			face.draw_line(d.position + Vector2(3.0, 7.0), Vector2(d.end.x - 5.0, d.position.y + 7.0), Color(0, 0, 0, 0.35), 1.0)
+			face.draw_circle(Vector2(d.end.x - 1.5, d.end.y - 1.5), 0.36 * r, Color(0.72, 0.16, 0.12))
 		'espionage': # an eye
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0), c + Vector2(-0.5 * r, -0.55 * r), c + Vector2(0.5 * r, -0.55 * r), c + Vector2(r, 0), c + Vector2(0.5 * r, 0.55 * r), c + Vector2(-0.5 * r, 0.55 * r)]), col)
-			draw_circle(c, 0.38 * r, Color(0.02, 0.02, 0.025))
-			draw_circle(c + Vector2(-0.1 * r, -0.1 * r), 0.1 * r, col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0), c + Vector2(-0.5 * r, -0.55 * r), c + Vector2(0.5 * r, -0.55 * r), c + Vector2(r, 0), c + Vector2(0.5 * r, 0.55 * r), c + Vector2(-0.5 * r, 0.55 * r)]), col)
+			face.draw_circle(c, 0.38 * r, Color(0.02, 0.02, 0.025))
+			face.draw_circle(c + Vector2(-0.1 * r, -0.1 * r), 0.1 * r, col)
 		'dissent':  # a warning: a triangle with its mark
-			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0.85 * r), c + Vector2(-r, 0.85 * r)]), col)
-			draw_line(c + Vector2(0, -0.35 * r), c + Vector2(0, 0.3 * r), Color(0.02, 0.02, 0.025), 2.0)
-			draw_rect(Rect2(c + Vector2(-1.0, 0.48 * r), Vector2(2.0, 2.0)), Color(0.02, 0.02, 0.025))
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0.85 * r), c + Vector2(-r, 0.85 * r)]), col)
+			face.draw_line(c + Vector2(0, -0.35 * r), c + Vector2(0, 0.3 * r), Color(0.02, 0.02, 0.025), 2.0)
+			face.draw_rect(Rect2(c + Vector2(-1.0, 0.48 * r), Vector2(2.0, 2.0)), Color(0.02, 0.02, 0.025))
 		'unity':    # a shield
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.8 * r, -0.85 * r), c + Vector2(0.8 * r, -0.85 * r), c + Vector2(0.8 * r, 0.1 * r), c + Vector2(0, r), c + Vector2(-0.8 * r, 0.1 * r)]), col)
-			draw_line(c + Vector2(0, -0.6 * r), c + Vector2(0, 0.65 * r), Color(0, 0, 0, 0.4), 1.4)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.8 * r, -0.85 * r), c + Vector2(0.8 * r, -0.85 * r), c + Vector2(0.8 * r, 0.1 * r), c + Vector2(0, r), c + Vector2(-0.8 * r, 0.1 * r)]), col)
+			face.draw_line(c + Vector2(0, -0.6 * r), c + Vector2(0, 0.65 * r), Color(0, 0, 0, 0.4), 1.4)
 		'swm':      # a target: the strategic warfare map
-			draw_arc(c, 0.85 * r, 0.0, TAU, 24, col, 2.0)
-			draw_arc(c, 0.38 * r, 0.0, TAU, 16, col, 2.0)
+			face.draw_arc(c, 0.85 * r, 0.0, TAU, 24, col, 2.0)
+			face.draw_arc(c, 0.38 * r, 0.0, TAU, 16, col, 2.0)
 			for v in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-				draw_line(c + v * 0.55 * r, c + v * 1.2 * r, col, 2.0)
+				face.draw_line(c + v * 0.55 * r, c + v * 1.2 * r, col, 2.0)
 		'ledger':   # bars: the ledger
 			for i in range(3):
 				var h := (0.8 + 0.45 * i) * r
-				draw_rect(Rect2(c.x - 0.95 * r + i * 0.7 * r, c.y + r - h, 0.5 * r, h), col)
-			draw_line(c + Vector2(-1.1 * r, r + 1.0), c + Vector2(1.1 * r, r + 1.0), col, 1.5)
+				face.draw_rect(Rect2(c.x - 0.95 * r + i * 0.7 * r, c.y + r - h, 0.5 * r, h), col)
+			face.draw_line(c + Vector2(-1.1 * r, r + 1.0), c + Vector2(1.1 * r, r + 1.0), col, 1.5)
 		'menu':     # three bars: the menu
 			for i in range(3):
-				draw_rect(Rect2(c.x - r, c.y - 0.75 * r + i * 0.65 * r, 2.0 * r, 0.32 * r), col)
+				face.draw_rect(Rect2(c.x - r, c.y - 0.75 * r + i * 0.65 * r, 2.0 * r, 0.32 * r), col)
 		'hourglass':
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.7 * r, -r), c + Vector2(0.7 * r, -r), c + Vector2(0.08 * r, 0), c + Vector2(0.7 * r, r), c + Vector2(-0.7 * r, r), c + Vector2(-0.08 * r, 0)]), col)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.4 * r, -0.72 * r), c + Vector2(0.4 * r, -0.72 * r), c + Vector2(0, -0.2 * r)]), Color(0.03, 0.03, 0.035))
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.7 * r, -r), c + Vector2(0.7 * r, -r), c + Vector2(0.08 * r, 0), c + Vector2(0.7 * r, r), c + Vector2(-0.7 * r, r), c + Vector2(-0.08 * r, 0)]), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.4 * r, -0.72 * r), c + Vector2(0.4 * r, -0.72 * r), c + Vector2(0, -0.2 * r)]), Color(0.03, 0.03, 0.035))
 		'deploy':   # a unit's counter, with an arrow up
 			_counter(c + Vector2(-0.1 * r, 0.1 * r), r * 0.85, col)
 			_badge(c, r, 'up')
 		'abroad':   # a counter over a frontier
-			draw_line(c + Vector2(-r, 0.85 * r), c + Vector2(r, -0.15 * r), col, 2.0)
+			face.draw_line(c + Vector2(-r, 0.85 * r), c + Vector2(r, -0.15 * r), col, 2.0)
 			_counter(c + Vector2(-0.15 * r, -0.1 * r), r * 0.75, col)
 		'flame':    # a revolt: a torch's flame
-			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(0.55 * r, -0.1 * r), c + Vector2(0.62 * r, 0.45 * r), c + Vector2(0.3 * r, 0.9 * r), c + Vector2(-0.3 * r, 0.9 * r), c + Vector2(-0.62 * r, 0.45 * r), c + Vector2(-0.4 * r, -0.2 * r), c + Vector2(-0.1 * r, 0.05 * r)]), col)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(0, 0.05 * r), c + Vector2(0.28 * r, 0.5 * r), c + Vector2(0, 0.85 * r), c + Vector2(-0.28 * r, 0.5 * r)]), Color(0.03, 0.03, 0.035, 0.7))
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(0.55 * r, -0.1 * r), c + Vector2(0.62 * r, 0.45 * r), c + Vector2(0.3 * r, 0.9 * r), c + Vector2(-0.3 * r, 0.9 * r), c + Vector2(-0.62 * r, 0.45 * r), c + Vector2(-0.4 * r, -0.2 * r), c + Vector2(-0.1 * r, 0.05 * r)]), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(0, 0.05 * r), c + Vector2(0.28 * r, 0.5 * r), c + Vector2(0, 0.85 * r), c + Vector2(-0.28 * r, 0.5 * r)]), Color(0.03, 0.03, 0.035, 0.7))
 		'invite':   # a faction's shield, with a plus
 			_sign('unity', c + Vector2(-0.12 * r, 0.05 * r), r * 0.85, col)
 			_badge(c, r, '+')
@@ -1015,8 +1062,8 @@ func _sign(kind: String, c: Vector2, r: float, col: Color):
 		'law':      # a law: a page with its section sign's lines and a seal
 			_sign('diplomacy', c, r * 0.9, col)
 		'flask':    # research: a flask
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.22 * r, -r), c + Vector2(0.22 * r, -r), c + Vector2(0.22 * r, -0.3 * r), c + Vector2(0.85 * r, 0.85 * r), c + Vector2(-0.85 * r, 0.85 * r), c + Vector2(-0.22 * r, -0.3 * r)]), col)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.55 * r, 0.3 * r), c + Vector2(0.55 * r, 0.3 * r), c + Vector2(0.72 * r, 0.72 * r), c + Vector2(-0.72 * r, 0.72 * r)]), Color(0.03, 0.03, 0.035, 0.55))
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.22 * r, -r), c + Vector2(0.22 * r, -r), c + Vector2(0.22 * r, -0.3 * r), c + Vector2(0.85 * r, 0.85 * r), c + Vector2(-0.85 * r, 0.85 * r), c + Vector2(-0.22 * r, -0.3 * r)]), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.55 * r, 0.3 * r), c + Vector2(0.55 * r, 0.3 * r), c + Vector2(0.72 * r, 0.72 * r), c + Vector2(-0.72 * r, 0.72 * r)]), Color(0.03, 0.03, 0.035, 0.55))
 		'wasted':   # industry wasted
 			_sign('ic', c + Vector2(-0.12 * r, 0.08 * r), r * 0.85, col)
 			_badge(c, r, 'x')
@@ -1030,85 +1077,85 @@ func _sign(kind: String, c: Vector2, r: float, col: Color):
 			_sign('supplies', c + Vector2(-0.12 * r, 0.08 * r), r * 0.85, col)
 			_badge(c, r, 'x')
 		'decision': # a decision: a seal's tick
-			draw_arc(c, 0.9 * r, 0.0, TAU, 24, col, 2.0)
-			draw_polyline(PackedVector2Array([c + Vector2(-0.45 * r, 0.02 * r), c + Vector2(-0.1 * r, 0.4 * r), c + Vector2(0.5 * r, -0.38 * r)]), col, 2.4)
+			face.draw_arc(c, 0.9 * r, 0.0, TAU, 24, col, 2.0)
+			face.draw_polyline(PackedVector2Array([c + Vector2(-0.45 * r, 0.02 * r), c + Vector2(-0.1 * r, 0.4 * r), c + Vector2(0.5 * r, -0.38 * r)]), col, 2.4)
 		'mobilise': # mobilised in peace
 			_sign('manpower', c + Vector2(-0.12 * r, 0.12 * r), r * 0.85, col)
 			_badge(c, r, 'up')
 		'victory':  # the victory conditions: a laurel's star
-			draw_arc(c, 0.92 * r, PI * 0.15, PI * 0.85, 12, col, 2.0)
-			draw_arc(c, 0.92 * r, PI * 1.15, PI * 1.85, 12, col, 2.0)
-			draw_colored_polygon(_star(c, 0.62 * r, 0.26 * r), col)
+			face.draw_arc(c, 0.92 * r, PI * 0.15, PI * 0.85, 12, col, 2.0)
+			face.draw_arc(c, 0.92 * r, PI * 1.15, PI * 1.85, 12, col, 2.0)
+			face.draw_colored_polygon(_star(c, 0.62 * r, 0.26 * r), col)
 		'objective': # the allies' objectives: a pennant on a staff
-			draw_line(c + Vector2(-0.55 * r, -r), c + Vector2(-0.55 * r, r), col, 2.0)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.5 * r, -r), c + Vector2(0.85 * r, -0.62 * r), c + Vector2(-0.5 * r, -0.2 * r)]), col)
+			face.draw_line(c + Vector2(-0.55 * r, -r), c + Vector2(-0.55 * r, r), col, 2.0)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.5 * r, -r), c + Vector2(0.85 * r, -0.62 * r), c + Vector2(-0.5 * r, -0.2 * r)]), col)
 		'terrain':  # mountains
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.8 * r), c + Vector2(-0.3 * r, -0.6 * r), c + Vector2(0.05 * r, 0.05 * r), c + Vector2(0.4 * r, -0.3 * r), c + Vector2(r, 0.8 * r)]), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.8 * r), c + Vector2(-0.3 * r, -0.6 * r), c + Vector2(0.05 * r, 0.05 * r), c + Vector2(0.4 * r, -0.3 * r), c + Vector2(r, 0.8 * r)]), col)
 		'terrain2': # mountains and a fir
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.8 * r), c + Vector2(-0.35 * r, -0.5 * r), c + Vector2(0.3 * r, 0.8 * r)]), col)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(0.55 * r, -0.9 * r), c + Vector2(r, 0.5 * r), c + Vector2(0.1 * r, 0.5 * r)]), col)
-			draw_line(c + Vector2(0.55 * r, 0.4 * r), c + Vector2(0.55 * r, 0.85 * r), col, 1.5)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.8 * r), c + Vector2(-0.35 * r, -0.5 * r), c + Vector2(0.3 * r, 0.8 * r)]), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(0.55 * r, -0.9 * r), c + Vector2(r, 0.5 * r), c + Vector2(0.1 * r, 0.5 * r)]), col)
+			face.draw_line(c + Vector2(0.55 * r, 0.4 * r), c + Vector2(0.55 * r, 0.85 * r), col, 1.5)
 		'political': # a flag on its staff
-			draw_line(c + Vector2(-0.7 * r, -r), c + Vector2(-0.7 * r, r), col, 1.5)
-			draw_rect(Rect2(c + Vector2(-0.6 * r, -r), Vector2(1.6 * r, 1.1 * r)), col)
+			face.draw_line(c + Vector2(-0.7 * r, -r), c + Vector2(-0.7 * r, r), col, 1.5)
+			face.draw_rect(Rect2(c + Vector2(-0.6 * r, -r), Vector2(1.6 * r, 1.1 * r)), col)
 		'weather':  # a cloud
-			draw_circle(c + Vector2(-0.35 * r, 0.15 * r), 0.48 * r, col)
-			draw_circle(c + Vector2(0.2 * r, -0.12 * r), 0.6 * r, col)
-			draw_rect(Rect2(c + Vector2(-0.8 * r, 0.15 * r), Vector2(1.6 * r, 0.48 * r)), col)
+			face.draw_circle(c + Vector2(-0.35 * r, 0.15 * r), 0.48 * r, col)
+			face.draw_circle(c + Vector2(0.2 * r, -0.12 * r), 0.6 * r, col)
+			face.draw_rect(Rect2(c + Vector2(-0.8 * r, 0.15 * r), Vector2(1.6 * r, 0.48 * r)), col)
 		'diplomatic': # two rings, joined
-			draw_arc(c + Vector2(-0.35 * r, 0), 0.55 * r, 0.0, TAU, 16, col, 1.6)
-			draw_arc(c + Vector2(0.35 * r, 0), 0.55 * r, 0.0, TAU, 16, col, 1.6)
+			face.draw_arc(c + Vector2(-0.35 * r, 0), 0.55 * r, 0.0, TAU, 16, col, 1.6)
+			face.draw_arc(c + Vector2(0.35 * r, 0), 0.55 * r, 0.0, TAU, 16, col, 1.6)
 		'region':   # regions: a grid of four
 			for i in range(4):
-				draw_rect(Rect2(c + Vector2(-0.9 * r + (i % 2) * 0.95 * r, -0.9 * r + (i / 2) * 0.95 * r), Vector2(0.82 * r, 0.82 * r)), col)
+				face.draw_rect(Rect2(c + Vector2(-0.9 * r + (i % 2) * 0.95 * r, -0.9 * r + (i / 2) * 0.95 * r), Vector2(0.82 * r, 0.82 * r)), col)
 		'infra':    # a railway: two rails and their sleepers
-			draw_line(c + Vector2(-0.45 * r, -r), c + Vector2(-0.45 * r, r), col, 1.4)
-			draw_line(c + Vector2(0.45 * r, -r), c + Vector2(0.45 * r, r), col, 1.4)
+			face.draw_line(c + Vector2(-0.45 * r, -r), c + Vector2(-0.45 * r, r), col, 1.4)
+			face.draw_line(c + Vector2(0.45 * r, -r), c + Vector2(0.45 * r, r), col, 1.4)
 			for i in range(4):
-				draw_line(c + Vector2(-0.8 * r, -0.75 * r + i * 0.5 * r), c + Vector2(0.8 * r, -0.75 * r + i * 0.5 * r), col, 1.2)
+				face.draw_line(c + Vector2(-0.8 * r, -0.75 * r + i * 0.5 * r), c + Vector2(0.8 * r, -0.75 * r + i * 0.5 * r), col, 1.2)
 		'theatre':  # a compass rose
-			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(0.25 * r, 0), c + Vector2(0, r), c + Vector2(-0.25 * r, 0)]), col)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0), c + Vector2(0, -0.25 * r), c + Vector2(r, 0), c + Vector2(0, 0.25 * r)]), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(0.25 * r, 0), c + Vector2(0, r), c + Vector2(-0.25 * r, 0)]), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0), c + Vector2(0, -0.25 * r), c + Vector2(r, 0), c + Vector2(0, 0.25 * r)]), col)
 		'air':      # an aeroplane, seen from above
-			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(0.15 * r, -0.15 * r), c + Vector2(r, 0.05 * r), c + Vector2(r, 0.3 * r), c + Vector2(0.15 * r, 0.2 * r), c + Vector2(0.12 * r, 0.65 * r), c + Vector2(0.4 * r, 0.9 * r), c + Vector2(-0.4 * r, 0.9 * r), c + Vector2(-0.12 * r, 0.65 * r), c + Vector2(-0.15 * r, 0.2 * r), c + Vector2(-r, 0.3 * r), c + Vector2(-r, 0.05 * r), c + Vector2(-0.15 * r, -0.15 * r)]), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(0.15 * r, -0.15 * r), c + Vector2(r, 0.05 * r), c + Vector2(r, 0.3 * r), c + Vector2(0.15 * r, 0.2 * r), c + Vector2(0.12 * r, 0.65 * r), c + Vector2(0.4 * r, 0.9 * r), c + Vector2(-0.4 * r, 0.9 * r), c + Vector2(-0.12 * r, 0.65 * r), c + Vector2(-0.15 * r, 0.2 * r), c + Vector2(-r, 0.3 * r), c + Vector2(-r, 0.05 * r), c + Vector2(-0.15 * r, -0.15 * r)]), col)
 		'naval':    # a warship, side on
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.15 * r), c + Vector2(r, 0.15 * r), c + Vector2(0.75 * r, 0.65 * r), c + Vector2(-0.8 * r, 0.65 * r)]), col)
-			draw_rect(Rect2(c + Vector2(-0.35 * r, -0.3 * r), Vector2(0.7 * r, 0.45 * r)), col)
-			draw_rect(Rect2(c + Vector2(-0.05 * r, -0.85 * r), Vector2(0.18 * r, 0.6 * r)), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0.15 * r), c + Vector2(r, 0.15 * r), c + Vector2(0.75 * r, 0.65 * r), c + Vector2(-0.8 * r, 0.65 * r)]), col)
+			face.draw_rect(Rect2(c + Vector2(-0.35 * r, -0.3 * r), Vector2(0.7 * r, 0.45 * r)), col)
+			face.draw_rect(Rect2(c + Vector2(-0.05 * r, -0.85 * r), Vector2(0.18 * r, 0.6 * r)), col)
 		'plans':    # a battle plan's arrow
-			draw_polyline(PackedVector2Array([c + Vector2(-r, 0.7 * r), c + Vector2(-0.2 * r, 0.1 * r), c + Vector2(0.5 * r, -0.35 * r)]), col, 2.2)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(r, -0.75 * r), c + Vector2(0.15 * r, -0.65 * r), c + Vector2(0.7 * r, 0.05 * r)]), col)
+			face.draw_polyline(PackedVector2Array([c + Vector2(-r, 0.7 * r), c + Vector2(-0.2 * r, 0.1 * r), c + Vector2(0.5 * r, -0.35 * r)]), col, 2.2)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(r, -0.75 * r), c + Vector2(0.15 * r, -0.65 * r), c + Vector2(0.7 * r, 0.05 * r)]), col)
 		'planlist': # the plans' list
 			for i in range(3):
-				draw_rect(Rect2(c + Vector2(-r, -0.75 * r + i * 0.65 * r), Vector2(0.3 * r, 0.3 * r)), col)
-				draw_rect(Rect2(c + Vector2(-0.5 * r, -0.72 * r + i * 0.65 * r), Vector2(1.5 * r, 0.24 * r)), col)
+				face.draw_rect(Rect2(c + Vector2(-r, -0.75 * r + i * 0.65 * r), Vector2(0.3 * r, 0.3 * r)), col)
+				face.draw_rect(Rect2(c + Vector2(-0.5 * r, -0.72 * r + i * 0.65 * r), Vector2(1.5 * r, 0.24 * r)), col)
 		'effects':  # strategic effects: three sliders
 			for i in range(3):
 				var y := c.y - 0.7 * r + i * 0.7 * r
-				draw_line(Vector2(c.x - r, y), Vector2(c.x + r, y), col, 1.4)
-				draw_rect(Rect2(c.x - 0.7 * r + [0.9, 0.2, 1.2][i] * r - 0.18 * r, y - 0.3 * r, 0.36 * r, 0.6 * r), col)
+				face.draw_line(Vector2(c.x - r, y), Vector2(c.x + r, y), col, 1.4)
+				face.draw_rect(Rect2(c.x - 0.7 * r + [0.9, 0.2, 1.2][i] * r - 0.18 * r, y - 0.3 * r, 0.36 * r, 0.6 * r), col)
 		'goto':     # a lens: go to a province
-			draw_arc(c + Vector2(-0.2 * r, -0.2 * r), 0.58 * r, 0.0, TAU, 18, col, 2.0)
-			draw_line(c + Vector2(0.22 * r, 0.22 * r), c + Vector2(0.9 * r, 0.9 * r), col, 2.6)
+			face.draw_arc(c + Vector2(-0.2 * r, -0.2 * r), 0.58 * r, 0.0, TAU, 18, col, 2.0)
+			face.draw_line(c + Vector2(0.22 * r, 0.22 * r), c + Vector2(0.9 * r, 0.9 * r), col, 2.6)
 		'zoomin':
-			draw_line(c + Vector2(-0.7 * r, 0), c + Vector2(0.7 * r, 0), col, 2.0)
-			draw_line(c + Vector2(0, -0.7 * r), c + Vector2(0, 0.7 * r), col, 2.0)
+			face.draw_line(c + Vector2(-0.7 * r, 0), c + Vector2(0.7 * r, 0), col, 2.0)
+			face.draw_line(c + Vector2(0, -0.7 * r), c + Vector2(0, 0.7 * r), col, 2.0)
 		'zoomout':
-			draw_line(c + Vector2(-0.7 * r, 0), c + Vector2(0.7 * r, 0), col, 2.0)
+			face.draw_line(c + Vector2(-0.7 * r, 0), c + Vector2(0.7 * r, 0), col, 2.0)
 		'combat':   # crossed swords
-			draw_line(c + Vector2(-0.85 * r, -0.85 * r), c + Vector2(0.85 * r, 0.85 * r), col, 2.0)
-			draw_line(c + Vector2(0.85 * r, -0.85 * r), c + Vector2(-0.85 * r, 0.85 * r), col, 2.0)
-			draw_line(c + Vector2(-0.75 * r, 0.25 * r), c + Vector2(-0.25 * r, 0.75 * r), col, 2.0)
-			draw_line(c + Vector2(0.75 * r, 0.25 * r), c + Vector2(0.25 * r, 0.75 * r), col, 2.0)
+			face.draw_line(c + Vector2(-0.85 * r, -0.85 * r), c + Vector2(0.85 * r, 0.85 * r), col, 2.0)
+			face.draw_line(c + Vector2(0.85 * r, -0.85 * r), c + Vector2(-0.85 * r, 0.85 * r), col, 2.0)
+			face.draw_line(c + Vector2(-0.75 * r, 0.25 * r), c + Vector2(-0.25 * r, 0.75 * r), col, 2.0)
+			face.draw_line(c + Vector2(0.75 * r, 0.25 * r), c + Vector2(0.25 * r, 0.75 * r), col, 2.0)
 		'unit':     # a unit's counter
 			_counter(c, 0.9 * r, col)
 		'event':    # an event: a page with a bang
-			draw_rect(Rect2(c - Vector2(0.7 * r, 0.9 * r), Vector2(1.4 * r, 1.8 * r)), col)
-			draw_line(c + Vector2(0, -0.55 * r), c + Vector2(0, 0.25 * r), Color(0.03, 0.03, 0.035), 1.8)
-			draw_rect(Rect2(c + Vector2(-1.0, 0.45 * r), Vector2(2.0, 2.0)), Color(0.03, 0.03, 0.035))
+			face.draw_rect(Rect2(c - Vector2(0.7 * r, 0.9 * r), Vector2(1.4 * r, 1.8 * r)), col)
+			face.draw_line(c + Vector2(0, -0.55 * r), c + Vector2(0, 0.25 * r), Color(0.03, 0.03, 0.035), 1.8)
+			face.draw_rect(Rect2(c + Vector2(-1.0, 0.45 * r), Vector2(2.0, 2.0)), Color(0.03, 0.03, 0.035))
 		'others':   # the rest: three dots
 			for i in range(3):
-				draw_circle(c + Vector2((i - 1) * 0.7 * r, 0), 0.22 * r, col)
+				face.draw_circle(c + Vector2((i - 1) * 0.7 * r, 0), 0.22 * r, col)
 		'aircombat': # air battles
 			_sign('air', c + Vector2(-0.15 * r, 0.12 * r), 0.8 * r, col)
 			_badge(c, r, 'x')
@@ -1116,21 +1163,21 @@ func _sign(kind: String, c: Vector2, r: float, col: Color):
 			_sign('naval', c + Vector2(-0.15 * r, 0.15 * r), 0.85 * r, col)
 			_badge(c, r, 'x')
 		'bombus', 'bombthem': # bombs falling: on us, a bomb over a roof; by us, a bomb under a wing
-			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -0.95 * r), c + Vector2(0.35 * r, -0.55 * r), c + Vector2(0.35 * r, 0.2 * r), c + Vector2(0, 0.55 * r), c + Vector2(-0.35 * r, 0.2 * r), c + Vector2(-0.35 * r, -0.55 * r)]), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -0.95 * r), c + Vector2(0.35 * r, -0.55 * r), c + Vector2(0.35 * r, 0.2 * r), c + Vector2(0, 0.55 * r), c + Vector2(-0.35 * r, 0.2 * r), c + Vector2(-0.35 * r, -0.55 * r)]), col)
 			if kind == 'bombus':
-				draw_polyline(PackedVector2Array([c + Vector2(-r, r), c + Vector2(-0.6 * r, 0.7 * r), c + Vector2(0.6 * r, 0.7 * r), c + Vector2(r, r)]), col, 1.5)
+				face.draw_polyline(PackedVector2Array([c + Vector2(-r, r), c + Vector2(-0.6 * r, 0.7 * r), c + Vector2(0.6 * r, 0.7 * r), c + Vector2(r, r)]), col, 1.5)
 			else:
-				draw_line(c + Vector2(-r, -0.95 * r), c + Vector2(r, -0.95 * r), col, 1.8)
+				face.draw_line(c + Vector2(-r, -0.95 * r), c + Vector2(r, -0.95 * r), col, 1.8)
 		'wiki':     # an open book: the Wiki
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-1.05 * r, -0.65 * r), c + Vector2(-0.1 * r, -0.4 * r), c + Vector2(-0.1 * r, 0.85 * r), c + Vector2(-1.05 * r, 0.6 * r)]), col)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(1.05 * r, -0.65 * r), c + Vector2(0.1 * r, -0.4 * r), c + Vector2(0.1 * r, 0.85 * r), c + Vector2(1.05 * r, 0.6 * r)]), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(-1.05 * r, -0.65 * r), c + Vector2(-0.1 * r, -0.4 * r), c + Vector2(-0.1 * r, 0.85 * r), c + Vector2(-1.05 * r, 0.6 * r)]), col)
+			face.draw_colored_polygon(PackedVector2Array([c + Vector2(1.05 * r, -0.65 * r), c + Vector2(0.1 * r, -0.4 * r), c + Vector2(0.1 * r, 0.85 * r), c + Vector2(1.05 * r, 0.6 * r)]), col)
 
 # A unit's counter: a box with the infantry's cross.
 func _counter(c: Vector2, r: float, col: Color):
 	var b := Rect2(c - Vector2(r, 0.68 * r), Vector2(2.0 * r, 1.36 * r))
-	draw_rect(b, col, false, 2.0)
-	draw_line(b.position, b.end, col, 1.6)
-	draw_line(Vector2(b.position.x, b.end.y), Vector2(b.end.x, b.position.y), col, 1.6)
+	face.draw_rect(b, col, false, 2.0)
+	face.draw_line(b.position, b.end, col, 1.6)
+	face.draw_line(Vector2(b.position.x, b.end.y), Vector2(b.end.x, b.position.y), col, 1.6)
 
 func _arc_poly(c: Vector2, r: float, a0: float, a1: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
