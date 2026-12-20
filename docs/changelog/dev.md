@@ -21,6 +21,11 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: a new page of the Utility, Options > Sound Volumes, to configure how loud each sound effect is
 - OpenHOI3: mission dates are quicker to set: Alt, Ctrl or Shift moves them by 5, 10 or 100, the mouse wheel works on them, and setting one unticks "continuous"
 
+#### GUI/GFX
+
+- A new look for the interface, dark iron with red seams, from the main menu to the top bar and the country screens
+- OpenHOI3: a new game opens with a welcome, and a tutorial window on the top bar holds the mod's help topics
+
 ### Changed
 
 #### General
