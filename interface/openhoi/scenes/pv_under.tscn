@@ -552,7 +552,8 @@ func _row_w() -> float:
 	return 190.0
 
 func _lay_view():
-	_lay_plate('Panel', Rect2(-16.0, TOPY, W + 16.0, FOOT - TOPY + 20.0))
+	# Well past the screen's left edge and its foot, so that leant with the bar its ends never show.
+	_lay_plate('Panel', Rect2(-120.0, TOPY, W + 120.0, FOOT - TOPY + 140.0))
 	var h := _head_rect()
 	# Clear of the plate's cut corner.
 	_put(el.get('close_button'), Vector2(W - 30.0 - 36.0, TOPY + 9.0), Vector2(36, 32))

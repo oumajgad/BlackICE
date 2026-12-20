@@ -354,9 +354,35 @@ func _ready():
 	match KIND:
 		'page': lit_names = ['collapse_button', 'uncollapse_button', 'theatre_forces_button', 'focus_button', 'split_button']
 		'split': lit_names = ['collapse_button', 'uncollapse_button', 'match_views_button', 'focus_button']
-		'row': lit_names = ['drag_button', 'expand_button']
+		'row':
+			lit_names = ['drag_button', 'expand_button']
+			# The photo and the counter stand over the row's own key and take the mouse (the counter for its tooltip): a
+			# click on them chooses the unit as a click on the rest of the row does.
+			for n in ['leader_photo', 'counter_type', 'counter_size']:
+				var over = el.get(n)
+				if over != null:
+					over.gui_input.connect(_pass_press)
 		'card': lit_names = ['close', 'make_pride', 'sunk']
 		'sunk': lit_names = ['close']
+
+# The plate takes no click: its shadow strip at the right lay over the unit panel's key beside the page, which could not
+# then shut it. What keeps clicks off the map is a catcher as large as the page itself.
+func _catch_plate(r: Rect2):
+	var p = plates.get('Panel')
+	if p != null and p.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var c = get_node_or_null('Catch')
+	if c != null:
+		c.position = r.position
+		c.size = r.size
+
+# Handed on to the row's key, as an icon lying over a button hands it its click in the engine: down and up, so that a
+# drag from the photo works as one from the rest of the row.
+func _pass_press(ev):
+	var key = el.get('drag_button')
+	if key != null and ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		key.Click(ev)
+		accept_event()
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Coming and going: the pages from the left, the cards beside the panel.
@@ -497,7 +523,9 @@ func _counter(e, box: Rect2):
 func _lay_out():
 	match KIND:
 		'page', 'split':
-			_lay_plate('Panel', Rect2(-16.0 if KIND == 'page' else 0.0, 0, OW + (16.0 if KIND == 'page' else 0.0), window.size.y))
+			# The page's plate runs well past the screen's left edge, so that leant with the bar its end never shows.
+			_lay_plate('Panel', Rect2(-120.0 if KIND == 'page' else 0.0, 0, OW + (120.0 if KIND == 'page' else 0.0), window.size.y))
+			_catch_plate(Rect2(-120.0 if KIND == 'page' else 0.0, 0, OW + (120.0 if KIND == 'page' else 0.0), window.size.y))
 			var y := 58.0
 			_put(el.get('collapse_button'), Vector2(14, y), Vector2(128, 32))
 			_put(el.get('uncollapse_button'), Vector2(14, y), Vector2(128, 32))
@@ -516,6 +544,7 @@ func _lay_out():
 			_put(el.get('unit_info'), Vector2(122, 26))
 		'card':
 			_lay_plate('Panel', Rect2(0, 0, CW, 662))
+			_catch_plate(Rect2(0, 0, CW, 662))
 			_put(el.get('subunit_name'), Vector2(18, 12), Vector2(CW - 18.0 - 30.0 - 40.0 - 10.0, 32))
 			_put(el.get('close'), Vector2(CW - 30.0 - 38.0, 12), Vector2(38, 32))
 			_fit_in(el.get('photo'), Rect2(18, 58, 286, 150))
@@ -528,6 +557,7 @@ func _lay_out():
 			pass
 		'sunk':
 			_lay_plate('Panel', Rect2(0, 0, SW, 500))
+			_catch_plate(Rect2(0, 0, SW, 500))
 			_put(el.get('close'), Vector2(SW - 30.0 - 38.0, 10), Vector2(38, 32))
 			_put(el.get('list'), Vector2(16, 56))
 		'sunkrow':
@@ -690,10 +720,14 @@ script = SubResource("GDScript_oob")
 
 [node name="Panel" type="ColorRect" parent="."]
 layout_mode = 0
-mouse_filter = 0
+mouse_filter = 2
 show_behind_parent = true
 color = Color(1, 1, 1, 1)
 metadata/plate = true
+
+[node name="Catch" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 0
 
 [node name="oob_label" type="Control" parent="."]
 layout_mode = 1
