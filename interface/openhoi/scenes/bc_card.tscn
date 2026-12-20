@@ -574,7 +574,7 @@ func _draw_page():
 			var c := sr.get_center() - Vector2(0, 1.5 * t)
 			var col := WHITE if open else REST.lerp(WHITE, t)
 			draw_rect(Rect2(c + Vector2(-12, -8), Vector2(10, 16)), col, false, 2.0)
-			draw_rect(Rect2(c + Vector2(2, -8), Vector2(10, 16)), col, not open, 2.0)
+			draw_rect(Rect2(c + Vector2(2, -8), Vector2(10, 16)), col, not open, -1.0 if not open else 2.0)
 	else:
 		# The second view stands against the first: a hairline where they meet.
 		draw_rect(Rect2(0, 10, 2, h - 20.0), Color(0, 0, 0, 0.6))
