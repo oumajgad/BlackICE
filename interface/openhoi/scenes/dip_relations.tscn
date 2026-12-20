@@ -453,6 +453,13 @@ func _lay_page():
 		_put(act, Vector2(cx + 12.0, ay))
 		act.Resize(Vector2(WIDE + 2.0, foot - 8.0 - ay))
 	_put(el.get('headline_diplo'), Vector2(28, 30))
+	# BlackICE's puppet chip, docked by the engine in its node at the right of 04's head, over the dossier.
+	var bp = get_node_or_null('BicePuppet')
+	if bp != null:
+		bp.position = Vector2(cx + CW - 12.0 - 250.0, TOP + 5.0)
+		bp.size = Vector2(250, 26)
+		if bp.get_index() != get_child_count() - 1:
+			bp.move_to_front()
 
 func _lay_info():
 	_put(el.get('country_flag'), Vector2(12, 40), Vector2(138, 92))
