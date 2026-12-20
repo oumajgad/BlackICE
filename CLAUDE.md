@@ -48,8 +48,10 @@ and **never copied into the game**: moving it there is the maintainer's step.
 ## The changelog
 
 **`docs/changelog/` holds one file for each version of the mod, in the Keep a Changelog form.**
-Its `README.md` says how a file is laid out. The version in development is **16.0**, so the file
-to add to is `docs/changelog/16.0.md`.
+Its `README.md` says how a file is laid out. **The version in development is written in
+`docs/changelog/dev.md`, and that is the file to add to.** It carries no number while it is
+worked on (the maintainer's word): the file is named for its version only when that version is
+released.
 
 **The files of 10.42 to 15.1 are the changelogs as they were written for those releases**,
 converted from the team's documents: their own sections, no day of release. Leave them as they
@@ -68,8 +70,10 @@ for the first three under the heading of its area.
 - **The file is the team's.** Add lines at the end of a list; do not reword, reorder or tidy
   what somebody else wrote.
 - **It is markdown in UTF-8.** The Windows-1252 rule below is for the game's files, not for this.
-- **A new version's file is begun when the maintainer names the version**, with its row in the
-  table of `docs/changelog/README.md`. Then change the version named in this section.
+- **On a release, and on the maintainer's word alone, `dev.md` becomes that version's file** -
+  renamed to its number, the number and the day in its heading, its row in the table of
+  `docs/changelog/README.md` - and a new `dev.md` is begun. `docs/changelog/README.md`,
+  *Releasing a version*, has the steps.
 
 ## Things that have cost a session
 

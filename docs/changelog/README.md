@@ -5,7 +5,8 @@ What changed in each version of the mod, one file for each version. From 16.0 on
 
 | Version | Released | In short |
 | --- | --- | --- |
-| [16.0](16.0.md) | in development | The installer, the in-game Utility, the reworked map |
+| [dev](dev.md) | in development | |
+| [16.0](16.0.md) | 2026-12-20 | The installer, the in-game Utility, the reworked map |
 
 ## Earlier versions
 
@@ -40,6 +41,9 @@ file here.
 ```
 
 - **The version's heading** carries the day of the release as `YYYY-MM-DD`, and `Unreleased` until there is one.
+- **The version in development is written in [`dev.md`](dev.md)**, under the heading `## [dev] - Unreleased`. It
+  has no number of its own until it is released: which number it gets is decided then, and the file is named for it
+  then (*Releasing a version*, below).
 - **Highlights** come first: the handful of changes a returning player should read before anything else. This is the
   one heading Keep a Changelog does not have.
 - **Then the four kinds of change, in this order.** One that would be empty is left out.
@@ -57,8 +61,8 @@ file here.
 
 ## Adding a line
 
-- **Add the line with the change**, to the file of the version in development, at the end of its list. A changelog
-  written from memory on release day leaves things out.
+- **Add the line with the change**, to the file of the version in development, `dev.md`, at the end of its list.
+  A changelog written from memory on release day leaves things out.
 - **Write it for a player**: what is different in the game, not which file was edited. One line; details go in
   bullets below it.
 - **A fix to something this same version added gets no line.** The player never saw it broken.
@@ -70,6 +74,8 @@ file here.
 
 ## Releasing a version
 
-1. Put the day of the release in the version's heading, and in the table above.
-2. Start the next version's file with the headings above and `Unreleased`, and give it a row at the top of the
-   table.
+1. Rename `dev.md` to the version's number, `16.1.md`, and put the number in its title and its heading in place
+   of `dev`.
+2. Put the day of the release in that heading, take out the line that says it is in development, and give the
+   version its row in the table above, in place of `dev`'s.
+3. Start a new `dev.md` with `## [dev] - Unreleased`, and give it the row at the top of the table.

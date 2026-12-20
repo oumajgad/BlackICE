@@ -197,7 +197,7 @@ with `BiceLib.dll`, and [OpenHOI3](https://github.com/Dsafe1/OpenHOI3). The
 engine is a core part of a release, not a component the player can untick.
 
 The mod is made for **one release** of the engine, named in
-`releaseCommon.ENGINE_VERSION` (`openhoi3-0.1.3` is the tag `v0.1.3`). Moving to
+`releaseCommon.ENGINE_VERSION` (`openhoi3-1.0.0` is the tag `v1.0.0`). Moving to
 a newer engine is changing that line. The binary is never committed:
 `fetchEngine.py` downloads that release's engine and launcher archives from the
 engine's GitHub releases, checks them against the release's `SHA256SUMS.txt`,
@@ -227,7 +227,7 @@ On GitHub, *Build installer* has an `engine` input: `auto` (the default) is
 Both go **inside the mod's own folder**, with every version of the mod:
 
 ```
-tfh\mod\BlackICE 16.0.mod             engine = "openhoi3-0.1.3"
+tfh\mod\BlackICE 16.0.mod             engine = "openhoi3-1.0.0"
 tfh\mod\BlackICE 16.0\engine\         OpenHOI3.exe, engine.txt
 tfh\mod\BlackICE 16.0\launcher\       OpenHOI3.Launcher.exe
 ```
