@@ -412,7 +412,7 @@ func _process(delta):
 	if KIND == 'window':
 		position.y = -drop * (size.y + 40.0)
 	if KIND == 'tab':
-		var o: bool = window.PageOpen('bice/window')
+		var o: bool = window.ScreenOpen('bice')
 		if o != tab_open:
 			tab_open = o
 			queue_redraw()
@@ -494,10 +494,10 @@ func _press(action: String, value):
 	window.PlaySound('click')
 	match action:
 		'screen': window.OpenScreen(String(value).split('_')[0])
-		'bice': window.TogglePage('bice/window')
+		'bice': window.ToggleScreen('bice')
 		'focus': window.PageAct('focus', value)
 		'tab': tab = int(value)
-		'close': window.TogglePage('bice/window')
+		'close': window.ToggleScreen('bice')
 		'sell': window.PageAct('sell', value)
 		'market':
 			market_choice = String(value)
