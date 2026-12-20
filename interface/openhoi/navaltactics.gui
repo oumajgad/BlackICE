@@ -1,0 +1,66 @@
+# The tactic each side of a battle at sea fights by (common/openhoi_naval_tactics.txt). OpenHOI3's enhanced mode
+# hangs openhoi_naval_tactic_l on the attacker's half of the battle window (naval_l_combat_side, interface/combat.gui)
+# and openhoi_naval_tactic_r on the defender's (naval_r_combat_side), at the place given here, measured from the
+# half's upper left corner. Read by OpenHOI3 alone - the original does not open this folder, and its battles at sea
+# have no tactics.
+#
+# tactic_name is the side's tactic by its name (localisation/openhoi/naval_tactics.csv), and its tooltip what the
+# tactic does and what counters it, as on land. A tactic_picture, an iconType of the sprite GFX_empty_tactics as the
+# land halves have it (72 x 52), would be filled with the tactic's picture; none is placed for now, the halves'
+# ship lists taking the room the land halves give theirs. The arrow between the two tactics (combat_attack_indicator)
+# shows at sea too while the game has tactics there.
+#
+# Without this file the tactics are fought by and not shown.
+guiTypes = {
+	windowType = {
+		name = "openhoi_naval_tactic_l"
+		backGround = ""
+		# Below the leader's name (y = 20, 16 high) and above the number of ships (ships_label, y = 72), across the
+		# same 160 as both.
+		position = { x = 7 y = 46 }
+		size = { x = 160 y = 18 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+
+		textBoxType = {
+			name = "tactic_name"
+			position = { x = 0 y = 0 }
+			textureFile = ""
+			font = "Arial12_bold"
+			borderSize = { x = 0 y = 0 }
+			text = ""
+			maxWidth = 160
+			maxHeight = 16
+			format = centre
+			fixedsize = yes
+		}
+	}
+
+	windowType = {
+		name = "openhoi_naval_tactic_r"
+		backGround = ""
+		position = { x = 7 y = 46 }
+		size = { x = 160 y = 18 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+
+		textBoxType = {
+			name = "tactic_name"
+			position = { x = 0 y = 0 }
+			textureFile = ""
+			font = "Arial12_bold"
+			borderSize = { x = 0 y = 0 }
+			text = ""
+			maxWidth = 160
+			maxHeight = 16
+			format = centre
+			fixedsize = yes
+		}
+	}
+}
