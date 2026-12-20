@@ -35,6 +35,11 @@ var help_aim := 0.0
 var help_height := 0.0
 var help_drag := -1.0
 var chosen_tag := ''   # the puppet chip's: the country the diplomacy screen is about
+var topic := 0         # the tutorial's: the topic shown
+var tut := -1          # the help view's: the tutorial topic it shows, below nought for the BICE screen's help
+var pics := {}         # the help view's: the tutorial's pictures by their paths, read once
+var tut_open := false  # the rail's: whether the tutorial is up
+const TUT_KEY := 44.0  # the rail's: the room the tutorial key takes at its right
 
 const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
 const MONO := 'gfx/fonts/bi_mono.ttf'
@@ -374,10 +379,11 @@ func openhoi_ready(w):
 		'OPENHOI_BICE_TAB_HELP', 'OPENHOI_BICE_HELP_FOCUS', 'OPENHOI_BICE_HELP_MINISTERS', 'OPENHOI_BICE_HELP_NOTES',
 		'OPENHOI_BICE_BUILDINGS', 'OPENHOI_BICE_DOUBLED', 'OPENHOI_BICE_FED_BY', 'OPENHOI_BICE_SHORT', 'OPENHOI_BICE_ENDING',
 		'OPENHOI_BICE_SWITCH_FROM', 'OPENHOI_BICE_FALLS_TO', 'OPENHOI_BICE_LOSES_ALL', 'OPENHOI_BICE_STARTS_FROM',
-		'OPENHOI_BICE_PUPPET_FOCUS', 'OPENHOI_BICE_PUPPET_TIP', 'OPENHOI_BICE_NO_PUPPET_FOCUS', 'OPENHOI_BICE_FROM'])
+		'OPENHOI_BICE_PUPPET_FOCUS', 'OPENHOI_BICE_PUPPET_TIP', 'OPENHOI_BICE_NO_PUPPET_FOCUS', 'OPENHOI_BICE_FROM',
+		'OPENHOI_BICE_TUTORIAL', 'OPENHOI_BICE_TUTORIAL_TIP', 'OPENHOI_BICE_TOPIC'])
 	for k in words:
 		words[k] = String(words[k]).replace('$BR$', char(10))
-	if KIND == 'window':
+	if KIND == 'window' or KIND == 'tutorial':
 		# The screen's close key is the engine's, as the country screens' are - Escape its shortcut - its face drawn here.
 		_collect(self)
 		var hv = get_node_or_null('HelpView')
@@ -404,13 +410,13 @@ func openhoi_page(d):
 		market_choice = String(data.get('market_key', ''))
 	# Drawn again at once with what was handed: a readout changes as the game does, not as the pointer passes.
 	queue_redraw()
-	var hv = get_node_or_null('HelpView') if KIND == 'window' else null
+	var hv = get_node_or_null('HelpView') if KIND == 'window' or KIND == 'tutorial' else null
 	if hv != null:
 		hv.data = data
 		hv.queue_redraw()
 
 func _notification(what):
-	if what == NOTIFICATION_VISIBILITY_CHANGED and KIND == 'window' and is_visible_in_tree():
+	if what == NOTIFICATION_VISIBILITY_CHANGED and (KIND == 'window' or KIND == 'tutorial') and is_visible_in_tree():
 		_shown()
 
 # The page shown: it drops from under the tabs, as the country screens' pages do.
@@ -419,11 +425,11 @@ func _shown():
 		motion.kill()
 	drop = 1.0
 	motion = create_tween()
-	motion.tween_property(self, 'drop', 0.0, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	motion.tween_property(self, 'drop', 0.0, 0.34 if KIND == 'window' else 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 # Shut: back up under the tabs; the engine keeps the window on the screen as long as this says.
 func openhoi_going() -> float:
-	if KIND != 'window':
+	if KIND != 'window' and KIND != 'tutorial':
 		return 0.0
 	if motion != null:
 		motion.kill()
@@ -447,6 +453,15 @@ func _process(delta):
 		return
 	if KIND == 'window':
 		position.y = -drop * (size.y + 40.0)
+	if KIND == 'tutorial':
+		# The card comes up a little and out of nothing, and goes back so.
+		position.y = drop * 36.0
+		modulate.a = 1.0 - drop
+	if KIND == 'hud':
+		var o: bool = window.PageOpen('bice/tutorial')
+		if o != tut_open:
+			tut_open = o
+			queue_redraw()
 	if KIND == 'puppet':
 		var c: String = window.ChosenCountry()
 		if c != chosen_tag:
@@ -459,7 +474,7 @@ func _process(delta):
 			queue_redraw()
 	var mouse := get_local_mouse_position()
 	var now := -1
-	if get_global_rect().has_point(get_global_mouse_position()) or KIND == 'window':
+	if get_global_rect().has_point(get_global_mouse_position()) or KIND == 'window' or KIND == 'tutorial':
 		for i in range(hits.size()):
 			if hits[i][0].has_point(mouse):
 				now = i
@@ -479,7 +494,7 @@ func _process(delta):
 		var share: float = clamp((mouse.x - slider_box.position.x) / max(slider_box.size.x, 1.0), 0.0, 1.0)
 		drag = share
 		moving = true
-	if moving or KIND == 'window' or laid < 3:
+	if moving or KIND == 'window' or KIND == 'tutorial' or laid < 3:
 		laid += 1
 		queue_redraw()
 
@@ -490,6 +505,8 @@ func _has_point(point: Vector2) -> bool:
 		return Rect2(Vector2.ZERO, size).has_point(point)
 	if KIND == 'window':
 		return Rect2(-EDGE, TOP0 - 4.0, _right() + EDGE, size.y).has_point(point)
+	if KIND == 'tutorial':
+		return _tut_card().has_point(point)
 	for h in hits:
 		if h[0].has_point(point):
 			return true
@@ -544,6 +561,15 @@ func _press(action: String, value):
 		'bice': window.ToggleScreen('bice')
 		'focus': window.PageAct('focus', value)
 		'tab': tab = int(value)
+		'tutorial': window.TogglePage('bice/tutorial')
+		'topic':
+			topic = int(value)
+			var tv = get_node_or_null('HelpView')
+			if tv != null:
+				tv.tut = topic
+				tv.help_scroll = 0.0
+				tv.help_aim = 0.0
+				tv.queue_redraw()
 		'help':
 			help_part = int(value)
 			var hv = get_node_or_null('HelpView')
@@ -581,6 +607,7 @@ func _draw():
 		'buildings': _draw_buildings()
 		'puppet': _draw_puppet()
 		'helpview': _draw_helpview()
+		'tutorial': _draw_tutorial()
 
 func _fig(v: float, decimals := 1) -> String:
 	var s := ('%.' + str(decimals) + 'f') % v
@@ -702,7 +729,8 @@ func _draw_hud():
 	var ic: Dictionary = data.get('icdays', {})
 	var left: float = ic.get('left', 0.0)
 	var wide := 100.0 + (70.0 if left > 0.0 else 0.0)
-	var well := Rect2(w - wide, 4.0, wide, 50.0)
+	_tut_key(Rect2(w - TUT_KEY + 4.0, 9.0, TUT_KEY - 4.0, TUT_KEY - 4.0))
+	var well := Rect2(w - TUT_KEY - 6.0 - wide, 4.0, wide, 50.0)
 	draw_colored_polygon(_cut(well, 6.0), Color(0.016, 0.016, 0.02, 0.78))
 	draw_rect(Rect2(well.position, Vector2(well.size.x, 2.0)), Color(0, 0, 0, 0.55))
 	draw_line(Vector2(well.position.x, well.end.y), Vector2(well.end.x - 6.0, well.end.y), Color(1, 1, 1, 0.05), 1.0)
@@ -1122,6 +1150,116 @@ func _draw_puppet():
 	_text(stencil, name, Vector2(k.position.x + lw, k.get_center().y + 6.0), _fit(stencil, name, k.size.x - lw - 10.0, 16, 10, 1.0), WHITE if int(row.get('focus', 0)) > 0 else REST, 1.0)
 	_hit(r, 'puppet_open', '', words['OPENHOI_BICE_PUPPET_TIP'])
 
+# ------------------------------------------------------------------------------------------------- the tutorial
+# The tutorial key at the rail's right, beside the bar's own keys: a mortarboard, lit while the tutorial is up.
+func _tut_key(r: Rect2):
+	var t := _lit('tutorial', '')
+	_key(r, '', t, false, false, tut_open)
+	var c := r.get_center() + Vector2(0.0, -1.0)
+	var col := REST.lerp(WHITE, maxf(t, 1.0 if tut_open else 0.0))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-11, -2), c + Vector2(0, -8), c + Vector2(11, -2), c + Vector2(0, 4)]), col)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-6, 1), c + Vector2(6, 1), c + Vector2(6, 7), c + Vector2(0, 10), c + Vector2(-6, 7)]), col)
+	draw_line(c + Vector2(9, -1), c + Vector2(9, 8), LIT if tut_open else col, 1.5)
+	draw_circle(c + Vector2(9, 9), 1.8, LIT if tut_open else col)
+	_hit(r, 'tutorial', '', words['OPENHOI_BICE_TUTORIAL_TIP'])
+
+# The card: in the middle of the screen under the top bar, as wide and tall as the screen leaves room for.
+func _tut_card() -> Rect2:
+	var cw := minf(1360.0, size.x - 240.0)
+	var ch := minf(820.0, size.y - 190.0)
+	return Rect2((size.x - cw) / 2.0, 96.0 + (size.y - 96.0 - ch) / 2.0, cw, ch)
+
+# BLACK ICE over TUTORIAL, the close key; the topics down the left, numbered, the chosen one lit; the topic at the right,
+# scrolled in the help view.
+func _draw_tutorial():
+	if el.is_empty():
+		_collect(self)
+	var card := _tut_card()
+	_lay_plate('Page', card)
+	set_meta('openhoi_tips_at', card.end.x + 24.0)
+	_hit(card, 'none', '', '')
+	var x0 := card.position.x + M + 8.0
+	_text(mono, String(words.get('OPENHOI_LOBBY_BLACK_ICE', 'Black Ice')).to_upper(), Vector2(x0 + 2.0, card.position.y + 30.0), 9, DIM, 3.0)
+	_text(stencil, words['OPENHOI_BICE_TUTORIAL'].to_upper(), Vector2(x0, card.position.y + 70.0), 40, WHITE, 2.0)
+	var cr := Rect2(card.end.x - M - 34.0, card.position.y + 24.0, 34.0, 34.0)
+	_put(el.get('close'), cr.position, cr.size)
+	var cs := _st('close')
+	var tc := 1.0 if cs.get('hovered', false) else 0.0
+	_key(cr, '', tc, false, cs.get('held', false))
+	draw_line(cr.get_center() + Vector2(-7, -7), cr.get_center() + Vector2(7, 7), REST.lerp(WHITE, tc), 2.0)
+	draw_line(cr.get_center() + Vector2(7, -7), cr.get_center() + Vector2(-7, 7), REST.lerp(WHITE, tc), 2.0)
+	draw_rect(Rect2(x0, card.position.y + 86.0, card.size.x - 2.0 * (M + 8.0), 1.0), Color(1, 1, 1, 0.06))
+	var hv = get_node_or_null('HelpView')
+	var topics: Array = _arr(data.get('topics'))
+	if topics.is_empty():
+		_text(text_font, words['OPENHOI_BICE_LOADING'], Vector2(x0, card.position.y + 130.0), 17, DIM)
+		if hv != null:
+			hv.visible = false
+		return
+	topic = clampi(topic, 0, topics.size() - 1)
+	var lr := Rect2(x0 - 8.0, card.position.y + 104.0, 340.0, card.size.y - 104.0 - M)
+	var rh := minf(50.0, lr.size.y / topics.size())
+	for i in range(topics.size()):
+		var row := Rect2(lr.position.x, lr.position.y + i * rh, lr.size.x, rh - 4.0)
+		var t := _lit('topic', i)
+		var on := i == topic
+		_strip(row, t)
+		if on:
+			draw_rect(row, Color(0.17, 0.075, 0.065, 0.55))
+			draw_rect(Rect2(row.position.x, row.position.y + 4.0, 3.0, row.size.y - 8.0), LIT)
+		var num := '%02d' % (i + 1)
+		_text(mono, num, Vector2(row.position.x + 14.0, row.get_center().y + 5.0), 12, LIT if on else DIM.lerp(REST, t), 0.5)
+		var title := String(topics[i].get('title', ''))
+		_text(text_font, _clip(text_font, title, row.size.x - 60.0, 17), Vector2(row.position.x + 46.0, row.get_center().y + 6.0), 17, WHITE if on else REST.lerp(WHITE, t))
+		_hit(row, 'topic', i, title)
+	if hv != null:
+		hv.position = Vector2(lr.end.x + 28.0, lr.position.y)
+		hv.size = Vector2(card.end.x - M - 8.0 - hv.position.x, lr.size.y)
+		if hv.tut != topic:
+			hv.tut = topic
+			hv.queue_redraw()
+		if not hv.visible:
+			hv.visible = true
+			hv.queue_redraw()
+
+# A topic: its event's picture at its own size with the topic's number and title beside it, its text under them.
+func _tut_body(b: Rect2) -> float:
+	var topics: Array = _arr(data.get('topics'))
+	if tut < 0 or tut >= topics.size():
+		return 0.0
+	var tp: Dictionary = topics[tut]
+	var y := b.position.y
+	var path := String(tp.get('picture', ''))
+	if path != '' and not pics.has(path):
+		pics[path] = window.GamePicture(path)
+	var tex = pics.get(path)
+	var tx := b.position.x
+	if tex != null:
+		var pr := Rect2(b.position.x, y, 442.0, 236.0)
+		draw_rect(Rect2(pr.position + Vector2(0, 4), pr.size), Color(0, 0, 0, 0.45))
+		draw_texture_rect(tex, pr, false, Color(0.92, 0.92, 0.94))
+		draw_rect(pr, Color(1, 1, 1, 0.08), false, 1.0)
+		tx = pr.end.x + 28.0
+	var kicker: String = words['OPENHOI_BICE_TOPIC'].replace('$N$', str(tut + 1)).replace('$OF$', str(topics.size())).to_upper()
+	_text(mono, kicker, Vector2(tx, y + 22.0), 11, MID, 2.0)
+	var title := String(tp.get('title', '')).to_upper()
+	var room := b.end.x - tx
+	var ly := y + 62.0
+	for line in _wrap(stencil, title, room, 30):
+		_text(stencil, line, Vector2(tx, ly), 30, WHITE, 1.0)
+		ly += 38.0
+	draw_rect(Rect2(tx, ly - 18.0, minf(room, 220.0), 2.0), RED)
+	y = maxf(y + (236.0 if tex != null else 0.0), ly) + 30.0
+	for para in String(tp.get('text', '')).split(char(10)):
+		var plain := _plain(para).strip_edges()
+		if plain == '':
+			y += 12.0
+			continue
+		for line in _wrap(text_font, plain, b.size.x - 8.0, 19):
+			_text(text_font, line, Vector2(b.position.x, y + 18.0), 19, REST)
+			y += 28.0
+	return y - b.position.y + 24.0
+
 # ------------------------------------------------------------------------------------------- the BICE screen's help
 # The mod's help as the Insert key's Help pages hold it: the national focus table, the ministers' buildings, the notes.
 func _page_help(p: Rect2):
@@ -1147,10 +1285,13 @@ func _draw_helpview():
 	var h: Dictionary = data.get('help', {}) if data.get('help') is Dictionary else {}
 	var b := Rect2(0.0, -help_scroll, size.x - 16.0, maxf(size.y, help_height))
 	var used := 0.0
-	match help_part:
-		0: used = _help_focus(b, h)
-		1: used = _help_ministers(b, h)
-		2: used = _help_notes(b, h)
+	if tut >= 0:
+		used = _tut_body(b)
+	else:
+		match help_part:
+			0: used = _help_focus(b, h)
+			1: used = _help_ministers(b, h)
+			2: used = _help_notes(b, h)
 	if absf(used - help_height) > 1.0:
 		help_height = used
 		help_aim = clampf(help_aim, 0.0, maxf(0.0, help_height - size.y))
