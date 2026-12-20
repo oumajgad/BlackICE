@@ -63,6 +63,7 @@ var reveal := 1.0               # nought to one as a card brought to the top ope
 var send := 0.0                 # nought to one as the top card is put to the back
 var sending := false
 var bump_seen := -1
+var joined := false
 var shade_box: StyleBoxFlat
 var shade_under: StyleBoxFlat
 var shuffle: Button
@@ -398,6 +399,9 @@ func _pm(n: String, plus: bool):
 
 func openhoi_ready(w):
 	_kit_ready(w, ['BI_EV_EVENT', 'BI_EV_REPORT', 'BI_EV_BATTLE', 'BI_EV_SHUFFLE'])
+	# The window's own box, the original's, takes no click: only what the card draws does (its Catch, keys, text). Left
+	# taking them, a card under the deck caught clicks where its box had stood after the deck was dragged away.
+	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _ready():
 	_collect(self)
@@ -699,6 +703,22 @@ func _process(delta):
 	# The top card tells the cards under it where it stands; they stand behind it, a strip of each showing above it.
 	var at := base
 	var keeper: Node = get_tree().root
+	# The deck moves as one: the top card's window, dragged where the player puts it, is followed by every card's under
+	# it - so the next card brought up opens where the deck stands, and nothing of a card is left where it was.
+	var win_key := 'bi_deckwin_' + _deck_name()
+	# A card coming to a deck that stands somewhere joins it there.
+	if not joined:
+		joined = true
+		if stack > 1 and keeper.has_meta(win_key):
+			window.global_position = keeper.get_meta(win_key)
+			laid_key = ''
+			tick = 0.0
+	if depth_to == 0 and not going and not sending:
+		keeper.set_meta(win_key, window.global_position)
+	elif depth_to > 0 and keeper.has_meta(win_key):
+		var at_win: Vector2 = keeper.get_meta(win_key)
+		if window.global_position != at_win:
+			window.global_position = at_win
 	var deck_key := 'bi_deck_' + _deck_name()
 	if depth_to == 0 and not going and not sending:
 		keeper.set_meta(deck_key, Rect2(get_global_transform() * base, card_size))
