@@ -1150,6 +1150,11 @@ func _draw_page():
 	var ry := TOP + LEAD_H + GAP
 	var res := Rect2(cx, ry, CW, foot - ry)
 	_section(res, '05', words['OPENHOI_TECH_RESEARCH'], '', sweep)
+	# BlackICE's research efficiency, docked by the engine in its node at the heading's right.
+	var bice = get_node_or_null('BiceResearch')
+	if bice != null:
+		bice.position = Vector2(cx + CW - 12.0 - 190.0, ry + 6.0)
+		bice.size = Vector2(190.0, 26.0)
 	var proj: String = _st('current_research_label').get('text', '')
 	_recess(Rect2(cx + 12.0, ry + 44.0, CW - 24.0, 26.0), 5.0, 0.7)
 	_rich(mono, proj, Vector2(cx + 22.0, ry + 62.0), 12, REST, 0.3)

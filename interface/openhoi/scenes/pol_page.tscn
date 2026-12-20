@@ -19,6 +19,8 @@ const CW := 420.0
 const GOV_H := 236.0
 const SW_H := 150.0
 const OCC_H := 200.0
+# BlackICE's National Focus, under the laws (script/openhoi/windows/bice/focus.lua).
+const FOCUS_H := 214.0
 # A cabinet card's height (the rows' own, as the lists count them), a party's line, the ring's breadth.
 const CARD_H := 136.0
 const PARTY_H := 32.0
@@ -611,7 +613,12 @@ func _gov_rect() -> Rect2:
 
 func _laws_rect() -> Rect2:
 	var c := _cols()
-	return Rect2(M, TOP + GOV_H + GAP, AW, c[5] - (TOP + GOV_H + GAP))
+	var foot: float = c[5] - (FOCUS_H + GAP if has_node('BiceFocus') else 0.0)
+	return Rect2(M, TOP + GOV_H + GAP, AW, foot - (TOP + GOV_H + GAP))
+
+func _focus_rect() -> Rect2:
+	var c := _cols()
+	return Rect2(M, c[5] - FOCUS_H, AW, FOCUS_H)
 
 func _cab_rect() -> Rect2:
 	var c := _cols()
@@ -737,6 +744,12 @@ func _lay_page():
 	var key := Rect2(gov.position.x + 14.0, gov.end.y - 14.0 - 38.0, gov.size.x - 28.0, 38.0)
 	for n in ['mobilize', 'demobilize', 'revolt']:
 		_put(el.get(n), key.position, key.size)
+	# 07 BlackICE's National Focus, docked by the engine in its node under the laws.
+	var bice = get_node_or_null('BiceFocus')
+	if bice != null:
+		var fr := _focus_rect()
+		bice.position = fr.position
+		bice.size = fr.size
 	# 02 The laws.
 	var laws := _laws_rect()
 	var ll = el.get('laws_listbox')
@@ -1561,6 +1574,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = true
+
+[node name="BiceFocus" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
 
 [node name="minister_select_win" type="Control" parent="."]
 layout_mode = 1
