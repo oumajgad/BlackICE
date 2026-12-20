@@ -56,6 +56,17 @@ var stack := 1
 var tick := 0.0
 var laid_key := ''
 var was_under := false
+var was_top := false
+var last_under := Rect2()       # where it was last drawn as a card under others
+var from_rect := Rect2()        # where it rises from, brought to the top
+var reveal := 1.0               # nought to one as a card brought to the top opens out
+var send := 0.0                 # nought to one as the top card is put to the back
+var sending := false
+var bump_seen := -1
+var shade_box: StyleBoxFlat
+var shade_under: StyleBoxFlat
+var shuffle: Button
+var shuffle_light := 0.0
 var last_sig := ''
 var last_body := ''
 
@@ -382,7 +393,7 @@ func _pm(n: String, plus: bool):
 		draw_line(c + Vector2(0, -5), c + Vector2(0, 5), col, 2.0)
 
 func openhoi_ready(w):
-	_kit_ready(w, ['BI_EV_EVENT', 'BI_EV_REPORT', 'BI_EV_BATTLE'])
+	_kit_ready(w, ['BI_EV_EVENT', 'BI_EV_REPORT', 'BI_EV_BATTLE', 'BI_EV_SHUFFLE'])
 
 func _ready():
 	_collect(self)
@@ -395,6 +406,21 @@ func _ready():
 	body_node.gui_input.connect(_wheel)
 	catch = get_node('Catch')
 	catch.gui_input.connect(_raise)
+	shuffle = get_node('Shuffle')
+	shuffle.pressed.connect(_shuffle)
+	shuffle.set_meta('openhoi_tooltip', words.get('BI_EV_SHUFFLE', ''))
+	add_to_group(_deck_name())
+	# A soft shadow, worked out by the engine's own box: the card's cast on the map and the cards under it.
+	shade_box = StyleBoxFlat.new()
+	shade_box.draw_center = false
+	shade_box.shadow_color = Color(0, 0, 0, 0.6)
+	shade_box.shadow_size = 30
+	shade_box.shadow_offset = Vector2(8, 16)
+	shade_under = StyleBoxFlat.new()
+	shade_under.draw_center = false
+	shade_under.shadow_color = Color(0, 0, 0, 0.45)
+	shade_under.shadow_size = 12
+	shade_under.shadow_offset = Vector2(0, 6)
 	appear = 0.0
 
 func _notification(what):
@@ -415,42 +441,69 @@ func _come():
 	motion = create_tween()
 	motion.tween_property(self, 'appear', 1.0, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
-# Going: drawn in towards its middle and faded, quickly - what was answered is put away.
+# Going: what was answered is put away - the card drops off the deck, turning a little, and fades; the deck closes up
+# behind it at once.
 func openhoi_going() -> float:
 	going = true
+	_bump()
 	if motion != null:
 		motion.kill()
 	motion = create_tween()
-	motion.tween_property(self, 'shrink', 1.0, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	return 0.21
+	motion.tween_property(self, 'shrink', 1.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	return 0.31
+
+func _deck_name() -> String:
+	return 'bi_cards_event' if KIND == 'event' or KIND == 'pevent' else 'bi_cards_popup'
+
+# Told to every card of the deck: it has changed (a card came, went, was raised or put back), look again now.
+func _bump():
+	var keeper: Node = get_tree().root
+	var key := 'bi_bump_' + _deck_name()
+	keeper.set_meta(key, int(keeper.get_meta(key, 0)) + 1)
+
+# The deck's cards shown, the one drawn first first: events of both kinds in every place of the HUD they stand in are
+# one deck, as the popups are another.
+func _cards() -> Array:
+	var out := []
+	for c in get_tree().get_nodes_in_group(_deck_name()):
+		if not is_instance_valid(c) or c.going or c.window == null:
+			continue
+		var v = c.window.get_parent()
+		if v == null or not v.visible or not c.window.visible:
+			continue
+		out.append(c)
+	out.sort_custom(func(a, b): return b.is_greater_than(a))
+	return out
 
 func _screen() -> Rect2:
 	var inv := get_global_transform_with_canvas().affine_inverse()
 	return Rect2(inv * Vector2.ZERO, inv.basis_xform(get_viewport_rect().size))
 
-# How many cards of its kind stand over this one, and how many there are: the windows beside its own, the later drawn
-# over the earlier.
+# How many cards of the deck stand over this one, and how many there are.
 func _stack():
 	var own: Node = window.get_parent()
 	band = own.get_parent() if own != null else null
-	if band == null:
+	var cards := _cards()
+	stack = max(cards.size(), 1)
+	var i := cards.find(self)
+	depth_to = 0 if i < 0 else min(cards.size() - 1 - i, LEVELS + 1)
+
+# The card moved in the deck: to its front (a click on what shows of it) or to its back (the shuffle key). The windows
+# are the engine's; only the order they are drawn in changes, across the places of the HUD where it must.
+func _move_card(front: bool):
+	var cards := _cards()
+	var own: Node = window.get_parent()
+	if cards.size() < 2 or own == null:
 		return
-	var over := 0
-	var all := 0
-	var past := false
-	for other in band.get_children():
-		if not (other is Control) or not other.visible or other.get_child_count() == 0:
-			continue
-		var w = other.get_child(0)
-		if not (w is Control) or not w.visible:
-			continue
-		all += 1
-		if other == own:
-			past = true
-		elif past:
-			over += 1
-	depth_to = min(over, 4)
-	stack = max(all, 1)
+	var ref: Node = (cards[cards.size() - 1] if front else cards[0]).window.get_parent()
+	var place: Node = ref.get_parent()
+	if own.get_parent() != place:
+		own.reparent(place, false)
+	if front:
+		place.move_child(own, place.get_child_count() - 1)
+	else:
+		place.move_child(own, ref.get_index())
+	_bump()
 
 func _options() -> Array:
 	var found := []
@@ -560,9 +613,22 @@ func _process(delta):
 	if appear == 0.0 and not going and (motion == null or not motion.is_running()):
 		_come()
 	tick -= delta
+	var bumps: int = get_tree().root.get_meta('bi_bump_' + _deck_name(), 0)
+	if bumps != bump_seen:
+		bump_seen = bumps
+		tick = 0.0
 	if tick <= 0.0:
 		tick = 0.15
 		_stack()
+		# Brought to the top of the deck: it opens out from the strip it was, its words coming up as it does.
+		if depth_to == 0 and not was_top and last_under.size.x > 0.0 and not going:
+			from_rect = last_under
+			depth = 0.0
+			laid_key = ''
+			reveal = 0.0
+			var rise := create_tween()
+			rise.tween_property(self, 'reveal', 1.0, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		was_top = depth_to == 0
 		# Laid out again only when what it shows has changed, and only as the top card: a card under others shows a strip.
 		if depth_to == 0:
 			var key := _lay_key()
@@ -578,13 +644,19 @@ func _process(delta):
 	var sc := _screen()
 	# The top card tells the cards under it where it stands; they stand behind it, a strip of each showing above it.
 	var at := base
-	if depth_to == 0 and band != null and not going:
-		band.set_meta('bi_deck', Rect2(get_global_transform() * base, card_size))
-	elif band != null and band.has_meta('bi_deck'):
-		var top: Rect2 = band.get_meta('bi_deck')
+	var keeper: Node = get_tree().root
+	var deck_key := 'bi_deck_' + _deck_name()
+	if depth_to == 0 and not going and not sending:
+		keeper.set_meta(deck_key, Rect2(get_global_transform() * base, card_size))
+	elif keeper.has_meta(deck_key):
+		var top: Rect2 = keeper.get_meta(deck_key)
 		deck = Rect2(get_global_transform().affine_inverse() * top.position, top.size)
-		at = deck.position
+		if depth_to > 0:
+			at = deck.position
 	origin = at + Vector2(INSET * depth, -STEP * depth + (1.0 - appear) * 22.0)
+	# Put to the back: it sinks a little first; answered: it drops away, turning.
+	origin.y += send * 34.0 + shrink * shrink * 120.0
+	origin.x += shrink * 24.0
 	var under := depth_to > 0 and deck.size.y > 0.0
 	var shown_size := deck.size - Vector2(2.0 * INSET * depth, 0.0) if under else card_size
 	# Deeper than the strips shown, a card stands hidden behind those that show.
@@ -593,15 +665,26 @@ func _process(delta):
 		shown_size = deck.size - Vector2(2.0 * INSET * LEVELS, 0.0)
 	# The entrance and the going: the card grows into place and is drawn in as it goes, faded with both.
 	pivot_offset = origin + shown_size / 2.0
-	var k := (0.97 + 0.03 * appear) * (1.0 - 0.1 * shrink)
+	var k := (0.97 + 0.03 * appear) * (1.0 - 0.08 * shrink)
 	scale = Vector2(k, k)
-	var dark: float = max(1.0 - SHADE * depth, 0.45)
-	modulate = Color(dark, dark, dark, appear * (1.0 - shrink) * (0.0 if depth_to > LEVELS else 1.0))
+	rotation = 0.07 * shrink
+	var dark: float = max(1.0 - SHADE * depth - 0.4 * send, 0.45)
+	modulate = Color(dark, dark, dark, appear * (1.0 - shrink * shrink) * (0.0 if depth_to > LEVELS else 1.0))
+	if under:
+		last_under = Rect2(origin, shown_size)
 	catch.position = origin
 	catch.size = shown_size
 	body_node.position = origin + body.position
 	body_node.size = body.size
 	body_node.visible = body.size.y > 0.0 and not under
+	body_node.modulate.a = clamp((reveal - 0.55) / 0.45, 0.0, 1.0)
+	# The shuffle key over the deck's count, on the top card of a deck of more than one.
+	var sign_at := Rect2(origin + Vector2(W - PAD - 56.0, 10.0), Vector2(56, 26))
+	shuffle.visible = not under and stack > 1 and not going and reveal >= 1.0
+	shuffle.position = sign_at.position
+	shuffle.size = sign_at.size
+	var sl := 1.0 if shuffle.visible and shuffle.is_hovered() else 0.0
+	shuffle_light = sl if abs(sl - shuffle_light) < 0.003 else shuffle_light + (sl - shuffle_light) * min(1.0, delta * 12.0)
 	if under != was_under:
 		was_under = under
 		for n in ['CenterOK', 'AgreeButton', 'DeclineButton']:
@@ -619,7 +702,7 @@ func _process(delta):
 		return
 	_ease_lights(delta)
 	var since := (Time.get_ticks_msec() - shown_at) / 1000.0
-	var sig := '%s|%s|%s|%s|%s|%s' % [origin, card_size, depth_to, stack, since < 1.1, deck]
+	var sig := '%s|%s|%s|%s|%s|%s|%s|%s' % [origin, card_size, depth_to, stack, since < 1.1, deck, reveal, shuffle_light]
 	for i in range(opts.size()):
 		var o: Array = opts[i]
 		var b: Control = o[0]
@@ -687,12 +770,28 @@ func _lay_cols():
 func _raise(e):
 	if depth_to == 0 or not (e is InputEventMouseButton) or not e.pressed or e.button_index != MOUSE_BUTTON_LEFT:
 		return
-	var own: Node = window.get_parent()
-	if band != null and own != null:
-		band.move_child(own, band.get_child_count() - 1)
-		window.PlaySound('click')
-		tick = 0.0
+	_move_card(true)
+	window.PlaySound('click')
+	tick = 0.0
 	catch.accept_event()
+
+# The top card put to the back of the deck: it sinks and darkens, then goes behind the others and rises to the back as
+# the next opens out over it.
+func _shuffle():
+	if sending or going or depth_to != 0:
+		return
+	sending = true
+	window.PlaySound('click')
+	var t := create_tween()
+	t.tween_property(self, 'send', 1.0, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	t.tween_callback(_sent)
+
+func _sent():
+	_move_card(false)
+	send = 0.0
+	sending = false
+	depth = 0.0
+	tick = 0.0
 
 func _wheel(e):
 	if not (e is InputEventMouseButton) or not e.pressed or depth_to != 0:
@@ -830,15 +929,22 @@ func _option(r: Rect2, lines: Array, i: int, t: float, off: bool, mark: bool, fa
 
 # A sign of cards stacked, and how many.
 func _stack_sign(at: Vector2):
+	var t := shuffle_light
+	var key := Rect2(at + Vector2(-10.0, -19.0), Vector2(56, 26))
+	if t > 0.01:
+		draw_colored_polygon(_cut(key, 5.0), Color(0.16, 0.095, 0.085, 0.95 * t))
+		draw_line(Vector2(key.position.x, key.end.y), Vector2(key.end.x - 5.0, key.end.y), Color(LIT, t), 1.0)
+	# Three cards, the front one lifting off the others under the pointer.
 	for i in range(3):
-		var r := Rect2(at + Vector2(2.0 - i * 3.0, -12.0 + i * 3.0), Vector2(16, 11))
+		var lift := Vector2(2.0 * t, -2.0 * t) if i == 2 else Vector2.ZERO
+		var r := Rect2(at + Vector2(2.0 - i * 3.0, -12.0 + i * 3.0) + lift, Vector2(16, 11))
 		draw_rect(r, Color(0.06, 0.06, 0.07, 1.0))
-		draw_rect(r, Color(REST, 0.5 + 0.25 * i), false, 1.0)
-	_text(mono, str(stack), at + Vector2(24.0, 0.0), 14, WHITE)
+		draw_rect(r, Color(REST.lerp(WHITE, t), 0.5 + 0.25 * i), false, 1.0)
+	_text(mono, str(stack), at + Vector2(24.0, 0.0), 14, WHITE if t < 0.5 else Color(1, 0.85, 0.8))
 
 # A card under the top one: its plate behind the top card's, and the strip of it that shows: what it is and its title.
 func _draw_under(c: Rect2):
-	draw_colored_polygon(_cut(Rect2(c.position + Vector2(6.0, 10.0), c.size), 22.0), Color(0, 0, 0, 0.3))
+	draw_style_box(shade_under, c.grow(-6.0))
 	draw_colored_polygon(_cut(c, 22.0), Color(0.06, 0.061, 0.068, 0.99))
 	draw_rect(Rect2(c.position, Vector2(c.size.x, 2.0)), Color(RED, 0.8))
 	draw_rect(Rect2(c.position + Vector2(0, 2), Vector2(c.size.x, 1.0)), Color(1, 1, 1, 0.07))
@@ -862,10 +968,15 @@ func _draw():
 	if card_size.y < 120.0:
 		return
 	var c := Rect2(origin, card_size)
+	# Brought to the top: the plate grows from the strip it was to its own place, its words following.
+	if reveal < 1.0:
+		var r := Rect2(from_rect.position.lerp(c.position, reveal), from_rect.size.lerp(c.size, reveal))
+		draw_style_box(shade_box, r.grow(-8.0))
+		if reveal < 0.55:
+			_draw_under(r)
+			return
 	# A shadow cast down and to the right, deep: on the map and on the cards under it.
-	for i in range(4):
-		var g := 4.0 + i * 7.0
-		draw_colored_polygon(_cut(Rect2(c.position + Vector2(10.0 - g, 16.0 + i * 3.0 - g), c.size + Vector2(2.0 * g, 2.0 * g)), 22.0 + g), Color(0, 0, 0, 0.14))
+	draw_style_box(shade_box, c.grow(-8.0))
 	draw_colored_polygon(_cut(c, 22.0), Color(0.052, 0.053, 0.06, 0.99))
 	# The iron's light: brighter at its top, darker to its foot.
 	draw_polygon(PackedVector2Array([c.position, Vector2(c.end.x, c.position.y), Vector2(c.end.x, c.position.y + 140.0), Vector2(c.position.x, c.position.y + 140.0)]),
@@ -940,6 +1051,10 @@ func _draw():
 		_key_for('CenterOK', '', true, 14)
 		_key_for('AgreeButton', '', true, 14)
 		_key_for('DeclineButton', '', false, 14)
+	# Its words come up as it opens out: a veil of the plate over them, thinning.
+	if reveal < 1.0:
+		var fog: float = 1.0 - clamp((reveal - 0.55) / 0.45, 0.0, 1.0)
+		draw_colored_polygon(_cut(c.grow(-1.0), 22.0), Color(0.058, 0.059, 0.066, fog))
 "
 
 [node name="Window" type="Control"]
@@ -1083,6 +1198,15 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 metadata/openhoi_element = "bare"
+
+[node name="Shuffle" type="Button" parent="."]
+layout_mode = 0
+flat = true
+focus_mode = 0
+mouse_filter = 0
+mouse_default_cursor_shape = 2
+self_modulate = Color(1, 1, 1, 0)
+visible = false
 
 [node name="Body" type="Control" parent="."]
 layout_mode = 0
