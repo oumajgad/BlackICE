@@ -11,6 +11,11 @@
 # In both views a row's values stand in a list of their own in modifier_effect's place, a value a row, with the
 # list's scrollbar where they do not all fit: openhoi_modifier_effects is put into each modifier_entry and
 # openhoi_modifier_effect_line is a row of its list, as high as a line of its font. See section 8.
+#
+# openhoi_modifier_search is put into modifier_window as the tabs are: a box to type in, right of the event tab. While
+# something is typed in search_text, either view keeps only the rows whose name or one of whose values holds it,
+# capitals and accents aside. search_hint, OPENHOI_MODIFIER_SEARCH_HINT, is shown while the box is empty. Without the
+# window there is no search. See section 9.
 guiTypes = {
 	windowType = {
 		name = "openhoi_modifier_tabs"
@@ -54,6 +59,32 @@ guiTypes = {
 			maxHeight = 18
 			format = center
 		}
+	}
+	windowType = {
+		name = "openhoi_modifier_search"
+		backGround = ""
+		# Between the event tab, which ends at x = 274, and close_button at x = 538; as high up as the middle of both.
+		position = { x = 282 y = 13 }
+		size = { x = 248 y = 22 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+
+		iconType = { name = "search_text_bg" position = { x = 0 y = 0 } built_in = { style = field size = { x = 248 y = 22 } } }
+		instantTextBoxType = {
+			name = "search_hint"
+			position = { x = 0 y = 0 }
+			font = "Arial12_black"
+			borderSize = { x = 8 y = 6 }
+			text = "OPENHOI_MODIFIER_SEARCH_HINT"
+			maxWidth = 248
+			maxHeight = 22
+			format = left
+		}
+		editBoxType = { name = "search_text" position = { x = 0 y = -1 } font = "Arial12_black" borderSize = { x = 4 y = 3 } size = { x = 248 y = 22 } text = "" orientation = "UPPER_LEFT" }
 	}
 	windowType = {
 		name = "openhoi_modifier_expiry"
