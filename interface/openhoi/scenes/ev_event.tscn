@@ -1,0 +1,994 @@
+[gd_scene format=3]
+
+[sub_resource type="GDScript" id="GDScript_event"]
+script/source = "extends Control
+# An event's window or a message's popup, drawn by OpenHOI3 from this scene instead of its window in the interface files
+# (interface/openhoi/scenes.txt; written by blackice-art/make_event_scenes.py - change that, not this).
+
+const KIND := 'event'
+const W := 600.0
+const PAD := 20.0
+const LH := 25.0
+const PX := 18
+const OPX := 17
+const OLH := 22.0
+const PIC_H := 250.0
+const HEAD_H := 40.0
+# Where a card under the top one stands, for each card over it, and how much darker it is.
+const STEP := 28.0
+const INSET := 9.0
+const LEVELS := 3
+# The top bar and its tabs: no card stands under them.
+const BAR := 108.0
+const SHADE := 0.18
+
+var appear := 0.0
+var shrink := 0.0
+var motion: Tween
+var going := false
+var shown_at := 0
+var base := Vector2.ZERO        # the card's top left, laid out
+var origin := Vector2.ZERO      # where it is drawn this frame: laid out, moved for the stack and the entrance
+var card_size := Vector2.ZERO
+var pic := Rect2()
+var title_lines := []
+var title_px := 30
+var title_y := 0.0
+var sub_y := 0.0
+var body := Rect2()
+var body_lines := []
+var body_tall := 0.0
+var scroll := 0.0
+var scroll_to := 0.0
+var cols := []
+var cols_rect := Rect2()
+var keys_y := 0.0
+var opts := []                  # each: [button, rect in the card, lines]
+var opt_light := {}
+var opt_host: Node
+var body_node: Control
+var catch: Control
+var depth := 0.0
+var depth_to := 0
+var band: Node
+var deck := Rect2()             # the top card's place, in this scene's terms, for a card under it
+var stack := 1
+var tick := 0.0
+var laid_key := ''
+var was_under := false
+var last_sig := ''
+var last_body := ''
+
+const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
+const MONO := 'gfx/fonts/bi_mono.ttf'
+const TEXT := 'gfx/fonts/bi_text.ttf'
+const RED := Color(0.72, 0.09, 0.07)
+const LIT := Color(0.93, 0.16, 0.12)
+const REST := Color(0.745, 0.76, 0.79)
+const WHITE := Color(0.95, 0.93, 0.89)
+const DIM := Color(0.46, 0.47, 0.51)
+const OFF := Color(0.3, 0.3, 0.33)
+const GOOD := Color(0.52, 0.78, 0.46)
+const BAD := Color(0.96, 0.36, 0.28)
+const MID := Color(0.93, 0.74, 0.38)
+const WELL := Color(0.018, 0.018, 0.022, 0.62)
+const TILE := Color(0.07, 0.072, 0.08, 0.92)
+const SLOT := Color(0.012, 0.012, 0.016, 0.9)
+
+var window
+var stencil: FontFile
+var mono: FontFile
+var text_font: FontFile
+var el := {}            # an element's name: the element the engine built in its host here
+var light := {}         # a hoverable's light, nought to one, eased
+var plates := {}
+var words := {}         # this scene's own words, localised once
+var strip := RegEx.new()
+var laid := 0           # frames laid out since shown; laid every frame for a few, then on a new screen size
+var last_view := Vector2.ZERO
+
+func _kit_ready(w, keys: Array):
+	window = w
+	stencil = _font(STENCIL)
+	mono = _font(MONO)
+	text_font = _font(TEXT)
+	strip.compile('§.')
+	var iron = load(window.ModFile('interface/openhoi/scenes/common/hud_iron.gdshader'))
+	for child in get_children():
+		if child is ColorRect and child.has_meta('plate'):
+			var m := ShaderMaterial.new()
+			m.shader = iron
+			child.material = m
+			plates[String(child.name)] = child
+	_words(keys)
+
+# A typeface read from the mod once and kept for every scene after (a list's rows are made by the dozen: each reading
+# its own three files stalled the frame).
+func _font(path: String) -> FontFile:
+	# Kept on the scene tree's root, which is freed before the renderer is: kept on the engine, the typefaces outlived it
+	# and their glyphs' textures were reported leaked as the game quit.
+	var keeper: Node = (Engine.get_main_loop() as SceneTree).root
+	var key := 'bi_font_' + path.get_file().get_basename()
+	if keeper.has_meta(key):
+		return keeper.get_meta(key)
+	var font := FontFile.new()
+	font.load_dynamic_font(window.ModFile(path))
+	keeper.set_meta(key, font)
+	return font
+
+# The scene's words, localised once for every scene after: kept by key.
+func _words(keys: Array):
+	var keeper: Node = (Engine.get_main_loop() as SceneTree).root
+	var kept: Dictionary = keeper.get_meta('bi_words', {})
+	for k in keys:
+		if not kept.has(k):
+			kept[k] = window.Localise(k)
+	keeper.set_meta('bi_words', kept)
+	words = kept
+
+func _collect(n: Node):
+	for child in n.get_children():
+		if child.has_meta('openhoi_element') and child.get_child_count() > 0:
+			el[String(child.name)] = child.get_child(0)
+		elif not child.has_meta('openhoi_element') and child is Control and not (child is ColorRect):
+			_collect(child)
+
+func _ease_lights(delta: float):
+	for n in el:
+		var s := _st(n)
+		var over: bool = s.get('hovered', false) and not s.get('disabled', false) and s.get('shown', false)
+		var to := 1.0 if over else 0.0
+		var v: float = light.get(n, 0.0)
+		light[n] = to if abs(to - v) < 0.003 else v + (to - v) * min(1.0, delta * 12.0)
+
+func _st(n: String) -> Dictionary:
+	var e = el.get(n)
+	if e == null:
+		return {}
+	return window.StateOf(e)
+
+func _txt(n: String) -> String:
+	return _plain(_st(n).get('text', ''))
+
+func _plain(t: String) -> String:
+	return strip.sub(t, '', true).strip_edges()
+
+# Where an element stands, in this scene's coordinates.
+func _r(n: String) -> Rect2:
+	var e = el.get(n)
+	if e == null:
+		return Rect2()
+	return _rect_of(e)
+
+func _rect_of(e: Control) -> Rect2:
+	if not e.is_visible_in_tree():
+		return Rect2()
+	var t: Transform2D = get_global_transform().affine_inverse() * e.get_global_transform()
+	return Rect2(t.origin, e.size * t.get_scale())
+
+# An element moved so that it stands at a point of this scene, sized to fill a rectangle where one is given: its host
+# moved, the element scaled.
+func _put(e, at: Vector2, size := Vector2.ZERO):
+	if e == null:
+		return
+	var host: Control = e.get_parent()
+	if size != Vector2.ZERO and e.size.x > 0.0 and e.size.y > 0.0:
+		e.scale = size / e.size
+	var g: Vector2 = get_global_transform() * at
+	var local: Vector2 = host.get_parent().get_global_transform().affine_inverse() * g
+	host.position = local - e.position
+
+# A picture of the game's own fitted into a box, kept in proportion, about the box's middle.
+func _fit_in(e, box: Rect2):
+	if e == null or e.size.x <= 0.0 or e.size.y <= 0.0:
+		return
+	var k: float = min(box.size.x / e.size.x, box.size.y / e.size.y)
+	_put(e, box.get_center() - e.size * k / 2.0, e.size * k)
+
+# The colour a figure's text asks for by its escapes: the first of red, green or yellow in it, or the base.
+func _tone(raw: String, base: Color) -> Color:
+	var parts := raw.split(char(167))
+	for i in range(1, parts.size()):
+		var c := parts[i].substr(0, 1)
+		if c == 'R':
+			return BAD
+		if c == 'G':
+			return GOOD
+		if c == 'Y' or c == 'O':
+			return MID
+	return base
+
+func _cut(r: Rect2, cut: float) -> PackedVector2Array:
+	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y - cut),
+		Vector2(r.end.x - cut, r.end.y), Vector2(r.position.x, r.end.y)])
+
+func _width(font: Font, s: String, px: int, spacing: float) -> float:
+	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	return w + spacing * max(s.length() - 1, 0)
+
+# The largest size from px down to least at which the text, its letters spaced, fits the room.
+func _fit(font: Font, s: String, room: float, px: int, least: int, spacing := 0.0) -> int:
+	while px > least and _width(font, s, px, spacing) > room:
+		px -= 1
+	return px
+
+# Text with letters spaced, from its left, about its centre or to its right.
+func _text(font: Font, s: String, at: Vector2, px: int, colour: Color, spacing := 0.0, align := 0):
+	var x := at.x
+	if align == 1:
+		x -= _width(font, s, px, spacing) / 2.0
+	elif align == 2:
+		x -= _width(font, s, px, spacing)
+	if spacing == 0.0:
+		draw_string(font, Vector2(x, at.y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, colour)
+		return
+	for ch in s:
+		draw_string(font, Vector2(x, at.y), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, px, colour)
+		x += font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + spacing
+
+# Text cut with an ellipsis to the room it has.
+func _clip(font: Font, s: String, room: float, px: int) -> String:
+	if font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= room:
+		return s
+	var t := s
+	while t.length() > 1 and font.get_string_size(t + '...', HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		t = t.substr(0, t.length() - 1)
+	return t.strip_edges() + '...'
+
+# Lines broken at a width, for a text the scene draws itself.
+func _wrap(font: Font, s: String, room: float, px: int) -> Array:
+	var lines := []
+	for para in s.split(char(10)):
+		var line := ''
+		for word in para.split(' '):
+			var tried: String = word if line == '' else line + ' ' + word
+			if line != '' and font.get_string_size(tried, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+				lines.append(line)
+				line = word
+			else:
+				line = tried
+		lines.append(line)
+	return lines
+
+# The page's plate of iron: from past the screen's left edge to its right, open (in shadow) at its right, cut there.
+func _lay_plate(name: String, r: Rect2):
+	if not plates.has(name):
+		return
+	var p: ColorRect = plates[name]
+	var shadow := 26.0
+	p.position = r.position
+	p.size = r.size + Vector2(shadow, 0)
+	p.material.set_shader_parameter('size', p.size)
+	p.material.set_shader_parameter('open', Vector4(0, 0, 1, 0))
+	p.material.set_shader_parameter('shadow', shadow)
+	p.material.set_shader_parameter('cut', 26.0)
+	p.material.set_shader_parameter('corner', 1.0)
+
+# A section of the page: a well sunk into the iron, its head - a red index in mono and the title in stencil - and a red
+# line under the head, drawn out as the page lands.
+func _section(r: Rect2, index: String, title: String, note := '', sweep := 1.0):
+	draw_colored_polygon(_cut(r, 12.0), WELL)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 2.0)), Color(0, 0, 0, 0.5))
+	draw_line(Vector2(r.position.x, r.end.y), Vector2(r.end.x - 12.0, r.end.y), Color(1, 1, 1, 0.05), 1.0)
+	draw_rect(Rect2(r.position.x, r.position.y + 6.0, 3.0, 22.0), RED)
+	_text(mono, index, Vector2(r.position.x + 12.0, r.position.y + 23.0), 11, Color(LIT, 0.9), 1.0)
+	_text(stencil, title.to_upper(), Vector2(r.position.x + 36.0, r.position.y + 26.0), _fit(stencil, title.to_upper(), r.size.x - 48.0 - (_width(mono, note, 9, 2.0) + 20.0 if note != '' else 0.0), 22, 14, 1.5), WHITE, 1.5)
+	if note != '':
+		_text(mono, note.to_upper(), Vector2(r.end.x - 12.0, r.position.y + 22.0), 9, DIM, 2.0, 2)
+	var y := r.position.y + 34.0
+	var long := (r.size.x - 20.0) * sweep
+	draw_line(Vector2(r.position.x + 10.0, y), Vector2(r.position.x + 10.0 + long, y), Color(1, 1, 1, 0.06), 1.0)
+	draw_line(Vector2(r.position.x + 10.0, y), Vector2(r.position.x + 10.0 + min(long, 56.0), y), RED, 1.0)
+
+# A row's strip: a faint band and a line under it; warmed and marked at its left under the pointer.
+func _strip(r: Rect2, t: float):
+	draw_rect(Rect2(r.position.x, r.end.y - 1.0, r.size.x, 1.0), Color(1, 1, 1, 0.035))
+	if t > 0.01:
+		draw_rect(r, Color(0.16, 0.07, 0.06, 0.45 * t))
+		draw_rect(Rect2(r.position.x, r.position.y + 2.0, 2.0, r.size.y - 4.0), Color(LIT, t))
+
+# A recess sunk into the iron, its upper edge in shadow.
+func _recess(r: Rect2, cut := 6.0, a := 0.9):
+	draw_colored_polygon(_cut(r, cut), Color(SLOT, a))
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 2.0)), Color(0, 0, 0, 0.6))
+
+# A tile standing a little out of its well.
+func _tile(r: Rect2, cut := 7.0):
+	draw_colored_polygon(_cut(r, cut), TILE)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 1.0)), Color(1, 1, 1, 0.06))
+
+# A list's rail drawn where its bare bar takes the mouse, at the list's right edge.
+func _rail(list_name: String):
+	var e = el.get(list_name)
+	if e == null:
+		return
+	var s: Dictionary = window.StateOf(e)
+	if not s.get('scrolls', false):
+		return
+	var r := _rect_of(e)
+	var x := r.end.x + 5.0
+	draw_rect(Rect2(x, r.position.y, 3.0, r.size.y), Color(0, 0, 0, 0.5))
+	var view: float = s.get('view', 1.0)
+	var h: float = max(r.size.y * view, 18.0)
+	var y: float = r.position.y + (r.size.y - h) * float(s.get('value', 0.0))
+	draw_rect(Rect2(x, y, 3.0, h), Color(0.5, 0.5, 0.54, 0.8))
+	draw_rect(Rect2(x, y, 3.0, 2.0), LIT)
+
+# A key of iron with words: lifted and lit from below under the pointer, greyed where it may not be pressed.
+func _key(r: Rect2, label: String, t: float, off: bool, held := false, chosen := false, px := 11):
+	var lift := 1.5 * t - (1.0 if held else 0.0)
+	var k := Rect2(r.position.x, r.position.y - lift, r.size.x, r.size.y)
+	draw_colored_polygon(_cut(Rect2(k.position + Vector2(0, 2.0 + lift), k.size), 5.0), Color(0, 0, 0, 0.35))
+	var base := Color(0.095, 0.097, 0.107, 0.97)
+	if chosen:
+		base = Color(0.17, 0.075, 0.065, 0.98)
+	if off:
+		base = Color(0.06, 0.06, 0.066, 0.9)
+	draw_colored_polygon(_cut(k, 5.0), base.lerp(Color(0.15, 0.1, 0.092, 0.98), t))
+	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.05 * t))
+	if not off:
+		draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 5.0, k.end.y), Color(LIT, (0.9 if chosen else 0.18) + 0.7 * t), 1.0)
+	if label != '':
+		var size := _fit(mono, label, k.size.x - 12.0, px, 7, 1.0)
+		var col := OFF if off else (WHITE if chosen else REST.lerp(WHITE, t))
+		_text(mono, label, Vector2(k.get_center().x, k.get_center().y + size * 0.36), size, col, 1.0, 1)
+
+# A key drawn for a bare button of that name, with its own words or those given.
+func _key_for(n: String, label := '', chosen := false, px := 11):
+	var r := _r(n)
+	if r.size.x <= 0.0:
+		return
+	var s := _st(n)
+	if not s.get('shown', false):
+		return
+	var word: String = label if label != '' else _plain(s.get('text', '')).to_upper()
+	_key(r, word, light.get(n, 0.0), s.get('disabled', false), s.get('held', false), chosen, px)
+
+func _chevron(c: Vector2, pointing: float, colour: Color, w := 2.0):
+	draw_polyline(PackedVector2Array([c + Vector2(-3.0 * pointing, -6.0), c + Vector2(3.0 * pointing, 0.0), c + Vector2(-3.0 * pointing, 6.0)]), colour, w)
+
+func _vchevron(c: Vector2, up: float, colour: Color):
+	draw_polyline(PackedVector2Array([c + Vector2(-5.0, 2.5 * up), c + Vector2(0.0, -2.5 * up), c + Vector2(5.0, 2.5 * up)]), colour, 2.0)
+
+# A switch of iron: a track, red when on, its knob at the side it is set to; its words at its left.
+func _switch(n: String, label_name: String, room: float):
+	var sw := _r(n)
+	if sw.size.x <= 0.0:
+		return
+	var on: bool = _st(n).get('checked', false)
+	var t: float = light.get(n, 0.0)
+	var off: bool = _st(n).get('disabled', false)
+	var track := Rect2(sw.position.x, sw.position.y + 3.0, 40.0, 14.0)
+	draw_rect(track, Color(0.012, 0.012, 0.016, 0.95).lerp(Color(0.2, 0.05, 0.04, 0.95), 1.0 if on else 0.0))
+	draw_rect(track, Color(1, 1, 1, 0.08 + 0.2 * t), false, 1.0)
+	var knob_r := Rect2(track.position.x + (22.0 if on else 2.0), track.position.y + 2.0, 16.0, 10.0)
+	draw_rect(knob_r, OFF if off else (LIT if on else REST.lerp(WHITE, t)))
+	if label_name != '':
+		var word: String = _txt(label_name).to_upper()
+		_text(mono, word, Vector2(track.position.x - 10.0, track.position.y + 11.0), _fit(mono, word, room, 10, 6, 2.0), REST.lerp(WHITE, t), 2.0, 2)
+
+# A small iron key with a minus or a plus, for the steppers.
+func _pm(n: String, plus: bool):
+	var r := _r(n)
+	if r.size.x <= 0.0:
+		return
+	var t: float = light.get(n, 0.0)
+	var s := _st(n)
+	_key(r, '', t, s.get('disabled', false), s.get('held', false))
+	var c := r.get_center() - Vector2(0, 1.5 * t)
+	var col := REST.lerp(WHITE, t)
+	draw_line(c + Vector2(-5, 0), c + Vector2(5, 0), col, 2.0)
+	if plus:
+		draw_line(c + Vector2(0, -5), c + Vector2(0, 5), col, 2.0)
+
+func openhoi_ready(w):
+	_kit_ready(w, ['BI_EV_EVENT', 'BI_EV_REPORT', 'BI_EV_BATTLE'])
+
+func _ready():
+	_collect(self)
+	if KIND == 'event':
+		opt_host = get_node_or_null('event_option_offset')
+	elif KIND == 'pevent':
+		opt_host = get_node_or_null('event_province_option_offset')
+	body_node = get_node('Body')
+	body_node.draw.connect(_draw_body)
+	body_node.gui_input.connect(_wheel)
+	catch = get_node('Catch')
+	catch.gui_input.connect(_raise)
+	appear = 0.0
+
+func _notification(what):
+	if what != NOTIFICATION_VISIBILITY_CHANGED:
+		return
+	# While it goes the engine holds it outside its hidden window, which tells it it is shown: its window says.
+	if not is_visible_in_tree() or window == null or not window.visible:
+		return
+	going = false
+	_come()
+
+func _come():
+	if motion != null:
+		motion.kill()
+	appear = 0.0
+	shrink = 0.0
+	shown_at = Time.get_ticks_msec()
+	motion = create_tween()
+	motion.tween_property(self, 'appear', 1.0, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+# Going: drawn in towards its middle and faded, quickly - what was answered is put away.
+func openhoi_going() -> float:
+	going = true
+	if motion != null:
+		motion.kill()
+	motion = create_tween()
+	motion.tween_property(self, 'shrink', 1.0, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	return 0.21
+
+func _screen() -> Rect2:
+	var inv := get_global_transform_with_canvas().affine_inverse()
+	return Rect2(inv * Vector2.ZERO, inv.basis_xform(get_viewport_rect().size))
+
+# How many cards of its kind stand over this one, and how many there are: the windows beside its own, the later drawn
+# over the earlier.
+func _stack():
+	var own: Node = window.get_parent()
+	band = own.get_parent() if own != null else null
+	if band == null:
+		return
+	var over := 0
+	var all := 0
+	var past := false
+	for other in band.get_children():
+		if not (other is Control) or not other.visible or other.get_child_count() == 0:
+			continue
+		var w = other.get_child(0)
+		if not (w is Control) or not w.visible:
+			continue
+		all += 1
+		if other == own:
+			past = true
+		elif past:
+			over += 1
+	depth_to = min(over, 4)
+	stack = max(all, 1)
+
+func _options() -> Array:
+	var found := []
+	if opt_host == null:
+		return found
+	for b in opt_host.get_children():
+		if b is Control and String(b.name).begins_with('event_option'):
+			found.append(b)
+	found.sort_custom(func(a, b): return String(a.name).naturalnocasecmp_to(String(b.name)) < 0)
+	return found
+
+func _lay():
+	var sc := _screen()
+	var inner := W - 2.0 * PAD
+	var y := HEAD_H
+	if KIND == 'event' or KIND == 'pevent':
+		pic = Rect2(PAD, y, inner, PIC_H)
+		y += PIC_H + 22.0
+	else:
+		y += 8.0
+	var title := _txt('Line1' if KIND == 'popup' or KIND == 'combat' else 'Title').to_upper()
+	var room := inner if KIND == 'event' or KIND == 'pevent' else inner - 180.0
+	title_px = 30
+	title_lines = _wrap(stencil, title, room, title_px)
+	while title_lines.size() > 2 and title_px > 20:
+		title_px -= 2
+		title_lines = _wrap(stencil, title, room, title_px)
+	if KIND == 'popup' or KIND == 'combat':
+		y += 24.0 + max(0.0, 30.0 - title_lines.size() * 10.0)
+	title_y = y + title_px * 0.9
+	y += title_lines.size() * (title_px + 6.0)
+	sub_y = 0.0
+	if KIND == 'pevent' and _txt('Subtitle') != '':
+		sub_y = y + 14.0
+		y += 26.0
+	y += 26.0
+	# The text: an event's description, or a message's lines one under the other.
+	var raw := ''
+	if KIND == 'event' or KIND == 'pevent':
+		raw = _st('Description').get('text', '')
+	else:
+		var parts := []
+		for i in range(2, 7):
+			var line: String = _st('Line%d' % i).get('text', '') if _st('Line%d' % i).get('shown', false) else ''
+			if _plain(line) != '':
+				parts.append(line)
+		raw = char(10).join(parts)
+	body_lines = _rich_wrap(raw, inner - 36.0, PX) if _plain(raw) != '' else []
+	body_tall = body_lines.size() * LH + 26.0
+	# The battle's two columns under the text.
+	cols = []
+	var cols_h := 0.0
+	if KIND == 'combat':
+		# The battle's columns are the engine's own text, shown: they hold the sides' flags and their units' signs.
+		var tall := 0.0
+		for side in [['Line_left_1', 'Line_left_2'], ['Line_right_1', 'Line_right_2']]:
+			var h := 0.0
+			for n in side:
+				var e = el.get(n)
+				if e != null and e.is_visible_in_tree():
+					h += e.size.y + 6.0
+			tall = max(tall, h)
+		cols = [1, 1]
+		cols_h = tall + 24.0
+	# The options, each as many lines as its words take (three at most), or the popup's keys.
+	opts = []
+	var opts_h := 0.0
+	for b in _options():
+		var words_raw: String = window.StateOf(b).get('text', '')
+		var lines := _rich_wrap(words_raw, inner - 76.0, OPX)
+		if lines.size() > 3:
+			lines = lines.slice(0, 3)
+		var h: float = max(46.0, 22.0 + lines.size() * OLH)
+		opts.append([b, Rect2(PAD, 0.0, inner, h), lines])
+		opts_h += h + 8.0
+	var keys_h := 0.0 if opts.size() > 0 else 86.0
+	var fixed := y + cols_h + (18.0 if cols_h > 0.0 else 0.0) + opts_h + keys_h + 22.0
+	# Room above the card for the strips of the cards under it.
+	var reserve: float = STEP * min(stack - 1, LEVELS)
+	var most: float = sc.size.y - 24.0 - fixed - max(BAR + reserve - 0.0, 0.0)
+	var shown_h := 0.0
+	if body_lines.size() > 0:
+		shown_h = clamp(body_tall, 90.0, max(most, 90.0))
+	body = Rect2(PAD, y, inner, shown_h)
+	y += shown_h + (18.0 if shown_h > 0.0 else 0.0)
+	if cols_h > 0.0:
+		cols_rect = Rect2(PAD, y, inner, cols_h)
+		y += cols_h + 18.0
+	for o in opts:
+		o[1].position.y = y
+		y += o[1].size.y + 8.0
+	keys_y = y + 10.0
+	y += keys_h + 14.0
+	card_size = Vector2(W, y)
+	scroll_to = clamp(scroll_to, 0.0, max(body_tall - body.size.y, 0.0))
+	# The card about its window's middle, at its window's top, moved up as far as it would cross the screen's foot.
+	var x := (size.x - W) / 2.0
+	var top: float = max(0.0, sc.position.y + BAR + reserve)
+	var foot: float = sc.end.y - 12.0
+	if top + card_size.y > foot:
+		top = max(foot - card_size.y, sc.position.y + BAR)
+	base = Vector2(x, top)
+
+func _process(delta):
+	if window == null or not is_visible_in_tree():
+		return
+	if appear == 0.0 and not going and (motion == null or not motion.is_running()):
+		_come()
+	tick -= delta
+	if tick <= 0.0:
+		tick = 0.15
+		_stack()
+		# Laid out again only when what it shows has changed, and only as the top card: a card under others shows a strip.
+		if depth_to == 0:
+			var key := _lay_key()
+			if key != laid_key:
+				laid_key = key
+				_lay()
+	depth += (float(depth_to) - depth) * min(1.0, delta * 9.0)
+	if abs(depth - float(depth_to)) < 0.002:
+		depth = float(depth_to)
+	scroll += (scroll_to - scroll) * min(1.0, delta * 14.0)
+	if abs(scroll - scroll_to) < 0.3:
+		scroll = scroll_to
+	var sc := _screen()
+	# The top card tells the cards under it where it stands; they stand behind it, a strip of each showing above it.
+	var at := base
+	if depth_to == 0 and band != null and not going:
+		band.set_meta('bi_deck', Rect2(get_global_transform() * base, card_size))
+	elif band != null and band.has_meta('bi_deck'):
+		var top: Rect2 = band.get_meta('bi_deck')
+		deck = Rect2(get_global_transform().affine_inverse() * top.position, top.size)
+		at = deck.position
+	origin = at + Vector2(INSET * depth, -STEP * depth + (1.0 - appear) * 22.0)
+	var under := depth_to > 0 and deck.size.y > 0.0
+	var shown_size := deck.size - Vector2(2.0 * INSET * depth, 0.0) if under else card_size
+	# Deeper than the strips shown, a card stands hidden behind those that show.
+	if depth_to > LEVELS:
+		origin = at + Vector2(INSET * LEVELS, -STEP * LEVELS)
+		shown_size = deck.size - Vector2(2.0 * INSET * LEVELS, 0.0)
+	# The entrance and the going: the card grows into place and is drawn in as it goes, faded with both.
+	pivot_offset = origin + shown_size / 2.0
+	var k := (0.97 + 0.03 * appear) * (1.0 - 0.1 * shrink)
+	scale = Vector2(k, k)
+	var dark: float = max(1.0 - SHADE * depth, 0.45)
+	modulate = Color(dark, dark, dark, appear * (1.0 - shrink) * (0.0 if depth_to > LEVELS else 1.0))
+	catch.position = origin
+	catch.size = shown_size
+	body_node.position = origin + body.position
+	body_node.size = body.size
+	body_node.visible = body.size.y > 0.0 and not under
+	if under != was_under:
+		was_under = under
+		for n in ['CenterOK', 'AgreeButton', 'DeclineButton']:
+			var e = el.get(n)
+			if e != null:
+				e.get_parent().visible = not under
+		for o in opts:
+			if is_instance_valid(o[0]):
+				o[0].visible = not under
+	if under:
+		var usig := '%s|%s' % [origin, shown_size]
+		if usig != last_sig:
+			last_sig = usig
+			queue_redraw()
+		return
+	_ease_lights(delta)
+	var since := (Time.get_ticks_msec() - shown_at) / 1000.0
+	var sig := '%s|%s|%s|%s|%s|%s' % [origin, card_size, depth_to, stack, since < 1.1, deck]
+	for i in range(opts.size()):
+		var o: Array = opts[i]
+		var b: Control = o[0]
+		if not is_instance_valid(b):
+			continue
+		var r: Rect2 = o[1]
+		b.position = origin + r.position - (b.get_parent() as Control).position
+		if b.size.x > 0.0 and b.size.y > 0.0:
+			b.scale = r.size / b.size
+		var s: Dictionary = window.StateOf(b)
+		var to := 1.0 if s.get('hovered', false) and not s.get('disabled', false) else 0.0
+		var v: float = opt_light.get(i, 0.0)
+		v = to if abs(to - v) < 0.003 else v + (to - v) * min(1.0, delta * 12.0)
+		opt_light[i] = v
+		sig += '|%s%s%s%s' % [v, s.get('disabled', false), s.get('chosen', false), s.get('held', false)]
+	if KIND == 'popup' or KIND == 'combat':
+		_lay_keys()
+		_lay_cols()
+		for n in ['CenterOK', 'AgreeButton', 'DeclineButton']:
+			sig += '|%s' % light.get(n, 0.0)
+	if sig != last_sig:
+		last_sig = sig
+		queue_redraw()
+	var bsig := '%s|%s|%s' % [scroll, body_lines.size(), body.size]
+	if bsig != last_body:
+		last_body = bsig
+		body_node.queue_redraw()
+
+# The popup's keys at its foot: OK alone in the middle, or OK and Goto side by side.
+# What the layout hangs on, cheaply: how long the texts are, the stack, the screen, the options.
+func _lay_key() -> String:
+	var n := 0
+	for k in ['Title', 'Subtitle', 'Description', 'Header', 'Line1', 'Line2', 'Line3', 'Line4', 'Line5', 'Line6']:
+		var e = el.get(k)
+		if e != null:
+			n += String(window.StateOf(e).get('text', '')).length()
+	var count: int = opt_host.get_child_count() if opt_host != null else 0
+	return '%d|%d|%s|%d' % [n, stack, get_viewport_rect().size, count]
+
+func _lay_keys():
+	var kw := 210.0
+	var cx := origin.x + W / 2.0
+	var ky := origin.y + keys_y
+	if _st('CenterOK').get('shown', false):
+		_put(el.get('CenterOK'), Vector2(cx - kw / 2.0, ky), Vector2(kw, 46))
+	_put(el.get('AgreeButton'), Vector2(cx - 12.0 - kw, ky), Vector2(kw, 46))
+	_put(el.get('DeclineButton'), Vector2(cx + 12.0, ky), Vector2(kw, 46))
+
+func _lay_cols():
+	if cols.size() != 2:
+		return
+	var half := (cols_rect.size.x - 14.0) / 2.0
+	var names := [['Line_left_1', 'Line_left_2'], ['Line_right_1', 'Line_right_2']]
+	for side in range(2):
+		var y := origin.y + cols_rect.position.y + 12.0
+		var x := origin.x + cols_rect.position.x + side * (half + 14.0) + 14.0
+		for n in names[side]:
+			var e = el.get(n)
+			if e == null or not e.is_visible_in_tree():
+				continue
+			_put(e, Vector2(x, y))
+			y += e.size.y + 6.0
+
+# A card under others brought to the top by a click on what shows of it.
+func _raise(e):
+	if depth_to == 0 or not (e is InputEventMouseButton) or not e.pressed or e.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var own: Node = window.get_parent()
+	if band != null and own != null:
+		band.move_child(own, band.get_child_count() - 1)
+		window.PlaySound('click')
+		tick = 0.0
+	catch.accept_event()
+
+func _wheel(e):
+	if not (e is InputEventMouseButton) or not e.pressed or depth_to != 0:
+		return
+	var most: float = max(body_tall - body.size.y, 0.0)
+	if most <= 0.0:
+		return
+	if e.button_index == MOUSE_BUTTON_WHEEL_UP:
+		scroll_to = max(scroll_to - LH * 2.0, 0.0)
+		body_node.accept_event()
+	elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		scroll_to = min(scroll_to + LH * 2.0, most)
+		body_node.accept_event()
+
+# A text with its colour escapes broken into lines at a width, each line beginning with the colour it continues in.
+func _rich_wrap(raw: String, room: float, px: int) -> Array:
+	var out := []
+	var code := ''
+	for para in raw.split(char(10)):
+		var line := ''
+		var plain_line := ''
+		for word in para.split(' '):
+			var plain_word := _plain(word)
+			var tried: String = plain_word if plain_line == '' else plain_line + ' ' + plain_word
+			if plain_line != '' and text_font.get_string_size(tried, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+				out.append(line)
+				line = code + word
+				plain_line = plain_word
+			else:
+				line = (code + word) if line == '' else line + ' ' + word
+				plain_line = tried
+			var parts := word.split(char(167))
+			for i in range(1, parts.size()):
+				code = char(167) + parts[i].substr(0, 1)
+		out.append(line)
+	return out
+
+func _rich_on(ci: CanvasItem, raw: String, at: Vector2, px: int, base_col: Color, align := 0):
+	var x := at.x
+	if align == 1:
+		x -= text_font.get_string_size(_plain(raw), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x / 2.0
+	var col := base_col
+	var parts := raw.split(char(167))
+	for i in range(parts.size()):
+		var part: String = parts[i]
+		if i > 0:
+			var c := part.substr(0, 1)
+			part = part.substr(1)
+			if c == 'R':
+				col = BAD
+			elif c == 'G':
+				col = GOOD
+			elif c == 'Y' or c == 'O':
+				col = MID
+			else:
+				col = base_col
+		if part == '':
+			continue
+		ci.draw_string(text_font, Vector2(x, at.y), part, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+		x += text_font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+
+# The text in its well, scrolled, cut at the well's edges.
+func _draw_body():
+	var y := 13.0 + PX - scroll
+	var h := body_node.size.y
+	for line in body_lines:
+		if y > -LH and y < h + LH:
+			_rich_on(body_node, line, Vector2(18.0, y), PX, REST)
+		y += LH
+	# A fade at the edges where there is more to scroll to.
+	var most: float = max(body_tall - h, 0.0)
+	if most > 0.0:
+		var w := body_node.size.x
+		if scroll > 1.0:
+			body_node.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, 22), Vector2(0, 22)]),
+				PackedColorArray([Color(0.01, 0.01, 0.013, 0.95), Color(0.01, 0.01, 0.013, 0.95), Color(0.01, 0.01, 0.013, 0), Color(0.01, 0.01, 0.013, 0)]))
+		if scroll < most - 1.0:
+			body_node.draw_polygon(PackedVector2Array([Vector2(0, h - 26), Vector2(w, h - 26), Vector2(w, h), Vector2(0, h)]),
+				PackedColorArray([Color(0.01, 0.01, 0.013, 0), Color(0.01, 0.01, 0.013, 0), Color(0.01, 0.01, 0.013, 0.95), Color(0.01, 0.01, 0.013, 0.95)]))
+		# The rail at the well's right.
+		var rail_h: float = max(h * h / body_tall, 24.0)
+		var ry: float = (h - rail_h) * (scroll / most)
+		body_node.draw_rect(Rect2(w - 7.0, 4.0, 3.0, h - 8.0), Color(0, 0, 0, 0.6))
+		body_node.draw_rect(Rect2(w - 7.0, 4.0 + ry * (h - 8.0) / h, 3.0, rail_h * (h - 8.0) / h), Color(0.5, 0.5, 0.54, 0.85))
+		body_node.draw_rect(Rect2(w - 7.0, 4.0 + ry * (h - 8.0) / h, 3.0, 2.0), LIT)
+
+# A picture filling a box, cut to the box's shape about its middle.
+func _cover(tex: Texture2D, r: Rect2):
+	var ts := tex.get_size()
+	if ts.x <= 0.0 or ts.y <= 0.0:
+		return
+	var k: float = max(r.size.x / ts.x, r.size.y / ts.y)
+	var src := r.size / k
+	draw_texture_rect_region(tex, r, Rect2((ts - src) / 2.0, src))
+
+func _flag(n: String, r: Rect2):
+	var s := _st(n)
+	var flag = s.get('flag')
+	if not s.get('shown', false) or flag == null:
+		return
+	draw_rect(r.grow(3.0), Color(0, 0, 0, 0.85))
+	draw_texture_rect(flag, r, false)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.45)), Color(1, 1, 1, 0.06))
+	draw_rect(r.grow(3.0), Color(1, 1, 1, 0.14), false, 1.0)
+
+# An option: a wide key of iron, its letter in a slot at its left and its words beside it; a thin line under it filling
+# while it may not yet be pressed.
+func _option(r: Rect2, lines: Array, i: int, t: float, off: bool, mark: bool, faint: bool, held: bool, ready: float):
+	var lift := 1.5 * t - (1.0 if held else 0.0)
+	var k := Rect2(r.position.x, r.position.y - lift, r.size.x, r.size.y)
+	draw_colored_polygon(_cut(Rect2(k.position + Vector2(0, 3.0 + lift), k.size), 8.0), Color(0, 0, 0, 0.4))
+	var face := Color(0.085, 0.087, 0.097, 0.98)
+	if mark:
+		face = Color(0.17, 0.075, 0.065, 0.98)
+	draw_colored_polygon(_cut(k, 8.0), face.lerp(Color(0.16, 0.095, 0.085, 0.98), t))
+	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.07 + 0.06 * t))
+	var slot := Rect2(k.position.x + 8.0, k.position.y + 8.0, 34.0, k.size.y - 16.0)
+	draw_rect(slot, Color(0.012, 0.012, 0.016, 0.9))
+	draw_rect(Rect2(slot.position.x, slot.position.y, 2.0, slot.size.y), Color(LIT, 0.35 + 0.65 * t) if not faint else Color(OFF, 0.6))
+	_text(mono, char(65 + i), Vector2(slot.get_center().x, slot.get_center().y + 6.0), 15, (WHITE if t > 0.5 or mark else REST) if not faint else OFF, 0.0, 1)
+	var col := REST.lerp(WHITE, t)
+	if faint:
+		col = OFF
+	elif mark:
+		col = WHITE
+	var y := k.position.y + (k.size.y - lines.size() * OLH) / 2.0 + OPX * 0.92
+	for line in lines:
+		_rich_on(self, line, Vector2(k.position.x + 56.0, y), OPX, col)
+		y += OLH
+	var foot := Vector2(k.position.x, k.end.y)
+	if ready < 1.0:
+		draw_line(foot, foot + Vector2((k.size.x - 8.0) * ready, 0.0), Color(LIT, 0.6), 2.0)
+	elif not off:
+		draw_line(foot, Vector2(k.end.x - 8.0, k.end.y), Color(LIT, (0.9 if mark else 0.2) + 0.7 * t), 1.0)
+
+# A sign of cards stacked, and how many.
+func _stack_sign(at: Vector2):
+	for i in range(3):
+		var r := Rect2(at + Vector2(2.0 - i * 3.0, -12.0 + i * 3.0), Vector2(16, 11))
+		draw_rect(r, Color(0.06, 0.06, 0.07, 1.0))
+		draw_rect(r, Color(REST, 0.5 + 0.25 * i), false, 1.0)
+	_text(mono, str(stack), at + Vector2(24.0, 0.0), 14, WHITE)
+
+# A card under the top one: its plate behind the top card's, and the strip of it that shows: what it is and its title.
+func _draw_under(c: Rect2):
+	draw_colored_polygon(_cut(Rect2(c.position + Vector2(6.0, 10.0), c.size), 22.0), Color(0, 0, 0, 0.3))
+	draw_colored_polygon(_cut(c, 22.0), Color(0.06, 0.061, 0.068, 0.99))
+	draw_rect(Rect2(c.position, Vector2(c.size.x, 2.0)), Color(RED, 0.8))
+	draw_rect(Rect2(c.position + Vector2(0, 2), Vector2(c.size.x, 1.0)), Color(1, 1, 1, 0.07))
+	var what: String = words.get('BI_EV_EVENT', 'Event')
+	var title := _txt('Title')
+	if KIND == 'popup' or KIND == 'combat':
+		what = words.get('BI_EV_BATTLE', 'Battle') if KIND == 'combat' else words.get('BI_EV_REPORT', 'Report')
+		title = _txt('Line1')
+	draw_rect(Rect2(c.position.x + PAD, c.position.y + 9.0, 3.0, 14.0), Color(RED, 0.8))
+	_text(mono, what.to_upper(), Vector2(c.position.x + PAD + 12.0, c.position.y + 21.0), 11, Color(LIT, 0.8), 2.0)
+	var x := c.position.x + PAD + 22.0 + _width(mono, what.to_upper(), 11, 2.0)
+	var t := _clip(mono, title.to_upper(), c.end.x - PAD - x, 13)
+	_text(mono, t, Vector2(x, c.position.y + 21.0), 13, REST, 0.0)
+
+func _draw():
+	if window == null:
+		return
+	if depth_to > 0 and deck.size.y > 0.0:
+		_draw_under(Rect2(origin, catch.size))
+		return
+	if card_size.y < 120.0:
+		return
+	var c := Rect2(origin, card_size)
+	# A shadow cast down and to the right, deep: on the map and on the cards under it.
+	for i in range(4):
+		var g := 4.0 + i * 7.0
+		draw_colored_polygon(_cut(Rect2(c.position + Vector2(10.0 - g, 16.0 + i * 3.0 - g), c.size + Vector2(2.0 * g, 2.0 * g)), 22.0 + g), Color(0, 0, 0, 0.14))
+	draw_colored_polygon(_cut(c, 22.0), Color(0.052, 0.053, 0.06, 0.99))
+	# The iron's light: brighter at its top, darker to its foot.
+	draw_polygon(PackedVector2Array([c.position, Vector2(c.end.x, c.position.y), Vector2(c.end.x, c.position.y + 140.0), Vector2(c.position.x, c.position.y + 140.0)]),
+		PackedColorArray([Color(1, 1, 1, 0.035), Color(1, 1, 1, 0.035), Color(1, 1, 1, 0), Color(1, 1, 1, 0)]))
+	draw_rect(Rect2(c.position, Vector2(c.size.x, 3.0)), RED)
+	draw_rect(Rect2(c.position + Vector2(0, 3), Vector2(c.size.x, 1.0)), Color(1, 1, 1, 0.08))
+	# The head: what it is, and the stack it tops.
+	var what: String = words.get('BI_EV_EVENT', 'Event')
+	if KIND == 'popup':
+		what = words.get('BI_EV_REPORT', 'Report')
+	elif KIND == 'combat':
+		what = words.get('BI_EV_BATTLE', 'Battle')
+	draw_rect(Rect2(c.position.x + PAD, c.position.y + 15.0, 3.0, 16.0), RED)
+	_text(mono, what.to_upper(), Vector2(c.position.x + PAD + 12.0, c.position.y + 28.0), 12, Color(LIT, 0.95), 2.0)
+	if KIND == 'popup' or KIND == 'combat':
+		var head: String = _txt('Header').to_upper()
+		_text(mono, head, Vector2(c.get_center().x, c.position.y + HEAD_H + 22.0), _fit(mono, head, W - 2.0 * PAD - 180.0, 13, 10, 1.5), REST, 1.5, 1)
+	if stack > 1 and depth_to == 0:
+		_stack_sign(Vector2(c.end.x - PAD - 44.0, c.position.y + 29.0))
+	var cx := c.get_center().x
+	if KIND == 'event' or KIND == 'pevent':
+		var p := Rect2(c.position + pic.position, pic.size)
+		draw_rect(p.grow(1.0), Color(0, 0, 0, 0.9))
+		var tex = _st('event_images').get('picture')
+		if tex != null:
+			_cover(tex, p)
+		# The photograph darkened to its foot, and a hairline frame.
+		draw_polygon(PackedVector2Array([Vector2(p.position.x, p.end.y - 90.0), Vector2(p.end.x, p.end.y - 90.0), p.end, Vector2(p.position.x, p.end.y)]),
+			PackedColorArray([Color(0.05, 0.05, 0.06, 0), Color(0.05, 0.05, 0.06, 0), Color(0.05, 0.05, 0.06, 0.75), Color(0.05, 0.05, 0.06, 0.75)]))
+		draw_rect(p, Color(1, 1, 1, 0.1), false, 1.0)
+		var y := c.position.y + title_y
+		for line in title_lines:
+			_text(stencil, line, Vector2(c.position.x + PAD, y), title_px, WHITE, 1.5)
+			y += title_px + 6.0
+		if sub_y > 0.0:
+			var sub: String = _txt('Subtitle').to_upper()
+			_text(mono, sub, Vector2(c.position.x + PAD, c.position.y + sub_y), 13, MID, 1.5)
+		draw_line(Vector2(c.position.x + PAD, c.position.y + body.position.y - 13.0), Vector2(c.position.x + PAD + 56.0, c.position.y + body.position.y - 13.0), RED, 2.0)
+	else:
+		var fy := c.position.y + title_y - title_px * 0.9 + (title_lines.size() * (title_px + 6.0) - 46.0) / 2.0 - 3.0
+		_flag('LeftShield', Rect2(c.position.x + PAD + 6.0, fy, 69, 46))
+		_flag('RightShield', Rect2(c.end.x - PAD - 6.0 - 69.0, fy, 69, 46))
+		var y := c.position.y + title_y
+		for line in title_lines:
+			_text(stencil, line, Vector2(cx, y), title_px, WHITE, 1.5, 1)
+			y += title_px + 6.0
+		draw_line(Vector2(cx - 28.0, c.position.y + body.position.y - 13.0), Vector2(cx + 28.0, c.position.y + body.position.y - 13.0), RED, 2.0)
+	if body.size.y > 0.0:
+		_recess(Rect2(c.position + body.position, body.size), 10.0, 0.75)
+	if cols.size() == 2:
+		var half := (cols_rect.size.x - 14.0) / 2.0
+		for side in range(2):
+			var r := Rect2(c.position + cols_rect.position + Vector2(side * (half + 14.0), 0.0), Vector2(half, cols_rect.size.y))
+			_recess(r, 8.0, 0.75)
+			draw_rect(Rect2(r.position.x, r.position.y + 8.0, 2.0, r.size.y - 16.0), RED if side == 0 else Color(REST, 0.5))
+	var since := (Time.get_ticks_msec() - shown_at) / 1000.0
+	var any_mark := false
+	for o in opts:
+		if is_instance_valid(o[0]) and window.StateOf(o[0]).get('chosen', false):
+			any_mark = true
+	for i in range(opts.size()):
+		var o: Array = opts[i]
+		if not is_instance_valid(o[0]):
+			continue
+		var s: Dictionary = window.StateOf(o[0])
+		var mark: bool = s.get('chosen', false)
+		var r: Rect2 = o[1]
+		_option(Rect2(c.position + r.position, r.size), o[2], i, opt_light.get(i, 0.0), s.get('disabled', false), mark,
+			any_mark and not mark, s.get('held', false), clamp(since / 1.0, 0.0, 1.0))
+	if KIND == 'popup' or KIND == 'combat':
+		draw_line(Vector2(c.position.x + PAD, c.position.y + keys_y - 14.0), Vector2(c.end.x - PAD, c.position.y + keys_y - 14.0), Color(1, 1, 1, 0.05), 1.0)
+		_key_for('CenterOK', '', true, 14)
+		_key_for('AgreeButton', '', true, 14)
+		_key_for('DeclineButton', '', false, 14)
+"
+
+[node name="Window" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = SubResource("GDScript_event")
+
+[node name="Catch" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 0
+
+[node name="Title" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="Description" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="event_images" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="event_option_offset" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+metadata/openhoi_element = "bare"
+
+[node name="Body" type="Control" parent="."]
+layout_mode = 0
+clip_contents = true
+mouse_filter = 0
