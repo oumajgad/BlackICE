@@ -488,6 +488,12 @@ func _come():
 func openhoi_going() -> float:
 	going = true
 	_bump()
+	# The last card of its deck gone: the deck's place is forgotten, so the next deck opens where the game puts it.
+	if _cards().is_empty():
+		var keeper: Node = get_tree().root
+		for k in ['bi_deckwin_', 'bi_deck_']:
+			if keeper.has_meta(k + _deck_name()):
+				keeper.remove_meta(k + _deck_name())
 	if motion != null:
 		motion.kill()
 	seal_y = card_size.y / 2.0
@@ -710,7 +716,12 @@ func _process(delta):
 	if not joined:
 		joined = true
 		if stack > 1 and keeper.has_meta(win_key):
-			window.global_position = keeper.get_meta(win_key)
+			# Kept on the screen, should it have changed size since the deck was put there.
+			var kept: Vector2 = keeper.get_meta(win_key)
+			var view := get_viewport_rect().size
+			kept.x = clampf(kept.x, 0.0, maxf(0.0, view.x - window.size.x))
+			kept.y = clampf(kept.y, 0.0, maxf(0.0, view.y - window.size.y))
+			window.global_position = kept
 			laid_key = ''
 			tick = 0.0
 	if depth_to == 0 and not going and not sending:
