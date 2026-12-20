@@ -589,7 +589,9 @@ func _sig() -> String:
 		'bp_acts':
 			return '%d' % _held()
 		'se_win':
-			return '%d|%s|%.0f' % [_held(), _st('modifier_list').get('value', 0.0), get_viewport_rect().size.y]
+			# The heading is drawn from the tab the tabs' scene publishes, so its turn redraws the card.
+			return '%d|%s|%.0f|%s' % [_held(), _st('modifier_list').get('value', 0.0), get_viewport_rect().size.y,
+				Engine.get_meta('bi_se_events', false)]
 		'se_row':
 			return '%d|%s|%s|%s|%s|%s|%s' % [_held(), _txt('modifier_name'), _txt('modifier_status'), _st('modifier_progress').get('value', 0.0),
 				_st('modifier_entry_bg').get('disabled', false), _st('modifier_strip').get('shown', false), _effect_lines()]
