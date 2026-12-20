@@ -8,12 +8,13 @@ script/source = "extends Control
 # from how each stands (window.StateOf), the rest are the game's own pictures, moved into place.
 
 const KIND := 'ship_r'
-const W := 380.0          # the panel's width, from the screen's left edge
-const TOPY := 84.0        # the panel's top, in the battle window's terms (the window stands 787 over the screen's foot)
+const W := 460.0          # the panel's width, from the screen's left edge
+const TOPY := 30.0        # the panel's top, in the battle window's terms (the window stands 787 over the screen's foot)
 const FOOT := 787.0
-const COL := 166.0        # a side's column
-const ROW_H := 40.0
-const SHIP_H := 34.0
+const COL := 206.0
+const COLY := TOPY + 232.0  # the columns' top        # a side's column
+const ROW_H := 50.0
+const SHIP_H := 40.0
 const ATT := Color(0.93, 0.42, 0.16)
 const DEF := Color(0.44, 0.7, 0.38)
 
@@ -379,7 +380,7 @@ func _rc(r: Rect2) -> Rect2:
 # The side's column, in the battle window's terms.
 func _col() -> Rect2:
 	var x: float = 8.0 if _is_left() else W - 8.0 - COL
-	return Rect2(x, TOPY + 196.0, COL, FOOT - 10.0 - (TOPY + 196.0))
+	return Rect2(x, COLY, COL, FOOT - 10.0 - (COLY))
 
 func _tone_of_side() -> Color:
 	return ATT if _is_left() else DEF
@@ -504,7 +505,7 @@ func _row_w() -> float:
 # Laying out.
 
 func _pic_rect() -> Rect2:
-	return Rect2(W / 2.0 - 78.0, TOPY + 64.0, 156, 96)
+	return Rect2(W / 2.0 - 102.0, TOPY + 64.0, 204, 124)
 
 func _lay_out():
 	match KIND:
@@ -512,54 +513,64 @@ func _lay_out():
 		'land_l', 'land_r': _lay_land()
 		'sea_l', 'sea_r', 'air': _lay_sea()
 		'div':
-			_fit_in(el.get('counter_type'), Rect2(6, 6, 38, 28))
-			_fit_in(el.get('unit_cw_strip'), Rect2(_row_w() - 46.0, 22, 24, 10))
+			_counter(el.get('counter_type'), Rect2(8, 9, 50, 28))
+			_fit_in(el.get('unit_cw_strip'), Rect2(_row_w() - 52.0, 30, 26, 11))
 		'ship_l', 'ship_r':
-			_fit_in(el.get('ship_icon'), Rect2(6, 16, 60, 14))
+			_fit_in(el.get('ship_icon'), Rect2(8, 22, 80, 15))
 		'wing':
-			_fit_in(el.get('counter_type'), Rect2(6, 6, 38, 28))
-			_fit_in(el.get('produce'), Rect2(6, 6, 38, 28))
-			_fit_in(el.get('pool'), Rect2(6, 6, 38, 28))
+			_counter(el.get('counter_type'), Rect2(8, 9, 50, 28))
+			_fit_in(el.get('produce'), Rect2(8, 9, 50, 28))
+			_fit_in(el.get('pool'), Rect2(8, 9, 50, 28))
+
+# A unit's counter: the game's 64-pixel picture holds its sign in a patch 31 wide and 17 high, 17 in and 15 down; the
+# picture is scaled so that the sign fills the box.
+func _counter(e, box: Rect2):
+	if e == null or e.size.x <= 0.0:
+		return
+	var k: float = min(box.size.x / 31.0, box.size.y / 17.0)
+	var drawn: Vector2 = Vector2(64.0, 64.0) * k
+	_put(e, box.get_center() - Vector2(32.5, 23.5) / 64.0 * drawn, drawn)
 
 func _lay_window():
 	_lay_plate('Panel', Rect2(-16.0, TOPY, W + 16.0, FOOT - TOPY + 20.0))
-	_put(el.get('retreat_button'), Vector2(10, TOPY + 8.0), Vector2(40, 30))
-	_put(el.get('closebutton'), Vector2(W - 10.0 - 34.0, TOPY + 8.0), Vector2(34, 30))
+	_put(el.get('retreat_button'), Vector2(12, TOPY + 8.0), Vector2(46, 32))
+	# Clear of the plate's cut corner.
+	_put(el.get('closebutton'), Vector2(W - 30.0 - 36.0, TOPY + 8.0), Vector2(36, 32))
 	var t = el.get('combat_terrain')
 	var p := _pic_rect()
 	if t != null and t.size.x > 0.0:
 		t.get_parent().show_behind_parent = true
 		var k: float = max(p.size.x / t.size.x, p.size.y / t.size.y)
 		_put(t, p.get_center() - t.size * k / 2.0, t.size * k)
-	_put(el.get('combat_modifiers'), Vector2(12, TOPY + 166.0))
-	_fit_in(el.get('combat_attack_indicator'), Rect2(W / 2.0 - 18.0, TOPY + 300.0, 36, 22))
+	_put(el.get('combat_modifiers'), Vector2(14, TOPY + 196.0))
+	_fit_in(el.get('combat_attack_indicator'), Rect2(W / 2.0 - 20.0, COLY + 112.0, 40, 24))
 
 func _lay_land():
 	var c := _col()
 	var x: float = c.position.x
-	_fit_in(el.get('leader_photo'), _rc(Rect2(x + (8.0 if _is_left() else COL - 8.0 - 50.0), c.position.y + 34.0, 50, 62)))
-	_fit_in(el.get('tactic_picture'), _rc(Rect2(x + (66.0 if _is_left() else COL - 66.0 - 70.0), c.position.y + 40.0, 70, 50)))
+	_fit_in(el.get('leader_photo'), _rc(Rect2(x + (8.0 if _is_left() else COL - 8.0 - 58.0), c.position.y + 38.0, 58, 72)))
+	_fit_in(el.get('tactic_picture'), _rc(Rect2(x + (74.0 if _is_left() else COL - 74.0 - 82.0), c.position.y + 46.0, 82, 58)))
 	_fit_in(el.get('initiative_indicator'), _rc(Rect2(x + (COL - 22.0 if _is_left() else 4.0), c.position.y + 4.0, 18, 18)))
 	var cl = el.get('committed')
-	var top: float = c.position.y + 156.0
+	var top: float = c.position.y + 166.0
 	var split: float = top + (c.end.y - top) * 0.56
 	if cl != null:
-		_put(cl, _c(Vector2(x, top + 22.0)))
-		cl.Resize(Vector2(COL - 6.0, split - top - 26.0))
+		_put(cl, _c(Vector2(x, top + 26.0)))
+		cl.Resize(Vector2(COL - 6.0, split - top - 30.0))
 	var rl = el.get('reserves')
 	if rl != null:
-		_put(rl, _c(Vector2(x, split + 22.0)))
-		rl.Resize(Vector2(COL - 6.0, c.end.y - split - 24.0))
+		_put(rl, _c(Vector2(x, split + 26.0)))
+		rl.Resize(Vector2(COL - 6.0, c.end.y - split - 28.0))
 
 func _lay_sea():
 	var c := _col()
 	var x: float = c.position.x
-	_fit_in(el.get('leader_photo'), _rc(Rect2(x + (8.0 if _is_left() else COL - 8.0 - 50.0), c.position.y + 34.0, 50, 62)))
+	_fit_in(el.get('leader_photo'), _rc(Rect2(x + (8.0 if _is_left() else COL - 8.0 - 58.0), c.position.y + 38.0, 58, 72)))
 	var l = el.get('ships') if el.get('ships') != null else el.get('planes')
-	var top: float = c.position.y + 128.0
+	var top: float = c.position.y + 166.0
 	if l != null:
-		_put(l, _c(Vector2(x, top + 22.0)))
-		l.Resize(Vector2(COL - 6.0, c.end.y - top - 24.0))
+		_put(l, _c(Vector2(x, top + 26.0)))
+		l.Resize(Vector2(COL - 6.0, c.end.y - top - 28.0))
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Drawing.
@@ -580,8 +591,8 @@ func _draw_window():
 	var air: bool = _st('combat_air_bg').get('shown', false)
 	# The head.
 	var title: String = _txt('label_battlename').to_upper()
-	var room: float = W - 2.0 * 60.0
-	_text(stencil, title, Vector2(W / 2.0, TOPY + 31.0), _fit(stencil, title, room, 22, 12, 1.2), WHITE, 1.2, 1)
+	var room: float = W - 2.0 * 76.0
+	_text(stencil, title, Vector2(W / 2.0, TOPY + 33.0), _fit(stencil, title, room, 26, 14, 1.4), WHITE, 1.4, 1)
 	var rr := _r('retreat_button')
 	if rr.size.x > 0.0:
 		var s := _st('retreat_button')
@@ -600,7 +611,7 @@ func _draw_window():
 		draw_line(c2 + Vector2(-6, -6), c2 + Vector2(6, 6), xc, 2.0)
 		draw_line(c2 + Vector2(-6, 6), c2 + Vector2(6, -6), xc, 2.0)
 	# The course: the attacker's share from the left.
-	var bar := Rect2(12, TOPY + 46.0, W - 24.0, 8)
+	var bar := Rect2(14, TOPY + 48.0, W - 28.0, 9)
 	var share: float = clamp(float(_st('combat_progress').get('value', 0.5)), 0.0, 1.0)
 	draw_rect(bar, Color(0, 0, 0, 0.7))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * share, bar.size.y)), ATT.darkened(0.15))
@@ -614,15 +625,15 @@ func _draw_window():
 		_text(mono, word, Vector2(p.get_center().x, p.get_center().y + 5.0), 12, DIM, 3.0, 1)
 	draw_rect(p.grow(2.0), Color(1, 1, 1, 0.12), false, 1.0)
 	# The columns' divide, and the frontage in a ring on it (land).
-	var y0 := TOPY + 196.0
+	var y0 := COLY
 	draw_line(Vector2(W / 2.0, y0), Vector2(W / 2.0, FOOT - 10.0), Color(LIT, 0.55), 2.0)
 	var wtext: String = _plain(_st('combat_width').get('text', ''))
 	if wtext != '' and not naval and not air:
-		var c := Vector2(W / 2.0, TOPY + 262.0)
-		draw_circle(c, 27.0, Color(0.03, 0.03, 0.035, 0.97))
-		draw_arc(c, 27.0, 0, TAU, 48, LIT, 2.0)
-		_text(mono, wtext, c + Vector2(0, 2.0), _fit(mono, wtext, 44.0, 14, 9), WHITE, 0.0, 1)
-		_text(mono, words['OPENHOI_BT_WIDTH'].to_upper(), c + Vector2(0, 14.0), 7, DIM, 1.0, 1)
+		var c := Vector2(W / 2.0, COLY + 72.0)
+		draw_circle(c, 31.0, Color(0.03, 0.03, 0.035, 0.97))
+		draw_arc(c, 31.0, 0, TAU, 48, LIT, 2.0)
+		_text(mono, wtext, c + Vector2(0, 3.0), _fit(mono, wtext, 50.0, 17, 10), WHITE, 0.0, 1)
+		_text(mono, words['OPENHOI_BT_WIDTH'].to_upper(), c + Vector2(0, 17.0), 8, DIM, 1.0, 1)
 
 # A side's shield beside the picture, and its head: the side's colour, its tactic or its word.
 func _side_head(head: String):
@@ -630,16 +641,16 @@ func _side_head(head: String):
 	var left := _is_left()
 	var tone := _tone_of_side()
 	var flag = _st('shield').get('flag')
-	var pic := Rect2(12, TOPY + 74.0, 86, 58) if left else Rect2(W - 12.0 - 86.0, TOPY + 74.0, 86, 58)
+	var pic := Rect2(14, TOPY + 82.0, 108, 72) if left else Rect2(W - 14.0 - 108.0, TOPY + 82.0, 108, 72)
 	draw_rect(_rc(pic).grow(2.0), Color(0, 0, 0, 0.8))
 	if flag != null:
 		draw_texture_rect(flag, _rc(pic), false)
 	draw_rect(_rc(Rect2(pic.position.x, pic.end.y + 3.0, pic.size.x, 3.0)), tone)
-	var hr := _rc(Rect2(c.position.x, c.position.y, c.size.x, 26.0))
+	var hr := _rc(Rect2(c.position.x, c.position.y, c.size.x, 30.0))
 	draw_colored_polygon(_cut(hr, 5.0), Color(tone.r * 0.2, tone.g * 0.2, tone.b * 0.2, 0.95))
 	draw_rect(Rect2(hr.position.x, hr.end.y - 2.0, hr.size.x, 2.0), tone)
 	var room: float = c.size.x - 32.0
-	_text(text_font, _clip(text_font, head, room, 15), Vector2(hr.position.x + (8.0 if left else 26.0), hr.position.y + 18.0), 15, WHITE)
+	_text(text_font, _clip(text_font, head, room, 17), Vector2(hr.position.x + (9.0 if left else 28.0), hr.position.y + 21.0), 17, WHITE)
 
 func _leader(top: float):
 	var c := _col()
@@ -647,21 +658,21 @@ func _leader(top: float):
 	var name: String = _txt('leader_name')
 	if name == '':
 		name = words['OPENHOI_BT_NO_LEADER']
-	var photo := _rc(Rect2(c.position.x + (8.0 if left else COL - 8.0 - 50.0), c.position.y + 34.0, 50, 62))
+	var photo := _rc(Rect2(c.position.x + (8.0 if left else COL - 8.0 - 58.0), c.position.y + 38.0, 58, 72))
 	draw_rect(photo.grow(2.0), Color(0, 0, 0, 0.8))
 	draw_rect(photo.grow(2.0), Color(1, 1, 1, 0.12), false, 1.0)
 	var ny: float = c.position.y + top
 	var nx: float = c.position.x + (8.0 if left else COL - 8.0)
-	_text(mono, words['OPENHOI_BT_LEADER'].to_upper(), _c(Vector2(nx, ny - 14.0)), 8, DIM, 2.0, 0 if left else 2)
-	_text(text_font, _clip(text_font, name, COL - 16.0, 14), _c(Vector2(nx, ny + 2.0)), 14, REST, 0.0, 0 if left else 2)
+	_text(mono, words['OPENHOI_BT_LEADER'].to_upper(), _c(Vector2(nx, ny - 15.0)), 9, DIM, 2.0, 0 if left else 2)
+	_text(text_font, _clip(text_font, name, COL - 16.0, 16), _c(Vector2(nx, ny + 3.0)), 16, REST, 0.0, 0 if left else 2)
 
 func _list_head(n: String, y: float):
 	var c := _col()
 	var tone := _tone_of_side()
-	var r := _rc(Rect2(c.position.x, y, c.size.x - 6.0, 20.0))
-	draw_rect(Rect2(r.position.x, r.position.y + 3.0, 3.0, 14.0), tone)
+	var r := _rc(Rect2(c.position.x, y, c.size.x - 6.0, 22.0))
+	draw_rect(Rect2(r.position.x, r.position.y + 3.0, 3.0, 16.0), tone)
 	var raw: String = _st(n).get('text', '')
-	_text(text_font, _clip(text_font, _plain(raw), r.size.x - 12.0, 14), Vector2(r.position.x + 9.0, r.position.y + 15.0), 14, WHITE)
+	_text(text_font, _clip(text_font, _plain(raw), r.size.x - 12.0, 16), Vector2(r.position.x + 9.0, r.position.y + 17.0), 16, WHITE)
 
 func _draw_land():
 	_side_head(_txt('tactic_name'))
@@ -669,8 +680,8 @@ func _draw_land():
 	var tp := _r('tactic_picture')
 	if tp.size.x > 0.0:
 		draw_rect(tp.grow(2.0), Color(1, 1, 1, 0.1), false, 1.0)
-	_leader(118.0)
-	var top: float = c.position.y + 156.0
+	_leader(134.0)
+	var top: float = c.position.y + 166.0
 	var split: float = top + (c.end.y - top) * 0.56
 	_list_head('committed_label', top)
 	_list_head('reserves_label', split)
@@ -682,10 +693,10 @@ func _draw_sea():
 	if head == '':
 		head = words['OPENHOI_BT_ATTACKER' if _is_left() else 'OPENHOI_BT_DEFENDER']
 	_side_head(head)
-	_leader(118.0)
+	_leader(134.0)
 	var c := _col()
 	var label := 'ships_label' if el.get('ships_label') != null else 'planes_label'
-	_list_head(label, c.position.y + 128.0)
+	_list_head(label, c.position.y + 166.0)
 	_rail('ships' if el.get('ships') != null else 'planes')
 
 # Strength and organisation as two upright bars at a row's right.
@@ -705,18 +716,18 @@ func _draw_div():
 	var r := Rect2(0, 0, w, ROW_H - 3.0)
 	_tile(r, 6.0)
 	draw_rect(Rect2(0, 0, w, 1), Color(1, 1, 1, 0.05))
-	var bx: float = w - 18.0
-	_text(text_font, _clip(text_font, _txt('name'), bx - 52.0 - 4.0, 14), Vector2(50, 17), 14, WHITE)
+	var bx: float = w - 20.0
+	_text(text_font, _clip(text_font, _txt('name'), bx - 66.0 - 4.0, 16), Vector2(66, 21), 16, WHITE)
 	var loc: String = _txt('location')
 	if loc != '':
-		_text(text_font, _clip(text_font, loc, bx - 52.0 - 34.0, 12), Vector2(50, 32), 12, DIM)
+		_text(text_font, _clip(text_font, loc, bx - 66.0 - 40.0, 13), Vector2(66, 39), 13, DIM)
 	_bars(bx - 2.0 if KIND == 'div' else bx - 2.0, ROW_H - 3.0, _st('org_bar').get('shown', true))
 
 func _draw_ship():
 	var w := _row_w()
 	var r := Rect2(0, 0, w, SHIP_H - 3.0)
 	_tile(r, 6.0)
-	_text(text_font, _clip(text_font, _txt('name'), w - 24.0 - 8.0, 14), Vector2(8, 14), 14, WHITE)
+	_text(text_font, _clip(text_font, _txt('name'), w - 26.0 - 8.0, 16), Vector2(8, 17), 16, WHITE)
 	_bars(w - 18.0, SHIP_H - 3.0)
 "
 
@@ -729,7 +740,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = SubResource("GDScript_bt")
-metadata/openhoi_size = Vector2(176, 34)
+metadata/openhoi_size = Vector2(200, 40)
 
 [node name="ship_icon" type="Control" parent="."]
 layout_mode = 1

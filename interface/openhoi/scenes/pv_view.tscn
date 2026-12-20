@@ -8,11 +8,11 @@ script/source = "extends Control
 # from how each stands (window.StateOf), the rest are the game's own pictures, moved into place.
 
 const KIND := 'view'
-const W := 380.0          # the panel's width, from the screen's left edge
-const TOPY := -150.0      # the panel's top, in the window's terms (the window stands 620 over the screen's foot)
+const W := 460.0          # the panel's width, from the screen's left edge
+const TOPY := -262.0      # the panel's top, in the window's terms (the window stands 620 over the screen's foot)
 const FOOT := 620.0
-const BLD_H := 25.0
-const WAY_H := 20.0
+const BLD_H := 29.0
+const WAY_H := 24.0
 const FIG := [['partisans_icon', 'text_partisans'], ['icon_manpower', 'text_manpower'],
 	['icon_leadership', 'text_leadership'], ['espionage', 'text_espionage']]
 const RES := [['energy', 'text_energy'], ['metal', 'text_metal'], ['rare', 'text_raremat'], ['oil', 'text_oil']]
@@ -499,24 +499,24 @@ func _head_rect() -> Rect2:
 	return Rect2(0, TOPY, W, 44)
 
 func _pic_rect() -> Rect2:
-	return Rect2(12, TOPY + 50.0, 236, 150)
+	return Rect2(14, TOPY + 54.0, 290, 176)
 
 func _ways_rect() -> Rect2:
-	return Rect2(254, TOPY + 50.0, W - 254.0 - 10.0, 150)
+	return Rect2(312, TOPY + 54.0, W - 312.0 - 12.0, 176)
 
 func _bld_rect() -> Rect2:
-	var y := TOPY + 210.0
-	return Rect2(12, y, 248, FOOT - 12.0 - y)
+	var y := TOPY + 244.0
+	return Rect2(14, y, 318, FOOT - 12.0 - y)
 
 func _side_rect() -> Rect2:
-	var y := TOPY + 210.0
-	return Rect2(268, y, W - 268.0 - 10.0, FOOT - 12.0 - y)
+	var y := TOPY + 244.0
+	return Rect2(342, y, W - 342.0 - 12.0, FOOT - 12.0 - y)
 
 func _covops_rect() -> Rect2:
-	return Rect2(W + 10.0, TOPY + 50.0, 220, 470)
+	return Rect2(W + 10.0, TOPY + 54.0, 260, 560)
 
 func _under_rect() -> Rect2:
-	return Rect2(0, TOPY - 58.0, W, 52)
+	return Rect2(0, TOPY - 62.0, W, 56)
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Laying out.
@@ -532,11 +532,11 @@ func _lay_out():
 				_put(l, _c(r.position + Vector2(10.0, 44.0)))
 				l.Resize(Vector2(r.size.x - 20.0 - 8.0, r.size.y - 54.0))
 		'bld':
-			_put(el.get('building_icon'), Vector2(0, 1), Vector2(34, BLD_H - 3.0))
+			_put(el.get('building_icon'), Vector2(0, 1), Vector2(50, BLD_H - 3.0))
 			for i in range(10):
-				_put(el.get('plupp_%d' % i), Vector2(40.0 + i * 8.2, 7.0), Vector2(7, 11))
+				_put(el.get('plupp_%d' % i), Vector2(56.0 + i * 10.0, 7.0), Vector2(8, 15))
 		'way':
-			_fit_in(el.get('adj_icon'), Rect2(0, 2, 16, 16))
+			_fit_in(el.get('adj_icon'), Rect2(0, 3, 18, 18))
 		'op':
 			_put(el.get('selectbutton'), Vector2(0, 1), Vector2(_row_w(), 28))
 		'coop':
@@ -554,7 +554,8 @@ func _row_w() -> float:
 func _lay_view():
 	_lay_plate('Panel', Rect2(-16.0, TOPY, W + 16.0, FOOT - TOPY + 20.0))
 	var h := _head_rect()
-	_put(el.get('close_button'), Vector2(W - 12.0 - 32.0, TOPY + 8.0), Vector2(32, 28))
+	# Clear of the plate's cut corner.
+	_put(el.get('close_button'), Vector2(W - 30.0 - 36.0, TOPY + 9.0), Vector2(36, 32))
 	var p := _pic_rect()
 	var t = el.get('terrain')
 	if t != null:
@@ -568,8 +569,8 @@ func _lay_view():
 	for n in ['owner_flag', 'occupier_flag']:
 		if el.get(n) != null:
 			el[n].rotation = 0.0
-	_put(el.get('owner_flag'), p.position + Vector2(8, 8), Vector2(60, 40))
-	_put(el.get('occupier_flag'), p.position + Vector2(74, 14), Vector2(42, 28))
+	_put(el.get('owner_flag'), p.position + Vector2(10, 10), Vector2(72, 48))
+	_put(el.get('occupier_flag'), p.position + Vector2(90, 18), Vector2(48, 32))
 	_put(el.get('claims'), Vector2(p.position.x + 8.0, p.end.y - 30.0))
 	var wr := _ways_rect()
 	var ways = el.get('adj')
@@ -588,26 +589,26 @@ func _lay_view():
 	var s := _side_rect()
 	var x: float = s.position.x
 	var y: float = s.position.y + 24.0
-	_fit_in(el.get('day_night'), Rect2(x, y, 24, 24))
-	_fit_in(el.get('wind_icon'), Rect2(x + 30.0, y, 22, 22))
-	_put(el.get('wind_status'), Vector2(x + 56.0, y + 8.0), Vector2(s.size.x - 56.0, 8))
-	_fit_in(el.get('weather_icon'), Rect2(x, y + 30.0, 24, 24))
-	_put(el.get('temperature_txt'), Vector2(x + 30.0, y + 32.0), Vector2(46, 20))
-	_fit_in(el.get('ground_status_icon'), Rect2(s.end.x - 24.0, y + 30.0, 24, 24))
-	y += 82.0
+	_fit_in(el.get('day_night'), Rect2(x, y, 28, 28))
+	_fit_in(el.get('wind_icon'), Rect2(x + 34.0, y + 2.0, 24, 24))
+	_put(el.get('wind_status'), Vector2(x + 62.0, y + 10.0), Vector2(s.size.x - 62.0 - 34.0, 8))
+	_fit_in(el.get('ground_status_icon'), Rect2(s.end.x - 28.0, y, 28, 28))
+	_fit_in(el.get('weather_icon'), Rect2(x, y + 34.0, 28, 28))
+	_put(el.get('temperature_txt'), Vector2(x + 34.0, y + 36.0), Vector2(s.size.x - 34.0, 24))
+	y += 92.0
 	for i in range(FIG.size()):
-		_fit_in(el.get(FIG[i][0]), Rect2(x, y + i * 28.0, 22, 22))
-		_put(el.get(FIG[i][1]), Vector2(x + 30.0, y + i * 28.0), Vector2(s.size.x - 30.0, 22))
-	y += 4.0 * 28.0 + 30.0
+		_fit_in(el.get(FIG[i][0]), Rect2(x, y + i * 32.0, 26, 26))
+		_put(el.get(FIG[i][1]), Vector2(x + 34.0, y + i * 32.0), Vector2(s.size.x - 34.0, 26))
+	y += 4.0 * 32.0 + 32.0
 	for i in range(RES.size()):
-		_fit_in(el.get(RES[i][0]), Rect2(x, y + i * 30.0, 24, 24))
-		_put(el.get(RES[i][1]), Vector2(x + 30.0, y + i * 30.0), Vector2(s.size.x - 30.0, 24))
-	y += 4.0 * 30.0 + 6.0
-	_fit_in(el.get('strategic_resource'), Rect2(s.end.x - 30.0, y, 28, 28))
+		_fit_in(el.get(RES[i][0]), Rect2(x, y + i * 34.0, 28, 28))
+		_put(el.get(RES[i][1]), Vector2(x + 34.0, y + i * 34.0), Vector2(s.size.x - 34.0, 28))
+	y += 4.0 * 34.0 + 8.0
+	_fit_in(el.get('strategic_resource'), Rect2(s.end.x - 34.0, y, 32, 32))
 	var keys_y: float = s.end.y - 30.0
 	_put(el.get('allied_cooperation'), Vector2(x, keys_y - 70.0))
-	_put(el.get('set_cooperation'), Vector2(x, keys_y - 34.0), Vector2(s.size.x, 28))
-	_put(el.get('open_cov_ops'), Vector2(x, keys_y), Vector2(s.size.x, 28))
+	_put(el.get('set_cooperation'), Vector2(x, keys_y - 36.0), Vector2(s.size.x, 30))
+	_put(el.get('open_cov_ops'), Vector2(x, keys_y), Vector2(s.size.x, 30))
 	# The allies' list, out to the panel's right when it is open.
 	var cr := _covops_rect()
 	var cl = el.get('cooperation_list')
@@ -669,9 +670,9 @@ func _draw_view():
 	var h := _head_rect()
 	draw_rect(Rect2(0, TOPY + 8.0, 3, 26), RED)
 	var title: String = _txt('text_title').to_upper()
-	_text(stencil, title, Vector2(14, TOPY + 32.0), _fit(stencil, title, W - 14.0 - 56.0, 24, 14, 1.5), WHITE, 1.5)
-	draw_line(Vector2(12, TOPY + 42.0), Vector2(W - 12.0, TOPY + 42.0), Color(1, 1, 1, 0.06), 1.0)
-	draw_line(Vector2(12, TOPY + 42.0), Vector2(68, TOPY + 42.0), RED, 1.0)
+	_text(stencil, title, Vector2(16, TOPY + 35.0), _fit(stencil, title, W - 16.0 - 80.0, 28, 14, 1.6), WHITE, 1.6)
+	draw_line(Vector2(14, TOPY + 46.0), Vector2(W - 14.0, TOPY + 46.0), Color(1, 1, 1, 0.06), 1.0)
+	draw_line(Vector2(14, TOPY + 46.0), Vector2(72, TOPY + 46.0), RED, 1.0)
 	_close_key('close_button')
 	# The picture's frame (the picture is the game's, laid under it) and the flags over it.
 	var p := _pic_rect()
@@ -698,28 +699,28 @@ func _draw_view():
 	var tr := _r('temperature_txt')
 	if tr.size.x > 0.0:
 		var raw: String = _st('temperature_txt').get('text', '')
-		_text(mono, _plain(raw), Vector2(tr.position.x, tr.position.y + 15.0), 14, _tone(raw, WHITE))
-	y += 66.0
+		_text(mono, _plain(raw), Vector2(tr.position.x, tr.position.y + 18.0), 17, _tone(raw, WHITE))
+	y += 76.0
 	_sub(Vector2(x, y), words['OPENHOI_PV_PEOPLE'])
 	draw_line(Vector2(x, y + 5.0), Vector2(s.end.x, y + 5.0), Color(1, 1, 1, 0.06), 1.0)
 	for f in FIG:
 		_figure(f[1])
-	y += 16.0 + 4.0 * 28.0 + 14.0
+	y += 16.0 + 4.0 * 32.0 + 16.0
 	_sub(Vector2(x, y), words['OPENHOI_PV_RESOURCES'])
 	draw_line(Vector2(x, y + 5.0), Vector2(s.end.x, y + 5.0), Color(1, 1, 1, 0.06), 1.0)
 	for r in RES:
 		_figure(r[1])
 	var st: String = _txt('strat_ressource')
 	var sr := _r('strategic_resource')
-	var sy: float = y + 16.0 + 4.0 * 30.0 + 6.0
-	_recess(Rect2(x, sy - 2.0, s.size.x, 32.0), 5.0, 0.7)
-	_text(text_font, _clip(text_font, st, s.size.x - 40.0, 13), Vector2(x + 6.0, sy + 19.0), 13, REST)
+	var sy: float = y + 16.0 + 4.0 * 34.0 + 8.0
+	_recess(Rect2(x, sy - 2.0, s.size.x, 36.0), 5.0, 0.7)
+	_text(text_font, _clip(text_font, st, s.size.x - 44.0, 15), Vector2(x + 6.0, sy + 21.0), 15, REST)
 	# The allies asked, and the two keys.
-	_key_for('set_cooperation', words['OPENHOI_PV_ALLIES'].to_upper(), _st('coop_label').get('shown', false), 11)
+	_key_for('set_cooperation', words['OPENHOI_PV_ALLIES'].to_upper(), _st('coop_label').get('shown', false), 12)
 	var ck := _r('open_cov_ops')
 	if ck.size.x > 0.0:
 		var label: String = words['OPENHOI_PV_COVOPS'].to_upper() + '  ' + _txt('cov_ops_points')
-		_key_for('open_cov_ops', label, false, 11)
+		_key_for('open_cov_ops', label, false, 12)
 	# The allies' list, when open.
 	if _st('coop_label').get('shown', false):
 		var cr := _covops_rect()
@@ -748,7 +749,7 @@ func _figure(n: String):
 	if r.size.x <= 0.0 or not _st(n).get('shown', false):
 		return
 	var raw: String = _st(n).get('text', '')
-	_text(mono, _plain(raw), Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 6.0), 16, _tone(raw, WHITE))
+	_text(mono, _plain(raw), Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 7.0), 19, _tone(raw, WHITE))
 
 # The underground's strip over the panel.
 func _draw_under():
@@ -783,7 +784,7 @@ func _sign(n: String, box: Rect2, off: bool, t := 0.0):
 		sg = TextureRect.new()
 		sg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		sg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		sg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		sg.stretch_mode = TextureRect.STRETCH_SCALE
 		var m := ShaderMaterial.new()
 		m.shader = glyph
 		sg.material = m
@@ -791,8 +792,10 @@ func _sign(n: String, box: Rect2, off: bool, t := 0.0):
 		signs[n] = sg
 	if sg.texture != tex:
 		sg.texture = tex
-	sg.position = box.position
-	sg.size = box.size
+	# The original key's sign fills its middle (its rim cut by the shader): the picture is drawn larger than the box, so
+	# that the sign itself fills it.
+	sg.size = box.size / Vector2(0.76, 0.66)
+	sg.position = box.get_center() - sg.size * Vector2(0.5, 0.45)
 	sg.self_modulate = Color(0.36, 0.36, 0.4, 0.9) if off else REST.lerp(WHITE, 0.4 + 0.6 * t)
 
 func _draw_covops():
@@ -823,9 +826,9 @@ func _draw_bld():
 		draw_colored_polygon(_cut(k, 4.0), Color(0.2, 0.065, 0.055, 0.98).lerp(Color(0.34, 0.1, 0.08, 1.0), t))
 		draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.12 + 0.1 * t))
 		draw_line(Vector2(k.position.x, k.end.y), Vector2(k.end.x - 4.0, k.end.y), Color(LIT, 0.6 + 0.4 * t), 1.0)
-	_sign('building_icon', k.grow(-2.0), off, t)
+	_sign('building_icon', Rect2(k.position + Vector2(8, 4), k.size - Vector2(16, 8)), off, t)
 	for i in range(10):
-		var pr := Rect2(40.0 + i * 8.2, 7.0, 7.0, 11.0)
+		var pr := Rect2(56.0 + i * 10.0, 7.0, 8.0, 15.0)
 		var ps := _st('plupp_%d' % i)
 		draw_rect(pr, Color(0, 0, 0, 0.55))
 		if ps.get('shown', false):
@@ -835,7 +838,7 @@ func _draw_bld():
 			draw_rect(pr, Color(1, 1, 1, 0.06), false, 1.0)
 
 func _draw_way():
-	_text(text_font, _clip(text_font, _txt('adj_text'), _row_w() - 22.0, 14), Vector2(22, 15), 14, REST)
+	_text(text_font, _clip(text_font, _txt('adj_text'), _row_w() - 26.0, 16), Vector2(26, 18), 16, REST)
 
 # A covert mission: the whole row its key, its name in full where it fits.
 func _draw_op():
