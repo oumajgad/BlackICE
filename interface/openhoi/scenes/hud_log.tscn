@@ -15,6 +15,9 @@ const REST := Color(0.745, 0.76, 0.79)
 const WHITE := Color(0.95, 0.93, 0.89)
 const DIM := Color(0.46, 0.47, 0.51)
 const OFF := Color(0.28, 0.28, 0.31)
+# Each screen's tab its own hue, as BlackICE's own tabs are (olive, copper, rose, steel, violet, sand), kept faint.
+const TAB_TINTS := [Color(0.56, 0.62, 0.34), Color(0.78, 0.5, 0.3), Color(0.7, 0.42, 0.46),
+	Color(0.42, 0.56, 0.78), Color(0.6, 0.5, 0.8), Color(0.78, 0.72, 0.44)]
 # The engine's colours in a figure, toned to the iron: good, bad, between.
 const GOOD := Color(0.52, 0.78, 0.46)
 const BAD := Color(0.96, 0.36, 0.28)
@@ -325,9 +328,11 @@ func _process(delta):
 		if cam_last.z > 0.0 and cam.z > 0.0 and delta > 0.0:
 			dive = log(cam.z / cam_last.z) / delta
 		cam_last = cam
-		var to := Vector2(clampf(felt.x / 2400.0, -1.0, 1.0), clampf(felt.y / 2400.0, -1.0, 1.0))
+		# As much as the player lets the interface sway (the options' Controls tab): nought holds it still.
+		var let: float = window.InterfaceSway()
+		var to := Vector2(clampf(felt.x / 2400.0, -1.0, 1.0), clampf(felt.y / 2400.0, -1.0, 1.0)) * let
 		sway += (to - sway) * min(1.0, delta * 3.0)
-		depth += (clampf(dive / 3.0, -1.0, 1.0) - depth) * min(1.0, delta * (4.0 if absf(dive) > 0.05 else 2.5))
+		depth += (clampf(dive / 3.0, -1.0, 1.0) * let - depth) * min(1.0, delta * (4.0 if absf(dive) > 0.05 else 2.5))
 		if tilt != null:
 			var p := depth * PITCH + sway.y * PITCH_SWAY
 			var y := sway.x * YAW_SWAY
@@ -717,6 +722,13 @@ func _draw_tabs():
 		var chosen: bool = s.get('chosen', false)
 		var lift := 2.0 * t
 		var tab := Rect2(r.position.x, r.position.y + 1.0 - lift, r.size.x, r.size.y - 2.0)
+		var hue: Color = TAB_TINTS[i]
+		# The tab's hue: a wash from its left edge fading out by its middle, and a thin bar at that edge.
+		var wa := 0.13 + 0.07 * t + (0.06 if chosen else 0.0)
+		var mid := tab.position.x + tab.size.x * 0.62
+		face.draw_polygon(PackedVector2Array([tab.position, Vector2(mid, tab.position.y), Vector2(mid, tab.end.y),
+			Vector2(tab.position.x, tab.end.y)]), PackedColorArray([Color(hue, wa), Color(hue, 0.0), Color(hue, 0.0), Color(hue, wa)]))
+		face.draw_rect(Rect2(tab.position.x, tab.position.y + 5.0, 2.0, tab.size.y - 10.0), Color(hue, 0.55 + 0.35 * t))
 		if chosen or t > 0.01:
 			var warm := 1.0 if chosen else t
 			face.draw_colored_polygon(_cut(tab, 8.0), Color(0.15, 0.08, 0.07, 0.55 * warm))
@@ -730,7 +742,7 @@ func _draw_tabs():
 		var label: String = String(s.get('text', '')).to_upper()
 		var key: String = TABS[i][1]
 		var off: bool = s.get('disabled', false)
-		var kc := (Color(LIT, 0.9) if chosen else DIM.lerp(REST, t))
+		var kc := (Color(LIT, 0.9) if chosen else hue.darkened(0.15).lerp(hue.lightened(0.3), t))
 		face.draw_string(mono, Vector2(tab.position.x + 8.0, tab.position.y + tab.size.y / 2.0 + 4.0), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, kc)
 		var room := tab.size.x - 44.0
 		var px := _fit(stencil, label, room, 22, 14)

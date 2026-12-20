@@ -1,0 +1,118 @@
+# How the interface and the camera move: two rows OpenHOI3 adds to the game options' Controls tab, under the legacy
+# camera's box.
+#
+# Read by OpenHOI3 alone, and only in its enhanced mode: the original never opens interface/openhoi/. See
+# docs/openhoi/README.md.
+#
+# OpenHOI3 makes the window below as a part of menu_settings_CONTROLS (interface/settings.gui), so every position here
+# is measured from that tab's corner. The engine finds the elements by their names, which must stay as they are; where
+# they stand, their fonts and their sprites are the mod's to change:
+#
+#   openhoi_interface_sway_label     the row's name; its text is a localisation key (localisation/openhoi/options.csv)
+#   openhoi_interface_sway_value     what the slider stands at, "75%"; written by the engine. May be left out
+#   openhoi_interface_sway_slider    the slider: how much the interface sways and leans with the map's camera, from none
+#                                    to the whole; the engine gives it its range, 0 to 1
+#   openhoi_camera_lean_checkbox     ticked where the camera leans back as it comes down (maplook.txt's tilt_close)
+#   openhoi_camera_lean_label        its name; its text is a localisation key
+#
+# The sway takes effect as the slider moves; Back puts the old one back. Apply keeps both as interface_sway and
+# camera_lean in openhoi_settings.txt.
+
+guiTypes = {
+	windowType = {
+		name = "openhoi_controls_options"
+		backGround=""
+		position = { x= 0 y = 0 }
+		size = { x = 1100 y = 600 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder= ""
+		verticalBorder= ""
+		fullScreen = no
+		instantTextBoxType={
+			position = { x = 150 y = 155 }
+			name = "openhoi_interface_sway_label"
+			font = "bi_row"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 440
+			maxHeight = 30
+			text = "OPENHOI_OPT_INTERFACE_SWAY"
+			orientation = "UPPER_LEFT"
+			format = left
+		}
+		instantTextBoxType={
+			position = { x = 530 y = 157 }
+			name = "openhoi_interface_sway_value"
+			font = "bi_val"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 86
+			maxHeight = 26
+			text = ""
+			orientation = "UPPER_LEFT"
+			format = right
+		}
+		scrollbarType = {
+			name = "openhoi_interface_sway_slider"
+			slider = "landslider_SliderButton"
+			track= "landslider_TrackButton"
+			leftbutton = "landslider_upButton"
+			rightbutton = "landslider_downButton"
+			size = { x = 240 y = 16 }
+			position = { x = 630 y = 160 }
+			priority = 100
+			borderSize = {x =16 y = 16}
+			maxValue = 1
+			minValue = 0
+			stepSize =0.05
+			startValue = 1
+			horizontal = 1
+			guiButtonType = {
+				name = "landslider_SliderButton"
+				quadTextureSprite = "GFX_bi_slider_knob"
+				tooltip = ""
+				tooltipText =""
+				delayedTooltipText = ""
+				position = { x=0 y =0}
+			}
+			guiButtonType = {
+				name = "landslider_TrackButton"
+				quadTextureSprite = "GFX_bi_slider_track"
+				position = { x=0 y =20}
+				tooltip = ""
+				tooltipText =""
+				delayedTooltipText = ""
+			}
+			guiButtonType = {
+				name = "landslider_upButton"
+				quadTextureSprite = "GFX_bi_slider_minus"
+				position = { x=0 y =0}
+			}
+			guiButtonType = {
+				name = "landslider_downButton"
+				quadTextureSprite = "GFX_bi_slider_plus"
+				position = { x=0 y =120}
+			}
+		}
+		checkboxType = {
+			name = "openhoi_camera_lean_checkbox"
+			position = { x = 150 y = 206 }
+			quadTextureSprite ="GFX_bi_settings_switch"
+			tooltip = ""
+			tooltipText =""
+			delayedTooltipText = ""
+			buttonText = ""
+			buttonFont = "Main_14_black"
+		}
+		instantTextBoxType={
+			position = { x = 200 y = 203 }
+			name = "openhoi_camera_lean_label"
+			font = "bi_row"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 320
+			maxHeight = 30
+			text = "OPENHOI_OPT_CAMERA_LEAN"
+			orientation = "UPPER_LEFT"
+			format = left
+		}
+	}
+}
