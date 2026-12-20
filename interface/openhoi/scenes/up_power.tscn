@@ -488,7 +488,7 @@ func _process(delta):
 	var sig := _sig()
 	if moved or sig != last_sig:
 		last_sig = sig
-		if KIND in ['panel', 'brigades', 'children', 'loaded', 'multi']:
+		if KIND in ['panel', 'brigades', 'children', 'loaded', 'multi', 'objectives']:
 			_lay_out()
 		queue_redraw()
 
@@ -550,8 +550,8 @@ func _sig() -> String:
 		'orders':
 			return '%s|%s|%d' % [_st('orders').get('text', ''), _st('cancel_order_button').get('disabled', false), _held()]
 		'objectives':
-			return '%s|%s|%s|%d' % [_txt('objectives'), _st('aggression_slider').get('shown', false),
-				_st('objectives').get('shown', false), _held()]
+			return '%s|%s|%s|%s|%d' % [_txt('objectives'), _st('aggression_slider').get('shown', false),
+				_st('objectives').get('shown', false), _st('reorg_hq_checkbox').get('shown', false), _held()]
 		'stance', 'stancerow':
 			return '%s|%s|%d' % [_txt('stance'), _st('stance').get('disabled', false), _held()]
 		'power':
@@ -739,12 +739,16 @@ func _lay_out():
 			_put(el.get('orders'), Vector2(24, 26))
 			_put(el.get('cancel_order_button'), Vector2(W - 12.0 - 40.0, 8), Vector2(40, 38))
 		'objectives':
-			_put(el.get('automate_checkbox'), Vector2(12, 6), Vector2(44, 30))
-			_put(el.get('objectives'), Vector2(64, 13))
-			_put(el.get('aggression_checkbox'), Vector2(64, 6), Vector2(52, 30))
-			_fit_in(el.get('tac_aggro_bg'), Rect2(122, 8, 190, 26))
-			_fit_in(el.get('tac_aggro_slider_bg'), Rect2(136, 12, 160, 18))
-			_put(el.get('aggression_slider'), Vector2(130, 12))
+			# The AI's key, aggression's and its slider as one group: in the middle, or at the left where the
+			# headquarters' reorganising key stands at the right.
+			var reorg: bool = _st('reorg_hq_checkbox').get('shown', false)
+			var x0: float = 12.0 if reorg else (W - OBJ_W) / 2.0
+			_put(el.get('automate_checkbox'), Vector2(x0, 6), Vector2(44, 30))
+			_put(el.get('objectives'), Vector2(x0 + 52.0, 13))
+			_put(el.get('aggression_checkbox'), Vector2(x0 + 52.0, 6), Vector2(108, 30))
+			_fit_in(el.get('tac_aggro_bg'), Rect2(x0 + 168.0, 8, 206, 26))
+			_fit_in(el.get('tac_aggro_slider_bg'), Rect2(x0 + 176.0, 12, 190, 18))
+			_put(el.get('aggression_slider'), Vector2(x0 + 168.0, 12))
 			_put(el.get('reorg_hq_checkbox'), Vector2(W - 12.0 - 80.0, 6), Vector2(80, 30))
 		'stance', 'stancerow':
 			_put(el.get('stance'), Vector2(12, 4), Vector2(W - 24.0, 30 if KIND == 'stance' else 26))
@@ -1056,14 +1060,17 @@ func _draw_orders():
 		draw_line(c + Vector2(-7, -7), c + Vector2(7, 7), xc, 2.5)
 		draw_line(c + Vector2(-7, 7), c + Vector2(7, -7), xc, 2.5)
 
+const OBJ_W := 374.0      # the AI's group: its key, aggression's key and the slider
+
 func _draw_objectives():
 	_divide()
 	_key_for('automate_checkbox', words['OPENHOI_UP_AI'].to_upper(), _st('automate_checkbox').get('checked', false))
-	_key_for('aggression_checkbox', words['OPENHOI_UP_AGGRESSION'].to_upper(), _st('aggression_checkbox').get('checked', false), 9)
-	_key_for('reorg_hq_checkbox', words['OPENHOI_UP_REORG'].to_upper(), _st('reorg_hq_checkbox').get('checked', false), 9)
+	_key_for('aggression_checkbox', words['OPENHOI_UP_AGGRESSION'].to_upper(), _st('aggression_checkbox').get('checked', false), 11)
+	_key_for('reorg_hq_checkbox', words['OPENHOI_UP_REORG'].to_upper(), _st('reorg_hq_checkbox').get('checked', false), 10)
 	if _st('objectives').get('shown', false):
 		var o: String = _txt('objectives')
-		_text(text_font, _clip(text_font, o, W - 64.0 - 100.0, 16), Vector2(64, 27), 16, REST)
+		var ox: float = _r('automate_checkbox').end.x + 8.0
+		_text(text_font, _clip(text_font, o, W - ox - 100.0, 16), Vector2(ox, 27), 16, REST)
 
 func _draw_stance():
 	if KIND == 'stance':
