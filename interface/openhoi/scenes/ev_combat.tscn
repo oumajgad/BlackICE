@@ -424,12 +424,10 @@ func _ready():
 	shade_box.draw_center = false
 	shade_box.shadow_color = Color(0, 0, 0, 0.6)
 	shade_box.shadow_size = 30
-	shade_box.shadow_offset = Vector2(8, 16)
 	shade_under = StyleBoxFlat.new()
 	shade_under.draw_center = false
 	shade_under.shadow_color = Color(0, 0, 0, 0.45)
 	shade_under.shadow_size = 12
-	shade_under.shadow_offset = Vector2(0, 6)
 	appear = 0.0
 	var keeper: Node = (Engine.get_main_loop() as SceneTree).root
 	if not keeper.has_meta('bi_snd_warm'):
@@ -1006,8 +1004,15 @@ func _stack_sign(at: Vector2):
 	_text(mono, str(stack), at + Vector2(24.0, 0.0), 14, WHITE if t < 0.5 else Color(1, 0.85, 0.8))
 
 # A card under the top one: its plate behind the top card's, and the strip of it that shows: what it is and its title.
+# A soft shadow: a solid shape where the card stands off the ground, and the box's blur around it - the box draws
+# only the blur, leaving its middle empty.
+func _shadow(c: Rect2, box: StyleBoxFlat, off: Vector2, a: float):
+	var r := Rect2(c.position + off, c.size).grow(-6.0)
+	draw_style_box(box, r)
+	draw_rect(r, Color(0, 0, 0, a))
+
 func _draw_under(c: Rect2):
-	draw_style_box(shade_under, c.grow(-6.0))
+	_shadow(c, shade_under, Vector2(0, 6), 0.45)
 	draw_colored_polygon(_cut(c, 22.0), Color(0.06, 0.061, 0.068, 0.99))
 	draw_rect(Rect2(c.position, Vector2(c.size.x, 2.0)), Color(RED, 0.8))
 	draw_rect(Rect2(c.position + Vector2(0, 2), Vector2(c.size.x, 1.0)), Color(1, 1, 1, 0.07))
@@ -1034,12 +1039,12 @@ func _draw():
 	# Brought to the top: the plate grows from the strip it was to its own place, its words following.
 	if reveal < 1.0:
 		var r := Rect2(from_rect.position.lerp(c.position, reveal), from_rect.size.lerp(c.size, reveal))
-		draw_style_box(shade_box, r.grow(-8.0))
+		_shadow(r, shade_box, Vector2(8, 16), 0.6)
 		if reveal < 0.55:
 			_draw_under(r)
 			return
 	# A shadow cast down and to the right, deep: on the map and on the cards under it.
-	draw_style_box(shade_box, c.grow(-8.0))
+	_shadow(c, shade_box, Vector2(8, 16), 0.6)
 	draw_colored_polygon(_cut(c, 22.0), Color(0.052, 0.053, 0.06, 0.99))
 	# The iron's light: brighter at its top, darker to its foot.
 	draw_polygon(PackedVector2Array([c.position, Vector2(c.end.x, c.position.y), Vector2(c.end.x, c.position.y + 140.0), Vector2(c.position.x, c.position.y + 140.0)]),
