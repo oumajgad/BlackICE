@@ -1175,7 +1175,7 @@ country_event = {
 }
 # Soviet-Lithuanian Mutual Assistance Treaty (10 October 1939): Vilnius, most of Wilno-Troki county
 # and half of Swieciany county go to Lithuania, which accepts Soviet bases (about 20,000 troops).
-# Zarasai (1355) stays Soviet: only fragments of Braslaw county were transferred.
+# Zarasai (1355) goes with them, for the parts of Braslaw county that were transferred.
 country_event = {
 	id = 1523
 	trigger = {
@@ -1256,7 +1256,7 @@ country_event = {
 			}
 			secede_province = LIT
 		}
-		1355 = { # Zaracai
+		1355 = { # Zarasai
 			limit = {
 				owned_by = SOV
 			}
@@ -1279,5 +1279,74 @@ country_event = {
 			value = -50
 		}
 		set_country_flag = vilnius_refused
+	}
+}
+# Secret protocol of 10 January 1941: the strip of south-western Lithuania promised to Germany on
+# 28 September 1939 (Kybartai, Mariampole, Kalvarija) stays Soviet for $7.5 million in gold.
+# Money at the mod's gold rate: Republican Spain starts with 4200 for about $715M of reserves (~6 per $1M).
+country_event = {
+	id = 1525
+	trigger = {
+		tag = SOV
+		date = 1941.01.10
+		GER = {
+			has_country_flag = germany_honors_the_pact
+		}
+		exists = GER
+		1529 = {
+			owned_by = SOV
+		}
+		1530 = {
+			owned_by = SOV
+		}
+		1577 = {
+			owned_by = SOV
+		}
+		not = {
+			exists = LIT
+			war_with = GER
+			has_country_flag = lithuanian_strip_question
+		}
+	}
+	mean_time_to_happen = {
+		days = 3
+	}
+	title = "EVTNAME1525"
+	desc = "EVTDESC1525"
+	picture = "Mol_Rib"
+	option = {
+		name = "EVTOPTA1525"     # Pay Germany
+		ai_chance = {
+			factor = 100
+		}
+		set_country_flag = lithuanian_strip_question
+		set_country_flag = lithuanian_strip_bought
+		money = -45
+		GER = {
+			country_event = 1526
+		}
+	}
+	option = {
+		name = "EVTOPTB1525"     # Refuse to pay
+		ai_chance = {
+			factor = 0
+		}
+		set_country_flag = lithuanian_strip_question
+		relation = {
+			who = GER
+			value = -25
+		}
+	}
+}
+# Germany - payment for the Lithuanian strip
+country_event = {
+	id = 1526
+	is_triggered_only = yes
+	title = "EVTNAME1526"
+	desc = "EVTDESC1526"
+	picture = "Mol_Rib"
+	option = {
+		name = "EVTOPTA1526"
+		money = 45
 	}
 }
