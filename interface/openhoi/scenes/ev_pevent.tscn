@@ -410,6 +410,11 @@ func _ready():
 	body_node.gui_input.connect(_wheel)
 	catch = get_node('Catch')
 	catch.gui_input.connect(_raise)
+	# What the card only reads - its texts, its picture, the flags - takes no mouse: their boxes, where the original's
+	# window put them, lie under the card's own keys (the picture's under the shuffle key's left half).
+	for n in ['Title', 'Subtitle', 'Description', 'event_images', 'Header', 'Line1', 'Line2', 'Line3', 'Line4', 'Line5',
+			'Line6', 'LeftShield', 'RightShield']:
+		_quiet(el.get(n))
 	shuffle = get_node('Shuffle')
 	shuffle.pressed.connect(_shuffle)
 	shuffle.set_meta('openhoi_tooltip', words.get('BI_EV_SHUFFLE', ''))
@@ -431,6 +436,13 @@ func _ready():
 		keeper.set_meta('bi_snd_warm', true)
 		_play.call_deferred('sound/openhoi/ev_seal.wav', -80.0)
 		_play.call_deferred('sound/openhoi/ev_shuffle.wav', -80.0)
+
+func _quiet(n):
+	if n == null or not (n is Control):
+		return
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in n.get_children():
+		_quiet(child)
 
 # A sound of the mod's played over the game, on a player of its own kept by the tree's root, so that it outlives the
 # card that played it.
@@ -677,6 +689,8 @@ func _process(delta):
 			if key != laid_key:
 				laid_key = key
 				_lay()
+				for n in ['event_images', 'Title', 'Description']:
+					_quiet(el.get(n))
 	depth += (float(depth_to) - depth) * min(1.0, delta * 9.0)
 	if abs(depth - float(depth_to)) < 0.002:
 		depth = float(depth_to)
@@ -830,7 +844,7 @@ func _shuffle():
 	if sending or going or depth_to != 0:
 		return
 	sending = true
-	_play('sound/openhoi/ev_shuffle.wav', -2.0)
+	_play('sound/openhoi/ev_shuffle.wav', -5.0)
 	var t := create_tween()
 	t.tween_property(self, 'send', 1.0, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	t.tween_callback(_sent)
