@@ -273,7 +273,9 @@ the engine lays behind the screen, lies under the page and does not show.
 The photographs are public domain (U.S. National Archives, Imperial War Museums, by way of Wikimedia Commons), graded to
 one look; the glow, the embers and the masks are made by script, and the lettering is set in Big Shoulders
 Display and Big Shoulders Stencil (SIL Open Font License; the stencil cut with its small letters drawn as capitals and
-its spacing widened, as `BI Stencil Caps`). The music is credited in `interface/credits.txt` as its author asks.
+its spacing widened, as `BI Stencil Caps`). The music - Karl Casey's two tracks, CC BY 4.0 and White Bat Audio's terms,
+included as part of the mod and not to be redistributed on their own - is credited in `interface/credits.txt` as its
+author asks; `music/openhoi/LICENSE-music.txt` gives the terms and their sources.
 
 ## Rules that are the mod's choice
 
