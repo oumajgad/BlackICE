@@ -260,19 +260,39 @@ func _draw_new():
 				draw_rect(k, Color(0.16, 0.16, 0.17).lerp(Color(0.26, 0.21, 0.2), t))
 				draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.2 + 0.2 * t))
 				draw_rect(Rect2(k.position.x, k.end.y - 2.0, k.size.x, 2.0), OFF if off else LIT)
+			'onoff':
+				# A row of two values, on and off, shown as a checkbox where its next key is: a press turns it over.
+				var vn = get_node_or_null(String(node.get_meta('value', '')))
+				var on2 := false
+				if vn != null:
+					on2 = _plain(_state_of(vn).get('text', '')) == window.Localise('OPENHOI_OPT_ON')
+				var box2 := Rect2(r.get_center() - Vector2(10, 10), Vector2(20, 20))
+				draw_rect(Rect2(box2.position + Vector2(0, 2), box2.size), Color(0, 0, 0, 0.4))
+				draw_rect(box2, Color(0.01, 0.01, 0.014, 0.95).lerp(Color(0.6, 0.075, 0.055, 0.98), 1.0 if on2 else 0.0))
+				draw_rect(box2, OFF if off else DIM.lerp(LIT, max(t, 0.7 if on2 else 0.0)), false, 1.0)
+				if on2:
+					draw_polyline(PackedVector2Array([box2.position + Vector2(4.5, 10.5), box2.position + Vector2(8.5, 14.5), box2.position + Vector2(15.5, 5.5)]), WHITE, 2.5)
 			'switch':
+				# A checkbox: a square of iron, red with a tick drawn in when it is on.
 				var on: bool = s.get('checked', false)
 				var at: float = knob.get(node.name, 1.0 if on else 0.0)
-				at = move_toward(at, 1.0 if on else 0.0, get_process_delta_time() * 7.0)
+				at = move_toward(at, 1.0 if on else 0.0, get_process_delta_time() * 8.0)
 				knob[node.name] = at
-				var track := Rect2(r.position.x, r.position.y + 1.0, 42.0, 20.0)
-				var fill := Color(0.01, 0.01, 0.014, 0.95).lerp(Color(0.5, 0.06, 0.045, 0.97), 0.0 if off else at)
-				draw_colored_polygon(_cut2(track, 5.0), fill)
-				draw_polyline(_cut2(track, 5.0) + PackedVector2Array([Vector2(track.position.x + 5.0, track.position.y)]), OFF if off else DIM.lerp(LIT, max(t, at * 0.6)), 1.0)
-				var kx := track.position.x + 3.0 + at * (track.size.x - 20.0)
-				var nub := Rect2(kx, track.position.y + 3.0, 14.0, 14.0)
-				draw_rect(Rect2(nub.position + Vector2(0, 2), nub.size), Color(0, 0, 0, 0.4))
-				draw_rect(nub, OFF if off else Color(0.3, 0.3, 0.31).lerp(WHITE, 0.8 * at + 0.15 * t))
+				var box := Rect2(r.position.x + 2.0, r.position.y + 1.0, 20.0, 20.0)
+				draw_rect(Rect2(box.position + Vector2(0, 2), box.size), Color(0, 0, 0, 0.4))
+				var fill := Color(0.01, 0.01, 0.014, 0.95).lerp(Color(0.6, 0.075, 0.055, 0.98), 0.0 if off else at)
+				draw_rect(box, fill)
+				draw_rect(box, OFF if off else DIM.lerp(LIT, max(t, at * 0.7)), false, 1.0)
+				if at > 0.01:
+					var p0 := box.position + Vector2(4.5, 10.5)
+					var p1 := box.position + Vector2(8.5, 14.5)
+					var p2 := box.position + Vector2(15.5, 5.5)
+					var first := clampf(at * 2.0, 0.0, 1.0)
+					var second := clampf(at * 2.0 - 1.0, 0.0, 1.0)
+					var ink := OFF if off else WHITE
+					draw_line(p0, p0.lerp(p1, first), ink, 2.5)
+					if second > 0.0:
+						draw_line(p1, p1.lerp(p2, second), ink, 2.5)
 			'field':
 				_slot(r.grow_individual(6.0, 2.0, 6.0, 2.0), t)
 				draw_rect(Rect2(r.position.x - 6.0, r.position.y - 2.0, 3.0, r.size.y + 4.0), RED.lerp(LIT, t))
