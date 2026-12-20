@@ -21,6 +21,7 @@ const SW_H := 150.0
 const OCC_H := 200.0
 # BlackICE's National Focus, under the laws (script/openhoi/windows/bice/focus.lua).
 const FOCUS_H := 214.0
+const BLD_H := 226.0
 # A cabinet card's height (the rows' own, as the lists count them), a party's line, the ring's breadth.
 const CARD_H := 136.0
 const PARTY_H := 32.0
@@ -622,7 +623,11 @@ func _focus_rect() -> Rect2:
 
 func _cab_rect() -> Rect2:
 	var c := _cols()
-	return Rect2(c[1], TOP, c[2], c[5] - TOP - GAP - OCC_H)
+	return Rect2(c[1], TOP, c[2], c[5] - TOP - GAP - OCC_H - (BLD_H + GAP if has_node('BiceBuildings') else 0.0))
+
+func _bld_rect() -> Rect2:
+	var c := _cols()
+	return Rect2(c[1], c[5] - OCC_H - GAP - BLD_H, c[2], BLD_H)
 
 func _occ_rect() -> Rect2:
 	var c := _cols()
@@ -752,6 +757,12 @@ func _lay_page():
 		var fr := _focus_rect()
 		bice.position = fr.position
 		bice.size = fr.size
+	# 08 BlackICE's Minister Buildings, docked by the engine in its node between the cabinet and occupation.
+	var blds = get_node_or_null('BiceBuildings')
+	if blds != null:
+		var br := _bld_rect()
+		blds.position = br.position
+		blds.size = br.size
 	# 02 The laws.
 	var laws := _laws_rect()
 	var ll = el.get('laws_listbox')

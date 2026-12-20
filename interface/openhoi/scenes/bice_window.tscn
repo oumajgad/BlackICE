@@ -8,7 +8,8 @@ script/source = "extends Control
 
 const KIND := 'window'
 const FOCUS_ORDER := ['ground_forces', 'air_force', 'navy', 'economy', 'science', 'health_and_education', 'natural_resources']
-const TABS := ['OPENHOI_BICE_TAB_RESOURCES', 'OPENHOI_BICE_TAB_TRADE', 'OPENHOI_BICE_TAB_PUPPETS']
+const TABS := ['OPENHOI_BICE_TAB_RESOURCES', 'OPENHOI_BICE_TAB_TRADE', 'OPENHOI_BICE_TAB_PUPPETS', 'OPENHOI_BICE_TAB_HELP']
+const HELP_PARTS := ['OPENHOI_BICE_HELP_FOCUS', 'OPENHOI_BICE_HELP_MINISTERS', 'OPENHOI_BICE_HELP_NOTES']
 
 var data := {}
 var hits := []          # [Rect2, action, value, tip] laid by the last drawing
@@ -28,6 +29,8 @@ const RIGHT_ROOM := 404.0
 var icons := {}
 var resource_page := 0
 var market_choice := ''
+var help_part := 0
+var chosen_tag := ''   # the puppet chip's: the country the diplomacy screen is about
 
 const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
 const MONO := 'gfx/fonts/bi_mono.ttf'
@@ -363,7 +366,11 @@ func openhoi_ready(w):
 		'OPENHOI_BICE_PUPPETS', 'OPENHOI_BICE_NO_PUPPETS', 'OPENHOI_BICE_DECISION', 'OPENHOI_BICE_LOADING',
 		'OPENHOI_BICE_FOCUS_TIP', 'OPENHOI_BICE_NEXT_TIER', 'OPENHOI_BICE_TOP_TIER', 'OPENHOI_BICE_SET_FOCUS',
 		'OPENHOI_BICE_WAR_TIP', 'OPENHOI_BICE_ICDAYS_TIP', 'OPENHOI_BICE_KEY_TIP', 'OPENHOI_BICE_CLOSE',
-		'OPENHOI_BICE_PAYBACK_TIP', 'OPENHOI_BICE_SELL_TIP', 'OPENHOI_BICE_PER_DAY_LABEL', 'OPENHOI_LOBBY_BLACK_ICE'])
+		'OPENHOI_BICE_PAYBACK_TIP', 'OPENHOI_BICE_SELL_TIP', 'OPENHOI_BICE_PER_DAY_LABEL', 'OPENHOI_LOBBY_BLACK_ICE',
+		'OPENHOI_BICE_TAB_HELP', 'OPENHOI_BICE_HELP_FOCUS', 'OPENHOI_BICE_HELP_MINISTERS', 'OPENHOI_BICE_HELP_NOTES',
+		'OPENHOI_BICE_BUILDINGS', 'OPENHOI_BICE_DOUBLED', 'OPENHOI_BICE_FED_BY', 'OPENHOI_BICE_SHORT', 'OPENHOI_BICE_ENDING',
+		'OPENHOI_BICE_SWITCH_FROM', 'OPENHOI_BICE_FALLS_TO', 'OPENHOI_BICE_LOSES_ALL', 'OPENHOI_BICE_STARTS_FROM',
+		'OPENHOI_BICE_PUPPET_FOCUS', 'OPENHOI_BICE_PUPPET_TIP', 'OPENHOI_BICE_NO_PUPPET_FOCUS', 'OPENHOI_BICE_FROM'])
 	for k in words:
 		words[k] = String(words[k]).replace('$BR$', char(10))
 	if KIND == 'window':
@@ -413,6 +420,11 @@ func _process(delta):
 		return
 	if KIND == 'window':
 		position.y = -drop * (size.y + 40.0)
+	if KIND == 'puppet':
+		var c: String = window.ChosenCountry()
+		if c != chosen_tag:
+			chosen_tag = c
+			queue_redraw()
 	if KIND == 'tab':
 		var o: bool = window.ScreenOpen('bice')
 		if o != tab_open:
@@ -494,12 +506,14 @@ func _press(action: String, value):
 	if action == 'none':
 		return
 	# The tab sounds as the screens' tabs do.
-	window.PlaySound('message' if action == 'bice' else 'click')
+	window.PlaySound('message' if action == 'bice' or action == 'puppet_open' else 'click')
 	match action:
 		'screen': window.OpenScreen(String(value).split('_')[0])
 		'bice': window.ToggleScreen('bice')
 		'focus': window.PageAct('focus', value)
 		'tab': tab = int(value)
+		'help': help_part = int(value)
+		'puppet_open': window.ToggleScreen('bice')
 		'close': window.ToggleScreen('bice')
 		'sell': window.PageAct('sell', value)
 		'market':
@@ -525,6 +539,8 @@ func _draw():
 		'readiness': _draw_readiness()
 		'window': _draw_window()
 		'tab': _draw_tab()
+		'buildings': _draw_buildings()
+		'puppet': _draw_puppet()
 
 func _fig(v: float, decimals := 1) -> String:
 	var s := ('%.' + str(decimals) + 'f') % v
@@ -616,6 +632,22 @@ func _focus_tip(row: Dictionary) -> String:
 			lines.append('  ' + String(e.get('label', '')) + ' ' + String(e.get('value', '')))
 	if not row.get('active', false):
 		lines.append('')
+		var cur := {}
+		for other in _arr(data.get('rows')):
+			if other.get('active', false):
+				cur = other
+		if not cur.is_empty():
+			var cd: int = int(cur.get('days', 0))
+			var ct: int = int(cur.get('tier', 0))
+			lines.append(words['OPENHOI_BICE_SWITCH_FROM'].replace('$NAME$', String(cur.get('name', ''))).replace('$TIER$', _roman(ct)).replace('$DAYS$', str(cd)))
+			var steps: Array = _arr(data.get('tiers'))
+			if ct > 0 and ct <= steps.size():
+				var fall: int = cd - int(steps[ct - 1]) + 1
+				if ct > 1:
+					lines.append(words['OPENHOI_BICE_FALLS_TO'].replace('$TIER$', _roman(ct - 1)).replace('$N$', str(fall)))
+				else:
+					lines.append(words['OPENHOI_BICE_LOSES_ALL'].replace('$N$', str(fall)))
+		lines.append(words['OPENHOI_BICE_STARTS_FROM'].replace('$DAYS$', str(days)).replace('$TIER$', _roman(tier)))
 		lines.append(words['OPENHOI_BICE_SET_FOCUS'])
 	return char(10).join(lines)
 
@@ -917,6 +949,7 @@ func _draw_window():
 		0: _page_resources(page)
 		1: _page_trade(page)
 		2: _page_puppets(page)
+		3: _page_help(page)
 
 # ------------------------------------------------------------------------------------------------- the BICE tab
 # Its tab on the tab row, after the country screens': as theirs - BlackICE's ice blue for its hue, the emblem in the key's
@@ -945,7 +978,315 @@ func _draw_tab():
 	var label: String = words['OPENHOI_BICE_KEY'].to_upper()
 	var px := _fit(stencil, label, tb.size.x - 48.0, 22, 14)
 	_text(stencil, label, Vector2(tb.position.x + 38.0, tb.position.y + tb.size.y / 2.0 + 8.0), px, WHITE if chosen else REST.lerp(WHITE, t))
-	_hit(r, 'bice', '', words['OPENHOI_BICE_KEY_TIP'])
+	# A red pip at its upper right while a strategic resource is short or a purchase ends within a month.
+	var short: Array = _arr(data.get('short'))
+	var ending: Array = _arr(data.get('ending'))
+	var tip: String = words['OPENHOI_BICE_KEY_TIP']
+	if short.size() + ending.size() > 0:
+		var pc := Vector2(tb.end.x - 9.0, tb.position.y + 8.0)
+		draw_circle(pc, 6.0, Color(0, 0, 0, 0.7))
+		draw_circle(pc, 4.0, BAD)
+		draw_circle(pc + Vector2(-1.2, -1.2), 1.4, Color(1, 0.8, 0.7, 0.8))
+		var lines := [tip]
+		if not short.is_empty():
+			lines.append('')
+			lines.append('§R' + words['OPENHOI_BICE_SHORT'] + '§W')
+			for s in short:
+				lines.append('  ' + String(s.get('name', '')) + '  ' + _fig(float(s.get('balance', 0.0)), 1))
+		if not ending.is_empty():
+			lines.append('')
+			lines.append('§Y' + words['OPENHOI_BICE_ENDING'] + '§W')
+			for e in ending:
+				lines.append('  ' + String(e.get('name', '')) + ' ' + words['OPENHOI_BICE_FROM'] + ' ' + window.Localise(String(e.get('seller', ''))) + '  ' + str(int(e.get('days', 0))) + ' ' + words['OPENHOI_BICE_DAYS'])
+		tip = char(10).join(lines)
+	_hit(r, 'bice', '', tip)
+
+# ------------------------------------------------------------------------------------------- the politics' buildings card
+# The buildings the ministers place: a bar each towards the next, the furthest first; doubled where the focus matches.
+func _draw_buildings():
+	var r := Rect2(Vector2.ZERO, size)
+	_section(r, '08', words['OPENHOI_BICE_BUILDINGS'])
+	var rows: Array = _arr(data.get('rows')).duplicate()
+	if rows.is_empty():
+		_text(text_font, words['OPENHOI_BICE_LOADING'], Vector2(14.0, 70.0), 15, DIM)
+		return
+	rows.sort_custom(func(a, b): return float(a.get('count', 0)) / maxf(1.0, float(a.get('trigger', 1))) > float(b.get('count', 0)) / maxf(1.0, float(b.get('trigger', 1))))
+	var cols := 3
+	var gap := 14.0
+	var cw := (r.size.x - 24.0 - gap * (cols - 1)) / cols
+	var per := int(ceil(rows.size() / float(cols)))
+	var rh := minf(26.0, (r.size.y - 50.0) / maxf(1.0, per))
+	for i in range(rows.size()):
+		var row: Dictionary = rows[i]
+		var x := 12.0 + (i / per) * (cw + gap)
+		var y := 44.0 + (i % per) * rh
+		var cell := Rect2(x, y, cw, rh)
+		var t := _lit('building', String(row.get('key', '')))
+		_strip(cell, t)
+		var count: int = int(row.get('count', 0))
+		var trig: int = maxi(1, int(row.get('trigger', 1)))
+		var share := clampf(count / float(trig), 0.0, 1.0)
+		var doubled: bool = row.get('doubled', false)
+		var figure := str(count) + '/' + str(trig)
+		_text(mono, figure, Vector2(cell.end.x - 4.0, y + 13.0), 11, (WHITE if share >= 0.9 else REST).lerp(WHITE, t), 0.5, 2)
+		var fw := _width(mono, figure, 11, 0.5) + 10.0
+		if doubled:
+			_text(mono, 'x2', Vector2(cell.end.x - 4.0 - fw, y + 13.0), 10, LIT, 0.5, 2)
+			fw += 22.0
+		var name: String = String(row.get('name', ''))
+		_text(text_font, _clip(text_font, name, cw - fw - 8.0, 14), Vector2(x + 6.0, y + 13.0), 14, REST.lerp(WHITE, t))
+		var bar := Rect2(x + 6.0, y + rh - 6.0, cw - 10.0, 3.0)
+		draw_rect(bar, Color(0, 0, 0, 0.55))
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * share, bar.size.y)), (GOOD if share >= 0.9 else MID) if not doubled else LIT)
+		var lines := [name, str(count) + ' / ' + str(trig) + '  (' + str(int(round(share * 100.0))) + '%)']
+		var fed: Array = _arr(row.get('ministers'))
+		if not fed.is_empty():
+			lines.append('')
+			lines.append('§Y' + words['OPENHOI_BICE_FED_BY'] + '§W')
+			for m in fed:
+				lines.append('  ' + String(m))
+		if doubled:
+			lines.append('')
+			lines.append('§G' + words['OPENHOI_BICE_DOUBLED'] + '§W')
+		_hit(cell, 'building', String(row.get('key', '')), char(10).join(lines))
+
+# -------------------------------------------------------------------------------------- the diplomacy's puppet chip
+# In the chosen nation's head, where it is a puppet of ours: the production focus BlackICE has it run; the BICE screen
+# sets it.
+func _draw_puppet():
+	var pp = data.get('puppets', {})
+	if not (pp is Dictionary) or not pp.has(chosen_tag):
+		return
+	var row: Dictionary = pp[chosen_tag]
+	var r := Rect2(Vector2.ZERO, size)
+	var t := _lit('puppet_open', '')
+	var lift := 1.5 * t
+	var k := Rect2(r.position.x, r.position.y - lift, r.size.x, r.size.y)
+	draw_colored_polygon(_cut(Rect2(k.position + Vector2(0, 2.0 + lift), k.size), 5.0), Color(0, 0, 0, 0.35))
+	draw_colored_polygon(_cut(k, 5.0), Color(0.07, 0.078, 0.09, 0.97).lerp(Color(0.15, 0.1, 0.092, 0.98), t))
+	var ice := Color(0.62, 0.8, 0.95)
+	draw_rect(Rect2(k.position.x, k.position.y + 4.0, 2.0, k.size.y - 8.0), Color(ice, 0.7 + 0.3 * t))
+	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.06 + 0.05 * t))
+	_text(mono, words['OPENHOI_BICE_PUPPET_FOCUS'].to_upper(), Vector2(k.position.x + 10.0, k.get_center().y + 3.5), 9, DIM.lerp(REST, t), 1.5)
+	var lw := _width(mono, words['OPENHOI_BICE_PUPPET_FOCUS'].to_upper(), 9, 1.5) + 18.0
+	var name: String = String(row.get('name', ''))
+	if int(row.get('focus', 0)) <= 0 or name == '':
+		name = words['OPENHOI_BICE_NO_PUPPET_FOCUS']
+	name = name.to_upper()
+	_text(stencil, name, Vector2(k.position.x + lw, k.get_center().y + 6.0), _fit(stencil, name, k.size.x - lw - 10.0, 16, 10, 1.0), WHITE if int(row.get('focus', 0)) > 0 else REST, 1.0)
+	_hit(r, 'puppet_open', '', words['OPENHOI_BICE_PUPPET_TIP'])
+
+# ------------------------------------------------------------------------------------------- the BICE screen's help
+# The mod's help as the Insert key's Help pages hold it: the national focus table, the ministers' buildings, the notes.
+func _page_help(p: Rect2):
+	var h: Dictionary = data.get('help', {}) if data.get('help') is Dictionary else {}
+	var kx := p.position.x
+	for i in range(HELP_PARTS.size()):
+		var label: String = words[HELP_PARTS[i]].to_upper()
+		var kr := Rect2(kx, p.position.y, _width(mono, label, 11, 1.0) + 44.0, 32.0)
+		_key(kr, label, _lit('help', i), false, false, i == help_part)
+		_hit(kr, 'help', i)
+		kx += kr.size.x + 6.0
+	var b := Rect2(p.position.x, p.position.y + 46.0, p.size.x, p.size.y - 46.0)
+	match help_part:
+		0: _help_focus(b, h)
+		1: _help_ministers(b, h)
+		2: _help_notes(b, h)
+
+func _help_focus(b: Rect2, h: Dictionary):
+	_section(b, '01', words['OPENHOI_BICE_HELP_FOCUS'])
+	var focus: Array = _arr(h.get('focus'))
+	if focus.is_empty():
+		_text(text_font, words['OPENHOI_BICE_LOADING'], b.position + Vector2(14.0, 70.0), 15, DIM)
+		return
+	var tiers: Array = _arr(h.get('tiers'))
+	var nx := b.position.x + 12.0
+	var nw := 250.0
+	var cw := (b.size.x - 24.0 - nw) / 3.0
+	var y := b.position.y + 48.0
+	for t in range(3):
+		var head: String = (words['OPENHOI_BICE_TIER'] + ' ' + _roman(t + 1) + ('  -  ' + String(tiers[t]) if t < tiers.size() else '')).to_upper()
+		_text(mono, head, Vector2(nx + nw + t * cw + 12.0, y + 12.0), 10, MID, 1.5)
+	y += 24.0
+	# Each tier's effects in two columns; the rows as tall as their longest tier, the type a step smaller where they
+	# would not all fit.
+	var total := 0
+	for f in focus:
+		var n := 1
+		for t in _arr(f.get('tiers')):
+			n = maxi(n, int(ceil(_arr(t).size() / 2.0)))
+		total += n
+	var room := b.end.y - 10.0 - y
+	var lh := clampf((room - focus.size() * 18.0) / maxf(1.0, total), 15.0, 24.0)
+	var px := 16 if lh >= 21.0 else (15 if lh >= 19.0 else 13)
+	var sub := (cw - 24.0) / 2.0
+	for key in FOCUS_ORDER:
+		for f in focus:
+			if String(f.get('key', '')) != key:
+				continue
+			var ts: Array = _arr(f.get('tiers'))
+			var n := 1
+			for t in ts:
+				n = maxi(n, int(ceil(_arr(t).size() / 2.0)))
+			var rh := maxf(46.0, n * lh + 16.0)
+			var row := Rect2(nx - 2.0, y, b.size.x - 20.0, rh)
+			_strip(row, 0.0)
+			for t in range(3):
+				if t % 2 == 0:
+					draw_rect(Rect2(nx + nw + t * cw, y + 2.0, cw, rh - 4.0), Color(1, 1, 1, 0.02))
+			_focus_sign(key, Vector2(nx + 20.0, y + rh * 0.5), 13.0, REST)
+			var name: String = String(f.get('name', '')).to_upper()
+			_text(stencil, name, Vector2(nx + 46.0, y + rh * 0.5 + 7.0), _fit(stencil, name, nw - 54.0, 19, 12, 1.0), WHITE, 1.0)
+			for t in range(mini(3, ts.size())):
+				var lines: Array = _arr(ts[t])
+				var per := int(ceil(lines.size() / 2.0))
+				if lines.is_empty():
+					_text(text_font, '-', Vector2(nx + nw + t * cw + 12.0, y + 8.0 + lh), px, OFF)
+				for k in range(lines.size()):
+					var lx: float = nx + nw + t * cw + 12.0 + (k / maxi(per, 1)) * (sub + 8.0)
+					var ly: float = y + 8.0 + lh * (k % maxi(per, 1) + 1) - 4.0
+					var s := String(lines[k])
+					var cut := s.rfind(' ')
+					var label := s.substr(0, cut) if cut > 0 else s
+					var value := s.substr(cut + 1) if cut > 0 else ''
+					var vw := _width(mono, value, px - 2, 0.0)
+					_text(text_font, _clip(text_font, label, sub - vw - 10.0, px), Vector2(lx, ly), px, REST)
+					_text(mono, value, Vector2(lx + sub - 4.0, ly), px - 2, WHITE, 0.0, 2)
+			y += rh
+
+func _help_ministers(b: Rect2, h: Dictionary):
+	_section(b, '02', words['OPENHOI_BICE_HELP_MINISTERS'])
+	var entries: Array = _arr(h.get('ministers'))
+	if entries.is_empty():
+		_text(text_font, words['OPENHOI_BICE_LOADING'], b.position + Vector2(14.0, 70.0), 15, DIM)
+		return
+	var y := b.position.y + 54.0
+	var w := b.size.x - 28.0
+	var cards := []
+	for e in entries:
+		match String(e.get('kind', '')):
+			'heading':
+				for line in _wrap(stencil, String(e.get('text', '')).strip_edges(), w, 16):
+					_text(stencil, line, Vector2(b.position.x + 14.0, y + 12.0), 16, WHITE, 0.5)
+					y += 22.0
+				y += 4.0
+			'text':
+				for line in _wrap(text_font, String(e.get('text', '')).strip_edges(), w, 15):
+					_text(text_font, line, Vector2(b.position.x + 14.0, y + 12.0), 15, REST)
+					y += 20.0
+				y += 6.0
+			'card':
+				cards.append(e)
+	y += 6.0
+	var cols := 5 if b.size.x >= 1300.0 else 4
+	var gap := 10.0
+	var cwid := (b.size.x - 24.0 - gap * (cols - 1)) / cols
+	var i := 0
+	while i < cards.size():
+		var n := 1
+		for j in range(i, mini(i + cols, cards.size())):
+			n = maxi(n, _arr(cards[j].get('lines')).size())
+		var ch := n * 21.0 + 54.0
+		if y + ch > b.end.y - 6.0:
+			break
+		for j in range(i, mini(i + cols, cards.size())):
+			var c: Dictionary = cards[j]
+			var cr := Rect2(b.position.x + 12.0 + (j - i) * (cwid + gap), y, cwid, ch)
+			_tile(cr)
+			draw_rect(Rect2(cr.position.x, cr.position.y + 6.0, 2.0, 18.0), RED)
+			var title: String = String(c.get('title', '')).to_upper()
+			_text(stencil, title, Vector2(cr.position.x + 10.0, cr.position.y + 22.0), _fit(stencil, title, cwid - 18.0, 17, 10, 0.5), WHITE, 0.5)
+			_text(mono, String(c.get('subtitle', '')).to_upper(), Vector2(cr.position.x + 10.0, cr.position.y + 39.0), 10, MID, 1.5)
+			var ly := cr.position.y + 60.0
+			for line in _arr(c.get('lines')):
+				var s := String(line)
+				var at := s.find('x ')
+				if at > 0 and at <= 2:
+					_text(mono, s.substr(0, at + 1), Vector2(cr.position.x + 10.0, ly), 13, LIT, 0.5)
+					_text(text_font, _clip(text_font, s.substr(at + 2), cwid - 46.0, 16), Vector2(cr.position.x + 36.0, ly), 16, REST)
+				else:
+					_text(text_font, _clip(text_font, s, cwid - 20.0, 16), Vector2(cr.position.x + 10.0, ly), 16, REST)
+				ly += 21.0
+		y += ch + gap
+		i += cols
+
+# The notes as blocks under their headings, in two columns, the list of units as chips.
+func _note_blocks(entries: Array) -> Array:
+	var blocks := []
+	var cur := {}
+	for e in entries:
+		var kind := String(e.get('kind', ''))
+		if kind == 'heading':
+			cur = {'title': String(e.get('text', '')).strip_edges(), 'texts': [], 'items': []}
+			blocks.append(cur)
+		elif cur.is_empty():
+			continue
+		elif kind == 'item':
+			cur['items'].append(String(e.get('text', '')).strip_edges())
+		else:
+			cur['texts'].append(String(e.get('text', '')).strip_edges())
+	return blocks
+
+func _note_block(blk: Dictionary, x: float, y: float, w: float, drawn: bool) -> float:
+	var y0 := y
+	var texts: Array = blk['texts']
+	var items: Array = blk['items']
+	if texts.is_empty() and items.is_empty():
+		# A heading alone is a remark of its own.
+		for line in _wrap(text_font, String(blk['title']), w, 17):
+			if drawn:
+				_text(text_font, line, Vector2(x, y + 15.0), 17, MID)
+			y += 23.0
+		return y - y0 + 10.0
+	if drawn:
+		draw_rect(Rect2(x - 10.0, y + 2.0, 3.0, 16.0), RED)
+		_text(stencil, String(blk['title']).to_upper(), Vector2(x, y + 17.0), 19, WHITE, 1.0)
+	y += 30.0
+	for t in texts:
+		for line in _wrap(text_font, t, w, 17):
+			if drawn:
+				_text(text_font, line, Vector2(x, y + 15.0), 17, REST)
+			y += 23.0
+		y += 4.0
+	var cx := x
+	for it in items:
+		var iw := _width(text_font, it, 16, 0.0) + 24.0
+		if cx + iw > x + w:
+			cx = x
+			y += 36.0
+		if drawn:
+			_tile(Rect2(cx, y, iw, 30.0), 5.0)
+			_text(text_font, it, Vector2(cx + 12.0, y + 21.0), 16, REST)
+		cx += iw + 6.0
+	if not items.is_empty():
+		y += 36.0
+	return y - y0 + 14.0
+
+func _help_notes(b: Rect2, h: Dictionary):
+	_section(b, '03', words['OPENHOI_BICE_HELP_NOTES'])
+	var blocks := _note_blocks(_arr(h.get('misc')))
+	if blocks.is_empty():
+		_text(text_font, words['OPENHOI_BICE_LOADING'], b.position + Vector2(14.0, 70.0), 15, DIM)
+		return
+	var gap := 40.0
+	var w := (b.size.x - 48.0 - gap) / 2.0
+	var heights := []
+	var total := 0.0
+	for blk in blocks:
+		var hh := _note_block(blk, 0.0, 0.0, w, false)
+		heights.append(hh)
+		total += hh
+	# The left column until half the height, the rest at the right.
+	var x := b.position.x + 24.0
+	var y := b.position.y + 54.0
+	var used := 0.0
+	for i in range(blocks.size()):
+		if x == b.position.x + 24.0 and used > 0.0 and used + heights[i] * 0.5 > total * 0.5:
+			x += w + gap
+			y = b.position.y + 54.0
+		_note_block(blocks[i], x, y, w, true)
+		y += heights[i]
+		used += heights[i]
 
 func _icon(key: String) -> Texture2D:
 	if not icons.has(key):

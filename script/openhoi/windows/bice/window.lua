@@ -5,6 +5,54 @@
 
 local Bice = require('openhoi/bicescenes')
 
+-- The mod's help, read once: its national focus table and its two sections of text (script/utility_data/bicedata_help.lua),
+-- what the Insert key's Help pages show.
+local help = nil
+
+local function readHelp()
+	if help ~= nil then
+		return help
+	end
+	local shown = { focus = {}, tiers = {}, ministers = {}, misc = {} }
+	local effects = Bice.Ask('NatFocus', 'Effects')
+	if effects ~= nil then
+		local byKey = {}
+		for _, row in ipairs(effects.rows or {}) do
+			local key = tostring(row.key)
+			local focus = byKey[key]
+			if focus == nil then
+				focus = { key = key, name = tostring(row.name), tiers = { {}, {}, {} } }
+				byKey[key] = focus
+				shown.focus[#shown.focus + 1] = focus
+			end
+			local tier = tonumber(row.tier) or 0
+			if focus.tiers[tier] ~= nil then
+				local lines = focus.tiers[tier]
+				lines[#lines + 1] = tostring(row.label) .. ' ' .. tostring(row.value)
+			end
+		end
+		for _, label in ipairs(effects.tierLabels or {}) do
+			shown.tiers[#shown.tiers + 1] = tostring(label)
+		end
+	end
+	for _, section in ipairs({ 'ministers', 'misc' }) do
+		local answer = Bice.Ask('Help', 'Section', section)
+		for _, entry in ipairs((answer or {}).entries or {}) do
+			local lines = {}
+			for _, line in ipairs(entry.lines or {}) do
+				lines[#lines + 1] = tostring(line)
+			end
+			shown[section][#shown[section] + 1] = { kind = tostring(entry.kind), text = tostring(entry.text or ''),
+				title = tostring(entry.title or ''), subtitle = tostring(entry.subtitle or ''), lines = lines }
+		end
+	end
+	-- Kept once anything came: the data may not be loaded on the first asking.
+	if #shown.focus > 0 or #shown.ministers > 0 then
+		help = shown
+	end
+	return shown
+end
+
 -- The resource the market is shown for, chosen in the window.
 local market = nil
 
@@ -14,6 +62,8 @@ return {
 	-- A screen of its own among the country screens, after the six (OpenHOI3's nativepages.md, section 8): made,
 	-- opened, shut and layered as they are; the BICE tab opens it.
 	screen = 'bice',
+	-- Its key, as F1 to F6 are the six's.
+	shortcut = 'F9',
 	Collect = function(player)
 		local shown = { market_key = market or '' }
 		local res = Bice.Ask('StratResources', 'Collect')
@@ -56,6 +106,7 @@ return {
 			end
 			shown.puppets = { rows = rows, names = puppets.focus_names or {}, decision = puppets.decision_enabled == true }
 		end
+		shown.help = readHelp()
 		return shown
 	end,
 	Act = function(action, value, player)
