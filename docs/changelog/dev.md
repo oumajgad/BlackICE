@@ -11,7 +11,16 @@ line is added to it, is in [README.md](README.md).
 
 - OpenHOI3: the OOB Browser has a "Move to" button that centres the map on the chosen unit
 
+#### GUI/GFX
+
+- A new look for the interface, dark iron with red seams, from the main menu to the top bar and the country screens
+- OpenHOI3: a new game opens with a welcome, and a tutorial window on the top bar holds the mod's help topics
+
 ### Changed
+
+#### Models/Graphics/Sounds
+
+- Battle and bombing sounds are quieter
 
 #### Utility
 
