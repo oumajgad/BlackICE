@@ -267,7 +267,8 @@ func _lean(delta):
 	if cam_last != Vector3.ZERO and cam != Vector3.ZERO and delta > 0.0:
 		felt = Vector2(cam.x - cam_last.x, cam.y - cam_last.y) * max(cam.z, 0.0001) / delta
 	cam_last = cam
-	var to := Vector2(clampf(felt.x / 2400.0, -1.0, 1.0), clampf(felt.y / 2400.0, -1.0, 1.0))
+	# As much as the player lets the interface sway (the options' Controls tab).
+	var to: Vector2 = Vector2(clampf(felt.x / 2400.0, -1.0, 1.0), clampf(felt.y / 2400.0, -1.0, 1.0)) * float(window.InterfaceSway())
 	sway += (to - sway) * min(1.0, delta * 3.0)
 	for side in 2:
 		var show: Control = shows[side]

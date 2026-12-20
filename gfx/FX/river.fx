@@ -142,6 +142,11 @@ float4 PixelShader_River( VS_OUTPUT v ) : COLOR
 
 	OutColor.rgb = (WaterColor.rgb+waterColorModValue) * Movement.a + OutColor.rgb * ( 1.0 - Movement.a );
 	OutColor.rgb += Movement.rgb;
+#ifdef OPENHOI3_MAP_COLOURS
+	// the river the sea's water, not the pale blue of its picture: toned to a shallow sea, its shimmer kept as light
+	float riverLum = dot( OutColor.rgb, float3( 0.3, 0.59, 0.11 ) );
+	OutColor.rgb = lerp( OutColor.rgb, float3( 0.19, 0.30, 0.40 ) * ( 0.55 + 0.9 * riverLum ), 0.88 );
+#endif
 
 	return OutColor;
 }
