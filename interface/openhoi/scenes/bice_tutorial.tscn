@@ -438,7 +438,8 @@ func openhoi_going() -> float:
 	return 0.25
 
 func _process(delta):
-	if window == null:
+	# Nothing is asked or drawn while the scene is not on the screen: showing it again draws it afresh.
+	if window == null or not is_visible_in_tree():
 		return
 	if KIND == 'helpview':
 		if abs(help_aim - help_scroll) > 0.5:
@@ -1295,7 +1296,8 @@ func _draw_helpview():
 	if absf(used - help_height) > 1.0:
 		help_height = used
 		help_aim = clampf(help_aim, 0.0, maxf(0.0, help_height - size.y))
-		queue_redraw()
+		# A redraw asked inside _draw is dropped: asked after it, the rail and the well take the new height at once.
+		call_deferred('queue_redraw')
 	if help_height > size.y:
 		var rail := Rect2(size.x - 6.0, 4.0, 3.0, size.y - 8.0)
 		draw_rect(rail, Color(1, 1, 1, 0.05))
@@ -2141,7 +2143,8 @@ func openhoi_going() -> float:
 	return 0.25
 
 func _process(delta):
-	if window == null:
+	# Nothing is asked or drawn while the scene is not on the screen: showing it again draws it afresh.
+	if window == null or not is_visible_in_tree():
 		return
 	if KIND == 'helpview':
 		if abs(help_aim - help_scroll) > 0.5:
@@ -2998,7 +3001,8 @@ func _draw_helpview():
 	if absf(used - help_height) > 1.0:
 		help_height = used
 		help_aim = clampf(help_aim, 0.0, maxf(0.0, help_height - size.y))
-		queue_redraw()
+		# A redraw asked inside _draw is dropped: asked after it, the rail and the well take the new height at once.
+		call_deferred('queue_redraw')
 	if help_height > size.y:
 		var rail := Rect2(size.x - 6.0, 4.0, 3.0, size.y - 8.0)
 		draw_rect(rail, Color(1, 1, 1, 0.05))

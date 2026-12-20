@@ -387,7 +387,7 @@ func _ready():
 	if KIND in ['land', 'naval', 'air']:
 		var a = el.get('accept')
 		if a != null:
-			a.gui_input.connect(_accept_input)
+			a.gui_input.connect(_accept_input.bind(a))
 		var c = get_node_or_null('Catch')
 		if c != null:
 			c.gui_input.connect(_drag_input)
@@ -407,9 +407,11 @@ func _pass_press(ev):
 		key.Click(ev)
 		accept_event()
 
-func _accept_input(ev):
+# A release counts only on the key, as the key's own press does: let go elsewhere and nothing was pressed.
+func _accept_input(ev, a: Control):
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not _st('accept').get('disabled', true):
-		accepted = true
+		if Rect2(Vector2.ZERO, a.size).has_point(ev.position):
+			accepted = true
 
 # The card is dragged by its head, and the next one comes up where it was left.
 func _drag_input(ev):
@@ -601,7 +603,7 @@ func _sig() -> String:
 				_st('both_checkbox').get('checked', false), _st('continous_checkbox').get('checked', false),
 				_txt('second_target') + _txt('daytime_icondesc'), _st('orders_list').get('value', 0.0)]
 		'row':
-			return '%s|%s|%s|%d' % [_txt('name'), _st('checkbox').get('checked', false), _st('checkbox').get('disabled', false),
+			return '%s|%s|%s|%s' % [_txt('name'), _st('checkbox').get('checked', false), _st('checkbox').get('disabled', false),
 				_st('checkbox').get('held', false)]
 		'date':
 			return '%s|%d' % [_txt('date'), _held()]

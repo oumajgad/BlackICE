@@ -556,11 +556,12 @@ func _hook_sorts():
 	for n in SORTS:
 		var k = el.get(n)
 		if k != null:
-			k.gui_input.connect(_sort_pressed.bind(n))
+			k.gui_input.connect(_sort_pressed.bind(n, k))
 			set_meta('hooked', true)
 
-func _sort_pressed(ev, n: String):
-	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
+# Only a release on the key sorts, as the engine's key does: let go elsewhere and the arrow stays.
+func _sort_pressed(ev, n: String, k: Control):
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and Rect2(Vector2.ZERO, k.size).has_point(ev.position):
 		var cur: String = Engine.get_meta('bi_ld_sort', 'sort_name|0')
 		if cur.begins_with(n + '|'):
 			Engine.set_meta('bi_ld_sort', n + ('|0' if cur.ends_with('|1') else '|1'))

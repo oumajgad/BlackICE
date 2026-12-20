@@ -204,9 +204,12 @@ func _make_view():
 # A point on a display traced back through the perspective to where it is on the flat slab in the view.
 func _flat(show: Control, side: int, at: Vector2) -> Vector2:
 	var m: ShaderMaterial = show.material
-	var p: Vector2 = at - m.get_shader_parameter('shift')
+	# Before the first frame has set them, the slab is still flat and unmoved.
+	var sh = m.get_shader_parameter('shift')
+	var p: Vector2 = at - (sh if sh is Vector2 else Vector2.ZERO)
 	var x := p.x if side == 0 else show.size.x - p.x
-	var a: float = m.get_shader_parameter('angle')
+	var av = m.get_shader_parameter('angle')
+	var a: float = av if av is float else 0.0
 	var den := FOCAL * cos(a) - x * sin(a)
 	var u: float = x * FOCAL / maxf(den, 1.0)
 	var k: float = FOCAL / (FOCAL + u * sin(a))
