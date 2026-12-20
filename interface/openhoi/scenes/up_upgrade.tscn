@@ -9,6 +9,7 @@ script/source = "extends Control
 
 const KIND := 'upgrade'
 const TAB := 34.0      # the order of battle's tab, down the screen's left edge; the entries stand right of it
+const TAB_PAST := 120.0   # how far the tab runs on past the screen's left edge
 const W := 460.0          # an entry's width
 # A unit's kind, as its rows' pictures give it by their frame: division, corps, army, army group, theatre, fleet, air.
 const KIND_TINT := [Color(0.6, 0.66, 0.36), Color(0.52, 0.62, 0.72), Color(0.88, 0.64, 0.26), Color(0.93, 0.47, 0.2),
@@ -702,7 +703,9 @@ func _lay_out():
 	match KIND:
 		'panel':
 			_put(el.get('list'), Vector2(TAB, 0))
-			_put(el.get('oob_button'), Vector2(0, 60), Vector2(TAB - 4.0, 220))
+			# The tab, and the key under it, run on past the screen's left edge: leant with the bar as the map scrolls by that
+			# edge, the panel moves off it, and the tab must still be under a pointer held against it.
+			_put(el.get('oob_button'), Vector2(-TAB_PAST, 60), Vector2(TAB - 4.0 + TAB_PAST, 220))
 			_lay_plate('Panel', Rect2(TAB, 0, W, max(content, 40.0) + 10.0))
 		'parent':
 			_put(el.get('unit'), Vector2.ZERO, Vector2(W, 30))
@@ -934,7 +937,7 @@ func _draw_panel():
 		draw_line(Vector2(tab.end.x, tab.position.y + 10.0), Vector2(tab.end.x, tab.end.y - 10.0), Color(LIT, 0.5 + 0.5 * t), 2.0)
 		# Upright letters, one under another, then the sign of the order of battle.
 		var word: String = words['OPENHOI_UP_OOB'].to_upper()
-		var cx: float = tab.position.x + tab.size.x / 2.0
+		var cx: float = tab.end.x - TAB / 2.0
 		var y: float = tab.position.y + 30.0
 		for ch in word:
 			if ch == ' ':
