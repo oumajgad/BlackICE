@@ -26,7 +26,7 @@ const GRW := 300.0        # a province's row
 const GRH := 34.0
 const TOOLS := ['select', 'arrows', 'borders', 'icons', 'colors', 'text', 'erase']
 const ACTIONS := ['new_plan', 'remove_plan', 'save_plan', 'rename_plan', 'load_plan', 'delete_plan']
-const WORDS := ['OPENHOI_DESK_KICKER', 'OPENHOI_BP_TITLE', 'BP_TAB_CURRENT', 'BP_TAB_HISTORICAL', 'OPENHOI_BP_SAVED',
+const WORDS := ['OPENHOI_MODIFIER_SEARCH_HINT', 'OPENHOI_DESK_KICKER', 'OPENHOI_BP_TITLE', 'BP_TAB_CURRENT', 'BP_TAB_HISTORICAL', 'OPENHOI_BP_SAVED',
 	'OPENHOI_BP_NAME_HINT', 'OPENHOI_BP_TEXT_HINT', 'OPENHOI_BP_NO_FILE', 'MODIFIERS_ACHIEVMENTS',
 	'OPENHOI_MODIFIERS_EVENT', 'OPENHOI_SE_IN_FORCE', 'OPENHOI_SE_NOT_IN_FORCE', 'OPENHOI_GT_TITLE', 'OPENHOI_GT_HINT',
 	'OPENHOI_GT_FOUND']
@@ -41,6 +41,7 @@ var any_lit := false
 var off := Vector2.ZERO   # where the scene stands in its window, the Strategic Effects card being put under the tabs
 var drawn_keys := []      # the option keys the engine put in this scene's place, for the options' grid
 var dragging := false
+const SEARCH_W := 300.0   # the Strategic Effects search's slot
 
 const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
 const MONO := 'gfx/fonts/bi_mono.ttf'
@@ -501,6 +502,7 @@ func _extent() -> Rect2:
 		'se_win': return Rect2(0, 0, SW, _se_height())
 		'se_row': return Rect2(0, 0, SRW, SRH)
 		'se_tabs': return Rect2(0, 0, 460, 40)
+		'se_search': return Rect2(0, 0, SEARCH_W, 40)
 		'gt_win': return Rect2(0, 0, GW, GH)
 		'gt_row': return Rect2(0, 0, GRW, GRH)
 	return Rect2(Vector2.ZERO, size)
@@ -594,6 +596,8 @@ func _sig() -> String:
 		'se_tabs':
 			_publish_tab()
 			return '%d|%s' % [_held(), _st('strategic_tab').get('frame', 0)]
+		'se_search':
+			return String(_st('search_text').get('text', ''))
 		'se_exp':
 			return _txt('modifier_expires_label')
 		'se_fx':
@@ -679,11 +683,14 @@ func _card_plate(r: Rect2):
 		c.position = r.position
 		c.size = r.size
 
-# The tabs the engine puts in the Strategic Effects window, under its head.
+# The tabs the engine puts in the Strategic Effects window, under its head, and its search at the row's right.
 func _place_tabs():
 	var tabs = window.get_node_or_null('openhoi_modifier_tabs') if KIND == 'se_win' else null
 	if tabs != null:
 		tabs.position = position + Vector2(22, HEAD_H + 8.0)
+	var search = window.get_node_or_null('openhoi_modifier_search') if KIND == 'se_win' else null
+	if search != null:
+		search.position = position + Vector2(SW - 22.0 - SEARCH_W, HEAD_H + 6.0)
 
 func _lay_out():
 	match KIND:
@@ -752,6 +759,8 @@ func _lay_out():
 		'se_tabs':
 			_put(el.get('strategic_tab'), Vector2(0, 0), Vector2(220, 36))
 			_put(el.get('event_tab'), Vector2(228, 0), Vector2(220, 36))
+		'se_search':
+			_put(el.get('search_text'), Vector2(12, 7), Vector2(SEARCH_W - 46.0, 28))
 		'se_exp':
 			_scaled(el.get('modifier_expires_date'), Vector2(0, 16), 1.25)
 		'se_fx':
@@ -790,6 +799,7 @@ func _draw():
 		'se_win': _draw_se_win()
 		'se_row': _draw_se_row()
 		'se_tabs': _draw_se_tabs()
+		'se_search': _draw_se_search()
 		'se_exp': _draw_se_exp()
 		'se_fx': _draw_se_fx()
 		'gt_win': _draw_gt_win()
@@ -1091,6 +1101,14 @@ func _draw_se_win():
 	var top := HEAD_H + (56.0 if window.get_node_or_null('openhoi_modifier_tabs') != null else 8.0)
 	_recess(Rect2(12, top, SW - 24.0, h - top - 14.0), 8.0, 0.5)
 	_rail('modifier_list')
+
+# The search: a sunk slot the engine's box types into, its hint while it is empty, a glass at its right.
+func _draw_se_search():
+	var r := Rect2(0, 2, SEARCH_W, 36)
+	_field(r, String(_st('search_text').get('text', '')), words.get('OPENHOI_MODIFIER_SEARCH_HINT', ''))
+	var c := Vector2(r.end.x - 20.0, r.get_center().y - 1.0)
+	draw_arc(c + Vector2(-2, -2), 6.0, 0.0, TAU, 18, DIM, 2.0)
+	draw_line(c + Vector2(2.5, 2.5), c + Vector2(7, 7), DIM, 2.5)
 
 func _draw_se_tabs():
 	_tab('strategic_tab', words['MODIFIERS_ACHIEVMENTS'])
