@@ -864,6 +864,9 @@ sampler_state
 	AddressV = Clamp;
 };
 float OpenhoiTime;
+// 1 while the political map mode is shown, 0 in every other: our look is the owners' colours', the other modes drawn as
+// the original draws them, with the selection's glow and the night, and their borders the original's lines
+float OpenhoiPolitical;
 
 // Which province each map pixel is, which OpenHOI3 gives a land effect by this name - the number's low byte in red, its
 // high in green, as the lookups are laid out: the selection read pixel by pixel along the province's true edge, where
@@ -1050,6 +1053,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	// the coast smooth: the land given up where it runs past the smoothed line between land and sea
 	clip( Field.w - 0.0 );
 	float Edge = OpenhoiEdgeDistance( Field );
+	float4 Own = Color;
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vTexCoord1, TerrainOwn.rgb, Px ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
@@ -1057,7 +1061,9 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.rgb = OpenhoiFront( Color.rgb, World, Px );
-	Color.a = lerp( TerrainColor.a, 0.3, 0.3 );
+	float3 Plain = OpenhoiNight( OpenhoiGlow( Own.rgb, World, Field, Px ), World );
+	Color.rgb = lerp( Plain, Color.rgb, OpenhoiPolitical );
+	Color.a = lerp( Own.a, lerp( TerrainColor.a, 0.3, 0.3 ), OpenhoiPolitical );
 #endif
 	return Color;
 }
@@ -1100,7 +1106,7 @@ float4 PixelShader_Map2_0_General_Low( VS_MAP_OUTPUT v ) : COLOR
     //OutColor.rgb = lerp( OutColor.rgb, Grey.rrr, DESATURATION );
 
 #ifdef OPENHOI3_MAP_COLOURS
-	OutColor.rgb = OpenhoiCountry( Color.rgb + 0.7, ColorColor.rgb, Color.a + 0.7, 0.5, 48.0, 1.0 );
+	OutColor.rgb = lerp( OutColor.rgb, OpenhoiCountry( Color.rgb + 0.7, ColorColor.rgb, Color.a + 0.7, 0.5, 48.0, 1.0 ), OpenhoiPolitical );
 #endif
 	return OutColor;
 }
@@ -1235,6 +1241,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	// the coast smooth: the land given up where it runs past the smoothed line between land and sea
 	clip( Field.w - 0.0 );
 	float Edge = OpenhoiEdgeDistance( Field );
+	float4 Own = Color;
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vColorTexCoord, BeachOwn.rgb, Px ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
@@ -1242,7 +1249,9 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.rgb = OpenhoiFront( Color.rgb, World, Px );
-	Color.a = lerp( y1.a, 0.3, 0.3 );
+	float3 Plain = OpenhoiNight( OpenhoiGlow( Own.rgb, World, Field, Px ), World );
+	Color.rgb = lerp( Plain, Color.rgb, OpenhoiPolitical );
+	Color.a = lerp( Own.a, lerp( y1.a, 0.3, 0.3 ), OpenhoiPolitical );
 #endif
 	return Color;
 }
@@ -1263,7 +1272,7 @@ float4 PixelShader_Beach_General_Low( VS_OUTPUT_BEACH v ) : COLOR
 	OutColor.rgb *= COLOR_LIGHTNESS;
 
 #ifdef OPENHOI3_MAP_COLOURS
-	OutColor.rgb = OpenhoiCountry( Color.rgb + 0.7, ColorColor.rgb, Color.a + 0.7, 1.0, 48.0, 1.0 );
+	OutColor.rgb = lerp( OutColor.rgb, OpenhoiCountry( Color.rgb + 0.7, ColorColor.rgb, Color.a + 0.7, 1.0, 48.0, 1.0 ), OpenhoiPolitical );
 #endif
 	return OutColor;
 }
@@ -1351,7 +1360,7 @@ float4 PixelShader_Map2_0_Border( VS_BORDER_OUTPUT v ) : COLOR
 	OutColor.rgb = max( OutColor.rgb, DiagBorder.rgb );
 
 #ifdef OPENHOI3_MAP_COLOURS
-	OutColor.a = 0.0;
+	OutColor.a *= 1.0 - OpenhoiPolitical;
 #endif
 	return OutColor;
 }
