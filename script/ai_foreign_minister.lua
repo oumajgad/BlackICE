@@ -62,18 +62,16 @@ function ForeignMinister_EvaluateDecision(minister, voDecisions, voScope)
 		if liScore <= G_AiStrategicTradeAggression then
 			-- Utils.LUA_DEBUGOUT(tostring(minister:GetCountryTag():GetTag()) .. " - " .. tostring(voDecisions:GetKey()) .. " - BOUGHT")
 			liScore = 100
-			-- Get the TAG from the decision, and check for embargo
-			local x = 0
-			for i in string.gmatch( tostring(voDecisions:GetKey()), "%a+") do
-				x = x + 1
-				if x == 5 then
-					local seller = CCountryDataBase.GetTag(i):GetCountry():GetCountryTag()
-					local buyer = minister:GetCountryTag()
-					local relation = minister:GetOwnerAI():GetRelation(buyer, seller)
-					if relation:HasEmbargo() then
-						-- Utils.LUA_DEBUGOUT("Has Embargo")
-						liScore = 0
-					end
+			-- Get the seller's TAG from the decision (the word after "_from_"; the resource name may
+			-- itself contain an underscore, as mass_livestock does), and check for embargo
+			local sellerTag = string.match(tostring(voDecisions:GetKey()), "_from_(%a+)$")
+			if sellerTag then
+				local seller = CCountryDataBase.GetTag(sellerTag):GetCountry():GetCountryTag()
+				local buyer = minister:GetCountryTag()
+				local relation = minister:GetOwnerAI():GetRelation(buyer, seller)
+				if relation:HasEmbargo() then
+					-- Utils.LUA_DEBUGOUT("Has Embargo")
+					liScore = 0
 				end
 			end
 		else
