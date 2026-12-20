@@ -43,6 +43,8 @@ var logo: Texture2D                # the name's picture, as the engine's logo la
 var going := false                 # Continue pressed: the menu on its way out
 var dim := 0.0                     # how far the bar is dimmed under a window opened over the menu, 0 to 1
 var dimmed := false
+var strike: ColorRect                # the lightning's glare over everything as Continue is pressed, as the lobby's Play
+var leaving := -1.0                 # seconds since Continue was pressed
 const LOGO := 'gfx/openhoi/frontend/logo.png'
 
 func openhoi_ready(w):
@@ -154,6 +156,15 @@ func _ready():
 			player.play()
 	var bar: TextureRect = get_node('bar')
 	bar.texture = get_node('bar_view').get_texture()
+	# The lightning's glare over everything, added in light: the same strike as the lobby's Play.
+	strike = ColorRect.new()
+	strike.name = 'strike'
+	strike.color = Color(0.78, 0.84, 1.0, 0.0)
+	strike.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var glare := CanvasItemMaterial.new()
+	glare.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	strike.material = glare
+	add_child(strike)
 	# The flat bar drawn only while the menu is shown.
 	visibility_changed.connect(func():
 		(get_node('bar_view') as SubViewport).render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED)
@@ -244,6 +255,7 @@ func _layout():
 # away under the strike, and everything the scene draws going into the dark with the menu's own scene.
 func openhoi_leaving(seconds: float):
 	going = true
+	leaving = 0.0
 	quiet_until = Time.get_ticks_msec() / 1000.0 + 60.0
 	if thunder != null and thunder.stream != null:
 		# Handed to the top of the tree, so that it rolls on to its end after the menu is gone, and goes with it.
@@ -258,6 +270,23 @@ func openhoi_leaving(seconds: float):
 	drop.tween_property(bar, 'modulate:a', 0.0, 0.7).set_delay(0.4)
 	var dark := create_tween()
 	dark.tween_property(self, 'modulate:a', 0.0, maxf(seconds, 0.3)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+# The strike as the lobby's: a flash, a flicker and a second flash in the first fifth of a second, then the glare dying away.
+func _strike(delta):
+	leaving += delta
+	var at := leaving
+	var f := 0.0
+	if at < 0.04:
+		f = at / 0.04
+	elif at < 0.1:
+		f = 1.0 - (at - 0.04) / 0.06 * 0.75
+	elif at < 0.15:
+		f = 0.25 + (at - 0.1) / 0.05 * 0.65
+	else:
+		f = 0.9 * exp(-(at - 0.15) / 0.2)
+	strike.color.a = f * 0.75
+	strike.global_position = Vector2.ZERO
+	strike.size = get_viewport_rect().size
 
 # Something opened over the menu - the options, the multiplayer menu - or closed again (the engine's openhoi_dimmed,
 # frontendlook.md section 10): the bar sinks a little into the dark and back, its sections answering nothing meanwhile.
@@ -317,6 +346,8 @@ func _process(delta):
 	if not is_visible_in_tree():
 		return
 	_layout()
+	if leaving >= 0.0:
+		_strike(delta)
 	var bar: TextureRect = get_node('bar')
 	# The engine's entrance marks the moment: the bar rises from below the foot and swings up into its lean.
 	if not entered and (get_node('bi_menu_bar') as CanvasItem).modulate.a > 0.01:
