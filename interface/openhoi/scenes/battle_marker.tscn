@@ -1,0 +1,156 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="GDScript" id="marker_script"]
+script/source = "extends Control
+# BlackICE's battle markers, drawn by OpenHOI3 from this scene in place of the combat_status billboard
+# (interface/openhoi/scenes.txt, openhoi_battle_marker; OpenHOI3's combatview.md, section 8). The engine hands the
+# battles the player has a part in (openhoi_battles) and where each stands (openhoi_place); a click on one is still the
+# engine's, as far out as openhoi_reach says (screen pixels). Drawn in the map's own pixels, each marker held to a size
+# on the screen: an iron plate with the two sides' flags, the attacker's share between them, a bar of the two shares and
+# a light along its top for how it goes - green, amber, red - which breathes while it goes badly, and a chevron the way
+# the attack goes.
+
+const W := 92.0
+const H := 34.0
+const CUT := 7.0
+const IRON := Color(0.075, 0.08, 0.09, 0.94)
+const EDGE := Color(0.36, 0.37, 0.41, 1.0)
+const REST := Color(0.78, 0.8, 0.84)
+const MINE := Color(0.82, 0.84, 0.88)
+const THEIRS := Color(0.86, 0.2, 0.14)
+const MOODS := {'good': Color(0.46, 0.8, 0.4), 'even': Color(0.95, 0.72, 0.26), 'bad': Color(0.95, 0.2, 0.13)}
+
+var host
+var battles := []
+var places := PackedVector3Array()
+var zoom := 1.0
+var mono: Font
+var time := 0.0
+var came := {}   # province -> seconds since its marker came up
+
+func openhoi_ready(markers):
+	host = markers
+	var path: String = host.ModFile('gfx/fonts/bi_mono.ttf')
+	if FileAccess.file_exists(path):
+		var f := FontFile.new()
+		f.load_dynamic_font(path)
+		mono = f
+	else:
+		mono = ThemeDB.fallback_font
+
+func openhoi_battles(list):
+	var seen := {}
+	for b in list:
+		var p: int = b.get('province', 0)
+		seen[p] = came.get(p, 0.0)
+	came = seen
+	battles = list
+	queue_redraw()
+
+func openhoi_place(at, z: float):
+	places = at
+	zoom = maxf(z, 0.0001)
+	queue_redraw()
+
+func _ready():
+	set_meta('openhoi_reach', 30.0)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _process(delta):
+	if battles.is_empty() or not is_visible_in_tree():
+		return
+	time += delta
+	for p in came:
+		came[p] = minf(came[p] + delta, 10.0)
+	queue_redraw()
+
+func _plate(r: Rect2) -> PackedVector2Array:
+	var a := r.position
+	var b := r.end
+	return PackedVector2Array([Vector2(a.x + CUT, a.y), Vector2(b.x, a.y), Vector2(b.x, b.y - CUT), Vector2(b.x - CUT, b.y), Vector2(a.x, b.y), Vector2(a.x, a.y + CUT)])
+
+func _draw():
+	for k in mini(battles.size(), places.size()):
+		var at: Vector3 = places[k]
+		if at.z <= 0.0:
+			continue
+		var b: Dictionary = battles[k]
+		var since: float = came.get(b.get('province', 0), 10.0)
+		# Coming up: it grows out of a point and its light flares.
+		var grow := clampf(since / 0.35, 0.0, 1.0)
+		grow = 1.0 - pow(1.0 - grow, 3.0)
+		var s := at.z / zoom * lerpf(0.6, 1.0, grow)
+		draw_set_transform(Vector2(at.x, at.y), 0.0, Vector2(s, s))
+		_marker(b, since, grow)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _marker(b: Dictionary, since: float, grow: float):
+	var mood: Color = MOODS.get(b.get('mood', 'even'), MOODS['even'])
+	var bad: bool = b.get('mood', '') == 'bad'
+	var breath := 0.5 + 0.5 * sin(time * 4.2) if bad else 0.0
+	var flare := clampf(1.0 - since / 0.9, 0.0, 1.0)
+	var r := Rect2(-W * 0.5, -H * 0.5, W, H)
+	# The chevron the way the attack goes, outside the plate.
+	var turn: float = b.get('turn', 0.0)
+	var dir := Vector2(sin(turn), -cos(turn))
+	var tip := dir * (H * 0.5 + 15.0)
+	var side := Vector2(-dir.y, dir.x)
+	var chev := mood
+	chev.a = 0.85 * grow
+	draw_polyline(PackedVector2Array([tip - dir * 7.0 + side * 7.0, tip, tip - dir * 7.0 - side * 7.0]), chev, 2.5, true)
+	# A soft shadow under it, and its light about it.
+	for i in 3:
+		var g := 4.0 + i * 4.0
+		var glow := mood
+		glow.a = (0.10 + 0.16 * breath + 0.35 * flare) / (i + 1.0) * grow
+		draw_colored_polygon(_plate(r.grow(g)), glow)
+	draw_colored_polygon(_plate(Rect2(r.position + Vector2(2, 3), r.size)), Color(0, 0, 0, 0.45 * grow))
+	var iron := IRON
+	iron.a *= grow
+	draw_colored_polygon(_plate(r), iron)
+	var edge := EDGE
+	edge.a *= grow
+	var outline := _plate(r)
+	outline.append(outline[0])
+	draw_polyline(outline, edge, 1.0, true)
+	# The light along its top: how it goes for the player.
+	var top := mood
+	top.a = grow
+	draw_line(Vector2(r.position.x + CUT, r.position.y + 1.0), Vector2(r.end.x - 1.0, r.position.y + 1.0), top, 2.0)
+	# The two sides' flags at its ends, the attacker's on the left.
+	var fw := 24.0
+	var fh := 16.0
+	var fy := -H * 0.5 + 6.0
+	_flag(b.get('attacker_flag'), Rect2(-W * 0.5 + 6.0, fy, fw, fh), grow)
+	_flag(b.get('defender_flag'), Rect2(W * 0.5 - 6.0 - fw, fy, fw, fh), grow)
+	# The attacker's share between them, in the mono face.
+	var text: String = str(b.get('text', '')) + '%'
+	var size := 13
+	var tw := mono.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var col := REST.lerp(Color.WHITE, flare)
+	col.a = grow
+	draw_string(mono, Vector2(-tw * 0.5, fy + 12.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	# The bar of the two shares: the player's side in iron white, the other's in red.
+	var share: float = clampf(b.get('share', 0.5), 0.0, 1.0)
+	var defends: bool = b.get('defends', false)
+	var bar := Rect2(-W * 0.5 + 6.0, H * 0.5 - 8.0, W - 12.0, 3.0)
+	var left := THEIRS if defends else MINE
+	var right := MINE if defends else THEIRS
+	left.a = grow
+	right.a = grow
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * share, bar.size.y)), left)
+	draw_rect(Rect2(bar.position + Vector2(bar.size.x * share, 0), Vector2(bar.size.x * (1.0 - share), bar.size.y)), right)
+	var notch := Color(0, 0, 0, 0.8 * grow)
+	draw_rect(Rect2(bar.position + Vector2(bar.size.x * share - 1.0, -1.0), Vector2(2.0, bar.size.y + 2.0)), notch)
+
+func _flag(tex, r: Rect2, grow: float):
+	if tex == null:
+		draw_rect(r, Color(0.2, 0.2, 0.22, grow))
+		return
+	draw_texture_rect(tex, r, false, Color(1, 1, 1, grow))
+	draw_rect(r, Color(0, 0, 0, 0.6 * grow), false, 1.0)
+"
+
+[node name="BattleMarkers" type="Control"]
+mouse_filter = 2
+script = SubResource("marker_script")
