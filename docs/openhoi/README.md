@@ -164,6 +164,21 @@ on a plate hung under the rail (`GFX_bi_top_tabs`), their shortcut keys before t
 and Menu are iron keys at the top right, and under OpenHOI3 `interface/openhoi/hud.txt` writes manpower short (2.58M). Under OpenHOI3 `buttons.txt` underlines the screen open in red and the tab under the mouse faintly, and
 `interface/openhoi/topbar.gui` adds the Wiki's key beside Menu and Ledger. Made by `make_hud_top.py` of the art scripts.
 
+The bar's files are laid out to fit a screen 1280 wide (2026-12-21), because the original reads nothing but them and
+lays them out the same at every width: the one long rail of 2026-12-17 ran under its own keys at 1366 by 768, its
+alerts under the keys and its offers off the screen. So the bar is stacked: the rail holds the nation, the stocks and
+the keys at its right end; the speed readout stands on the screens' plate, left of the tabs, which are 172 wide in
+place of 196; and the alerts (`alerts.gui`, `alerticon_startposition` 16, 108) and the diplomatic messages' icons
+(`menubar.gui`, `diplomessageicon_start` 352, 130) have a row of their own under the plate, from its left - room for
+eight alerts before the offers. The pictures the original draws (`bi_top_rail`, `bi_top_tabs`, `bi_top_keys_well`)
+are drawn for that layout. OpenHOI3 keeps the wide bar: its scene of the bar (`hud_topbar.tscn`, with the alerts', the
+offers' and the Wiki key's scenes) moves the elements the engine laid out by these files back to the places of
+2026-12-17 wherever the interface is 1920 or more of its units wide - on every screen at the interface's own scale,
+OpenHOI3's canvas being 1920 wide or wider - and keeps the stacked layout where a larger interface scale leaves it
+narrower, its tabs narrowed further to leave room for BlackICE's tab and BlackICE's readouts moved under the plate
+where the rail has no room for them. Both layouts' figures are in `hud_top_layout.py` of the art scripts, which
+`make_hud_top.py` and `make_hud_scenes.py` share.
+
 The outliner (`interface/outliner.gui`) is an iron drawer out of the right edge, as tall as what it lists: its head with
 the filters, a row of iron for each line - each row's picture carries the drawer's red seam - section titles on the
 bar's grey with a red tick, and a foot under the last row. The top bar's outliner button is its handle, a red chevron in
@@ -242,6 +257,12 @@ The statistics screen (F7, `interface/hoi3ledger.gui`) is an iron sheet in the m
 An event's window (`interface/eventwindow.gui`, and `event_province_window.gui` the same way) is an iron card: the event's picture framed at its top with a red line under it, the title in stencil capitals, the description in a dark well (under OpenHOI3 it scrolls where it is long), the options full-width iron rows from the foot up. A message's popup and a battle's (`DefaultPopup` and `CombatStartPopup` of BlackICE's own `interface/eu3dialog.gui`) are iron cards that grow with their text (`GFX_bi_popup_bg`, a cornered tile), a red top edge, the header in small mono capitals between the flags, the title on a dark banner, the lines in the readable face, OK on a red slab and Go To an iron key; a battle's two sides in dark wells. The pictures are in `interface/bi_events.gfx`. Under OpenHOI3 an event fades in with a slight zoom and a popup with a small rise; both fade out. Made by `make_event_screens.py` of the art scripts.
 
 The battle window (`interface/combat.gui`, land, sea and air) and the province view (`interface/province_interface.gui`) keep their layout in the iron look of the country screens: each background is drawn anew with every slot where the original's had it - a dark title strip with a red tick, framed panels for the two sides with chips in their colours (the attacker's brown, the defender's green) under their labels and dark wells for their lists, the red front line between them, the province's buildings as zebra rows of ten-cell wells, their keys (`GFX_provinceview_*`, also the statistics' icons) dark red with a red edge and their signs light, so that one that cannot be built, which the game draws grey, stands apart as the original's khaki did, the retreat key iron - and a red seam along the edge that meets the map; a battle's photo band is kept, cold and dark. Their texts are in the light faces made for them (`bi_btl`, `bi_btl_b`, `bi_btl_n`, `bi_btl_t`), the close keys iron. The pictures are in `interface/bi_battle.gfx`. Under OpenHOI3 both rise from the foot as they come and sink back as they go. The battle sounds, which play one after another while a battle's window is up, are 20 dB quieter (`volume = 80` in `interface/sound.sfx`, the original's own key, so the original plays them quieter too). Made by `make_battle_screens.py` of the art scripts.
+
+The battles' sounds are quieter, in the original too (2026-12-18, the user's word; evened 2026-12-20): every land,
+naval and air combat sound and the bombing sounds of `interface/sound.sfx` carry `volume = 80`, the loudest bombing
+sound (`bomb_1`) `volume = 75`, where the base game's file gives none and so plays them at 100. `volume` is a key of
+the original's own reader of the file, so the original plays them quieter by the same amounts - a deliberate change
+heard in both engines, not one of OpenHOI3 alone; taking the lines out restores the base game's loudness.
 
 The main menu's foot bar has two sections of its own under OpenHOI3 (`interface/openhoi/mainmenu.gui`, `make_menu_sides.py`): on the left, a section that continues the newest save - the player's flag, CONTINUE LAST SAVE small above the country's name and the save's date, the whole section one key that plays the save at once - shown only where there is one; on the right, Credits, which rolls the credits over the menu itself and becomes Hide credits while they roll (their lines in the readable face, their headings in red mono capitals). Both are recesses cut deeper into the bar - darker, soft-edged, no border - their words in quieter greys of their own fonts (`bi_side_*`), so they stay behind the four entries; under the pointer a recess lifts a shade. Both rise with the bar after the four entries.
 
@@ -797,6 +818,21 @@ in no province. Not carried over: the Auto boxes.
   and `tradeai.lua` over `interface/openhoi/tradeai.gui`, opened by "Trade AI" under it on the production
   screen, with `script/openhoi/nativeform.lua` the form they share. They are no longer in the utility's menu on OpenHOI3.
   The rules are OpenHOI3's `docs/mechanics/nativepages.md`.
+- **The tutorial, and the welcome.** In an enhanced game the help that the original shows as a chain of events - the
+  Introduction/Help events of `events/IntroduceFeatures.txt`, 59999 and 59998 and the topics they open - is a window
+  of its own: `script/openhoi/windows/bice/tutorial.lua` reads each topic's text (its event's `EVTDESC`) and picture,
+  its title by `OPENHOI_BICE_TUT_<id>` of `localisation/openhoi/bice.csv`, and `interface/openhoi/scenes/bice_tutorial.tscn`
+  draws them - the topics down the left, the chosen one at the right with its picture; Escape or the close key shuts
+  it. It is opened by the tutorial key (a mortarboard) at the right end of BlackICE's readouts on the top bar's rail.
+  A new game greets the player with `events/openhoi_welcome.txt` (59990, triggered only; its picture
+  `gfx/pictures/events/openhoi_welcome.tga`, the old main menu's photograph, read by OpenHOI3 alone), which OpenHOI3
+  fires once the camera has come down on the map: `opening_event = 59990` in `interface/openhoi/frontend.txt`'s
+  `game_start`. Its text points a newcomer at the tutorial key. With them the help events are left out of an enhanced
+  game: `Introduction_event_game_start` and `Introduction_event` of `decisions/OMG_Decisions.txt` and the covert
+  operation `show_intro_help_event` of `common/covert_ops.txt` are gated with `NOT = { has_global_flag =
+  openhoi_enhanced }`, and so is `new_utility_event_game_start`, whose event 1312 tells the player to press Insert for
+  the utility, which is the BICE screen (F9) here. The original sees none of this: the welcome is never fired there,
+  the global flag never set, and the help events come as before.
 - **Built-in elements.** A `.gui` file of `interface/openhoi/` may give an icon or a button
   `built_in = { style = panel size = { x = 300 y = 120 } color = { r = 0 g = 255 b = 0 } }` in place of a
   `spriteType`: OpenHOI3 paints it, with no texture and no `.gfx` entry. The styles are `flat`, `panel`, `button`,

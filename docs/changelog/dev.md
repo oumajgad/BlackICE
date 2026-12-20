@@ -11,6 +11,11 @@ line is added to it, is in [README.md](README.md).
 
 - New leader trait Artillery Specialist: OpenHOI3 gives divisions with artillery more combined arms bonus, and it is earned in combined arms battles with medium or heavy artillery
 
+#### GUI/GFX
+
+- A new look for the interface, dark iron with red seams, from the main menu to the top bar and the country screens
+- OpenHOI3: a new game opens with a welcome, and a tutorial window on the top bar holds the mod's help topics
+
 ### Changed
 
 #### General
@@ -37,6 +42,7 @@ line is added to it, is in [README.md](README.md).
 #### Models/Graphics/Sounds
 
 - 1,359 American generals now show their real photograph instead of the Army or Air Force emblem
+- Battle and bombing sounds are quieter
 
 ### Fixed
 
