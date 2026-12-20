@@ -8,11 +8,153 @@
 # halves have them (combat_side_l and combat_side_r), so the picture stands beside the arrow between the two tactics
 # (combat_attack_indicator) as on land, with the land background's plate behind the name in the sea's blue
 # (openhoi_tactic_plate, interface/openhoi_naval_tactics.gfx); the leader's portrait and name where the land halves have
-# them; and the number of ships and their list moved down by 102 to make room, the list 102 shorter. tactic_name is the side's tactic by its name (localisation/openhoi/naval_tactics.csv), its tooltip what
+# them; the flags moved right to line up with the battle's bar at the top (combat_progress), and each side's positioning
+# between its flag and the middle; and the number of ships and their list moved down by 102 to make room, the list 102
+# shorter.
+#
+# The battle window itself (combat, interface/combat.gui) is copied here whole for one change: its background at sea is
+# GFX_openhoi_combat_naval_bg (interface/openhoi_naval_tactics.gfx), the original's picture with the frames of the top
+# band moved to where the flags and the leaders' portraits now stand. tactic_name is the side's tactic by its name (localisation/openhoi/naval_tactics.csv), its tooltip what
 # the tactic does and what counters it; tactic_picture is gfx/pictures/tactics/ and the tactic's picture.
 #
 # Without this file the original's halves are drawn and the tactics are fought by and not shown.
 guiTypes = {
+	# COMBAT #
+	windowType = {
+		name = "combat"
+		backGround=""
+		position = { x=0 y=-787 }
+		size = { x=600 y=800 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder= ""
+		verticalBorder= ""
+		fullScreen = no
+		orientation = "LOWER_LEFT"
+
+		iconType = {
+			name ="left_pos"
+			spriteType = "GFX_unit_types_strip"
+			position = { x= -2 y = 200 }
+			orientation = "UPPER_LEFT"
+		}
+		iconType = {
+			name ="right_pos"
+			spriteType = "GFX_unit_types_strip"
+			position = { x= 198 y = 200 }
+			orientation = "UPPER_LEFT"
+		}
+		iconType = {
+			name ="combat_bg"
+			spriteType = "GFX_combat_bg"
+			position = { x= 0 y = 87 }
+			orientation = "UPPER_LEFT"
+		}
+		iconType = {
+			name ="combat_terrain"
+			spriteType = "GFX_terrainimg_plains"
+			position = { x= 126 y = 155 }
+			orientation = "UPPER_LEFT"
+			scale = 0.5
+		}
+		iconType = {
+			name ="combat_terrain_frame"
+			spriteType = "GFX_combat_terrain_frame"
+			position = { x= 122 y = 152 }
+			orientation = "UPPER_LEFT"
+		}
+		textBoxType = {
+			name = "combat_width"
+			position = { x = 4 y = 349 }
+			textureFile = ""
+			font = "Arial14"
+			borderSize = {x = 4 y = 4}
+			text = ""
+			maxWidth = 365
+			maxHeight = 32
+			format = centre
+		}
+		iconType = {
+			name ="combat_width_icon"
+			spriteType = "GFX_icon_cw"
+			position = { x= 175 y = 362 }
+			orientation = "UPPER_LEFT"
+		}
+		iconType = {
+			name ="combat_attack_indicator"
+			spriteType = "GFX_combat_attack_indicator"
+			position = { x= 163 y = 305 }
+		}
+		# NAVAL/AIR BG #
+		iconType = {
+			name ="combat_naval_bg"
+			spriteType = "GFX_openhoi_combat_naval_bg"
+			position = { x= 0 y = 87 }
+			orientation = "UPPER_LEFT"
+		}
+		iconType = {
+			name ="combat_air_bg"
+			spriteType = "GFX_combat_air_bg"
+			position = { x= 0 y = 87 }
+			orientation = "UPPER_LEFT"
+		}
+		# Combat modifiers
+		OverlappingElementsBoxType = {
+			name = "combat_modifiers"
+			position = { x = 0 y = 235 }
+			size = { x=370 y= 32 }
+			orientation = "UPPER_LEFT"
+			format = centre
+			spacing = 1
+		}
+		# Buttons #
+		guiButtonType = {
+			name = "closebutton"
+			position = { x = 342 y = -687 }
+			quadTextureSprite ="GFX_combat_close"
+			tooltip = ""
+			tooltipText =""
+			delayedTooltipText = ""
+			buttonText = " "
+			buttonFont = "Arial12"
+			orientation = "LOWER_LEFT"
+			shortcut = "ESCAPE"
+			clicksound = close_window
+		}
+		guiButtonType = {
+			name = "retreat_button"
+			position = { x = 0 y = -683 }
+			quadTextureSprite ="GFX_combat_retreat"
+			tooltip = ""
+			tooltipText =""
+			delayedTooltipText = ""
+			buttonText = ""
+			buttonFont = "Arial12"
+			orientation = "LOWER_LEFT"
+			shortcut = "R"
+			clicksound = close_window
+		}
+		iconType = {
+			name ="combat_progress"
+			spriteType = "combat_progress"
+			position = { x= 60 y = 138 }
+			orientation = "UPPER_LEFT"
+		}
+		textBoxType = {
+			name = "label_battlename"
+			position = { x = 33 y = 115 }
+			textureFile = ""
+			font = "Arial14_black"
+			borderSize = {x = 4 y = 4}
+			text = ""
+			maxWidth = 305
+			maxHeight = 24
+			fixedsize = yes
+			format = centre
+		}
+	}
+
+
 	# NAVAL COMBAT LEFT #
 	windowType = {
 		name = "naval_l_combat_side"
@@ -72,7 +214,7 @@ guiTypes = {
 		iconType = {
 			name ="shield"
 			spriteType = "GFX_thinshield"
-			position = { x= 20 y = -39 }
+			position = { x= 55 y = -39 }
 			orientation = "UPPER_LEFT"
 			rotation = -1.5708
 		}
@@ -96,7 +238,7 @@ guiTypes = {
 		}
 		textBoxType = {
 			name = "positioning"
-			position = { x = 80 y = -5 }
+			position = { x = 72 y = -5 }
 			textureFile = ""
 			font = "Arial12"
 			borderSize = {x = 0 y = 0}
@@ -167,7 +309,7 @@ guiTypes = {
 		iconType = {
 			name ="shield"
 			spriteType = "GFX_thinshield"
-			position = { x= 20 y = -39 }
+			position = { x= 57 y = -39 }
 			orientation = "UPPER_LEFT"
 			rotation = -1.5708
 		}
@@ -191,7 +333,7 @@ guiTypes = {
 		}
 		textBoxType = {
 			name = "positioning"
-			position = { x = 80 y = -5 }
+			position = { x = -52 y = -5 }
 			textureFile = ""
 			font = "Arial12"
 			borderSize = {x = 0 y = 0}
