@@ -451,18 +451,21 @@ func _draw():
 		0:
 			_counter(c, ink, lit, drawn)
 		1:
-			var spread := 3.0 + 3.0 * lit
-			_counter(c + Vector2(-2.0, -2.0) * spread, ink.darkened(0.45), 0.0, 1.0, false)
-			_counter(c + Vector2(-1.0, -1.0) * spread, ink.darkened(0.25), 0.0, 1.0, false)
-			_counter(c, ink, lit, 1.0)
+			var spread := 5.0 + 3.0 * lit
+			# A stack: each counter solid, so it hides those behind it.
+			_counter(c + Vector2(-2.0, -2.0) * spread, ink.darkened(0.45), 0.0, 1.0, false, true)
+			_counter(c + Vector2(-1.0, -1.0) * spread, ink.darkened(0.25), 0.0, 1.0, false, true)
+			_counter(c, ink, lit, 1.0, true, true)
 		2:
 			_gear(c, ink)
 		3:
 			_flag(c, ink)
 
-func _counter(at: Vector2, ink: Color, fill: float, progress: float, size_mark := true):
+func _counter(at: Vector2, ink: Color, fill: float, progress: float, size_mark := true, solid := false):
 	var half := Vector2(30.0, 19.0)
 	var box := Rect2(at - half + Vector2(0, 6), half * 2.0)
+	if solid:
+		draw_rect(box.grow(2.0), Color(0.045, 0.047, 0.053))
 	# A solid ground under the marks, as a stencil's paint, reddening as its section lifts.
 	draw_rect(box, Color(ink.r, ink.g, ink.b, 0.16).lerp(Color(RED.r * 0.6, RED.g * 0.6, RED.b * 0.6, 0.7), fill))
 	draw_rect(box, ink, false, 4.0)
