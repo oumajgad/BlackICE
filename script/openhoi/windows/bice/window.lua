@@ -1,4 +1,4 @@
--- The BlackICE window, opened from the top bar's BICE key: the strategic resources and their sales, the resource
+-- The BlackICE screen, opened from the BICE tab after the country screens' tabs: the strategic resources and their sales, the resource
 -- conversion, the strategic trades and the market, and the puppets' production focus. Drawn by
 -- interface/openhoi/scenes/bice_window.tscn (OpenHOI3's docs/mechanics/nativepages.md, section 7). Every change is the
 -- mod's own data function, the same the Insert key's pages call.
@@ -11,6 +11,9 @@ local market = nil
 return {
 	title = 'OPENHOI_BICE_WINDOW',
 	window = 'openhoi_bice_window',
+	-- A screen of its own among the country screens, after the six (OpenHOI3's nativepages.md, section 8): made,
+	-- opened, shut and layered as they are; the BICE tab opens it.
+	screen = 'bice',
 	Collect = function(player)
 		local shown = { market_key = market or '' }
 		local res = Bice.Ask('StratResources', 'Collect')
