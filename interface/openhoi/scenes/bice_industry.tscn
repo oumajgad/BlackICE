@@ -372,10 +372,9 @@ func _ready():
 
 func openhoi_page(d):
 	data = d if d is Dictionary else {}
-	if not data.has('market_key'):
-		return
-	if market_choice == '':
+	if market_choice == '' and data.has('market_key'):
 		market_choice = String(data.get('market_key', ''))
+	# Drawn again at once with what was handed: a readout changes as the game does, not as the pointer passes.
 	queue_redraw()
 
 func _notification(what):
@@ -670,31 +669,50 @@ func _draw_hud():
 	_emblem(k.get_center(), 1.0, tk)
 	_hit(kr, 'bice', '', words['OPENHOI_BICE_KEY_TIP'])
 
-# BlackICE's emblem, after the mod's own: a red frame of two brackets, an eagle with its wings spread over it, ICE
-# across its foot - drawn, so it stays sharp at every size.
+# BlackICE's emblem, after the mod's own logo: two thick red square brackets framing it, their inner ends turned down
+# at the top and up at the foot; an eagle's head at the top's middle, its wings spread as bands of feathers running out
+# past the frame on both sides; Black across the wings and ICE large under them. Drawn, so it stays sharp at every
+# size; in the dark UI the mod's black lines are light. s is its size, 1 for a key of 40.
 func _emblem(c: Vector2, s: float, t: float):
 	var red := RED.lerp(LIT, t)
-	# The frame: a bracket either side, its ends turned in.
+	var ink := Color(0.88, 0.88, 0.9).lerp(WHITE, t)
+	var u := s
+	# The brackets: outer upright, a bar along the top and the foot, the bar's inner end turned in.
 	for side in [-1.0, 1.0]:
 		var sd: float = side
-		var bx := c.x + sd * 15.0 * s
-		draw_rect(Rect2(Vector2(bx - 2.0 * s, c.y - 16.0 * s), Vector2(4.0 * s, 32.0 * s)), red)
-		for yy in [-16.0, 13.0]:
-			var y0: float = yy
-			draw_rect(Rect2(Vector2(min(bx, bx - sd * 6.0 * s) - (0.0 if sd < 0.0 else 0.0), c.y + y0 * s), Vector2(6.0 * s + 2.0 * s, 3.0 * s)), red)
-	# The eagle: its wings in fanned feathers, a body and a head turned to the left.
-	var ink := REST.lerp(WHITE, 0.3 + 0.7 * t)
+		var outer := c.x + sd * 19.0 * u
+		var inner := c.x + sd * 8.5 * u
+		var lo: float = min(outer, inner)
+		var hi: float = max(outer, inner)
+		draw_rect(Rect2(Vector2(min(outer, outer - sd * 5.0 * u), c.y - 19.0 * u), Vector2(5.0 * u, 38.0 * u)), red)
+		draw_rect(Rect2(Vector2(lo, c.y - 19.0 * u), Vector2(hi - lo, 5.0 * u)), red)
+		draw_rect(Rect2(Vector2(lo, c.y + 14.0 * u), Vector2(hi - lo, 5.0 * u)), red)
+		var tip: float = inner - (0.0 if sd < 0.0 else 3.0 * u)
+		draw_rect(Rect2(Vector2(tip, c.y - 19.0 * u), Vector2(3.0 * u, 8.0 * u)), red)
+		draw_rect(Rect2(Vector2(tip, c.y + 11.0 * u), Vector2(3.0 * u, 8.0 * u)), red)
+	# The wings: bands of feathers from the body out past the frame, the upper ones longest, each a little lower outward.
 	for side in [-1.0, 1.0]:
 		var sd2: float = side
 		for i in range(4):
-			var from := c + Vector2(sd2 * 2.5 * s, (-6.0 + i * 2.2) * s)
-			var to := c + Vector2(sd2 * (13.0 - i * 1.2) * s, (-11.0 + i * 3.6) * s)
-			draw_line(from, to, ink, 1.6 * s)
-	draw_rect(Rect2(c + Vector2(-2.0, -7.0) * s, Vector2(4.0, 10.0) * s), ink)
-	draw_circle(c + Vector2(0.0, -10.0) * s, 2.6 * s, ink)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-2.0, -10.5) * s, c + Vector2(-5.5, -9.0) * s, c + Vector2(-2.0, -8.5) * s]), ink)
-	# ICE across its foot.
-	_text(stencil, 'ICE', Vector2(c.x, c.y + 12.0 * s), int(10.0 * s), WHITE, 0.5, 1)
+			var y: float = c.y + (-9.5 + i * 3.0) * u
+			var reach: float = (23.0 - i * 2.2) * u
+			var from := Vector2(c.x + sd2 * 3.5 * u, y)
+			var to := Vector2(c.x + sd2 * reach, y + 1.2 * u)
+			draw_line(from, to, Color(0, 0, 0, 0.55), 2.6 * u)
+			draw_line(from, to, ink, 1.4 * u)
+	# The head, turned to the left, its beak hooked: over the wings' root at the top.
+	var head := PackedVector2Array([c + Vector2(2.6, -17.0) * u, c + Vector2(3.4, -12.0) * u, c + Vector2(2.4, -8.5) * u,
+		c + Vector2(-1.8, -8.0) * u, c + Vector2(-2.6, -11.2) * u, c + Vector2(-5.6, -11.4) * u, c + Vector2(-4.4, -13.0) * u,
+		c + Vector2(-2.2, -13.4) * u, c + Vector2(-1.0, -16.6) * u])
+	draw_colored_polygon(head, ink)
+	draw_circle(c + Vector2(-0.6, -14.2) * u, 0.8 * u, Color(0.05, 0.05, 0.06))
+	# Black across the wings where there is room for it to be read, and ICE large under them.
+	if u >= 1.35:
+		_text(stencil, 'Black', Vector2(c.x, c.y - 0.5 * u), int(7.0 * u), Color(0.05, 0.05, 0.06), 0.0, 1)
+		_text(stencil, 'Black', Vector2(c.x, c.y - 1.5 * u), int(7.0 * u), ink, 0.0, 1)
+	var px := int(12.5 * u)
+	_text(stencil, 'ICE', Vector2(c.x + 0.6 * u, c.y + 12.0 * u), px, Color(0.05, 0.05, 0.06), 0.5 * u, 1)
+	_text(stencil, 'ICE', Vector2(c.x, c.y + 11.0 * u), px, WHITE, 0.5 * u, 1)
 
 # A large figure shortened: 16827.5 as 16.8K.
 func _short(v: float) -> String:
@@ -860,9 +878,9 @@ func _draw_window():
 	draw_colored_polygon(_cut(Rect2(b.position + Vector2(0, 8), b.size), 16.0), Color(0, 0, 0, 0.5))
 	draw_colored_polygon(_cut(b, 16.0), Color(0.035, 0.036, 0.042, 0.97))
 	draw_rect(Rect2(b.position, Vector2(b.size.x, 2.0)), Color(RED, 0.9))
-	_emblem(b.position + Vector2(34.0, 44.0), 1.4, 0.0)
-	_text(mono, String(words.get('OPENHOI_LOBBY_BLACK_ICE', 'Black Ice')).to_upper(), Vector2(b.position.x + 62.0, b.position.y + 26.0), 9, DIM, 3.0)
-	_text(stencil, words['OPENHOI_BICE_TITLE'].to_upper(), Vector2(b.position.x + 62.0, b.position.y + 58.0), 34, WHITE, 2.0)
+	_emblem(b.position + Vector2(40.0, 48.0), 1.6, 0.0)
+	_text(mono, String(words.get('OPENHOI_LOBBY_BLACK_ICE', 'Black Ice')).to_upper(), Vector2(b.position.x + 82.0, b.position.y + 26.0), 9, DIM, 3.0)
+	_text(stencil, words['OPENHOI_BICE_TITLE'].to_upper(), Vector2(b.position.x + 82.0, b.position.y + 58.0), 34, WHITE, 2.0)
 	# The tabs.
 	var tx := b.position.x + 420.0
 	for i in range(TABS.size()):
