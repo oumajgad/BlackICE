@@ -109,6 +109,7 @@ func _ready():
 	right_face.draw.connect(_draw_right)
 	$frontend_selected_scenario_bg/head_face.draw.connect(_draw_head)
 	$bi_lobby_majors/majors_face.draw.connect(_draw_majors)
+	$save_loading.draw.connect(_draw_save_loading)
 	# Played once unheard as the scene is made: a sound's first playback holds the frame for a moment.
 	for player in [lift_sound, thunder]:
 		if player.stream != null:
@@ -139,6 +140,7 @@ func _process(delta):
 	else:
 		_leave(delta)
 	_standards(delta)
+	_follow_save_loading(delta)
 	var veil: ColorRect = $veil
 	veil.material.set_shader_parameter('size', size)
 	$embers_left.position = Vector2(LEFT_W + 50.0, size.y + 6.0)
@@ -420,6 +422,68 @@ func _make_plates(lobby):
 
 # Each major nation a plate of iron like the keys: its flag in a dark well at its head, its tag in stencil under it;
 # lifting and warming under the pointer over a red lamp, the chosen one lit along its foot.
+# A save being read (the lobby's LoadingSave(), asked a few times a second): the map veiled and a plate over it naming
+# the save, segments running along its well, until the save is shown.
+var save_loading := ''
+var save_a := 0.0
+var save_t := -1.0
+var save_asked := 0.0
+
+func _follow_save_loading(delta: float):
+	save_asked -= delta
+	if save_asked <= 0.0:
+		save_asked = 0.1
+		var lobby = window.get_parent()
+		if lobby != null and lobby.has_method('LoadingSave'):
+			var named: String = lobby.LoadingSave()
+			if named != '':
+				save_loading = named.to_upper()
+				if save_t < 0.0:
+					save_t = 0.0
+			else:
+				save_t = -1.0
+	var want := 1.0 if save_t >= 0.0 and save_loading != '' else 0.0
+	save_a = move_toward(save_a, want, delta * (4.0 if want > 0.0 else 2.2))
+	if want > 0.0:
+		save_t += minf(delta, 0.05)
+	var face: Control = $save_loading
+	face.visible = save_a > 0.0
+	if face.visible:
+		face.queue_redraw()
+
+func _draw_save_loading():
+	var face: Control = $save_loading
+	var a := save_a * save_a * (3.0 - 2.0 * save_a)
+	var left := LEFT_W
+	var right := size.x - RIGHT_W
+	face.draw_rect(Rect2(left, 0, right - left, size.y), Color(0.0, 0.0, 0.01, 0.5 * a))
+	var w := 560.0
+	var h := 118.0
+	var at := Vector2(round((left + right - w) * 0.5), round(size.y * 0.5 - h * 0.5) + 14.0 * (1.0 - a))
+	face.draw_rect(Rect2(at + Vector2(-14, -14), Vector2(w + 28, h + 28)), Color(0, 0, 0, 0.25 * a))
+	face.draw_rect(Rect2(at, Vector2(w, h)), Color(0.062, 0.064, 0.072, 0.96 * a))
+	face.draw_rect(Rect2(at, Vector2(w, 1.5)), Color(RED, a))
+	face.draw_rect(Rect2(at + Vector2(18, 22), Vector2(3, 46)), Color(RED, a))
+	var k := 'LOADING SAVE'
+	var x := at.x + 34.0
+	for i in k.length():
+		var c := k.substr(i, 1)
+		face.draw_string(mono, Vector2(x, at.y + 34), c, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(DIM, a))
+		x += mono.get_string_size(c, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 2.2
+	var dots: String = ['', '.', '..', '...'][int(save_t * 2.6) % 4]
+	face.draw_string(mono, Vector2(at.x + 34, at.y + 62), save_loading + dots, HORIZONTAL_ALIGNMENT_LEFT, w - 60.0, 19, Color(WHITE, a))
+	var well := Rect2(at.x + 18, at.y + 80, w - 36, 22)
+	face.draw_rect(well, Color(0.012, 0.012, 0.016, 0.92 * a))
+	var n := 28
+	var gap := 4.0
+	var sw := (well.size.x - 12.0 - gap * (n - 1)) / n
+	var head := fmod(save_t * 14.0, float(n + 8)) - 4.0
+	for i in n:
+		var d := absf(float(i) - head)
+		var hot := clampf(1.0 - d / 4.0, 0.0, 1.0)
+		var col := Color(0.16, 0.165, 0.18).lerp(LIT, hot)
+		face.draw_rect(Rect2(well.position.x + 6.0 + i * (sw + gap), well.position.y + 6.0, sw, 10.0), Color(col, a))
+
 func _draw_majors():
 	var f: Control = $bi_lobby_majors/majors_face
 	for i in plates.size():
@@ -846,6 +910,16 @@ mouse_filter = 2
 
 [node name="veil" type="ColorRect" parent="."]
 material = SubResource("Material_veil")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="save_loading" type="Control" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
