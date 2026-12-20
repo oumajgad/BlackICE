@@ -27,6 +27,38 @@ tab and uploads the exe as the run's artifact. It takes a version, which engine
 to ship (`auto`, `named` or `latest`; see *The OpenHOI3 engine* below) and a
 "bundle the runtimes" tickbox. See the [root README](../README.md).
 
+### Publishing a release
+
+**Push a tag `v<version>` and the same action builds that version and publishes
+it**: the tag `v16.1` builds `BlackICE 16.1 Setup.exe` - the `v` is the tag's
+alone, the version is `16.1` - on the engine the mod names, with the runtimes,
+and makes the release *BlackICE 16.1* of the tag on GitHub with the installer
+attached. GitHub writes the file's name with dots for its spaces,
+`BlackICE.16.1.Setup.exe`.
+
+```
+git tag v16.1
+git push origin v16.1
+```
+
+- **The release's notes are written by `installer/releaseNotes.py`**: how to
+  install, the *Highlights* of `docs/changelog/16.1.md` with a link to the whole
+  file, the OpenHOI3 engine shipped with the link to its source - which the GPL
+  asks of whoever ships it - and the installer's SHA-256. `python
+  installer/releaseNotes.py 16.1` prints them.
+- **A release wants its changelog.** Before anything is built the action runs
+  `releaseNotes.py 16.1 --check` and stops where `docs/changelog/16.1.md` is not
+  there or its heading has no day ([docs/changelog/README.md](../docs/changelog/README.md),
+  *Releasing a version*). The engine the mod names has to be released too:
+  `fetchEngine.py` stops where it is not.
+- **A tag with anything after the number is a test build**: `v16.1rc1` builds
+  `BlackICE 16.1rc1 Setup.exe` and publishes it as a pre-release, asked nothing of
+  the changelog. It ships the engine the mod names, like a release; a candidate
+  on an engine not yet released is built by hand, with `engine` set to `latest`.
+- **A run of the tag again replaces the installer** of the release that is
+  there and leaves its notes as they are, so notes edited on GitHub stay.
+- **Started by hand the action publishes nothing**, whatever version it is given.
+
 ### Requirements
 
 | Tool | Why | Where |
@@ -421,6 +453,7 @@ installer/
     antivirus.iss     the antivirus warning, and the check BiceLib.dll survived
   fetchRedists.py     downloads the Microsoft runtimes
   fetchEngine.py      downloads the OpenHOI3 engine and launcher: the release the mod names, or the newest build
+  releaseNotes.py     the notes of a release on GitHub, and the check that a version's changelog is ready for one
   buildInstaller.py   stamps the version, runs ISCC
   redist/             gitignored, filled by fetchRedists.py
   openhoi/            gitignored, filled by fetchEngine.py: engine/ and launcher/

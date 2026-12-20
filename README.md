@@ -71,5 +71,12 @@ shortcuts: one that starts the mod on OpenHOI3, one on the original game.
 
 To build one locally instead, see [installer/README.md](installer/README.md).
 
+### How a release is made
+Pushing a tag `v<version>` runs the same action for that version and publishes
+the installer as the tag's release on GitHub: the tag `v16.1` gives the release
+*BlackICE 16.1* with `BlackICE 16.1 Setup.exe`. The version's changelog has to
+be written first. [installer/README.md](installer/README.md), *Publishing a
+release*, has the steps.
+
 ### Where to get older versions?
 Versions from 10.33 onwards can be downloaded from my ([@Dsafe1](https://github.com/Dsafe1)) [GoogleDrive](https://drive.google.com/drive/folders/17b5sYNkG1sfR8vqJHtatweoxQaWM4icy?usp=drive_link)
