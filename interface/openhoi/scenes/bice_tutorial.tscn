@@ -1305,14 +1305,29 @@ func _tut_body(b: Rect2) -> float:
 		ly += 38.0
 	draw_rect(Rect2(tx, ly - 18.0, minf(room, 220.0), 2.0), RED)
 	y = maxf(y + (236.0 if tex != null else 0.0), ly) + 30.0
+	# A blank line parts paragraphs; a line starting '- ' is a list item, marked and hung; a short line ending ':' heads
+	# what follows, in the mono capitals of the screens' section heads.
 	for para in String(tp.get('text', '')).split(char(10)):
 		var plain := _plain(para).strip_edges()
 		if plain == '':
-			y += 12.0
+			y += 14.0
 			continue
-		for line in _wrap(text_font, plain, b.size.x - 8.0, 19):
-			_text(text_font, line, Vector2(b.position.x, y + 18.0), 19, REST)
+		if plain.ends_with(':') and plain.length() <= 48 and not plain.begins_with('- '):
+			y += 6.0
+			draw_rect(Rect2(b.position.x, y + 6.0, 3.0, 16.0), RED)
+			_text(mono, plain.trim_suffix(':').to_upper(), Vector2(b.position.x + 12.0, y + 19.0), 12, MID, 2.0)
+			y += 30.0
+			continue
+		var item := plain.begins_with('- ')
+		var ind := 22.0 if item else 0.0
+		if item:
+			plain = plain.substr(2).strip_edges()
+			draw_rect(Rect2(b.position.x + 4.0, y + 11.0, 6.0, 6.0), Color(LIT, 0.85))
+		for line in _wrap(text_font, plain, b.size.x - 8.0 - ind, 19):
+			_text(text_font, line, Vector2(b.position.x + ind, y + 18.0), 19, REST)
 			y += 28.0
+		if item:
+			y += 4.0
 	return y - b.position.y + 24.0
 
 # ------------------------------------------------------------------------------------------- the BICE screen's help
@@ -3040,14 +3055,29 @@ func _tut_body(b: Rect2) -> float:
 		ly += 38.0
 	draw_rect(Rect2(tx, ly - 18.0, minf(room, 220.0), 2.0), RED)
 	y = maxf(y + (236.0 if tex != null else 0.0), ly) + 30.0
+	# A blank line parts paragraphs; a line starting '- ' is a list item, marked and hung; a short line ending ':' heads
+	# what follows, in the mono capitals of the screens' section heads.
 	for para in String(tp.get('text', '')).split(char(10)):
 		var plain := _plain(para).strip_edges()
 		if plain == '':
-			y += 12.0
+			y += 14.0
 			continue
-		for line in _wrap(text_font, plain, b.size.x - 8.0, 19):
-			_text(text_font, line, Vector2(b.position.x, y + 18.0), 19, REST)
+		if plain.ends_with(':') and plain.length() <= 48 and not plain.begins_with('- '):
+			y += 6.0
+			draw_rect(Rect2(b.position.x, y + 6.0, 3.0, 16.0), RED)
+			_text(mono, plain.trim_suffix(':').to_upper(), Vector2(b.position.x + 12.0, y + 19.0), 12, MID, 2.0)
+			y += 30.0
+			continue
+		var item := plain.begins_with('- ')
+		var ind := 22.0 if item else 0.0
+		if item:
+			plain = plain.substr(2).strip_edges()
+			draw_rect(Rect2(b.position.x + 4.0, y + 11.0, 6.0, 6.0), Color(LIT, 0.85))
+		for line in _wrap(text_font, plain, b.size.x - 8.0 - ind, 19):
+			_text(text_font, line, Vector2(b.position.x + ind, y + 18.0), 19, REST)
 			y += 28.0
+		if item:
+			y += 4.0
 	return y - b.position.y + 24.0
 
 # ------------------------------------------------------------------------------------------- the BICE screen's help
