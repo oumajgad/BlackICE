@@ -10,6 +10,8 @@ line is added to it, is in [README.md](README.md).
 #### Utility
 
 - OpenHOI3: the OOB Browser has a "Move to" button that centres the map on the chosen unit
+- OpenHOI3: the Options' Game tab can put message popups on the left of the screen or in the middle, as it can event windows
+- OpenHOI3: a Memory page under Debug shows what the game holds in memory and writes a memory report to send with the log
 
 ### Changed
 
