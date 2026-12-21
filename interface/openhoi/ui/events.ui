@@ -1,0 +1,378 @@
+# The event windows (interface/eventwindow.gui, event_province_window.gui) and the message popups (eu3dialog.gui's DefaultPopup
+# and CombatStartPopup) as cards of two decks: the events', and the messages'. The top card is read and answered; those
+# under it show a strip each, and come up when it is pressed. A card answered is stamped shut on the option taken; the key
+# at its upper right, with the count of the deck on it, puts it at the back. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md,
+# sections 11.8 and 14).
+
+# ---- how a card moves ----------------------------------------------------------------------------------------------
+
+animation = {
+	name = card_in
+	kind = together
+	fade = { time = 0.26 ease = out_cubic }
+	scale = { from = 0.97 time = 0.26 ease = out_cubic }
+	rise = { from = 22 time = 0.26 ease = out_cubic }
+}
+
+# Thrown at the player for a moment under a hot light, then shut into a glowing line through what was pressed.
+animation = {
+	name = event_out
+	kind = together
+	sound = "sound/openhoi/ev_seal.wav"  volume = 0.7
+	flash = { colour = "#FF9E8552" time = 0.27 ease = in_quad }
+	sequence = {
+		scale = { from = 1 to = 1.035 time = 0.07 ease = out_quad }
+		shut = { about = chosen time = 0.2 ease = in_cubic width = 3 colour = "#FF8C6B" glow = 16 light = "alpha(@colour.lit, 0.22)" }
+		fade = { time = 0.16 ease = out_quad }
+	}
+}
+animation = {
+	name = popup_out
+	kind = together
+	sound = "sound/openhoi/ev_seal.wav"  volume = 0.7
+	flash = { colour = "#FF9E8552" time = 0.27 ease = in_quad }
+	sequence = {
+		scale = { from = 1 to = 1.035 time = 0.07 ease = out_quad }
+		shut = { about = keys time = 0.2 ease = in_cubic width = 3 colour = "#FF8C6B" glow = 16 light = "alpha(@colour.lit, 0.22)" }
+		fade = { time = 0.16 ease = out_quad }
+	}
+}
+
+# Opened out of the strip it was as it comes to the top; sunk and darkened before it goes to the back.
+animation = { name = card_raised kind = reveal from = strip time = 0.34 ease = out_cubic colour = @colour.event_fog }
+animation = {
+	name = card_back
+	kind = together
+	sound = "sound/openhoi/ev_shuffle.wav"  volume = 0.56
+	slide = { from = { 0 0 } to = { 0 34 } time = 0.16 ease = in_cubic }
+	shade = { to = 0.4 time = 0.16 ease = in_cubic }
+}
+
+# ---- the looks -----------------------------------------------------------------------------------------------------
+
+style = {
+	name = "event_card"
+	shape = { cut = { lower_right = 22 } }
+	layers = {
+		under = { kind = shadow offset = { 8 16 } blur = 44 colour = "#000000B3" }
+		body  = { kind = fill colour = @colour.event }
+		top   = { kind = line side = top width = 3 colour = @colour.accent }
+		shine = { kind = line side = top width = 1 inset = 3 colour = @colour.hairline }
+	}
+}
+style = {
+	name = "event_light"
+	layers = { body = { kind = fill gradient = { from = "#FFFFFF09" to = "#FFFFFF00" } } }
+}
+
+# What shows of a card under others.
+style = {
+	name = "event_strip"
+	shape = { cut = { lower_right = 22 } }
+	layers = {
+		under = { kind = shadow offset = { 0 6 } blur = 18 colour = "#00000080" }
+		body  = { kind = fill colour = @colour.event_under }
+		top   = { kind = line side = top width = 2 colour = "alpha(@colour.accent, 0.8)" }
+		shine = { kind = line side = top width = 1 inset = 2 colour = "#FFFFFF12" }
+	}
+	hover = { body = { colour = "#1A1514FC" } top = { colour = @colour.lit } }
+	transition = @motion.state
+}
+style = {
+	name = "strip_mark"
+	layers = { body = { kind = fill colour = "alpha(@colour.accent, 0.8)" } }
+}
+
+# The deck's count and its key: a pile of cards, the front one lifted off it under the pointer.
+style = {
+	name = "deck_key"
+	shape = { cut = { lower_right = 5 } }
+	pad = { 0 8 }
+	text = { as = @text.deck_count align = right }
+	layers = {
+		body   = { kind = fill colour = "#29181600" }
+		behind = { kind = picture file = "gfx/openhoi/signs/cards_behind.png" fit = none at = { 0.3 0.5 } tint = @colour.rest }
+		front  = { kind = picture file = "gfx/openhoi/signs/cards_front.png" fit = none at = { 0.3 0.5 } tint = @colour.rest }
+		foot   = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { body = { colour = "#291816F2" } front = { at = { 0.36 0.2 } tint = @colour.white } behind = { tint = @colour.white } foot = { colour = @colour.lit } }
+	held = { front = { at = { 0.3 0.5 } } }
+	transition = @motion.state
+}
+
+# The event's photograph, filling its frame.
+style = {
+	name = "event_photo"
+	layers = {
+		mount = { kind = shadow spread = 1 colour = "#000000E6" }
+		photo = { kind = picture source = own fit = cover }
+	}
+}
+style = {
+	name = "photo_foot"
+	layers = { body = { kind = fill gradient = { from = "#0D0D0F00" to = "#0D0D0FBF" } } }
+}
+style = {
+	name = "photo_edge"
+	layers = { edge = { kind = line side = all width = 1 colour = "#FFFFFF1A" } }
+}
+
+# The text's well: black glass let into the card.
+style = {
+	name = "event_well"
+	shape = { cut = { lower_right = 10 } }
+	pad = { 13 18 }
+	layers = {
+		body = { kind = fill colour = @colour.text_well }
+		dusk = { kind = line side = top width = 1 colour = "#000000B3" }
+		foot = { kind = line side = bottom width = 1 colour = @colour.faint }
+	}
+}
+
+# An option: a wide key of iron, a lit bar at its left. For its first second it cannot be pressed, and a line fills along
+# its foot; once the event is answered the option taken stays lit and the rest go dim.
+style = {
+	name = "event_option"
+	shape = { cut = { lower_right = 8 } }
+	pad = { 12 20 12 26 }
+	text = { as = @text.event_option codes = theme }
+	layers = {
+		under = { kind = shadow offset = { 0 3 } blur = 2 colour = "#00000066" }
+		body  = { kind = fill colour = @colour.option }
+		top   = { kind = line side = top width = 1 colour = "#FFFFFF12" }
+		mark  = { kind = bar side = left width = 2 inset = 10 colour = "alpha(@colour.lit, 0.35)" }
+		foot  = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.2)" }
+		wait  = { kind = line side = bottom width = 2 colour = "#00000000" }
+	}
+	when = { fact = { answered = yes } not = { state = chosen } text = { colour = @colour.off } mark = { colour = "alpha(@colour.off, 0.6)" } }
+	hover = { lift = 1.5 body = { colour = "#291816FA" } top = { colour = "#FFFFFF21" } mark = { colour = @colour.lit } foot = { colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
+	held = { lift = -1 }
+	chosen = { body = { colour = "#2B1311FA" } mark = { colour = @colour.lit } foot = { colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
+	disabled = { foot = { colour = "#00000000" } wait = { colour = "alpha(@colour.lit, 0.6)" } }
+	transition = @motion.state
+}
+
+style = {
+	name = "side_ours"
+	layers = {
+		body = { kind = fill colour = @colour.text_well }
+		mark = { kind = bar side = left width = 2 inset = 8 colour = @colour.accent }
+	}
+}
+style = {
+	name = "side_theirs"
+	parent = "side_ours"
+	layers = { mark = { colour = "alpha(@colour.rest, 0.5)" } }
+}
+
+# ---- the parts the cards share ----------------------------------------------------------------------------------------
+
+# A card under others: what it is and its title, and the whole of it the key that brings it to the top.
+template = {
+	name = "card_strip"
+	params = { kind title }
+	stack = {
+		width = fill  height = fill
+		when = { fact = { deck_place = under } }
+		key = { style = event_strip width = fill height = fill press = { sound = "click" deck = front } }
+		row = { width = fill  height = @size.strip  pad = { 0 @size.event_pad }  gap = 9  align = centre
+			rule = { style = strip_mark width = 3 height = 14 }
+			label = { text = "$kind$" as = @text.strip_kind fit = overflow }
+			label = { text = "[element:$title$.plain]" as = @text.strip_title width = fill fit = ellipsis }
+		}
+	}
+}
+
+# The head of the top card: what it is, and the key that puts it at the back, where there are others.
+template = {
+	name = "card_head"
+	params = { kind }
+	row = { width = fill  height = @size.event_head  align = centre  gap = 9
+		rule = { style = title_mark width = 3 height = 16 }
+		label = { text = "$kind$" as = @text.event_kind width = fill }
+		key = { style = deck_key width = 64 height = 28 text = "[fact.deck_count]" tooltip = "BI_EV_SHUFFLE" press = { deck = back }
+			when = { fact = { deck_many = yes } } }
+	}
+}
+
+template = {
+	name = "event_photo"
+	# As high as its room where the options are many and the text is down to a few lines: cut, never squeezed.
+	stack = { width = fill  clip = yes  least_height = 70  valign = bottom
+		spacer = { width = 1 height = @size.photo }
+		icon = { name = "event_images" style = event_photo width = fill height = fill hit = none }
+		rule = { style = photo_foot height = 90 }
+		rule = { style = photo_edge height = fill }
+	}
+}
+
+template = {
+	name = "event_text"
+	scroll = { style = event_well  width = fill  least_height = 90  fade = 24  fade_colour = "#030304F2"
+		rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 4 }
+		text = { name = "Description" draw = face hit = none width = fill as = @text.event_body fit = wrap codes = theme }
+	}
+}
+style = { name = "rail_line" layers = { track = { kind = bar side = left width = 3 inset = 1 colour = "#00000099" } } }
+style = {
+	name = "rail_line_thumb"
+	layers = {
+		body = { kind = bar side = left width = 3 inset = 1 colour = "#80808AD9" }
+		top  = { kind = line side = top width = 2 length = 4 colour = @colour.lit }
+	}
+	hover = { body = { colour = "#CCCCD6F2" } }
+	transition = @motion.state
+}
+
+# ---- the events ------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "EventWindow"
+	place = { left = "host.left + host.width / 2 - @size.event_w / 2" top = host.top width = @size.event_w keep = { @size.under_tabs 12 12 12 } }
+	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } raise = card_raised back = card_back }
+	grip = "card"
+	enter = card_in
+	leave = event_out
+	omit = { Background bi_ev_frame bi_ev_well event_images_overlay bg_event_clip }
+	use = { template = card_strip kind = "BI_EV_EVENT" title = "Title" }
+	stack = { width = fill
+		when = { not = { fact = { deck_place = under } } }
+		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
+			use = { template = card_head kind = "BI_EV_EVENT" }
+			use = { template = event_photo }
+			spacer = { height = 20 }
+			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title fit = shrink least = 14 step = 2 lines = 2 codes = strip }
+			spacer = { height = 12 }
+			rule = { style = title_mark width = 56 height = 2 }
+			spacer = { height = 12 }
+			use = { template = event_text }
+			spacer = { height = 18 }
+			place = { name = "event_option_offset" as = column gap = 8 width = fill
+				item = { style = event_option width = fill fit = wrap animate = { on = shown kind = sweep layer = wait time = 1 } } }
+		}
+		rule = { style = event_light height = 140 }
+	}
+}
+
+window = {
+	name = "Event_Province_Window"
+	place = { left = "host.left + host.width / 2 - @size.event_w / 2" top = host.top width = @size.event_w keep = { @size.under_tabs 12 12 12 } }
+	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } raise = card_raised back = card_back }
+	grip = "card"
+	enter = card_in
+	leave = event_out
+	omit = { Background bi_ev_frame bi_ev_well }
+	use = { template = card_strip kind = "BI_EV_EVENT" title = "Title" }
+	stack = { width = fill
+		when = { not = { fact = { deck_place = under } } }
+		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
+			use = { template = card_head kind = "BI_EV_EVENT" }
+			use = { template = event_photo }
+			spacer = { height = 20 }
+			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title fit = shrink least = 14 step = 2 lines = 2 codes = strip }
+			text = { name = "Subtitle" draw = face hit = none width = fill as = @text.event_line colour = @colour.warn fit = shrink codes = strip }
+			spacer = { height = 12 }
+			rule = { style = title_mark width = 56 height = 2 }
+			spacer = { height = 12 }
+			use = { template = event_text }
+			spacer = { height = 18 }
+			place = { name = "event_province_option_offset" as = column gap = 8 width = fill
+				item = { style = event_option width = fill fit = wrap animate = { on = shown kind = sweep layer = wait time = 1 } } }
+		}
+		rule = { style = event_light height = 140 }
+	}
+}
+
+# ---- the messages ----------------------------------------------------------------------------------------------------
+
+# Who reports, the two countries' flags with what happened between them, and the lines that say more, scrolled where they
+# are longer than the screen has room for.
+template = {
+	name = "message_body"
+	column = { width = fill
+		text = { name = "Header" draw = face hit = none width = fill as = @text.event_line align = centre fit = shrink codes = strip }
+		spacer = { height = 12 }
+		row = { width = fill  align = centre  gap = 18  pad = { 0 6 }
+			shield = { name = "LeftShield" style = flag_mount draw = both as = flag hit = none width = @size.popup_flag_w height = @size.popup_flag_h }
+			text = { name = "Line1" draw = face hit = none width = fill as = @text.event_title align = centre fit = shrink least = 14 step = 2 lines = 3 codes = strip }
+			shield = { name = "RightShield" style = flag_mount draw = both as = flag hit = none width = @size.popup_flag_w height = @size.popup_flag_h }
+		}
+		spacer = { height = 14 }
+		rule = { style = title_mark width = 56 height = 2 align = centre }
+		spacer = { height = 14 }
+		scroll = { style = event_well  width = fill  least_height = 60  fade = 24  fade_colour = "#030304F2"
+			when = { not = { of = "Line2" state = empty } }
+			rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 4 }
+			text = { name = "Line2" draw = face hit = none width = fill as = @text.event_body fit = wrap codes = theme }
+			text = { name = "Line3" draw = face hit = none width = fill as = @text.event_body fit = wrap codes = theme }
+			text = { name = "Line4" draw = face hit = none width = fill as = @text.event_body fit = wrap codes = theme }
+			text = { name = "Line5" draw = face hit = none width = fill as = @text.event_body fit = wrap codes = theme }
+			text = { name = "Line6" draw = face hit = none width = fill as = @text.event_body fit = wrap codes = theme }
+		}
+	}
+}
+template = {
+	name = "message_keys"
+	column = { width = fill
+		spacer = { height = 18 }
+		rule = { style = faint_rule }
+		spacer = { height = 14 }
+		row = { name = "keys" width = fill justify = centre gap = 24
+			button = { name = "CenterOK" style = key_lit width = fill most_width = 210 height = @size.key_h }
+			button = { name = "AgreeButton" style = key_lit width = fill most_width = 210 height = @size.key_h }
+			button = { name = "DeclineButton" style = key width = fill most_width = 210 height = @size.key_h }
+		}
+	}
+}
+
+window = {
+	name = "DefaultPopup"
+	place = { left = "host.left + host.width / 2 - @size.event_w / 2" top = "host.top + 50" width = @size.event_w keep = { @size.under_tabs 12 12 12 } }
+	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } raise = card_raised back = card_back }
+	grip = "card"
+	enter = card_in
+	leave = popup_out
+	omit = { Background default_popup_banner }
+	use = { template = card_strip kind = "BI_EV_REPORT" title = "Line1" }
+	stack = { width = fill
+		when = { not = { fact = { deck_place = under } } }
+		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
+			use = { template = card_head kind = "BI_EV_REPORT" }
+			use = { template = message_body }
+			use = { template = message_keys }
+		}
+		rule = { style = event_light height = 140 }
+	}
+}
+
+# A battle begun: the two sides under it, each its commander and what it brings, in the engine's own words with their flags.
+window = {
+	name = "CombatStartPopup"
+	place = { left = "host.left + host.width / 2 - @size.event_w / 2" top = "host.top + 50" width = @size.event_w keep = { @size.under_tabs 12 12 12 } }
+	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } raise = card_raised back = card_back }
+	grip = "card"
+	enter = card_in
+	leave = popup_out
+	omit = { Background default_popup_banner combatstart_divider }
+	use = { template = card_strip kind = "BI_EV_BATTLE" title = "Line1" }
+	stack = { width = fill
+		when = { not = { fact = { deck_place = under } } }
+		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
+			use = { template = card_head kind = "BI_EV_BATTLE" }
+			use = { template = message_body }
+			spacer = { height = 14 }
+			row = { width = fill gap = 14 align = stretch
+				column = { style = side_ours width = fill pad = { 12 6 12 14 } gap = 6
+					text = { name = "Line_left_1" draw = own width = fill hit = none }
+					text = { name = "Line_left_2" draw = own width = fill hit = none }
+				}
+				column = { style = side_theirs width = fill pad = { 12 6 12 14 } gap = 6
+					text = { name = "Line_right_1" draw = own width = fill hit = none }
+					text = { name = "Line_right_2" draw = own width = fill hit = none }
+				}
+			}
+			use = { template = message_keys }
+		}
+		rule = { style = event_light height = 140 }
+	}
+}

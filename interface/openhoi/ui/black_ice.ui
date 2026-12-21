@@ -15,6 +15,7 @@ theme = {
 			away = "#9ECCF2"
 			# The factions, by their symbol's frame: the Comintern, the Axis, the Allies; any other.
 			faction_1 = "#C7291A"  faction_2 = "#B89961"  faction_3 = "#618AC7"  faction_other = "#8A8F99"
+			event = "#0D0E0FFC"  event_under = "#0F1011FC"  event_fog = "#0F0F11"  text_well = "#030304BF"  option = "#161619FA"
 			page = "#101012"       # a whole page: nothing under it shows through
 			shade = "#00000080"  hairline = "#FFFFFF14"  faint = "#FFFFFF0D"
 			# The original's colour escapes in a text drawn with codes = theme; any other letter the words' own colour.
@@ -26,7 +27,9 @@ theme = {
 			origo_x = 196 origo_y = 142 marker = 32
 			col_nations = 360 col_nation = 560 alignment = 474 badge_room = 68 triangle_w = 400 triangle_h = 346 spine = 380
 			nation_flag = 38 flag_round = 30 row_nation = 30 row_decision = 30 row_action = 28 row_status = 24
-			flag_w = 138 flag_h = 92 influences = 46 dossier = 240 }
+			flag_w = 138 flag_h = 92 influences = 46 dossier = 240
+			# An event's or a message's card, and how much of each card under it shows over the one before it.
+			event_w = 600 event_pad = 20 photo = 250 event_head = 40 strip = 28 strip_in = 9 popup_flag_w = 69 popup_flag_h = 46 }
 		# origo: where the triangle's own point stands in it, half a marker taken off; origo_spread a file's pixel there, in units.
 		number = { origo_spread = 1 }
 		font = {
@@ -57,6 +60,14 @@ theme = {
 			badge = { font = stencil size = 19 spacing = 1.2 case = upper colour = @colour.white }
 			badge_down = { font = stencil size = 16 case = upper colour = @colour.white }
 			share = { font = mono size = 14 colour = @colour.white }
+			event_title = { font = stencil size = 30 spacing = 1.5 leading = 36 case = upper colour = @colour.white }
+			event_body = { font = text size = 18 leading = 25 colour = @colour.rest }
+			event_option = { font = text size = 17 leading = 22 colour = @colour.rest }
+			event_kind = { font = mono size = 12 spacing = 2 case = upper colour = @colour.lit }
+			event_line = { font = mono size = 13 spacing = 1.5 case = upper colour = @colour.rest }
+			deck_count = { font = mono size = 14 colour = @colour.white }
+			strip_kind = { font = mono size = 11 spacing = 2 case = upper colour = "alpha(@colour.lit, 0.8)" }
+			strip_title = { font = mono size = 13 case = upper colour = @colour.rest }
 			key   = { font = mono size = 14 spacing = 1 case = upper colour = @colour.rest }
 		}
 		motion = { state = { approach = 12 } }
@@ -76,10 +87,12 @@ density = {
 			col_nations = 336 chip_pad = 1 col_nation = 452 alignment = 380 badge_room = 66 triangle_w = 300 triangle_h = 260 spine = 322
 			nation_flag = 32 flag_round = 24 row_nation = 24 row_decision = 26 row_action = 24 row_status = 20
 			flag_w = 108 flag_h = 72 influences = 44 dossier = 262
+			event_w = 480 event_pad = 14 photo = 180 event_head = 34 strip = 26 popup_flag_w = 54 popup_flag_h = 36
 		}
 		number = { origo_spread = 0.75 }
 		text = { page = { size = 32 } section = { size = 17 } nation = { size = 15 } nation_title = { size = 32 } row = { size = 17 }
-			body = { size = 16 } act = { size = 15 } tile = { size = 17 } badge = { size = 16 } badge_down = { size = 11 } chip = { spacing = 0 } }
+			body = { size = 16 } act = { size = 15 } tile = { size = 17 } badge = { size = 16 } badge_down = { size = 11 } chip = { spacing = 0 }
+			event_title = { size = 24 leading = 28 } event_body = { size = 16 leading = 21 } event_option = { size = 15 leading = 19 } }
 	}
 }
 
@@ -88,6 +101,7 @@ masks = {
 	"gfx/openhoi/signs/sort_up.png" "gfx/openhoi/signs/sort_down.png" "gfx/openhoi/signs/box.png" "gfx/openhoi/signs/tick_box.png"
 	"gfx/openhoi/signs/arrow_left.png" "gfx/openhoi/signs/arrow_right.png" "gfx/openhoi/signs/chevron.png"
 	"gfx/openhoi/signs/bell.png" "gfx/openhoi/signs/about.png"
+	"gfx/openhoi/signs/cards_behind.png" "gfx/openhoi/signs/cards_front.png"
 }
 
 # A key: iron, its lower right corner cut, a hairline of light along its top and a thin red line at its foot that lights
