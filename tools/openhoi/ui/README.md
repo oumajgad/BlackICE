@@ -1,0 +1,47 @@
+# The interface's scenes and the scripts that write them
+
+BlackICE's look on OpenHOI3 is drawn by Godot scenes, `interface/openhoi/scenes/*.tscn`, each standing in for one of the
+original's windows (`interface/openhoi/scenes.txt` says which). Most of them are **written by the scripts in this
+folder**: a scene's header says so ("written by tools/openhoi/ui/make_X.py - change that, not this"). Edit the script and
+run it again; an edit made in the `.tscn` itself is lost the next time its script runs. Only OpenHOI3 reads these
+scenes: the original never opens `interface/openhoi/`, nor this folder.
+
+The scenes not written here are their own source and are edited as they are: `mainmenu.tscn`, `lobby.tscn` and
+`battle_marker.tscn`.
+
+## Running a script
+
+Python 3, nothing else. From the mod's root:
+
+    python3 tools/openhoi/ui/make_diplo_scenes.py .
+
+Every `make_*_scenes.py`, `make_confirm_scene.py` and `make_loading_scene.py` takes the mod's root. `make_lobby_rows.py`
+takes the scenes' folder instead (`interface/openhoi/scenes`).
+
+A script writes its scenes, its block of `interface/openhoi/scenes.txt` (between its `# BEGIN` and `# END` lines - a
+block may move to the end of the file; the order does not matter) and, for some, its `.gui` file in `interface/openhoi/`
+and its words in `localisation/openhoi/`. Run it again after any change to `scene_kit.py`, which every scene carries a
+copy of.
+
+## Checking a script before a game
+
+    GODOT=/path/to/Godot_v4.7 bash tools/openhoi/ui/check.sh make_diplo_scenes
+
+writes the script's GDScript out and has Godot check it, headless; it prints nothing when it parses. Godot is taken from
+`$GODOT`, else `godot` on the PATH. `make_hud_scenes` cannot be checked so (its script is filled in with `%`): check the
+scene it writes instead, with `godot --headless --check-only -s` on the script cut out of the `.tscn`.
+
+## What is here
+
+| file | what |
+| --- | --- |
+| `scene_kit.py` | the look's colours and the helpers every scene draws with: fonts, keys, plates, cards, rails, text that fits |
+| `scene_faces.py` | writing a scene: its header, the nodes the engine fills, the words |
+| `make_*_scenes.py` | one per screen or family of windows: top bar and HUD, the six country screens, units, battles, provinces, events, dialogs, the lobby's panels, the options |
+| `make_confirm_scene.py`, `make_loading_scene.py`, `make_lobby_rows.py` | the yes-or-no dialog, the loading screen's plate, the lobby's rows |
+| `hud_top_layout.py` | the top bar's two layouts, shared with the original's top bar (whose art is made outside the mod) |
+| `tutorial_texts.py` | the tutorial's texts, laid out for reading (`OPENHOI_BICE_TUT_TEXT_<id>` in `localisation/openhoi/bice.csv`) |
+| `check.sh` | the parse check above |
+
+The pictures some windows still use - the loading screens' photographs and the original look's `.dds` art - are made
+outside the mod, from public-domain photographs and code, and only their results are here.

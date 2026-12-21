@@ -3,7 +3,7 @@
 [sub_resource type="GDScript" id="GDScript_pevent"]
 script/source = "extends Control
 # An event's window or a message's popup, drawn by OpenHOI3 from this scene instead of its window in the interface files
-# (interface/openhoi/scenes.txt; written by blackice-art/make_event_scenes.py - change that, not this).
+# (interface/openhoi/scenes.txt; written by tools/openhoi/ui/make_event_scenes.py - change that, not this).
 
 const KIND := 'pevent'
 const W := 600.0
@@ -272,13 +272,38 @@ func _lay_plate(name: String, r: Rect2):
 		return
 	var p: ColorRect = plates[name]
 	var shadow := 26.0
-	p.position = r.position
-	p.size = r.size + Vector2(shadow, 0)
+	# Its top faces the map too where nothing stands over it: edged there, the plate lifted by its shadow.
+	p.position = r.position - Vector2(0, shadow)
+	p.size = r.size + Vector2(shadow, shadow)
 	p.material.set_shader_parameter('size', p.size)
-	p.material.set_shader_parameter('open', Vector4(0, 0, 1, 0))
+	p.material.set_shader_parameter('open', Vector4(0, 1, 1, 0))
 	p.material.set_shader_parameter('shadow', shadow)
 	p.material.set_shader_parameter('cut', 26.0)
 	p.material.set_shader_parameter('corner', 1.0)
+
+# A window standing free on the map: a card of iron with its edges and its shadow on all four sides.
+func _lay_card(name: String, r: Rect2, sh := 22.0):
+	if not plates.has(name):
+		return
+	var p: ColorRect = plates[name]
+	p.position = r.position - Vector2(sh, sh)
+	p.size = r.size + Vector2(sh, sh) * 2.0
+	p.material.set_shader_parameter('size', p.size)
+	p.material.set_shader_parameter('open', Vector4(1, 1, 1, 1))
+	p.material.set_shader_parameter('shadow', sh)
+	p.material.set_shader_parameter('cut', 24.0)
+	p.material.set_shader_parameter('corner', 1.0)
+	# The shadow takes no click: where the plate would, a catcher as large as the card does instead.
+	if p.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var made := Control.new()
+		made.name = 'CardCatch'
+		add_child(made)
+		move_child(made, p.get_index() + 1)
+	var c = get_node_or_null('CardCatch')
+	if c != null:
+		c.position = r.position
+		c.size = r.size
 
 # A section of the page: a well sunk into the iron, its head - a red index in mono and the title in stencil - and a red
 # line under the head, drawn out as the page lands.
