@@ -956,13 +956,25 @@ func _draw_panel():
 	if tr.size.x > 0.0:
 		var t: float = light.get('oob_button', 0.0)
 		var tab := Rect2(tr.position.x - 4.0, tr.position.y, tr.size.x + 4.0, tr.size.y)
-		draw_colored_polygon(PackedVector2Array([tab.position, Vector2(tab.end.x, tab.position.y + 10.0),
-			Vector2(tab.end.x, tab.end.y - 10.0), Vector2(tab.position.x, tab.end.y)]), Color(0.075, 0.077, 0.086, 0.97).lerp(Color(0.15, 0.09, 0.08, 0.98), t))
-		draw_line(Vector2(tab.end.x, tab.position.y + 10.0), Vector2(tab.end.x, tab.end.y - 10.0), Color(LIT, 0.5 + 0.5 * t), 2.0)
+		# A card of iron hung from past the screen's edge: its right corners cut, its edges drawn, the red mark inside.
+		var x0: float = tab.position.x
+		var x1: float = tab.end.x
+		var y0: float = tab.position.y
+		var y1: float = tab.end.y
+		var edge := PackedVector2Array([Vector2(x0, y0), Vector2(x1 - 8.0, y0), Vector2(x1, y0 + 8.0), Vector2(x1, y1 - 8.0),
+			Vector2(x1 - 8.0, y1), Vector2(x0, y1)])
+		var shade := PackedVector2Array()
+		for q in edge:
+			shade.append(q + Vector2(2.0, 3.0))
+		draw_colored_polygon(shade, Color(0, 0, 0, 0.4))
+		draw_colored_polygon(edge, Color(0.075, 0.077, 0.086, 0.97).lerp(Color(0.15, 0.09, 0.08, 0.98), t))
+		draw_polyline(edge, Color(1, 1, 1, 0.10 + 0.08 * t), 1.0)
+		draw_line(Vector2(x0, y0 + 1.0), Vector2(x1 - 8.0, y0 + 1.0), Color(1, 1, 1, 0.05), 1.0)
+		draw_line(Vector2(x1 - 4.0, y0 + 16.0), Vector2(x1 - 4.0, y1 - 16.0), Color(LIT, 0.35 + 0.6 * t), 2.0)
 		# Upright letters, one under another, then the sign of the order of battle.
 		var word: String = words['OPENHOI_UP_OOB'].to_upper()
 		var cx: float = tab.end.x - TAB / 2.0
-		var y: float = tab.position.y + 30.0
+		var y: float = tab.position.y + 44.0
 		for ch in word:
 			if ch == ' ':
 				y += 8.0
@@ -976,7 +988,8 @@ func _draw_panel():
 		draw_line(c + Vector2(-8, -2), c + Vector2(8, -2), col, 2.0)
 		draw_rect(Rect2(c + Vector2(-11, 1), Vector2(7, 5)), col)
 		draw_rect(Rect2(c + Vector2(4, 1), Vector2(7, 5)), col)
-		_chevron(Vector2(cx, tab.position.y + 12.0), 1.0, Color(LIT, 0.6 + 0.4 * t))
+		_chevron(Vector2(cx - 3.0, tab.position.y + 20.0), 1.0, Color(LIT, 0.5 + 0.5 * t), 1.5)
+		_chevron(Vector2(cx + 3.0, tab.position.y + 20.0), 1.0, Color(LIT, 0.5 + 0.5 * t), 1.5)
 
 func _draw_parent():
 	var t: float = light.get('unit', 0.0)
