@@ -19,3 +19,7 @@ line is added to it, is in [README.md](README.md).
 
 - OpenHOI3: the OOB Browser shows a unit without a commander in red and every formation above it in a darker red
 - OpenHOI3: the OOB Browser and the OOB Report no longer count a division of a single brigade as missing a commander
+
+### Fixed
+
+- The German recon battalion "Aufklärungs-Abteilung 11" sent to Finland for Barbarossa no longer shows a garbled name
