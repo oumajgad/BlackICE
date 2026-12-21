@@ -244,6 +244,30 @@ func _lay_plate(name: String, r: Rect2):
 	p.material.set_shader_parameter('cut', 26.0)
 	p.material.set_shader_parameter('corner', 1.0)
 
+# A window standing free on the map: a card of iron with its edges and its shadow on all four sides.
+func _lay_card(name: String, r: Rect2, sh := 22.0):
+	if not plates.has(name):
+		return
+	var p: ColorRect = plates[name]
+	p.position = r.position - Vector2(sh, sh)
+	p.size = r.size + Vector2(sh, sh) * 2.0
+	p.material.set_shader_parameter('size', p.size)
+	p.material.set_shader_parameter('open', Vector4(1, 1, 1, 1))
+	p.material.set_shader_parameter('shadow', sh)
+	p.material.set_shader_parameter('cut', 24.0)
+	p.material.set_shader_parameter('corner', 1.0)
+	# The shadow takes no click: where the plate would, a catcher as large as the card does instead.
+	if p.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var made := Control.new()
+		made.name = 'CardCatch'
+		add_child(made)
+		move_child(made, p.get_index() + 1)
+	var c = get_node_or_null('CardCatch')
+	if c != null:
+		c.position = r.position
+		c.size = r.size
+
 # A section of the page: a well sunk into the iron, its head - a red index in mono and the title in stencil - and a red
 # line under the head, drawn out as the page lands.
 func _section(r: Rect2, index: String, title: String, note := '', sweep := 1.0):
@@ -667,7 +691,7 @@ func _scroll_step(_delta: float):
 	if abs(shown - content) > 0.5 or off != scroll:
 		content = shown
 		scroll = off
-		_lay_plate('Panel', Rect2(TAB, 0, W, max(content, 40.0) + 10.0))
+		_lay_card('Panel', Rect2(TAB, 0, W, max(content, 40.0) + 10.0))
 		queue_redraw()
 
 # Where the entries the list holds end, in this scene's terms: the panel's plate goes down to there.
@@ -706,7 +730,7 @@ func _lay_out():
 			# The tab, and the key under it, run on past the screen's left edge: leant with the bar as the map scrolls by that
 			# edge, the panel moves off it, and the tab must still be under a pointer held against it.
 			_put(el.get('oob_button'), Vector2(-TAB_PAST, 60), Vector2(TAB - 4.0 + TAB_PAST, 220))
-			_lay_plate('Panel', Rect2(TAB, 0, W, max(content, 40.0) + 10.0))
+			_lay_card('Panel', Rect2(TAB, 0, W, max(content, 40.0) + 10.0))
 		'parent':
 			_put(el.get('unit'), Vector2.ZERO, Vector2(W, 30))
 		'header':
@@ -804,7 +828,7 @@ func _lay_out():
 			_put(el.get('close_multiunit'), Vector2(right - 12.0 - 32.0, bottom + 6.0), Vector2(32, 28))
 			for n in MULTI:
 				_put(el.get(n), Vector2(MULTI[n], 11), Vector2(34, 32))
-			_lay_plate('Panel', Rect2(0, 8, right, bottom + 40.0 - 8.0))
+			_lay_card('Panel', Rect2(0, 8, right, bottom + 40.0 - 8.0))
 		'reorg':
 			var lh: float = max(get_viewport_rect().size.y - 104.0 - 140.0 - 24.0, 120.0)
 			_put(el.get('closebutton'), Vector2(RW - 30.0 - 38.0, 12), Vector2(38, 32))
@@ -813,7 +837,7 @@ func _lay_out():
 				if l4 != null:
 					_put(l4, Vector2(side[1], 140))
 					l4.Resize(Vector2(RCOL, lh))
-			_lay_plate('Panel', Rect2(0, 0, RW, 140.0 + lh + 16.0))
+			_lay_card('Panel', Rect2(0, 0, RW, 140.0 + lh + 16.0))
 		'reorg_l', 'reorg_r':
 			var left: bool = KIND == 'reorg_l'
 			var cx: float = 12.0 if left else 50.0

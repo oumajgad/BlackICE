@@ -229,6 +229,30 @@ func _lay_plate(name: String, r: Rect2):
 	p.material.set_shader_parameter('cut', 26.0)
 	p.material.set_shader_parameter('corner', 1.0)
 
+# A window standing free on the map: a card of iron with its edges and its shadow on all four sides.
+func _lay_card(name: String, r: Rect2, sh := 22.0):
+	if not plates.has(name):
+		return
+	var p: ColorRect = plates[name]
+	p.position = r.position - Vector2(sh, sh)
+	p.size = r.size + Vector2(sh, sh) * 2.0
+	p.material.set_shader_parameter('size', p.size)
+	p.material.set_shader_parameter('open', Vector4(1, 1, 1, 1))
+	p.material.set_shader_parameter('shadow', sh)
+	p.material.set_shader_parameter('cut', 24.0)
+	p.material.set_shader_parameter('corner', 1.0)
+	# The shadow takes no click: where the plate would, a catcher as large as the card does instead.
+	if p.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var made := Control.new()
+		made.name = 'CardCatch'
+		add_child(made)
+		move_child(made, p.get_index() + 1)
+	var c = get_node_or_null('CardCatch')
+	if c != null:
+		c.position = r.position
+		c.size = r.size
+
 # A section of the page: a well sunk into the iron, its head - a red index in mono and the title in stencil - and a red
 # line under the head, drawn out as the page lands.
 func _section(r: Rect2, index: String, title: String, note := '', sweep := 1.0):
@@ -524,7 +548,7 @@ func _lay_out():
 	match KIND:
 		'page', 'split':
 			# The page's plate runs well past the screen's left edge, so that leant with the bar its end never shows.
-			_lay_plate('Panel', Rect2(-120.0 if KIND == 'page' else 0.0, 0, OW + (120.0 if KIND == 'page' else 0.0), window.size.y))
+			_lay_card('Panel', Rect2(-120.0 if KIND == 'page' else 0.0, 0, OW + (120.0 if KIND == 'page' else 0.0), window.size.y))
 			_catch_plate(Rect2(-120.0 if KIND == 'page' else 0.0, 0, OW + (120.0 if KIND == 'page' else 0.0), window.size.y))
 			var y := 58.0
 			_put(el.get('collapse_button'), Vector2(14, y), Vector2(128, 32))
@@ -543,7 +567,7 @@ func _lay_out():
 			_counter(el.get('counter_size'), Rect2(72, 18, 40, 21))
 			_put(el.get('unit_info'), Vector2(122, 26))
 		'card':
-			_lay_plate('Panel', Rect2(0, 0, CW, 662))
+			_lay_card('Panel', Rect2(0, 0, CW, 662))
 			_catch_plate(Rect2(0, 0, CW, 662))
 			_put(el.get('subunit_name'), Vector2(18, 12), Vector2(CW - 18.0 - 30.0 - 40.0 - 10.0, 32))
 			_put(el.get('close'), Vector2(CW - 30.0 - 38.0, 12), Vector2(38, 32))
@@ -556,7 +580,7 @@ func _lay_out():
 		'cardrow':
 			pass
 		'sunk':
-			_lay_plate('Panel', Rect2(0, 0, SW, 500))
+			_lay_card('Panel', Rect2(0, 0, SW, 500))
 			_catch_plate(Rect2(0, 0, SW, 500))
 			_put(el.get('close'), Vector2(SW - 30.0 - 38.0, 10), Vector2(38, 32))
 			_put(el.get('list'), Vector2(16, 56))
