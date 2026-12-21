@@ -66,7 +66,7 @@ Not conditions as such - these control the event itself rather than testing anyt
 | `government_in_exile` | Returns true if the specified country has a government in exile. | `government_in_exile = yes / no` | 100 |
 | `guarantee` | Returns true if the specified country is guaranteeing the independence of the current country. | `guarantee = tag` | 7 |
 | `has_building` | Returns true if the current province has the specified building. | `has_building = <building type>` | 53 |
-| `has_cb` | Checks to see if the scoped country has a war goal on it from the specified country | `has_cb = { actor = THIS type = aquire_all_cores }` |  |
+| `has_cb` | Checks to see if the scoped country has a war goal on it from the specified country | `has_cb = { actor = THIS type = acquire_all_cores }` |  |
 | `has_country_flag` | Returns true if the current country has the specified flag. | `has_country_flag = <name of flag>` | 17066 |
 | `has_country_modifier` | Returns true if the current country has the specified modifier. | `has_country_modifier = <name of modifer>` | 3984 |
 | `has_empty_adjacent_province` | **(unverified)** Whether an adjacent province is empty. | `has_empty_adjacent_province = ...` |  |

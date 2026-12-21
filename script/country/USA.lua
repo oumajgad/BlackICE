@@ -62,7 +62,7 @@ function P.LandTechs(voTechnologyData)
 			{"engineers_decrease", 0},
 			{"desert_warfare_equipment", 0},
 			{"mountain_warfare_equipment", 0},
-			{"artic_warfare_equipment", 0},
+			{"arctic_warfare_equipment", 0},
 			{"air_commando_brigade_activation", 0},
 			{"extreme_terrain_combat_tactics", 0},
 			{"asymmetric_warfare_dev", 0},
@@ -107,7 +107,7 @@ function P.LandTechs(voTechnologyData)
 			{"ski_brigade_activation", 0},
 			{"desert_warfare_equipment", 0},
 			{"mountain_warfare_equipment", 0},
-			{"artic_warfare_equipment", 0},
+			{"arctic_warfare_equipment", 0},
 			{"air_commando_brigade_activation", 0},
 			{"extreme_terrain_combat_tactics", 0},
 			{"heavy_tank_destroyer_brigade_activation", 0},
@@ -131,7 +131,7 @@ function P.LandTechs(voTechnologyData)
 		"infantry_guns",
 		"infantry_at",
 		"infantry_support",
-		"intergrated_AFV_battalions",
+		"integrated_AFV_battalions",
 		"engineer_brigade_activation",
 		"engineer_bridging_equipment",
 		"engineer_assault_equipment",
@@ -198,7 +198,7 @@ function P.LandDoctrinesTechs(voTechnologyData)
 		"jungle_training",
 		"jungle_command_and_control",
 		"superior_strength",
-		"divisonal_command_structure",
+		"divisional_command_structure",
 		"Corps_command_structure",
 		"army_command_structure",
 		"armygroup_command_structure",
@@ -386,7 +386,7 @@ function P.NavalTechs(voTechnologyData)
 		"carrier_vertical_protection",
 		"carrier_horizontal_protection",
 		"carrier_bulkheads_thickness",
-		"carrier_hanger",
+		"carrier_hangar",
 		"escort_carrier_technology",
 		"seaplane_tender_technology",
 		"carrier_flight_deck_optimisation",
@@ -465,13 +465,13 @@ function P.IndustrialTechs(voTechnologyData)
 		"coal_processing_technologies",
 		"supply_production",
 		"university",
-		"raremetal_refinning_techniques",
+		"rares_refining_techniques",
 		"civil_defence",
 		"logistical_warfare_focus",
 		"home_front_focus",
 		"atomic_research",
 		"nuclear_research",
-		"isotope_seperation",
+		"isotope_separation",
 		"civil_nuclear_research",
 		"combat_medicine",
 		"first_aid",
@@ -481,7 +481,7 @@ function P.IndustrialTechs(voTechnologyData)
 		"monumental_architecture",
 		"expand_airbases",
 		"Hangar_Maintenance",
-		"hardended_airstrip",
+		"hardened_airstrip",
 		"control_tower",
 		"heavy_armor_forging",
 		"basic_education"};
@@ -508,7 +508,7 @@ function P.OtherTechs(voTechnologyData)
 		"big_ship_radar",
 		"radar",
 		"radio",
-		"large_navagation_radar",
+		"large_navigation_radar",
 		"large_airsearch_radar",
 		"electronic_computing_machine",
 		"decryption_machine",
@@ -1510,9 +1510,9 @@ function P.LendLeaseWeights()
 		["SOV"] = 50,
 	}
 	local sovCountry = CCountryDataBase.GetTag("SOV"):GetCountry()
-	local soviet_agression = sovCountry:GetVariables():GetVariable(CString("soviet_agression")):Get()
-	-- Utils.LUA_DEBUGOUT("Soviet agression: " .. soviet_agression)
-	countryWeights["SOV"] = countryWeights["SOV"] - (10 * soviet_agression)
+	local soviet_aggression = sovCountry:GetVariables():GetVariable(CString("soviet_aggression")):Get()
+	-- Utils.LUA_DEBUGOUT("Soviet agression: " .. soviet_aggression)
+	countryWeights["SOV"] = countryWeights["SOV"] - (10 * soviet_aggression)
 	return countryWeights
 end
 

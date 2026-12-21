@@ -144,13 +144,13 @@ function P.LandDoctrinesTechs(voTechnologyData)
 		"homefront_coordination",
 		"airborne_training",
 		"artillery_barrage",
-		"artillery_flexiblity",
+		"artillery_flexibility",
 		"assault_concentration",
 		"superior_firepower",
 		"spearhead",
 		"blitzkrieg",
 		"schwerpunkt",
-		"divisonal_command_structure",
+		"divisional_command_structure",
 		"Corps_command_structure",
 		"army_command_structure",
 		"armygroup_command_structure",
@@ -237,8 +237,8 @@ function P.AirDoctrineTechs(voTechnologyData)
 	local ignoreTech = {
 		{"forward_air_control", 0},
 		{"battlefield_interdiction", 0},
-		{"bomber_targerting_focus", 0},
-		{"fighter_targerting_focus", 0},
+		{"bomber_targeting_focus", 0},
+		{"fighter_targeting_focus", 0},
 		{"airborne_assault_tactics", 0}};
 
 	local preferTech = {
@@ -347,7 +347,7 @@ function P.NavalTechs(voTechnologyData)
 		"closed_hangar",
 		"carrier_safety_procedures",
 		"double_hangar",
-		"carrier_hanger"};
+		"carrier_hangar"};
 
 	return ignoreTech, preferTech
 end
@@ -384,7 +384,7 @@ function P.IndustrialTechs(voTechnologyData)
 	local ignoreTech = {
 		{"atomic_research", 0},
 		{"nuclear_research", 0},
-		{"isotope_seperation", 0},
+		{"isotope_separation", 0},
 		{"civil_nuclear_research", 0}};
 
 	local preferTech = {
@@ -412,7 +412,7 @@ function P.IndustrialTechs(voTechnologyData)
 		"steel_electro_welding_technology",
 		"supply_production",
 		"university",
-		"raremetal_refinning_techniques",
+		"rares_refining_techniques",
 		"civil_defence",
 		"logistical_warfare_focus",
 		"home_front_focus",
@@ -424,7 +424,7 @@ function P.IndustrialTechs(voTechnologyData)
 		"monumental_architecture",
 		"expand_airbases",
 		"Hangar_Maintenance",
-		"hardended_airstrip",
+		"hardened_airstrip",
 		"control_tower",
 		"basic_education"};
 
@@ -441,7 +441,7 @@ function P.OtherTechs(voTechnologyData)
 	local ignoreTech = {
 		{"large_airsearch_radar", 0},
 		{"emergency_recruitment_legislation", 0},
-		{"large_navagation_radar", 0}};
+		{"large_navigation_radar", 0}};
 
 	local preferTech = {
 		"radio_technology",
@@ -457,7 +457,7 @@ function P.OtherTechs(voTechnologyData)
 		"political_indoctrination",
 		"civil_defence",
 		"electronic_computing_machine",
-		"mechnical_computing_machine"};
+		"mechanical_computing_machine"};
 
 	return ignoreTech, preferTech
 end

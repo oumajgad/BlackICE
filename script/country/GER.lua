@@ -156,7 +156,7 @@ function P.LandTechs(voTechnologyData)
 		"light_infantry_brigade_activation",
 		"infantry_at",
 		"infantry_support",
-		"intergrated_AFV_battalions",
+		"integrated_AFV_battalions",
 		"engineer_brigade_activation",
 		"engineer_bridging_equipment",
 		"engineer_assault_equipment",
@@ -209,7 +209,7 @@ function P.LandDoctrinesTechs(voTechnologyData)
 		"amphibious_command_and_control",
 		"airborne_training",
 		"superior_strength",
-		"divisonal_command_structure",
+		"divisional_command_structure",
 		"Corps_command_structure",
 		"army_command_structure",
 		"armygroup_command_structure",
@@ -283,12 +283,12 @@ end
 function P.AirDoctrineTechs(voTechnologyData)
 	local ignoreTech = {
 		{"installation_strike_tactics", 0},
-		{"bomber_targerting_focus", 0},
+		{"bomber_targeting_focus", 0},
 		{"battlefield_interdiction", 0},
 		{"heavy_bomber_pilot_training", 0},
 		{"heavy_bomber_groundcrew_training", 0},
 		{"forward_air_control", 0},
-		{"fighter_targerting_focus", 0}};
+		{"fighter_targeting_focus", 0}};
 
 	local preferTech = {
 		"fighter_pilot_training",
@@ -335,7 +335,7 @@ function P.NavalTechs(voTechnologyData)
 		{"carrier_horizontal_protection", 0},
 		{"carrier_torpedo_protection", 0},
 		{"carrier_bulkheads_thickness", 0},
-		{"carrier_hanger", 0},
+		{"carrier_hangar", 0},
 		{"escort_carrier_technology", 0},
 		{"seaplane_tender_technology", 0},
 		{"carrier_deck_armour_optimisation", 0},
@@ -449,13 +449,13 @@ function P.IndustrialTechs(voTechnologyData)
 		"steel_electro_welding_technology",
 		"supply_production",
 		"university",
-		"raremetal_refinning_techniques",
+		"rares_refining_techniques",
 		"civil_defence",
 		"logistical_warfare_focus",
 		"home_front_focus",
 		"atomic_research",
 		"nuclear_research",
-		"isotope_seperation",
+		"isotope_separation",
 		"civil_nuclear_research",
 		"combat_medicine",
 		"first_aid",
@@ -466,7 +466,7 @@ function P.IndustrialTechs(voTechnologyData)
 		"monumental_architecture",
 		"expand_airbases",
 		"Hangar_Maintenance",
-		"hardended_airstrip",
+		"hardened_airstrip",
 		"control_tower",
 		"basic_education"};
 
@@ -482,7 +482,7 @@ end
 function P.OtherTechs(voTechnologyData)
 	local ignoreTech = {
 	{"large_airsearch_radar", 0},
-	{"large_navagation_radar", 0}};
+	{"large_navigation_radar", 0}};
 
 	local preferTech = {
 	    "tank_radios",

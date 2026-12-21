@@ -85,7 +85,7 @@ packs["med_dev"] = [
     "agriculture = 4",
     "railway = 1",
 
-    "electronic_mechanical_egineering = 1",
+    "electronic_mechanical_engineering = 1",
     "chemical_engineering = 3",
     "electronic_engineering_theory = 1",
     "mechanicalengineering_theory = 5",
@@ -107,7 +107,7 @@ packs["political_agitation"] = [
 packs["mining"] = [
     "coal_processing_technologies = 1",
     "steel_production = 1",
-    "raremetal_refinning_techniques = 1",
+    "rares_refining_techniques = 1",
 
     "mechanicalengineering_theory = 4",
     "construction_practical = 4",
@@ -151,7 +151,7 @@ packs["ww1_exp"] = [
     "cavalry_pursuit_tactics = 1",
 
     "brigade_command_structure = 1",
-    "divisonal_command_structure = 1",
+    "divisional_command_structure = 1",
 
     "infantry_training = 1",
     "infantry_command_and_control = 1",
@@ -181,7 +181,7 @@ packs["interwar_exp"] = [
     "cavalry_pursuit_tactics = 2",
 
     "brigade_command_structure = 1",
-    "divisonal_command_structure = 1",
+    "divisional_command_structure = 1",
 
     "infantry_training = 1",
     "infantry_command_and_control = 1",
