@@ -1,5 +1,29 @@
 [gd_scene format=3]
 
+[sub_resource type="Shader" id="Shader_veil"]
+code = "shader_type canvas_item;
+// What lies behind the tutorial - the map and every window on it - blurred and darkened.
+uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
+varying vec4 tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
+void fragment() {
+	vec2 px = SCREEN_PIXEL_SIZE * 7.0;
+	vec3 c = textureLod(screen, SCREEN_UV, 2.5).rgb * 0.4;
+	c += textureLod(screen, SCREEN_UV + vec2(px.x, px.y), 2.5).rgb * 0.15;
+	c += textureLod(screen, SCREEN_UV + vec2(-px.x, px.y), 2.5).rgb * 0.15;
+	c += textureLod(screen, SCREEN_UV + vec2(px.x, -px.y), 2.5).rgb * 0.15;
+	c += textureLod(screen, SCREEN_UV + vec2(-px.x, -px.y), 2.5).rgb * 0.15;
+	COLOR = vec4(c * 0.42, tint.a);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Material_veil"]
+shader = SubResource("Shader_veil")
+
 [sub_resource type="GDScript" id="GDScript_bice"]
 script/source = "extends Control
 # The BlackICE tutorial: drawn by OpenHOI3 from this scene for the window openhoi_bice_tutorial (interface/openhoi/bice.gui), filled by the page
@@ -246,6 +270,30 @@ func _lay_plate(name: String, r: Rect2):
 	p.material.set_shader_parameter('cut', 26.0)
 	p.material.set_shader_parameter('corner', 1.0)
 
+# A window standing free on the map: a card of iron with its edges and its shadow on all four sides.
+func _lay_card(name: String, r: Rect2, sh := 22.0):
+	if not plates.has(name):
+		return
+	var p: ColorRect = plates[name]
+	p.position = r.position - Vector2(sh, sh)
+	p.size = r.size + Vector2(sh, sh) * 2.0
+	p.material.set_shader_parameter('size', p.size)
+	p.material.set_shader_parameter('open', Vector4(1, 1, 1, 1))
+	p.material.set_shader_parameter('shadow', sh)
+	p.material.set_shader_parameter('cut', 24.0)
+	p.material.set_shader_parameter('corner', 1.0)
+	# The shadow takes no click: where the plate would, a catcher as large as the card does instead.
+	if p.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var made := Control.new()
+		made.name = 'CardCatch'
+		add_child(made)
+		move_child(made, p.get_index() + 1)
+	var c = get_node_or_null('CardCatch')
+	if c != null:
+		c.position = r.position
+		c.size = r.size
+
 # A section of the page: a well sunk into the iron, its head - a red index in mono and the title in stencil - and a red
 # line under the head, drawn out as the page lands.
 func _section(r: Rect2, index: String, title: String, note := '', sweep := 1.0):
@@ -458,6 +506,11 @@ func _process(delta):
 		# The card comes up a little and out of nothing, and goes back so.
 		position.y = drop * 36.0
 		modulate.a = 1.0 - drop
+		# The veil over the whole screen stays where it is as the card comes up; it fades in with it.
+		var veil = get_node_or_null('veil')
+		if veil != null:
+			veil.global_position = Vector2(-80.0, -80.0)
+			veil.size = get_viewport_rect().size + Vector2(160.0, 160.0)
 	if KIND == 'hud':
 		var o: bool = window.PageOpen('bice/tutorial')
 		if o != tut_open:
@@ -507,7 +560,8 @@ func _has_point(point: Vector2) -> bool:
 	if KIND == 'window':
 		return Rect2(-EDGE, TOP0 - 4.0, _right() + EDGE, size.y).has_point(point)
 	if KIND == 'tutorial':
-		return _tut_card().has_point(point)
+		# Up, the tutorial takes the whole screen: the map and the windows under its veil are not to be touched.
+		return true
 	for h in hits:
 		if h[0].has_point(point):
 			return true
@@ -1176,7 +1230,7 @@ func _draw_tutorial():
 	if el.is_empty():
 		_collect(self)
 	var card := _tut_card()
-	_lay_plate('Page', card)
+	_lay_card('Page', card)
 	set_meta('openhoi_tips_at', card.end.x + 24.0)
 	_hit(card, 'none', '', '')
 	var x0 := card.position.x + M + 8.0
@@ -1951,6 +2005,30 @@ func _lay_plate(name: String, r: Rect2):
 	p.material.set_shader_parameter('cut', 26.0)
 	p.material.set_shader_parameter('corner', 1.0)
 
+# A window standing free on the map: a card of iron with its edges and its shadow on all four sides.
+func _lay_card(name: String, r: Rect2, sh := 22.0):
+	if not plates.has(name):
+		return
+	var p: ColorRect = plates[name]
+	p.position = r.position - Vector2(sh, sh)
+	p.size = r.size + Vector2(sh, sh) * 2.0
+	p.material.set_shader_parameter('size', p.size)
+	p.material.set_shader_parameter('open', Vector4(1, 1, 1, 1))
+	p.material.set_shader_parameter('shadow', sh)
+	p.material.set_shader_parameter('cut', 24.0)
+	p.material.set_shader_parameter('corner', 1.0)
+	# The shadow takes no click: where the plate would, a catcher as large as the card does instead.
+	if p.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var made := Control.new()
+		made.name = 'CardCatch'
+		add_child(made)
+		move_child(made, p.get_index() + 1)
+	var c = get_node_or_null('CardCatch')
+	if c != null:
+		c.position = r.position
+		c.size = r.size
+
 # A section of the page: a well sunk into the iron, its head - a red index in mono and the title in stencil - and a red
 # line under the head, drawn out as the page lands.
 func _section(r: Rect2, index: String, title: String, note := '', sweep := 1.0):
@@ -2163,6 +2241,11 @@ func _process(delta):
 		# The card comes up a little and out of nothing, and goes back so.
 		position.y = drop * 36.0
 		modulate.a = 1.0 - drop
+		# The veil over the whole screen stays where it is as the card comes up; it fades in with it.
+		var veil = get_node_or_null('veil')
+		if veil != null:
+			veil.global_position = Vector2(-80.0, -80.0)
+			veil.size = get_viewport_rect().size + Vector2(160.0, 160.0)
 	if KIND == 'hud':
 		var o: bool = window.PageOpen('bice/tutorial')
 		if o != tut_open:
@@ -2212,7 +2295,8 @@ func _has_point(point: Vector2) -> bool:
 	if KIND == 'window':
 		return Rect2(-EDGE, TOP0 - 4.0, _right() + EDGE, size.y).has_point(point)
 	if KIND == 'tutorial':
-		return _tut_card().has_point(point)
+		# Up, the tutorial takes the whole screen: the map and the windows under its veil are not to be touched.
+		return true
 	for h in hits:
 		if h[0].has_point(point):
 			return true
@@ -2881,7 +2965,7 @@ func _draw_tutorial():
 	if el.is_empty():
 		_collect(self)
 	var card := _tut_card()
-	_lay_plate('Page', card)
+	_lay_card('Page', card)
 	set_meta('openhoi_tips_at', card.end.x + 24.0)
 	_hit(card, 'none', '', '')
 	var x0 := card.position.x + M + 8.0
@@ -3418,6 +3502,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = SubResource("GDScript_bice")
+
+[node name="veil_copy" type="BackBufferCopy" parent="."]
+show_behind_parent = true
+copy_mode = 2
+
+[node name="veil" type="ColorRect" parent="."]
+layout_mode = 0
+mouse_filter = 2
+show_behind_parent = true
+material = SubResource("Material_veil")
 
 [node name="Page" type="ColorRect" parent="."]
 layout_mode = 0
