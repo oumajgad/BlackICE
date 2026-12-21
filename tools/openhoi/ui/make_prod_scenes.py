@@ -1183,7 +1183,7 @@ def gd_shown(name, extra=None):
 def gd_list(name, bare_bar=True):
     meta = {'openhoi_element': 'true'}
     if bare_bar:
-        meta['openhoi_bar'] = '"bare"'
+        meta['openhoi_bar'] = '"glide"'
     return node(name, meta=meta)
 
 
