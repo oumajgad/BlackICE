@@ -227,14 +227,12 @@ kept and its lightness and saturation held to one band, so that none shouts and 
 countries' own colours stay what the game, its ledger and the original show. The part is made by `patch_map_colours.py` of
 the art scripts, its figures given on its command line.
 
-The diplomacy screen (F1, `interface/country_diplomacy.gui`) is the same folder: 01 Nations (the list with its sort
-heads), 02 Factions (a row a faction: BlackICE's sign lifted onto an iron cell, the share of the world's victory points,
-the members), 03 Alignment (the triangle drawn on the page at the engine's own scale from BlackICE's corners in
-`common/ideologies.txt` around `alignment_origo`, so every flag the game places lands in it; the continents and the
-filters as cells in its empty upper corners), 04 Decisions (rows striped under the list, OpenHOI3's alert tick in iron
-before the "?"), 05 Nation (the chosen country's figures as rows, Info / Relations / Wargoals over one well), 06 Actions
-(iron keys, Automate Trade on the strip), 07 Influences. Made by `make_diplo_screen.py` of the art scripts; it drops out
-of the tab plate as the production page does.
+The diplomacy screen (F1, `interface/country_diplomacy.gui`) is declared for OpenHOI3 in `interface/openhoi/ui/diplomacy.ui`,
+its colours, sizes and styles in `black_ice.ui` beside it: 01 Nations (the filters, the continents, the list under its sort
+heads), 02 Alignment (the triangle, `shaders/triangle.shade`, with the factions' badges round it), 03 Decisions (OpenHOI3's
+alert bell before each), 04 Nation (the chosen country's dossier, Info / Relations / Wargoals over one well, its influences),
+05 Actions. Under the density `compact` - chosen in the Video options, or by itself on a canvas narrower than 1600 - its rows
+are thinner and the dossier keeps three figures of six. Without OpenHOI3 the file's own layout stands.
 
 The technology screen (F3, `interface/country_technology.gui`) is the same folder: 01 Categories down the whole left
 side (the 36 folders as iron cells two to a row, BlackICE's own signs lifted off their tiles and drawn light beside

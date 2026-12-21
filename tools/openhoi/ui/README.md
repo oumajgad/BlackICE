@@ -6,6 +6,10 @@ folder**: a scene's header says so ("written by tools/openhoi/ui/make_X.py - cha
 run it again; an edit made in the `.tscn` itself is lost the next time its script runs. Only OpenHOI3 reads these
 scenes: the original never opens `interface/openhoi/`, nor this folder.
 
+**A window declared in `interface/openhoi/ui/*.ui` has no scene and no script**: the confirmation dialogs, the leader
+window, the diplomacy screen and the options' look rows are drawn by OpenHOI3 from those files, edited as they are
+(OpenHOI3's `docs/mechanics/uilanguage.md`); the other windows follow.
+
 The scenes not written here are their own source and are edited as they are: `mainmenu.tscn`, `lobby.tscn` and
 `battle_marker.tscn`.
 
@@ -13,7 +17,7 @@ The scenes not written here are their own source and are edited as they are: `ma
 
 Python 3, nothing else. From the mod's root:
 
-    python3 tools/openhoi/ui/make_diplo_scenes.py .
+    python3 tools/openhoi/ui/make_prod_scenes.py .
 
 Every `make_*_scenes.py` and `make_loading_scene.py` takes the mod's root. `make_lobby_rows.py`
 takes the scenes' folder instead (`interface/openhoi/scenes`).
@@ -25,7 +29,7 @@ copy of.
 
 ## Checking a script before a game
 
-    GODOT=/path/to/Godot_v4.7 bash tools/openhoi/ui/check.sh make_diplo_scenes
+    GODOT=/path/to/Godot_v4.7 bash tools/openhoi/ui/check.sh make_prod_scenes
 
 writes the script's GDScript out and has Godot check it, headless; it prints nothing when it parses. Godot is taken from
 `$GODOT`, else `godot` on the PATH. `make_hud_scenes` cannot be checked so (its script is filled in with `%`): check the
@@ -37,7 +41,7 @@ scene it writes instead, with `godot --headless --check-only -s` on the script c
 | --- | --- |
 | `scene_kit.py` | the look's colours and the helpers every scene draws with: fonts, keys, plates, cards, rails, text that fits |
 | `scene_faces.py` | writing a scene: its header, the nodes the engine fills, the words |
-| `make_*_scenes.py` | one per screen or family of windows: top bar and HUD, the six country screens, units, battles, provinces, events, dialogs, the lobby's panels, the options |
+| `make_*_scenes.py` | one per screen or family of windows: top bar and HUD, five of the six country screens, units, battles, provinces, events, dialogs, the lobby's panels, the options |
 | `make_signs.py` | the small tinted signs of the windows declared in `interface/openhoi/ui/` (needs Pillow) |
 | `make_loading_scene.py`, `make_lobby_rows.py` | the loading screen's plate, the lobby's rows |
 | `hud_top_layout.py` | the top bar's two layouts, shared with the original's top bar (whose art is made outside the mod) |
