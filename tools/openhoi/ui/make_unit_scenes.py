@@ -200,6 +200,8 @@ func _process(delta):
 		if abs(right - last_right) > 0.5:
 			last_right = right
 			Engine.set_meta('bi_up_right', right)
+			# And for the windows declared in interface/openhoi/ui/, which stand by it as window:unitpanel.
+			window.TellDrawnAt('unitpanel', Rect2(right - W, 0, W, get_viewport_rect().size.y))
 	var moved := _lights(delta)
 	sig_wait -= delta
 	if not moved and sig_wait > 0.0 and last_sig != '':

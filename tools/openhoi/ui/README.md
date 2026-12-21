@@ -15,7 +15,7 @@ Python 3, nothing else. From the mod's root:
 
     python3 tools/openhoi/ui/make_diplo_scenes.py .
 
-Every `make_*_scenes.py`, `make_confirm_scene.py` and `make_loading_scene.py` takes the mod's root. `make_lobby_rows.py`
+Every `make_*_scenes.py` and `make_loading_scene.py` takes the mod's root. `make_lobby_rows.py`
 takes the scenes' folder instead (`interface/openhoi/scenes`).
 
 A script writes its scenes, its block of `interface/openhoi/scenes.txt` (between its `# BEGIN` and `# END` lines - a
@@ -38,10 +38,14 @@ scene it writes instead, with `godot --headless --check-only -s` on the script c
 | `scene_kit.py` | the look's colours and the helpers every scene draws with: fonts, keys, plates, cards, rails, text that fits |
 | `scene_faces.py` | writing a scene: its header, the nodes the engine fills, the words |
 | `make_*_scenes.py` | one per screen or family of windows: top bar and HUD, the six country screens, units, battles, provinces, events, dialogs, the lobby's panels, the options |
-| `make_confirm_scene.py`, `make_loading_scene.py`, `make_lobby_rows.py` | the yes-or-no dialog, the loading screen's plate, the lobby's rows |
+| `make_signs.py` | the small tinted signs of the windows declared in `interface/openhoi/ui/` (needs Pillow) |
+| `make_loading_scene.py`, `make_lobby_rows.py` | the loading screen's plate, the lobby's rows |
 | `hud_top_layout.py` | the top bar's two layouts, shared with the original's top bar (whose art is made outside the mod) |
 | `tutorial_texts.py` | the tutorial's texts, laid out for reading (`OPENHOI_BICE_TUT_TEXT_<id>` in `localisation/openhoi/bice.csv`) |
 | `check.sh` | the parse check above |
 
 The pictures some windows still use - the loading screens' photographs and the original look's `.dds` art - are made
 outside the mod, from public-domain photographs and code, and only their results are here.
+
+The yes-or-no dialogs and the leader window have no script: they are declared in `interface/openhoi/ui/`, in OpenHOI3's
+interface language, which takes the place of the scenes window by window (OpenHOI3's `docs/mechanics/uilanguage.md`).
