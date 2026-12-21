@@ -267,6 +267,7 @@ military = {
 	LAND_COMBAT_STR_ARMOR_DEFLECTION_FACTOR = 0.7, -- damage reduction if armor outclassing enemy
 	LAND_COMBAT_ORG_ARMOR_DEFLECTION_FACTOR = 0.8, -- damage reduction if armor outclassing enemy
 	TACTIC_SWAP_FREQUENCEY = 24, -- hours of combat before tactics are automatically changed
+	OPENHOI_NAVAL_TACTIC_SWAP_FREQUENCY = 4, -- hours of combat at sea before tactics are changed (OpenHOI3's enhanced mode)
 	INITIATIVE_PICK_COUNTER_ADVANTAGE_FACTOR = 0.35, -- higher chance factor of picking a counter tactic if has initiative
 	AGGRESSIVNESS_SELECTION_IMPACT = 0.5, -- effect of aggressivness slider on tactic selection
 	SHIP_UPGRADE_SPEED_MOD = 2,
