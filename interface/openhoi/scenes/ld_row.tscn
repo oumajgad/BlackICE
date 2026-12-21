@@ -29,6 +29,10 @@ var come := 0.0
 var motion: Tween
 var going := false
 var any_lit := false
+var rail_hover := false   # the pointer over the list's rail
+var rail_held := false    # the rail pressed and dragged
+var grab := 0.0           # where on the thumb it was taken
+var last_offset := -1.0   # how far the list was scrolled when last drawn
 var off := Vector2.ZERO   # where the scene stands in its window: the window keeps the file's place, the scene moves
 
 const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
@@ -378,100 +382,6 @@ func _pm(n: String, plus: bool):
 	if plus:
 		draw_line(c + Vector2(0, -5), c + Vector2(0, 5), col, 2.0)
 
-var rails := {}           # each list's rail by the list's name: hovered, held, where its thumb was taken, its light
-var rail_dx := -13.0
-var rail_last := {}       # how far each list was scrolled when last drawn
-
-func _smooth(list):
-	if list == null:
-		return
-	if not list.has_meta('bi_smooth'):
-		list.set_meta('bi_smooth', true)
-		list.ScrollFrom('')
-	_place_rail(list)
-
-func _rail_rect(list) -> Rect2:
-	var r := _rect_of(list)
-	return Rect2(r.end.x + rail_dx, r.position.y, 13.0, r.size.y)
-
-func _thumb(list, r: Rect2) -> Vector2:
-	var length: float = float(list.ScrolledLength)
-	var room: float = float(list.ScrolledRoom)
-	var span := r.size.y - 4.0
-	var h: float = maxf(span * room / maxf(length, 1.0), 28.0)
-	var y: float = r.position.y + 2.0 + (span - h) * (float(list.ScrolledOffset) / maxf(length - room, 1.0))
-	return Vector2(y, h)
-
-func _place_rail(list):
-	var key := String(list.name)
-	if not rails.has(key):
-		rails[key] = {'hover': false, 'held': false, 'grab': 0.0, 't': 0.0, 'list': list}
-	var rail: Control = get_node_or_null('Rail' + key)
-	if rail == null:
-		rail = Control.new()
-		rail.name = 'Rail' + key
-		rail.mouse_filter = Control.MOUSE_FILTER_STOP
-		add_child(rail)
-		rail.gui_input.connect(_rail_input.bind(list))
-		rail.mouse_entered.connect(func(): rails[key]['hover'] = true)
-		rail.mouse_exited.connect(func(): rails[key]['hover'] = false)
-	var r := _rail_rect(list)
-	rail.position = r.position
-	rail.size = r.size
-	rail.visible = float(list.ScrolledLength) > float(list.ScrolledRoom) + 0.5
-
-func _rail_input(ev, list):
-	var key := String(list.name)
-	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
-		rails[key]['held'] = ev.pressed
-		if ev.pressed:
-			var r := _rail_rect(list)
-			var k := _thumb(list, r)
-			var at: float = ev.position.y + r.position.y
-			# Taken by the thumb it keeps its hold where it was taken; pressed off it, the thumb's middle comes there.
-			rails[key]['grab'] = at - k.x if at >= k.x and at <= k.x + k.y else k.y * 0.5
-			_rail_to(list, at)
-		accept_event()
-	elif ev is InputEventMouseMotion and rails[key]['held']:
-		_rail_to(list, ev.position.y + _rail_rect(list).position.y)
-		accept_event()
-
-func _rail_to(list, at: float):
-	var r := _rail_rect(list)
-	var k := _thumb(list, r)
-	var span := r.size.y - 4.0 - k.y
-	var share := clampf((at - float(rails[String(list.name)]['grab']) - r.position.y - 2.0) / maxf(span, 1.0), 0.0, 1.0)
-	list.ScrollToOffset(share * maxf(float(list.ScrolledLength) - float(list.ScrolledRoom), 0.0), false)
-	queue_redraw()
-
-# The rails' lights eased, and whether any list moved or any light changed since the last frame: draw again where so.
-func _smooth_tick(delta: float) -> bool:
-	var moved := false
-	for key in rails:
-		var list = rails[key]['list']
-		if is_instance_valid(list):
-			var o: float = float(list.ScrolledOffset)
-			if rail_last.get(key, -1.0) != o:
-				rail_last[key] = o
-				moved = true
-		var st: Dictionary = rails[key]
-		var to := 1.0 if st['hover'] or st['held'] else 0.0
-		var v: float = st['t']
-		if v != to:
-			st['t'] = to if absf(to - v) < 0.02 else v + (to - v) * minf(1.0, delta * 14.0)
-			moved = true
-	return moved
-
-func _smooth_rail(list):
-	if list == null or float(list.ScrolledLength) <= float(list.ScrolledRoom) + 0.5:
-		return
-	var r := _rail_rect(list)
-	var t: float = rails.get(String(list.name), {}).get('t', 0.0)
-	draw_rect(Rect2(r.position.x + 5.0, r.position.y + 2.0, 3.0, r.size.y - 4.0), Color(0, 0, 0, 0.55))
-	var k := _thumb(list, r)
-	draw_rect(Rect2(r.position.x + 5.0 - t, k.x, 3.0 + 2.0 * t, k.y), Color(0.5, 0.5, 0.54, 0.85).lerp(Color(0.8, 0.8, 0.84, 0.95), t))
-	draw_rect(Rect2(r.position.x + 5.0 - t, k.x, 3.0 + 2.0 * t, 2.0), LIT)
-
 func openhoi_ready(w):
 	_kit_ready(w, WORDS)
 
@@ -577,8 +487,17 @@ func _process(delta):
 		_lay_out()
 	var moved := _lights(delta)
 	# The list scrolled by the wheel, eased, or by the rail: the rail drawn again each frame it moves.
-	if _smooth_tick(delta):
-		moved = true
+	var lst = el.get('leaderlist') if KIND == 'panel' else (el.get('filterslist') if KIND == 'filter' else null)
+	if lst != null:
+		var o: float = float(lst.ScrolledOffset)
+		if o != last_offset:
+			last_offset = o
+			moved = true
+		var to := 1.0 if rail_hover or rail_held else 0.0
+		var v: float = light.get('rail', 0.0)
+		if v != to:
+			light['rail'] = to if absf(to - v) < 0.02 else v + (to - v) * minf(1.0, delta * 14.0)
+			moved = true
 	sig_wait -= delta
 	if not moved and sig_wait > 0.0 and last_sig != '':
 		return
@@ -729,6 +648,7 @@ func _lay_out():
 				_put(list, Vector2(12, top))
 				list.Resize(Vector2(RW + 12.0, h - FOOT_H - 8.0 - top))
 				_smooth(list)
+				_place_rail(list)
 			var fy := h - FOOT_H + 14.0
 			_put(el.get('noleader_button'), Vector2(18, fy), Vector2(168, 36))
 			_put(el.get('removeall_button'), Vector2(194, fy), Vector2(168, 36))
@@ -752,6 +672,7 @@ func _lay_out():
 				_put(list, Vector2(12, 62))
 				list.Resize(Vector2(FW - 18.0, h - 62.0 - 12.0))
 				_smooth(list)
+				_place_rail(list)
 		'frow':
 			_put(el.get('background'), Vector2(0, 1), Vector2(FW - 30.0, 32))
 		'key':
@@ -764,9 +685,76 @@ func _lay_out():
 
 # The list's rail inside the window, over the strip at the list's right where its bare bar takes the mouse: the rows
 # end 12 short of the list's edge.
-# The list's rail inside the window, over the strip its rows leave at its right (SMOOTH, scene_kit.py).
 func _rail_in(list_name: String):
-	_smooth_rail(el.get(list_name))
+	var e = el.get(list_name)
+	if e == null or float(e.ScrolledLength) <= float(e.ScrolledRoom) + 0.5:
+		return
+	var r := _rail_rect(e)
+	var t: float = light.get('rail', 0.0)
+	draw_rect(Rect2(r.position.x + 5.0, r.position.y + 2.0, 3.0, r.size.y - 4.0), Color(0, 0, 0, 0.55))
+	var k := _thumb(e, r)
+	draw_rect(Rect2(r.position.x + 5.0 - t, k.x, 3.0 + 2.0 * t, k.y), Color(0.5, 0.5, 0.54, 0.85).lerp(Color(0.8, 0.8, 0.84, 0.95), t))
+	draw_rect(Rect2(r.position.x + 5.0 - t, k.x, 3.0 + 2.0 * t, 2.0), LIT)
+
+# Every entry of a list scrolled together by the wheel, eased, a pixel at a time - not a whole row a notch (the engine's
+# ScrollFrom with no name).
+func _smooth(list):
+	if not list.has_meta('bi_smooth'):
+		list.set_meta('bi_smooth', true)
+		list.ScrollFrom('')
+
+# The rail at the list's right: the strip its rows leave, 14 wide, from its top to its foot, in this scene's terms.
+func _rail_rect(list) -> Rect2:
+	var r := _rect_of(list)
+	return Rect2(r.end.x - 13.0, r.position.y, 13.0, r.size.y)
+
+# The thumb on the rail: where it begins and how long it is.
+func _thumb(list, r: Rect2) -> Vector2:
+	var length: float = float(list.ScrolledLength)
+	var room: float = float(list.ScrolledRoom)
+	var span := r.size.y - 4.0
+	var h: float = maxf(span * room / maxf(length, 1.0), 28.0)
+	var y: float = r.position.y + 2.0 + (span - h) * (float(list.ScrolledOffset) / maxf(length - room, 1.0))
+	return Vector2(y, h)
+
+# A control over the rail that takes the pointer: pressed or dragged, the list goes where the thumb is put, at once.
+func _place_rail(list):
+	var rail: Control = get_node_or_null('Rail')
+	if rail == null:
+		rail = Control.new()
+		rail.name = 'Rail'
+		rail.mouse_filter = Control.MOUSE_FILTER_STOP
+		rail.mouse_default_cursor_shape = Control.CURSOR_ARROW
+		add_child(rail)
+		rail.gui_input.connect(_rail_input.bind(list))
+		rail.mouse_entered.connect(func(): rail_hover = true)
+		rail.mouse_exited.connect(func(): rail_hover = false)
+	var r := _rail_rect(list)
+	rail.position = r.position
+	rail.size = r.size
+	rail.visible = float(list.ScrolledLength) > float(list.ScrolledRoom) + 0.5
+
+func _rail_input(ev, list):
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		rail_held = ev.pressed
+		if ev.pressed:
+			var k := _thumb(list, _rail_rect(list))
+			var at: float = ev.position.y + _rail_rect(list).position.y
+			# Grabbed by the thumb it keeps its hold where it was taken; pressed off it, the thumb's middle comes there.
+			grab = at - k.x if at >= k.x and at <= k.x + k.y else k.y * 0.5
+			_rail_to(list, at)
+		accept_event()
+	elif ev is InputEventMouseMotion and rail_held:
+		_rail_to(list, ev.position.y + _rail_rect(list).position.y)
+		accept_event()
+
+func _rail_to(list, at: float):
+	var r := _rail_rect(list)
+	var k := _thumb(list, r)
+	var span := r.size.y - 4.0 - k.y
+	var share := clampf((at - grab - r.position.y - 2.0) / maxf(span, 1.0), 0.0, 1.0)
+	list.ScrollToOffset(share * maxf(float(list.ScrolledLength) - float(list.ScrolledRoom), 0.0), false)
+	queue_redraw()
 
 # The window stands free beside the unit panel: a card with its edges and shadow on every side. The plate takes no
 # click; a catcher as large as the window keeps clicks off the map.
