@@ -3,7 +3,7 @@
 [sub_resource type="GDScript" id="GDScript_oob"]
 script/source = "extends Control
 # The ships a fleet has sunk, drawn by OpenHOI3 from this scene instead of its window in interface/oobbrowser.gui or brigadeview.gui
-# (interface/openhoi/scenes.txt; written by blackice-art/make_oob_scenes.py - change that, not this). The engine builds
+# (interface/openhoi/scenes.txt; written by tools/openhoi/ui/make_oob_scenes.py - change that, not this). The engine builds
 # the elements it binds by name in the nodes of their names here: bare ones have their faces drawn by this script from how
 # each stands (window.StateOf), the rest are the game's own pictures, moved into place.
 
@@ -221,10 +221,11 @@ func _lay_plate(name: String, r: Rect2):
 		return
 	var p: ColorRect = plates[name]
 	var shadow := 26.0
-	p.position = r.position
-	p.size = r.size + Vector2(shadow, 0)
+	# Its top faces the map too where nothing stands over it: edged there, the plate lifted by its shadow.
+	p.position = r.position - Vector2(0, shadow)
+	p.size = r.size + Vector2(shadow, shadow)
 	p.material.set_shader_parameter('size', p.size)
-	p.material.set_shader_parameter('open', Vector4(0, 0, 1, 0))
+	p.material.set_shader_parameter('open', Vector4(0, 1, 1, 0))
 	p.material.set_shader_parameter('shadow', shadow)
 	p.material.set_shader_parameter('cut', 26.0)
 	p.material.set_shader_parameter('corner', 1.0)

@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // A technology folder's picture, enlarged on the tree's canvas: its headings' thin light letters made bolder and
 // brighter so that they read, its frames and arrows left as they are
-// (interface/openhoi/scenes/tech_page.tscn; written by blackice-art/make_tech_scenes.py).
+// (interface/openhoi/scenes/tech_page.tscn; written by tools/openhoi/ui/make_tech_scenes.py).
 varying vec4 tint;
 void vertex() {
 	tint = COLOR;

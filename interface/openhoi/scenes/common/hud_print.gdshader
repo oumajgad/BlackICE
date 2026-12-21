@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // A technology's photo in the tones of an old print: its colour drawn out, warmed a little, its contrast kept
-// (interface/openhoi/scenes/tech_detail.tscn; written by blackice-art/make_tech_scenes.py).
+// (interface/openhoi/scenes/tech_detail.tscn; written by tools/openhoi/ui/make_tech_scenes.py).
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));

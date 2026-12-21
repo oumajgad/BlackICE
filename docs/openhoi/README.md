@@ -91,6 +91,11 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 
 The one thing with neither is a key added to a file the original already reads - see the next section.
 
+## The interface's scenes
+
+On OpenHOI3 the mod's windows are drawn by Godot scenes, `interface/openhoi/scenes/*.tscn`, most of them written by the
+scripts in `tools/openhoi/ui/` - edit the script and run it again, not the scene. `tools/openhoi/ui/README.md` says how.
+
 ## The front end's look
 
 `interface/openhoi/frontend.txt` gives OpenHOI3's front end the mod's own look (OpenHOI3's
