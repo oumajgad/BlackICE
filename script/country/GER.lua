@@ -401,7 +401,7 @@ function P.NavalTechs(voTechnologyData)
 		"torpedo_upgrade",
 		"submarine_electroboat",
 		"milch_submarine",
-		"electric_powered_torpedo",
+		"acoustic_torpedo",
 		"submarine_snorkel"}
 
 	return ignoreTech, preferTech

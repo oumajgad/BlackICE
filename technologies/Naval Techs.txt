@@ -11731,80 +11731,7 @@ submarine_sonar = {
 torpedo_upgrade = {
 
 	allow = {
-		or = {
-			and = {
-				not = { torpedo_upgrade = 1 }
-			}
-			and = {
-				not = { torpedo_upgrade = 2 }
-			}
-			and = {
-				not = { torpedo_upgrade = 3 }
-			}
-			and = {
-				not = { torpedo_upgrade = 4 }
-			}
-			and = {
-				not = { torpedo_upgrade = 5 }
-			}
-			and = {
-				not = { torpedo_upgrade = 6 }
-			}
-			and = {
-				not = { torpedo_upgrade = 7 }
-			}
-			and = {
-				not = { torpedo_upgrade = 8 }
-			}
-			and = {
-				not = { torpedo_upgrade = 9 }
-			}
-			and = {
-				not = { torpedo_upgrade = 10 }
-			}
-			and = {
-				not = { torpedo_upgrade = 11 }
-			}
-			and = {
-				not = { torpedo_upgrade = 12 }
-			}
-		}
 	}
-
-	# 4%
-	#destroyer_actual = {
-	#	sea_attack = 1
-	#	convoy_attack = 0.15
-	#	max_strength = 0.5
-	#	positioning = 0.001
-	#	distance = 0.002
-	#}
-	#torpedo_boat = {
-	#	sea_attack = 1
-	#	convoy_attack = 0.15
-	#	max_strength = 1
-	#	positioning = 0.005
-	#	distance = 0.002
-	#}
-	#motor_torpedo_boat = {
-	#	sea_attack = 0.4
-	#	convoy_attack = 0.1
-	#	max_strength = 0.5
-	#	positioning = 0.005
-	#	distance = 0.002
-	#}
-	#light_cruiser = {
-	#	sea_attack = 1
-	#	convoy_attack = 0.15
-	#	max_strength = 0.5
-	#	positioning = 0.001
-	#}
-	#heavy_cruiser = {
-	#	sea_attack = 1
-	#	convoy_attack = 0.15
-	#	max_strength = 0.5
-	#	positioning = 0.001
-	#}
 
 	research_bonus_from = {
 		submarine_engineering = 0.1
@@ -11825,44 +11752,6 @@ torpedo_upgrade = {
 submarine_torpedo = {
 
 	allow = {
-		or = {
-			and = {
-				not = { submarine_torpedo = 1 }
-			}
-			and = {
-				not = { submarine_torpedo = 2 }
-			}
-			and = {
-				not = { submarine_torpedo = 3 }
-			}
-			and = {
-				not = { submarine_torpedo = 4 }
-			}
-			and = {
-				not = { submarine_torpedo = 5 }
-			}
-			and = {
-				not = { submarine_torpedo = 6 }
-			}
-			and = {
-				not = { submarine_torpedo = 7 }
-			}
-			and = {
-				not = { submarine_torpedo = 8 }
-			}
-			and = {
-				not = { submarine_torpedo = 9 }
-			}
-			and = {
-				not = { submarine_torpedo = 10 }
-			}
-			and = {
-				not = { submarine_torpedo = 11 }
-			}
-			and = {
-				not = { submarine_torpedo = 12 }
-			}
-		}
 	}
 
 	# 4%
@@ -12054,40 +11943,10 @@ submarine_damage_control = {
 electric_powered_torpedo = {
 
 	allow = {
-		submarine_torpedo = 3
+		not = {
+			pure_oxygen_powered_torpedo = 1
+		}
 	}
-
-	# 5%
-	coastal_submarine = {
-		sea_defence = 4.5
-	}
-	submarine = {
-		sea_defence = 5.5
-	}
-	long_range_submarine = {
-		sea_defence = 4.5
-	}
-	electro_submarine = {
-		sea_defence = 12
-	}
-	nuclear_submarine = {
-		sea_defence = 5
-	}
-	fra_surcouf = {
-		sea_defence = 4.5
-	}
-	midget_submarine = {
-		sea_defence = 10
-	}
-	#torpedo_boat = {
-	#	sea_defence = 5
-	#}
-	#motor_torpedo_boat = {
-	#	sea_defence = 5
-	#}
-
-	#surprise_chance = 0.1
-
 
 	research_bonus_from = {
 		submarine_engineering = 0.3
@@ -12099,7 +11958,49 @@ electric_powered_torpedo = {
 
 	difficulty = 7
 
-	start_year = 1943
+	start_year = 1936
+	folder = submarine_folder
+}
+# Pure Oxygen Torpedo #
+pure_oxygen_powered_torpedo = {
+
+	allow = {
+		not = {
+			electric_powered_torpedo = 1
+		}
+	}
+
+	research_bonus_from = {
+		submarine_engineering = 0.3
+		submarine_practical = 0.6
+		sealane_interdiction_doctrine = 0.1
+	}
+
+	on_completion = submarine_engineering
+
+	difficulty = 7
+
+	start_year = 1936
+	folder = submarine_folder
+}
+# Acoustic Torpedo #
+acoustic_torpedo = {
+
+	allow = {
+		submarine_torpedo = 3
+	}
+
+	research_bonus_from = {
+		submarine_engineering = 0.3
+		submarine_practical = 0.6
+		sealane_interdiction_doctrine = 0.1
+	}
+
+	on_completion = submarine_engineering
+
+	difficulty = 7
+
+	start_year = 1944
 	folder = submarine_folder
 }
 # Snorkel #

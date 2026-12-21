@@ -309,7 +309,7 @@ function P.NavalTechs(voTechnologyData)
 		{"battlecruiser_armour_thickness", 0},
 		{"super_heavy_battleship_technology", 0},
         {"submarine_airwarningequipment", 0},
-		{"electric_powered_torpedo", 0},
+		{"acoustic_torpedo", 0},
 		{"submarine_snorkel", 0},
         {"submarine_electroboat", 0},
 		{"open_hangar", 0},
