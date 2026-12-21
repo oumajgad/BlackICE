@@ -27,6 +27,8 @@
 #   defender           what it adds to the damage of the defending side's hits
 #   openhoi_torpedoes  yes: the side's surface ships fire their torpedoes. Under any other tactic they hold them;
 #                      submarines fire theirs under any tactic.
+#   openhoi_cancelled_by  conditions, as trigger's: while they hold for the side that holds it, the tactic does nothing,
+#                      as a countered one does nothing. Asked every hour.
 #
 # A technology adds to a tactic's weight under the tactic's name, as on land: naval_line_of_battle_att = 1.
 # Its name in the game is its key in localisation/openhoi/naval_tactics.csv.
@@ -118,34 +120,87 @@ naval_torpedo_attack_def = {
 }
 
 
-# SMOKE SCREEN - laid between the fleets. Fires less, is hit far less; not tried against an enemy with good surface radar.
+# SMOKE SCREEN - laid between the fleets. Fires less, is hit far less. No tactic counters it: surface radar does.
+# A skilled admiral knows the enemy has good radar and does not try it; a poor one may, and it does nothing.
+# A side with good surface radar of its own lays it as naval_radar_smoke_screen, below: it fires through its own smoke.
 
 naval_smoke_screen_att = {
 	trigger = {
 		is_attacker = yes
-		NOT = { enemy_technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 } }
+		NOT = { technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 } }
+		OR = {
+			NOT = { enemy_technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 } }
+			NOT = { skill = 3 }
+		}
 	}
 	base = 10
 	aggressiveness = -0.5
 	picture = naval_smoke_screen
 	attacker = -0.1
 	defender = -0.3
-	countered_by = naval_starshells_def
+	openhoi_cancelled_by = {
+		enemy_technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 }
+	}
 }
 
 naval_smoke_screen_def = {
 	trigger = {
 		is_attacker = no
-		NOT = { enemy_technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 } }
+		NOT = { technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 } }
+		OR = {
+			NOT = { enemy_technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 } }
+			NOT = { skill = 3 }
+		}
 	}
 	base = 10
 	aggressiveness = -0.5
 	picture = naval_smoke_screen
 	defender = -0.1
 	attacker = -0.3
-	countered_by = naval_starshells_att
+	openhoi_cancelled_by = {
+		enemy_technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 }
+	}
 }
 
+
+# SMOKE SCREEN WITH RADAR - the same smoke laid by a side with good surface radar, which keeps firing through it.
+# Shown as Smoke Screen. Picked and cancelled as the smoke screen above.
+
+naval_radar_smoke_screen_att = {
+	trigger = {
+		is_attacker = yes
+		technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 }
+		OR = {
+			NOT = { enemy_technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 } }
+			NOT = { skill = 3 }
+		}
+	}
+	base = 10
+	aggressiveness = -0.5
+	picture = naval_smoke_screen
+	defender = -0.3
+	openhoi_cancelled_by = {
+		enemy_technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 }
+	}
+}
+
+naval_radar_smoke_screen_def = {
+	trigger = {
+		is_attacker = no
+		technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 }
+		OR = {
+			NOT = { enemy_technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 } }
+			NOT = { skill = 3 }
+		}
+	}
+	base = 10
+	aggressiveness = -0.5
+	picture = naval_smoke_screen
+	attacker = -0.3
+	openhoi_cancelled_by = {
+		enemy_technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 }
+	}
+}
 
 # CONCENTRATED FIRE - every ship on one target at a time.
 
