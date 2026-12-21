@@ -256,11 +256,11 @@ scorched_earth_roads = {
 	}
 	is_selectable = {
 		controlled_by = from
-	    or = {
+		or = {
 			from = {
 				has_country_flag = home_land_destruction
 			}
-            from = {
+			from = {
 				has_country_flag = enemy_land_destruction
 			}
 		}
@@ -310,9 +310,9 @@ evacuate_the_specialists_home = {
 	}
 	is_selectable = {
 		owned_by = from
-        controlled_by = from
-        leadership = 0.5
-	    from = {
+		controlled_by = from
+		leadership = 0.5
+		from = {
 			has_country_flag = home_land_destruction
 		}
 		not = {
@@ -322,10 +322,10 @@ evacuate_the_specialists_home = {
 	effect = {
 		add_province_modifier = {
 			name = "evacuation_home_LS"
-            duration = 180
+			duration = 180
 		}
-        leadership = -0.5
-        from = {
+		leadership = -0.5
+		from = {
 			random_owned = {
 				limit = {
 					has_province_flag = evacuation_point
@@ -343,7 +343,7 @@ evacuate_the_specialists_enemy = {
 		from = {
 			ai = no
 		}
-        controlled_by = from
+		controlled_by = from
 		owner = {
 			war_with = from
 		}
@@ -352,11 +352,11 @@ evacuate_the_specialists_enemy = {
 		owner = {
 			war_with = from
 		}
-        controlled_by = from
-	    from = {
+		controlled_by = from
+		from = {
 			has_country_flag = enemy_land_destruction
 		}
-        leadership = 0.5
+		leadership = 0.5
 		not = {
 			has_province_modifier = evacuation_enemy_LS
 		}
@@ -364,16 +364,16 @@ evacuate_the_specialists_enemy = {
 	effect = {
 		add_province_modifier = {
 			name = "evacuation_enemy_LS"
-            duration = 180
+			duration = 180
 		}
-        leadership = -0.5
-        from = {
+		leadership = -0.5
+		from = {
 			random_owned = {
 				limit = {
 					has_province_flag = evacuation_point
 					controlled_by = from
 				}
-			leadership = 0.2
+				leadership = 0.2
 			}
 		}
 	}
@@ -386,13 +386,13 @@ evacuate_the_industry_home = {
 			ai = no
 		}
 		owned_by = from
-        controlled_by = from
+		controlled_by = from
 	}
 	is_selectable = {
 		owned_by = from
-        controlled_by = from
-        industry = 2
-	    from = {
+		controlled_by = from
+		industry = 2
+		from = {
 			has_country_flag = home_land_destruction
 		}
 		not = {
@@ -402,14 +402,14 @@ evacuate_the_industry_home = {
 	effect = {
 		add_province_modifier = {
 			name = "evacuation_home_IC"
-            duration = 180
+			duration = 180
 		}
-        industry = -2
-        from = {
+		industry = -2
+		from = {
 			random_owned = {
 				limit = {
 					has_province_flag = evacuation_point
-                    not = {
+					not = {
 						industry = 10
 					}
 					controlled_by = from
@@ -426,57 +426,57 @@ evacuate_the_industry_enemy = {
 		from = {
 			ai = no
 		}
-        controlled_by = from
+		controlled_by = from
 		owner = {
 			war_with = from
 		}
 	}
 	is_selectable = {
-        controlled_by = from
-        industry = 1
+		controlled_by = from
+		industry = 1
 		owner = {
 			war_with = from
 		}
-	    from = {
+		from = {
 			has_country_flag = enemy_land_destruction
 		}
 		not = {
 			has_province_modifier = evacuation_enemy_IC
 		}
-	 }
+	}
 	effect = {
 		add_province_modifier = {
 			name = "evacuation_enemy_IC"
-            duration = 180
+			duration = 180
 		}
-        industry = -1
-        from = {
+		industry = -1
+		from = {
 			supplies = 1000 money = 100
 		}
 	}
 }
 
 evacuationpoint= {
-    cost = 0
+	cost = 0
 	is_valid = {
 		from = {
 			ai = no
 		}
 		owned_by = from
-        controlled_by = from
-        not = {
+		controlled_by = from
+		not = {
 			has_province_flag = evacuation_point
 		}
 	}
-    is_selectable = {
+	is_selectable = {
 		owned_by = from
-        controlled_by = from
-        not = {
+		controlled_by = from
+		not = {
 			has_province_flag = evacuation_point
 		}
 	}
-    effect = {
-        set_province_flag = evacuation_point
+	effect = {
+		set_province_flag = evacuation_point
 	}
 }
 clr_evacuationpoint= {
@@ -496,9 +496,9 @@ clr_evacuationpoint= {
 	}
 	effect = {
 		clr_province_flag = evacuation_point
-		}
 	}
-    lower_neutrality = {
+}
+lower_neutrality = {
 	cost = 5
 	is_valid = {
 		from = {
@@ -762,7 +762,6 @@ remove_mark_province_for_invasion_port = {
 	is_valid = {
 		has_province_flag = invasion_port_province_marked
 	}
-
 	is_selectable = {}
 	effect = {
 		from = {
