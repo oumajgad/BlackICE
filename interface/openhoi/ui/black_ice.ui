@@ -11,11 +11,13 @@ theme = {
 			rest = "#BEC2C9"     white = "#F2EDE3"   dim = "#75787F"   off = "#4D4D54"
 			good = "#85C775"     bad = "#F55C47"     warn = "#EDBD61"
 			card = "#0D0E0FFB"   key = "#18191BF7"   key_lit = "#2B1311FA"   key_hover = "#261A17FA"   key_off = "#0F0F11E6"
+			panel = "#0B0C0EF7"  well = "#050506B0"  slot = "#030304F2"  card_row = "#1D1D21FA"  card_lit = "#2E1B17FC"
+			away = "#9ECCF2"
 			shade = "#00000080"  hairline = "#FFFFFF14"  faint = "#FFFFFF0D"
 			# The original's colour escapes in a text drawn with codes = theme.
 			code_R = @colour.bad   code_G = @colour.good   code_Y = @colour.warn   code_O = @colour.warn
 		}
-		size = { cut = 18 cut_key = 5 key_w = 190 key_h = 48 card_pad = 34 }
+		size = { cut = 18 cut_key = 5 key_w = 190 key_h = 48 card_pad = 34 under_tabs = 104 row_leader = 80 }
 		font = {
 			stencil = { file = "gfx/fonts/bi_menu_foot.ttf" }
 			mono = { file = "gfx/fonts/bi_mono.ttf" }
@@ -23,11 +25,23 @@ theme = {
 		}
 		text = {
 			title = { font = stencil size = 36 spacing = 1.5 case = upper colour = @colour.white }
+			head  = { font = stencil size = 22 spacing = 1.4 case = upper colour = @colour.white }
+			name  = { font = stencil size = 30 spacing = 1.2 case = upper colour = @colour.white }
 			body  = { font = text size = 18 colour = @colour.rest }
+			row   = { font = text size = 20 colour = @colour.white }
+			away  = { font = text size = 14 colour = @colour.away }
+			figure = { font = mono size = 24 colour = @colour.white }
+			label = { font = mono size = 12 spacing = 1 case = upper colour = @colour.rest }
+			kicker = { font = mono size = 11 spacing = 1.5 case = upper colour = @colour.dim }
 			key   = { font = mono size = 14 spacing = 1 case = upper colour = @colour.rest }
 		}
 		motion = { state = { approach = 12 } }
 	}
+}
+
+masks = {
+	"gfx/openhoi/signs/close.png" "gfx/openhoi/signs/search.png" "gfx/openhoi/signs/up.png" "gfx/openhoi/signs/down.png"
+	"gfx/openhoi/signs/sort_up.png" "gfx/openhoi/signs/sort_down.png" "gfx/openhoi/signs/box.png" "gfx/openhoi/signs/tick_box.png"
 }
 
 # A key: iron, its lower right corner cut, a hairline of light along its top and a thin red line at its foot that lights
@@ -35,8 +49,8 @@ theme = {
 style = {
 	name = "key"
 	shape = { cut = { lower_right = @size.cut_key } }
-	pad = { 0 6 }
-	text = { as = @text.key align = centre fit = shrink least = 9 }
+	pad = { 0 14 }
+	text = { as = @text.key align = centre fit = shrink least = 9 codes = strip }
 	layers = {
 		under = { kind = shadow offset = { 0 2 } blur = 2 colour = "#00000059" }
 		body  = { kind = fill colour = @colour.key }
@@ -44,6 +58,7 @@ style = {
 		foot  = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.18)" }
 	}
 	hover = { lift = 1.5 body = { colour = @colour.key_hover } top = { colour = "#FFFFFF1C" } foot = { colour = "alpha(@colour.lit, 0.88)" } text = { colour = @colour.white } }
+	chosen = { body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
 	held = { lift = -1 }
 	disabled = { body = { colour = @colour.key_off } foot = { kind = none } text = { colour = @colour.off } }
 	transition = @motion.state
@@ -90,4 +105,171 @@ style = {
 style = {
 	name = "faint_rule"
 	layers = { body = { kind = fill colour = @colour.faint } }
+}
+
+# A key with a sign in place of words.
+style = {
+	name = "key_close"
+	parent = "key"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/close.png" fit = none tint = @colour.rest } }
+	hover = { sign = { tint = @colour.white } }
+}
+
+style = {
+	name = "key_search"
+	parent = "key"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/search.png" fit = none tint = @colour.rest } }
+	hover = { sign = { tint = @colour.white } }
+	chosen = { sign = { tint = @colour.white } }
+}
+
+style = {
+	name = "key_up"
+	parent = "key"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/up.png" fit = none tint = @colour.good } }
+	hover = { sign = { tint = @colour.white } }
+	disabled = { sign = { tint = @colour.off } }
+}
+
+style = {
+	name = "key_down"
+	parent = "key"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/down.png" fit = none tint = @colour.bad } }
+	hover = { sign = { tint = @colour.white } }
+	disabled = { sign = { tint = @colour.off } }
+}
+
+# A key a list is sorted by: the one it is sorted by now shows which way.
+style = {
+	name = "key_sort"
+	parent = "key"
+	pad = { 0 24 }
+	layers = {
+		way = { kind = picture file = "gfx/openhoi/signs/sort_up.png" fit = none at = { 0.93 0.5 } tint = "#00000000" }
+		back = { kind = picture file = "gfx/openhoi/signs/sort_down.png" fit = none at = { 0.93 0.5 } tint = "#00000000" }
+	}
+	chosen = { way = { tint = @colour.lit } }
+	when = { state = chosen  fact = { sort_reversed = yes }  way = { kind = none }  back = { tint = @colour.lit } }
+}
+
+# A key that undoes much: a red mark at its side.
+style = {
+	name = "key_warn"
+	parent = "key"
+	layers = { mark = { kind = bar side = left width = 2 inset = 6 colour = "alpha(@colour.bad, 0.7)" } }
+	hover = { mark = { colour = @colour.bad } }
+}
+
+# A window standing free beside another: dark iron with an edge all round and a red one on top.
+style = {
+	name = "panel"
+	shape = { cut = { lower_right = 24 } }
+	layers = {
+		under = { kind = shadow offset = { 0 6 } blur = 24 colour = "#000000A6" }
+		body  = { kind = fill material = brushed colour = @colour.panel }
+		edge  = { kind = line side = all width = 1 colour = "#FFFFFF1A" }
+		top   = { kind = line side = top width = 2 colour = @colour.accent }
+	}
+}
+
+style = {
+	name = "well"
+	layers = { body = { kind = fill colour = @colour.well } }
+}
+
+style = {
+	name = "slot"
+	shape = { cut = { lower_right = 5 } }
+	layers = {
+		body = { kind = fill colour = @colour.slot }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.6)" }
+	}
+}
+
+style = { name = "typed" }
+
+style = {
+	name = "strip"
+	shape = { cut = { lower_right = 7 } }
+	layers = {
+		body = { kind = fill colour = "#0D0D0FF5" }
+		mark = { kind = bar side = left width = 2 inset = 6 colour = @colour.accent }
+	}
+}
+
+style = {
+	name = "photo_well"
+	layers = {
+		body = { kind = fill colour = @colour.slot }
+		edge = { kind = line side = all width = 1 colour = @colour.hairline }
+	}
+}
+
+# A row that is one key: a card lifted off the list's well, lit warm under the pointer, dim where it cannot be pressed.
+style = {
+	name = "card_key"
+	shape = { cut = { lower_right = 7 } }
+	layers = {
+		under = { kind = shadow offset = { 0 3 } blur = 3 colour = "#00000073" }
+		body  = { kind = fill colour = @colour.card_row }
+		edge  = { kind = line side = all width = 1 colour = "#FFFFFF1C" }
+		mark  = { kind = bar side = left width = 2 inset = 6 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { body = { colour = @colour.card_lit } edge = { colour = "#FFFFFF36" } mark = { colour = @colour.lit } }
+	disabled = { body = { colour = "#121214FA" } edge = { colour = @colour.faint } mark = { colour = "#FFFFFF14" } }
+	transition = @motion.state
+}
+
+style = {
+	name = "rail"
+	layers = { track = { kind = bar side = left width = 2 inset = 3 colour = "#00000099" } }
+}
+
+style = {
+	name = "rail_thumb"
+	layers = {
+		body = { kind = fill colour = "#7F7F8AD9" }
+		top  = { kind = line side = top width = 2 colour = @colour.lit }
+	}
+	hover = { body = { colour = "#CCCCD6F2" } }
+	transition = @motion.state
+}
+
+# A tick box at the left of what it stands for.
+style = {
+	name = "tick"
+	layers = {
+		body = { kind = fill colour = "#00000000" }
+		box  = { kind = picture file = "gfx/openhoi/signs/box.png" fit = none at = { 0 0.5 } tint = @colour.off }
+		tick = { kind = picture file = "gfx/openhoi/signs/tick_box.png" fit = none at = { 0 0.5 } tint = "alpha(@colour.lit, 0)" }
+	}
+	hover = { box = { tint = @colour.rest } }
+	checked = { tick = { tint = @colour.lit } }
+	transition = @motion.state
+}
+
+style = {
+	name = "tick_row"
+	parent = "tick"
+	shape = { cut = { lower_right = 5 } }
+	layers = {
+		body = { colour = "#17171ACC" }
+		box  = { at = { 0.03 0.5 } }
+		tick = { at = { 0.03 0.5 } }
+	}
+	hover = { body = { colour = @colour.key_hover } }
+}
+
+# A switch: its knob at the side it is set to.
+style = {
+	name = "switch"
+	shape = { cut = { lower_right = 4 } }
+	layers = {
+		track = { kind = fill colour = @colour.slot }
+		edge  = { kind = line side = all width = 1 colour = @colour.hairline }
+		knob  = { kind = bar side = left width = 18 inset = 2 colour = @colour.off }
+	}
+	hover = { edge = { colour = "#FFFFFF40" } }
+	checked = { track = { colour = "#330D0AF2" } knob = { side = right colour = @colour.lit } }
+	transition = @motion.state
 }
