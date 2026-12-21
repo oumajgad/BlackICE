@@ -225,13 +225,38 @@ func _lay_plate(name: String, r: Rect2):
 		return
 	var p: ColorRect = plates[name]
 	var shadow := 26.0
-	p.position = r.position
-	p.size = r.size + Vector2(shadow, 0)
+	# Its top faces the map too where nothing stands over it: edged there, the plate lifted by its shadow.
+	p.position = r.position - Vector2(0, shadow)
+	p.size = r.size + Vector2(shadow, shadow)
 	p.material.set_shader_parameter('size', p.size)
-	p.material.set_shader_parameter('open', Vector4(0, 0, 1, 0))
+	p.material.set_shader_parameter('open', Vector4(0, 1, 1, 0))
 	p.material.set_shader_parameter('shadow', shadow)
 	p.material.set_shader_parameter('cut', 26.0)
 	p.material.set_shader_parameter('corner', 1.0)
+
+# A window standing free on the map: a card of iron with its edges and its shadow on all four sides.
+func _lay_card(name: String, r: Rect2, sh := 22.0):
+	if not plates.has(name):
+		return
+	var p: ColorRect = plates[name]
+	p.position = r.position - Vector2(sh, sh)
+	p.size = r.size + Vector2(sh, sh) * 2.0
+	p.material.set_shader_parameter('size', p.size)
+	p.material.set_shader_parameter('open', Vector4(1, 1, 1, 1))
+	p.material.set_shader_parameter('shadow', sh)
+	p.material.set_shader_parameter('cut', 24.0)
+	p.material.set_shader_parameter('corner', 1.0)
+	# The shadow takes no click: where the plate would, a catcher as large as the card does instead.
+	if p.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var made := Control.new()
+		made.name = 'CardCatch'
+		add_child(made)
+		move_child(made, p.get_index() + 1)
+	var c = get_node_or_null('CardCatch')
+	if c != null:
+		c.position = r.position
+		c.size = r.size
 
 # A section of the page: a well sunk into the iron, its head - a red index in mono and the title in stencil - and a red
 # line under the head, drawn out as the page lands.
@@ -399,7 +424,6 @@ func _lay_sheet() -> Rect2:
 	if veil != null:
 		veil.position = sc.position
 		veil.size = sc.size
-		veil.color = Color(0.008, 0.008, 0.012, 0.66)
 	var s := _sheet()
 	if sheet != null:
 		sheet.position = s.position
@@ -440,6 +464,31 @@ func _close_key():
 # A point of the screen, in this scene's terms, from a control's own event.
 func _at(c: Control, e: InputEventMouse) -> Vector2:
 	return c.position + e.position
+
+# The screen behind the card, the top bar and every window on the map with it, blurred and darkened, as behind the
+# tutorial: a shader reading the screen as copied just before it (VeilCopy).
+func _blur_veil():
+	if veil == null or veil.material != null:
+		return
+	var code := char(10).join(PackedStringArray(['shader_type canvas_item;',
+		'uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;',
+		'varying vec4 tint;',
+		'void vertex() { tint = COLOR; }',
+		'void fragment() {',
+		'	vec2 px = SCREEN_PIXEL_SIZE * 7.0;',
+		'	vec3 c = textureLod(screen, SCREEN_UV, 2.5).rgb * 0.4;',
+		'	c += textureLod(screen, SCREEN_UV + vec2(px.x, px.y), 2.5).rgb * 0.15;',
+		'	c += textureLod(screen, SCREEN_UV + vec2(-px.x, px.y), 2.5).rgb * 0.15;',
+		'	c += textureLod(screen, SCREEN_UV + vec2(px.x, -px.y), 2.5).rgb * 0.15;',
+		'	c += textureLod(screen, SCREEN_UV + vec2(-px.x, -px.y), 2.5).rgb * 0.15;',
+		'	COLOR = vec4(c * 0.42, tint.a);',
+		'}']))
+	var sh := Shader.new()
+	sh.code = code
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	veil.material = m
+	veil.color = Color(1, 1, 1, 1)
 
 # The dimmed screen shuts the window when pressed, as clicking off a card does.
 func _veil_input(e: InputEvent):
@@ -487,6 +536,7 @@ func openhoi_ready(w):
 func _ready():
 	_collect(self)
 	veil = get_node_or_null('Veil')
+	_blur_veil()
 	sheet = get_node_or_null('Sheet')
 	table = get_node_or_null('Table')
 	content = get_node_or_null('Content')
@@ -1136,6 +1186,10 @@ grow_vertical = 2
 mouse_filter = 2
 script = SubResource("GDScript_st")
 metadata/openhoi_draws = true
+
+[node name="VeilCopy" type="BackBufferCopy" parent="."]
+show_behind_parent = true
+copy_mode = 2
 
 [node name="Veil" type="ColorRect" parent="."]
 layout_mode = 0
