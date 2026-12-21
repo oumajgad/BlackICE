@@ -49,7 +49,18 @@ def about(d, k):
     d.ellipse([8 * k, 12.4 * k, 10 * k, 14.4 * k], fill=255)
 
 
+def cards(front):
+    """A pile of cards: the two behind, or the one in front of them, apart so that a style may lift it."""
+    def draw(d, k):
+        for i in ((2,) if front else (0, 1)):
+            x, y = 7 - 3 * i, 1 + 3 * i
+            d.rectangle([x * k, y * k, (x + 16) * k, (y + 11) * k], fill=0, outline=(255, 215, 150)[2 - i], width=k)
+    return draw
+
+
 SIGNS = {
+    'cards_behind': ((26, 20), cards(False)),
+    'cards_front': ((26, 20), cards(True)),
     'close': ((16, 16), lines([[(3, 3), (13, 13)], [(3, 13), (13, 3)]], 2)),
     'search': ((20, 20), lens),
     'up': ((18, 16), lines([[(3, 8), (9, 3), (15, 8)], [(3, 14), (9, 9), (15, 14)]], 2)),
