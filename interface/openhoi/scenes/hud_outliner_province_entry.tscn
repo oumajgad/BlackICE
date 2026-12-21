@@ -1017,7 +1017,8 @@ func _draw_row():
 	if el.has('expand_button'):
 		var r := _rect('expand_button')
 		var s := _state('expand_button')
-		if s.get('shown', false) and r.size.x > 0.0:
+		# Only a unit with units under it has the key: the engine leaves it greyed on the others, which have nothing to open.
+		if s.get('shown', false) and not s.get('disabled', false) and r.size.x > 0.0:
 			var c := r.get_center()
 			var col := REST.lerp(WHITE, t)
 			face.draw_rect(Rect2(c - Vector2(5.5, 5.5), Vector2(11, 11)), Color(1, 1, 1, 0.08 + 0.08 * t), false, 1.0)
