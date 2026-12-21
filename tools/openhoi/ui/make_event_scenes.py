@@ -336,7 +336,7 @@ func _lay():
 	var opts_h := 0.0
 	for b in _options():
 		var words_raw: String = window.StateOf(b).get('text', '')
-		var lines := _rich_wrap(words_raw, inner - 76.0, OPX)
+		var lines := _rich_wrap(words_raw, inner - 46.0, OPX)
 		if lines.size() > 3:
 			lines = lines.slice(0, 3)
 		var h: float = max(46.0, 22.0 + lines.size() * OLH)
@@ -690,7 +690,7 @@ func _flag(n: String, r: Rect2):
 	draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.45)), Color(1, 1, 1, 0.06))
 	draw_rect(r.grow(3.0), Color(1, 1, 1, 0.14), false, 1.0)
 
-# An option: a wide key of iron, its letter in a slot at its left and its words beside it; a thin line under it filling
+# An option: a wide key of iron, a lit bar at its left and its words beside it; a thin line under it filling
 # while it may not yet be pressed.
 func _option(r: Rect2, lines: Array, i: int, t: float, off: bool, mark: bool, faint: bool, held: bool, ready: float):
 	var lift := 1.5 * t - (1.0 if held else 0.0)
@@ -701,10 +701,7 @@ func _option(r: Rect2, lines: Array, i: int, t: float, off: bool, mark: bool, fa
 		face = Color(0.17, 0.075, 0.065, 0.98)
 	draw_colored_polygon(_cut(k, 8.0), face.lerp(Color(0.16, 0.095, 0.085, 0.98), t))
 	draw_rect(Rect2(k.position, Vector2(k.size.x, 1.0)), Color(1, 1, 1, 0.07 + 0.06 * t))
-	var slot := Rect2(k.position.x + 8.0, k.position.y + 8.0, 34.0, k.size.y - 16.0)
-	draw_rect(slot, Color(0.012, 0.012, 0.016, 0.9))
-	draw_rect(Rect2(slot.position.x, slot.position.y, 2.0, slot.size.y), Color(LIT, 0.35 + 0.65 * t) if not faint else Color(OFF, 0.6))
-	_text(mono, char(65 + i), Vector2(slot.get_center().x, slot.get_center().y + 6.0), 15, (WHITE if t > 0.5 or mark else REST) if not faint else OFF, 0.0, 1)
+	draw_rect(Rect2(k.position.x + 10.0, k.position.y + 10.0, 2.0, k.size.y - 20.0), Color(LIT, 0.35 + 0.65 * t) if not faint else Color(OFF, 0.6))
 	var col := REST.lerp(WHITE, t)
 	if faint:
 		col = OFF
@@ -712,7 +709,7 @@ func _option(r: Rect2, lines: Array, i: int, t: float, off: bool, mark: bool, fa
 		col = WHITE
 	var y := k.position.y + (k.size.y - lines.size() * OLH) / 2.0 + OPX * 0.92
 	for line in lines:
-		_rich_on(self, line, Vector2(k.position.x + 56.0, y), OPX, col)
+		_rich_on(self, line, Vector2(k.position.x + 26.0, y), OPX, col)
 		y += OLH
 	var foot := Vector2(k.position.x, k.end.y)
 	if ready < 1.0:
