@@ -428,6 +428,19 @@ func _apply_come():
 		off = Vector2(Engine.get_meta('bi_ld_right', g.x) + 10.0 - g.x, TOPG - g.y)
 	position = off + Vector2(-34.0 * come, 0)
 	modulate.a = 1.0 - come
+	_place_search()
+
+# The search's key and strip are the leader window's own children, not the scene's: they are put where the scene stands
+# each frame, so they go with it when the unit panel beside it moves.
+func _place_search():
+	if KIND != 'panel':
+		return
+	var key = _search_key()
+	if key != null:
+		key.position = position + Vector2(LW - 18.0 - 96.0 - 8.0 - 48.0, BAR_Y)
+	var s = _search_window()
+	if s != null:
+		s.position = position + Vector2(18, BAR_Y + 44.0)
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Every frame.
@@ -499,7 +512,7 @@ func _sig() -> String:
 		'panel':
 			return '%s|%s|%s|%s|%s|%d|%s|%.0f' % [_txt('selected_leader_name'), _txt('selected_leader_skill'),
 				_st('selected_leader_rank').get('frame', 0), _st('auto_assign').get('checked', false), _search_open(),
-				_held(), Engine.get_meta('bi_ld_sort', '') + str(Engine.get_meta('bi_ld_filter_open', false)), get_viewport_rect().size.y]
+				_held(), Engine.get_meta('bi_ld_sort', '') + str(Engine.get_meta('bi_ld_filter_open', false)) + str(_st('leaderlist').get('value', 0.0)), get_viewport_rect().size.y]
 		'row':
 			return '%s|%s|%s|%s|%d|%s' % [_txt('leader_name'), _txt('leader_skill'), _st('leader_rank').get('frame', 0),
 				_st('leader_rank').get('shown', false), _held(), _deployed()]
@@ -574,7 +587,6 @@ func _lay_out():
 	match KIND:
 		'panel':
 			var h := _height()
-			_lay_plate('Panel', Rect2(0, 0, LW, h))
 			_catch_plate(Rect2(0, 0, LW, h))
 			_put(el.get('back_button'), Vector2(LW - 18.0 - 36.0, 14), Vector2(36, 34))
 			_fit_in(el.get('selected_photo'), Rect2(18, 20, 76, 98))
@@ -588,17 +600,12 @@ func _lay_out():
 			for i in range(SORTS.size()):
 				_put(el.get(SORTS[i]), Vector2(xs[i], BAR_Y), Vector2(ws[i], 34))
 			_put(el.get('filter_traits'), Vector2(LW - 18.0 - 96.0, BAR_Y), Vector2(96, 34))
-			var key = _search_key()
-			if key != null:
-				key.position = position + Vector2(LW - 18.0 - 96.0 - 8.0 - 48.0, BAR_Y)
-			var s = _search_window()
-			if s != null:
-				s.position = position + Vector2(18, BAR_Y + 44.0)
+			_place_search()
 			var top := _list_top()
 			var list = el.get('leaderlist')
 			if list != null:
-				_put(list, Vector2(14, top))
-				list.Resize(Vector2(RW + 14.0, h - FOOT_H - 8.0 - top))
+				_put(list, Vector2(12, top))
+				list.Resize(Vector2(RW + 12.0, h - FOOT_H - 8.0 - top))
 			var fy := h - FOOT_H + 14.0
 			_put(el.get('noleader_button'), Vector2(18, fy), Vector2(168, 36))
 			_put(el.get('removeall_button'), Vector2(194, fy), Vector2(168, 36))
@@ -615,7 +622,6 @@ func _lay_out():
 				d.position = Vector2(388, 44)
 		'filter':
 			var h := _filter_height()
-			_lay_plate('Panel', Rect2(0, 0, FW, h))
 			_catch_plate(Rect2(0, 0, FW, h))
 			var list = el.get('filterslist')
 			if list != null:
@@ -631,11 +637,39 @@ func _lay_out():
 			_put(el.get('search_traits'), Vector2(440, 16), Vector2(96, 24))
 			_put(el.get('search_deployed'), Vector2(540, 16), Vector2(110, 24))
 
-# The plate takes no click; a catcher as large as the window keeps clicks off the map.
+# The list's rail inside the window, over the strip at the list's right where its bare bar takes the mouse: the rows
+# end 12 short of the list's edge.
+func _rail_in(list_name: String):
+	var e = el.get(list_name)
+	if e == null:
+		return
+	var s: Dictionary = window.StateOf(e)
+	if not s.get('scrolls', false):
+		return
+	var r := _rect_of(e)
+	var x := r.end.x - 7.0
+	draw_rect(Rect2(x, r.position.y + 2.0, 3.0, r.size.y - 4.0), Color(0, 0, 0, 0.55))
+	var view: float = s.get('view', 1.0)
+	var h: float = max((r.size.y - 4.0) * view, 24.0)
+	var y: float = r.position.y + 2.0 + (r.size.y - 4.0 - h) * float(s.get('value', 0.0))
+	draw_rect(Rect2(x, y, 3.0, h), Color(0.5, 0.5, 0.54, 0.85))
+	draw_rect(Rect2(x, y, 3.0, 2.0), LIT)
+
+# The window stands free beside the unit panel: a card with its edges and shadow on every side. The plate takes no
+# click; a catcher as large as the window keeps clicks off the map.
 func _catch_plate(r: Rect2):
 	var p = plates.get('Panel')
-	if p != null and p.mouse_filter != Control.MOUSE_FILTER_IGNORE:
-		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if p != null:
+		var sh := 22.0
+		p.position = r.position - Vector2(sh, sh)
+		p.size = r.size + Vector2(sh, sh) * 2.0
+		p.material.set_shader_parameter('size', p.size)
+		p.material.set_shader_parameter('open', Vector4(1, 1, 1, 1))
+		p.material.set_shader_parameter('shadow', sh)
+		p.material.set_shader_parameter('cut', 24.0)
+		p.material.set_shader_parameter('corner', 1.0)
+		if p.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var c = get_node_or_null('Catch')
 	if c != null:
 		c.position = r.position
@@ -745,7 +779,7 @@ func _draw_panel():
 	# The list's well, its rail; the foot.
 	var top := _list_top()
 	_recess(Rect2(10, top - 6.0, LW - 20.0, h - FOOT_H - top), 8.0, 0.55)
-	_rail('leaderlist')
+	_rail_in('leaderlist')
 	var fy := h - FOOT_H
 	draw_line(Vector2(14, fy), Vector2(LW - 14.0, fy), Color(1, 1, 1, 0.06), 1.0)
 	_key_for('noleader_button', '', false, 12)
@@ -791,7 +825,7 @@ func _draw_filter():
 	draw_rect(Rect2(14, 18, 3, 24), RED)
 	_text(stencil, words['OPENHOI_LD_FILTER_TITLE'].to_upper(), Vector2(26, 40), 22, WHITE, 1.4)
 	_recess(Rect2(8, 56, FW - 16.0, h - 64.0), 7.0, 0.55)
-	_rail('filterslist')
+	_rail_in('filterslist')
 
 func _draw_frow():
 	var r := Rect2(0, 1, FW - 30.0, 32)
