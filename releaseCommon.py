@@ -39,6 +39,16 @@ ENGINE_REPOSITORY = "https://github.com/Dsafe1/OpenHOI3"
 # ENGINE_VERSION and nothing else.
 ENGINE_LATEST_TAG = "latest"
 
+# The earlier versions whose saves this version loads, newest first: each is
+# written into the release's .mod file as 'openhoi_save_compat = "BlackICE <v>"',
+# and OpenHOI3's lobby then lists that version's saves below this one's, marked
+# with a green arrow. It names the version's user_dir, which is where its saves
+# are and which stays in the Documents folder after the version is removed.
+# Nothing chains: list every earlier version a save still carries over from.
+# Set it when a release is made, and empty it again for the next one where that
+# one changes what a save holds - a renamed event, unit type or technology.
+SAVE_COMPATIBLE = []
+
 # The version a test build is stamped with: what the working copy calls itself.
 TEST_VERSION = "GitHub"
 
@@ -123,6 +133,10 @@ def writeModFile(version, destination, engine=True):
     for an installer built without the engine, and the version itself - what
     the engine.txt of the engine shipped says - where that is not the release
     the mod names: a test build on the engine's rolling build.
+
+    A line 'openhoi_save_compat = "BlackICE <v>"' follows for each version of
+    SAVE_COMPATIBLE: scalar lines, which the original passes over as it does
+    'engine', where a block would close the file early there.
     """
     with open(_TEMPLATE_MOD, "r") as handle:
         lines = handle.readlines()
@@ -136,8 +150,9 @@ def writeModFile(version, destination, engine=True):
             out.append('path = "%s/BlackICE %s"\n' % (MOD_PARENT, version))
         elif key == "user_dir":
             out.append('user_dir = "BlackICE %s"\n' % version)
-        elif key == "engine":
-            # Never the template's: a release names the engine it ships.
+        elif key in ("engine", "openhoi_save_compat"):
+            # Never the template's: a release names the engine it ships and
+            # the versions it loads the saves of.
             continue
         else:
             out.append(line)
@@ -146,6 +161,13 @@ def writeModFile(version, destination, engine=True):
         if out and not out[-1].endswith("\n"):
             out[-1] += "\n"
         out.append('engine = "%s"\n' % (engine if isinstance(engine, str) else ENGINE_VERSION))
+
+    for earlier in SAVE_COMPATIBLE:
+        if earlier == version:
+            continue
+        if out and not out[-1].endswith("\n"):
+            out[-1] += "\n"
+        out.append('openhoi_save_compat = "BlackICE %s"\n' % earlier)
 
     path = os.path.join(destination, modFileName(version))
     with open(path, "w") as handle:

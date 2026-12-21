@@ -13,6 +13,10 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: the Options' Game tab can put message popups on the left of the screen or in the middle, as it can event windows
 - OpenHOI3: a Memory page under Debug shows what the game holds in memory and writes a memory report to send with the log
 
+#### QoL/UI
+
+- OpenHOI3: the lobby's Saved Games also lists the saves of earlier versions this one can load, marked with a green arrow
+
 ### Changed
 
 #### Utility

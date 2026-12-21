@@ -79,7 +79,10 @@ file here.
 2. Put the day of the release in that heading, take out the line that says it is in development, and give the
    version its row in the table above, in place of `dev`'s.
 3. Start a new `dev.md` with `## [dev] - Unreleased`, and give it the row at the top of the table.
-4. Commit, tag the commit `v16.1` and push the tag: the *Build installer* action builds `BlackICE 16.1 Setup.exe`
+4. Set `SAVE_COMPATIBLE` in `releaseCommon.py` to the earlier versions whose saves this one loads, newest first, or
+   empty it where this version changes what a save holds: on OpenHOI3 the lobby lists their saves below this
+   version's own, marked with a green arrow.
+5. Commit, tag the commit `v16.1` and push the tag: the *Build installer* action builds `BlackICE 16.1 Setup.exe`
    and publishes it as the release of the tag, its notes the Highlights of the version's file
    ([installer/README.md](../../installer/README.md), *Publishing a release*). It stops in its first minute where
    steps 1 and 2 were not done.
