@@ -236,10 +236,11 @@ func _lay_plate(name: String, r: Rect2):
 		return
 	var p: ColorRect = plates[name]
 	var shadow := 26.0
-	p.position = r.position
-	p.size = r.size + Vector2(shadow, 0)
+	# Its top faces the map too where nothing stands over it: edged there, the plate lifted by its shadow.
+	p.position = r.position - Vector2(0, shadow)
+	p.size = r.size + Vector2(shadow, shadow)
 	p.material.set_shader_parameter('size', p.size)
-	p.material.set_shader_parameter('open', Vector4(0, 0, 1, 0))
+	p.material.set_shader_parameter('open', Vector4(0, 1, 1, 0))
 	p.material.set_shader_parameter('shadow', shadow)
 	p.material.set_shader_parameter('cut', 26.0)
 	p.material.set_shader_parameter('corner', 1.0)
@@ -802,14 +803,16 @@ func _lay_out():
 				if l2 != null:
 					l2.Resize(Vector2(W, max(size.y - 36.0, 0.0)))
 		'brigade':
-			_put(el.get('select'), Vector2.ZERO, Vector2(W, 50))
-			_counters(Rect2(14, 16, 48, 25))
-			_fit_in(el.get('unit_pride_star'), Rect2(4, 4, 14, 14))
-			_put(el.get('subunit_name'), Vector2(76, 8))
-			_fit_in(el.get('unitstatus_reserve'), Rect2(208, 30, 16, 16))
-			_fit_in(el.get('unit_cw_strip'), Rect2(228, 34, 54, 10))
-			_fit_in(el.get('unit_experience'), Rect2(288, 31, 44, 15))
-			_put(el.get('upgrade_button'), Vector2(W - 122.0, 10), Vector2(30, 30))
+			# Its name over its level and type; the reserve sign, the width and the experience along the second line, larger;
+			# the upgrade key, the men and the two bars at the right.
+			_put(el.get('select'), Vector2.ZERO, Vector2(W, 60))
+			_counters(Rect2(14, 19, 50, 26))
+			_fit_in(el.get('unit_pride_star'), Rect2(4, 4, 15, 15))
+			_put(el.get('subunit_name'), Vector2(78, 8))
+			_fit_in(el.get('unitstatus_reserve'), Rect2(226, 35, 18, 18))
+			_fit_in(el.get('unit_cw_strip'), Rect2(250, 39, 62, 12))
+			_fit_in(el.get('unit_experience'), Rect2(W - 32.0 - 58.0, 37, 58, 18))
+			_put(el.get('upgrade_button'), Vector2(W - 32.0 - 58.0 - 44.0, 15), Vector2(32, 32))
 		'child', 'loadrow':
 			var h := 60.0 if KIND == 'child' else 52.0
 			_put(el.get('select'), Vector2.ZERO, Vector2(W, h))
@@ -917,8 +920,8 @@ func _divide():
 	draw_rect(Rect2(10, 1, W - 20.0, 1.0), Color(1, 1, 1, 0.035))
 
 # A small mono label over a figure.
-func _label(s: String, at: Vector2, colour := DIM):
-	_text(mono, s.to_upper(), at, 9, colour, 2.0)
+func _label(s: String, at: Vector2, colour := DIM.lerp(REST, 0.35)):
+	_text(mono, s.to_upper(), at, 11, colour, 1.6)
 
 # Strength and organisation as two upright bars at a row's right.
 func _bars(x: float, y: float, h: float):
@@ -926,18 +929,19 @@ func _bars(x: float, y: float, h: float):
 	var o: float = clamp(float(_st('org_bar').get('value', 0.0)), 0.0, 1.0)
 	for i in range(2):
 		var v: float = s if i == 0 else o
-		var r := Rect2(x + 9.0 * i, y, 6.0, h)
+		var r := Rect2(x + 10.0 * i - 2.0, y, 7.0, h)
 		draw_rect(r, Color(0, 0, 0, 0.75))
 		draw_rect(Rect2(r.position.x, r.end.y - r.size.y * v, r.size.x, r.size.y * v), GOOD if i == 0 else MID)
 
 # A long bar with its label and share: strength, organisation, supplies, fuel.
 func _long_bar(r: Rect2, label: String, v: float, colour: Color):
-	_label(label, r.position + Vector2(0, 9))
-	var b := Rect2(r.position.x, r.position.y + 14.0, r.size.x, r.size.y - 14.0)
+	# Tight, so that SUPPLIES and its share fit the narrow bars of the status.
+	_text(mono, label.to_upper(), r.position + Vector2(0, 10), 11, DIM.lerp(REST, 0.35), 0.8)
+	var b := Rect2(r.position.x, r.position.y + 15.0, r.size.x, r.size.y - 15.0)
 	draw_rect(b, Color(0, 0, 0, 0.75))
 	draw_rect(Rect2(b.position, Vector2(b.size.x * clamp(v, 0.0, 1.0), b.size.y)), colour)
 	draw_rect(Rect2(b.position, Vector2(b.size.x, 1.0)), Color(1, 1, 1, 0.06))
-	_text(mono, '%d%%' % int(round(v * 100.0)), r.position + Vector2(r.size.x, 9), 10, REST, 1.0, 2)
+	_text(mono, '%d%%' % int(round(v * 100.0)), r.position + Vector2(r.size.x, 11), 13, WHITE, 0.5, 2)
 
 func _draw_panel():
 	# The rail of the part that scrolls, where it is longer than its room.
@@ -1024,7 +1028,7 @@ func _draw_header():
 		draw_rect(tag, Color(0.05, 0.02, 0.02, 0.85 * lt))
 		_text(mono, words['OPENHOI_UP_LEADER'].to_upper(), Vector2(tag.get_center().x, tag.end.y - 4.0), 9, Color(WHITE, lt), 1.5, 1)
 	# The unit's kind over its name's line.
-	_text(mono, words[KIND_WORD[k]].to_upper(), Vector2(104, 56), 10, tint, 2.5)
+	_text(mono, words[KIND_WORD[k]].to_upper(), Vector2(104, 57), 12, tint, 2.0)
 	# The leader.
 	var leader: String = _txt('unitleader')
 	if leader == '':
@@ -1413,16 +1417,17 @@ func _row(h: float, t: float, tint := Color(0, 0, 0, 0)):
 
 func _draw_brigade():
 	var t: float = light.get('select', 0.0)
-	_row(50.0, t)
+	_row(60.0, t)
 	var name: String = _txt('subunit_name')
-	_text(text_font, _clip(text_font, name, W - 130.0 - 76.0, 17), Vector2(76, 23), 17, REST.lerp(WHITE, 0.6 + 0.4 * t))
+	_text(text_font, _clip(text_font, name, W - 32.0 - 58.0 - 52.0 - 78.0, 18), Vector2(78, 26), 18, REST.lerp(WHITE, 0.75 + 0.25 * t))
 	var lvl: String = _txt('subunit_level')
 	var typ: String = _txt('subunit_type')
-	_text(mono, lvl, Vector2(76, 42), 12, MID)
-	_text(text_font, _clip(text_font, typ, 120.0, 14), Vector2(76 + _width(mono, lvl, 12, 0.0) + 8.0, 42), 14, DIM)
+	_text(mono, lvl, Vector2(78, 49), 13, MID)
+	var tx: float = 78.0 + _width(mono, lvl, 13, 0.0) + 8.0
+	_text(text_font, _clip(text_font, typ, 220.0 - tx, 15), Vector2(tx, 49), 15, REST.lerp(DIM, 0.35))
 	var raw: String = _st('subunit_amount').get('text', '')
-	_text(mono, _plain(raw), Vector2(W - 32.0, 32), 16, _tone(raw, WHITE), 0.0, 2)
-	_bars(W - 24.0, 8.0, 34.0)
+	_text(mono, _plain(raw), Vector2(W - 32.0, 30), 18, _tone(raw, WHITE), 0.0, 2)
+	_bars(W - 22.0, 9.0, 42.0)
 	# The upgrade key, amber where something better may be had.
 	var ur := _r('upgrade_button')
 	var us := _st('upgrade_button')
