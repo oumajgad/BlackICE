@@ -12,36 +12,207 @@
 #
 # What a tactic may say - the land's keys but for combat_width and movement_speed, which a battle at sea has not:
 #
-#   base            its weight before anything is added
-#   aggressiveness  how aggressive an admiral it suits, from -1 to 1
-#   countered_by    the tactic that counters it
-#   picture         the file under gfx/pictures/tactics it is shown with
-#   trigger         what must hold of a side for it to pick this: is_attacker, is_convoy, skill, skill_advantage,
-#                   trait, terrain, province_temperature, with AND, OR and NOT
-#   attacker        what it adds to the damage of the attacking side's hits, guns and torpedoes alike
-#   defender        what it adds to the damage of the defending side's hits
+#   base               its weight before anything is added
+#   aggressiveness     how aggressive an admiral it suits, from -1 to 1
+#   countered_by       the tactic that counters it
+#   picture            the file under gfx/pictures/tactics it is shown with
+#   trigger            what must hold of a side for it to pick this: is_attacker, is_convoy, skill, skill_advantage,
+#                      trait, terrain, province_temperature, with AND, OR and NOT - and at sea alone:
+#                        is_night = yes          it is night in the sea zone
+#                        has_torpedoes = yes     a surface ship of the side carries torpedoes
+#                        technology = { name = level ... }        the side's countries hold any one of them
+#                        enemy_technology = { name = level ... }  the other side's countries hold any one of them
+#   attacker           what it adds to the damage of the attacking side's hits, guns and torpedoes alike, whichever
+#                      side holds it - so a defender's tactic takes from the attacker's hits with a figure below 0
+#   defender           what it adds to the damage of the defending side's hits
+#   openhoi_torpedoes  yes: the side's surface ships fire their torpedoes. Under any other tactic they hold them;
+#                      submarines fire theirs under any tactic.
 #
-# A technology adds to a tactic's weight under the tactic's name, as on land: naval_placeholder_1 = 1.
+# A technology adds to a tactic's weight under the tactic's name, as on land: naval_line_of_battle_att = 1.
 # Its name in the game is its key in localisation/openhoi/naval_tactics.csv.
 #
-# The four below are placeholders: each as likely as the others, for either side, and doing nothing.
+# Each tactic is written twice, for the attacking side (_att) and the defending one (_def), as the land's are, so that
+# its figures help the side that holds it. A tactic is countered by the other side's, so an _att one names a _def.
+# Every figure below is a first guess, to be tuned.
 
-naval_placeholder_1 = {
-	base = 10
-	picture = naval_attack
+
+# LINE OF BATTLE - the gunnery duel on parallel courses. The default: the most likely, and no figures.
+
+naval_line_of_battle_att = {
+	trigger = { is_attacker = yes }
+	base = 30
+	picture = naval_line_of_battle
+	countered_by = naval_smoke_screen_def
 }
 
-naval_placeholder_2 = {
-	base = 10
-	picture = naval_defend
+naval_line_of_battle_def = {
+	trigger = { is_attacker = no }
+	base = 30
+	picture = naval_line_of_battle
+	countered_by = naval_smoke_screen_att
 }
 
-naval_placeholder_3 = {
-	base = 10
-	picture = naval_assault
+
+# CROSSING THE T - every gun of the line brought to bear on the head of the enemy's. Wants the better admiral.
+
+naval_crossing_the_t_att = {
+	trigger = { is_attacker = yes skill_advantage = 1 }
+	base = 5
+	picture = naval_crossing_the_t
+	attacker = 0.3
+	countered_by = naval_evade_def
 }
 
-naval_placeholder_4 = {
+naval_crossing_the_t_def = {
+	trigger = { is_attacker = no skill_advantage = 1 }
+	base = 5
+	picture = naval_crossing_the_t
+	defender = 0.3
+	countered_by = naval_evade_att
+}
+
+
+# EVADE - turning away together from the enemy's guns and torpedoes. Fires less, is hit less.
+
+naval_evade_att = {
+	trigger = { is_attacker = yes }
 	base = 10
-	picture = naval_ambush
+	aggressiveness = -0.5
+	picture = naval_evade
+	attacker = -0.1
+	defender = -0.25
+	countered_by = naval_concentrated_fire_def
+}
+
+naval_evade_def = {
+	trigger = { is_attacker = no }
+	base = 10
+	aggressiveness = -0.5
+	picture = naval_evade
+	defender = -0.1
+	attacker = -0.25
+	countered_by = naval_concentrated_fire_att
+}
+
+
+# TORPEDO ATTACK - destroyers and cruisers sent in with torpedoes. The one tactic under which surface ships fire them.
+
+naval_torpedo_attack_att = {
+	trigger = { is_attacker = yes has_torpedoes = yes }
+	base = 15
+	aggressiveness = 0.5
+	picture = naval_torpedo_attack
+	attacker = 0.1
+	openhoi_torpedoes = yes
+	countered_by = naval_evade_def
+}
+
+naval_torpedo_attack_def = {
+	trigger = { is_attacker = no has_torpedoes = yes }
+	base = 15
+	aggressiveness = 0.5
+	picture = naval_torpedo_attack
+	defender = 0.1
+	openhoi_torpedoes = yes
+	countered_by = naval_evade_att
+}
+
+
+# SMOKE SCREEN - laid between the fleets. Fires less, is hit far less; not tried against an enemy with good surface radar.
+
+naval_smoke_screen_att = {
+	trigger = {
+		is_attacker = yes
+		NOT = { enemy_technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 } }
+	}
+	base = 10
+	aggressiveness = -0.5
+	picture = naval_smoke_screen
+	attacker = -0.1
+	defender = -0.3
+	countered_by = naval_starshells_def
+}
+
+naval_smoke_screen_def = {
+	trigger = {
+		is_attacker = no
+		NOT = { enemy_technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 } }
+	}
+	base = 10
+	aggressiveness = -0.5
+	picture = naval_smoke_screen
+	defender = -0.1
+	attacker = -0.3
+	countered_by = naval_starshells_att
+}
+
+
+# CONCENTRATED FIRE - every ship on one target at a time.
+
+naval_concentrated_fire_att = {
+	trigger = { is_attacker = yes }
+	base = 10
+	aggressiveness = 0.5
+	picture = naval_concentrated_fire
+	attacker = 0.2
+	countered_by = naval_smoke_screen_def
+}
+
+naval_concentrated_fire_def = {
+	trigger = { is_attacker = no }
+	base = 10
+	aggressiveness = 0.5
+	picture = naval_concentrated_fire
+	defender = 0.2
+	countered_by = naval_smoke_screen_att
+}
+
+
+# HIT AND RUN - the raider's way: a few salvoes and away before the enemy finds the range. For a cautious admiral.
+
+naval_hit_and_run_att = {
+	trigger = { is_attacker = yes }
+	base = 8
+	aggressiveness = -1
+	picture = naval_hit_and_run
+	attacker = 0.05
+	defender = -0.1
+	countered_by = naval_crossing_the_t_def
+}
+
+naval_hit_and_run_def = {
+	trigger = { is_attacker = no }
+	base = 8
+	aggressiveness = -1
+	picture = naval_hit_and_run
+	defender = 0.05
+	attacker = -0.1
+	countered_by = naval_crossing_the_t_att
+}
+
+
+# STAR SHELLS - lighting the enemy up at night, for a fleet with little surface radar.
+
+naval_starshells_att = {
+	trigger = {
+		is_attacker = yes
+		is_night = yes
+		NOT = { technology = { small_warship_surface_radar = 2 mediumwarship_surface_radar = 2 largewarship_surface_radar = 2 } }
+	}
+	base = 20
+	picture = naval_starshells
+	attacker = 0.2
+	countered_by = naval_evade_def
+}
+
+naval_starshells_def = {
+	trigger = {
+		is_attacker = no
+		is_night = yes
+		NOT = { technology = { small_warship_surface_radar = 2 mediumwarship_surface_radar = 2 largewarship_surface_radar = 2 } }
+	}
+	base = 20
+	picture = naval_starshells
+	defender = 0.2
+	countered_by = naval_evade_att
 }
