@@ -35,8 +35,13 @@ return {
 		end
 		local topics = {}
 		for i, topic in ipairs(TOPICS) do
-			-- The texts break their lines with a written \n, as the event window reads them.
-			local text = tostring(OpenHOI3.Localise('EVTDESC' .. topic.id) or '')
+			-- The text laid out for reading, OPENHOI_BICE_TUT_TEXT_<id> (blackice-art/tutorial_texts.py), where a table has it;
+			-- else the event's own. Both break their lines with a written \n, as the event window reads them.
+			local textKey = 'OPENHOI_BICE_TUT_TEXT_' .. topic.id
+			local text = tostring(OpenHOI3.Localise(textKey) or '')
+			if text == '' or text == textKey then
+				text = tostring(OpenHOI3.Localise('EVTDESC' .. topic.id) or '')
+			end
 			text = string.gsub(text, '\\n', '\n')
 			local key = 'OPENHOI_BICE_TUT_' .. topic.id
 			local title = tostring(OpenHOI3.Localise(key) or '')
