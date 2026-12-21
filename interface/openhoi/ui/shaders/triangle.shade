@@ -1,0 +1,58 @@
+shade 1
+// The diplomacy screen's alignment triangle: communism's corner at the lower left, fascism's at the lower right,
+// democracy's at the top, each faintly lit in its faction's colour; lines at the thirds, an outline, a lit square at each
+// corner. Drawn in a rectangle whose every side stands `room` outside the triangle.
+blend mix;
+
+param color ground = #08080BD9;
+param color left   = #C7291AFF;
+param color right  = #B89961FF;
+param color top    = #618AC7FF;
+param color corner = #ED291FFF;
+param float room   = 12.0 : 0..64;
+
+float side(vec2 p, vec2 a, vec2 b) {
+	vec2 along = normalize(b - a);
+	return dot(p - a, vec2(-along.y, along.x));
+}
+
+float square(vec2 p, vec2 middle) {
+	vec2 off = abs(p - middle);
+	return 1.0 - smoothstep(2.0, 2.0 + pixel, max(off.x, off.y));
+}
+
+vec4 surface() {
+	vec2 a = vec2(size.x * 0.5, room);
+	vec2 b = vec2(size.x - room, size.y - room);
+	vec2 c = vec2(room, size.y - room);
+	float ab = side(at, a, b);
+	float bc = side(at, b, c);
+	float ca = side(at, c, a);
+	float inside = min(ab, min(bc, ca));
+
+	// How near each corner, one on it and nought on the side across from it.
+	float high = max(b.y - a.y, 1.0);
+	float to_top = clamp(bc / high, 0.0, 1.0);
+	float reach = max(side(c, a, b), 1.0);
+	float to_left = clamp(ab / reach, 0.0, 1.0);
+	float to_right = clamp(ca / reach, 0.0, 1.0);
+
+	vec3 colour = ground.rgb;
+	colour += left.rgb * 0.26 * to_left * to_left * to_left;
+	colour += right.rgb * 0.26 * to_right * to_right * to_right;
+	colour += top.rgb * 0.26 * to_top * to_top * to_top;
+
+	float lines = 0.0;
+	for (int i = 1; i < 3; i++) {
+		float share = float(i) / 3.0;
+		lines = max(lines, 1.0 - smoothstep(0.0, pixel, abs(bc - share * high)));
+		lines = max(lines, 1.0 - smoothstep(0.0, pixel, abs(ab - share * reach)));
+		lines = max(lines, 1.0 - smoothstep(0.0, pixel, abs(ca - share * reach)));
+	}
+	colour += vec3(0.05) * lines;
+	float outline = 1.0 - smoothstep(0.0, 1.5 * pixel, abs(inside));
+	float cover = ground.a * smoothstep(-pixel, 0.0, inside);
+	vec4 drawn = vec4(mix(colour, vec3(0.5), 0.3 * outline), max(cover, 0.4 * outline));
+	float mark = max(square(at, a), max(square(at, b), square(at, c)));
+	return vec4(mix(drawn.rgb, corner.rgb, mark), max(drawn.a, mark));
+}

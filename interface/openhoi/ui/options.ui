@@ -1,0 +1,22 @@
+# The rows of the game options' Video tab that choose the interface's theme and density (interface/openhoi/
+# interfaceoptions.gui). Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 18).
+
+template = {
+	name = "option_step"
+	params = { row }
+	row = { width = fill  align = centre
+		text = { name = "openhoi_$row$_label" draw = face as = @text.option width = fill lines = 1 }
+		button = { name = "openhoi_$row$_prev" style = key_left width = 26 height = 26 }
+		text = { name = "openhoi_$row$_value" draw = face as = @text.option width = 204 align = centre fit = shrink least = 9 lines = 1 }
+		button = { name = "openhoi_$row$_next" style = key_right width = 26 height = 26 }
+	}
+}
+
+window = {
+	name = "openhoi_interface_options"
+	sample_width = 726
+	column = { width = 726  gap = 4
+		use = { template = option_step row = "theme" }
+		use = { template = option_step row = "density" }
+	}
+}
