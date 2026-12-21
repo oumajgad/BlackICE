@@ -483,7 +483,7 @@ province, and `BiceLib.Leaders.getLeaderDetails` on the original.
 | Stats | Setup, Statistics |
 | Options | Utility Options |
 | Help | Misc, Ministers + Buildings, National Focus |
-| Debug | Engine Profiler, Engine Fixes, Rule Choices, Random Seed, Logs, UI Fonts |
+| Debug | Engine Profiler, Memory, Engine Fixes, Rule Choices, Random Seed, Logs, UI Fonts |
 
 **Engine Profiler** (`script/openhoi/windows/engine/profiler.lua`) is a page for OpenHOI3 alone, with nothing like
 it on the original: how long the game's hours take, step by step - an ordinary hour, an hour that turns a day, the
@@ -497,6 +497,18 @@ time an order and the longest single one; a decision stands by its name in the s
 and the filter finds it by either. On an engine older than that list the tab says no order has run. It
 reads `OpenHOI3.Profile.Read()`; the timing starts when the page is first opened and runs until its Stop. Its
 folder is `engine` and not `debug` because the repository's `.gitignore` leaves every folder called `Debug` out.
+
+**Memory** (`script/openhoi/windows/engine/memory.lua`) is for a game whose memory climbs: what the program holds
+right now - its own memory and what of it is in physical memory, the collector's heap, the video memory, the
+engine's objects - read again twice a second, also while the game is paused, and a button, **Write memory report**,
+that writes `memory-<time>.log` into the logs folder and shows where it went. The report says what the memory is
+made of: the address space summed up, the engine's objects and nodes by class, the textures by size, the Lua
+states. Under the button the page names **the ten kinds of engine object there are most of and the ten largest
+single objects** whose size can be told - images, textures, meshes, Lua states - counted when the page is first
+shown and again on **Count again**; a report holds the same two lists. It reads `OpenHOI3.Memory.Read()` as it
+draws and calls `OpenHOI3.Memory.Objects()` and `OpenHOI3.Memory.Report()` on a press, none of which asks the game.
+The engine writes the same figures into `openhoi3.log` every five minutes by itself, and a report by itself where
+its memory reaches twelve gigabytes, so a player who never opens the page still has both to send.
 
 **Engine Fixes** (`script/openhoi/windows/engine/fixes.lua`) lists every fix of the enhanced mode with a tick box
 that switches it on or off **in the game being played** - for trying a fix against the game without it. It reads
