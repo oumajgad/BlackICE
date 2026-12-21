@@ -344,10 +344,10 @@ func _lay_page():
 	if plates.has('Page'):
 		var r: ColorRect = plates['Page']
 		var shadow := 26.0
-		r.position = Vector2(-EDGE, -4.0)
-		r.size = Vector2(right + EDGE + shadow, _height() + 4.0 + EDGE)
+		r.position = Vector2(-EDGE, -4.0 - shadow)
+		r.size = Vector2(right + EDGE + shadow, _height() + 4.0 + EDGE + shadow)
 		r.material.set_shader_parameter('size', r.size)
-		r.material.set_shader_parameter('open', Vector4(0, 0, 1, 0))
+		r.material.set_shader_parameter('open', Vector4(0, 1, 1, 0))
 		r.material.set_shader_parameter('shadow', shadow)
 		r.material.set_shader_parameter('cut', 26.0)
 		r.material.set_shader_parameter('corner', 1.0)
