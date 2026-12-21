@@ -1033,7 +1033,10 @@ func _draw_header():
 	var leader: String = _txt('unitleader')
 	if leader == '':
 		leader = words['OPENHOI_UP_NO_LEADER']
-	var lx: float = 130.0 if _st('leader_types').get('shown', false) else 104.0
+	var lts := _st('leader_types')
+	if lts.get('shown', false):
+		_leader_sign(int(lts.get('frame', 1)), Rect2(104, 70, 22, 22).get_center(), MID)
+	var lx: float = 130.0 if lts.get('shown', false) else 104.0
 	_text(text_font, _clip(text_font, leader, W - 18.0 - 72.0 - 36.0 - lx, 16), Vector2(lx, 87), 16, REST)
 	# The keys at the top right.
 	_key_for('only_unit_from_selection_button', words['OPENHOI_UP_SELECT'].to_upper())
@@ -1296,6 +1299,30 @@ func _draw_buttons():
 			col = BAD.lerp(WHITE, t * 0.4)
 		_sign(n, r.get_center() - Vector2(0, 1.5 * t), col)
 
+# The leader's kind, drawn here: the file's picture for it is older art, its air marshal an explorer with a telescope.
+# A general a star, an admiral an anchor, an air marshal a pair of wings about a roundel.
+func _leader_sign(frame: int, c: Vector2, col: Color):
+	if frame == 2:
+		draw_arc(c + Vector2(0, -7), 2.6, 0.0, TAU, 12, col, 1.6)
+		draw_line(c + Vector2(0, -4.5), c + Vector2(0, 8), col, 1.8)
+		draw_line(c + Vector2(-5, -2), c + Vector2(5, -2), col, 1.6)
+		draw_arc(c + Vector2(0, 1), 7.0, 0.25, PI - 0.25, 12, col, 1.8)
+		draw_line(c + Vector2(-7, 3), c + Vector2(-8.5, 0.5), col, 1.6)
+		draw_line(c + Vector2(7, 3), c + Vector2(8.5, 0.5), col, 1.6)
+	elif frame == 3:
+		draw_circle(c, 2.6, col)
+		for side in [-1.0, 1.0]:
+			for i in range(3):
+				var y := -2.5 + i * 2.6
+				draw_line(c + Vector2(side * 4.0, y), c + Vector2(side * (11.0 - i * 2.2), y - 2.5 + i * 0.6), col, 1.6)
+	else:
+		var pts := PackedVector2Array()
+		for k in range(10):
+			var a := -PI / 2.0 + k * PI / 5.0
+			var rr := 9.0 if k % 2 == 0 else 3.8
+			pts.append(c + Vector2(cos(a), sin(a)) * rr)
+		draw_colored_polygon(pts, col)
+
 func _sign(n: String, c: Vector2, col: Color):
 	match n:
 		'attach_button', 'detach_button':
@@ -1556,7 +1583,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-metadata/openhoi_element = true
+metadata/openhoi_element = "bare"
 
 [node name="exp_force" type="Control" parent="."]
 layout_mode = 1
