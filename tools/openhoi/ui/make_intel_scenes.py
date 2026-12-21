@@ -99,6 +99,7 @@ var chosen_said := ''
 var state_view: Control
 var state_canvas: Control
 var state_scroll := 0.0
+var state_aim := 0.0   # where the wheel sent their state; state_scroll eases to it
 var state_total := 0.0
 '''
 
@@ -275,7 +276,8 @@ func _process(delta):
 			chosen_said = tag
 			Engine.set_meta('bi_int_chosen', tag)
 		if state_canvas != null:
-			state_scroll = clamp(state_scroll, 0.0, max(0.0, state_total - state_view.size.y))
+			state_aim = clamp(state_aim, 0.0, max(0.0, state_total - state_view.size.y))
+			state_scroll = state_aim if abs(state_aim - state_scroll) < 0.5 else lerpf(state_scroll, state_aim, minf(1.0, delta * 14.0))
 			state_canvas.position.y = -state_scroll
 			_lay_state()
 	var sig := _sig()
@@ -422,7 +424,7 @@ func _input(event):
 	var at: Vector2 = state_view.get_global_transform_with_canvas().affine_inverse() * event.position
 	if not Rect2(Vector2.ZERO, state_view.size).has_point(at):
 		return
-	state_scroll += WHEEL * (-1.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0)
+	state_aim += WHEEL * (-1.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0)
 	get_viewport().set_input_as_handled()
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1049,7 +1051,7 @@ def gd_shown(name, parent='.'):
 
 
 def gd_list(name, parent='.'):
-    return node(name, parent=parent, meta={'openhoi_element': 'true', 'openhoi_bar': '"bare"'})
+    return node(name, parent=parent, meta={'openhoi_element': 'true', 'openhoi_bar': '"glide"'})
 
 
 def plate(name):

@@ -541,7 +541,7 @@ def gd_shown(name, extra=None):
 
 
 def gd_list(name):
-    return node(name, meta={'openhoi_element': 'true', 'openhoi_bar': '"bare"'})
+    return node(name, meta={'openhoi_element': 'true', 'openhoi_bar': '"glide"'})
 
 
 def plate(name):
