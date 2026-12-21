@@ -84,6 +84,7 @@ var seen_frame := 0
 var cab_view: Control
 var cab_canvas: Control
 var cab_scroll := 0.0
+var cab_aim := 0.0   # where the wheel sent the cabinet; cab_scroll eases to it
 var cab_total := 0.0
 '''
 
@@ -230,7 +231,8 @@ func _process(delta):
 		position.y = -drop * (_height() + 40.0)
 		_publish(true)
 		if cab_canvas != null:
-			cab_scroll = clamp(cab_scroll, 0.0, max(0.0, cab_total - cab_view.size.y))
+			cab_aim = clamp(cab_aim, 0.0, max(0.0, cab_total - cab_view.size.y))
+			cab_scroll = cab_aim if abs(cab_aim - cab_scroll) < 0.5 else lerpf(cab_scroll, cab_aim, minf(1.0, delta * 14.0))
 			cab_canvas.position.y = -cab_scroll
 	var sig := _sig()
 	if moved or sig != last_sig:
@@ -414,7 +416,7 @@ func _input(event):
 		var e = el.get(w)
 		if e != null and e.visible:
 			return
-	cab_scroll += WHEEL * (-1.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0)
+	cab_aim += WHEEL * (-1.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0)
 	get_viewport().set_input_as_handled()
 
 # The cabinet's rail at its view's right.
@@ -1098,7 +1100,7 @@ def gd_shown(name, extra=None, parent='.'):
 
 
 def gd_list(name):
-    return node(name, meta={'openhoi_element': 'true', 'openhoi_bar': '"bare"'})
+    return node(name, meta={'openhoi_element': 'true', 'openhoi_bar': '"glide"'})
 
 
 def plate(name):
