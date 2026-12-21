@@ -1,0 +1,61 @@
+# The game's yes-or-no dialogs (interface/eu3dialog.gui's DefaultDialog and DefaultConfirm) - changing a law, making a
+# puppet, the game menu's Resign and Quit, a country's offer to the player, disbanding a unit, cancelling a trade - as a
+# card in the middle of the veiled screen: the two countries' flags, the title in stencil, the question in its colours,
+# Cancel and a red Ok. It rises into place and sinks as it goes. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+# What both dialogs end with: the question, a faint rule, and the two keys.
+template = {
+	name = "dialog_rest"
+	column = {
+		width = fill  gap = 0
+		spacer = { height = 22 }
+		text = { name = "Description" draw = face width = fill as = @text.body align = centre fit = wrap codes = theme }
+		spacer = { height = 26 }
+		rule = { style = faint_rule width = fill height = 1 }
+		spacer = { height = 20 }
+		row = { width = fill  justify = centre  gap = 24
+			button = { name = "DeclineButton" style = key width = @size.key_w height = @size.key_h }
+			button = { name = "AgreeButton" style = key_lit width = @size.key_w height = @size.key_h }
+		}
+	}
+}
+
+window = {
+	name = "DefaultDialog"
+	place = { centre = yes width = 680 }
+	veil = { covers = screen dark = 0.62 blur = 6 }
+	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 30 time = 0.28 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.16 ease = in_cubic } rise = { to = 30 time = 0.16 ease = in_cubic } } }
+	omit = { Background default_popup_banner bi_strip bi_edge }
+	column = {
+		style = dialog_card  width = fill  pad = @size.card_pad  gap = 0
+		row = { width = fill  height = 52  align = centre  gap = 24
+			shield = { name = "LeftShield" style = flag_mount draw = both width = 66 height = 44 fit = stretch }
+			text = { name = "Title" draw = face width = fill as = @text.title align = centre fit = shrink least = 18 lines = 1 }
+			shield = { name = "RightShield" style = flag_mount draw = both width = 66 height = 44 fit = stretch }
+		}
+		spacer = { height = 8 }
+		rule = { style = title_mark width = 56 height = 2 align = centre }
+		use = { template = dialog_rest }
+	}
+}
+
+# The same without the flags; where its opener gives it no title, no title and no mark under it.
+window = {
+	name = "DefaultConfirm"
+	place = { centre = yes width = 680 }
+	veil = { covers = screen dark = 0.62 blur = 6 }
+	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 30 time = 0.28 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.16 ease = in_cubic } rise = { to = 30 time = 0.16 ease = in_cubic } } }
+	omit = { Background default_popup_banner }
+	column = {
+		style = dialog_card  width = fill  pad = @size.card_pad  gap = 0
+		column = { width = fill  gap = 0
+			when = { not = { of = "Title" state = empty } }
+			text = { name = "Title" draw = face width = fill as = @text.title align = centre fit = shrink least = 18 lines = 1 }
+			spacer = { height = 8 }
+			rule = { style = title_mark width = 56 height = 2 align = centre }
+		}
+		use = { template = dialog_rest }
+	}
+}

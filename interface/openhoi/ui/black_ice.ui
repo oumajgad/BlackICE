@@ -1,0 +1,93 @@
+# Black ICE's look for OpenHOI3's interface language (OpenHOI3's docs/mechanics/uilanguage.md): its tokens, read by every
+# window declared under interface/openhoi/ui/. The original never opens this folder.
+
+theme = {
+	name = "black_ice"
+	title = "OPENHOI_THEME_BLACK_ICE"
+	default = yes
+	tokens = {
+		colour = {
+			accent = "#B81712"   lit = "#ED291F"
+			rest = "#BEC2C9"     white = "#F2EDE3"   dim = "#75787F"   off = "#4D4D54"
+			good = "#85C775"     bad = "#F55C47"     warn = "#EDBD61"
+			card = "#0D0E0FFB"   key = "#18191BF7"   key_lit = "#2B1311FA"   key_hover = "#261A17FA"   key_off = "#0F0F11E6"
+			shade = "#00000080"  hairline = "#FFFFFF14"  faint = "#FFFFFF0D"
+			# The original's colour escapes in a text drawn with codes = theme.
+			code_R = @colour.bad   code_G = @colour.good   code_Y = @colour.warn   code_O = @colour.warn
+		}
+		size = { cut = 18 cut_key = 5 key_w = 190 key_h = 48 card_pad = 34 }
+		font = {
+			stencil = { file = "gfx/fonts/bi_menu_foot.ttf" }
+			mono = { file = "gfx/fonts/bi_mono.ttf" }
+			text = { file = "gfx/fonts/bi_text.ttf" }
+		}
+		text = {
+			title = { font = stencil size = 36 spacing = 1.5 case = upper colour = @colour.white }
+			body  = { font = text size = 18 colour = @colour.rest }
+			key   = { font = mono size = 14 spacing = 1 case = upper colour = @colour.rest }
+		}
+		motion = { state = { approach = 12 } }
+	}
+}
+
+# A key: iron, its lower right corner cut, a hairline of light along its top and a thin red line at its foot that lights
+# as the pointer comes; it lifts under the pointer and sinks as it is held.
+style = {
+	name = "key"
+	shape = { cut = { lower_right = @size.cut_key } }
+	pad = { 0 6 }
+	text = { as = @text.key align = centre fit = shrink least = 9 }
+	layers = {
+		under = { kind = shadow offset = { 0 2 } blur = 2 colour = "#00000059" }
+		body  = { kind = fill colour = @colour.key }
+		top   = { kind = line side = top width = 1 colour = "#FFFFFF0F" }
+		foot  = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.18)" }
+	}
+	hover = { lift = 1.5 body = { colour = @colour.key_hover } top = { colour = "#FFFFFF1C" } foot = { colour = "alpha(@colour.lit, 0.88)" } text = { colour = @colour.white } }
+	held = { lift = -1 }
+	disabled = { body = { colour = @colour.key_off } foot = { kind = none } text = { colour = @colour.off } }
+	transition = @motion.state
+}
+
+# The key that does what was asked: red already, white words.
+style = {
+	name = "key_lit"
+	parent = "key"
+	layers = {
+		body = { colour = @colour.key_lit }
+		foot = { colour = "alpha(@colour.lit, 0.9)" }
+	}
+	text = { colour = @colour.white }
+	hover = { body = { colour = "#3A1814FA" } foot = { colour = @colour.lit } }
+}
+
+# The card in the middle of the veiled screen: a dark plate, its lower right corner cut, a red line along its top.
+style = {
+	name = "dialog_card"
+	shape = { cut = { lower_right = @size.cut } }
+	layers = {
+		under = { kind = shadow offset = { 10 12 } blur = 18 colour = @colour.shade }
+		body  = { kind = fill colour = @colour.card }
+		top   = { kind = line side = top width = 3 colour = @colour.accent }
+		shine = { kind = line side = top width = 1 inset = 3 colour = @colour.hairline }
+	}
+}
+
+# A country's flag, in a black mount with a faint ring of light around it.
+style = {
+	name = "flag_mount"
+	layers = {
+		ring  = { kind = shadow spread = 3 colour = "#FFFFFF1F" }
+		mount = { kind = shadow spread = 2 colour = "#000000CC" }
+	}
+}
+
+style = {
+	name = "title_mark"
+	layers = { body = { kind = fill colour = @colour.accent } }
+}
+
+style = {
+	name = "faint_rule"
+	layers = { body = { kind = fill colour = @colour.faint } }
+}
