@@ -488,11 +488,16 @@ func _lay_out():
 	if plates.has('Corner'):
 		# The map modes in two rows of eight wider keys over the minimap, where the file lays one row of narrow ones; the
 		# plate flush to the screen's lower right corner, from above them to the screen's edges.
-		if mode_home.is_empty():
-			for md in MODES:
-				var r := _rect(md[0])
-				if r.size.x > 0.0:
-					mode_home[md[0]] = r
+		# Where the file lays each key, found again at every laying out - the screen may have changed shape, and the keys
+		# with their anchors - from where it stands less what this scene moved and widened it by.
+		mode_home.clear()
+		for md in MODES:
+			var r := _rect(md[0])
+			if r.size.x > 0.0:
+				var mk: Control = el[md[0]]
+				r.position -= mk.get_parent().position
+				r.size.x /= maxf(mk.scale.x, 0.001)
+				mode_home[md[0]] = r
 		var first: Rect2 = mode_home.get('mapmode_1', Rect2())
 		laid = first.size.x > 0.0
 		if laid:
