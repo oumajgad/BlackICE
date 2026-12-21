@@ -29,6 +29,10 @@ var come := 0.0
 var motion: Tween
 var going := false
 var any_lit := false
+var rail_hover := false   # the pointer over the list's rail
+var rail_held := false    # the rail pressed and dragged
+var grab := 0.0           # where on the thumb it was taken
+var last_offset := -1.0   # how far the list was scrolled when last drawn
 var off := Vector2.ZERO   # where the scene stands in its window: the window keeps the file's place, the scene moves
 
 const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
@@ -228,13 +232,38 @@ func _lay_plate(name: String, r: Rect2):
 		return
 	var p: ColorRect = plates[name]
 	var shadow := 26.0
-	p.position = r.position
-	p.size = r.size + Vector2(shadow, 0)
+	# Its top faces the map too where nothing stands over it: edged there, the plate lifted by its shadow.
+	p.position = r.position - Vector2(0, shadow)
+	p.size = r.size + Vector2(shadow, shadow)
 	p.material.set_shader_parameter('size', p.size)
-	p.material.set_shader_parameter('open', Vector4(0, 0, 1, 0))
+	p.material.set_shader_parameter('open', Vector4(0, 1, 1, 0))
 	p.material.set_shader_parameter('shadow', shadow)
 	p.material.set_shader_parameter('cut', 26.0)
 	p.material.set_shader_parameter('corner', 1.0)
+
+# A window standing free on the map: a card of iron with its edges and its shadow on all four sides.
+func _lay_card(name: String, r: Rect2, sh := 22.0):
+	if not plates.has(name):
+		return
+	var p: ColorRect = plates[name]
+	p.position = r.position - Vector2(sh, sh)
+	p.size = r.size + Vector2(sh, sh) * 2.0
+	p.material.set_shader_parameter('size', p.size)
+	p.material.set_shader_parameter('open', Vector4(1, 1, 1, 1))
+	p.material.set_shader_parameter('shadow', sh)
+	p.material.set_shader_parameter('cut', 24.0)
+	p.material.set_shader_parameter('corner', 1.0)
+	# The shadow takes no click: where the plate would, a catcher as large as the card does instead.
+	if p.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var made := Control.new()
+		made.name = 'CardCatch'
+		add_child(made)
+		move_child(made, p.get_index() + 1)
+	var c = get_node_or_null('CardCatch')
+	if c != null:
+		c.position = r.position
+		c.size = r.size
 
 # A section of the page: a well sunk into the iron, its head - a red index in mono and the title in stencil - and a red
 # line under the head, drawn out as the page lands.
@@ -457,6 +486,18 @@ func _process(delta):
 		laid += 1
 		_lay_out()
 	var moved := _lights(delta)
+	# The list scrolled by the wheel, eased, or by the rail: the rail drawn again each frame it moves.
+	var lst = el.get('leaderlist') if KIND == 'panel' else (el.get('filterslist') if KIND == 'filter' else null)
+	if lst != null:
+		var o: float = float(lst.ScrolledOffset)
+		if o != last_offset:
+			last_offset = o
+			moved = true
+		var to := 1.0 if rail_hover or rail_held else 0.0
+		var v: float = light.get('rail', 0.0)
+		if v != to:
+			light['rail'] = to if absf(to - v) < 0.02 else v + (to - v) * minf(1.0, delta * 14.0)
+			moved = true
 	sig_wait -= delta
 	if not moved and sig_wait > 0.0 and last_sig != '':
 		return
@@ -606,6 +647,8 @@ func _lay_out():
 			if list != null:
 				_put(list, Vector2(12, top))
 				list.Resize(Vector2(RW + 12.0, h - FOOT_H - 8.0 - top))
+				_smooth(list)
+				_place_rail(list)
 			var fy := h - FOOT_H + 14.0
 			_put(el.get('noleader_button'), Vector2(18, fy), Vector2(168, 36))
 			_put(el.get('removeall_button'), Vector2(194, fy), Vector2(168, 36))
@@ -613,7 +656,8 @@ func _lay_out():
 		'row':
 			_put(el.get('leader_button'), Vector2(0, 2), Vector2(RW - 74.0, RH - 6.0))
 			_fit_in(el.get('photo'), Rect2(10, 7, 52, RH - 20.0))
-			_scaled(el.get('leader_traits'), Vector2(76, 40), 1.15)
+			# The traits' box lays its icons some way under its own top: set high enough that they sit inside the card.
+			_scaled(el.get('leader_traits'), Vector2(76, 28), 1.15)
 			_fit_in(el.get('gaintrait_info'), Rect2(RW - 74.0 - 30.0, 10, 22, 22))
 			_put(el.get('promote'), Vector2(RW - 66.0, 6), Vector2(58, 32))
 			_put(el.get('demote'), Vector2(RW - 66.0, 42), Vector2(58, 32))
@@ -627,6 +671,8 @@ func _lay_out():
 			if list != null:
 				_put(list, Vector2(12, 62))
 				list.Resize(Vector2(FW - 18.0, h - 62.0 - 12.0))
+				_smooth(list)
+				_place_rail(list)
 		'frow':
 			_put(el.get('background'), Vector2(0, 1), Vector2(FW - 30.0, 32))
 		'key':
@@ -641,19 +687,74 @@ func _lay_out():
 # end 12 short of the list's edge.
 func _rail_in(list_name: String):
 	var e = el.get(list_name)
-	if e == null:
+	if e == null or float(e.ScrolledLength) <= float(e.ScrolledRoom) + 0.5:
 		return
-	var s: Dictionary = window.StateOf(e)
-	if not s.get('scrolls', false):
-		return
-	var r := _rect_of(e)
-	var x := r.end.x - 7.0
-	draw_rect(Rect2(x, r.position.y + 2.0, 3.0, r.size.y - 4.0), Color(0, 0, 0, 0.55))
-	var view: float = s.get('view', 1.0)
-	var h: float = max((r.size.y - 4.0) * view, 24.0)
-	var y: float = r.position.y + 2.0 + (r.size.y - 4.0 - h) * float(s.get('value', 0.0))
-	draw_rect(Rect2(x, y, 3.0, h), Color(0.5, 0.5, 0.54, 0.85))
-	draw_rect(Rect2(x, y, 3.0, 2.0), LIT)
+	var r := _rail_rect(e)
+	var t: float = light.get('rail', 0.0)
+	draw_rect(Rect2(r.position.x + 5.0, r.position.y + 2.0, 3.0, r.size.y - 4.0), Color(0, 0, 0, 0.55))
+	var k := _thumb(e, r)
+	draw_rect(Rect2(r.position.x + 5.0 - t, k.x, 3.0 + 2.0 * t, k.y), Color(0.5, 0.5, 0.54, 0.85).lerp(Color(0.8, 0.8, 0.84, 0.95), t))
+	draw_rect(Rect2(r.position.x + 5.0 - t, k.x, 3.0 + 2.0 * t, 2.0), LIT)
+
+# Every entry of a list scrolled together by the wheel, eased, a pixel at a time - not a whole row a notch (the engine's
+# ScrollFrom with no name).
+func _smooth(list):
+	if not list.has_meta('bi_smooth'):
+		list.set_meta('bi_smooth', true)
+		list.ScrollFrom('')
+
+# The rail at the list's right: the strip its rows leave, 14 wide, from its top to its foot, in this scene's terms.
+func _rail_rect(list) -> Rect2:
+	var r := _rect_of(list)
+	return Rect2(r.end.x - 13.0, r.position.y, 13.0, r.size.y)
+
+# The thumb on the rail: where it begins and how long it is.
+func _thumb(list, r: Rect2) -> Vector2:
+	var length: float = float(list.ScrolledLength)
+	var room: float = float(list.ScrolledRoom)
+	var span := r.size.y - 4.0
+	var h: float = maxf(span * room / maxf(length, 1.0), 28.0)
+	var y: float = r.position.y + 2.0 + (span - h) * (float(list.ScrolledOffset) / maxf(length - room, 1.0))
+	return Vector2(y, h)
+
+# A control over the rail that takes the pointer: pressed or dragged, the list goes where the thumb is put, at once.
+func _place_rail(list):
+	var rail: Control = get_node_or_null('Rail')
+	if rail == null:
+		rail = Control.new()
+		rail.name = 'Rail'
+		rail.mouse_filter = Control.MOUSE_FILTER_STOP
+		rail.mouse_default_cursor_shape = Control.CURSOR_ARROW
+		add_child(rail)
+		rail.gui_input.connect(_rail_input.bind(list))
+		rail.mouse_entered.connect(func(): rail_hover = true)
+		rail.mouse_exited.connect(func(): rail_hover = false)
+	var r := _rail_rect(list)
+	rail.position = r.position
+	rail.size = r.size
+	rail.visible = float(list.ScrolledLength) > float(list.ScrolledRoom) + 0.5
+
+func _rail_input(ev, list):
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		rail_held = ev.pressed
+		if ev.pressed:
+			var k := _thumb(list, _rail_rect(list))
+			var at: float = ev.position.y + _rail_rect(list).position.y
+			# Grabbed by the thumb it keeps its hold where it was taken; pressed off it, the thumb's middle comes there.
+			grab = at - k.x if at >= k.x and at <= k.x + k.y else k.y * 0.5
+			_rail_to(list, at)
+		accept_event()
+	elif ev is InputEventMouseMotion and rail_held:
+		_rail_to(list, ev.position.y + _rail_rect(list).position.y)
+		accept_event()
+
+func _rail_to(list, at: float):
+	var r := _rail_rect(list)
+	var k := _thumb(list, r)
+	var span := r.size.y - 4.0 - k.y
+	var share := clampf((at - grab - r.position.y - 2.0) / maxf(span, 1.0), 0.0, 1.0)
+	list.ScrollToOffset(share * maxf(float(list.ScrolledLength) - float(list.ScrolledRoom), 0.0), false)
+	queue_redraw()
 
 # The window stands free beside the unit panel: a card with its edges and shadow on every side. The plate takes no
 # click; a catcher as large as the window keeps clicks off the map.
@@ -746,7 +847,16 @@ func _draw_panel():
 	var name := _txt('selected_leader_name')
 	var none: bool = name == '' or _st('selected_leader_rank').get('frame', 0) == 0 and _plain(_txt('selected_leader_skill')) == '0'
 	var shown_name: String = (name if name != '' else words['OPENHOI_LD_NONE']).to_upper()
-	_text(stencil, shown_name, Vector2(122, 64), _fit(stencil, shown_name, LW - 122.0 - 120.0, 30, 16, 1.2), WHITE if not none else REST, 1.2)
+	# The name in the room left of the skill: smaller as it grows, and on two lines where even so it would run into it.
+	var room := LW - 18.0 - 100.0 - 150.0 - 16.0 - 122.0
+	var px := _fit(stencil, shown_name, room, 30, 20, 1.2)
+	var ink := WHITE if not none else REST
+	if _width(stencil, shown_name, px, 1.2) <= room:
+		_text(stencil, shown_name, Vector2(122, 64), px, ink, 1.2)
+	else:
+		var lines := _wrap(stencil, shown_name, room - 8.0, 20)
+		for i in range(mini(lines.size(), 2)):
+			_text(stencil, lines[i], Vector2(122, 56 + i * 24), 20, ink, 1.2)
 	_text(mono, words['OPENHOI_LD_SKILL'].to_upper(), Vector2(LW - 18.0 - 100.0 - 150.0, 30), 9, DIM, 2.0)
 	_skill(_txt('selected_leader_skill'), Vector2(LW - 18.0 - 100.0 - 150.0, 60), 26, WHITE)
 	_stars(Vector2(LW - 18.0 - 100.0 - 32.0, 70), int(_st('selected_leader_rank').get('frame', 0)), 6.5, MID)
@@ -803,8 +913,14 @@ func _draw_row():
 	var t: float = light.get('leader_button', 0.0)
 	var cannot: bool = s.get('disabled', false)
 	var r := Rect2(0, 2, RW - 74.0, RH - 6.0)
-	draw_colored_polygon(_cut(r, 7.0), Color(0.06, 0.062, 0.07, 0.92).lerp(Color(0.15, 0.09, 0.08, 0.96), t))
-	draw_rect(Rect2(r.position, Vector2(r.size.x, 1.0)), Color(1, 1, 1, 0.05 + 0.05 * t))
+	# A card lifted off the list's well: its shadow under it, lighter iron than the well, its edge drawn round.
+	draw_colored_polygon(_cut(Rect2(r.position + Vector2(0, 3), r.size), 7.0), Color(0, 0, 0, 0.45))
+	var card := _cut(r, 7.0)
+	draw_colored_polygon(card, Color(0.112, 0.115, 0.128, 0.98).lerp(Color(0.18, 0.105, 0.09, 0.99), t))
+	var ring := card.duplicate()
+	ring.append(card[0])
+	draw_polyline(ring, Color(1, 1, 1, 0.11 + 0.1 * t), 1.0)
+	draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 8.0, 1.0)), Color(1, 1, 1, 0.07 + 0.05 * t))
 	draw_rect(Rect2(r.position.x, r.position.y + 6.0, 2.0, r.size.y - 12.0), Color(LIT, t) if not cannot else Color(1, 1, 1, 0.08))
 	_recess(Rect2(7, 5, 58, RH - 14.0), 5.0, 0.9)
 	var name := _txt('leader_name')
