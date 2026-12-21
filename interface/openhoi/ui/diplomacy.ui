@@ -10,7 +10,7 @@ style = {
 	shape = { cut = { lower_right = 26 } }
 	layers = {
 		under = { kind = shadow offset = { 0 4 } blur = 24 colour = "#000000A6" }
-		body  = { kind = fill material = brushed colour = @colour.panel foot = 0 }
+		body  = { kind = fill material = brushed colour = @colour.page foot = 0 }
 		edge  = { kind = line side = all width = 1 colour = "#FFFFFF1A" }
 	}
 }
@@ -135,6 +135,7 @@ style = {
 # A nation's marker on the triangle; the chosen nation's ringed in light.
 style = {
 	name = "marker"
+	shape = { round = 14 }
 	layers = { ring = { kind = shadow spread = 2 blur = 3 colour = "alpha(@colour.lit, 0)" } }
 	hover = { ring = { colour = "alpha(@colour.lit, 0.6)" } }
 	chosen = { ring = { colour = @colour.lit } }
@@ -352,7 +353,7 @@ window = {
 				rule = { style = triangle left = 0 right = 0 top = 0 bottom = 0 height = fill hit = none }
 				label = { text = "OPENHOI_DIP_COMMUNISM" as = @text.kicker left = 12 bottom = -8 over = yes hit = none }
 				label = { text = "OPENHOI_DIP_FASCISM" as = @text.kicker right = 12 bottom = -8 over = yes hit = none }
-				place = { name = "alignment_origo" as = free over = yes left = 0 right = 0 top = 0 bottom = 0 item = { style = marker draw = both width = 20 height = 20 }
+				place = { name = "alignment_origo" as = free over = yes left = 0 right = 0 top = 0 bottom = 0 item = { style = marker draw = both fit = contain width = @size.marker height = @size.marker }
 					origin = { @size.origo_x @size.origo_y } spread = @number.origo_spread }
 			}
 		}
@@ -384,7 +385,7 @@ window = {
 			when = { of = "faction_symbol_button" frame = 1 opacity = 0 }
 			when = { of = "faction_symbol_button" frame = 2 opacity = 0 }
 		}
-		label = { text = "[element:name.plain|upper|letters]" as = @text.badge_down at = { 12 90 } size = { 40 "@size.spine - 194" } align = centre valign = top hit = none
+		label = { text = "[element:name.plain|upper|letters]" as = @text.badge_down at = { 12 90 } size = { 40 "@size.spine - 184" } align = centre valign = top hit = none
 			over = yes fit = shrink least = 9 opacity = 0
 			when = { of = "faction_symbol_button" frame = 1 opacity = 1 }
 			when = { of = "faction_symbol_button" frame = 2 opacity = 1 }
@@ -397,9 +398,9 @@ window = {
 			when = { of = "faction_symbol_button" frame = 1 at = { 12 78 } size = { 40 4 } }
 			when = { of = "faction_symbol_button" frame = 2 at = { 12 78 } size = { 40 4 } }
 		}
-		box = { name = "faction_box" from = left at = { 58 30 } size = { 142 18 }
-			when = { of = "faction_symbol_button" frame = 1 axis = down at = { 20 "@size.spine - 96" } size = { 26 88 } }
-			when = { of = "faction_symbol_button" frame = 2 axis = down at = { 20 "@size.spine - 96" } size = { 26 88 } }
+		box = { name = "faction_box" from = left at = { 58 27 } size = { 142 24 }
+			when = { of = "faction_symbol_button" frame = 1 axis = down at = { 20 "@size.spine - 90" } size = { 24 80 } }
+			when = { of = "faction_symbol_button" frame = 2 axis = down at = { 20 "@size.spine - 90" } size = { 24 80 } }
 		}
 	}
 }
@@ -407,8 +408,8 @@ window = {
 window = {
 	name = "faction_member_entry"
 	sample_width = 24
-	height = 16
-	button = { name = "faction_button" style = member draw = both fit = contain width = 24 height = 16 }
+	height = 24
+	button = { name = "faction_button" style = member draw = both fit = contain width = 24 height = 24 }
 }
 
 # ---- the rows --------------------------------------------------------------------------------------------------------
@@ -421,7 +422,7 @@ window = {
 		width = fill  height = fill
 		checkbox = { name = "country_button" style = row_strip width = fill height = fill }
 		grid = { columns = nations  width = fill  height = fill  align = centre  pad = { 0 8 }  hit = none
-			button = { name = "country_icon" col = flag draw = own fit = contain width = 27 height = 18 over = yes }
+			button = { name = "country_icon" col = flag draw = own fit = contain width = @size.flag_round height = @size.flag_round over = yes }
 			text = { name = "name" col = name draw = face as = @text.nation width = fill fit = shrink least = 11 lines = 1 codes = strip hit = none }
 			text = { name = "threat" col = threat draw = face as = @text.small_figure width = 48 align = right lines = 1 codes = strip hit = none
 				colour = "[element:threat.plain|ramp:threat]" }
@@ -507,7 +508,7 @@ window = {
 	column = {
 		width = fill  gap = 8
 		row = { block = who  width = fill  height = @size.flag_h  gap = 14
-			icon = { name = "country_flag" as = flag draw = both style = flag_mount width = @size.flag_w height = @size.flag_h }
+			icon = { name = "country_flag" as = flag draw = both style = flag_mount material = wave width = @size.flag_w height = @size.flag_h }
 			column = { width = fill  height = fill  gap = 4
 				text = { name = "label_nation" draw = face as = @text.nation_title width = fill fit = shrink least = 20 lines = 1 codes = strip }
 				text = { name = "ruler_value" draw = face as = @text.label width = fill fit = shrink least = 9 lines = 1 codes = strip }
