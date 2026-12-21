@@ -25,7 +25,13 @@ void fragment() {
 	float y2 = y * f / (f * cp - y * sp);
 	float x2 = x * (f + y2 * sp) / f;
 	vec2 p = vec2(x2, y2) / (1.0 + push);
-	vec4 c = textureLod(screen_tex, p / res + 0.5, 0.0);
+	vec2 uv = p / res + 0.5;
+	vec4 c = textureLod(screen_tex, uv, 0.0);
+	// Past the copy's edges there is nothing: none of it shown, not its last pixels drawn out. The scenes push the plane
+	// near enough that it is never asked for (make_hud_scenes.py, _cover).
+	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+		c = vec4(0.0);
+	}
 	if (c.a > 0.0001) {
 		c.rgb /= c.a;
 	}
