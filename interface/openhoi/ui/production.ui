@@ -175,7 +175,7 @@ template = {
 				row = { width = fill  height = "min(@size.ic_high, screen.bottom * 0.0706)"  gap = 0
 					column = { style = ic_tile  width = "min(@size.ic_wide, screen.right * 0.09)"  height = fill  pad = { 4 8 6 14 }  clip = yes
 						row = { width = fill  height = fill  gap = 8  align = end
-							text = { name = "ic_value" draw = face as = @text.page size = @size.ic_figure spacing = 2 fit = shrink least = 20 lines = 1 when = { screen_narrower = 1500 size = 30 } }
+							text = { name = "ic_value" draw = face as = @text.page size = @number.ic_figure spacing = 2 fit = shrink least = 20 lines = 1 when = { screen_narrower = 1500 size = 30 } }
 							label = { text = "IC" as = @text.head colour = @colour.dim lines = 1 margin = { 0 0 4 0 } }
 						}
 						text = { name = "IC_title" draw = face as = @text.kicker size = 9 spacing = 0 width = fill fit = shrink least = 7 lines = 1 }
@@ -311,11 +311,7 @@ template = {
 				row = { width = fill  gap = 6  align = centre
 					use = { template = free_ships icon = "icon_transport_small" value = "transports_value" }
 					use = { template = free_ships icon = "icon_escort_small" value = "escorts_value" }
-					stack = { width = "min(124, screen.right * 0.066)"  height = 32
-						button = { name = "convoy_button" style = key_new width = fill height = fill }
-						row = { width = fill  height = fill  pad = { 0 6 0 30 }  align = centre  hit = none
-							label = { text = "OPENHOI_PROD_NEW_CONVOY" as = @text.label size = 11 colour = @colour.white width = fill align = left fit = shrink least = 7 lines = 2 leading = 12 hit = none } }
-					}
+					button = { name = "convoy_button" style = key_new text = "OPENHOI_PROD_NEW_CONVOY" lines = 2 leading = 12 width = "min(124, screen.right * 0.066)" height = 32 }
 				}
 				rule = { style = faint_rule width = fill height = 1 }
 				block = { name = rows
@@ -504,10 +500,7 @@ window = {
 			text = { name = "name" draw = face as = @text.nation size = 16 width = fill fit = shrink least = 11 lines = 1 codes = strip }
 			text = { name = "needs" draw = face as = @text.nation size = 15 width = fill fit = ellipsis lines = 1 }
 		}
-		stack = { width = 70  height = 28
-			button = { name = "build" style = key_lit width = fill height = fill }
-			label = { text = "OPENHOI_PROD_BUILD" style = key_words size = 11 states_of = "build" width = fill height = fill valign = centre hit = none }
-		}
+		button = { name = "build" style = key_lit text = "OPENHOI_PROD_BUILD" size = 11 width = 70 height = 28 }
 	}
 }
 

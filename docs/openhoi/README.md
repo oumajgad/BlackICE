@@ -288,7 +288,9 @@ small ones), 05 Production queue (rows with a coloured edge for on schedule, sho
 07 Trade. Every element keeps its name; the page and its keys are BlackICE's own pictures (`bi_prod_*`, made with the
 layout by `make_prod_screen.py` of the art scripts), so the original shows the same page. Under OpenHOI3 the page drops
 out of the tab plate and is drawn back up into it (`interface/openhoi/windows.txt`), the Sliders AI and Trade AI
-buttons fading in once it has landed, and a key lights under the mouse (`buttons.txt`). The country's own skin, which
+buttons fading in once it has landed, and a key lights under the mouse (`buttons.txt`). It, the windows a unit is
+ordered from and its small dialogs are declared for OpenHOI3 in `interface/openhoi/ui/production.ui`, `builders.ui` and
+`production_dialogs.ui`. The country's own skin, which
 the engine lays behind the screen, lies under the page and does not show.
 
 The photographs are public domain (U.S. National Archives, Imperial War Museums, by way of Wikimedia Commons), graded to

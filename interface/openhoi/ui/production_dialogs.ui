@@ -1,0 +1,241 @@
+# The production screen's small windows (interface/confirmbuild.gui, convoys.gui, lendlease.gui): the confirmation of a building, of
+# transports or escorts; the convoys' settings with the ports a new one sails from, a convoy's details; the lend-lease shared out.
+# Each is a plate of iron over the middle of the page. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# What runs by itself, its edge lit while it does.
+style = {
+	name = "auto_line"
+	parent = "tile"
+	layers = { mark = { kind = bar side = left width = 2 inset = 0 ends = 5 colour = "#FFFFFF1F" } }
+	hover = { body = { colour = "#1C1A1AF2" } }
+	checked = { mark = { colour = @colour.lit } }
+	transition = @motion.state
+}
+style = { name = "auto_words" text = { as = @text.row size = 15 colour = @colour.rest } hover = { text = { colour = @colour.white } } checked = { text = { colour = @colour.white } } }
+style = { name = "route_sign" layers = { sign = { kind = picture file = "gfx/openhoi/signs/route.png" fit = none tint = @colour.lit } } }
+style = { name = "port_mark" layers = { sign = { kind = picture file = "gfx/openhoi/signs/arrow_right.png" fit = none tint = "alpha(@colour.lit, 0.35)" } } hover = { shift = { 2 0 } sign = { tint = @colour.lit } } transition = @motion.state }
+
+# ---- what its parts share --------------------------------------------------------------------------------------------
+
+template = {
+	name = "plate_head"
+	column = { width = fill  gap = 0
+		row = { width = fill  height = 38  pad = { 4 0 0 0 }  gap = 10  align = centre
+			rule = { style = title_mark width = 3 height = 24 }
+			block = { name = title }
+		}
+		rule = { style = head_rule sweep = yes }
+	}
+}
+
+template = {
+	name = "auto_convoys"
+	params = { box label }
+	row = { style = auto_line states_of = "$box$"  width = fill  height = 32  pad = { 0 12 0 12 }  gap = 10  align = centre
+		text = { name = "$label$" draw = face style = auto_words states_of = "$box$" width = fill fit = shrink least = 10 lines = 1 }
+		checkbox = { name = "$box$" style = switch width = 40 height = 16 }
+	}
+}
+
+template = {
+	name = "cargo"
+	params = { good }
+	column = { style = tile  width = fill  height = 54  pad = { 6 8 4 10 }  gap = 2
+		row = { width = fill  height = 22  align = centre
+			icon = { name = "$good$_icon" draw = own fit = contain width = 22 height = 22 }
+			spacer = { }
+			checkbox = { name = "ship_$good$" style = switch width = 38 height = 16 }
+		}
+		text = { name = "$good$_value" draw = face as = @text.share size = 15 width = fill codes = theme fit = shrink least = 9 lines = 1 }
+	}
+}
+
+template = {
+	name = "convoy_ships"
+	params = { kind }
+	row = { width = fill  height = 28  gap = 2  align = centre
+		icon = { name = "$kind$_icon" draw = own fit = contain width = 34 height = 28 }
+		spacer = { }
+		button = { name = "$kind$_minus" style = key_minus width = 30 height = 28 }
+		row = { style = sunk  width = 60  height = 28  align = centre
+			text = { name = "$kind$_value" draw = face as = @text.share size = 15 width = fill align = centre codes = theme fit = shrink least = 9 lines = 1 } }
+		button = { name = "$kind$_plus" style = key_plus width = 30 height = 28 }
+	}
+}
+
+# ---- a building, transports or escorts ordered -----------------------------------------------------------------------
+
+window = {
+	name = "confirm_build"
+	place = { left = "(screen.right - @size.right_room - 420) / 2" top = "(screen.bottom + @size.page_top + 62 - 530) / 2" width = 420 height = 530 }
+	enter = { together = { fade = { time = 0.2 ease = out_cubic } rise = { from = 12 time = 0.2 ease = out_cubic } } }
+	leave = { fade = { time = 0.13 ease = in_cubic } }
+	omit = { bg_confirm_build on_complete_frame }
+	column = { style = panel  width = fill  height = fill  pad = { 10 20 20 20 }  gap = 8
+		use = { template = plate_head title = { text = { name = "label" draw = face as = @text.head size = 24 width = fill codes = strip fit = shrink least = 13 lines = 1 } } }
+		stack = { style = sunk  width = fill  height = 150  margin = { 4 0 6 0 }
+			icon = { name = "photo" draw = own fit = contain width = fill height = fill } }
+		use = { template = build_step label = "serial_label" value = "serial_value" less = "serial_minus" more = "serial_plus" }
+		use = { template = build_step label = "paralell_label" value = "paralell_value" less = "parallel_minus" more = "parallell_plus" }
+		row = { width = fill  gap = 8  margin = { 6 0 0 0 }
+			use = { template = build_fact label = "ic_cost_label" value = "ic_cost_value" mark = { use = { template = bearing } } }
+			use = { template = build_fact label = "build_time_label" value = "build_time_value" }
+		}
+		row = { width = fill  height = 52  gap = 8  margin = { 4 0 0 0 }  align = centre
+			label = { text = "OPENHOI_BUILD_PRACTICALS" as = @text.kicker size = 10 width = 104 fit = shrink least = 7 lines = 1 }
+			row = { style = counter_well  width = fill  height = fill  pad = { 4 8 }  align = centre  clip = yes  use = { template = one_gain } }
+		}
+		spacer = { }
+		row = { width = fill  gap = 12
+			button = { name = "cancel" style = key width = fill height = 42 }
+			button = { name = "accept" style = key_order size = 20 spacing = 1.5 least = 11 width = fill height = 42 }
+		}
+	}
+}
+
+# ---- the convoys -----------------------------------------------------------------------------------------------------
+
+window = {
+	name = "convoy_settings"
+	place = { left = "(screen.right - @size.right_room - 440) / 2" top = "(screen.bottom + @size.page_top + 62 - 370) / 2" width = 440 height = 370 }
+	enter = { together = { fade = { time = 0.2 ease = out_cubic } rise = { from = 12 time = 0.2 ease = out_cubic } } }
+	leave = { fade = { time = 0.13 ease = in_cubic } }
+	omit = { detail_background }
+	column = { style = panel  width = fill  height = fill  pad = { 10 18 20 18 }  gap = 6
+		use = { template = plate_head title = { label = { text = "OPENHOI_DLG_CONVOYS" as = @text.head size = 24 width = fill lines = 1 } } }
+		label = { text = "OPENHOI_DLG_AUTOMATION" as = @text.kicker size = 9 spacing = 2.5 margin = { 6 0 0 0 } lines = 1 }
+		use = { template = auto_convoys box = "auto_resource" label = "a_r_label" }
+		use = { template = auto_convoys box = "auto_supply" label = "a_s_label" }
+		use = { template = auto_convoys box = "auto_maintain" label = "a_m_label" }
+		spacer = { }
+		label = { text = "OPENHOI_DLG_NEW" as = @text.kicker size = 9 spacing = 2.5 lines = 1 }
+		row = { width = fill  gap = 12
+			button = { name = "create_resource" style = key_lit size = 11 spacing = 0 lines = 1 width = fill height = 36 }
+			button = { name = "create_supply" style = key_lit size = 11 spacing = 0 lines = 1 width = fill height = 36 }
+		}
+		spacer = { }
+		row = { width = fill  gap = 12  spacer = { }  button = { name = "close" style = key width = fill height = 42 } }
+	}
+}
+
+# The ports, beside the settings.
+window = {
+	name = "convoy_creation_window"
+	place = { left = "(screen.right - @size.right_room - 440) / 2 + 456" top = "(screen.bottom + @size.page_top + 62 - 370) / 2" width = 380 height = 500 }
+	enter = { together = { fade = { time = 0.2 ease = out_cubic } rise = { from = 12 time = 0.2 ease = out_cubic } } }
+	leave = { fade = { time = 0.13 ease = in_cubic } }
+	column = { style = panel  width = fill  height = fill  pad = { 10 18 12 18 }  gap = 8
+		use = { template = plate_head title = {
+			text = { name = "title" draw = face as = @text.head width = fill codes = strip fit = shrink least = 13 lines = 1 }
+			button = { name = "cancel" style = key_close width = 30 height = 30 }
+		} }
+		window = { name = "openhoi_port_search" width = fill height = 34 margin = { 4 0 2 0 } }
+		list = { name = "list" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+		rule = { style = faint_rule width = fill height = 1 }
+		label = { text = "[loc:OPENHOI_DLG_COUNT]  [element:list.rows]" as = @text.kicker size = 10 width = fill lines = 1 }
+	}
+}
+
+window = {
+	name = "openhoi_port_search"
+	sample_width = 344
+	stack = { style = slot  width = fill  height = fill
+		row = { width = fill  height = fill  pad = { 0 6 0 34 }  align = centre
+			edit = { name = "search_text" style = typed draw = both width = fill height = 28 } }
+		row = { width = fill  height = fill  pad = { 0 8 0 9 }  gap = 9  align = centre  hit = none
+			picture = { file = "gfx/openhoi/signs/search.png" fit = none tint = @colour.dim width = 18 height = 20 }
+			label = { text = "OPENHOI_DLG_SEARCH" as = @text.kicker width = fill lines = 1 when = { not = { of = "search_text" state = empty } shown = no } }
+		}
+	}
+}
+
+window = {
+	name = "convoy_province_entry"
+	sample_width = 330
+	height = 32
+	stack = { width = fill  height = fill
+		button = { name = "select" style = row_strip width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 8 0 8 }  gap = 8  align = centre  hit = none
+			rule = { style = port_mark states_of = "select" width = 14 height = 14 }
+			text = { name = "name" draw = face style = nation_words states_of = "select" width = fill fit = shrink least = 11 lines = 1 hit = none }
+		}
+	}
+}
+
+window = {
+	name = "convoy_details"
+	place = { left = "(screen.right - @size.right_room - 460) / 2" top = "(screen.bottom + @size.page_top + 62 - 490) / 2" width = 460 height = 490 }
+	enter = { together = { fade = { time = 0.2 ease = out_cubic } rise = { from = 12 time = 0.2 ease = out_cubic } } }
+	leave = { fade = { time = 0.13 ease = in_cubic } }
+	omit = { detail_background }
+	column = { style = panel  width = fill  height = fill  pad = { 10 20 20 20 }  gap = 6
+		use = { template = plate_head title = { text = { name = "convoys_running" draw = face as = @text.head size = 24 width = fill codes = strip fit = shrink least = 12 lines = 1 } } }
+		text = { name = "convoys_available" draw = face as = @text.label size = 11 colour = @colour.dim width = fill codes = strip fit = shrink least = 8 lines = 1 }
+		column = { style = tile  width = fill  height = 78  pad = { 10 12 8 14 }  gap = 2
+			text = { name = "from_name" draw = face as = @text.section size = 20 spacing = 1 width = fill codes = strip fit = shrink least = 12 lines = 1 }
+			row = { width = fill  gap = 8  align = centre
+				rule = { style = route_sign width = 20 height = 24 }
+				text = { name = "to_name" draw = face as = @text.section size = 20 spacing = 1 width = fill codes = strip fit = shrink least = 12 lines = 1 }
+			}
+		}
+		label = { text = "OPENHOI_DLG_CARGO" as = @text.kicker size = 9 lines = 1 margin = { 4 0 0 0 } }
+		grid = { columns = 3  width = fill  gap = 8
+			use = { template = cargo good = "energy" }
+			use = { template = cargo good = "metal" }
+			use = { template = cargo good = "raremat" }
+			use = { template = cargo good = "oil" }
+			use = { template = cargo good = "supplies" }
+			use = { template = cargo good = "fuel" }
+		}
+		label = { text = "OPENHOI_DLG_SHIPS" as = @text.kicker size = 9 lines = 1 margin = { 4 0 0 0 } }
+		use = { template = convoy_ships kind = "transports" }
+		use = { template = convoy_ships kind = "escorts" }
+		spacer = { }
+		row = { width = fill  gap = 12
+			button = { name = "cancel" style = key_order size = 20 spacing = 1.5 least = 11 width = fill height = 42 }
+			button = { name = "close" style = key width = fill height = 42 }
+		}
+	}
+}
+
+# ---- the lend-lease --------------------------------------------------------------------------------------------------
+
+window = {
+	name = "lendlease_distribution_window"
+	place = { left = "(screen.right - @size.right_room - 460) / 2" top = "(screen.bottom + @size.page_top + 62 - 530) / 2" width = 460 height = 530 }
+	enter = { together = { fade = { time = 0.2 ease = out_cubic } rise = { from = 12 time = 0.2 ease = out_cubic } } }
+	leave = { fade = { time = 0.13 ease = in_cubic } }
+		omit = { detail_background }
+	column = { style = panel  width = fill  height = fill  pad = { 10 18 20 18 }  gap = 10
+		use = { template = plate_head title = { label = { text = "OPENHOI_DLG_LEND" as = @text.head size = 24 width = fill lines = 1 } } }
+		stack = { style = counter_well  width = fill  height = fill  pad = { 6 }
+			list = { name = "country_list" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+			label = { text = "OPENHOI_DLG_NO_LEND" as = @text.label width = fill height = fill align = centre valign = centre colour = @colour.dim lines = 1 hit = none
+				when = { of = "country_list" rows_over = 1 shown = no } when = { of = "country_list" rows = 1 shown = no } }
+		}
+		row = { width = fill  gap = 12  spacer = { }  button = { name = "close" style = key width = fill height = 42 } }
+	}
+}
+
+window = {
+	name = "lendlease_country_entry"
+	sample_width = 410
+	height = 56
+	omit = { lendlease_entry }
+	row = { style = row_plain  width = fill  height = fill  pad = { 6 4 6 10 }  gap = 12  align = centre
+		icon = { name = "flag" as = flag draw = both style = flag_mount width = 30 height = 20 align = start }
+		column = { width = fill  height = fill  gap = 4
+			row = { width = fill  height = 22  gap = 8  align = centre
+				text = { name = "country_name" draw = face as = @text.nation size = 16 colour = @colour.white width = fill fit = shrink least = 11 lines = 1 }
+				button = { name = "cancel" style = queue_cancel width = 22 height = 22 }
+			}
+			row = { width = fill  height = 18  gap = 10  align = centre
+				scrollbar = { name = "actual_slider" style = slider_track fill = slider_fill thick = 6 inset = 4 width = fill height = 18 thumb = { style = slider_thumb width = 10 } }
+				rule = { style = sign_locked width = 11 height = 13 when = { of = "actual_slider" state = disabled } }
+				text = { name = "actual_IC" draw = face as = @text.share size = 16 width = 74 align = right codes = theme fit = shrink least = 10 lines = 1 }
+			}
+		}
+	}
+}

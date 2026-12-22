@@ -1,0 +1,844 @@
+# The production screen's order windows (interface/divisiondesigner.gui, shipbuilder.gui, airbuilder.gui, brigaderbuilder.gui): the
+# division designer with its table of brigades, and the flotilla's, the air wing's and the brigade's builders. Each comes down where
+# the production page stood: above, what is being ordered and the order itself; below, the table of types, a column a figure, the
+# type picked or the division's totals pinned under the heads. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# A column's head, the game's own sign of the figure: the column it sorts by lit under the pointer.
+style = {
+	name = "stat_head"
+	layers = {
+		warm = { kind = fill colour = "#29120F00" }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { warm = { colour = "#29120F99" } foot = { colour = @colour.lit } }
+	transition = @motion.state
+}
+style = { name = "column_band" layers = { body = { kind = fill colour = "#FFFFFF05" } } }
+
+# The line pinned under the heads.
+style = {
+	name = "pinned_line"
+	layers = {
+		body = { kind = fill colour = "#29120F8C" }
+		mark = { kind = bar side = left width = 3 inset = 0 colour = @colour.lit }
+	}
+}
+style = { name = "pinned_well" layers = { body = { kind = fill colour = "alpha(@colour.slot, 0.8)" } } }
+
+# A type's line: its name and its figures white where its key is pointed at or picked.
+style = { name = "type_words" text = { as = @text.row size = 15 colour = @colour.rest } hover = { text = { colour = @colour.white } } chosen = { text = { colour = @colour.white } } }
+style = { name = "type_figure" parent = "type_words" text = { as = @text.small_figure size = @number.build_figure align = centre fit = overflow lines = 1 codes = theme } }
+
+# A template's key: its name in the hand the rows are written in, dim where it holds no design.
+style = {
+	name = "template_key"
+	parent = "key"
+	pad = { 0 6 0 8 }
+	text = { as = @text.row size = 14 colour = @colour.rest align = left fit = shrink least = 10 lines = 1 codes = strip }
+	hover = { text = { colour = @colour.white } }
+}
+
+style = { name = "key_minus" parent = "key" pad = 0 layers = { sign = { kind = picture file = "gfx/openhoi/signs/hud/less.png" fit = none tint = @colour.rest } }
+	hover = { sign = { tint = @colour.white } } disabled = { sign = { tint = @colour.off } } }
+style = { name = "key_plus" parent = "key_minus" layers = { sign = { file = "gfx/openhoi/signs/hud/more.png" } } }
+
+# The key that gives the order: a red plate, light coming up from its foot.
+style = {
+	name = "key_order"
+	parent = "key_research"
+	shape = { cut = { lower_right = 10 } }
+	text = { as = @text.badge size = 24 spacing = 2 colour = @colour.white least = 13 }
+	layers = {
+		body  = { colour = "#6B0F0BFA" }
+		light = { kind = fill gradient = { from = "#FF5C1F33" to = "#FF5C1F00" angle = 0 } }
+	}
+	hover = { lift = 2 body = { colour = "#9E170FFC" } light = { gradient = { from = "#FF5C1F66" to = "#FF5C1F00" angle = 0 } } }
+	disabled = { body = { colour = "#121213F2" } light = { kind = none } }
+}
+
+# What the IC costs, its edge how the production's share can bear it.
+style = { name = "cost_mark" layers = { body = { kind = fill colour = @colour.dim } } }
+
+# A choice laid over the panel it is made in.
+style = {
+	name = "choice_plate"
+	shape = { cut = { lower_right = 10 } }
+	layers = {
+		under = { kind = shadow offset = { 0 4 } blur = 8 colour = "#00000099" }
+		body  = { kind = fill colour = "#0F1012FC" }
+		edge  = { kind = line side = all width = 1 colour = "#FFFFFF1A" }
+		mark  = { kind = bar side = left width = 3 inset = 0 colour = @colour.accent }
+	}
+}
+style = {
+	name = "current_choice"
+	layers = {
+		body = { kind = fill colour = "#2B110F99" }
+		mark = { kind = bar side = left width = 3 inset = 2 colour = @colour.lit }
+	}
+}
+
+# ---- what its parts share --------------------------------------------------------------------------------------------
+
+# A figure's column is as wide as the table lets so many be; the heads, the lines and the pinned one all go by it.
+template = {
+	name = "stat_cell"
+	params = { count }
+	stack = { width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / $count$)"  height = fill
+		block = { name = in } }
+}
+
+template = {
+	name = "sort_key"
+	params = { stat count }
+	button = { name = "sort_$stat$" draw = both style = stat_head fit = contain height = 26
+		width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / $count$)" }
+}
+
+template = {
+	name = "type_stat"
+	params = { stat count }
+	defaults = { of = select }
+	text = { name = "$stat$" draw = face style = type_figure states_of = "$of$" height = fill valign = centre hit = none
+		width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / $count$)" }
+}
+
+# Every other column a little lighter, down the whole table.
+template = {
+	name = "column_bands"
+	params = { count }
+	row = { width = fill  height = fill  pad = { 0 0 0 @size.build_name }  hit = none  clip = yes
+		use = { template = column_band count = $count$ }
+		use = { template = column_band count = $count$ }
+		use = { template = column_band count = $count$ }
+		use = { template = column_band count = $count$ }
+		use = { template = column_band count = $count$ }
+		use = { template = column_band count = $count$ }
+		use = { template = column_band count = $count$ }
+		use = { template = column_band count = $count$ }
+		use = { template = column_band count = $count$ }
+		use = { template = column_band count = $count$ }
+		use = { template = column_band count = $count$ }
+		use = { template = column_band count = $count$ }
+	}
+}
+template = {
+	name = "column_band"
+	params = { count }
+	row = { width = "2 * min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / $count$)"  height = fill
+		spacer = { width = fill height = fill } rule = { style = column_band width = fill height = fill } }
+}
+
+# The page a builder stands on, and what lies over it in a window of its own: the same rooms at the same places.
+template = {
+	name = "build_head"
+	params = { title }
+	row = { width = fill  height = 54  gap = 12  align = centre
+		column = { width = fill  gap = 1
+			label = { text = "[loc:OPENHOI_LOBBY_BLACK_ICE]  /  [loc:OPENHOI_BUILD_PRODUCTION]" as = @text.kicker width = fill lines = 1 }
+			label = { text = "$title$" as = @text.page width = fill fit = shrink least = 20 lines = 1 }
+		}
+		button = { name = "cancel" style = key_back text = "OPENHOI_BUILD_PRODUCTION" size = 13 spacing = 1.5 width = "min(190, screen.right * 0.12)" height = 34 }
+	}
+}
+
+template = {
+	name = "build_step"
+	params = { label value less more }
+	row = { width = fill  height = 28  gap = 2  align = centre
+		text = { name = "$label$" draw = face as = @text.label size = 12 spacing = 1.5 width = fill fit = shrink least = 8 lines = 1 }
+		button = { name = "$less$" style = key_minus width = 30 height = 28 }
+		row = { style = sunk  width = 60  height = 28  align = centre
+			text = { name = "$value$" draw = face as = @text.tile size = 16 width = fill align = centre lines = 1 } }
+		button = { name = "$more$" style = key_plus width = 30 height = 28 }
+	}
+}
+
+template = {
+	name = "build_fact"
+	params = { label value }
+	stack = { width = fill  height = 50
+		column = { style = tile  width = fill  height = fill  pad = { 5 4 4 10 }  gap = 1  clip = yes
+			text = { name = "$label$" draw = face as = @text.kicker size = 9 spacing = "min(@number.head_spacing, 1)" width = fill fit = shrink least = 7 lines = 1 }
+			text = { name = "$value$" draw = face as = @text.tile size = 18 width = fill codes = theme fit = shrink least = 10 lines = 1 }
+		}
+		block = { name = mark }
+	}
+}
+
+# How the production's share bears what it costs, a mark beside it.
+template = {
+	name = "bearing"
+	stack = { width = 3  height = 50  hit = none
+		rule = { style = cost_mark width = 3 height = 40 margin = { 5 0 } hit = none
+			when = { shows = "selected_brigade_green" layers = { body = { colour = @colour.good } } }
+			when = { shows = "selected_brigade_orange" layers = { body = { colour = @colour.warn } } }
+			when = { shows = "selected_brigade_red" layers = { body = { colour = @colour.bad } } } }
+		icon = { name = "selected_brigade_green" draw = face width = 1 height = 1 hit = none }
+		icon = { name = "selected_brigade_orange" draw = face width = 1 height = 1 hit = none }
+		icon = { name = "selected_brigade_red" draw = face width = 1 height = 1 hit = none }
+	}
+}
+
+# The order: how many one after another and side by side, its time and its costs, what it teaches, the key that gives it.
+template = {
+	name = "build_order"
+	params = { index }
+	use = { template = section index = "$index$" title = "OPENHOI_BUILD_ORDER" height = fill
+		body = {
+			column = { width = fill  height = fill  pad = { 9 12 12 12 }  gap = 6
+				use = { template = build_step label = "serial_label" value = "serial_value" less = "serial_minus" more = "serial_plus" }
+				use = { template = build_step label = "paralell_label" value = "paralell_value" less = "parallel_minus" more = "parallell_plus" }
+				row = { width = fill  gap = 8
+					use = { template = build_fact label = "build_time_label" value = "build_time_value" }
+					use = { template = build_fact label = "ic_cost_label" value = "ic_cost_value"
+						mark = {
+							use = { template = bearing }
+						}
+					}
+					use = { template = build_fact label = "mp_cost_label" value = "mp_cost_value" }
+				}
+				row = { width = fill  height = "min(52, @size.build_band * 0.158)"  gap = 8  align = centre
+					label = { text = "OPENHOI_BUILD_PRACTICALS" as = @text.kicker size = 10 width = "min(104, screen.right * 0.055)" fit = shrink least = 7 lines = 1 }
+					row = { style = counter_well  width = fill  height = fill  pad = { 1 6 }  gap = 10  align = centre  clip = yes  block = { name = gains } }
+				}
+				spacer = { }
+				block = { name = option }
+				button = { name = "accept" style = key_order width = fill height = "min(46, @size.build_band * 0.14)" }
+			}
+		}
+	}
+}
+
+template = {
+	name = "build_option"
+	params = { box label }
+	column = { width = fill  gap = 6
+		rule = { style = faint_rule width = fill height = 1 }
+		row = { width = fill  height = 18  gap = 10  align = centre
+			text = { name = "$label$" draw = face style = lit_words size = 10 spacing = 1.5 states_of = "$box$" width = fill align = right fit = shrink least = 7 lines = 1 }
+			checkbox = { name = "$box$" style = switch width = 40 height = 16 }
+		}
+	}
+}
+
+# What the type picked teaches as it is built.
+template = {
+	name = "one_gain"
+	row = { gap = 10  height = fill  align = centre
+		icon = { name = "on_complete_icon" draw = own fit = contain width = 40 height = fill }
+		text = { name = "on_complete_impact" draw = face as = @text.tile size = 16 colour = @colour.good codes = theme lines = 1 }
+	}
+}
+
+template = {
+	name = "table_heads"
+	row = { width = fill  height = 26  align = centre
+		row = { width = @size.build_name  height = fill  pad = { 0 0 0 46 }  gap = 6  align = centre
+			block = { name = first }
+			label = { text = "OPENHOI_BUILD_TYPE" as = @text.kicker size = 10 lines = 1 }
+		}
+		block = { name = heads }
+	}
+}
+
+# A builder's own page: the type picked, the order, the table.
+template = {
+	name = "builder_page"
+	params = { title table count panel }
+	column = {
+		width = fill  height = fill  gap = @size.gap
+		pad = { 12 @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
+		use = { template = build_head title = "$title$" }
+		stack = { width = fill  height = fill
+			column = { width = fill  height = fill  gap = @size.gap
+				row = { width = fill  height = @size.build_band  gap = @size.gap
+					use = { template = section index = "01" title = "OPENHOI_BUILD_SELECTED" height = fill }
+					column = { width = "min(@size.build_order, screen.right * 0.205)"  height = fill
+						use = { template = build_order index = "02" height = fill
+							gains = { use = { template = one_gain } }
+							option = { block = { name = option } } }
+					}
+				}
+				use = { template = section index = "03" title = "$table$" height = fill
+					body = {
+						stack = { width = fill  height = fill  pad = { 6 8 10 12 }
+							use = { template = column_bands count = $count$ }
+							column = { width = fill  height = fill  gap = 4
+								use = { template = table_heads first = { button = { name = "sort_prio" draw = both style = stat_head fit = contain width = 22 height = 22 } } heads = { block = { name = heads } } }
+								rule = { style = faint_rule width = fill height = 1 }
+								row = { style = pinned_well  width = fill  height = @size.row_type  margin = { 0 10 0 0 }  pad = { 0 14 }  align = centre
+									label = { text = "OPENHOI_BUILD_NONE" as = @text.kicker size = 10 lines = 1 when = { shows = "$panel$_label" not = { of = "$panel$_label" state = empty } shown = no } } }
+								list = { name = "queue" draw = own width = fill height = fill scroll = glide
+									rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+							}
+						}
+					}
+				}
+			}
+			window = { name = "$panel$_window" width = fill height = fill over = yes }
+		}
+	}
+}
+
+# The type picked, over the page: its picture, its name and what the builder tells of it above, its line pinned in the table.
+template = {
+	name = "builder_panel"
+	params = { photo label }
+	column = { width = fill  height = fill  hit = none
+		row = { width = fill  height = @size.build_band  pad = { "@size.head + 11" 12 12 12 }  gap = 16
+			stack = { style = sunk  width = "min(@size.build_photo, screen.right * 0.15)"  height = "min(@size.build_photo, screen.right * 0.15) * 0.68"  pad = 3
+				icon = { name = "$photo$" draw = own fit = contain width = fill height = fill } }
+			column = { width = fill  height = fill  gap = 6
+				stack = { width = fill  height = 34
+					text = { name = "$label$" draw = face as = @text.name size = 28 width = fill height = fill valign = centre codes = strip fit = shrink least = 15 lines = 1 }
+					label = { text = "OPENHOI_BUILD_NONE" as = @text.label width = fill height = fill valign = centre colour = @colour.dim lines = 1 when = { not = { of = "$label$" state = empty } shown = no } }
+				}
+				block = { name = told }
+			}
+			spacer = { width = "min(@size.build_order, screen.right * 0.205) + @size.gap - 12" }
+		}
+		spacer = { height = "@size.gap + @size.head + 42" }
+		row = { width = fill  height = @size.row_type  pad = { 0 18 0 12 }
+			list = { name = "stats_pos" draw = own width = fill height = fill scroll = none } }
+	}
+}
+
+# ---- the builders ----------------------------------------------------------------------------------------------------
+
+window = {
+	name = "ship_builder_window"
+	style = page
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
+	enter = { sequence = { drop = { from = top time = 0.3 ease = out_cubic } sweep = { time = 0.3 ease = out_cubic } } }
+	leave = { drop = { to = top time = 0.22 ease = in_cubic } }
+	tooltips = aside
+	omit = { ship_build_bg on_complete_frame practicals }
+	use = { template = builder_page title = "OPENHOI_BUILD_SHIP" table = "OPENHOI_BUILD_SHIPS" count = 24 panel = "selected_ship"
+		option = { use = { template = build_option box = "add_cag" label = "add_cag_label" } }
+		heads = {
+			use = { template = sort_key stat = "org" count = 24 }
+			use = { template = sort_key stat = "con_a" count = 24 }
+			use = { template = sort_key stat = "sea_a" count = 24 }
+			use = { template = sort_key stat = "sub_a" count = 24 }
+			use = { template = sort_key stat = "air_a" count = 24 }
+			use = { template = sort_key stat = "shore" count = 24 }
+			use = { template = sort_key stat = "sea_d" count = 24 }
+			use = { template = sort_key stat = "air_d" count = 24 }
+			use = { template = sort_key stat = "sur_det" count = 24 }
+			use = { template = sort_key stat = "air_det" count = 24 }
+			use = { template = sort_key stat = "sub_det" count = 24 }
+			use = { template = sort_key stat = "visibi" count = 24 }
+			use = { template = sort_key stat = "trans" count = 24 }
+			use = { template = sort_key stat = "range" count = 24 }
+			use = { template = sort_key stat = "distance" count = 24 }
+			use = { template = sort_key stat = "speed" count = 24 }
+			use = { template = sort_key stat = "hull" count = 24 }
+			use = { template = sort_key stat = "pos" count = 24 }
+			use = { template = sort_key stat = "sc" count = 24 }
+			use = { template = sort_key stat = "fc" count = 24 }
+			use = { template = sort_key stat = "off" count = 24 }
+			use = { template = sort_key stat = "ic" count = 24 }
+			use = { template = sort_key stat = "mp" count = 24 }
+			use = { template = sort_key stat = "time" count = 24 }
+		}
+	}
+}
+
+window = {
+	name = "air_builder_window"
+	style = page
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
+	enter = { sequence = { drop = { from = top time = 0.3 ease = out_cubic } sweep = { time = 0.3 ease = out_cubic } } }
+	leave = { drop = { to = top time = 0.22 ease = in_cubic } }
+	tooltips = aside
+	omit = { plane_build_bg on_complete_frame practicals }
+	use = { template = builder_page title = "OPENHOI_BUILD_AIR" table = "OPENHOI_BUILD_WINGS" count = 19 panel = "selected_air"
+		heads = {
+			use = { template = sort_key stat = "org" count = 19 }
+			use = { template = sort_key stat = "soft_a" count = 19 }
+			use = { template = sort_key stat = "hard_a" count = 19 }
+			use = { template = sort_key stat = "sea_a" count = 19 }
+			use = { template = sort_key stat = "air_a" count = 19 }
+			use = { template = sort_key stat = "strat_a" count = 19 }
+			use = { template = sort_key stat = "surf_d" count = 19 }
+			use = { template = sort_key stat = "air_d" count = 19 }
+			use = { template = sort_key stat = "sur_det" count = 19 }
+			use = { template = sort_key stat = "air_det" count = 19 }
+			use = { template = sort_key stat = "trans" count = 19 }
+			use = { template = sort_key stat = "range" count = 19 }
+			use = { template = sort_key stat = "speed" count = 19 }
+			use = { template = sort_key stat = "sc" count = 19 }
+			use = { template = sort_key stat = "fc" count = 19 }
+			use = { template = sort_key stat = "off" count = 19 }
+			use = { template = sort_key stat = "ic" count = 19 }
+			use = { template = sort_key stat = "mp" count = 19 }
+			use = { template = sort_key stat = "time" count = 19 }
+		}
+	}
+}
+
+window = {
+	name = "brigade_builder_window"
+	style = page
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
+	enter = { sequence = { drop = { from = top time = 0.3 ease = out_cubic } sweep = { time = 0.3 ease = out_cubic } } }
+	leave = { drop = { to = top time = 0.22 ease = in_cubic } }
+	tooltips = aside
+	omit = { plane_build_bg on_complete_frame }
+	use = { template = builder_page title = "OPENHOI_BUILD_BRIGADE" table = "OPENHOI_BUILD_BRIGADES" count = 20 panel = "selected_brigade"
+		option = { use = { template = build_option box = "as_reserves" label = "reserves_label" } }
+		heads = {
+			use = { template = sort_key stat = "str" count = 20 }
+			use = { template = sort_key stat = "org" count = 20 }
+			use = { template = sort_key stat = "cw" count = 20 }
+			use = { template = sort_key stat = "sa" count = 20 }
+			use = { template = sort_key stat = "ha" count = 20 }
+			use = { template = sort_key stat = "piercing" count = 20 }
+			use = { template = sort_key stat = "armored" count = 20 }
+			use = { template = sort_key stat = "aa" count = 20 }
+			use = { template = sort_key stat = "def" count = 20 }
+			use = { template = sort_key stat = "tou" count = 20 }
+			use = { template = sort_key stat = "ad" count = 20 }
+			use = { template = sort_key stat = "sof" count = 20 }
+			use = { template = sort_key stat = "speed" count = 20 }
+			use = { template = sort_key stat = "sup" count = 20 }
+			use = { template = sort_key stat = "sc" count = 20 }
+			use = { template = sort_key stat = "fc" count = 20 }
+			use = { template = sort_key stat = "off" count = 20 }
+			use = { template = sort_key stat = "ic" count = 20 }
+			use = { template = sort_key stat = "mp" count = 20 }
+			use = { template = sort_key stat = "time" count = 20 }
+		}
+	}
+}
+
+window = {
+	name = "selected_ship_window"
+	sample_width = 1400
+	omit = { model_overlay }
+	stack = { width = fill  height = fill  hit = none
+		use = { template = builder_panel photo = "selected_ship_photo" label = "selected_ship_label"
+			told = {
+				label = { text = "OPENHOI_BUILD_MODELS" as = @text.kicker size = 9 spacing = 2 lines = 1 }
+				list = { name = "models" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+			}
+		}
+		column = { width = fill  height = @size.build_band  pad = { "@size.head + 6" "min(@size.build_order, screen.right * 0.205) + @size.gap + 6" 6 "min(@size.build_photo, screen.right * 0.15) + 22" }  hit = none
+			window = { name = "shipbuild_model_selection" width = fill height = fill } }
+	}
+}
+
+window = {
+	name = "selected_air_window"
+	sample_width = 1400
+	omit = { model_overlay }
+	use = { template = builder_panel photo = "selected_plane_photo" label = "selected_plane_label"
+		told = { list = { name = "selected_plane_desc_list" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } } }
+	}
+}
+
+window = {
+	name = "selected_brigade_window"
+	sample_width = 1400
+	omit = { model_overlay selected_brigade_description_list }
+	use = { template = builder_panel photo = "selected_brigade_photo" label = "selected_brigade_label"
+		told = {
+			scroll = { width = fill  height = fill  fade = 14  fade_colour = @colour.page
+				rail = { style = rail thumb = rail_thumb width = 5 }
+				text = { name = "selected_brigade_description" draw = face hit = none as = @text.small size = 13 leading = 16 width = fill valign = top text_columns = 3 text_gap = 26 text_pairs = " : " codes = theme fit = wrap margin = { 0 14 0 0 }
+					when = { screen_narrower = 1700 text_columns = 2 } when = { screen_narrower = 1500 text_columns = 1 } }
+			}
+		}
+	}
+}
+
+# The equipment a ship's place may be given, over the panel.
+window = {
+	name = "shipbuild_model_selection"
+	sample_width = 700
+	enter = { fade = { time = 0.16 } }
+	leave = { fade = { time = 0.12 } }
+	omit = { bg }
+	column = { style = choice_plate  width = fill  height = fill  pad = { 8 10 10 14 }  gap = 8
+		row = { width = fill  height = 28  gap = 12  align = centre
+			text = { name = "name" draw = face as = @text.head width = fill codes = strip fit = shrink least = 13 lines = 1 }
+			button = { name = "back_button" style = key size = 11 width = 120 height = 28 }
+		}
+		list = { name = "list" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+	}
+}
+
+window = {
+	name = "shipbuild_model_entry"
+	sample_width = 700
+	height = 40
+	omit = { ship_column }
+	row = { style = row_faint  width = fill  height = fill  pad = { 0 4 0 8 }  gap = 10  align = centre
+		column = { width = fill  clip = yes
+			text = { name = "title" draw = face as = @text.kicker size = 9 width = fill codes = strip fit = shrink least = 7 lines = 1 }
+			text = { name = "name" draw = face as = @text.row size = 15 colour = @colour.rest width = fill codes = strip fit = shrink least = 11 lines = 1 }
+		}
+		button = { name = "select" style = key text = "OPENHOI_BUILD_CHANGE" size = 11 width = 92 height = 26 }
+	}
+}
+
+window = {
+	name = "shipbuild_possible_model_entry"
+	sample_width = 700
+	height = 74
+	stack = { width = fill  height = fill
+		icon = { name = "current_model" draw = face style = current_choice width = fill height = fill hit = none }
+		button = { name = "change" style = row_strip width = fill height = fill over = yes }
+		column = { width = fill  height = fill  pad = { 5 10 4 12 }  gap = 1  clip = yes  hit = none
+			text = { name = "name" draw = face style = type_words states_of = "change" width = fill codes = strip fit = shrink least = 11 lines = 1 hit = none when = { shows = "current_model" colour = @colour.white } }
+			text = { name = "effect" draw = face as = @text.small size = 13 leading = 15 width = fill codes = theme fit = ellipsis lines = 3 hit = none }
+		}
+	}
+}
+
+window = {
+	name = "air_desc_entry"
+	sample_width = 700
+	height = 20
+	text = { name = "selected_plane_description" draw = face as = @text.row size = 15 colour = @colour.rest width = fill height = fill valign = centre codes = theme fit = shrink least = 11 lines = 1 }
+}
+
+# ---- the tables' lines -----------------------------------------------------------------------------------------------
+
+template = {
+	name = "type_line"
+	stack = { width = fill  height = fill
+		button = { name = "select" style = row_strip width = fill height = fill }
+		row = { width = fill  height = fill  align = centre  hit = none
+			row = { width = @size.build_name  height = fill  pad = { 0 8 0 10 }  gap = 10  align = centre  hit = none
+				icon = { name = "counter_type" draw = own fit = none width = 32 height = 24 hit = none }
+				text = { name = "name" draw = face style = type_words states_of = "select" width = fill codes = strip fit = shrink least = 10 lines = 1 hit = none }
+			}
+			block = { name = figures }
+		}
+	}
+}
+
+window = {
+	name = "brigade_entry_2"
+	sample_width = 1400
+	height = @size.row_type
+	omit = { counter_size }
+	use = { template = type_line
+		figures = {
+			use = { template = type_stat stat = "str" count = 20 }
+			use = { template = type_stat stat = "org" count = 20 }
+			use = { template = type_stat stat = "cw" count = 20 }
+			use = { template = type_stat stat = "sa" count = 20 }
+			use = { template = type_stat stat = "ha" count = 20 }
+			use = { template = type_stat stat = "piercing" count = 20 }
+			use = { template = type_stat stat = "armored" count = 20 }
+			use = { template = type_stat stat = "aa" count = 20 }
+			use = { template = type_stat stat = "def" count = 20 }
+			use = { template = type_stat stat = "tou" count = 20 }
+			use = { template = type_stat stat = "ad" count = 20 }
+			use = { template = type_stat stat = "sof" count = 20 }
+			use = { template = type_stat stat = "speed" count = 20 }
+			use = { template = type_stat stat = "sup" count = 20 }
+			use = { template = type_stat stat = "sc" count = 20 }
+			use = { template = type_stat stat = "fc" count = 20 }
+			use = { template = type_stat stat = "off" count = 20 }
+			use = { template = type_stat stat = "ic" count = 20 }
+			use = { template = type_stat stat = "mp" count = 20 }
+			use = { template = type_stat stat = "time" count = 20 }
+		}
+	}
+}
+
+window = {
+	name = "brigade_entry_3"
+	sample_width = 1400
+	height = @size.row_type
+	omit = { counter_size }
+	use = { template = type_line
+		figures = {
+			use = { template = type_stat stat = "str" count = 20 }
+			use = { template = type_stat stat = "org" count = 20 }
+			use = { template = type_stat stat = "cw" count = 20 }
+			use = { template = type_stat stat = "sa" count = 20 }
+			use = { template = type_stat stat = "ha" count = 20 }
+			use = { template = type_stat stat = "piercing" count = 20 }
+			use = { template = type_stat stat = "armored" count = 20 }
+			use = { template = type_stat stat = "aa" count = 20 }
+			use = { template = type_stat stat = "def" count = 20 }
+			use = { template = type_stat stat = "tou" count = 20 }
+			use = { template = type_stat stat = "ad" count = 20 }
+			use = { template = type_stat stat = "sof" count = 20 }
+			use = { template = type_stat stat = "speed" count = 20 }
+			use = { template = type_stat stat = "sup" count = 20 }
+			use = { template = type_stat stat = "sc" count = 20 }
+			use = { template = type_stat stat = "fc" count = 20 }
+			use = { template = type_stat stat = "off" count = 20 }
+			use = { template = type_stat stat = "ic" count = 20 }
+			use = { template = type_stat stat = "mp" count = 20 }
+			use = { template = type_stat stat = "time" count = 20 }
+		}
+	}
+}
+
+window = {
+	name = "build_ship_entry"
+	sample_width = 1400
+	height = @size.row_type
+	omit = { counter_size }
+	use = { template = type_line
+		figures = {
+			use = { template = type_stat stat = "org" count = 24 }
+			use = { template = type_stat stat = "con_a" count = 24 }
+			use = { template = type_stat stat = "sea_a" count = 24 }
+			use = { template = type_stat stat = "sub_a" count = 24 }
+			use = { template = type_stat stat = "air_a" count = 24 }
+			use = { template = type_stat stat = "shore" count = 24 }
+			use = { template = type_stat stat = "sea_d" count = 24 }
+			use = { template = type_stat stat = "air_d" count = 24 }
+			use = { template = type_stat stat = "sur_det" count = 24 }
+			use = { template = type_stat stat = "air_det" count = 24 }
+			use = { template = type_stat stat = "sub_det" count = 24 }
+			use = { template = type_stat stat = "visibi" count = 24 }
+			use = { template = type_stat stat = "trans" count = 24 }
+			use = { template = type_stat stat = "range" count = 24 }
+			use = { template = type_stat stat = "distance" count = 24 }
+			use = { template = type_stat stat = "speed" count = 24 }
+			use = { template = type_stat stat = "hull" count = 24 }
+			use = { template = type_stat stat = "pos" count = 24 }
+			use = { template = type_stat stat = "sc" count = 24 }
+			use = { template = type_stat stat = "fc" count = 24 }
+			use = { template = type_stat stat = "off" count = 24 }
+			use = { template = type_stat stat = "ic" count = 24 }
+			use = { template = type_stat stat = "mp" count = 24 }
+			use = { template = type_stat stat = "time" count = 24 }
+		}
+	}
+}
+
+window = {
+	name = "build_air_entry"
+	sample_width = 1400
+	height = @size.row_type
+	omit = { counter_size }
+	use = { template = type_line
+		figures = {
+			use = { template = type_stat stat = "org" count = 19 }
+			use = { template = type_stat stat = "soft_a" count = 19 }
+			use = { template = type_stat stat = "hard_a" count = 19 }
+			use = { template = type_stat stat = "sea_a" count = 19 }
+			use = { template = type_stat stat = "air_a" count = 19 }
+			use = { template = type_stat stat = "strat_a" count = 19 }
+			use = { template = type_stat stat = "surf_d" count = 19 }
+			use = { template = type_stat stat = "air_d" count = 19 }
+			use = { template = type_stat stat = "sur_det" count = 19 }
+			use = { template = type_stat stat = "air_det" count = 19 }
+			use = { template = type_stat stat = "trans" count = 19 }
+			use = { template = type_stat stat = "range" count = 19 }
+			use = { template = type_stat stat = "speed" count = 19 }
+			use = { template = type_stat stat = "sc" count = 19 }
+			use = { template = type_stat stat = "fc" count = 19 }
+			use = { template = type_stat stat = "off" count = 19 }
+			use = { template = type_stat stat = "ic" count = 19 }
+			use = { template = type_stat stat = "mp" count = 19 }
+			use = { template = type_stat stat = "time" count = 19 }
+		}
+	}
+}
+
+# ---- the division designer -------------------------------------------------------------------------------------------
+
+template = {
+	name = "arms_group"
+	params = { label }
+	row = { width = fill  height = fill  gap = 4  align = centre
+		text = { name = "$label$" draw = face as = @text.kicker size = 9 spacing = 0 width = fill fit = shrink least = 7 lines = 2 leading = 11 }
+		row = { width = "5 * @size.build_arm + 16"  gap = 4  align = centre  block = { name = arms } }
+	}
+}
+template = { name = "arm" params = { number } icon = { name = "combined_arms_indicator_$number$" draw = own fit = contain width = @size.build_arm height = @size.build_arm } }
+template = {
+	name = "template_slot"
+	params = { slot }
+	button = { name = "divdesign_button$slot$" style = template_key width = fill height = fill least_height = 24
+		when = { fact = { template_$slot$ = empty } colour = @colour.dim } }
+}
+
+window = {
+	name = "division_designer"
+	style = page
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
+	enter = { sequence = { drop = { from = top time = 0.3 ease = out_cubic } sweep = { time = 0.3 ease = out_cubic } } }
+	leave = { drop = { to = top time = 0.22 ease = in_cubic } }
+	tooltips = aside
+	omit = { divdesign_bg model_overlay total_str total_org total_cw total_sa total_ha total_piercing total_armored total_aa total_def
+		total_tou total_ad total_sof total_speed total_sup total_sc total_oc practicals size_label allowed_label combined_arms }
+	column = {
+		width = fill  height = fill  gap = @size.gap
+		pad = { 12 @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
+		use = { template = build_head title = "OPENHOI_BUILD_DIVISION" }
+		row = { width = fill  height = @size.build_band  gap = @size.gap
+			use = { template = section index = "01" title = "OPENHOI_BUILD_DESIGN" height = fill
+				body = {
+					row = { width = fill  height = fill  pad = { 10 8 12 12 }  gap = 14
+						column = { width = "min(200, screen.right * 0.1)"  height = fill  gap = 10
+							when = { screen_narrower = 1500 shown = no }
+							stack = { style = sunk  width = fill  height = "min(200, screen.right * 0.1) * 0.68"  pad = 3
+								icon = { name = "selected_photo" draw = own fit = contain width = fill height = fill } }
+							spacer = { }
+							row = { width = fill  gap = 8  align = centre
+								icon = { name = "terrainbonus" draw = own fit = contain width = 28 height = 28 }
+								text = { name = "terrainbonusname" draw = face as = @text.label size = 11 width = fill fit = shrink least = 8 lines = 1 }
+							}
+						}
+						column = { width = fill  height = fill  gap = 6
+							row = { width = fill  height = 20  gap = 4  align = centre
+								label = { text = "OPENHOI_BUILD_BRIGADES" as = @text.kicker size = 10 width = fill fit = shrink least = 7 lines = 1 }
+								text = { name = "size_value" draw = face as = @text.share size = 16 lines = 1 }
+								label = { text = "/" as = @text.share size = 16 colour = @colour.dim lines = 1 }
+								text = { name = "allowed_value" draw = face as = @text.share size = 16 margin = { 0 6 0 0 } lines = 1 }
+							}
+							list = { name = "brigade_queue" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+						}
+					}
+				}
+			}
+			column = { width = "min(@size.build_arms, screen.right * 0.165)"  height = fill
+				use = { template = section index = "02" title = "OPENHOI_BUILD_COMBINED" height = fill
+					body = {
+						column = { width = fill  height = fill  pad = { 6 12 8 12 }  gap = 2
+							use = { template = arms_group label = "ca_headquarters" arms = { use = { template = arm number = 1 } use = { template = arm number = 2 } use = { template = arm number = 3 } use = { template = arm number = 4 } } }
+							rule = { style = faint_rule width = fill height = 1 }
+							use = { template = arms_group label = "ca_manoeuvre" arms = { use = { template = arm number = 5 } use = { template = arm number = 6 } use = { template = arm number = 7 } use = { template = arm number = 8 } } }
+							rule = { style = faint_rule width = fill height = 1 }
+							use = { template = arms_group label = "ca_fire_support" arms = { use = { template = arm number = 9 } use = { template = arm number = 10 } use = { template = arm number = 11 } use = { template = arm number = 12 } use = { template = arm number = 13 } } }
+							rule = { style = faint_rule width = fill height = 1 }
+							use = { template = arms_group label = "ca_support" arms = { use = { template = arm number = 14 } use = { template = arm number = 15 } use = { template = arm number = 16 } } }
+							rule = { style = faint_rule width = fill height = 1 }
+							use = { template = arms_group label = "ca_battlegroups" arms = { use = { template = arm number = 17 } use = { template = arm number = 18 } use = { template = arm number = 19 } } }
+							rule = { style = faint_rule width = fill height = 1 }
+							row = { width = fill  height = 32  align = centre
+								label = { text = "OPENHOI_BUILD_BONUS" as = @text.kicker size = 9 width = fill lines = 1 }
+								text = { name = "combined_arms_bonus_value" draw = face as = @text.name size = 28 codes = theme lines = 1 }
+							}
+						}
+					}
+				}
+			}
+			column = { width = "min(@size.build_templates, screen.right * 0.14)"  height = fill
+				use = { template = section index = "03" title = "OPENHOI_BUILD_TEMPLATES" height = fill
+					body = {
+						column = { width = fill  height = fill  pad = { 10 12 12 12 }  gap = 8
+							grid = { columns = 2  width = fill  height = fill  gap = 6
+								use = { template = template_slot slot = 1 }
+								use = { template = template_slot slot = 2 }
+								use = { template = template_slot slot = 3 }
+								use = { template = template_slot slot = 4 }
+								use = { template = template_slot slot = 5 }
+								use = { template = template_slot slot = 6 }
+								use = { template = template_slot slot = 7 }
+								use = { template = template_slot slot = 8 }
+								use = { template = template_slot slot = 9 }
+								use = { template = template_slot slot = 10 }
+								use = { template = template_slot slot = 11 }
+								use = { template = template_slot slot = 12 }
+							}
+							button = { name = "save_template" style = key_lit keeps_room = yes size = 12 width = fill height = 30 }
+						}
+					}
+				}
+			}
+			column = { width = "min(@size.build_order, screen.right * 0.205)"  height = fill
+				use = { template = build_order index = "04" height = fill
+					gains = { box = { name = "on_complete_box" from = left width = fill height = fill } }
+					option = { use = { template = build_option box = "as_reserves" label = "reserves_label" } } }
+			}
+		}
+		use = { template = section index = "05" title = "OPENHOI_BUILD_BRIGADES" height = fill
+			body = {
+				stack = { width = fill  height = fill  pad = { 6 8 10 12 }
+					use = { template = column_bands count = 20 }
+					column = { width = fill  height = fill  gap = 4
+						use = { template = table_heads first = { spacer = { width = 22 } } }
+						rule = { style = faint_rule width = fill height = 1 }
+						row = { style = pinned_line  width = fill  height = @size.row_type  margin = { 0 10 0 0 }  align = centre
+							stack = { width = @size.build_name  height = fill  pad = { 0 8 0 14 }  valign = centre
+								text = { name = "Div stats" draw = face as = @text.label size = 11 spacing = 1.5 colour = @colour.white width = fill height = fill valign = centre fit = shrink least = 8 lines = 1 } }
+							text = { name = "str_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "org_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "cw_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "sa_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "ha_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "piercing_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "armored_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "aa_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "def_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "tou_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "ad_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "sof_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "speed_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "sup_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "sc_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+							text = { name = "fc_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "min(64, (screen.right - @size.right_room - 2 * @size.margin - 30 - @size.build_name) / 20)" }
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+# The designer's table, a window of the original's own over the page: the columns' heads and the lines, in the rooms the page keeps.
+window = {
+	name = "brigade_picker"
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
+	enter = { drop = { from = top time = 0.3 ease = out_cubic } }
+	leave = { drop = { to = top time = 0.22 ease = in_cubic } }
+	tooltips = aside
+	column = {
+		width = fill  height = fill  hit = none
+		pad = { "12 + 54 + @size.gap + @size.build_band + @size.gap + @size.head + 1 + 6" "@size.margin + 8" "@size.margin + @size.edge + 10" "@size.margin + @size.edge + 12" }
+		row = { width = fill  height = 26  align = centre  hit = none
+			row = { width = @size.build_name  height = fill  pad = { 0 0 0 46 }  align = centre  hit = none
+				button = { name = "sort_prio" draw = both style = stat_head fit = contain width = 22 height = 22 } }
+			use = { template = sort_key stat = "str" count = 20 }
+			use = { template = sort_key stat = "org" count = 20 }
+			use = { template = sort_key stat = "cw" count = 20 }
+			use = { template = sort_key stat = "sa" count = 20 }
+			use = { template = sort_key stat = "ha" count = 20 }
+			use = { template = sort_key stat = "piercing" count = 20 }
+			use = { template = sort_key stat = "armored" count = 20 }
+			use = { template = sort_key stat = "aa" count = 20 }
+			use = { template = sort_key stat = "def" count = 20 }
+			use = { template = sort_key stat = "tou" count = 20 }
+			use = { template = sort_key stat = "ad" count = 20 }
+			use = { template = sort_key stat = "sof" count = 20 }
+			use = { template = sort_key stat = "speed" count = 20 }
+			use = { template = sort_key stat = "sup" count = 20 }
+			use = { template = sort_key stat = "sc" count = 20 }
+			use = { template = sort_key stat = "fc" count = 20 }
+			use = { template = sort_key stat = "off" count = 20 }
+			use = { template = sort_key stat = "ic" count = 20 }
+			use = { template = sort_key stat = "mp" count = 20 }
+			use = { template = sort_key stat = "time" count = 20 }
+		}
+		spacer = { height = "13 + @size.row_type" }
+		list = { name = "queue" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+	}
+}
+
+# A brigade of the division, and the key that takes it out.
+window = {
+	name = "brigade_entry"
+	sample_width = 280
+	height = 30
+	omit = { selected_brigade_frame counter_size }
+	row = { style = row_faint  width = fill  height = fill  pad = { 0 4 0 10 }  gap = 10  align = centre
+		icon = { name = "counter_type" draw = own fit = none width = 32 height = 24 }
+		text = { name = "name" draw = face as = @text.row size = 15 colour = @colour.rest width = fill codes = strip fit = shrink least = 10 lines = 1 }
+		button = { name = "cancel" style = queue_cancel width = 22 height = 22 }
+	}
+}

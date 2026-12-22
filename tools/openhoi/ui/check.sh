@@ -2,10 +2,10 @@
 # Parse-checks a scene generator's GDScript without running the game: writes its script to a .gd and asks Godot, headless,
 # to check it. Prints nothing when it parses.
 #
-# Usage: bash tools/openhoi/ui/check.sh make_prod_scenes
+# Usage: bash tools/openhoi/ui/check.sh make_unit_scenes
 # Godot 4.7 is found as $GODOT, else as `godot` on the PATH.
 set -uo pipefail
-M=${1:-make_prod_scenes}
+M=${1:-make_unit_scenes}
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 G=${GODOT:-$(command -v godot || true)}
 if [ -z "$G" ]; then
