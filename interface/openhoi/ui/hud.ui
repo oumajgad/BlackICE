@@ -1,0 +1,428 @@
+# The in-game interface: the rail along the top of the screen with the nation, the clock, the stocks and the keys, and the
+# screens' tabs on a plate hung under it. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md) over what interface/topbar.gui
+# declares; the original reads that file alone. It leans with the map's camera (tilt = with_hud), as interface/openhoi/hud.txt
+# tunes it. Its signs are drawn by tools/openhoi/ui/make_hud_signs.py.
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# A plate of the interface over the map: brushed iron, its shadow on the map, a red line all round it.
+style = {
+	name = "hud_plate"
+	layers = {
+		under = { kind = shadow offset = { 0 3 } blur = 22 colour = "#0000009E" }
+		body  = { kind = fill material = brushed colour = @colour.panel foot = 0 }
+	}
+}
+
+style = { name = "tab_plate" parent = "hud_plate" shape = { cut = { lower_right = 20 } } }
+
+# A well sunk in the iron: its upper lip in shadow, its foot catching the light; lit red as the pointer comes over it.
+style = {
+	name = "hud_well"
+	shape = { cut = { lower_right = 6 } }
+	layers = {
+		body = { kind = fill colour = "#040405C7" }
+		lip  = { kind = line side = top width = 2 colour = "#0000008C" }
+		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF0D" }
+		glow = { kind = line side = bottom width = 2 length = 3 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { body = { colour = "#0F0908D9" } foot = { colour = "#FFFFFF1A" } glow = { length = 25 colour = @colour.lit } }
+	transition = @motion.state
+}
+
+style = { name = "keys_well" parent = "hud_well" hover = { body = { colour = "#040405C7" } foot = { colour = "#FFFFFF0D" } glow = { length = 3 colour = "alpha(@colour.lit, 0)" } } }
+
+style = {
+	name = "flag_recess"
+	shape = { cut = { lower_right = 8 } }
+	layers = {
+		body = { kind = fill colour = "#030303E6" }
+		edge = { kind = line side = all width = 1 colour = "#FFFFFF12" }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.accent, 0.8)" }
+	}
+}
+
+# A stock's figure: when it changes, each character that changed rolls over as a counter's wheel, the new one lit as it lands.
+style = {
+	name = "stock_figure"
+	text = { as = @text.stock codes = theme align = left fit = shrink least = 10 }
+	change = { kind = roll as = @motion.figure stagger = 0.045 from = right light = "#FFF7E68C" calm = 0 }
+}
+
+style = { name = "well_seam" layers = { body = { kind = fill colour = "#FFFFFF0A" } } }
+
+# A key of the rail: a sign on iron, lifting and lit from below under the pointer, with the menu's quiet sound.
+style = {
+	name = "hud_key"
+	parent = "key"
+	shape = { cut = { lower_right = 7 } }
+	layers = {
+		under = { offset = { 0 2 } blur = 6 colour = "#00000073" }
+		body  = { colour = "#1A1A1DF7" }
+		top   = { colour = "#FFFFFF12" }
+		foot  = { colour = "alpha(@colour.lit, 0.25)" }
+		sign  = { kind = picture fit = none tint = @colour.rest }
+	}
+	hover = { lift = 2 body = { colour = "#261B18FA" } top = { colour = "#FFFFFF1F" } foot = { colour = "alpha(@colour.lit, 0.95)" } sign = { tint = @colour.white } }
+	disabled = { sign = { tint = @colour.off } }
+	sound = { hover = @sound.lift volume = 0.16 }
+}
+
+style = { name = "key_swm"    parent = "hud_key" layers = { sign = { file = "gfx/openhoi/signs/hud/swm.png" } } }
+style = { name = "key_ledger" parent = "hud_key" layers = { sign = { file = "gfx/openhoi/signs/hud/ledger.png" } } }
+style = { name = "key_menu"   parent = "hud_key" layers = { sign = { file = "gfx/openhoi/signs/hud/menu.png" } } }
+style = { name = "key_wiki"   parent = "hud_key" layers = { sign = { file = "gfx/openhoi/signs/hud/wiki.png" } } }
+
+# The clock: its words, its two keys and the five blocks of its speed, which turn into arrows as it runs.
+style = { name = "clock_face" layers = { body = { kind = fill colour = "#00000000" } } }
+
+style = { name = "clock_paused" text = { as = @text.clock colour = @colour.lit } }
+
+style = { name = "clock_running" text = { as = @text.clock colour = @colour.dim } hover = { text = { colour = @colour.rest } } transition = @motion.state }
+
+style = {
+	name = "clock_key"
+	layers = {
+		body = { kind = fill colour = "#1A1A1D" }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.3)" }
+		sign = { kind = picture fit = none tint = @colour.rest }
+	}
+	hover = { lift = 1 body = { colour = "#291A17" } foot = { colour = "alpha(@colour.lit, 0.9)" } sign = { tint = @colour.white } }
+	held = { lift = -1 }
+	transition = @motion.state
+	sound = { hover = @sound.lift volume = 0.16 }
+}
+
+style = { name = "clock_slower" parent = "clock_key" layers = { sign = { file = "gfx/openhoi/signs/hud/slower.png" } } }
+style = { name = "clock_faster" parent = "clock_key" layers = { sign = { file = "gfx/openhoi/signs/hud/faster.png" } } }
+
+style = {
+	name = "pip"
+	layers = { body = { kind = fill colour = "#2B2B30" } }
+	when = { of = "speed_indicator" frame = { 2 3 4 5 6 } shape = { cut = { upper_right = 4.5 lower_right = 4.5 } notch = { left = 4.5 } } }
+	transition = @motion.pip
+}
+
+# Frame 1 is the clock stopped at no speed told; 2 to 6 the five speeds running, 7 to 11 the same stopped.
+style = { name = "pip_1" parent = "pip"
+	when = { of = "speed_indicator" frame = { 7 8 9 10 11 } body = { colour = @colour.pip_set } }
+	when = { of = "speed_indicator" frame = { 2 3 4 5 6 } body = { colour = @colour.lit } } }
+style = { name = "pip_2" parent = "pip"
+	when = { of = "speed_indicator" frame = { 8 9 10 11 } body = { colour = @colour.pip_set } }
+	when = { of = "speed_indicator" frame = { 3 4 5 6 } body = { colour = @colour.lit } } }
+style = { name = "pip_3" parent = "pip"
+	when = { of = "speed_indicator" frame = { 9 10 11 } body = { colour = @colour.pip_set } }
+	when = { of = "speed_indicator" frame = { 4 5 6 } body = { colour = @colour.lit } } }
+style = { name = "pip_4" parent = "pip"
+	when = { of = "speed_indicator" frame = { 10 11 } body = { colour = @colour.pip_set } }
+	when = { of = "speed_indicator" frame = { 5 6 } body = { colour = @colour.lit } } }
+style = { name = "pip_5" parent = "pip"
+	when = { of = "speed_indicator" frame = 11 body = { colour = @colour.pip_set } }
+	when = { of = "speed_indicator" frame = 6 body = { colour = @colour.lit } } }
+
+# A screen's tab: its name in stencil, lit from below by a red lamp while its screen is open, lifting under the pointer.
+style = {
+	name = "tab"
+	shape = { cut = { lower_right = 8 } }
+	pad = { 0 8 0 34 }
+	text = { as = @text.tab align = left fit = shrink least = 13 codes = strip }
+	layers = {
+		warm = { kind = fill colour = "#26140F00" }
+		lamp = { kind = fill gradient = { from = "alpha(@colour.lit, 0)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		foot = { kind = line side = bottom width = 2 inset = 1 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover  = { lift = 2 warm = { colour = "#26140F8C" } lamp = { gradient = { from = "alpha(@colour.lit, 0.12)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		foot = { colour = "alpha(@colour.lit, 0.6)" } text = { colour = @colour.white } }
+	chosen = { warm = { colour = "#26140F8C" } lamp = { gradient = { from = "alpha(@colour.lit, 0.22)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		foot = { colour = @colour.lit } text = { colour = @colour.white } }
+	disabled = { text = { colour = @colour.off } }
+	transition = @motion.state
+	sound = { hover = @sound.lift volume = 0.16 }
+}
+
+# Each tab's own hue, a wash from its left edge and a thin bar there, and its key's name written in it.
+style = {
+	name = "tab_hue"
+	layers = {
+		wash = { kind = fill gradient = { from = "#00000000" to = "#00000000" angle = 90 } }
+		mark = { kind = bar side = left width = 2 ends = 5 colour = @colour.dim }
+	}
+	text = { as = @text.tab_key }
+	pad = { 0 0 0 8 }
+	hover = { lift = 2 text = { colour = @colour.rest } }
+	chosen = { text = { colour = @colour.lit } }
+	transition = @motion.state
+}
+
+style = { name = "tab_hue_1" parent = "tab_hue" text = { colour = "darken(@colour.tab_1, 0.15)" }
+	layers = { wash = { gradient = { from = "alpha(@colour.tab_1, 0.15)" to = "alpha(@colour.tab_1, 0)" angle = 90 } } mark = { colour = "alpha(@colour.tab_1, 0.55)" } } hover = { mark = { colour = "alpha(@colour.tab_1, 0.9)" } } }
+style = { name = "tab_hue_2" parent = "tab_hue" text = { colour = "darken(@colour.tab_2, 0.15)" }
+	layers = { wash = { gradient = { from = "alpha(@colour.tab_2, 0.15)" to = "alpha(@colour.tab_2, 0)" angle = 90 } } mark = { colour = "alpha(@colour.tab_2, 0.55)" } } hover = { mark = { colour = "alpha(@colour.tab_2, 0.9)" } } }
+style = { name = "tab_hue_3" parent = "tab_hue" text = { colour = "darken(@colour.tab_3, 0.15)" }
+	layers = { wash = { gradient = { from = "alpha(@colour.tab_3, 0.15)" to = "alpha(@colour.tab_3, 0)" angle = 90 } } mark = { colour = "alpha(@colour.tab_3, 0.55)" } } hover = { mark = { colour = "alpha(@colour.tab_3, 0.9)" } } }
+style = { name = "tab_hue_4" parent = "tab_hue" text = { colour = "darken(@colour.tab_4, 0.15)" }
+	layers = { wash = { gradient = { from = "alpha(@colour.tab_4, 0.15)" to = "alpha(@colour.tab_4, 0)" angle = 90 } } mark = { colour = "alpha(@colour.tab_4, 0.55)" } } hover = { mark = { colour = "alpha(@colour.tab_4, 0.9)" } } }
+style = { name = "tab_hue_5" parent = "tab_hue" text = { colour = "darken(@colour.tab_5, 0.15)" }
+	layers = { wash = { gradient = { from = "alpha(@colour.tab_5, 0.15)" to = "alpha(@colour.tab_5, 0)" angle = 90 } } mark = { colour = "alpha(@colour.tab_5, 0.55)" } } hover = { mark = { colour = "alpha(@colour.tab_5, 0.9)" } } }
+style = { name = "tab_hue_6" parent = "tab_hue" text = { colour = "darken(@colour.tab_6, 0.15)" }
+	layers = { wash = { gradient = { from = "alpha(@colour.tab_6, 0.15)" to = "alpha(@colour.tab_6, 0)" angle = 90 } } mark = { colour = "alpha(@colour.tab_6, 0.55)" } } hover = { mark = { colour = "alpha(@colour.tab_6, 0.9)" } } }
+
+# The outliner's handle: shut, a plate run in from past the screen's right edge; open, a key in the drawer's corner.
+style = {
+	name = "handle"
+	shape = { cut = { upper_left = 7 lower_left = 7 } }
+	layers = {
+		under = { kind = shadow offset = { -1 3 } blur = 20 colour = "#000000A6" }
+		body  = { kind = fill colour = "#121214F7" }
+		edge  = { kind = line side = all width = 1 colour = "#FFFFFF17" }
+		mark  = { kind = bar side = left width = 2 inset = 2 ends = 10 colour = "alpha(@colour.accent, 0.9)" }
+	}
+	hover = { shift = { -3 0 } body = { colour = "#211714FA" } edge = { colour = "#FFFFFF2B" } }
+	when = { frame = 2
+		shape = { cut = { upper_left = 0 lower_left = 0 lower_right = 5 } }
+		under = { colour = "#00000000" } body = { colour = "#1A1A1DF7" } edge = { colour = "#FFFFFF0D" } mark = { colour = "alpha(@colour.accent, 0)" } }
+	sound = { hover = @sound.lift volume = 0.16 }
+	transition = @motion.state
+}
+
+style = { name = "handle_words" text = { as = @text.clock align = left } hover = { shift = { -3 0 } text = { colour = @colour.white } } transition = @motion.state }
+
+# ---- what its parts share --------------------------------------------------------------------------------------------
+
+# A stock: its sign as the original has it, and its figure.
+template = {
+	name = "stock"
+	params = { sign figure room }
+	row = { gap = @size.stock_gap align = centre height = 24
+		icon = { name = "$sign$" draw = own fit = contain width = @size.stock_sign height = @size.stock_sign }
+		text = { name = "$figure$" style = stock_figure width = $room$ height = 22 }
+	}
+}
+
+# Two stocks in a well, one over the other.
+template = {
+	name = "stocks"
+	params = { sign_1 figure_1 sign_2 figure_2 room }
+	column = { style = hud_well height = fill pad = { 1 3 0 7 } gap = 2
+		use = { template = stock sign = "$sign_1$" figure = "$figure_1$" room = $room$ }
+		use = { template = stock sign = "$sign_2$" figure = "$figure_2$" room = $room$ }
+	}
+}
+
+template = {
+	name = "clock"
+	params = { }
+	stack = { style = hud_well width = 132 height = 50
+		button = { name = "pause_bg" style = clock_face width = fill height = fill }
+		free = { width = fill height = fill hit = none
+			label = { text = "OPENHOI_HUD_PAUSED" style = clock_paused left = 10 top = 5 when = { of = "speed_indicator" frame = { 1 7 8 9 10 11 } } hit = none
+				animate = { kind = pulse from = 1 to = 0.44 time = 2.4 } }
+			label = { text = "OPENHOI_HUD_SPEED" style = clock_running states_of = "pause_bg" left = 10 top = 5 when = { of = "speed_indicator" frame = { 2 3 4 5 6 } } hit = none }
+			button = { name = "speed_indicator" style = clock_face left = 14 top = 27 width = 62 height = 16 over = yes }
+			row = { left = 17 top = 30 gap = 3 hit = none over = yes
+				label = { style = pip_1 width = 9 height = 10 hit = none }
+				label = { style = pip_2 width = 9 height = 10 hit = none }
+				label = { style = pip_3 width = 9 height = 10 hit = none }
+				label = { style = pip_4 width = 9 height = 10 hit = none }
+				label = { style = pip_5 width = 9 height = 10 hit = none }
+			}
+			button = { name = "button_speeddown" style = clock_slower left = 85 top = 7 width = 20 height = 20 over = yes }
+			button = { name = "button_speedup" style = clock_faster left = 105 top = 7 width = 20 height = 20 over = yes }
+		}
+	}
+}
+
+template = {
+	name = "tab"
+	params = { button key hue }
+	stack = { width = "min(@size.tab, (screen.width - 375) / 6)" height = 32
+		label = { text = "$key$" style = "$hue$" states_of = "$button$" width = 62% height = fill hit = none }
+		button = { name = "$button$" style = tab width = fill height = fill }
+	}
+}
+
+template = { name = "tab_seam" params = { } label = { style = well_seam width = 1 height = 20 hit = none } }
+
+# ---- the bar ---------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "topbar"
+	tilt = with_hud
+	omit = { bi_top_rail bi_top_tabs topbar_bg topbar_overlay bi_top_keys_well }
+	free = { width = fill height = fill
+		# Past the screen's edges, so that leaning it never shows its end.
+		row = { style = hud_plate left = "0 - @size.edge" right = "0 - @size.edge" top = "0 - @size.edge" height = "@size.rail + @size.edge"
+			pad = { 16 20 0 26 } gap = 0 align = start
+			stack = { style = flag_recess width = 70 height = 48 margin = { 6 14 0 0 } pad = 3
+				icon = { name = "player_flag" as = flag material = wave width = fill height = fill }
+			}
+			column = { width = @size.nation_w height = 60 pad = { 0 0 0 0 } gap = -3
+				text = { name = "CountryName" draw = face as = @text.nation_name width = fill height = 41 fit = shrink least = 18 lines = 1 codes = strip }
+				text = { name = "DateText" draw = face as = @text.date width = fill height = 18 fit = shrink least = 9 codes = strip }
+			}
+			column = { block = clock_rail pad = { 4 11 0 0 }
+				use = { template = clock }
+			}
+			row = { height = 50 margin = { 4 0 0 0 }
+				use = { template = stocks sign_1 = icon_energy_small figure_1 = energy_number sign_2 = icon_metal_small figure_2 = metal_number room = @size.stock_w }
+				use = { template = stocks sign_1 = icon_raremat_small figure_1 = raremat_number sign_2 = icon_oil_small figure_2 = oil_number room = @size.stock_w }
+				spacer = { width = @size.stock_seam }
+				use = { template = stocks sign_1 = icon_ic_small figure_1 = ic_number sign_2 = icon_money_small figure_2 = money_number room = @size.ic_w }
+				use = { template = stocks sign_1 = icon_supplies_small figure_1 = supplies_number sign_2 = icon_fuel_small figure_2 = fuel_number room = @size.stock_w }
+				spacer = { width = @size.stock_seam }
+				use = { template = stocks sign_1 = icon_manpower figure_1 = manpower_number sign_2 = icon_leadership figure_2 = leadership_number room = @size.stock_w }
+				use = { template = stocks sign_1 = icon_diplomacy figure_1 = diplomacy_number sign_2 = icon_espionage figure_2 = espionage_number room = 40 }
+				spacer = { width = @size.stock_seam }
+				use = { template = stocks sign_1 = icon_dissent figure_1 = dissent_number sign_2 = icon_national_unity figure_2 = national_unity_number room = 46 }
+			}
+			spacer = { width = 20 }
+			# The alerts' row begins here (alerts.gui; their windows measure from it).
+			row = { block = alerts_rail width = fill height = 50 margin = { 8 0 0 0 }
+				spacer = { name = "alerts" width = fill height = 40 }
+			}
+			row = { block = readouts
+				window = { name = "openhoi_bice_hud" width = 216 height = 58 }
+			}
+			row = { style = keys_well height = 50 margin = { 4 0 0 14 } pad = { 6 6 0 6 } gap = 8
+				button = { name = "swm_open" style = key_swm width = 38 height = 38 }
+				# The Wiki's key is a window of its own (openhoi_topbar), put over this.
+				spacer = { name = "wiki" width = 38 height = 38 }
+				button = { name = "topbarbutton_statistics" style = key_ledger width = 38 height = 38 }
+				button = { name = "topbar_menubutton" style = key_menu width = 38 height = 38 }
+			}
+		}
+		row = { style = tab_plate name = "tabs" over = yes left = 6 top = 59 height = 44 pad = { 4 24 6 16 } gap = 0 align = start
+			row = { block = clock_plate }
+			use = { template = tab button = topbarbutton_diplo key = F1 hue = tab_hue_1 }
+			use = { template = tab_seam }
+			use = { template = tab button = topbarbutton_prod key = F2 hue = tab_hue_2 }
+			use = { template = tab_seam }
+			use = { template = tab button = topbarbutton_tech key = F3 hue = tab_hue_3 }
+			use = { template = tab_seam }
+			use = { template = tab button = topbarbutton_politics key = F4 hue = tab_hue_4 }
+			use = { template = tab_seam }
+			use = { template = tab button = topbarbutton_intelligence key = F5 hue = tab_hue_5 }
+			use = { template = tab_seam }
+			use = { template = tab button = topbarbutton_theatre key = F6 hue = tab_hue_6 }
+			window = { name = "openhoi_bice_tab" width = 128 height = 34 margin = { 0 0 0 16 } }
+		}
+		# The offers stand beside the tabs' plate (menubar.gui; their window measures from it).
+		row = { block = under_plate over = yes left = @size.offers_left right = @size.offers_right top = @size.offers_top height = 58
+			spacer = { name = "offers" width = 40 height = 40 }
+		}
+		button = { name = "topbar_outlinerbutton" style = handle right = -60 top = 76 width = 92 height = 140
+			when = { frame = 2 right = 4 top = 78 width = 26 height = 28 } }
+		label = { style = handle_words text = "OPENHOI_HUD_OUTLINER" states_of = "topbar_outlinerbutton" right = -30 top = 146 width = 92 height = 16 turn = 90 hit = none over = yes
+			when = { not = { of = "topbar_outlinerbutton" frame = 2 } } }
+		picture = { file = "gfx/openhoi/signs/hud/open_left.png" tint = @colour.lit right = 7 top = 85 width = 14 height = 14 hit = none over = yes
+			when = { not = { of = "topbar_outlinerbutton" frame = 2 } } }
+		picture = { file = "gfx/openhoi/signs/hud/shut_right.png" tint = @colour.lit right = 10 top = 85 width = 14 height = 14 hit = none over = yes
+			when = { of = "topbar_outlinerbutton" frame = 2 } }
+	}
+}
+
+# The Wiki's key, in OpenHOI3's own window over the bar, standing in the keys' well.
+window = {
+	name = "openhoi_topbar"
+	tilt = with_hud
+	free = { width = fill height = fill
+		button = { name = "topbarbutton_openhoiwiki" style = key_wiki width = 38 height = 38 left = "node:topbar/wiki.left" top = "node:topbar/wiki.top" }
+	}
+}
+
+# ---- a narrower canvas: the clock goes to the tabs' plate, and the alerts, the offers and BlackICE's readouts to a row under it
+
+patch = {
+	window = "topbar"
+	when = { screen_narrower = @size.bar_wide }
+	replace = { block = clock_rail }
+	replace = { block = clock_plate
+		stack = { margin = { -4 14 0 -8 } use = { template = clock } }
+	}
+	replace = { block = alerts_rail spacer = { width = fill } }
+	replace = { block = readouts }
+	replace = { block = under_plate
+		row = { left = 16 right = 392 top = 107 height = 58 over = yes
+			spacer = { name = "alerts" width = @size.alerts_w height = 40 }
+			spacer = { name = "offers" width = fill height = 40 }
+			window = { name = "openhoi_bice_hud" width = 216 height = 58 }
+		}
+	}
+}
+
+# ---- the alerts, and the offers other countries make -----------------------------------------------------------------
+
+# An alert: a small key of iron with its sign in amber over a warm lamp, lit as it comes up, lifting under the pointer.
+style = {
+	name = "alert"
+	shape = { cut = { lower_right = 6 } }
+	layers = {
+		under  = { kind = shadow offset = { 0 2 } blur = 2 colour = "#00000073" }
+		body   = { kind = fill colour = "#161618F7" }
+		lamp   = { kind = fill gradient = { from = "alpha(@colour.amber, 0.08)" to = "alpha(@colour.amber, 0)" angle = 0 } }
+		arrive = { kind = fill gradient = { from = "alpha(@colour.amber, 0.42)" to = "alpha(@colour.amber, 0.1)" angle = 0 } alpha = 0 }
+		top    = { kind = line side = top width = 1 colour = "#FFFFFF0F" }
+		foot   = { kind = line side = bottom width = 1 colour = "alpha(@colour.amber, 0.45)" }
+		sign   = { kind = picture file = "gfx/openhoi/signs/hud/alerts.png" frames = 16 frame = "[element:alerticon.frame]" fit = none tint = @colour.amber tint2 = "#D12E21" }
+	}
+	hover = { lift = 2 body = { colour = "#2B1C12FA" } lamp = { gradient = { from = "alpha(@colour.amber, 0.22)" to = "alpha(@colour.amber, 0)" angle = 0 } }
+		top = { colour = "#FFFFFF1F" } foot = { colour = "alpha(@colour.amber, 0.95)" } sign = { tint = "mix(@colour.amber, @colour.white, 0.35)" } }
+	transition = @motion.state
+}
+
+window = {
+	name = "alerticon_window"
+	tilt = with_hud
+	omit = { alerticon_banner }
+	# So far along the row as the screen puts it, from where the bar keeps room for the row (alerts.gui begins it 16 in).
+	place = { left = "node:topbar/alerts.left + host.left - 16" top = "node:topbar/alerts.top" width = 40 height = 40 }
+	free = { width = fill height = fill
+		icon = { name = "alerticon" style = alert left = 0 top = 4 width = 34 height = 31
+			animate = { on = shown kind = fade layer = arrive from = 1 to = 0 time = 1.6 ease = out_quad } }
+	}
+}
+
+# An offer: a key of iron under the offer's own sign, toned into the iron, over a red lamp - it waits on the player; as it runs
+# out a red light swells about it and ebbs. The offering country's flag hangs under it, as the engine writes it.
+style = {
+	name = "offer"
+	shape = { cut = { lower_right = 7 } }
+	layers = {
+		alarm  = { kind = shadow blur = 14 spread = 3 colour = @colour.lit alpha = 0 }
+		under  = { kind = shadow offset = { 0 1 } blur = 7 colour = "#0000008C" }
+		body   = { kind = fill colour = "#161618F7" }
+		lamp   = { kind = fill gradient = { from = "alpha(@colour.lit, 0.08)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		arrive = { kind = fill gradient = { from = "alpha(@colour.lit, 0.4)" to = "alpha(@colour.lit, 0.1)" angle = 0 } alpha = 0 }
+		sign   = { kind = picture sprite = GFX_diplo_message_icons frame = "[element:diplomessageicon_button.frame]" material = tone }
+		bright = { kind = picture sprite = GFX_diplo_message_icons frame = "[element:diplomessageicon_button.frame]" material = tone dark = "#1A0F0EFF" light = "#FFF2E0FF" alpha = 0 }
+		top    = { kind = line side = top width = 1 colour = "#FFFFFF0F" }
+		foot   = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.45)" }
+		ring   = { kind = line side = all width = 1 colour = "alpha(@colour.lit, 0.75)" alpha = 0 }
+	}
+	hover = { lift = 2 body = { colour = "#291412FA" } lamp = { gradient = { from = "alpha(@colour.lit, 0.2)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		top = { colour = "#FFFFFF1F" } foot = { colour = "alpha(@colour.lit, 0.95)" } }
+	urgent = { alarm = { alpha = 0.9 } bright = { alpha = 1 } ring = { alpha = 1 } }
+	transition = @motion.state
+	sound = { hover = @sound.lift volume = 0.16 }
+}
+
+window = {
+	name = "diplomessageicons_window"
+	tilt = with_hud
+	place = { left = "node:topbar/offers.left" top = "node:topbar/offers.top" width = 420 height = 60 }
+	free = { width = fill height = fill }
+}
+
+window = {
+	name = "diplomessageicon_entry_window"
+	tilt = with_hud
+	omit = { messageicon_bg_overlay }
+	free = { width = 40 height = 54
+		button = { name = "diplomessageicon_button" style = offer left = 1 top = 1 width = 38 height = 38
+			animate = { on = shown kind = fade layer = arrive from = 1 to = 0 time = 1.6 ease = out_quad }
+			animate = { kind = pulse layer = alarm from = 0.05 to = 1 time = 0.9 }
+			animate = { kind = pulse layer = ring from = 0.05 to = 1 time = 0.9 }
+			animate = { kind = pulse layer = bright from = 0 to = 1 time = 0.9 } }
+		text = { name = "flag" draw = own left = 4 top = 19 width = 32 height = 32 over = yes }
+	}
+}

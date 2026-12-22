@@ -1507,25 +1507,6 @@ script = SubResource("GDScript_hud")
 def main():
     root = sys.argv[1]
     out = os.path.join(root, 'interface/openhoi/scenes')
-    body = colour_rect('Rail') + colour_rect('TabPlate')
-    names = ['player_flag', 'CountryName', 'DateText', 'pause_bg', 'speed_indicator', 'button_speeddown',
-             'button_speedup']
-    for well in WELLS:
-        for icon, figure, _ in well:
-            names += [figure]
-    names += [t for t, _ in TABS] + [k for k, _ in KEYS]
-    for n in names:
-        body += bare(n)
-    for well in WELLS:
-        for icon, _, _ in well:
-            body += node(icon, meta={'openhoi_element': 'true'})
-    body += '\n'.join(['[node name="Flag" type="TextureRect" parent="."]', 'layout_mode = 0', 'mouse_filter = 2',
-                       'expand_mode = 1', 'stretch_mode = 0']) + '\n\n'
-    body += bare('topbar_outlinerbutton')
-    # Where BlackICE's readouts are put (script/openhoi/windows/bice/hud.lua, make_bice_scenes.py), left of the keys.
-    body += '[node name="BiceHud" type="Control" parent="."]\nlayout_mode = 0\nmouse_filter = 2\n\n'
-    body += '[node name="BiceTab" type="Control" parent="."]\nlayout_mode = 0\nmouse_filter = 2\n\n'
-    write(out, 'hud_topbar.tscn', 'The top bar of the game', 'its window in interface/topbar.gui', body)
     corner = colour_rect('Corner')
     for n, _ in [('mapmode_%d' % i, '') for i in range(1, 17)] + [(t, '') for t in ['menubar_plans_toggle', 'menubar_plans_open', 'menubar_goals_button', 'menubar_modifiers_button', 'button_goto', 'map_zoom_in', 'map_zoom_out', 'OPENbutton']]:
         corner += bare(n)
@@ -1560,10 +1541,6 @@ def main():
     }
     for w, b in rows.items():
         write(out, 'hud_' + w + '.tscn', "A row of the outliner (%s)" % w, 'its window in interface/outliner.gui', b)
-    offer = bare('diplomessageicon_button') + '\n'.join(['[node name="Picture" type="TextureRect" parent="."]',
-        'layout_mode = 0', 'mouse_filter = 2', 'expand_mode = 1', 'stretch_mode = 0']) + '\n\n' + node('flag', meta={'openhoi_element': 'true'})
-    write(out, 'hud_diplo_offer.tscn', 'A diplomatic offer waiting under the top bar', 'its window in interface/menubar.gui',
-          offer)
     tip = f'''[gd_scene format=3]
 
 [sub_resource type="GDScript" id="GDScript_tip"]
@@ -1581,9 +1558,6 @@ script = SubResource("GDScript_tip")
 
 {colour_rect('Plate')}'''
     open(os.path.join(out, 'hud_tooltip.tscn'), 'w', encoding='utf-8', newline='\n').write(tip.rstrip() + '\n')
-    write(out, 'hud_alert.tscn', 'An alert under the top bar', 'its window in interface/alerts.gui', bare('alerticon'))
-    write(out, 'hud_topbar_wiki.tscn', "The Wiki's key beside the top bar's keys",
-          'its window in interface/openhoi/topbar.gui', bare('topbarbutton_openhoiwiki'))
 
 
 if __name__ == '__main__':
