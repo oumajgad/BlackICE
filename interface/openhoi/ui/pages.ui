@@ -54,6 +54,16 @@ style = {
 # The iron key in small words: a tab, a faction, what a press of a whole card does.
 style = { name = "key_small" parent = "key" pad = { 0 4 } text = { as = @text.chip align = centre fit = shrink least = 7 codes = strip } }
 
+# A row's name, lit as its key is; a flag that can be pressed, a thin light round it under the pointer.
+style = { name = "nation_words" text = { as = @text.nation } hover = { text = { colour = @colour.white } } chosen = { text = { colour = @colour.white } } transition = @motion.state }
+style = { name = "over_flag" layers = { edge = { kind = line side = all width = 1 colour = "#FFFFFF00" } } hover = { edge = { colour = "#FFFFFF66" } } transition = @motion.state }
+
+style = {
+	name = "key_words"
+	text = { as = @text.key colour = @colour.white align = centre fit = shrink least = 9 lines = 1 }
+	disabled = { text = { colour = @colour.off } }
+}
+
 # The head of a column a list is sorted by.
 style = {
 	name = "sort_head"
@@ -104,7 +114,7 @@ template = {
 	}
 }
 
-# The top of a page: its name, the automation's steps, its close key.
+# The top of a page: its name, the automation's steps - `automation = { }` where the screen has none - its close key.
 template = {
 	name = "page_head"
 	params = { headline }
@@ -113,13 +123,17 @@ template = {
 			label = { text = "OPENHOI_LOBBY_BLACK_ICE" as = @text.kicker }
 			text = { name = "$headline$" draw = face as = @text.page width = fill fit = shrink least = 20 lines = 1 }
 		}
-		label = { text = "OPENHOI_DIP_AUTOMATION" as = @text.kicker }
-		row = { style = slot  height = 32  pad = { 0 3 }  align = centre
-			button = { name = "mode_arrow_left" style = key_left width = 26 height = 26 }
-			text = { name = "automation_setting" draw = face as = @text.label width = 140 align = centre lines = 1 }
-			button = { name = "mode_arrow_right" style = key_right width = 26 height = 26 }
+		block = { name = automation
+			row = { gap = 12  align = centre
+				label = { text = "OPENHOI_DIP_AUTOMATION" as = @text.kicker }
+				row = { style = slot  height = 32  pad = { 0 3 }  align = centre
+					button = { name = "mode_arrow_left" style = key_left width = 26 height = 26 }
+					text = { name = "automation_setting" draw = face as = @text.label width = 140 align = centre lines = 1 }
+					button = { name = "mode_arrow_right" style = key_right width = 26 height = 26 }
+				}
+				spacer = { width = 2 height = 1 }
+			}
 		}
-		spacer = { width = 2 height = 1 }
 		button = { name = "close_button" style = key_close width = 34 height = 34 }
 	}
 }
