@@ -3,6 +3,7 @@ channel over nothing, that a style tints (OpenHOI3's docs/mechanics/uilanguage.m
 
 Usage: python make_signs.py <BlackICE checkout>      (needs Pillow)
 """
+import math
 import os
 import sys
 
@@ -75,7 +76,71 @@ def lock(d, k):
     d.rectangle([2 * k, 12.5 * k, 22 * k, 26 * k], fill=255)
 
 
+def crosses(d, k, at, reach, width):
+    for x, y in at:
+        lines([[(x - reach, y - reach), (x + reach, y + reach)], [(x - reach, y + reach), (x + reach, y - reach)]], width)(d, k)
+
+
+def framed(cx, cy, w, h, stroke):
+    """A NATO counter's frame about a point, crossed by an infantryman's straps."""
+    x0, y0, x1, y1 = cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2
+    return lines([[(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]], stroke), \
+        lines([[(x0, y0), (x1, y1)], [(x0, y1), (x1, y0)]], stroke)
+
+
+def division(d, k):
+    for part in framed(28, 26, 42, 26, 3):
+        part(d, k)
+    crosses(d, k, ((21, 5.5), (35, 5.5)), 4, 2.5)
+
+
+def brigade(d, k):
+    for part in framed(14, 15, 22, 13, 1.8):
+        part(d, k)
+    crosses(d, k, ((14, 4),), 2.4, 1.6)
+
+
+def wing(d, k):
+    """A propeller's two blades in a counter's frame."""
+    framed(28, 24, 42, 26, 3)[0](d, k)
+    for side in (-1, 1):
+        d.ellipse([(28 + side * 7 - 7.8) * k, 17.8 * k, (28 + side * 7 + 7.8) * k, 30.2 * k], outline=255, width=int(2.5 * k))
+
+
+def solid(c, s, polygons, boxes, strokes):
+    """A ship's side: its hull, what stands on it, its guns."""
+    def draw(d, k):
+        at = lambda p: ((c[0] + p[0] * s) * k, (c[1] + p[1] * s) * k)
+        for polygon in polygons:
+            d.polygon([at(p) for p in polygon], fill=255)
+        for x, y, w, h in boxes:
+            d.rectangle([at((x, y)), at((x + w, y + h))], fill=255)
+        for a, b in strokes:
+            d.line([at(a), at(b)], fill=255, width=int(2 * max(s, 0.8) * k))
+    return draw
+
+
+FLOTILLA = solid((28, 28), 1, [[(-26, -4), (26, -4), (20, 6), (-22, 6)]],
+                 [(-8, -12, 14, 8), (-4, -19, 5, 7), (9, -9, 7, 5)], [((16, -7), (25, -9))])
+TRANSPORTS = solid((14, 15), 0.78, [[(-16, -3), (16, -3), (12, 4), (-13, 4)]],
+                   [(-11, -9, 7, 6), (-2, -9, 7, 6), (8, -12, 4, 9)], [])
+ESCORTS = solid((14, 15), 0.72, [[(-16, -3), (18, -3), (12, 4), (-13, 4)]],
+                [(-5, -9, 8, 6), (-2, -13, 3, 4)], [((8, -5), (15, -7)), ((-12, -5), (-18, -7))])
+
+
+def star(d, k):
+    d.polygon([((14 + math.cos(-math.pi / 2 + math.pi * i / 5) * r) * k, (12 + math.sin(-math.pi / 2 + math.pi * i / 5) * r) * k)
+               for i, r in ((i, 9 if i % 2 == 0 else 3.8) for i in range(10))], fill=255)
+
+
 SIGNS = {
+    'order_division': ((56, 44), division),
+    'order_air': ((56, 44), wing),
+    'order_ship': ((56, 44), FLOTILLA),
+    'order_brigade': ((28, 24), brigade),
+    'order_resistance': ((28, 24), star),
+    'order_transports': ((28, 24), TRANSPORTS),
+    'order_escorts': ((28, 24), ESCORTS),
     'lock': ((24, 28), lock),
     'tick': ((30, 24), lines([[(4, 13), (11, 20), (26, 4)]], 4)),
     'to_top': ((18, 16), lines([[(3, 2.5), (15, 2.5)], [(3, 13), (9, 7), (15, 13)]], 2)),
