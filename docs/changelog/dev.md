@@ -4,3 +4,13 @@ In development: not released yet, and not yet given its version's number. How th
 line is added to it, is in [README.md](README.md).
 
 ## [dev] - Unreleased
+
+### Changed
+
+#### General
+
+- The installer no longer ticks your other BlackICE versions for removal by default, and lists the ones you tick before it installs
+
+### Fixed
+
+- The installer offers to remove other versions, and checks the game folder, on every update and not only the first time it is used

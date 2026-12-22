@@ -1,17 +1,18 @@
 [Code]
 
 // ---------------------------------------------------------------------------
-// Finding and removing older BlackICE versions.
+// Finding and removing other BlackICE versions.
 //
 // Installing 15.1 over 15.0 replaces the entry in Windows' installed apps list
 // - they share an AppId, so there is only ever one - but it does not touch
 // tfh\mod\BlackICE 15.0, which is around 2.4 GB. Left alone that quietly costs
 // a couple of gigabytes per release with nothing in the UI pointing at it.
 //
-// So the installer finds the older folders, says how much they take, and offers
-// to remove them. Ticked by default: keeping an old version is the unusual
-// choice, and the removal happens after the new version is installed, so a
-// failed install never costs anyone their existing one.
+// So the installer finds the other versions' folders, newer ones included, says
+// how much they take, and offers to remove them. Unticked by default: the folder
+// is deleted outright, so it goes only when the player asks. The removal happens
+// after the new version is installed, so a failed install never costs anyone
+// their existing one.
 //
 // Saves are NOT touched. Each version's user_dir lives under
 // Documents\Paradox Interactive\Hearts of Iron III\BlackICE <version>, outside
@@ -68,7 +69,7 @@ end;
 
   'BlackICE 15.0' yes, 'BlackICE GitHub' no. That second one is a working copy
   someone develops against, and it must never be offered for deletion, let
-  alone ticked by default. So a version has to be 'BlackICE ' followed by a
+  alone deleted. So a version has to be 'BlackICE ' followed by a
   digit; anything else is left alone. }
 function IsVersionFolder(const Name: String): Boolean;
 var
