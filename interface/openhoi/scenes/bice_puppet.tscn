@@ -21,7 +21,6 @@ var slider_box := Rect2()
 var edits := {}         # the conversion's numbers as typed by the steps, until applied
 var drop := 1.0         # the page dropping in from under the tabs: one up out of sight, nought in place
 var motion: Tween
-var tab_open := false   # the tab's: whether the BlackICE page is up
 const TOP0 := 97.0      # where the country screens' pages begin, under the tabs
 const EDGE := 16.0
 const M := 18.0
@@ -38,8 +37,6 @@ var chosen_tag := ''   # the puppet chip's: the country the diplomacy screen is 
 var topic := 0         # the tutorial's: the topic shown
 var tut := -1          # the help view's: the tutorial topic it shows, below nought for the BICE screen's help
 var pics := {}         # the help view's: the tutorial's pictures by their paths, read once
-var tut_open := false  # the rail's: whether the tutorial is up
-const TUT_KEY := 44.0  # the rail's: the room the tutorial key takes at its right
 
 const STENCIL := 'gfx/fonts/bi_menu_foot.ttf'
 const MONO := 'gfx/fonts/bi_mono.ttf'
@@ -488,20 +485,10 @@ func _process(delta):
 		if veil != null:
 			veil.global_position = Vector2(-80.0, -80.0)
 			veil.size = get_viewport_rect().size + Vector2(160.0, 160.0)
-	if KIND == 'hud':
-		var o: bool = window.PageOpen('bice/tutorial')
-		if o != tut_open:
-			tut_open = o
-			queue_redraw()
 	if KIND == 'puppet':
 		var c: String = window.ChosenCountry()
 		if c != chosen_tag:
 			chosen_tag = c
-			queue_redraw()
-	if KIND == 'tab':
-		var o: bool = window.ScreenOpen('bice')
-		if o != tab_open:
-			tab_open = o
 			queue_redraw()
 	var mouse := get_local_mouse_position()
 	var now := -1
@@ -629,13 +616,11 @@ func _draw():
 	if window == null or stencil == null:
 		return
 	match KIND:
-		'hud': _draw_hud()
 		'focus': _draw_focus()
 		'industry': _draw_industry()
 		'research': _draw_research()
 		'readiness': _draw_readiness()
 		'window': _draw_window()
-		'tab': _draw_tab()
 		'buildings': _draw_buildings()
 		'puppet': _draw_puppet()
 		'helpview': _draw_helpview()
@@ -749,123 +734,6 @@ func _focus_tip(row: Dictionary) -> String:
 		lines.append(words['OPENHOI_BICE_STARTS_FROM'].replace('$DAYS$', str(days)).replace('$TIER$', _roman(tier)))
 		lines.append(words['OPENHOI_BICE_SET_FOCUS'])
 	return char(10).join(lines)
-
-# ----------------------------------------------------------------------------------------------------------- the top bar
-func _draw_hud():
-	var w := size.x
-	if data.is_empty():
-		return
-	# On the rail left of the keys, laid from the right: a well of two rows as the stocks' are - the focus's sign, tier
-	# and days over the war exhaustion - and the IC days owed beside it where any are. Signs and figures only; what each
-	# means is in its tooltip. The BICE tab opens the page.
-	var ic: Dictionary = data.get('icdays', {})
-	var left: float = ic.get('left', 0.0)
-	var wide := 100.0 + (70.0 if left > 0.0 else 0.0)
-	_tut_key(Rect2(w - TUT_KEY + 4.0, 9.0, TUT_KEY - 4.0, TUT_KEY - 4.0))
-	var well := Rect2(w - TUT_KEY - 6.0 - wide, 4.0, wide, 50.0)
-	draw_colored_polygon(_cut(well, 6.0), Color(0.016, 0.016, 0.02, 0.78))
-	draw_rect(Rect2(well.position, Vector2(well.size.x, 2.0)), Color(0, 0, 0, 0.55))
-	draw_line(Vector2(well.position.x, well.end.y), Vector2(well.end.x - 6.0, well.end.y), Color(1, 1, 1, 0.05), 1.0)
-	var x := well.position.x
-	# The focus: its sign, its tier as pips, its days.
-	var fr := Rect2(x, well.position.y, 100.0, 25.0)
-	var f: Dictionary = data.get('focus', {})
-	var t := _lit('screen', 'politics_f')
-	if t > 0.01:
-		draw_rect(fr.grow(-2.0), Color(0.16, 0.07, 0.06, 0.4 * t))
-	if f.is_empty():
-		draw_arc(Vector2(x + 14.0, fr.get_center().y), 6.0, 0.0, TAU, 14, OFF.lerp(REST, t), 1.5)
-		draw_line(Vector2(x + 10.0, fr.get_center().y + 4.0), Vector2(x + 18.0, fr.get_center().y - 4.0), OFF.lerp(REST, t), 1.5)
-		_text(mono, '-', Vector2(fr.end.x - 8.0, fr.position.y + 18.0), 12, OFF.lerp(REST, t), 0.5, 2)
-	else:
-		var tier: int = f.get('tier', 0)
-		var hue := MID if tier > 0 else REST
-		_focus_sign(String(f.get('key', '')), Vector2(x + 14.0, fr.get_center().y), 7.0, hue.lerp(WHITE, t))
-		_pips(Vector2(x + 30.0, fr.get_center().y), tier, 3, hue)
-		_text(mono, str(int(f.get('days', 0))) + 'D', Vector2(fr.end.x - 8.0, fr.position.y + 18.0), 12, REST.lerp(WHITE, t), 0.5, 2)
-	_hit(fr, 'screen', 'politics_f', _focus_tip(_active_row(f)) if not f.is_empty() else words['OPENHOI_BICE_NO_FOCUS'])
-	# The war exhaustion: crossed swords and its figure.
-	var wr := Rect2(x, fr.end.y, 100.0, well.end.y - fr.end.y)
-	var war: Dictionary = data.get('war', {})
-	var now: float = war.get('now', 0.0)
-	var monthly: float = war.get('monthly', 0.0)
-	var tw := _lit('screen', 'politics_w')
-	if tw > 0.01:
-		draw_rect(wr.grow(-2.0), Color(0.16, 0.07, 0.06, 0.4 * tw))
-	var sc := Vector2(x + 14.0, wr.get_center().y)
-	var swc := (BAD if monthly > 0.0 else DIM).lerp(WHITE, tw * 0.5)
-	draw_line(sc + Vector2(-6, 6), sc + Vector2(6, -6), swc, 1.6)
-	draw_line(sc + Vector2(-6, -6), sc + Vector2(6, 6), swc, 1.6)
-	draw_line(sc + Vector2(-6, 1), sc + Vector2(-1, 6), swc, 1.6)
-	draw_line(sc + Vector2(6, 1), sc + Vector2(1, 6), swc, 1.6)
-	_text(mono, _short(now), Vector2(wr.end.x - 8.0, wr.position.y + 18.0), 12, (MID if now > 0.0 else REST).lerp(WHITE, tw * 0.5), 0.5, 2)
-	_hit(wr, 'screen', 'politics_w', words['OPENHOI_BICE_WAR_TIP'].replace('$NOW$', _fig(now)).replace('$MONTH$', _signed(monthly)))
-	# The IC days owed, where any are: a gear and the figure.
-	if left > 0.0:
-		var ir := Rect2(x + 100.0, well.position.y, 70.0, well.size.y)
-		draw_line(Vector2(ir.position.x, ir.position.y + 8.0), Vector2(ir.position.x, ir.end.y - 8.0), Color(1, 1, 1, 0.05), 1.0)
-		var ti := _lit('screen', 'production')
-		if ti > 0.01:
-			draw_rect(ir.grow(-2.0), Color(0.16, 0.07, 0.06, 0.4 * ti))
-		_focus_sign('economy', Vector2(ir.get_center().x, ir.position.y + 13.0), 7.0, MID.lerp(WHITE, ti))
-		_text(mono, _short(left), Vector2(ir.get_center().x, ir.end.y - 8.0), 12, MID.lerp(WHITE, ti * 0.5), 0.5, 1)
-		_hit(ir, 'screen', 'production', words['OPENHOI_BICE_ICDAYS_TIP'].replace('$LEFT$', _fig(left, 0)).replace('$DAILY$', _fig(ic.get('daily', 0.0), 0)).replace('$SHARE$', str(int(ic.get('investment', 0)))))
-
-# BlackICE's emblem, after the mod's own logo: two thick red square brackets framing it, their inner ends turned down
-# at the top and up at the foot; an eagle's head at the top's middle, its wings spread as bands of feathers running out
-# past the frame on both sides; Black across the wings and ICE large under them. Drawn, so it stays sharp at every
-# size; in the dark UI the mod's black lines are light. s is its size, 1 for a key of 40.
-func _emblem(c: Vector2, s: float, t: float):
-	var red := RED.lerp(LIT, t)
-	var ink := Color(0.88, 0.88, 0.9).lerp(WHITE, t)
-	var u := s
-	# The brackets: outer upright, a bar along the top and the foot, the bar's inner end turned in.
-	for side in [-1.0, 1.0]:
-		var sd: float = side
-		var outer := c.x + sd * 19.0 * u
-		var inner := c.x + sd * 8.5 * u
-		var lo: float = min(outer, inner)
-		var hi: float = max(outer, inner)
-		draw_rect(Rect2(Vector2(min(outer, outer - sd * 5.0 * u), c.y - 19.0 * u), Vector2(5.0 * u, 38.0 * u)), red)
-		draw_rect(Rect2(Vector2(lo, c.y - 19.0 * u), Vector2(hi - lo, 5.0 * u)), red)
-		draw_rect(Rect2(Vector2(lo, c.y + 14.0 * u), Vector2(hi - lo, 5.0 * u)), red)
-		var tip: float = inner - (0.0 if sd < 0.0 else 3.0 * u)
-		draw_rect(Rect2(Vector2(tip, c.y - 19.0 * u), Vector2(3.0 * u, 8.0 * u)), red)
-		draw_rect(Rect2(Vector2(tip, c.y + 11.0 * u), Vector2(3.0 * u, 8.0 * u)), red)
-	# The wings: bands of feathers from the body out past the frame, the upper ones longest, each a little lower outward.
-	for side in [-1.0, 1.0]:
-		var sd2: float = side
-		for i in range(4):
-			var y: float = c.y + (-9.5 + i * 3.0) * u
-			var reach: float = (23.0 - i * 2.2) * u
-			var from := Vector2(c.x + sd2 * 3.5 * u, y)
-			var to := Vector2(c.x + sd2 * reach, y + 1.2 * u)
-			draw_line(from, to, Color(0, 0, 0, 0.5), 2.2 * u)
-			draw_line(from, to, ink, 1.1 * u)
-	# The head, turned to the left, its beak hooked: over the wings' root at the top.
-	var head := PackedVector2Array([c + Vector2(2.6, -17.0) * u, c + Vector2(3.4, -12.0) * u, c + Vector2(2.4, -8.5) * u,
-		c + Vector2(-1.8, -8.0) * u, c + Vector2(-2.6, -11.2) * u, c + Vector2(-5.6, -11.4) * u, c + Vector2(-4.4, -13.0) * u,
-		c + Vector2(-2.2, -13.4) * u, c + Vector2(-1.0, -16.6) * u])
-	draw_colored_polygon(head, ink)
-	draw_circle(c + Vector2(-0.6, -14.2) * u, 0.8 * u, Color(0.05, 0.05, 0.06))
-	# ICE large under the wings.
-	var px := int(12.5 * u)
-	_text(stencil, 'ICE', Vector2(c.x + 0.6 * u, c.y + 12.0 * u), px, Color(0.05, 0.05, 0.06), 0.5 * u, 1)
-	_text(stencil, 'ICE', Vector2(c.x, c.y + 11.0 * u), px, WHITE, 0.5 * u, 1)
-
-# A large figure shortened: 16827.5 as 16.8K.
-func _short(v: float) -> String:
-	if absf(v) >= 10000.0:
-		return _fig(v / 1000.0, 1) + 'K'
-	if absf(v) >= 1000.0:
-		return _fig(v, 0)
-	return _fig(v, 1)
-
-func _active_row(f: Dictionary) -> Dictionary:
-	var row := f.duplicate()
-	row['active'] = true
-	row['effects'] = []
-	return row
 
 # ----------------------------------------------------------------------------------------------- the politics' focus card
 func _draw_focus():
@@ -1057,56 +925,6 @@ func _draw_window():
 		2: _page_puppets(page)
 		3: _page_help(page)
 
-# ------------------------------------------------------------------------------------------------- the BICE tab
-# Its tab on the tab row, after the country screens': as theirs - BlackICE's ice blue for its hue, the emblem in the key's
-# place, lit and lifted while its page is up.
-func _draw_tab():
-	var r := Rect2(Vector2.ZERO, size)
-	var t := _lit('bice', '')
-	var chosen := tab_open
-	var lift := 2.0 * t
-	var tb := Rect2(r.position.x, r.position.y + 1.0 - lift, r.size.x, r.size.y - 2.0)
-	var hue := Color(0.62, 0.8, 0.95)
-	draw_line(Vector2(-8.0, 7.0), Vector2(-8.0, r.size.y - 7.0), Color(1, 1, 1, 0.06), 1.0)
-	var wa := 0.13 + 0.07 * t + (0.06 if chosen else 0.0)
-	var mid := tb.position.x + tb.size.x * 0.62
-	draw_polygon(PackedVector2Array([tb.position, Vector2(mid, tb.position.y), Vector2(mid, tb.end.y), Vector2(tb.position.x, tb.end.y)]),
-		PackedColorArray([Color(hue, wa), Color(hue, 0.0), Color(hue, 0.0), Color(hue, wa)]))
-	draw_rect(Rect2(tb.position.x, tb.position.y + 5.0, 2.0, tb.size.y - 10.0), Color(hue, 0.55 + 0.35 * t))
-	if chosen or t > 0.01:
-		var warm := 1.0 if chosen else t
-		draw_colored_polygon(_cut(tb, 8.0), Color(0.15, 0.08, 0.07, 0.55 * warm))
-		for g in range(6):
-			var a := (0.16 if chosen else 0.08 * t) * (1.0 - g / 6.0)
-			draw_rect(Rect2(tb.position.x + 6.0, tb.end.y - 3.0 - g * 3.0, tb.size.x - 20.0, 3.0), Color(LIT, a))
-		draw_rect(Rect2(tb.position.x + 6.0, tb.end.y - 2.0, tb.size.x - 20.0, 2.0), Color(LIT, 1.0 if chosen else 0.6 * t))
-	_emblem(Vector2(tb.position.x + 18.0, tb.get_center().y), 0.62, 1.0 if chosen else t)
-	var label: String = words['OPENHOI_BICE_KEY'].to_upper()
-	var px := _fit(stencil, label, tb.size.x - 48.0, 22, 14)
-	_text(stencil, label, Vector2(tb.position.x + 38.0, tb.position.y + tb.size.y / 2.0 + 8.0), px, WHITE if chosen else REST.lerp(WHITE, t))
-	# A red pip at its upper right while a strategic resource is short or a purchase ends within a month.
-	var short: Array = _arr(data.get('short'))
-	var ending: Array = _arr(data.get('ending'))
-	var tip: String = words['OPENHOI_BICE_KEY_TIP']
-	if short.size() + ending.size() > 0:
-		var pc := Vector2(tb.end.x - 9.0, tb.position.y + 8.0)
-		draw_circle(pc, 6.0, Color(0, 0, 0, 0.7))
-		draw_circle(pc, 4.0, BAD)
-		draw_circle(pc + Vector2(-1.2, -1.2), 1.4, Color(1, 0.8, 0.7, 0.8))
-		var lines := [tip]
-		if not short.is_empty():
-			lines.append('')
-			lines.append('§R' + words['OPENHOI_BICE_SHORT'] + '§W')
-			for s in short:
-				lines.append('  ' + String(s.get('name', '')) + '  ' + _fig(float(s.get('balance', 0.0)), 1))
-		if not ending.is_empty():
-			lines.append('')
-			lines.append('§Y' + words['OPENHOI_BICE_ENDING'] + '§W')
-			for e in ending:
-				lines.append('  ' + String(e.get('name', '')) + ' ' + words['OPENHOI_BICE_FROM'] + ' ' + window.Localise(String(e.get('seller', ''))) + '  ' + str(int(e.get('days', 0))) + ' ' + words['OPENHOI_BICE_DAYS'])
-		tip = char(10).join(lines)
-	_hit(r, 'bice', '', tip)
-
 # ------------------------------------------------------------------------------------------- the politics' buildings card
 # The buildings the ministers place: a bar each towards the next, the furthest first; doubled where the focus matches.
 func _draw_buildings():
@@ -1181,19 +999,6 @@ func _draw_puppet():
 	name = name.to_upper()
 	_text(stencil, name, Vector2(k.position.x + lw, k.get_center().y + 6.0), _fit(stencil, name, k.size.x - lw - 10.0, 16, 10, 1.0), WHITE if int(row.get('focus', 0)) > 0 else REST, 1.0)
 	_hit(r, 'puppet_open', '', words['OPENHOI_BICE_PUPPET_TIP'])
-
-# ------------------------------------------------------------------------------------------------- the tutorial
-# The tutorial key at the rail's right, beside the bar's own keys: a mortarboard, lit while the tutorial is up.
-func _tut_key(r: Rect2):
-	var t := _lit('tutorial', '')
-	_key(r, '', t, false, false, tut_open)
-	var c := r.get_center() + Vector2(0.0, -1.0)
-	var col := REST.lerp(WHITE, maxf(t, 1.0 if tut_open else 0.0))
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-11, -2), c + Vector2(0, -8), c + Vector2(11, -2), c + Vector2(0, 4)]), col)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-6, 1), c + Vector2(6, 1), c + Vector2(6, 7), c + Vector2(0, 10), c + Vector2(-6, 7)]), col)
-	draw_line(c + Vector2(9, -1), c + Vector2(9, 8), LIT if tut_open else col, 1.5)
-	draw_circle(c + Vector2(9, 9), 1.8, LIT if tut_open else col)
-	_hit(r, 'tutorial', '', words['OPENHOI_BICE_TUTORIAL_TIP'])
 
 # The card: in the middle of the screen under the top bar, as wide and tall as the screen leaves room for.
 func _tut_card() -> Rect2:

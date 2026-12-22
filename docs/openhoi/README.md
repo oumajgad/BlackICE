@@ -176,13 +176,10 @@ the keys at its right end; the speed readout stands on the screens' plate, left 
 place of 196; and the alerts (`alerts.gui`, `alerticon_startposition` 16, 108) and the diplomatic messages' icons
 (`menubar.gui`, `diplomessageicon_start` 352, 130) have a row of their own under the plate, from its left - room for
 eight alerts before the offers. The pictures the original draws (`bi_top_rail`, `bi_top_tabs`, `bi_top_keys_well`)
-are drawn for that layout. OpenHOI3 keeps the wide bar: its scene of the bar (`hud_topbar.tscn`, with the alerts', the
-offers' and the Wiki key's scenes) moves the elements the engine laid out by these files back to the places of
-2026-12-17 wherever the interface is 1920 or more of its units wide - on every screen at the interface's own scale,
-OpenHOI3's canvas being 1920 wide or wider - and keeps the stacked layout where a larger interface scale leaves it
-narrower, its tabs narrowed further to leave room for BlackICE's tab and BlackICE's readouts moved under the plate
-where the rail has no room for them. Both layouts' figures are in `hud_top_layout.py` of the art scripts, which
-`make_hud_top.py` and `make_hud_scenes.py` share.
+are drawn for that layout. OpenHOI3 lays out a bar of its own, declared in `interface/openhoi/ui/hud.ui`
+(and BlackICE's readouts and tab in `bice.ui`) with the look of `black_ice.ui`: one long rail with the clock, the
+alerts and the readouts on it wherever there is room, and on a narrower canvas - a larger interface scale, a small
+screen - a patch puts them where the files have them. The files' own figures are in `hud_top_layout.py`.
 
 The outliner (`interface/outliner.gui`) is an iron drawer out of the right edge, as tall as what it lists: its head with
 the filters, a row of iron for each line - each row's picture carries the drawer's red seam - section titles on the

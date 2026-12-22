@@ -68,12 +68,8 @@ style = {
 	sound = { hover = @sound.lift volume = 0.16 }
 }
 
-style = { name = "key_swm"    parent = "hud_key" layers = { sign = { file = "gfx/openhoi/signs/hud/swm.png" } } }
-style = { name = "key_ledger" parent = "hud_key" layers = { sign = { file = "gfx/openhoi/signs/hud/ledger.png" } } }
-style = { name = "key_menu"   parent = "hud_key" layers = { sign = { file = "gfx/openhoi/signs/hud/menu.png" } } }
-style = { name = "key_wiki"   parent = "hud_key" layers = { sign = { file = "gfx/openhoi/signs/hud/wiki.png" } } }
 
-# The clock: its words, its two keys and the five blocks of its speed, which turn into arrows as it runs.
+# The clock - frame 1 of its indicator stopped at no speed told, 2 to 6 the five speeds running, 7 to 11 the same stopped: its words, its two keys and the five blocks of its speed, which turn into arrows as it runs.
 style = { name = "clock_face" layers = { body = { kind = fill colour = "#00000000" } } }
 
 style = { name = "clock_paused" text = { as = @text.clock colour = @colour.lit } }
@@ -93,8 +89,6 @@ style = {
 	sound = { hover = @sound.lift volume = 0.16 }
 }
 
-style = { name = "clock_slower" parent = "clock_key" layers = { sign = { file = "gfx/openhoi/signs/hud/slower.png" } } }
-style = { name = "clock_faster" parent = "clock_key" layers = { sign = { file = "gfx/openhoi/signs/hud/faster.png" } } }
 
 style = {
 	name = "pip"
@@ -102,23 +96,6 @@ style = {
 	when = { of = "speed_indicator" frame = { 2 3 4 5 6 } shape = { cut = { upper_right = 4.5 lower_right = 4.5 } notch = { left = 4.5 } } }
 	transition = @motion.pip
 }
-
-# Frame 1 is the clock stopped at no speed told; 2 to 6 the five speeds running, 7 to 11 the same stopped.
-style = { name = "pip_1" parent = "pip"
-	when = { of = "speed_indicator" frame = { 7 8 9 10 11 } body = { colour = @colour.pip_set } }
-	when = { of = "speed_indicator" frame = { 2 3 4 5 6 } body = { colour = @colour.lit } } }
-style = { name = "pip_2" parent = "pip"
-	when = { of = "speed_indicator" frame = { 8 9 10 11 } body = { colour = @colour.pip_set } }
-	when = { of = "speed_indicator" frame = { 3 4 5 6 } body = { colour = @colour.lit } } }
-style = { name = "pip_3" parent = "pip"
-	when = { of = "speed_indicator" frame = { 9 10 11 } body = { colour = @colour.pip_set } }
-	when = { of = "speed_indicator" frame = { 4 5 6 } body = { colour = @colour.lit } } }
-style = { name = "pip_4" parent = "pip"
-	when = { of = "speed_indicator" frame = { 10 11 } body = { colour = @colour.pip_set } }
-	when = { of = "speed_indicator" frame = { 5 6 } body = { colour = @colour.lit } } }
-style = { name = "pip_5" parent = "pip"
-	when = { of = "speed_indicator" frame = 11 body = { colour = @colour.pip_set } }
-	when = { of = "speed_indicator" frame = 6 body = { colour = @colour.lit } } }
 
 # A screen's tab: its name in stencil, lit from below by a red lamp while its screen is open, lifting under the pointer.
 style = {
@@ -144,28 +121,15 @@ style = {
 style = {
 	name = "tab_hue"
 	layers = {
-		wash = { kind = fill gradient = { from = "#00000000" to = "#00000000" angle = 90 } }
-		mark = { kind = bar side = left width = 2 ends = 5 colour = @colour.dim }
+		wash = { kind = fill alpha = 0.15 }
+		mark = { kind = bar side = left width = 2 ends = 5 alpha = 0.55 }
 	}
 	text = { as = @text.tab_key }
 	pad = { 0 0 0 8 }
-	hover = { lift = 2 text = { colour = @colour.rest } }
-	chosen = { text = { colour = @colour.lit } }
+	hover = { lift = 2 wash = { alpha = 0.22 } mark = { alpha = 0.9 } text = { colour = @colour.rest } }
+	chosen = { wash = { alpha = 0.21 } text = { colour = @colour.lit } }
 	transition = @motion.state
 }
-
-style = { name = "tab_hue_1" parent = "tab_hue" text = { colour = "darken(@colour.tab_1, 0.15)" }
-	layers = { wash = { gradient = { from = "alpha(@colour.tab_1, 0.15)" to = "alpha(@colour.tab_1, 0)" angle = 90 } } mark = { colour = "alpha(@colour.tab_1, 0.55)" } } hover = { mark = { colour = "alpha(@colour.tab_1, 0.9)" } } }
-style = { name = "tab_hue_2" parent = "tab_hue" text = { colour = "darken(@colour.tab_2, 0.15)" }
-	layers = { wash = { gradient = { from = "alpha(@colour.tab_2, 0.15)" to = "alpha(@colour.tab_2, 0)" angle = 90 } } mark = { colour = "alpha(@colour.tab_2, 0.55)" } } hover = { mark = { colour = "alpha(@colour.tab_2, 0.9)" } } }
-style = { name = "tab_hue_3" parent = "tab_hue" text = { colour = "darken(@colour.tab_3, 0.15)" }
-	layers = { wash = { gradient = { from = "alpha(@colour.tab_3, 0.15)" to = "alpha(@colour.tab_3, 0)" angle = 90 } } mark = { colour = "alpha(@colour.tab_3, 0.55)" } } hover = { mark = { colour = "alpha(@colour.tab_3, 0.9)" } } }
-style = { name = "tab_hue_4" parent = "tab_hue" text = { colour = "darken(@colour.tab_4, 0.15)" }
-	layers = { wash = { gradient = { from = "alpha(@colour.tab_4, 0.15)" to = "alpha(@colour.tab_4, 0)" angle = 90 } } mark = { colour = "alpha(@colour.tab_4, 0.55)" } } hover = { mark = { colour = "alpha(@colour.tab_4, 0.9)" } } }
-style = { name = "tab_hue_5" parent = "tab_hue" text = { colour = "darken(@colour.tab_5, 0.15)" }
-	layers = { wash = { gradient = { from = "alpha(@colour.tab_5, 0.15)" to = "alpha(@colour.tab_5, 0)" angle = 90 } } mark = { colour = "alpha(@colour.tab_5, 0.55)" } } hover = { mark = { colour = "alpha(@colour.tab_5, 0.9)" } } }
-style = { name = "tab_hue_6" parent = "tab_hue" text = { colour = "darken(@colour.tab_6, 0.15)" }
-	layers = { wash = { gradient = { from = "alpha(@colour.tab_6, 0.15)" to = "alpha(@colour.tab_6, 0)" angle = 90 } } mark = { colour = "alpha(@colour.tab_6, 0.55)" } } hover = { mark = { colour = "alpha(@colour.tab_6, 0.9)" } } }
 
 # The outliner's handle: shut, a plate run in from past the screen's right edge; open, a key in the drawer's corner.
 style = {
@@ -220,14 +184,24 @@ template = {
 			label = { text = "OPENHOI_HUD_SPEED" style = clock_running states_of = "pause_bg" left = 10 top = 5 when = { of = "speed_indicator" frame = { 2 3 4 5 6 } } hit = none }
 			button = { name = "speed_indicator" style = clock_face left = 14 top = 27 width = 62 height = 16 over = yes }
 			row = { left = 17 top = 30 gap = 3 hit = none over = yes
-				label = { style = pip_1 width = 9 height = 10 hit = none }
-				label = { style = pip_2 width = 9 height = 10 hit = none }
-				label = { style = pip_3 width = 9 height = 10 hit = none }
-				label = { style = pip_4 width = 9 height = 10 hit = none }
-				label = { style = pip_5 width = 9 height = 10 hit = none }
+				label = { style = pip width = 9 height = 10 hit = none
+					when = { of = "speed_indicator" frame = { 7 8 9 10 11 } layers = { body = { colour = @colour.pip_set } } }
+					when = { of = "speed_indicator" frame = { 2 3 4 5 6 } layers = { body = { colour = @colour.lit } } } }
+				label = { style = pip width = 9 height = 10 hit = none
+					when = { of = "speed_indicator" frame = { 8 9 10 11 } layers = { body = { colour = @colour.pip_set } } }
+					when = { of = "speed_indicator" frame = { 3 4 5 6 } layers = { body = { colour = @colour.lit } } } }
+				label = { style = pip width = 9 height = 10 hit = none
+					when = { of = "speed_indicator" frame = { 9 10 11 } layers = { body = { colour = @colour.pip_set } } }
+					when = { of = "speed_indicator" frame = { 4 5 6 } layers = { body = { colour = @colour.lit } } } }
+				label = { style = pip width = 9 height = 10 hit = none
+					when = { of = "speed_indicator" frame = { 10 11 } layers = { body = { colour = @colour.pip_set } } }
+					when = { of = "speed_indicator" frame = { 5 6 } layers = { body = { colour = @colour.lit } } } }
+				label = { style = pip width = 9 height = 10 hit = none
+					when = { of = "speed_indicator" frame = { 11 } layers = { body = { colour = @colour.pip_set } } }
+					when = { of = "speed_indicator" frame = { 6 } layers = { body = { colour = @colour.lit } } } }
 			}
-			button = { name = "button_speeddown" style = clock_slower left = 85 top = 7 width = 20 height = 20 over = yes }
-			button = { name = "button_speedup" style = clock_faster left = 105 top = 7 width = 20 height = 20 over = yes }
+			button = { name = "button_speeddown" style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/slower.png" } } left = 85 top = 7 width = 20 height = 20 over = yes }
+			button = { name = "button_speedup" style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/faster.png" } } left = 105 top = 7 width = 20 height = 20 over = yes }
 		}
 	}
 }
@@ -236,7 +210,8 @@ template = {
 	name = "tab"
 	params = { button key hue }
 	stack = { width = "min(@size.tab, (screen.width - 375) / 6)" height = 32
-		label = { text = "$key$" style = "$hue$" states_of = "$button$" width = 62% height = fill hit = none }
+		label = { text = "$key$" style = tab_hue colour = "darken($hue$, 0.15)" states_of = "$button$"
+			layers = { wash = { gradient = { from = $hue$ to = "alpha($hue$, 0)" angle = 90 } } mark = { colour = $hue$ } } width = 62% height = fill hit = none }
 		button = { name = "$button$" style = tab width = fill height = fill }
 	}
 }
@@ -284,26 +259,26 @@ window = {
 				window = { name = "openhoi_bice_hud" width = 216 height = 58 }
 			}
 			row = { style = keys_well height = 50 margin = { 4 0 0 14 } pad = { 6 6 0 6 } gap = 8
-				button = { name = "swm_open" style = key_swm width = 38 height = 38 }
+				button = { name = "swm_open" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/swm.png" } } width = 38 height = 38 }
 				# The Wiki's key is a window of its own (openhoi_topbar), put over this.
 				spacer = { name = "wiki" width = 38 height = 38 }
-				button = { name = "topbarbutton_statistics" style = key_ledger width = 38 height = 38 }
-				button = { name = "topbar_menubutton" style = key_menu width = 38 height = 38 }
+				button = { name = "topbarbutton_statistics" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/ledger.png" } } width = 38 height = 38 }
+				button = { name = "topbar_menubutton" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/menu.png" } } width = 38 height = 38 }
 			}
 		}
 		row = { style = tab_plate name = "tabs" over = yes left = 6 top = 59 height = 44 pad = { 4 24 6 16 } gap = 0 align = start
 			row = { block = clock_plate }
-			use = { template = tab button = topbarbutton_diplo key = F1 hue = tab_hue_1 }
+			use = { template = tab button = topbarbutton_diplo key = F1 hue = @colour.tab_1 }
 			use = { template = tab_seam }
-			use = { template = tab button = topbarbutton_prod key = F2 hue = tab_hue_2 }
+			use = { template = tab button = topbarbutton_prod key = F2 hue = @colour.tab_2 }
 			use = { template = tab_seam }
-			use = { template = tab button = topbarbutton_tech key = F3 hue = tab_hue_3 }
+			use = { template = tab button = topbarbutton_tech key = F3 hue = @colour.tab_3 }
 			use = { template = tab_seam }
-			use = { template = tab button = topbarbutton_politics key = F4 hue = tab_hue_4 }
+			use = { template = tab button = topbarbutton_politics key = F4 hue = @colour.tab_4 }
 			use = { template = tab_seam }
-			use = { template = tab button = topbarbutton_intelligence key = F5 hue = tab_hue_5 }
+			use = { template = tab button = topbarbutton_intelligence key = F5 hue = @colour.tab_5 }
 			use = { template = tab_seam }
-			use = { template = tab button = topbarbutton_theatre key = F6 hue = tab_hue_6 }
+			use = { template = tab button = topbarbutton_theatre key = F6 hue = @colour.tab_6 }
 			window = { name = "openhoi_bice_tab" width = 128 height = 34 margin = { 0 0 0 16 } }
 		}
 		# The offers stand beside the tabs' plate (menubar.gui; their window measures from it).
@@ -326,7 +301,7 @@ window = {
 	name = "openhoi_topbar"
 	tilt = with_hud
 	free = { width = fill height = fill
-		button = { name = "topbarbutton_openhoiwiki" style = key_wiki width = 38 height = 38 left = "node:topbar/wiki.left" top = "node:topbar/wiki.top" }
+		button = { name = "topbarbutton_openhoiwiki" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/wiki.png" } } width = 38 height = 38 left = "node:topbar/wiki.left" top = "node:topbar/wiki.top" }
 	}
 }
 
@@ -424,5 +399,325 @@ window = {
 			animate = { kind = pulse layer = ring from = 0.05 to = 1 time = 0.9 }
 			animate = { kind = pulse layer = bright from = 0 to = 1 time = 0.9 } }
 		text = { name = "flag" draw = own left = 4 top = 19 width = 32 height = 32 over = yes }
+	}
+}
+
+# ---- the lower right corner: the map modes over the minimap, the tools beside it, the log ----------------------------------
+
+style = { name = "corner_plate" parent = "hud_plate" shape = { cut = { upper_left = 18 } } layers = { under = { offset = { 0 -2 } } } }
+
+# Its cut runs along the plate's own, five units inside it.
+style = { name = "modes_well" parent = "keys_well" shape = { cut = { upper_left = 12 lower_right = 6 } } }
+
+# A map mode: its sign, dim, lit under the pointer; the one shown lit red over a red line.
+style = {
+	name = "map_mode"
+	layers = {
+		body = { kind = fill colour = "#FFFFFF00" }
+		foot = { kind = line side = bottom width = 2 colour = "alpha(@colour.lit, 0)" }
+		sign = { kind = picture fit = none tint = @colour.dim }
+	}
+	hover = { body = { colour = "#FFFFFF0F" } sign = { tint = @colour.white } }
+	when = { frame = 2 body = { colour = "#330F0DCC" } foot = { colour = @colour.lit } sign = { tint = "mix(@colour.lit, @colour.white, 0.25)" } }
+	transition = @motion.state
+}
+
+# A tool beside the minimap; off, struck through.
+style = {
+	name = "tool"
+	parent = "hud_key"
+	shape = { cut = { lower_right = 5 } }
+	layers = {
+		under = { offset = { 0 1 } blur = 3 }
+		foot  = { colour = "alpha(@colour.lit, 0.15)" }
+		strike = { kind = picture file = "gfx/openhoi/signs/hud/strike.png" fit = none tint = @colour.lit alpha = 0 }
+	}
+	hover = { lift = 1.5 }
+}
+
+# The log's tab at the screen's foot while the log is shut.
+style = {
+	name = "log_tab"
+	shape = { cut = { upper_left = 8 } }
+	pad = { 0 8 4 16 }
+	layers = {
+		under = { kind = shadow blur = 16 colour = "#0000008C" }
+		body  = { kind = fill colour = "#121214F7" }
+		edge  = { kind = line side = all width = 1 colour = "alpha(@colour.accent, 0.9)" }
+	}
+	hover = { lift = 2 body = { colour = "#211714FA" } }
+	sound = { hover = @sound.lift volume = 0.16 }
+	transition = @motion.state
+}
+
+# A switch of what is shown - a kind of message, a section of the outliner: its sign.
+style = {
+	name = "sign_switch"
+	layers = {
+		body   = { kind = fill colour = "#FFFFFF00" }
+		sign   = { kind = picture fit = none tint = @colour.rest tint2 = "#D12E21" }
+		strike = { kind = picture file = "gfx/openhoi/signs/hud/strike.png" fit = none tint = "alpha(@colour.lit, 0.8)" alpha = 0 }
+	}
+	hover = { body = { colour = "#FFFFFF0F" } sign = { tint = @colour.white } }
+	transition = @motion.state
+}
+
+# A kind of message is hidden while its box is ticked.
+style = { name = "log_filter" parent = "sign_switch" checked = { sign = { tint = @colour.off } strike = { alpha = 1 } } }
+
+template = {
+	name = "map_mode"
+	params = { button sign }
+	button = { name = "$button$" style = map_mode layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } width = fill height = 20 }
+}
+
+template = {
+	name = "tool"
+	params = { button sign }
+	button = { name = "$button$" style = tool layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } width = 28 height = 24 }
+}
+
+template = {
+	name = "log_filter"
+	params = { button sign }
+	checkbox = { name = "$button$" style = log_filter layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } width = 24 height = 24 }
+}
+
+window = {
+	name = "menubar"
+	tilt = with_hud
+	omit = { chat_window menubar_panel_bg }
+	free = { width = fill height = fill
+		label = { style = corner_plate right = "0 - @size.edge" bottom = "0 - @size.edge" width = "391 + @size.edge" height = "202 + @size.edge" }
+		grid = { style = modes_well columns = 8 gap = 2 right = 52 bottom = 149 width = 334 height = 48 pad = { 3 4 } over = yes
+			use = { template = map_mode button = mapmode_1 sign = terrain }
+			use = { template = map_mode button = mapmode_14 sign = terrain2 }
+			use = { template = map_mode button = mapmode_2 sign = political }
+			use = { template = map_mode button = mapmode_3 sign = weather }
+			use = { template = map_mode button = mapmode_4 sign = espionage }
+			use = { template = map_mode button = mapmode_5 sign = revolt }
+			use = { template = map_mode button = mapmode_6 sign = diplomatic }
+			use = { template = map_mode button = mapmode_7 sign = region }
+			use = { template = map_mode button = mapmode_8 sign = supply }
+			use = { template = map_mode button = mapmode_9 sign = infra }
+			use = { template = map_mode button = mapmode_10 sign = victory_points }
+			use = { template = map_mode button = mapmode_11 sign = theatre }
+			use = { template = map_mode button = mapmode_15 sign = air }
+			use = { template = map_mode button = mapmode_16 sign = naval }
+			use = { template = map_mode button = mapmode_12 sign = economy }
+			use = { template = map_mode button = mapmode_13 sign = resources }
+		}
+		# The minimap's picture is the engine's, laid over this one's place.
+		icon = { name = "minimap_bg_shadow" draw = own right = 60 bottom = 14 width = 320 height = 128 over = yes }
+		column = { right = 14 bottom = 6 gap = 3 over = yes
+			button = { name = "menubar_plans_toggle" style = tool layers = { sign = { file = "gfx/openhoi/signs/hud/plans.png" } } width = 28 height = 24
+				when = { frame = 2 layers = { sign = { file = "gfx/openhoi/signs/hud/plans.png" tint = @colour.dim } strike = { alpha = 1 } } } }
+			use = { template = tool button = menubar_plans_open sign = planlist }
+			use = { template = tool button = menubar_goals_button sign = goals }
+			use = { template = tool button = menubar_modifiers_button sign = effects }
+			use = { template = tool button = button_goto sign = goto }
+			use = { template = tool button = map_zoom_in sign = zoomin }
+			use = { template = tool button = map_zoom_out sign = zoomout }
+		}
+		window = { name = "messagelog_window" right = 394 bottom = "0 - @size.edge" width = 560 height = "150 + @size.edge" over = yes }
+		stack = { right = 394 bottom = -6 width = 150 height = 30 valign = centre over = yes
+			button = { name = "OPENbutton" style = log_tab width = fill height = fill }
+			label = { text = "OPENHOI_HUD_LOG" as = @text.clock margin = { 0 0 6 16 } hit = none when = { fact = { log_shut = yes } } }
+			picture = { file = "gfx/openhoi/signs/hud/open_up.png" tint = @colour.lit width = 14 height = 14 align = end margin = { 0 12 6 0 } hit = none when = { fact = { log_shut = yes } } }
+		}
+	}
+}
+
+# The log: a drawer out of the screen's foot, its filters along its head - each lit while its messages are shown, struck while
+# they are hidden - and its messages under them, the newest last.
+window = {
+	name = "messagelog_window"
+	sample_width = 560
+	omit = { log_bg }
+	enter = { kind = slide from = { 0 190 } time = 0.26 ease = out_cubic fade = { from = 0 to = 1 time = 0.12 } }
+	leave = { kind = slide to = { 0 190 } time = 0.2 ease = in_cubic fade = { from = 1 to = 0 time = 0.12 delay = 0.08 } }
+	column = { style = log_drawer width = fill height = "150 + @size.edge" gap = 0
+		row = { width = fill height = 34 pad = { 5 8 5 14 } align = centre gap = 4
+			label = { text = "OPENHOI_HUD_LOG" as = @text.clock width = 52 }
+			use = { template = log_filter button = messagecat_combat sign = combat }
+			use = { template = log_filter button = messagecat_diplomacy sign = diplomacy }
+			use = { template = log_filter button = messagecat_units sign = unit }
+			use = { template = log_filter button = messagecat_provinces sign = province }
+			use = { template = log_filter button = messagecat_events sign = event }
+			use = { template = log_filter button = messagecat_others sign = others }
+			spacer = { width = fill }
+			button = { name = "closebutton" style = sign_switch layers = { sign = { file = "gfx/openhoi/signs/hud/shut_down.png" tint = @colour.lit } } width = 28 height = 24 }
+		}
+		stack = { width = fill height = 1 pad = { 0 14 }
+			rule = { style = faint_rule }
+			rule = { style = title_mark width = 26 }
+		}
+		list = { name = "messagelog" draw = own width = fill height = 104 margin = { 5 12 0 14 } scroll = glide
+			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+	}
+}
+
+style = { name = "log_drawer" parent = "hud_plate" shape = { cut = { upper_left = 16 } } layers = { under = { offset = { 0 -2 } } } }
+
+# ---- the outliner: a drawer out of the screen's right edge, as high as its rows -------------------------------------------
+
+style = { name = "outliner_drawer" parent = "hud_plate" shape = { cut = { lower_left = 16 } } }
+
+# A section's switch, its sign lit over a red line while the section is shown.
+style = {
+	name = "section_switch"
+	parent = "sign_switch"
+	layers = {
+		sign = { tint = @colour.off }
+		foot = { kind = line side = bottom width = 2 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { sign = { tint = @colour.dim } }
+	checked = { sign = { tint = @colour.rest } foot = { colour = "alpha(@colour.lit, 0.85)" } }
+}
+
+style = {
+	name = "outliner_title"
+	layers = {
+		band = { kind = fill colour = "#00000073" }
+	}
+}
+
+# A row, lit warm under the pointer with a red mark at its open edge.
+style = {
+	name = "outliner_row"
+	layers = {
+		warm  = { kind = fill colour = "#F2664000" }
+		under = { kind = line side = bottom width = 1 colour = "#FFFFFF06" }
+		mark  = { kind = bar side = left width = 2 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { warm = { colour = "#F2664014" } mark = { colour = @colour.lit } }
+	transition = @motion.state
+}
+
+# A unit's units shown or hidden; nothing for a unit that has none.
+style = {
+	name = "unfold"
+	layers = {
+		edge = { kind = line side = all width = 1 colour = "#FFFFFF14" }
+		sign = { kind = picture file = "gfx/openhoi/signs/hud/more.png" fit = none tint = @colour.rest }
+	}
+	hover = { edge = { colour = "#FFFFFF33" } sign = { tint = @colour.white } }
+	when = { frame = 2 sign = { file = "gfx/openhoi/signs/hud/less.png" } }
+	disabled = { edge = { kind = none } sign = { kind = none } }
+	transition = @motion.state
+}
+
+template = {
+	name = "section_switch"
+	params = { button sign }
+	checkbox = { name = "$button$" style = section_switch layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } width = 24 height = 26 }
+}
+
+window = {
+	name = "outliner"
+	tilt = with_hud
+	omit = { outliner_top }
+	place = { left = "screen.right - @size.outliner_w" top = 124 width = "@size.outliner_w + @size.edge" }
+	enter = { kind = slide from = { 380 0 } time = 0.26 ease = out_cubic fade = { from = 0 to = 1 time = 0.12 } }
+	leave = { kind = slide to = { 380 0 } time = 0.2 ease = in_cubic fade = { from = 1 to = 0 time = 0.12 delay = 0.08 } }
+	column = { style = outliner_drawer width = fill pad = { 6 0 14 8 }
+		row = { height = 28 pad = { 0 0 0 18 } gap = @size.switch_gap
+			use = { template = section_switch button = outliner_view_landunits sign = unit }
+			use = { template = section_switch button = outliner_view_airunits sign = wing }
+			use = { template = section_switch button = outliner_view_navalunits sign = fleet }
+			use = { template = section_switch button = outliner_view_landcombat sign = combat }
+			use = { template = section_switch button = outliner_view_aircombat sign = aircombat }
+			use = { template = section_switch button = outliner_view_navalcombat sign = navalcombat }
+			use = { template = section_switch button = outliner_view_bombonus sign = bombus }
+			use = { template = section_switch button = outliner_view_bombonthem sign = bombthem }
+			use = { template = section_switch button = outliner_view_ao sign = province }
+		}
+		stack = { width = fill height = 10 pad = { 3 40 0 8 }
+			rule = { style = faint_rule }
+			rule = { style = title_mark width = 26 }
+		}
+		list = { name = "outliner_list" draw = own width = "@size.outliner_w - 12" scroll = glide
+			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+	}
+}
+
+window = {
+	name = "outliner_header_entry"
+	sample_width = 324
+	height = 16
+	omit = { outliner_header }
+	row = { style = outliner_title width = fill height = 15 margin = { 1 0 0 0 } align = centre gap = 8 pad = { 0 0 0 4 }
+		rule = { style = pick_mark width = 12 height = 2 }
+		text = { name = "entry_text" draw = own width = fill height = 16 }
+	}
+}
+
+style = { name = "pick_mark" layers = { body = { kind = fill colour = @colour.lit } } }
+
+window = {
+	name = "outliner_province_entry"
+	sample_width = 324
+	height = 16
+	stack = { width = fill height = fill
+		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
+		row = { width = fill height = fill pad = { 0 2 0 16 } gap = 4 hit = none
+			text = { name = "occupied" draw = own width = 44 height = 16 hit = none }
+			text = { name = "entry_text" draw = own width = fill height = 16 hit = none }
+			icon = { name = "siege" draw = own fit = contain width = 14 height = 14 }
+		}
+	}
+}
+
+window = {
+	name = "outliner_combat_entry"
+	sample_width = 324
+	height = 16
+	stack = { width = fill height = fill
+		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
+		row = { width = fill height = fill pad = { 0 2 0 16 } gap = 4 hit = none
+			text = { name = "info_text" draw = own width = 120 height = 16 hit = none }
+			text = { name = "entry_text" draw = own width = fill height = 16 hit = none }
+		}
+	}
+}
+
+window = {
+	name = "outliner_standard_entry"
+	sample_width = 324
+	height = 16
+	stack = { width = fill height = fill
+		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
+		row = { width = fill height = fill pad = { 0 2 0 16 } gap = 2 hit = none
+			text = { name = "info_text" draw = own width = 46 height = 16 hit = none }
+			text = { name = "entry_text" draw = own width = fill height = 16 hit = none }
+		}
+	}
+}
+
+window = {
+	name = "outliner_allied_objective_entry"
+	sample_width = 324
+	height = 16
+	stack = { width = fill height = fill
+		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
+		text = { name = "entry_text" draw = own width = fill height = 16 margin = { 0 2 0 16 } hit = none }
+	}
+}
+
+# A unit's row: the row itself, and over it the unit, which its screen puts in further on the deeper it stands.
+window = {
+	name = "outliner_unit_entry_bg"
+	sample_width = 324
+	height = 16
+	button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
+}
+
+window = {
+	name = "outliner_top_unit_entry"
+	row = { width = "@size.outliner_w - 24" height = 16 pad = { 0 0 0 12 } gap = 4 align = centre
+		button = { name = "expand_button" style = unfold width = 11 height = 11 hit = { grow = 3 } }
+		text = { name = "info_text" draw = own width = 54 height = 16 margin = { 0 0 0 3 } hit = none }
+		text = { name = "entry_text" draw = own width = fill height = 16 hit = none }
+		icon = { name = "movment" draw = own fit = contain width = 14 height = 12 }
 	}
 }

@@ -1,0 +1,109 @@
+# What BlackICE adds to the in-game interface: its readouts on the top bar's rail and its tab after the screens'. Each is a native
+# page's window (interface/openhoi/bice.gui, script/openhoi/windows/bice/), filled from what the page gathered and placed by the
+# bar's own declaration (hud.ui). Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+# A readout in the bar's well: a key with nothing of its own but the light under the pointer.
+style = {
+	name = "readout"
+	layers = { warm = { kind = fill colour = "#29120F00" } }
+	hover = { warm = { colour = "#29120F8C" } }
+	transition = @motion.state
+	sound = { press = "click" }
+}
+
+# A step of the focus's tier: a small lozenge, an outline until it is reached.
+style = {
+	name = "tier_pip"
+	shape = { cut = 3.5 }
+	layers = { body = { kind = fill colour = @colour.warn alpha = 0 } edge = { kind = line side = all width = 1 colour = "alpha(@colour.rest, 0.45)" } }
+}
+
+style = { name = "key_tutorial" parent = "hud_key" sound = { press = "click" } when = { page_open = "bice/tutorial" body = { colour = @colour.key_lit } foot = { colour = @colour.lit } sign = { tint = @colour.white } } }
+
+window = {
+	name = "openhoi_bice_hud"
+	row = { width = 216 height = 58 gap = 6 pad = { 4 0 0 0 }
+		spacer = { width = fill }
+		row = { style = keys_well height = 50 gap = 0
+			column = { width = 100 height = 50
+				stack = { width = fill height = 25 valign = centre
+					key = { style = readout width = fill height = 23 press = { open_screen = politics } tooltip = "[data.focus_tip]" }
+					row = { width = fill height = 18 pad = { 0 8 0 5 } gap = 6 align = centre hit = none when = { data = "focus" }
+						picture = { file = "gfx/openhoi/signs/hud/focus_[data.focus.key].png" tint = @colour.rest width = 18 height = 18 when = { data = "focus.tiered" tint = @colour.warn } }
+						row = { gap = 2 align = centre
+							label = { style = tier_pip width = 7 height = 7 when = { data = "focus.pips.1" layers = { body = { alpha = 1 } } } }
+							label = { style = tier_pip width = 7 height = 7 when = { data = "focus.pips.2" layers = { body = { alpha = 1 } } } }
+							label = { style = tier_pip width = 7 height = 7 when = { data = "focus.pips.3" layers = { body = { alpha = 1 } } } }
+						}
+						label = { text = "[data.focus.figure]" as = @text.readout width = fill align = right }
+					}
+					row = { width = fill height = 18 pad = { 0 8 0 5 } align = centre hit = none when = { not = { data = "focus" } }
+						picture = { file = "gfx/openhoi/signs/hud/no_focus.png" tint = @colour.off }
+						label = { text = "-" as = @text.readout colour = @colour.off width = fill align = right }
+					}
+				}
+				stack = { width = fill height = 25 valign = centre
+					key = { style = readout width = fill height = 23 press = { open_screen = politics } tooltip = "[data.war.tip]" }
+					row = { width = fill height = 18 pad = { 0 8 0 5 } align = centre hit = none
+						picture = { file = "gfx/openhoi/signs/hud/swords.png" tint = @colour.dim when = { data = "war.rising" tint = @colour.bad } }
+						label = { text = "[data.war.figure]" as = @text.readout width = fill align = right when = { data = "war.some" colour = @colour.warn } }
+					}
+				}
+			}
+			stack = { width = 70 height = 50 valign = centre align = centre when = { data = "icdays" }
+				key = { style = readout width = fill height = 48 press = { open_screen = production } tooltip = "[data.icdays.tip]" }
+				column = { width = fill align = centre gap = 2 hit = none
+					picture = { file = "gfx/openhoi/signs/hud/ic_days.png" tint = @colour.warn }
+					label = { text = "[data.icdays.figure]" as = @text.readout colour = @colour.warn }
+				}
+			}
+		}
+		key = { style = key_tutorial layers = { sign = { file = "gfx/openhoi/signs/hud/cap.png" } } width = 38 height = 38 margin = { 6 0 0 0 }
+			press = { toggle_page = "bice/tutorial" } tooltip = "OPENHOI_BICE_TUTORIAL_TIP" }
+	}
+}
+
+# The tab after the screens': BlackICE's emblem and its name, lit while its screen is open; a red lamp at its corner while a
+# strategic resource is short or a purchase is about to end.
+style = {
+	name = "bice_tab"
+	parent = "tab"
+	pad = { 0 8 0 38 }
+	when = { screen_open = bice warm = { colour = "#26140F8C" } lamp = { gradient = { from = "alpha(@colour.lit, 0.22)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		foot = { colour = @colour.lit } text = { colour = @colour.white } }
+	sound = { press = "message" }
+}
+
+style = {
+	name = "warning_lamp"
+	shape = { round = 4 }
+	layers = {
+		mount = { kind = shadow spread = 2 colour = "#000000B3" }
+		body = { kind = fill colour = @colour.bad }
+	}
+}
+
+window = {
+	name = "openhoi_bice_tab"
+	free = { width = 128 height = 34
+		label = { style = well_seam left = -9 top = 7 width = 1 height = 20 hit = none }
+		label = { style = tab_hue layers = { wash = { gradient = { from = @colour.tab_bice to = "alpha(@colour.tab_bice, 0)" angle = 90 } } mark = { colour = @colour.tab_bice } }
+			left = 0 top = 0 width = 80 height = 32 hit = none }
+		key = { style = bice_tab text = "OPENHOI_BICE_KEY" left = 0 top = 0 width = 128 height = 32 press = { toggle_screen = bice } tooltip = "[data.tip]" }
+		picture = { file = "gfx/openhoi/signs/hud/emblem.png" tint = "#E0E0E6" tint2 = @colour.accent left = 2 top = 3 hit = none over = yes
+			when = { screen_open = bice tint = @colour.white tint2 = @colour.lit } }
+		label = { style = warning_lamp left = 115 top = 5 width = 8 height = 8 hit = none over = yes when = { data = "warns" } }
+	}
+}
+
+# The box every tooltip is written in: iron with a dark edge and a short red tick at its corner; it comes in quickly.
+style = {
+	name = "tooltip"
+	shape = { cut = { lower_right = 9 } }
+	layers = {
+		under = { kind = shadow blur = 14 colour = "#000000A6" }
+		body  = { kind = fill material = brushed colour = "#0D0D0FF5" foot = 0 hairline = "#404047FF" }
+		tick  = { kind = line side = top width = 2 length = 26 colour = @colour.lit }
+	}
+	transition = { time = 0.12 }
+}
