@@ -7,17 +7,17 @@ run it again; an edit made in the `.tscn` itself is lost the next time its scrip
 scenes: the original never opens `interface/openhoi/`, nor this folder.
 
 **A window declared in `interface/openhoi/ui/*.ui` has no scene and no script**: the confirmation dialogs, the leader
-window, the diplomacy, the politics, the intelligence, the theatres, the technology and the production screens, the options and the multiplayer menu, the event windows and message popups, the unit panel, the order of battle and the cards, the province view, the battle window, the orders windows, the statistics, the strategic warfare, BlackICE's automatons and its own pages, the in-game interface and the options' look rows are drawn by OpenHOI3 from those files, edited as they are
+window, the diplomacy, the politics, the intelligence, the theatres, the technology and the production screens, the options and the multiplayer menu, the event windows and message popups, the unit panel, the order of battle and the cards, the province view, the battle window, the orders windows, the statistics, the strategic warfare, BlackICE's automatons and its own pages, the end screen, the battles' markers on the map, the in-game interface and the options' look rows are drawn by OpenHOI3 from those files, edited as they are
 (OpenHOI3's `docs/mechanics/uilanguage.md`); the other windows follow.
 
-The scenes not written here are their own source and are edited as they are: `mainmenu.tscn`, `lobby.tscn` and
-`battle_marker.tscn`.
+The scenes not written here are their own source and are edited as they are: `mainmenu.tscn` and
+`lobby.tscn`.
 
 ## Running a script
 
 Python 3, nothing else. From the mod's root:
 
-    python3 tools/openhoi/ui/make_end_scenes.py .
+    python3 tools/openhoi/ui/make_lobby_scenes.py .
 
 Every `make_*_scenes.py` and `make_loading_scene.py` takes the mod's root. `make_lobby_rows.py`
 takes the scenes' folder instead (`interface/openhoi/scenes`).
@@ -29,7 +29,7 @@ copy of.
 
 ## Checking a script before a game
 
-    GODOT=/path/to/Godot_v4.7 bash tools/openhoi/ui/check.sh make_end_scenes
+    GODOT=/path/to/Godot_v4.7 bash tools/openhoi/ui/check.sh make_lobby_scenes
 
 writes the script's GDScript out and has Godot check it, headless; it prints nothing when it parses. Godot is taken from
 `$GODOT`, else `godot` on the PATH.
@@ -40,7 +40,7 @@ writes the script's GDScript out and has Godot check it, headless; it prints not
 | --- | --- |
 | `scene_kit.py` | the look's colours and the helpers every scene draws with: fonts, keys, plates, cards, rails, text that fits |
 | `scene_faces.py` | writing a scene: its header, the nodes the engine fills, the words |
-| `make_*_scenes.py` | one per screen or family of windows: the end screen, the lobby's panels |
+| `make_*_scenes.py` | one per screen or family of windows: the lobby's panels |
 | `make_signs.py` | the small tinted signs of the windows declared in `interface/openhoi/ui/` (needs Pillow) |
 | `make_hud_signs.py` | the signs of the in-game interface, declared there too: the bar's keys, the alerts, the map modes, the tools, the log's and the outliner's switches, BlackICE's readouts and its emblem (needs Pillow) |
 | `make_desk_signs.py` | the battle plans' signs: its acts, its tools, a plan seen or shared (needs Pillow) |
