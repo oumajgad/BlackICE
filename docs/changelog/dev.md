@@ -19,3 +19,4 @@ line is added to it, is in [README.md](README.md).
 - Japan's Marco Polo Bridge Incident decision becomes available on 7 July 1937, not a month early on 7 June
 - The USA no longer joins the war against Japan before Pearl Harbor when Japan has gone to war with Britain first, which could start the Pacific war in November 1941
 - The American landing fleets for Operation Overlord and Operation Dragoon have enough landing craft to carry all their divisions, which no longer come ashore with brigades missing, and the British, Canadian and Free French divisions of Overlord now cross on landing craft of their own instead of appearing in the sea zone
+- The Superior Firepower doctrine's "Army Headquarters" technology can be researched to level 6 instead of stopping at 3, so its two army unit limit increases at levels 4 and 5 can be reached
