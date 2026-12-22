@@ -1,0 +1,434 @@
+# The orders windows a right click on the map opens for a selected unit (interface/orders.gui, interface/datewidget.gui):
+# land - its three missions, when it starts or a synchronised arrival -, naval - its missions, stance and priority - and air - its
+# missions, the area with its shapes and sliders, stance and priority, the hours and the dates -; a mission's row; a date. They
+# stand beside the unit panel, or where the last of them was dragged by its head. A row says by the fact `order` which mission it
+# is, by the game's name of it - its sign is the picture of that name - and by `about` what the game says of it; the window by
+# `stance` and `priority` what is set, and by `accepted` that its order was given. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+masks = {
+	"gfx/openhoi/signs/order/AIRFIELD_BOMB.png" "gfx/openhoi/signs/order/AIRSUP.png" "gfx/openhoi/signs/order/CAG_DUTY.png"
+	"gfx/openhoi/signs/order/GROUNDATTACK_BOMB.png" "gfx/openhoi/signs/order/INSTALLATION_BOMB.png" "gfx/openhoi/signs/order/INTERCEPT.png"
+	"gfx/openhoi/signs/order/INTERDICT_BOMB.png" "gfx/openhoi/signs/order/LOG_BOMB.png" "gfx/openhoi/signs/order/MOVE_ORDER.png"
+	"gfx/openhoi/signs/order/NAVALSTRIKE_BOMB.png" "gfx/openhoi/signs/order/NUKE_MISSION.png" "gfx/openhoi/signs/order/ORDER_AIR_CONVOY_RAID.png"
+	"gfx/openhoi/signs/order/ORDER_AIR_REBASE.png" "gfx/openhoi/signs/order/ORDER_AIR_RESERVE.png" "gfx/openhoi/signs/order/ORDER_CONVOY_ESCORT.png"
+	"gfx/openhoi/signs/order/ORDER_CONVOY_ESCORT_NTYPE.png" "gfx/openhoi/signs/order/ORDER_CONVOY_RAID.png" "gfx/openhoi/signs/order/ORDER_INTERCEPT.png"
+	"gfx/openhoi/signs/order/ORDER_INVADE.png" "gfx/openhoi/signs/order/ORDER_PATROL.png" "gfx/openhoi/signs/order/ORDER_REBASE.png"
+	"gfx/openhoi/signs/order/ORDER_RESERVE.png" "gfx/openhoi/signs/order/ORDER_SORTIE.png" "gfx/openhoi/signs/order/ORDER_STRATEGIC_REDEPLOYMENT.png"
+	"gfx/openhoi/signs/order/ORDER_TRANSPORT.png" "gfx/openhoi/signs/order/PARADROP_MISSION.png" "gfx/openhoi/signs/order/PORTSTRIKE_BOMB.png"
+	"gfx/openhoi/signs/order/REBASE_TO_CAG_MISSION.png" "gfx/openhoi/signs/order/STRAT_BOMB.png" "gfx/openhoi/signs/order/SUPPORT_ATTACK.png"
+	"gfx/openhoi/signs/order/TRANS_SUP_MISSION.png" "gfx/openhoi/signs/order/area_circle.png" "gfx/openhoi/signs/order/area_cone.png"
+	"gfx/openhoi/signs/order/area_point.png" "gfx/openhoi/signs/order/area_region.png" "gfx/openhoi/signs/order/day.png"
+	"gfx/openhoi/signs/order/night.png"
+}
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# The card: pressed like a stamp as its order is given.
+style = {
+	name = "order_card"
+	parent = "side_plate"
+	shape = { cut = { upper_right = 24 } }
+	layers = { top = { kind = line side = top width = 2 colour = "alpha(@colour.accent, 0.55)" } }
+}
+style = { name = "order_head" layers = { under = { kind = line side = bottom width = 1 colour = "#FFFFFF0F" } } }
+style = { name = "grip_line" layers = { body = { kind = fill colour = "#FFFFFF1F" } } }
+
+# A mission: a key as wide as the list, lit with a red edge while it is the one chosen, dark where it cannot be given.
+style = {
+	name = "mission_row"
+	shape = { cut = { lower_right = 7 } }
+	layers = {
+		body = { kind = fill colour = "#0F1012E6" }
+		top  = { kind = line side = top width = 1 colour = "#FFFFFF0D" }
+		mark = { kind = bar side = left width = 3 inset = 0 ends = 6 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { body = { colour = "#261715F5" } top = { colour = "#FFFFFF1A" } mark = { colour = @colour.lit } }
+	checked = { body = { colour = "#310F0DF7" } mark = { colour = @colour.lit } }
+	disabled = { body = { colour = "#0B0B0DE6" } mark = { colour = "#FFFFFF0F" } }
+	transition = @motion.state
+}
+style = {
+	name = "mission_well"
+	shape = { cut = { lower_right = 4 } }
+	layers = { body = { kind = fill colour = @colour.slot } top = { kind = line side = top width = 1 colour = "#00000099" } }
+}
+style = {
+	name = "mission_sign"
+	layers = { sign = { kind = picture fit = none tint = @colour.rest } }
+	hover = { sign = { tint = @colour.white } }
+	checked = { sign = { tint = "mix(@colour.lit, @colour.white, 0.25)" } }
+	disabled = { sign = { tint = @colour.off } }
+	transition = @motion.state
+}
+style = {
+	name = "mission_name"
+	text = { as = @text.row size = 19 colour = @colour.rest fit = shrink least = 13 lines = 1 }
+	hover = { text = { colour = @colour.white } }
+	checked = { text = { colour = @colour.white } }
+	disabled = { text = { colour = @colour.off } }
+	transition = @motion.state
+}
+style = {
+	name = "mission_about"
+	text = { as = @text.small size = 13 colour = @colour.dim fit = ellipsis lines = 1 }
+	hover = { text = { colour = @colour.rest } }
+	disabled = { text = { colour = "alpha(@colour.off, 0.8)" } }
+	transition = @motion.state
+}
+style = {
+	name = "mission_tick"
+	layers = {
+		body = { kind = fill colour = "alpha(@colour.lit, 0)" }
+		edge = { kind = line side = all width = 1 colour = "#FFFFFF1A" }
+		sign = { kind = picture file = "gfx/openhoi/signs/tick_box.png" fit = scale_down tint = "alpha(@colour.white, 0)" }
+	}
+	hover = { edge = { colour = "#FFFFFF59" } }
+	checked = { body = { colour = @colour.lit } edge = { colour = @colour.lit } sign = { tint = @colour.white } }
+	disabled = { edge = { colour = "#FFFFFF00" } sign = { file = "gfx/openhoi/signs/close.png" tint = "#FFFFFF24" } }
+	transition = @motion.state
+}
+
+# Accept: a plate of red iron, dark where nothing can be given yet.
+style = {
+	name = "key_accept"
+	parent = "key"
+	shape = { cut = { lower_right = 7 } }
+	text = { as = @text.act size = @number.order_accept spacing = 3 colour = @colour.white least = 13 }
+	layers = {
+		under = { offset = { 0 3 } blur = 2 colour = "#00000073" }
+		body = { colour = "#700D0AFA" }
+		top = { colour = "#FF8C734D" }
+		foot = { colour = "#00000000" }
+	}
+	hover = { lift = 2 under = { blur = 9 colour = "alpha(@colour.lit, 0.3)" } body = { colour = "#AD1710" } top = { colour = "#FF8C73B3" } }
+	disabled = { under = { colour = "#00000073" } body = { colour = "#121214F2" } top = { colour = "#FFFFFF0D" } text = { colour = @colour.off } }
+	when = { fact = { accepted = yes } body = { colour = "#D12015" } }
+}
+
+# A switch the whole row wide, its knob at the side it is set to; its words over it.
+style = {
+	name = "switch_row"
+	shape = { cut = { lower_right = 5 } }
+	layers = {
+		body  = { kind = fill colour = "#0D0D0F00" }
+		track = { kind = bar side = left width = 40 inset = 8 ends = 5 colour = "#030304F2" }
+		knob  = { kind = bar side = left width = 16 inset = 10 ends = 7 colour = @colour.off }
+	}
+	hover = { body = { colour = "#1C1512CC" } knob = { colour = "mix(@colour.off, @colour.white, 0.3)" } }
+	checked = { track = { colour = "#330D0AF2" } knob = { inset = 30 colour = @colour.lit } }
+	transition = @motion.state
+}
+style = { name = "switch_words" text = { as = @text.nation fit = shrink least = 11 lines = 1 } hover = { text = { colour = @colour.white } } checked = { text = { colour = @colour.white } } transition = @motion.state }
+
+style = { name = "step_pip" layers = { body = { kind = fill colour = "#FFFFFF1A" } } transition = @motion.pip }
+style = { name = "step_pip_lit" parent = "step_pip" layers = { body = { colour = @colour.lit } } }
+
+# A shape of an air mission's area: its sign over its word, lit while it is the one.
+style = { name = "shape_key" parent = "key" when = { frame = 2 body = { colour = @colour.key_lit } foot = { colour = @colour.lit } } }
+style = { name = "shape_sign" layers = { sign = { kind = picture fit = none tint = @colour.rest } } hover = { sign = { tint = @colour.white } } transition = @motion.state }
+style = { name = "shape_sign_on" parent = "shape_sign" layers = { sign = { tint = @colour.white } } }
+style = { name = "shape_word" text = { as = @text.kicker size = 10 align = centre lines = 1 fit = shrink least = 7 } hover = { text = { colour = @colour.white } } transition = @motion.state }
+style = { name = "shape_word_on" parent = "shape_word" text = { colour = @colour.lit } }
+
+# A slider's words, dark while the shape takes no such figure; its knob gone then.
+style = { name = "slide_word" text = { as = @text.kicker spacing = 1 lines = 1 fit = shrink least = 8 } disabled = { text = { colour = @colour.off } } }
+style = { name = "slide_value" text = { as = @text.stock size = 16 lines = 1 fit = shrink least = 11 } disabled = { text = { colour = @colour.off } } }
+style = { name = "slide_fill" parent = "slider_fill" disabled = { body = { kind = none } top = { kind = none } } }
+style = {
+	name = "slide_thumb"
+	parent = "slider_thumb"
+	layers = { foot = { kind = line side = bottom width = 2 colour = @colour.lit } mark = { kind = none } }
+	disabled = { under = { kind = none } body = { kind = none } top = { kind = none } foot = { kind = none } }
+}
+
+# Day or night there at the hour: a sun, or a moon.
+style = {
+	name = "day_sign"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/order/day.png" fit = none tint = @colour.warn } }
+	when = { frame = 2 sign = { file = "gfx/openhoi/signs/order/night.png" tint = "#B8C7E6" } }
+}
+
+# A date's figures, each in its column between its two keys; dark while the date is not asked for.
+style = { name = "date_well" layers = { body = { kind = fill colour = "#030304F2" } edge = { kind = line side = right width = 1 colour = "#FFFFFF0F" } } }
+style = { name = "date_word" text = { as = @text.kicker size = 8 align = centre lines = 1 fit = shrink least = 6 } disabled = { text = { colour = @colour.off } } when = { fact = { stands_at = land_mission_timewidget_start } text = { size = 11 spacing = 2 } } }
+style = { name = "date_figure" text = { as = @text.stock size = 17 case = upper align = centre lines = 1 fit = shrink least = 10 } disabled = { text = { colour = @colour.off } } when = { fact = { stands_at = land_mission_timewidget_start } text = { size = 25 } } }
+style = { name = "date_up" parent = "key" pad = 0 layers = { sign = { kind = picture file = "gfx/openhoi/signs/one_up.png" fit = scale_down tint = @colour.rest } } hover = { sign = { tint = @colour.white } } disabled = { sign = { tint = @colour.off } } }
+style = { name = "date_down" parent = "date_up" layers = { sign = { file = "gfx/openhoi/signs/one_down.png" } } }
+
+# ---- what they share -------------------------------------------------------------------------------------------------
+
+template = {
+	name = "order_head"
+	params = { kicker }
+	column = { name = "order_head"  style = order_head  width = fill  height = @size.or_head  pad = { 8 18 0 18 }  gap = 2
+		row = { width = fill  height = 20  gap = 9  align = centre
+			rule = { style = red_rule width = 3 height = 18 hit = none }
+			label = { text = "$kicker$" as = @text.kicker spacing = 3 width = fill lines = 1 hit = none }
+			column = { gap = 4  rule = { style = grip_line width = 20 height = 2 hit = none } rule = { style = grip_line width = 20 height = 2 hit = none } rule = { style = grip_line width = 20 height = 2 hit = none } }
+		}
+		text = { name = "title" draw = face as = @text.name size = @number.order_title width = fill margin = { 0 30 0 10 } fit = shrink least = 16 lines = 1 hit = none }
+		spacer = { }
+		rule = { style = red_rule width = 56 height = 1 hit = none }
+	}
+}
+
+template = {
+	name = "order_foot"
+	column = { width = fill
+		rule = { style = faint_rule width = fill height = 1 }
+		row = { width = fill  height = "@size.or_foot - 1"  pad = { 0 18 }  align = centre  justify = between
+			button = { name = "cancel" style = key width = @size.or_cancel height = "@size.or_foot - @size.or_foot_pad" }
+			button = { name = "accept" style = key_accept width = @size.or_accept height = "@size.or_foot - @size.or_foot_pad" }
+		}
+	}
+}
+
+template = {
+	name = "missions"
+	use = { template = section height = fill index = "01" title = "OPENHOI_ORD_MISSION"
+		body = { stack = { width = fill  height = fill  pad = { 10 6 8 10 }
+			list = { name = "orders_list" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 5 } } } }
+	}
+}
+
+template = { name = "stance_pip" params = { of } rule = { style = step_pip width = 14 height = 3 when = { fact = { stance = $of$ } style = step_pip_lit } } }
+template = { name = "priority_pip" params = { of } rule = { style = step_pip width = 14 height = 3 when = { fact = { priority = $of$ } style = step_pip_lit } } }
+
+# A stepper: its word, its value large between its two keys, its steps as pips.
+template = {
+	name = "stepper"
+	params = { what }
+	column = { width = fill  gap = 6  align = stretch
+		text = { name = "$what$_label" draw = face as = @text.kicker spacing = 2.5 width = fill align = centre lines = 1 }
+		row = { width = fill  height = @size.or_step  gap = 6
+			button = { name = "decrease_$what$_button" style = key_left width = @size.or_step height = fill }
+			row = { style = sunk  width = fill  height = fill  pad = { 0 6 }  align = centre
+				text = { name = "$what$_value" draw = face as = @text.head size = 21 width = fill align = centre fit = shrink least = 11 lines = 1 } }
+			button = { name = "increase_$what$_button" style = key_right width = @size.or_step height = fill }
+		}
+		row = { width = fill  justify = centre  gap = 4  block = { name = pips } }
+	}
+}
+
+template = {
+	name = "command"
+	params = { index }
+	use = { template = section index = "$index$" title = "OPENHOI_ORD_COMMAND"
+		body = { row = { width = fill  pad = { 9 10 11 10 }  gap = 12
+			use = { template = stepper what = stance pips = {
+				use = { template = stance_pip of = STAN_AGRESSIVE } use = { template = stance_pip of = STAN_DEFENSIVE } use = { template = stance_pip of = STAN_PASSIVE } } }
+			use = { template = stepper what = priority pips = {
+				use = { template = priority_pip of = 0 } use = { template = priority_pip of = 1 } use = { template = priority_pip of = 2 } use = { template = priority_pip of = 3 } use = { template = priority_pip of = 4 } } }
+		} }
+	}
+}
+
+template = {
+	name = "day_or_night"
+	row = { width = fill  height = @size.or_switch  gap = 5  align = centre
+		icon = { name = "daytime_icon" style = day_sign width = 28 height = 28 }
+		text = { name = "daytime_title" draw = face as = @text.nation lines = 1 margin = { 0 0 0 3 } }
+		text = { name = "daytime_icondesc" draw = face as = @text.nation width = fill lines = 1 }
+	}
+}
+
+template = {
+	name = "area_shape"
+	params = { key sign word }
+	stack = { width = fill  height = @size.or_shape
+		button = { name = "$key$" style = shape_key width = fill height = fill }
+		column = { width = fill  height = fill  align = centre  justify = centre  gap = 2  hit = none
+			rule = { style = shape_sign states_of = "$key$" layers = { sign = { file = "gfx/openhoi/signs/order/$sign$.png" } } width = 34 height = 26 hit = none
+				when = { of = "$key$" frame = 2 style = shape_sign_on } }
+			label = { text = "$word$" style = shape_word states_of = "$key$" width = fill hit = none when = { of = "$key$" frame = 2 style = shape_word_on } }
+		}
+	}
+}
+
+template = {
+	name = "area_slider"
+	params = { what }
+	row = { width = fill  height = @size.or_slide  gap = 10  align = centre
+		# Their word over their figure; the denser look has them in one line.
+		free = { width = @size.or_slide_word  height = fill
+			text = { name = "$what$_label" draw = face style = slide_word states_of = "$what$_slider" left = 0 top = 2 width = "100%" when = { density = compact top = 4 width = "52%" } }
+			text = { name = "$what$_value" draw = face style = slide_value states_of = "$what$_slider" left = 0 top = 17 width = "100%" when = { density = compact left = "52%" top = 2 width = "48%" align = right size = 13 } }
+		}
+		column = { width = fill  gap = 1
+			scrollbar = { name = "$what$_slider" style = slider_track fill = slide_fill thick = 6 inset = 0 width = fill height = @size.or_slide_bar thumb = { style = slide_thumb width = 14 } }
+			row = { width = fill  height = 5  pad = { 0 7 }  justify = between
+				rule = { style = grip_line width = 1 height = 5 } rule = { style = faint_rule width = 1 height = 3 } rule = { style = faint_rule width = 1 height = 3 } rule = { style = faint_rule width = 1 height = 3 } rule = { style = faint_rule width = 1 height = 3 } rule = { style = grip_line width = 1 height = 5 } rule = { style = faint_rule width = 1 height = 3 } rule = { style = faint_rule width = 1 height = 3 } rule = { style = faint_rule width = 1 height = 3 } rule = { style = faint_rule width = 1 height = 3 } rule = { style = grip_line width = 1 height = 5 }
+			}
+		}
+	}
+}
+
+template = {
+	name = "hours_key"
+	params = { what }
+	stack = { width = fill  height = fill
+		checkbox = { name = "$what$_checkbox" style = key_on width = fill height = fill }
+		text = { name = "$what$_title" draw = face style = key_on_words states_of = "$what$_checkbox" width = fill height = fill valign = centre hit = none }
+	}
+}
+
+template = {
+	name = "date_column"
+	params = { part word nth }
+	column = { width = fill
+		button = { name = "$part$_up" style = date_up width = fill height = @size.or_date_key when = { fact = { stands_at = land_mission_timewidget_start } height = "@size.or_date_key * 1.45" } }
+		column = { style = date_well  width = fill  height = @size.or_date_well  gap = 1  align = stretch  justify = centre  when = { fact = { stands_at = land_mission_timewidget_start } height = "@size.or_date_well * 1.45" }
+			label = { text = "$word$" style = date_word states_of = "$part$_up" width = fill }
+			label = { text = "[element:date.text|word:$nth$]" style = date_figure states_of = "$part$_up" width = fill }
+		}
+		button = { name = "$part$_down" style = date_down width = fill height = @size.or_date_key when = { fact = { stands_at = land_mission_timewidget_start } height = "@size.or_date_key * 1.45" } }
+	}
+}
+
+# ---- the windows -----------------------------------------------------------------------------------------------------
+
+animation = { name = order_in kind = together fade = { time = 0.26 ease = out_cubic } rise = { from = 26 time = 0.26 ease = out_cubic } }
+animation = { name = order_dropped kind = together fade = { time = 0.16 ease = in_cubic } rise = { to = 26 time = 0.16 ease = in_cubic } }
+# Given: the card pressed down like a stamp, then lifted off.
+animation = {
+	name = order_given
+	kind = sequence
+	scale = { from = 1 to = 0.982 time = 0.07 ease = out_quad }
+	together = { fade = { time = 0.17 ease = in_cubic } rise = { to = -26 time = 0.17 ease = in_cubic } }
+}
+
+window = {
+	name = "land_unit_order"
+	place = { left = "window:unit_panel.right + 12" top = @size.under_tabs width = @size.or_w height = @size.or_land_h keep = { 40 0 0 0 } }
+	move = { time = 0.26 ease = out_cubic }
+	grip = order_head  remember = orders
+	enter = order_in  leave = order_dropped
+	when = { fact = { accepted = yes } leave = order_given }
+	omit = { background }
+	column = { style = order_card  width = fill  height = fill  pad = { 4 12 0 12 }  gap = 8
+		use = { template = order_head kicker = "OPENHOI_ORD_KICK_LAND" }
+		column = { width = fill  height = "@size.row_order * 3 + @size.head + 26"  use = { template = missions } }
+		column = { width = fill  height = fill
+			use = { template = section height = fill index = "02" title = "OPENHOI_ORD_WHEN"
+				body = { column = { width = fill  height = fill  pad = { 14 10 8 10 }  align = centre  gap = 12
+					place = { name = "land_mission_timewidget_start" as = stack item = { width = fill height = fill } width = @size.or_date_land_w height = "(@size.or_date_key * 2 + @size.or_date_well) * 1.45" }
+					stack = { width = fill  height = 34
+						checkbox = { name = "sync_checkbox" style = switch_row width = fill height = fill }
+						text = { name = "sync_title" draw = face style = switch_words states_of = "sync_checkbox" width = fill height = fill margin = { 0 8 0 60 } valign = centre hit = none }
+					}
+					spacer = { }
+					use = { template = day_or_night }
+				} }
+			}
+		}
+		use = { template = order_foot }
+	}
+}
+
+window = {
+	name = "naval_unit_order"
+	place = { left = "window:unit_panel.right + 12" top = @size.under_tabs width = @size.or_w height = "min(@size.or_naval_h, screen.bottom - @size.under_tabs - 8)" keep = { 40 0 0 0 } }
+	move = { time = 0.26 ease = out_cubic }
+	grip = order_head  remember = orders
+	enter = order_in  leave = order_dropped
+	when = { fact = { accepted = yes } leave = order_given }
+	omit = { background }
+	column = { style = order_card  width = fill  height = fill  pad = { 4 12 0 12 }  gap = 8
+		use = { template = order_head kicker = "OPENHOI_ORD_KICK_NAVAL" }
+		column = { width = fill  height = fill  use = { template = missions } }
+		use = { template = command index = "02" }
+		use = { template = order_foot }
+	}
+}
+
+window = {
+	name = "air_unit_order"
+	place = { left = "window:unit_panel.right + 12" top = @size.under_tabs width = @size.or_air_w height = "min(@size.or_air_h, screen.bottom - @size.under_tabs - 8)" keep = { 40 0 0 0 } }
+	move = { time = 0.26 ease = out_cubic }
+	grip = order_head  remember = orders
+	enter = order_in  leave = order_dropped
+	when = { fact = { accepted = yes } leave = order_given }
+	omit = { background area_selection_title }
+	column = { style = order_card  width = fill  height = fill  pad = { 4 12 0 12 }  gap = 8
+		use = { template = order_head kicker = "OPENHOI_ORD_KICK_AIR" }
+		row = { width = fill  height = fill  gap = 8  align = stretch
+			column = { width = "@size.or_w - 24"  height = fill  use = { template = missions } }
+			column = { width = fill  height = fill  gap = 8
+				use = { template = section index = "02" title = "OPENHOI_ORD_AREA"
+					body = { column = { width = fill  pad = { 10 10 6 10 }  gap = 2
+						row = { width = fill  gap = 8  margin = { 0 0 4 0 }
+							use = { template = area_shape key = point_target_button sign = area_point word = "OPENHOI_ORD_POINT" }
+							use = { template = area_shape key = region_target_button sign = area_region word = "OPENHOI_ORD_REGION" }
+							use = { template = area_shape key = cone_target_button sign = area_cone word = "OPENHOI_ORD_CONE" }
+							use = { template = area_shape key = circle_target_button sign = area_circle word = "OPENHOI_ORD_CIRCLE" }
+						}
+						use = { template = area_slider what = range }
+						use = { template = area_slider what = angle }
+						use = { template = area_slider what = width }
+						text = { name = "second_target" draw = face as = @text.small colour = @colour.dim width = fill height = @size.or_hint fit = shrink least = 11 lines = 2 }
+					} }
+				}
+				use = { template = command index = "03" }
+				column = { width = fill  height = fill
+					use = { template = section height = fill index = "04" title = "OPENHOI_ORD_TIME"
+						body = { column = { width = fill  height = fill  pad = { 8 10 5 10 }  gap = 4
+							row = { width = fill  height = @size.or_hours  gap = 6
+								use = { template = hours_key what = day } use = { template = hours_key what = night } use = { template = hours_key what = both } }
+							stack = { width = fill  height = @size.or_switch
+								checkbox = { name = "continous_checkbox" style = switch_row width = fill height = fill }
+								text = { name = "continous_title" draw = face style = switch_words as = @text.label states_of = "continous_checkbox" width = fill height = fill margin = { 0 8 0 60 } valign = centre hit = none }
+							}
+							row = { width = fill  justify = between
+								column = { width = @size.or_date_w  gap = 3
+									text = { name = "from_label" draw = face as = @text.kicker spacing = 2.5 width = fill lines = 1 when = { of = "continous_checkbox" state = checked colour = @colour.off } }
+									place = { name = "mission_timewidget_start" as = stack item = { width = fill height = fill } width = fill height = "@size.or_date_key * 2 + @size.or_date_well" }
+								}
+								column = { width = @size.or_date_w  gap = 3
+									text = { name = "to_label" draw = face as = @text.kicker spacing = 2.5 width = fill lines = 1 when = { of = "continous_checkbox" state = checked colour = @colour.off } }
+									place = { name = "mission_timewidget_stop" as = stack item = { width = fill height = fill } width = fill height = "@size.or_date_key * 2 + @size.or_date_well" }
+								}
+							}
+							spacer = { }
+							use = { template = day_or_night }
+						} }
+					}
+				}
+			}
+		}
+		use = { template = order_foot }
+	}
+}
+
+window = {
+	name = "order_entry"
+	sample_width = 420
+	height = @size.row_order
+	enter = { kind = fade time = 0.16 delay = 0.07 each_row = 0.035 }
+	stack = { width = fill  height = fill  pad = { 0 0 2 0 }
+		checkbox = { name = "checkbox" style = mission_row width = fill height = fill tooltip = "[fact.about]" }
+		row = { width = fill  height = fill  pad = { 0 13 0 10 }  gap = 12  align = centre  hit = none
+			stack = { style = mission_well  width = @size.or_sign  height = @size.or_sign  hit = none
+				rule = { style = mission_sign states_of = "checkbox" layers = { sign = { file = "gfx/openhoi/signs/order/[fact.order].png" } } width = fill height = fill hit = none } }
+			column = { width = fill  gap = 0
+				text = { name = "name" draw = face style = mission_name states_of = "checkbox" width = fill hit = none }
+				label = { text = "[fact.about]" style = mission_about states_of = "checkbox" width = fill hit = none }
+			}
+			rule = { style = mission_tick states_of = "checkbox" width = 20 height = 20 hit = none }
+		}
+	}
+}
+
+window = {
+	name = "datewidget"
+	omit = { time_bg time_overlay }
+	sample_width = 200
+	stack = { width = fill
+		row = { width = fill  gap = 4
+			use = { template = date_column part = year word = "OPENHOI_ORD_YEAR" nth = 1 }
+			use = { template = date_column part = month word = "OPENHOI_ORD_MONTH" nth = 2 }
+			use = { template = date_column part = day word = "OPENHOI_ORD_DAY" nth = 3 }
+			use = { template = date_column part = hour word = "OPENHOI_ORD_HOUR" nth = 4 }
+		}
+		text = { name = "date" draw = face as = @text.small colour = "#00000000" width = fill height = 18 fit = clip lines = 1 hit = none }
+	}
+}
