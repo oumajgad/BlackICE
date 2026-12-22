@@ -1,7 +1,7 @@
 -- The politics screen's Minister Buildings: how far each kind of building the ministers place has come towards the next,
--- which ministers feed it, and whether the national focus doubles it. Drawn by interface/openhoi/scenes/bice_buildings.tscn
--- in the politics screen's scene, at its node BiceBuildings (OpenHOI3's docs/mechanics/nativepages.md, section 7). The
--- counters are the mod's, kept by its decisions and events: nothing here sets them.
+-- which ministers feed it, and whether the national focus doubles it. Its window is declared in interface/openhoi/ui/bice.ui
+-- and placed by the politics screen's (OpenHOI3's docs/mechanics/uilanguage.md, section 17.1). The counters are the mod's, kept
+-- by its decisions and events: nothing here sets them.
 
 local Bice = require('openhoi/bicescenes')
 
@@ -53,6 +53,26 @@ local function readCards()
 	return cards
 end
 
+-- What a building says under the pointer.
+local function tip(row)
+	local lines = { row.name, row.count .. ' / ' .. row.trigger .. '  (' .. math.floor(row.share * 100 + 0.5) .. '%)' }
+	if #row.ministers > 0 then
+		lines[#lines + 1] = ''
+		lines[#lines + 1] = '\167Y' .. Bice.Words('OPENHOI_BICE_FED_BY') .. '\167W'
+		for _, minister in ipairs(row.ministers) do
+			lines[#lines + 1] = '  ' .. minister
+		end
+	end
+	if row.doubled then
+		lines[#lines + 1] = ''
+		lines[#lines + 1] = '\167G' .. Bice.Words('OPENHOI_BICE_DOUBLED') .. '\167W'
+	end
+	return table.concat(lines, '\n')
+end
+
+-- How many columns the card has: the furthest building first, down each and on to the next.
+local COLUMNS = 3
+
 return {
 	title = 'OPENHOI_BICE_BUILDINGS',
 	window = 'openhoi_bice_buildings',
@@ -77,9 +97,25 @@ return {
 		for _, row in ipairs(answer.rows or {}) do
 			local key = tostring(row.key)
 			local card = known[CARDS[key] or ''] or { focus = '', ministers = {} }
-			rows[#rows + 1] = { key = key, name = tostring(row.name), count = math.max(0, math.floor(tonumber(row.count) or 0)),
-				trigger = tonumber(row.trigger) or 0, ministers = card.ministers, doubled = card.focus ~= '' and card.focus == active }
+			local count, trigger = math.max(0, math.floor(tonumber(row.count) or 0)), tonumber(row.trigger) or 0
+			rows[#rows + 1] = { place = #rows, key = key, name = tostring(row.name), count = count, trigger = trigger,
+				share = math.min(1, count / math.max(1, trigger)), ministers = card.ministers, doubled = card.focus ~= '' and card.focus == active }
 		end
-		return { rows = rows }
+		table.sort(rows, function(a, b)
+			if a.share ~= b.share then
+				return a.share > b.share
+			end
+			return a.place < b.place
+		end)
+		local columns = {}
+		local deep = math.ceil(#rows / COLUMNS)
+		for i, row in ipairs(rows) do
+			local nth = math.floor((i - 1) / deep) + 1
+			columns[nth] = columns[nth] or { rows = {} }
+			local column = columns[nth].rows
+			column[#column + 1] = { key = row.key, name = row.name, figure = row.count .. '/' .. row.trigger, share = row.share,
+				near = row.share >= 0.9, doubled = row.doubled, tip = tip(row) }
+		end
+		return { columns = columns }
 	end,
 }

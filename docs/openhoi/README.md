@@ -823,7 +823,7 @@ in no province. Not carried over: the Auto boxes.
 - **The tutorial, and the welcome.** In an enhanced game the help that the original shows as a chain of events - the
   Introduction/Help events of `events/IntroduceFeatures.txt`, 59999 and 59998 and the topics they open - is a window
   of its own: `script/openhoi/windows/bice/tutorial.lua` reads each topic's text (its event's `EVTDESC`) and picture,
-  its title by `OPENHOI_BICE_TUT_<id>` of `localisation/openhoi/bice.csv`, and `interface/openhoi/scenes/bice_tutorial.tscn`
+  its title by `OPENHOI_BICE_TUT_<id>` of `localisation/openhoi/bice.csv`, and `interface/openhoi/ui/bice_pages.ui`
   draws them - the topics down the left, the chosen one at the right with its picture; Escape or the close key shuts
   it. It is opened by the tutorial key (a mortarboard) at the right end of BlackICE's readouts on the top bar's rail.
   A new game greets the player with `events/openhoi_welcome.txt` (59990, triggered only; its picture
