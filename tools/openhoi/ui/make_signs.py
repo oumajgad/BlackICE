@@ -327,6 +327,10 @@ ORDER = {
 }
 
 
+# The way of an attack, twice as large as a battle's marker draws it.
+SIGNS['battle_way'] = ((36, 22), lines([[(4, 18), (18, 4), (32, 18)]], 5))
+
+
 def main():
     out = os.path.join(sys.argv[1], 'gfx/openhoi/signs')
     os.makedirs(os.path.join(out, 'unit'), exist_ok=True)

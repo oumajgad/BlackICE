@@ -1,0 +1,68 @@
+# What stands on the map, drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 11.7): a battle on land the player has a part
+# in. An iron plate with the two sides' flags, the attacker's at the left, his share between them; under them the course of the
+# battle, the player's side in white and the other's in red; a light along its top and about it for how it goes for the player,
+# which swells while it goes badly; and outside the plate the way the attack goes. The engine keeps it on its place.
+
+masks = { "gfx/openhoi/signs/battle_way.png" }
+
+style = {
+	name = "battle_plate"
+	shape = { cut = { upper_left = 7 lower_right = 7 } }
+	layers = {
+		glow = { kind = glow reach = 12 colour = "alpha(@colour.battle_even, 0.34)" }
+		under = { kind = shadow offset = { 2 3 } colour = "#00000073" }
+		body = { kind = fill colour = "#131417F0" }
+		edge = { kind = line side = all width = 1 colour = "#5C5E69" }
+		light = { kind = line side = top width = 2 colour = @colour.battle_even }
+	}
+	when = { data = "good" glow = { colour = "alpha(@colour.battle_good, 0.34)" } light = { colour = @colour.battle_good } }
+	when = { data = "bad" glow = { colour = "alpha(@colour.battle_bad, 0.34)" } light = { colour = @colour.battle_bad } }
+}
+# The light that swells while it goes badly, and the one a marker comes up in.
+style = {
+	name = "battle_alarm"
+	shape = { cut = { upper_left = 7 lower_right = 7 } }
+	layers = { alarm = { kind = glow reach = 12 colour = "alpha(@colour.battle_bad, 0.38)" } }
+}
+style = {
+	name = "battle_flare"
+	shape = { cut = { upper_left = 7 lower_right = 7 } }
+	layers = { flare = { kind = glow reach = 12 colour = "alpha(@colour.battle_even, 0.8)" alpha = 0 } }
+	when = { data = "good" flare = { colour = "alpha(@colour.battle_good, 0.8)" } }
+	when = { data = "bad" flare = { colour = "alpha(@colour.battle_bad, 0.8)" } }
+}
+style = {
+	name = "battle_way"
+	layers = { way = { kind = picture file = "gfx/openhoi/signs/battle_way.png" fit = contain pad = { 0 25 57 25 } tint = "alpha(@colour.battle_even, 0.85)" } }
+	when = { data = "good" way = { tint = "alpha(@colour.battle_good, 0.85)" } }
+	when = { data = "bad" way = { tint = "alpha(@colour.battle_bad, 0.85)" } }
+}
+style = {
+	name = "battle_attacker"
+	layers = {
+		none = { kind = fill colour = "#333338" }
+		flag = { kind = picture file = "[data.attacker_flag]" }
+		edge = { kind = line side = all width = 1 colour = "#00000099" }
+	}
+}
+style = { name = "battle_defender" parent = "battle_attacker" layers = { flag = { kind = picture file = "[data.defender_flag]" } } }
+
+marker = {
+	name = "openhoi_battle_marker"
+	reach = 30
+	enter = { together = { scale = { from = 0.6 to = 1 time = 0.35 ease = out_cubic } fade = { time = 0.35 ease = out_cubic } } }
+	free = {
+		width = 92
+		height = 34
+		picture = { style = battle_way at = { 12 -17 } size = { 68 68 } turn = "[data.turn]" }
+		spacer = { style = battle_flare over = yes at = { 0 0 } size = { 92 34 } animate = { on = shown kind = fade layer = flare from = 1 to = 0 time = 0.9 } }
+		spacer = { style = battle_alarm over = yes at = { 0 0 } size = { 92 34 } when = { data = "bad" } animate = { kind = pulse layer = alarm from = 0 to = 1 time = 1.5 } }
+		spacer = { style = battle_plate over = yes at = { 0 0 } size = { 92 34 } }
+		spacer = { style = battle_attacker over = yes at = { 6 6 } size = { 24 16 } }
+		spacer = { style = battle_defender over = yes at = { 62 6 } size = { 24 16 } }
+		label = { text = "[data.percent]%" as = @text.small_figure colour = "#C7CCD6" align = centre valign = centre over = yes at = { 22 3 } size = { 48 22 } lines = 1 fit = overflow sample = "100%"
+			animate = { on = shown kind = flash colour = "#FFFFFF" time = 0.9 } }
+		meter = { value = "[data.share]" over = yes at = { 6 26 } size = { 80 3 } tip = "#000000CC" tip_past = 1 colours = { "#D1D6E0" "#DB3324" }
+			when = { data = "defends" colours = { "#DB3324" "#D1D6E0" } } }
+	}
+}
