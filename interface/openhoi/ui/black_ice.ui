@@ -18,6 +18,7 @@ theme = {
 			event = "#0D0E0FFC"  event_under = "#0F1011FC"  event_fog = "#0F0F11"  text_well = "#030304BF"  option = "#161619FA"
 			unseen = "#565659"     # what a colour too dark for a well is lightened towards
 			attacker = "#ED6B29"  defender = "#70B361"     # a battle's two sides
+			battle_good = "#75CC66"  battle_even = "#F2B842"  battle_bad = "#F23321"     # how a battle on the map goes for the player
 			tile = "#121214EB"     # a card on a page's well
 			# A unit's kind, by the frame its pictures have: a division, a corps, an army, an army group, a theatre, a fleet, an air unit.
 			kind_1 = "#99A85C"  kind_2 = "#859EB8"  kind_3 = "#E0A342"  kind_4 = "#ED7833"  kind_5 = "#A875DB"  kind_6 = "#548CE6"  kind_7 = "#52C7DB"
@@ -92,9 +93,11 @@ theme = {
 			effects_w = 900 effects_tab = 220 effects_search = 300 effect_tile = 88 effect_name = 196 effect_side = 132 row_effect = 106
 			goto_w = 340 goto_h = 452 goto_field = 42 goto_key = 38 row_place = 34
 			# The headquarters a unit may be put under: the card, its head, a row; the victory conditions: the sheet, a faction's tally, a condition.
-			hq_w = 450 hq_head = 52 row_hq = 54 aim_w = 800 aim_side = 84 aim_met = 112 row_aim = 41 }
+			hq_w = 450 hq_head = 52 row_hq = 54 aim_w = 800 aim_side = 84 aim_met = 112 row_aim = 41
+			# The end of the game: the country's shield, a member's flag, the points' line, the way out, between the columns.
+			end_shield = 84 end_member = 42 end_points = 62 end_exit = 54 end_gap = 38 row_end = 30 }
 		# origo: where the triangle's own point stands in it, half a marker taken off; origo_spread a file's pixel there, in units.
-		number = { origo_spread = 1 minister_effects = 5 head_spacing = 1.5 tab_columns = 2 continent_columns = 2 build_figure = 12 ic_figure = 45 ai_figure = 19 pv_figure = 19 order_title = 32 aim_figure = 24 desk_title = 24 desk_tab = 12 effect_name = 19 effect_name_line = 22 order_accept = 24 opt_title = 72 opt_tab = 24 opt_apply = 26 help_line = 18 help_value = 16 help_minister = 19 help_cards = 4 tut_title = 30 tut_leading = 38 }
+		number = { origo_spread = 1 minister_effects = 5 head_spacing = 1.5 tab_columns = 2 continent_columns = 2 build_figure = 12 ic_figure = 45 ai_figure = 19 pv_figure = 19 order_title = 32 aim_figure = 24 desk_title = 24 desk_tab = 12 effect_name = 19 effect_name_line = 22 order_accept = 24 opt_title = 72 opt_tab = 24 opt_apply = 26 help_line = 18 help_value = 16 help_minister = 19 help_cards = 4 tut_title = 30 tut_leading = 38 end_country = 56 end_result = 28 end_side = 34 end_points = 48 }
 		font = {
 			stencil = { file = "gfx/fonts/bi_menu_foot.ttf" }
 			mono = { file = "gfx/fonts/bi_mono.ttf" }
@@ -211,11 +214,12 @@ density = {
 			effects_w = 760 effects_tab = 190 effects_search = 250 effect_tile = 74 effect_name = 170 effect_side = 112 row_effect = 92
 			goto_w = 300 goto_h = 380 goto_field = 36 goto_key = 34 row_place = 30
 			hq_w = 390 hq_head = 46 row_hq = 48 aim_w = 680 aim_side = 72 aim_met = 84 row_aim = 35
+			end_shield = 56 end_member = 32 end_points = 46 end_exit = 44 end_gap = 18 row_end = 25
 			opt_slab = 800 opt_left = 90 opt_right = 66 opt_top = 52 opt_foot = 36 opt_gap = 14 opt_tabs = 20 opt_tab = 134 opt_row = 40 opt_set = 220 opt_apply = 180
 			mp_slab = 620 mp_key = 270 mp_key_h = 36 mp_gap = 10 mp_list = 84
 			focus_tile = 54 bice_figure = 60 bice_puppet = 170 help_names = 206 help_line = 23 tut_w = 1160 tut_topics = 270 tut_picture_w = 330 tut_picture_h = 176
 		}
-		number = { origo_spread = 0.75 minister_effects = 5 head_spacing = 0.3 tab_columns = 2 continent_columns = 3 build_figure = 11 ic_figure = 38 ai_figure = 17 pv_figure = 16 order_title = 24 aim_figure = 18 desk_title = 20 desk_tab = 11 effect_name = 17 effect_name_line = 20 order_accept = 20 opt_title = 52 opt_tab = 21 opt_apply = 22 help_line = 16 help_value = 14 help_minister = 17 help_cards = 3 tut_title = 24 tut_leading = 30 }
+		number = { origo_spread = 0.75 minister_effects = 5 head_spacing = 0.3 tab_columns = 2 continent_columns = 3 build_figure = 11 ic_figure = 38 ai_figure = 17 pv_figure = 16 order_title = 24 aim_figure = 18 desk_title = 20 desk_tab = 11 effect_name = 17 effect_name_line = 20 order_accept = 20 opt_title = 52 opt_tab = 21 opt_apply = 22 help_line = 16 help_value = 14 help_minister = 17 help_cards = 3 tut_title = 24 tut_leading = 30 end_country = 38 end_result = 22 end_side = 25 end_points = 34 }
 		text = { page = { size = 32 } section = { size = 17 } nation = { size = 15 } nation_title = { size = 32 } row = { size = 17 }
 			body = { size = 16 } act = { size = 15 } tile = { size = 17 } badge = { size = 16 } badge_down = { size = 11 } chip = { spacing = 0 }
 			stock = { size = 13 } nation_name = { size = 28 } date = { size = 12 } tab = { size = 19 }
