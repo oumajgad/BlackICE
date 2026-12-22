@@ -265,10 +265,70 @@ SIGNS = {
 }
 
 
+# ---- the orders' windows: a mission's sign by the game's name of it, an area's shape, the day and the night ----
+
+def mission(polygons=(), strokes=(), boxes=(), rings=()):
+    return centred((28, 28), polygons, strokes, boxes, rings)
+
+
+def ring(r, width, a=0, b=2 * math.pi, y=0):
+    return (arc(0, y, r, a, b, 28), width)
+
+
+def box(x, y, w, h, width):
+    return ([(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)], width)
+
+
+ARROW = [([(-11, 0), (9, 0)], 2.5), ([(3, -7), (11, 0), (3, 7)], 2.5)]
+TO_BASE = mission(strokes=ARROW, boxes=[(-12, 8, 24, 2)])
+RESERVE = mission(boxes=[(-7, -8, 4, 16), (3, -8, 4, 16)])
+SIGHT = mission(strokes=[ring(9, 2)] + [([(x * 5, y * 5), (x * 13, y * 13)], 2) for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))])
+SHIELD = mission(strokes=[([(0, -11), (10, -6), (8, 5), (0, 11), (-8, 5), (-10, -6), (0, -11)], 2)])
+RAID = mission(strokes=[([(-9, -10), (9, 0)], 2), ([(9, -10), (-9, 0)], 2)], boxes=[(-12 + i * 9, 2, 6, 5) for i in range(3)])
+CARGO = mission(strokes=[box(-9, -6, 18, 14, 2), ([(-9, -1), (9, -1)], 1.5)])
+# A bomb falling on its target, which the mission's name says.
+STRIKE = mission(rings=[(0, -3, 4.5, 0)], strokes=[([(-12, 10), (12, 10)], 2), ([(-3, -9), (0, -13), (3, -9)], 2),
+                                                   ([(-4, 5), (-7, 7)], 1.5), ([(4, 5), (7, 7)], 1.5)])
+ORDER = {
+    'MOVE_ORDER': mission(strokes=ARROW),
+    'SUPPORT_ATTACK': mission(strokes=[([(-12, 0), (4, 0)], 2.5), ([(-2, -6), (5, 0), (-2, 6)], 2.5), ([(10, -10), (10, 10)], 3)]),
+    'ORDER_STRATEGIC_REDEPLOYMENT': mission(strokes=[([(-12, y), (12, y)], 1.5) for y in (-5, 5)]
+                                            + [([(-10 + i * 5, -8), (-10 + i * 5, 8)], 1.5) for i in range(5)]),
+    'ORDER_REBASE': TO_BASE, 'ORDER_AIR_REBASE': TO_BASE, 'REBASE_TO_CAG_MISSION': TO_BASE,
+    'ORDER_RESERVE': RESERVE, 'ORDER_AIR_RESERVE': RESERVE,
+    'ORDER_PATROL': mission(rings=[(0, 0, 2.5, 0)], strokes=[(arc(0, 0, 10, i * math.pi / 4, i * math.pi / 4 + math.pi / 8, 4), 2)
+                                                            for i in range(8)]),
+    'ORDER_INTERCEPT': SIGHT, 'INTERCEPT': SIGHT,
+    'ORDER_SORTIE': mission(strokes=[([(-6, -10), (-12, -10), (-12, 10), (-6, 10)], 2), ([(-6, 0), (10, 0)], 2.5),
+                                     ([(4, -6), (11, 0), (4, 6)], 2.5)]),
+    'ORDER_CONVOY_ESCORT': SHIELD, 'ORDER_CONVOY_ESCORT_NTYPE': SHIELD, 'CAG_DUTY': SHIELD,
+    'ORDER_CONVOY_RAID': RAID, 'ORDER_AIR_CONVOY_RAID': RAID,
+    'ORDER_TRANSPORT': CARGO, 'TRANS_SUP_MISSION': CARGO,
+    'ORDER_INVADE': mission(strokes=[([(-12, 8), (12, 8)], 2), ([(0, -11), (0, 4)], 2.5), ([(-6, -2), (0, 5), (6, -2)], 2.5)]),
+    'PARADROP_MISSION': mission(strokes=[ring(11, 2, math.pi, 2 * math.pi, -2), ([(-11, -2), (0, 10)], 1.5), ([(11, -2), (0, 10)], 1.5)]),
+    'AIRSUP': mission(strokes=[([(-12, 2), (0, -8), (12, 2)], 2.5), ([(-12, 10), (0, 0), (12, 10)], 2.5)]),
+    'NUKE_MISSION': mission(rings=[(0, 0, 3, 0)], polygons=[[(math.cos(-math.pi / 2 + i * 2 * math.pi / 3 + t) * r,
+                                                              math.sin(-math.pi / 2 + i * 2 * math.pi / 3 + t) * r)
+                                                             for t, r in ((-0.5, 5), (-0.5, 12), (0.5, 12), (0.5, 5))] for i in range(3)]),
+    'STRAT_BOMB': STRIKE, 'LOG_BOMB': STRIKE, 'AIRFIELD_BOMB': STRIKE, 'INSTALLATION_BOMB': STRIKE, 'GROUNDATTACK_BOMB': STRIKE,
+    'INTERDICT_BOMB': STRIKE, 'PORTSTRIKE_BOMB': STRIKE, 'NAVALSTRIKE_BOMB': STRIKE,
+    'area_point': mission(rings=[(0, 0, 3, 0)], strokes=[ring(10, 2)]),
+    'area_region': centred((34, 28), rings=[(0, 0, 2.5, 0)],
+                           strokes=[([(math.cos(i * math.pi / 3) * 15, math.sin(i * math.pi / 3) * 11) for i in range(7)], 2)]),
+    'area_cone': centred((34, 28), rings=[(-14, 8, 3, 0)], strokes=[([(-14, 8), (13, -10), (15, 4), (-14, 8)], 2)]),
+    'area_circle': mission(rings=[(0, 0, 2.5, 0)], strokes=[ring(12.5, 2), ([(0, 0), (12.5, 0)], 1.5)]),
+    'day': mission(rings=[(0, 0, 6.5, 0)], strokes=[([(math.cos(i * math.pi / 4) * 9, math.sin(i * math.pi / 4) * 9),
+                                                     (math.cos(i * math.pi / 4) * 12.5, math.sin(i * math.pi / 4) * 12.5)], 2) for i in range(8)]),
+    'night': mission(polygons=[arc(0, 0, 9.5, math.pi * 0.02, math.pi * 1.48, 40) + arc(5, -3.5, 8, math.pi * 1.18, math.pi * 0.32, 30)]),
+}
+
+
 def main():
     out = os.path.join(sys.argv[1], 'gfx/openhoi/signs')
     os.makedirs(os.path.join(out, 'unit'), exist_ok=True)
+    os.makedirs(os.path.join(out, 'order'), exist_ok=True)
     SIGNS.update(UNIT)
+    SIGNS.update({'order/' + name: made for name, made in ORDER.items()})
     for name, (size, draw) in SIGNS.items():
         sign(size, draw).save(os.path.join(out, name + '.png'))
     print('wrote', len(SIGNS), 'signs')

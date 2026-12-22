@@ -17,7 +17,7 @@ The scenes not written here are their own source and are edited as they are: `ma
 
 Python 3, nothing else. From the mod's root:
 
-    python3 tools/openhoi/ui/make_orders_scenes.py .
+    python3 tools/openhoi/ui/make_stats_scenes.py .
 
 Every `make_*_scenes.py` and `make_loading_scene.py` takes the mod's root. `make_lobby_rows.py`
 takes the scenes' folder instead (`interface/openhoi/scenes`).
@@ -29,7 +29,7 @@ copy of.
 
 ## Checking a script before a game
 
-    GODOT=/path/to/Godot_v4.7 bash tools/openhoi/ui/check.sh make_orders_scenes
+    GODOT=/path/to/Godot_v4.7 bash tools/openhoi/ui/check.sh make_stats_scenes
 
 writes the script's GDScript out and has Godot check it, headless; it prints nothing when it parses. Godot is taken from
 `$GODOT`, else `godot` on the PATH.
