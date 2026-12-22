@@ -1,0 +1,200 @@
+# The game menu (interface/menubar.gui's window menu), up over a stopped game: its five entries and the way back on the options'
+# slab (options.ui), the save dialog and the message settings each on a slab of its own, all over one veil. The options opened from it
+# stand on the same slab, Resign and Quit ask by the dialogs (dialogs.ui). Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# An entry: a word in stencil beside its number, lit from the left and drawn towards you while it is pointed at.
+style = {
+	name = "game_entry"
+	pad = { 0 16 0 58 }
+	text = { as = @text.title size = @number.gm_entry spacing = 2 colour = @colour.rest align = left fit = shrink least = 18 lines = 1 }
+	layers = {
+		lamp = { kind = fill gradient = { from = "alpha(@colour.lit, 0)" to = "alpha(@colour.lit, 0)" angle = 90 } }
+		mark = { kind = bar side = left width = 3 inset = 0 ends = 8 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { shift = { 8 0 } text = { colour = @colour.white } lamp = { gradient = { from = "alpha(@colour.lit, 0.2)" to = "alpha(@colour.lit, 0)" angle = 90 } } mark = { colour = @colour.lit } }
+	held = { shift = { 4 0 } }
+	disabled = { text = { colour = @colour.off } }
+	transition = @motion.state
+}
+style = { name = "game_entry_number" text = { as = @text.index spacing = 2 colour = @colour.dim align = left valign = centre lines = 1 } hover = { shift = { 8 0 } text = { colour = @colour.lit } } transition = @motion.state }
+
+# A saved game: lit red while it is the one chosen.
+style = { name = "save_row" parent = "game_row" text = { as = @text.nation size = 18 } }
+
+# A kind of message: a word, a red bar drawn out under the one listed.
+style = {
+	name = "message_tab"
+	pad = { 0 0 9 0 }
+	text = { as = @text.title size = @number.opt_tab spacing = 2 colour = @colour.dim align = left lines = 1 }
+	layers = { foot = { kind = line side = bottom width = 3 length = 35% colour = "alpha(@colour.lit, 0)" } }
+	hover = { text = { colour = @colour.white } foot = { length = 61% colour = "alpha(@colour.lit, 0.4)" } }
+	checked = { text = { colour = @colour.white } foot = { length = 100% colour = @colour.lit } }
+	transition = @motion.state
+}
+style = {
+	name = "message_words"
+	text = { as = @text.nation fit = shrink least = 12 lines = 1 }
+	hover = { text = { colour = @colour.white } }
+	transition = @motion.state
+}
+
+# A setting's switch: the game ticks it where the setting is off.
+style = {
+	name = "message_switch"
+	parent = "switch"
+	layers = { track = { colour = "#330D0AF2" } knob = { side = right colour = @colour.lit } }
+	checked = { track = { colour = @colour.slot } knob = { side = left colour = @colour.off } }
+}
+
+# ---- what they share -------------------------------------------------------------------------------------------------
+
+# A page of the menu: its slab, the shade beside it, its heading, what it holds and the keys at its foot.
+template = {
+	name = "game_slab"
+	params = { wide title }
+	stack = { width = fill  height = fill
+		column = { style = menu_shade  width = "80%"  height = fill  hit = none }
+		column = { style = menu_slab  width = $wide$  height = fill  pad = { @size.opt_top @size.gm_right @size.opt_foot @size.opt_left }
+			use = { template = menu_title title = "$title$" under = { block = { name = note } } }
+			spacer = { height = @size.opt_tabs }
+			column = { width = fill  height = fill  block = { name = rest } }
+			row = { width = fill  height = 46  gap = 42  align = centre  margin = { @size.opt_gap 0 0 0 }  block = { name = keys } }
+		}
+	}
+}
+template = { name = "game_note" params = { words } label = { text = "$words$" as = @text.kicker size = 12 spacing = 3 lines = 1 } }
+
+# An entry, coming in from the left after those over it.
+template = {
+	name = "game_entry"
+	params = { nth key after }
+	stack = { width = fill  height = @size.gm_entry  pad = { 2 0 }
+		animate = { on = shown delay = $after$ together = { fade = { time = 0.36 ease = out_cubic } slide = { from = -56 time = 0.36 ease = out_cubic } } }
+		button = { name = "menu_$key$_button" style = game_entry width = fill height = fill }
+		label = { text = "0$nth$" style = game_entry_number states_of = "menu_$key$_button" width = 40 height = fill margin = { 0 0 0 16 } hit = none }
+	}
+}
+
+# ---- the menu --------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "menu"
+	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
+	veil = { covers = screen dark = 0.55 blur = 14 }
+	enter = { fade = { time = 0.3 ease = out_cubic } }  leave = menu_out
+	omit = { bi_veil menu }
+	stack = { width = fill  height = fill
+		window = { name = "menu_panel" width = fill height = fill }
+		window = { name = "menu_save" width = fill height = fill over = yes }
+		window = { name = "menu_message_settings" width = fill height = fill over = yes }
+	}
+}
+
+window = {
+	name = "menu_panel"
+	enter = menu_in  leave = menu_out
+	omit = { bi_title }
+	use = { template = game_slab wide = @size.gm_panel title = "OPENHOI_GAME_MENU"
+		note = { use = { template = game_note words = "OPENHOI_GAME_MENU_PAUSED" when = { fact = { paused = yes } } } }
+		rest = {
+			use = { template = game_entry nth = 1 key = save after = 0.05 }
+			use = { template = game_entry nth = 2 key = options after = 0.095 }
+			use = { template = game_entry nth = 3 key = resign after = 0.14 }
+			use = { template = game_entry nth = 4 key = message after = 0.185 }
+			use = { template = game_entry nth = 5 key = quit after = 0.23 }
+		}
+		keys = { use = { template = menu_back key = "menu_close_button" } }
+	}
+}
+
+# ---- saving ----------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "menu_save"
+	enter = menu_in  leave = menu_out
+	omit = { bi_title filename_label }
+	use = { template = game_slab wide = @size.gm_save title = "MENU_BAR_SAVE_GAME"
+		note = { use = { template = game_note words = "OPENHOI_GAME_MENU" } }
+		rest = {
+			use = { template = menu_head index = "01" words = "OPENHOI_GAME_MENU_SAVES" }
+			stack = { style = mp_well  width = fill  height = fill  margin = { 12 0 24 0 }  pad = 8
+				list = { name = "games" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 4 gap = 6 } } }
+			use = { template = menu_head index = "02" words = "MENU_BAR_SAVE_GAME_FILENAME" }
+			stack = { style = option_field  width = fill  height = 42  margin = { 12 0 0 0 }
+				edit = { name = "game_name" style = typed draw = both width = fill height = fill margin = { 0 0 0 8 } } }
+		}
+		keys = {
+			button = { name = "save" style = menu_apply width = @size.opt_apply height = 46 }
+			use = { template = menu_back key = "cancel" }
+		}
+	}
+}
+
+window = {
+	name = "save_game_entry"
+	sample_width = 600
+	height = @size.gm_save_row
+	checkbox = { name = "game" sample = "United_Kingdom1936_01_01_00" style = save_row width = fill height = "@size.gm_save_row - 3" }
+}
+
+# ---- which messages are told, and how --------------------------------------------------------------------------------
+
+template = { name = "message_tab" params = { kind words } checkbox = { name = "messagecat_$kind$" style = message_tab text = "MESSAGESETTINGS_$words$" height = 40 } }
+template = { name = "message_column" params = { words } label = { text = "$words$" as = @text.kicker width = @size.gm_col align = centre lines = 1 fit = shrink least = 8 } }
+template = {
+	name = "message_switch"
+	params = { kind }
+	column = { width = @size.gm_col  align = centre
+		checkbox = { name = "messageicon_$kind$" style = message_switch width = 40 height = 16 hit = { grow = 8 } }
+	}
+}
+
+window = {
+	name = "menu_message_settings"
+	enter = menu_in  leave = menu_out
+	omit = { messagesettings_bg messagesettings_label messagecat_text_all messagecat_text_combat messagecat_text_diplomacy messagecat_text_units messagecat_text_provinces messagecat_text_events messagecat_text_other }
+	use = { template = game_slab wide = @size.gm_messages title = "OPENHOI_GAME_MENU_MESSAGES"
+		note = { use = { template = game_note words = "OPENHOI_GAME_MENU" } }
+		rest = {
+			row = { width = fill  gap = @size.gm_tab_gap
+				use = { template = message_tab kind = all words = ALL }
+				use = { template = message_tab kind = combat words = COMBAT }
+				use = { template = message_tab kind = diplomacy words = DIPLOMACY }
+				use = { template = message_tab kind = units words = UNITS }
+				use = { template = message_tab kind = provinces words = PROVINCES }
+				use = { template = message_tab kind = events words = EVENTS }
+				use = { template = message_tab kind = others words = OTHER }
+			}
+			rule = { style = faint_rule width = fill height = 1 }
+			row = { width = fill  height = 30  align = centre  justify = end  pad = { 0 10 0 0 }
+				use = { template = message_column words = "OPENHOI_GAME_MENU_PAUSE" }
+				use = { template = message_column words = "OPENHOI_GAME_MENU_LOG" }
+				use = { template = message_column words = "OPENHOI_GAME_MENU_POPUP" }
+				use = { template = message_column words = "OPENHOI_GAME_MENU_MAP" }
+			}
+			list = { name = "settings" draw = own width = fill height = fill least_height = 160 scroll = glide rail = { style = rail thumb = rail_thumb width = 4 gap = 6 } }
+		}
+		keys = {
+			button = { name = "reset" style = mp_key width = @size.gm_reset height = 46 }
+			use = { template = menu_back key = "close" }
+		}
+	}
+}
+
+window = {
+	name = "message_entry"
+	sample_width = 1136
+	height = @size.gm_row
+	omit = { message }
+	stack = { width = fill  height = fill  pad = { 1 0 2 0 }
+		row = { name = "message_strip"  style = option_strip  width = fill  height = fill  pad = { 0 0 0 14 }  align = centre
+			text = { name = "text" sample = "When another nation replaces a government in exile with their puppet." draw = face style = message_words states_of = "message_strip" width = fill hit = none }
+			use = { template = message_switch kind = pause }
+			use = { template = message_switch kind = log }
+			use = { template = message_switch kind = dialog }
+			use = { template = message_switch kind = map }
+		}
+	}
+}
