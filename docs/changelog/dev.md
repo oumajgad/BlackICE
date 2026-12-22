@@ -5,6 +5,12 @@ line is added to it, is in [README.md](README.md).
 
 ## [dev] - Unreleased
 
+### Changed
+
+#### Events/Decisions
+
+- The "Haiti joins the Allies" event has its own "Haiti joins the Allies!" picture, like the other countries joining, in place of the joke one
+
 ### Fixed
 
 - The German recon battalion "Aufklärungs-Abteilung 11" sent to Finland for Barbarossa no longer shows a garbled name
