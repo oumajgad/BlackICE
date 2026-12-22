@@ -354,8 +354,14 @@ folder — Inno merges the uninstall logs.
 The mod folders themselves are versioned (`tfh\mod\BlackICE 15.0`), so without
 help an old release would sit there costing ~2.4 GB with nothing in the UI
 pointing at it. `oldversions.iss` finds them, shows what each one takes, and
-offers to remove them, ticked by default. That page is skipped when there is
-nothing to remove.
+offers to remove them. They are **unticked by default**, because a folder is
+deleted outright, and the ones ticked are listed again on the "Ready to install"
+page. The page says "other versions", since a newer one is listed too, and it is
+skipped when there is nothing to remove.
+
+The scan runs on leaving the game folder page, as do the folder check and the
+Steam warning, so `DisableDirPage=no` has to stay. Inno's default is `auto`, which
+skips that page once an earlier install is found, and all three with it.
 
 Removal happens **after** the new version is installed, so a failed install
 never costs anyone the version they already had, and the scan excludes the
@@ -379,7 +385,7 @@ the last point at which the uninstall can still be called off:
 
 Only `BlackICE ` followed by a **digit**. `BlackICE 15.0` yes, `BlackICE GitHub`
 no — that last one is a working copy someone develops against, and offering it
-for deletion ticked by default would be a disaster. Anything else sharing the
+for deletion would be a disaster. Anything else sharing the
 folder, such as `HoI3PosEd release`, is likewise untouched.
 
 Junctions and symlinks are skipped outright: deleting through one would reach
