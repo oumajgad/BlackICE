@@ -10,6 +10,7 @@ line is added to it, is in [README.md](README.md).
 #### Events/Decisions
 
 - The "Haiti joins the Allies" event has its own "Haiti joins the Allies!" picture, like the other countries joining, in place of the joke one
+- With Japan played by a human, Communist China now gets cores on Manchukuo and Mengjiang alongside Nationalist China
 
 ### Fixed
 
