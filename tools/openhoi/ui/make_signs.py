@@ -68,7 +68,20 @@ def moving(out):
     return draw
 
 
+def lock(d, k):
+    d.arc([5 * k, 1.5 * k, 19 * k, 17 * k], 180, 360, fill=255, width=int(3 * k))
+    d.rectangle([5 * k, 9 * k, 8 * k, 13 * k], fill=255)
+    d.rectangle([16 * k, 9 * k, 19 * k, 13 * k], fill=255)
+    d.rectangle([2 * k, 12.5 * k, 22 * k, 26 * k], fill=255)
+
+
 SIGNS = {
+    'lock': ((24, 28), lock),
+    'tick': ((30, 24), lines([[(4, 13), (11, 20), (26, 4)]], 4)),
+    'to_top': ((18, 16), lines([[(3, 2.5), (15, 2.5)], [(3, 13), (9, 7), (15, 13)]], 2)),
+    'to_bottom': ((18, 16), lines([[(3, 13.5), (15, 13.5)], [(3, 3), (9, 9), (15, 3)]], 2)),
+    'one_up': ((18, 16), lines([[(3, 11), (9, 5), (15, 11)]], 2)),
+    'one_down': ((18, 16), lines([[(3, 5), (9, 11), (15, 5)]], 2)),
     'card_out': ((26, 18), moving(True)),
     'card_in': ((26, 18), moving(False)),
     'cards_behind': ((26, 20), cards(False)),

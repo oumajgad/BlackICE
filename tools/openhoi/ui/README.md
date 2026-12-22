@@ -40,7 +40,7 @@ writes the script's GDScript out and has Godot check it, headless; it prints not
 | --- | --- |
 | `scene_kit.py` | the look's colours and the helpers every scene draws with: fonts, keys, plates, cards, rails, text that fits |
 | `scene_faces.py` | writing a scene: its header, the nodes the engine fills, the words |
-| `make_*_scenes.py` | one per screen or family of windows: four of the six country screens, units, battles, provinces, dialogs, the lobby's panels, the options |
+| `make_*_scenes.py` | one per screen or family of windows: one of the six country screens - production -, units, battles, provinces, dialogs, the lobby's panels, the options |
 | `make_signs.py` | the small tinted signs of the windows declared in `interface/openhoi/ui/` (needs Pillow) |
 | `make_hud_signs.py` | the signs of the in-game interface, declared there too: the bar's keys, the alerts, the map modes, the tools, the log's and the outliner's switches, BlackICE's readouts and its emblem (needs Pillow) |
 | `make_loading_scene.py`, `make_lobby_rows.py` | the loading screen's plate, the lobby's rows |

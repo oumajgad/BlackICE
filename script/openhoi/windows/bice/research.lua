@@ -1,5 +1,5 @@
 -- The technology screen's research efficiency, beside its Research heading. Drawn by
--- interface/openhoi/scenes/bice_research.tscn in the technology screen's scene, at its node BiceResearch
+-- interface/openhoi/scenes/bice_research.tscn where interface/openhoi/ui/technology.ui places its window
 -- (OpenHOI3's docs/mechanics/nativepages.md, section 7).
 
 local Bice = require('openhoi/bicescenes')
