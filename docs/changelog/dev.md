@@ -15,6 +15,7 @@ line is added to it, is in [README.md](README.md).
 #### Map
 
 - Infrastructure across the British Isles follows the 1936 rail and road networks: highest in London, the conurbations and the coalfields, lower in rural England, Wales and Ulster, and lowest in the Highlands and islands
+- Infrastructure across the British Empire follows its 1936 railways, rivers and roads: Bombay, Calcutta, Singapore and the colonial capitals and railway towns stand out, while the deserts, forests, Himalayan valleys and small islands are low
 
 ### Fixed
 
@@ -24,5 +25,5 @@ line is added to it, is in [README.md](README.md).
 - The USA no longer joins the war against Japan before Pearl Harbor when Japan has gone to war with Britain first, which could start the Pacific war in November 1941
 - The American landing fleets for Operation Overlord and Operation Dragoon have enough landing craft to carry all their divisions, which no longer come ashore with brigades missing, and the British, Canadian and Free French divisions of Overlord now cross on landing craft of their own instead of appearing in the sea zone
 - The ports of Al Ladhiqiyah, Swansea, La Serena, Yantai, Douala and Santa Isabel are shown against their own coast instead of out at sea
-- Kisumu, Jinja, El Obeid and Bhamo, on railways or rivers in 1936, and Kadugli are no longer impassable
+- Kisumu, Jinja, El Obeid, Bhamo, Bogale, Thabaung and Taunggyi, on railways, rivers or roads in 1936, and Kadugli are no longer impassable
 - Saarbrücken's steel-scrap metal now comes with the reoccupation of the Rhineland, along with its coal, instead of sitting unusable in the impassable province beforehand
