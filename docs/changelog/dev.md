@@ -16,6 +16,7 @@ line is added to it, is in [README.md](README.md).
 
 - Infrastructure across the British Isles follows the 1936 rail and road networks: highest in London, the conurbations and the coalfields, lower in rural England, Wales and Ulster, and lowest in the Highlands and islands
 - Infrastructure across the British Empire follows its 1936 railways, rivers and roads: Bombay, Calcutta, Singapore and the colonial capitals and railway towns stand out, while the deserts, forests, Himalayan valleys and small islands are low
+- Infrastructure across the USA follows its 1936 railways and roads: highest in New York, Chicago and Philadelphia and the industrial Northeast and Great Lakes, lower across the South and the Plains, and lowest in the mountains and deserts of the West
 
 ### Fixed
 
