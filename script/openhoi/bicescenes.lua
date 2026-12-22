@@ -1,6 +1,7 @@
--- What the BlackICE pages drawn by scenes share (script/openhoi/windows/bice/*.lua): each gathers with the mod's own
--- data functions - BiceLibGui.<name>, the same the Insert key's pages and the overlay on the original use - and answers
--- plain tables, which OpenHOI3 hands the page's scene (OpenHOI3's docs/mechanics/nativepages.md, section 7).
+-- What BlackICE's own pages share (script/openhoi/windows/bice/*.lua): each gathers with the mod's own data functions -
+-- BiceLibGui.<name>, the same the Insert key's pages and the overlay on the original use - and answers plain tables, which its
+-- window reads as `data` (interface/openhoi/ui/bice.ui; OpenHOI3's docs/mechanics/uilanguage.md, sections 13.3 and 17.1). What a
+-- page shows is worked out here - its words, its order, what is good and what is bad -, how it looks in the window's file.
 --
 -- Kept beside pagekit.lua and out of the pages' folder, where every file is a page: required as 'openhoi/bicescenes'.
 
@@ -119,6 +120,30 @@ local ROMAN = { [0] = '0', 'I', 'II', 'III', 'IV', 'V' }
 
 function Bice.Roman(tier)
 	return ROMAN[tier] or tostring(tier)
+end
+
+-- The focuses in the order every page lists them.
+Bice.FocusOrder = { 'ground_forces', 'air_force', 'navy', 'economy', 'science', 'health_and_education', 'natural_resources' }
+
+-- A list of rows that have a key, put in the focuses' order.
+function Bice.InFocusOrder(rows)
+	local byKey, sorted = {}, {}
+	for _, row in ipairs(rows) do
+		byKey[row.key] = row
+	end
+	for _, key in ipairs(Bice.FocusOrder) do
+		sorted[#sorted + 1] = byKey[key]
+	end
+	return sorted
+end
+
+-- A country's flag as the game's files have it.
+function Bice.Flag(tag)
+	return 'gfx/flags/' .. tag .. '.tga'
+end
+
+function Bice.Resource(key)
+	return 'gfx/mapitems/strategic_resources/strategic_resource_' .. key .. '.dds'
 end
 
 -- The debt of IC days: what is left, the base IC, the share paid off with (20 to 90) and the IC days a day.

@@ -515,9 +515,11 @@ def main():
     strip.save(os.path.join(out, 'alerts.png'))
     for name, sign in FOCUSES.items():
         draw(18, 7, sign).save(os.path.join(out, 'focus_' + name + '.png'))
+        draw(34, 13.5, sign).save(os.path.join(out, 'focus_' + name + '_big.png'))
     draw(18, 7, pick).save(os.path.join(out, 'focus_other.png'))
+    draw(34, 13.5, pick).save(os.path.join(out, 'focus_natural_resources_big.png'))
     emblem(sys.argv[1]).save(os.path.join(out, 'emblem.png'))
-    print('wrote', len(SIGNS) + len(FOCUSES) + 3, 'signs')
+    print('wrote', len(SIGNS) + 2 * len(FOCUSES) + 4, 'signs')
 
 
 if __name__ == '__main__':

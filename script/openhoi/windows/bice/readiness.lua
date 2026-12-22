@@ -1,7 +1,7 @@
 -- The theatres screen's Readiness: the supply throughput and the country's military figures - repair, organisation
--- regained, the delay before an attack, a new unit's experience, the casualties that come back. Drawn by
--- interface/openhoi/scenes/bice_readiness.tscn in the theatres screen's scene, at its node BiceReadiness
--- (OpenHOI3's docs/mechanics/nativepages.md, section 7).
+-- regained, the delay before an attack, a new unit's experience, the casualties that come back. Its window is
+-- declared in interface/openhoi/ui/bice.ui and placed by the theatres screen's (OpenHOI3's docs/mechanics/uilanguage.md,
+-- section 17.1).
 
 local Bice = require('openhoi/bicescenes')
 

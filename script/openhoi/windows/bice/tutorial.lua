@@ -1,7 +1,7 @@
 -- BlackICE's tutorial: the notes on the mod's mechanics that its Introduction/Help events (events/IntroduceFeatures.txt,
 -- 59999 and 59998 and the topics they open) showed one event at a time - each topic's own text and picture, read from
--- those events - in a window of its own, opened by the tutorial key on the top bar's rail. Drawn by
--- interface/openhoi/scenes/bice_tutorial.tscn (OpenHOI3's docs/mechanics/nativepages.md, section 7). In an enhanced game
+-- those events - in a window of its own, opened by the tutorial key on the top bar's rail. Declared in
+-- interface/openhoi/ui/bice.ui (OpenHOI3's docs/mechanics/uilanguage.md, section 17.1). In an enhanced game
 -- the help events are not fired at the start (decisions/OMG_Decisions.txt); the original fires them as before.
 
 -- The topics in the order a newcomer needs them: the event, its title as the event gives it, its picture. The title is
@@ -22,6 +22,27 @@ local TOPICS = {
 	{ id = 61009, title = 'Air Droppable Units', picture = 'unitguide_paratroop_brigade' },
 	{ id = 61010, title = 'Change controller of provinces', picture = 'political_storm' },
 }
+
+local Bice = require('openhoi/bicescenes')
+
+-- A text by its lines: an empty one parts paragraphs, one that begins '- ' is an item of a list, a short one that ends in a
+-- colon heads what follows.
+local function body(text)
+	local parts = {}
+	for line in string.gmatch(text .. '\n', '(.-)\n') do
+		line = string.gsub(string.gsub(line, '\167.', ''), '^%s*(.-)%s*$', '%1')
+		if line == '' then
+			parts[#parts + 1] = { gap = true }
+		elseif string.sub(line, 1, 2) == '- ' then
+			parts[#parts + 1] = { item = string.gsub(string.sub(line, 3), '^%s+', '') .. '' }
+		elseif #line <= 48 and string.sub(line, -1) == ':' then
+			parts[#parts + 1] = { head = string.sub(line, 1, -2) }
+		else
+			parts[#parts + 1] = { text = line }
+		end
+	end
+	return parts
+end
 
 -- Read once: the texts do not change during a game.
 local shown = nil
@@ -48,7 +69,8 @@ return {
 			if title == '' or title == key then
 				title = topic.title
 			end
-			topics[i] = { title = title, text = text, picture = 'gfx/pictures/events/' .. topic.picture .. '.tga' }
+			topics[i] = { nth = string.format('%02d', i), title = title, body = body(text), picture = 'gfx/pictures/events/' .. topic.picture .. '.tga',
+				place = Bice.Words('OPENHOI_BICE_TOPIC', { N = i, OF = #TOPICS }) }
 		end
 		shown = { topics = topics }
 		return shown

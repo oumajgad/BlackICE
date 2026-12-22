@@ -44,6 +44,8 @@ theme = {
 			# The options and the multiplayer menu: their slab's width, its margins, a tab, a row and what is set in it, the two keys' width.
 			opt_slab = 1010 opt_left = 136 opt_right = 118 opt_top = 100 opt_foot = 74 opt_gap = 24 opt_tabs = 52 opt_tab = 150 opt_row = 48 opt_set = 258 opt_apply = 220
 			mp_slab = 760 mp_key = 296 mp_key_h = 42 mp_gap = 14 mp_list = 106
+			# BlackICE's own pages: a focus's tile, a figure's column, a puppet's name, the help's names and lines; the tutorial's card, its topics, its picture.
+			focus_tile = 62 bice_figure = 100 bice_puppet = 250 help_names = 270 help_line = 27 tut_w = 1360 tut_topics = 340 tut_picture_w = 442 tut_picture_h = 236
 			# The top bar: its rail, the room of the nation's name, a stock's sign and figure, the gap between the stocks' groups, a tab.
 			rail = 60 nation_w = 222 stock_gap = 4 stock_sign = 22 stock_w = 58 ic_w = 156 stock_seam = 14 tab = 195 offers_left = 1376 offers_right = 60 offers_top = 61
 			bar_wide = 1790 alerts_w = 336 outliner_w = 346 switch_gap = 6
@@ -86,7 +88,7 @@ theme = {
 			# The statistics and the strategic warfare: a sheet's width and head, the index's column, a line of it, a table's row, a pie's legend; the enemies' column, a key, a chart's foot.
 			led_w = 1760 swm_w = 1460 sheet_head = 82 sheet_pad = 24 led_index = 318 led_page = 21 led_group = 30 led_row = 32 led_cell = 8 row_slice = 24 swm_enemies = 356 swm_key = 46 swm_kind = 152 swm_foot = 26 row_enemy = 62 }
 		# origo: where the triangle's own point stands in it, half a marker taken off; origo_spread a file's pixel there, in units.
-		number = { origo_spread = 1 minister_effects = 5 head_spacing = 1.5 tab_columns = 2 continent_columns = 2 build_figure = 12 ic_figure = 45 ai_figure = 19 pv_figure = 19 order_title = 32 order_accept = 24 opt_title = 72 opt_tab = 24 opt_apply = 26 }
+		number = { origo_spread = 1 minister_effects = 5 head_spacing = 1.5 tab_columns = 2 continent_columns = 2 build_figure = 12 ic_figure = 45 ai_figure = 19 pv_figure = 19 order_title = 32 order_accept = 24 opt_title = 72 opt_tab = 24 opt_apply = 26 help_line = 18 help_value = 16 help_minister = 19 help_cards = 4 tut_title = 30 tut_leading = 38 }
 		font = {
 			stencil = { file = "gfx/fonts/bi_menu_foot.ttf" }
 			mono = { file = "gfx/fonts/bi_mono.ttf" }
@@ -146,6 +148,7 @@ theme = {
 			spies = { font = mono size = 30 colour = @colour.white }
 			law   = { font = text size = 20 colour = @colour.white }
 			party = { font = text size = 15 leading = 15 colour = @colour.rest }
+			reading = { font = text size = 20 leading = 28 colour = @colour.rest }     # what is read at length: the help, the tutorial
 			effect = { font = text size = 15 leading = 18 colour = @colour.rest }
 			effect_small = { font = text size = 14 leading = 17 colour = @colour.rest }
 			key   = { font = mono size = 14 spacing = 1 case = upper colour = @colour.rest }
@@ -198,15 +201,16 @@ density = {
 			led_w = 1500 swm_w = 1240 sheet_head = 70 sheet_pad = 14 led_index = 250 led_page = 19 led_group = 24 led_row = 26 led_cell = 6 row_slice = 20 swm_enemies = 310 swm_key = 36 swm_kind = 116 swm_foot = 22 row_enemy = 52
 			opt_slab = 800 opt_left = 90 opt_right = 66 opt_top = 52 opt_foot = 36 opt_gap = 14 opt_tabs = 20 opt_tab = 134 opt_row = 40 opt_set = 220 opt_apply = 180
 			mp_slab = 620 mp_key = 270 mp_key_h = 36 mp_gap = 10 mp_list = 84
+			focus_tile = 54 bice_figure = 60 bice_puppet = 170 help_names = 206 help_line = 23 tut_w = 1160 tut_topics = 270 tut_picture_w = 330 tut_picture_h = 176
 		}
-		number = { origo_spread = 0.75 minister_effects = 5 head_spacing = 0.3 tab_columns = 2 continent_columns = 3 build_figure = 11 ic_figure = 38 ai_figure = 17 pv_figure = 16 order_title = 24 order_accept = 20 opt_title = 52 opt_tab = 21 opt_apply = 22 }
+		number = { origo_spread = 0.75 minister_effects = 5 head_spacing = 0.3 tab_columns = 2 continent_columns = 3 build_figure = 11 ic_figure = 38 ai_figure = 17 pv_figure = 16 order_title = 24 order_accept = 20 opt_title = 52 opt_tab = 21 opt_apply = 22 help_line = 16 help_value = 14 help_minister = 17 help_cards = 3 tut_title = 24 tut_leading = 30 }
 		text = { page = { size = 32 } section = { size = 17 } nation = { size = 15 } nation_title = { size = 32 } row = { size = 17 }
 			body = { size = 16 } act = { size = 15 } tile = { size = 17 } badge = { size = 16 } badge_down = { size = 11 } chip = { spacing = 0 }
 			stock = { size = 13 } nation_name = { size = 28 } date = { size = 12 } tab = { size = 19 }
 			government = { size = 21 } prose = { size = 14 leading = 17 } minister = { size = 18 } trait = { size = 15 } law = { size = 18 } warfare = { size = 17 }
 			estimate = { size = 12 } free_spies = { size = 24 } spies = { size = 22 }
 			effect = { size = 13 leading = 16 } party = { size = 13 leading = 13 }
-			post = { spacing = 0 } event_title = { size = 24 leading = 28 } event_body = { size = 16 leading = 21 } event_option = { size = 15 leading = 19 } }
+			reading = { size = 18 leading = 25 } post = { spacing = 0 } event_title = { size = 24 leading = 28 } event_body = { size = 16 leading = 21 } event_option = { size = 15 leading = 19 } }
 	}
 }
 

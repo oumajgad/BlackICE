@@ -1,0 +1,593 @@
+# BlackICE's own systems in the game's screens: the BICE screen - the strategic resources and their conversion, the trades and the
+# market, the puppets, the mod's help -, the tutorial, and what stands in the country screens: the national focus and the ministers'
+# buildings (politics), the industry (production), the research's efficiency (technology), the readiness (theatres), a puppet's focus
+# (diplomacy). Each is a native page's window (interface/openhoi/bice.gui, script/openhoi/windows/bice/): what the page gathered is
+# `data`, a press asks the page to `act`. The readouts of the top bar and the BICE tab are in bice.ui. Drawn by OpenHOI3
+# (docs/mechanics/uilanguage.md).
+
+masks = {
+	"gfx/openhoi/signs/hud/focus_ground_forces_big.png"
+	"gfx/openhoi/signs/hud/focus_air_force_big.png"
+	"gfx/openhoi/signs/hud/focus_navy_big.png"
+	"gfx/openhoi/signs/hud/focus_economy_big.png"
+	"gfx/openhoi/signs/hud/focus_science_big.png"
+	"gfx/openhoi/signs/hud/focus_health_and_education_big.png"
+	"gfx/openhoi/signs/hud/focus_natural_resources_big.png"
+}
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# A part of a screen, named at its head: a red bar under the one shown.
+style = {
+	name = "part_key"
+	pad = { 0 14 }
+	text = { as = @text.act size = 18 spacing = 1.5 align = centre lines = 1 }
+	layers = { foot = { kind = line side = bottom width = 2 inset = 1 colour = "alpha(@colour.lit, 0)" } }
+	hover = { text = { colour = @colour.white } foot = { colour = "alpha(@colour.lit, 0.6)" } }
+	transition = @motion.state
+	sound = { press = "click" }
+}
+style = { name = "part_key_on" parent = "part_key" text = { colour = @colour.white } layers = { foot = { colour = @colour.lit } } hover = { foot = { colour = @colour.lit } } }
+
+style = { name = "press_key" parent = "key_small" pad = { 0 10 } sound = { press = "click" } }
+style = { name = "press_key_on" parent = "press_key" layers = { body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } } text = { colour = @colour.white } hover = { body = { colour = "#3A1814FA" } } }
+style = { name = "press_key_off" parent = "press_key" layers = { body = { colour = @colour.key_off } foot = { colour = "#FFFFFF0A" } } text = { colour = @colour.off } }
+
+style = { name = "help_key" parent = "press_key" pad = { 0 22 } }
+style = { name = "help_key_on" parent = "press_key_on" pad = { 0 22 } }
+style = { name = "step_key" parent = "press_key" pad = 0 text = { size = 16 } }
+style = { name = "step_key_off" parent = "press_key_off" pad = 0 text = { size = 16 } }
+
+# A row's switch: what is pressed is the words with it.
+style = { name = "press_area" layers = { body = { kind = fill colour = "#00000000" } } sound = { press = "click" } }
+style = { name = "switch_on" parent = "switch" layers = { track = { colour = "#330D0AF2" } knob = { side = right colour = @colour.lit } } }
+style = { name = "switch_word" text = { as = @text.chip spacing = 1 colour = @colour.dim lines = 1 fit = shrink least = 7 } hover = { text = { colour = @colour.white } } transition = @motion.state }
+style = { name = "switch_word_on" parent = "switch_word" text = { colour = @colour.white } }
+
+# A focus: a tile with its sign and the steps it has reached, red while it is the nation's.
+style = {
+	name = "focus_tile"
+	parent = "key"
+	shape = { cut = { lower_right = 6 } }
+	layers = { body = { colour = "#131416F2" } }
+	hover = { lift = 2 body = { colour = "#261A17FA" } }
+	sound = { press = "click" }
+}
+style = { name = "focus_tile_on" parent = "focus_tile" layers = { body = { colour = "#2B1311FA" } foot = { colour = "alpha(@colour.lit, 0.95)" } } hover = { body = { colour = "#33191AFA" } } }
+style = { name = "focus_sign" layers = { sign = { kind = picture file = "gfx/openhoi/signs/hud/focus_[data.none].png" fit = scale_down tint = @colour.rest } } hover = { sign = { tint = @colour.white } } transition = @motion.state }
+style = { name = "tier_mark" layers = { body = { kind = fill colour = "alpha(@colour.white, 0.5)" } } }
+
+style = { name = "chip_ice" parent = "key" pad = { 0 10 } layers = { mark = { kind = bar side = left width = 2 inset = 0 ends = 4 colour = "alpha(@colour.away, 0.7)" } } hover = { mark = { colour = @colour.away } } sound = { press = "message" } }
+
+style = { name = "alternate" layers = { body = { kind = fill colour = "#FFFFFF05" } } }
+style = { name = "warn_mark" layers = { body = { kind = fill colour = @colour.lit } } }
+style = { name = "topic_frame" layers = { under = { kind = shadow offset = { 0 4 } blur = 3 colour = "#00000073" } edge = { kind = line side = all width = 1 colour = "#FFFFFF14" } } }
+
+style = {
+	name = "topic_row"
+	parent = "row_strip"
+	layers = { under = { colour = "#FFFFFF08" } }
+	sound = { press = "click" }
+}
+style = { name = "topic_row_on" parent = "topic_row" layers = { warm = { colour = "#2B13118C" } mark = { colour = @colour.lit width = 3 inset = 0 } } }
+
+# ---- what they share -------------------------------------------------------------------------------------------------
+
+template = { name = "gathering" params = { of } label = { text = "OPENHOI_BICE_LOADING" as = @text.prose colour = @colour.dim margin = 14 when = { not = { data = "$of$" } } } }
+
+# A switch with its words: on where the data holds, its press what the page does.
+template = {
+	name = "data_switch"
+	params = { on act value words_on words_off }
+	defaults = { tip = "" }
+	stack = { height = fill
+		key = { name = "turn" style = press_area width = fill height = fill press = { act = $act$ value = "$value$" } tooltip = "$tip$" }
+		row = { height = fill  gap = 8  align = centre  hit = none
+			rule = { style = switch states_of = "turn" width = 40 height = 20 hit = none when = { data = "$on$" style = switch_on } }
+			label = { text = "$words_off$" style = switch_word states_of = "turn" hit = none when = { not = { data = "$on$" } } }
+			label = { text = "$words_on$" style = switch_word_on hit = none when = { data = "$on$" } }
+		}
+	}
+}
+
+# ---- the politics screen: the national focus -------------------------------------------------------------------------
+
+template = {
+	name = "focus_detail"
+	column = { width = fill  gap = 6
+		row = { width = fill  align = end  gap = 10
+			label = { text = "[item.name]" as = @text.act size = 18 colour = @colour.rest width = fill fit = shrink least = 12 lines = 1 when = { data = "item.active" colour = @colour.white } }
+			label = { text = "[item.progress]" as = @text.chip spacing = 1 colour = @colour.dim align = right lines = 1 }
+		}
+		free = { width = fill  height = 12
+			column = { style = slider_track  left = 0  right = 0  top = 3  height = 6
+				meter = { value = "[item.share]" colours = { "alpha(@colour.rest, 0.85)" "#00000000" } width = fill height = fill when = { data = "item.active" colours = { "alpha(@colour.warn, 0.85)" "#00000000" } } } }
+			# The tiers' days - 90, 360, 720 - on the way to the last of them.
+			rule = { style = tier_mark left = "12.5%" top = 0 width = 1 height = 12 }
+			rule = { style = tier_mark left = "50%" top = 0 width = 1 height = 12 }
+			rule = { style = tier_mark left = "100% - 1" top = 0 width = 1 height = 12 }
+		}
+	}
+}
+
+window = {
+	name = "openhoi_bice_focus"
+	sample_width = 400
+	use = { template = section height = fill index = "07" title = "OPENHOI_BICE_FOCUS"
+		head_more = { label = { text = "[data.note]" as = @text.chip spacing = 1 colour = @colour.warn lines = 1 } }
+		body = { column = { width = fill  height = fill  pad = { 12 12 8 12 }  gap = 16
+			use = { template = gathering of = rows }
+			row = { each = "data.rows" key = "item.key" samples = 7  width = fill  gap = 6
+				stack = { width = fill  height = @size.focus_tile
+					key = { name = "tile" style = focus_tile width = fill height = fill press = { act = focus value = "[item.index]" } point = { shown = "[item.at]" } tooltip = "[item.tip]"
+						when = { data = "item.active" style = focus_tile_on } }
+					column = { width = fill  height = fill  align = centre  justify = centre  gap = 5  hit = none
+						rule = { style = focus_sign states_of = "tile" layers = { sign = { file = "gfx/openhoi/signs/hud/focus_[item.key]_big.png" } } width = 30 height = 30 hit = none
+							when = { data = "item.tiered" layers = { sign = { file = "gfx/openhoi/signs/hud/focus_[item.key]_big.png" tint = @colour.warn } } }
+							when = { data = "item.active" layers = { sign = { file = "gfx/openhoi/signs/hud/focus_[item.key]_big.png" tint = @colour.white } } } }
+						row = { gap = 2  hit = none
+							label = { style = tier_pip width = 7 height = 7 when = { data = "item.pips.1" layers = { body = { alpha = 1 } } } }
+							label = { style = tier_pip width = 7 height = 7 when = { data = "item.pips.2" layers = { body = { alpha = 1 } } } }
+							label = { style = tier_pip width = 7 height = 7 when = { data = "item.pips.3" layers = { body = { alpha = 1 } } } }
+						}
+					}
+				}
+			}
+			# The focus under the pointer, else the nation's: its name, and its way to the next tier.
+			stack = { each = "data.rows" key = "item.key" samples = 1  width = fill
+				use = { template = focus_detail when = { fact = { shown = "[item.at]" } } }
+				use = { template = focus_detail when = { data = "item.active" fact = { shown = none } } }
+			}
+			label = { text = "OPENHOI_BICE_NO_FOCUS" as = @text.kicker when = { data = "rows" not = { data = "any" } fact = { shown = none } } }
+		} }
+	}
+}
+
+# ---- the politics screen: the ministers' buildings -------------------------------------------------------------------
+
+window = {
+	name = "openhoi_bice_buildings"
+	sample_width = 620
+	use = { template = section height = fill index = "08" title = "OPENHOI_BICE_BUILDINGS"
+		body = { stack = { width = fill  height = fill  pad = { 8 12 8 12 }
+			use = { template = gathering of = columns }
+			row = { each = "data.columns" samples = 3  width = fill  height = fill  gap = 14
+				column = { each = "item.rows" key = "item.key" samples = 7  width = fill  height = fill
+					stack = { width = fill  height = fill  most_height = 26
+						key = { name = "building" style = row_strip width = fill height = fill tooltip = "[item.tip]" }
+						column = { width = fill  height = fill  pad = { 1 4 3 6 }  gap = 1  hit = none
+							row = { width = fill  height = fill  gap = 6  align = centre
+								label = { text = "[item.name]" style = nation_words size = 14 states_of = "building" width = fill fit = ellipsis lines = 1 hit = none }
+								label = { text = "x2" as = @text.chip colour = @colour.lit lines = 1 when = { data = "item.doubled" } }
+								label = { text = "[item.figure]" as = @text.small_figure size = 11 lines = 1 when = { data = "item.near" colour = @colour.white } }
+							}
+							meter = { value = "[item.share]" colours = { @colour.warn "#0000008C" } width = fill height = 3
+								when = { data = "item.near" colours = { @colour.good "#0000008C" } }
+								when = { data = "item.doubled" colours = { @colour.lit "#0000008C" } } }
+						}
+					}
+				}
+			}
+		} }
+	}
+}
+
+# ---- the production screen: the industry -----------------------------------------------------------------------------
+
+window = {
+	name = "openhoi_bice_industry"
+	sample_width = 400
+	use = { template = section height = fill index = "08" title = "OPENHOI_BICE_INDUSTRY"
+		body = { column = { width = fill  height = fill  pad = { 7 14 8 14 }  gap = 6
+			row = { width = fill  gap = 14  align = centre
+				column = { style = sunk  width = "31%"  height = 46  pad = { 6 10 }  gap = 1  justify = centre
+					label = { text = "OPENHOI_BICE_ICDAYS" as = @text.kicker size = 9 width = fill lines = 1 }
+					label = { text = "[data.icdays.left]" as = @text.figure size = 20 colour = @colour.warn width = fill fit = shrink least = 12 lines = 1 when = { data = "icdays.owes" } }
+					label = { text = "OPENHOI_BICE_NO_DEBT" as = @text.label size = 11 colour = @colour.good width = fill fit = shrink least = 9 lines = 1 when = { not = { data = "icdays.owes" } } }
+				}
+				column = { width = fill  when = { data = "icdays" }
+					row = { width = fill  align = end
+						label = { text = "OPENHOI_BICE_PAYBACK" as = @text.kicker size = 9 width = fill fit = shrink least = 7 lines = 1 }
+						label = { text = "[fact.payback]%" as = @text.stock size = 13 lines = 1 }
+					}
+					slider = { name = payback style = slider_track fill = slider_fill thick = 6 inset = 0 width = fill height = 20 thumb = { style = slider_thumb width = 12 }
+						value = "[data.icdays.investment]" least = "[data.icdays.least]" most = "[data.icdays.most]" step = 1
+						press = { act = investment value = "[fact.payback]" sound = "click" } tooltip = "OPENHOI_BICE_PAYBACK_TIP" }
+					label = { text = "[data.icdays.daily.[fact.payback]]" as = @text.chip spacing = 1 colour = @colour.dim width = fill fit = shrink least = 8 lines = 1 }
+				}
+			}
+			row = { each = "data.figures" key = "item.label" samples = 5  width = fill  height = fill  gap = 6
+				column = { style = tile  width = fill  height = fill  pad = { 2 5 1 6 }  justify = between
+					label = { text = "[item.label]" as = @text.chip size = 10 leading = 11 spacing = 0 colour = @colour.dim width = fill fit = shrink least = 7 lines = 2 }
+					label = { text = "[item.value]" as = @text.stock size = 14 width = fill fit = shrink least = 9 lines = 1 }
+				}
+			}
+		} }
+	}
+}
+
+# ---- the technology screen: the research's efficiency ----------------------------------------------------------------
+
+window = {
+	name = "openhoi_bice_research"
+	sample_width = 190
+	row = { style = sunk  width = fill  height = 26  pad = { 0 10 }  align = centre  gap = 8
+		label = { text = "OPENHOI_BICE_EFFICIENCY" as = @text.kicker size = 10 width = fill fit = shrink least = 8 lines = 1 }
+		label = { text = "[data.text]" as = @text.stock lines = 1 when = { data = "good" colour = @colour.good } when = { data = "less" colour = @colour.warn } }
+	}
+}
+
+# ---- the theatres screen: the readiness ------------------------------------------------------------------------------
+
+window = {
+	name = "openhoi_bice_readiness"
+	sample_width = 330
+	use = { template = section height = fill index = "07" title = "OPENHOI_BICE_READINESS"
+		body = { stack = { width = fill  height = fill  pad = { 10 10 6 10 }
+			use = { template = gathering of = rows }
+			column = { each = "data.rows" key = "item.label" samples = 6  width = fill  height = fill
+				row = { style = row_plain  width = fill  height = fill  most_height = 32  pad = { 0 6 }  gap = 10  align = centre
+					label = { text = "[item.label]" as = @text.nation size = 15 width = fill fit = shrink least = 11 lines = 1 }
+					label = { text = "[item.value]" as = @text.stock lines = 1 }
+				}
+			}
+		} }
+	}
+}
+
+# ---- the diplomacy screen: a puppet's focus --------------------------------------------------------------------------
+
+window = {
+	name = "openhoi_bice_puppet"
+	sample_width = 250
+	stack = { width = fill  height = 26  when = { data = "puppets.[fact.chosen_country]" }
+		key = { name = "chip" style = chip_ice width = fill height = fill press = { toggle_screen = bice } tooltip = "OPENHOI_BICE_PUPPET_TIP" }
+		row = { width = fill  height = fill  pad = { 0 10 }  gap = 8  align = centre  hit = none
+			label = { text = "OPENHOI_BICE_PUPPET_FOCUS" as = @text.kicker size = 9 states_of = "chip" lines = 1 hit = none }
+			label = { text = "[data.puppets.[fact.chosen_country].name]" as = @text.act size = 16 width = fill fit = shrink least = 10 lines = 1 hit = none
+				when = { data = "puppets.[fact.chosen_country].set" colour = @colour.white } }
+		}
+	}
+}
+
+# ---- the BICE screen -------------------------------------------------------------------------------------------------
+
+template = {
+	name = "bice_part"
+	params = { part words }
+	key = { style = part_key text = "$words$" height = 36 press = { set = { tab = $part$ } } when = { fact = { tab = $part$ } style = part_key_on } }
+}
+
+template = {
+	name = "help_part"
+	params = { part words }
+	key = { style = help_key text = "$words$" height = 32 press = { set = { help = $part$ } } when = { fact = { help = $part$ } style = help_key_on } }
+}
+
+window = {
+	name = "openhoi_bice_window"
+	style = page
+	facts = { tab = resources help = focus }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
+	enter = { sequence = { drop = { from = top time = 0.34 ease = out_cubic } sweep = { time = 0.45 ease = out_cubic } } }
+	leave = { drop = { to = top time = 0.24 ease = in_cubic } }
+	tooltips = aside
+	column = {
+		width = fill  height = fill  gap = @size.gap
+		pad = { 12 @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
+		row = { width = fill  height = 54  gap = 6  align = centre
+			column = { gap = 1  margin = { 0 36 0 0 }
+				label = { text = "OPENHOI_LOBBY_BLACK_ICE" as = @text.kicker }
+				label = { text = "OPENHOI_BICE_KEY" as = @text.page lines = 1 }
+			}
+			use = { template = bice_part part = resources words = "OPENHOI_BICE_TAB_RESOURCES" }
+			use = { template = bice_part part = trade words = "OPENHOI_BICE_TAB_TRADE" }
+			use = { template = bice_part part = puppets words = "OPENHOI_BICE_TAB_PUPPETS" }
+			use = { template = bice_part part = help words = "OPENHOI_BICE_TAB_HELP" }
+			spacer = { width = fill }
+			button = { name = "close_button" style = key_close width = 34 height = 34 }
+		}
+		use = { template = gathering of = gathered }
+		use = { template = bice_resources when = { data = "gathered" fact = { tab = resources } } }
+		use = { template = bice_trade when = { data = "gathered" fact = { tab = trade } } }
+		use = { template = bice_puppets when = { data = "gathered" fact = { tab = puppets } } }
+		use = { template = bice_help when = { data = "gathered" fact = { tab = help } } }
+	}
+}
+
+template = {
+	name = "bice_resources"
+	row = { width = fill  height = fill  gap = @size.gap
+		column = { width = fill  grow = 56  height = fill
+			use = { template = section height = fill index = "01" title = "OPENHOI_BICE_STRATEGIC"
+				body = { column = { width = fill  height = fill  pad = { 10 10 8 10 }
+					row = { width = fill  height = 20  pad = { 0 8 }  gap = 8  align = centre
+						spacer = { width = fill }
+						label = { text = "OPENHOI_BICE_BALANCE" as = @text.kicker width = @size.bice_figure align = right lines = 1 }
+						label = { text = "OPENHOI_BICE_SALES" as = @text.kicker width = @size.bice_figure align = right lines = 1 }
+						label = { text = "OPENHOI_BICE_BUYS" as = @text.kicker width = @size.bice_figure align = right lines = 1 }
+						spacer = { width = 156 height = 1 }
+					}
+					column = { each = "data.resources" key = "item.key" samples = 10  width = fill  height = fill
+						row = { style = row_plain  width = fill  height = fill  most_height = 52  pad = { 0 8 0 4 }  gap = 8  align = centre
+							picture = { file = "[item.icon]" fit = contain width = 40 height = "100% - 8" }
+							label = { text = "[item.name]" as = @text.nation colour = @colour.white width = fill fit = shrink least = 11 lines = 1 margin = { 0 0 0 8 } }
+							label = { text = "[item.balance]" as = @text.stock size = 16 colour = @colour.rest width = @size.bice_figure align = right lines = 1
+								when = { data = "item.more" colour = @colour.good } when = { data = "item.less" colour = @colour.bad } when = { data = "item.unknown" colour = @colour.dim } }
+							label = { text = "[item.sell]" as = @text.stock colour = @colour.rest width = @size.bice_figure align = right lines = 1 }
+							label = { text = "[item.buy]" as = @text.stock colour = @colour.rest width = @size.bice_figure align = right lines = 1 }
+							spacer = { width = 16 height = 1 }
+							use = { template = data_switch width = 132 on = "item.selling" act = sell value = "[item.turned]" words_on = "OPENHOI_BICE_SELLING" words_off = "OPENHOI_BICE_STOPPED" tip = "OPENHOI_BICE_SELL_TIP" }
+						}
+					}
+				} }
+			}
+		}
+		column = { width = fill  grow = 43  height = fill
+			use = { template = section height = fill index = "02" title = "OPENHOI_BICE_CONVERSION"
+				body = { column = { each = "data.conversions" key = "item.which"  width = fill  height = fill  pad = 12  gap = 10
+					column = { style = tile  width = fill  height = fill  pad = { 12 16 14 14 }  gap = 12
+						row = { width = fill  height = 28  gap = 12  align = centre
+							label = { text = "[loc:[item.title]]" as = @text.act colour = @colour.white width = fill fit = shrink least = 12 lines = 1 }
+							use = { template = data_switch on = "item.own" act = own value = "[item.which]" words_on = "OPENHOI_BICE_OWN" words_off = "OPENHOI_BICE_OWN" }
+						}
+						column = { each = "item.fields" key = "item.label" samples = 3  width = fill  gap = 12
+							use = { template = conversion_field }
+						}
+						spacer = { height = fill }
+						row = { width = fill  justify = end
+							key = { style = press_key_on text = "OPENHOI_BICE_APPLY" width = 120 height = 32 press = { act = conversion value = "[item.which]" }
+								when = { not = { data = "item.changed" } style = press_key_off hit = none } }
+						}
+					}
+				} }
+			}
+		}
+	}
+}
+
+# One figure of a conversion: its word, a step less, the figure, a step more; dark until the player runs it.
+template = {
+	name = "conversion_field"
+	row = { width = fill  height = 28  gap = 6  align = centre
+		label = { text = "[loc:[item.label]]" as = @text.prose colour = @colour.off width = fill lines = 1 when = { data = "item.on" colour = @colour.rest } }
+		key = { style = step_key text = "-" width = 28 height = fill press = { act = step value = "[item.less]" } when = { not = { data = "item.on" } style = step_key_off hit = none } }
+		row = { style = sunk  width = 110  height = fill  pad = { 0 8 }  align = centre
+			label = { text = "[item.figure]" as = @text.stock colour = @colour.off width = fill align = right lines = 1 when = { data = "item.on" colour = @colour.white } } }
+		key = { style = step_key text = "+" width = 28 height = fill press = { act = step value = "[item.more]" } when = { not = { data = "item.on" } style = step_key_off hit = none } }
+	}
+}
+
+template = {
+	name = "bice_trade"
+	row = { width = fill  height = fill  gap = @size.gap
+		column = { width = fill  grow = 48  height = fill
+			use = { template = section height = fill index = "01" title = "OPENHOI_BICE_OUR_TRADES"
+				body = { stack = { width = fill  height = fill
+					label = { text = "OPENHOI_BICE_NO_TRADES" as = @text.prose colour = @colour.dim margin = 14 when = { not = { data = "trades" } } }
+					scroll = { width = fill  height = fill  pad = { 10 14 8 10 }  rail = { style = rail thumb = rail_thumb width = 4 gap = 4 }
+						column = { each = "data.trades" key = "item.id" samples = 6  width = fill
+							row = { style = row_plain  width = fill  height = 44  pad = { 0 8 0 4 }  gap = 10  align = centre
+								picture = { file = "[item.icon]" fit = contain width = 32 height = 32 }
+								picture = { file = "[item.flag]" fit = contain width = 30 height = 20 }
+								label = { text = "[item.who]" as = @text.nation size = 16 colour = @colour.white width = fill fit = shrink least = 11 lines = 1 }
+								label = { text = "OPENHOI_BICE_BUYS" as = @text.chip spacing = 1 colour = @colour.good lines = 1 when = { data = "item.buying" } }
+								label = { text = "OPENHOI_BICE_SALES" as = @text.chip spacing = 1 colour = @colour.warn lines = 1 when = { not = { data = "item.buying" } } }
+								label = { text = "[item.days]" as = @text.label size = 13 spacing = 0.5 width = 110 align = right lines = 1 when = { data = "item.soon" colour = @colour.bad } }
+							}
+						}
+					}
+				} }
+			}
+		}
+		column = { width = fill  grow = 51  height = fill
+			use = { template = section height = fill index = "02" title = "OPENHOI_BICE_MARKET"
+				body = { column = { width = fill  height = fill  pad = { 12 12 8 12 }  gap = 8
+					row = { each = "data.resources" key = "item.key" samples = 10  width = fill  height = 44  gap = 4
+						stack = { width = fill  height = fill  align = centre  valign = centre
+							key = { style = press_key width = fill height = fill press = { act = market value = "[item.key]" } tooltip = "[item.name]" when = { data = "item.on_market" style = press_key_on } }
+							picture = { file = "[item.icon]" fit = contain width = 32 height = 32 hit = none }
+						}
+					}
+					label = { text = "OPENHOI_BICE_SPARE" as = @text.kicker width = fill align = right lines = 1 }
+					label = { text = "OPENHOI_BICE_NO_SPARE" as = @text.prose colour = @colour.dim margin = 4 when = { not = { data = "market" } } }
+					scroll = { width = fill  height = fill  restart = "[data.market_key]"  rail = { style = rail thumb = rail_thumb width = 4 gap = 0 }
+						column = { each = "data.market" key = "item.tag" samples = 6  width = fill  pad = { 0 10 0 0 }
+							row = { style = row_plain  width = fill  height = 40  pad = { 0 8 0 4 }  gap = 10  align = centre
+								picture = { file = "[item.flag]" fit = contain width = 30 height = 20 }
+								label = { text = "[item.who]" as = @text.nation size = 16 colour = @colour.white width = fill fit = shrink least = 11 lines = 1 }
+								label = { text = "[item.spare]" as = @text.stock colour = @colour.good lines = 1 }
+							}
+						}
+					}
+				} }
+			}
+		}
+	}
+}
+
+template = {
+	name = "bice_puppets"
+	use = { template = section height = fill index = "01" title = "OPENHOI_BICE_PUPPETS"
+		head_more = { use = { template = data_switch height = 28 on = "decision" act = puppet_decision value = "[data.decision_turned]" words_on = "OPENHOI_BICE_DECISION" words_off = "OPENHOI_BICE_DECISION" } }
+		body = { stack = { width = fill  height = fill
+			label = { text = "OPENHOI_BICE_NO_PUPPETS" as = @text.prose colour = @colour.dim margin = 14 when = { not = { data = "puppets" } } }
+			scroll = { width = fill  height = fill  pad = { 10 14 8 10 }  rail = { style = rail thumb = rail_thumb width = 4 gap = 4 }
+				column = { each = "data.puppets" key = "item.tag" samples = 4  width = fill
+					row = { style = row_plain  width = fill  height = 56  pad = { 0 4 0 6 }  gap = 12  align = centre
+						picture = { file = "[item.flag]" fit = contain width = 46 height = 32 }
+						label = { text = "[item.who]" as = @text.nation colour = @colour.white width = @size.bice_puppet fit = shrink least = 11 lines = 1 }
+						row = { each = "item.choices" samples = 7  width = fill  height = 36  gap = 4
+							key = { style = press_key text = "[item.name]" width = fill height = fill press = { act = puppet value = "[item.value]" } tooltip = "[item.name]"
+								when = { data = "item.on" style = press_key_on } }
+						}
+					}
+				}
+			}
+		} }
+	}
+}
+
+# ---- its help --------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "bice_help"
+	column = { width = fill  height = fill  gap = 14
+		row = { gap = 6
+			use = { template = help_part part = focus words = "OPENHOI_BICE_HELP_FOCUS" }
+			use = { template = help_part part = ministers words = "OPENHOI_BICE_HELP_MINISTERS" }
+			use = { template = help_part part = notes words = "OPENHOI_BICE_HELP_NOTES" }
+		}
+		use = { template = help_scroll of = "help.focus" body = { use = { template = help_focus } } when = { fact = { help = focus } } }
+		use = { template = help_scroll of = "help.ministers" body = { use = { template = help_ministers } } when = { fact = { help = ministers } } }
+		use = { template = help_scroll of = "help.notes" body = { use = { template = help_notes } } when = { fact = { help = notes } } }
+	}
+}
+
+template = {
+	name = "help_scroll"
+	params = { of }
+	scroll = { width = fill  height = fill  wheel = 110  pad = { 0 16 0 0 }  rail = { style = rail thumb = rail_thumb width = 5 gap = 0 }
+		use = { template = gathering of = "$of$" }
+		block = { name = body }
+	}
+}
+
+template = {
+	name = "help_focus"
+	use = { template = section index = "01" title = "OPENHOI_BICE_HELP_FOCUS"
+		body = { column = { width = fill  pad = { 12 10 10 10 }
+			row = { width = fill  height = 30  align = centre
+				spacer = { width = @size.help_names height = 1 }
+				row = { each = "data.help.focus.tiers" samples = 3  width = fill
+					label = { text = "[item]" as = @text.kicker size = 13 colour = @colour.warn width = fill lines = 1 margin = { 0 0 0 14 } }
+				}
+			}
+			column = { each = "data.help.focus.rows" key = "item.key" samples = 7  width = fill
+				row = { style = row_plain  width = fill  least_height = 56
+					row = { width = @size.help_names  height = 60  gap = 12  align = centre  pad = { 0 6 }
+						picture = { file = "gfx/openhoi/signs/hud/focus_[item.key]_big.png" tint = @colour.rest width = 34 height = 34 }
+						label = { text = "[item.name]" as = @text.act size = 21 colour = @colour.white width = fill fit = shrink least = 13 lines = 2 }
+					}
+					row = { each = "item.tiers" samples = 3  width = fill  align = stretch
+						column = { width = fill  pad = { 10 14 }
+							column = { each = "item.lines" samples = 6  width = fill
+								row = { width = fill  height = @size.help_line  gap = 8  align = centre
+									label = { text = "[item.label]" as = @text.nation size = @number.help_line width = fill fit = ellipsis lines = 1 }
+									label = { text = "[item.value]" as = @text.stock size = @number.help_value lines = 1 }
+								}
+							}
+							label = { text = "-" as = @text.nation colour = @colour.off when = { not = { data = "item.lines" } } }
+						}
+					}
+				}
+			}
+		} }
+	}
+}
+
+template = {
+	name = "help_ministers"
+	use = { template = section index = "02" title = "OPENHOI_BICE_HELP_MINISTERS"
+		body = { column = { width = fill  pad = { 14 12 12 12 }  gap = 14
+			column = { each = "data.help.ministers.words" samples = 2  width = fill  gap = 4
+				label = { text = "[item.head]" as = @text.section spacing = 0.5 width = fill fit = wrap lines = 4 margin = { 0 0 4 0 } when = { data = "item.head" } }
+				label = { text = "[item.text]" as = @text.reading width = fill fit = wrap lines = 20 when = { data = "item.text" } }
+			}
+			grid = { each = "data.help.ministers.cards" key = "item.title" samples = 8  columns = @number.help_cards  gap = 10  align = stretch  width = fill
+				column = { style = tile  width = fill  pad = { 10 12 12 12 }  gap = 2
+					label = { text = "[item.title]" as = @text.act size = 21 spacing = 0.5 colour = @colour.white width = fill fit = shrink least = 12 lines = 1 }
+					label = { text = "[item.subtitle]" as = @text.kicker size = 12 colour = @colour.warn width = fill lines = 1 margin = { 0 0 6 0 } }
+					column = { each = "item.lines" samples = 5  width = fill
+						row = { width = fill  height = @size.help_line  gap = 6  align = centre
+							label = { text = "[item.times]" as = @text.stock size = 16 colour = @colour.lit case = upper width = 26 lines = 1 when = { data = "item.times" } }
+							label = { text = "[item.minister]" as = @text.nation size = @number.help_minister width = fill fit = ellipsis lines = 1 }
+						}
+					}
+				}
+			}
+		} }
+	}
+}
+
+template = {
+	name = "help_notes"
+	use = { template = section index = "03" title = "OPENHOI_BICE_HELP_NOTES"
+		body = { column = { each = "data.help.notes" samples = 3  width = fill  most_width = 1070  pad = { 18 14 14 16 }  gap = 18
+			label = { text = "[item.title]" as = @text.reading colour = @colour.warn width = fill fit = wrap lines = 20 when = { data = "item.remark" } }
+			column = { width = fill  gap = 8  when = { not = { data = "item.remark" } }
+				row = { width = fill  gap = 9  align = centre
+					rule = { style = red_rule width = 3 height = 20 }
+					label = { text = "[item.title]" as = @text.act size = 23 colour = @colour.white width = fill fit = shrink least = 14 lines = 1 }
+				}
+				column = { each = "item.texts" samples = 1  width = fill  gap = 4  pad = { 0 0 0 12 }
+					label = { text = "[item]" as = @text.reading width = fill fit = wrap lines = 30 }
+				}
+				flow = { each = "item.items" samples = 6  width = fill  gap = 6  line_gap = 8  pad = { 0 0 0 12 }
+					row = { style = tile  height = 34  pad = { 0 14 }  align = centre  label = { text = "[item]" as = @text.reading lines = 1 } }
+				}
+			}
+		} }
+	}
+}
+
+# ---- the tutorial ----------------------------------------------------------------------------------------------------
+
+window = {
+	name = "openhoi_bice_tutorial"
+	style = sheet
+	facts = { topic = 1 }
+	place = { centre = yes width = "min(@size.tut_w, screen.right - 80)" height = "min(820, screen.bottom - 150)" keep = { 96 20 20 20 } }
+	veil = { covers = screen dark = 0.58 blur = 14 }
+	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 36 time = 0.28 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.24 ease = in_cubic } rise = { to = 36 time = 0.24 ease = in_cubic } } }
+	tooltips = aside
+	column = { width = fill  height = fill  pad = { 18 26 22 26 }  gap = 14
+		row = { width = fill  height = 54  align = centre
+			column = { width = fill  gap = 1
+				label = { text = "OPENHOI_LOBBY_BLACK_ICE" as = @text.kicker }
+				label = { text = "OPENHOI_BICE_TUTORIAL" as = @text.page lines = 1 }
+			}
+			button = { name = "close" style = key_close width = 34 height = 34 }
+		}
+		rule = { style = faint_rule width = fill height = 1 }
+		use = { template = gathering of = topics }
+		row = { width = fill  height = fill  gap = 28  when = { data = "topics" }
+			column = { each = "data.topics" samples = 13  width = @size.tut_topics  height = fill  gap = 4
+				stack = { width = fill  height = fill  most_height = 46
+					key = { name = "row" style = topic_row width = fill height = fill press = { set = { topic = "[item.at]" } } tooltip = "[item.title]" when = { fact = { topic = "[item.at]" } style = topic_row_on } }
+					row = { width = fill  height = fill  pad = { 0 8 0 14 }  gap = 12  align = centre  hit = none
+						label = { text = "[item.nth]" as = @text.index colour = @colour.dim width = 20 lines = 1 when = { fact = { topic = "[item.at]" } colour = @colour.lit } }
+						label = { text = "[item.title]" style = nation_words states_of = "row" width = fill fit = shrink least = 12 lines = 1 hit = none when = { fact = { topic = "[item.at]" } colour = @colour.white } }
+					}
+				}
+			}
+			scroll = { width = fill  height = fill  wheel = 110  restart = "[fact.topic]"  pad = { 0 16 0 0 }  rail = { style = rail thumb = rail_thumb width = 5 gap = 0 }
+				column = { width = fill  gap = 26  pad = { 0 0 24 0 }
+					row = { width = fill  gap = 28
+						stack = { style = topic_frame  width = @size.tut_picture_w  height = @size.tut_picture_h
+							picture = { file = "[data.topics.[fact.topic].picture]" fit = cover width = fill height = fill } }
+						column = { width = fill  gap = 8  pad = { 8 0 0 0 }
+							label = { text = "[data.topics.[fact.topic].place]" as = @text.kicker spacing = 2 colour = @colour.warn lines = 1 }
+							label = { text = "[data.topics.[fact.topic].title]" as = @text.name size = @number.tut_title leading = @number.tut_leading spacing = 1 width = fill fit = wrap lines = 6 }
+							rule = { style = red_rule width = 220 height = 2 margin = { 6 0 0 0 } }
+						}
+					}
+					# The topic's text: its paragraphs, what heads them, its lists.
+					column = { each = "data.topics.[fact.topic].body" samples = 4  width = fill
+						spacer = { height = 14 when = { data = "item.gap" } }
+						row = { width = fill  height = 30  gap = 9  align = centre  when = { data = "item.head" }
+							rule = { style = red_rule width = 3 height = 16 }
+							label = { text = "[item.head]" as = @text.kicker size = 12 spacing = 2 colour = @colour.warn width = fill lines = 1 }
+						}
+						row = { width = fill  gap = 12  pad = { 0 8 4 4 }  when = { data = "item.item" }
+							rule = { style = warn_mark width = 6 height = 6 margin = { 11 0 0 0 } }
+							label = { text = "[item.item]" as = @text.reading width = fill fit = wrap lines = 40 }
+						}
+						label = { text = "[item.text]" as = @text.reading width = fill fit = wrap lines = 60 margin = { 0 8 0 0 } when = { data = "item.text" } }
+					}
+				}
+			}
+		}
+	}
+}
