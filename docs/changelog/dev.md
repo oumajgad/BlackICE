@@ -13,4 +13,5 @@ line is added to it, is in [README.md](README.md).
 
 ### Fixed
 
+- OpenHOI3: the AI no longer storms the Maginot Line and the Westwall at hopeless odds
 - The installer offers to remove other versions, and checks the game folder, on every update and not only the first time it is used
