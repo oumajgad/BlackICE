@@ -105,10 +105,10 @@ return {
 					step(rows, row, 1)
 				end
 				local priority = math.floor(tonumber(row.prio) or 0)
-				Gui.SetText("prio_" .. n, tostring(priority))
 				Gui.SetEnabled("prio_up_" .. n, priority > 1)
 				Gui.SetEnabled("prio_down_" .. n, priority < #rows)
 				local twice = (used[math.floor(tonumber(row.prio) or 0)] or 0) > 1
+				Gui.SetText("prio_" .. n, twice and "\167R" .. priority .. "\167W" or tostring(priority))
 				if twice then
 					Gui.SetColour("prio_bg_" .. n, 255, 150, 150)
 					Gui.SetTooltip("prio_bg_" .. n, L("OPENHOI_WIN_PRODSLIDERS_TWICE"))
