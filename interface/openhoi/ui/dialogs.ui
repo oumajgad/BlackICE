@@ -59,3 +59,79 @@ window = {
 		use = { template = dialog_rest }
 	}
 }
+
+# A notice, with the one key: a plan or a game not saved, the options that want the game started again.
+window = {
+	name = "DefaultInfoDialog"
+	place = { centre = yes width = @size.req_w }
+	veil = { covers = screen dark = 0.62 blur = 6 }
+	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 30 time = 0.28 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.16 ease = in_cubic } rise = { to = 30 time = 0.16 ease = in_cubic } } }
+	omit = { Background default_popup_banner }
+	column = {
+		style = dialog_card  width = fill  pad = @size.card_pad  gap = 0
+		text = { name = "Title" draw = face width = fill as = @text.title align = centre fit = shrink least = 18 lines = 1 }
+		spacer = { height = 8 }
+		rule = { style = title_mark width = 56 height = 2 align = centre }
+		spacer = { height = 22 }
+		text = { name = "Description" draw = face width = fill as = @text.body align = centre fit = wrap codes = theme }
+		spacer = { height = 26 }
+		rule = { style = faint_rule width = fill height = 1 }
+		spacer = { height = 20 }
+		button = { name = "AgreeButton" style = key_lit width = @size.key_w height = @size.key_h align = centre }
+	}
+}
+
+# The victory conditions met: play on, or see how it ended.
+window = {
+	name = "VCConfirm"
+	place = { centre = yes width = 680 }
+	veil = { covers = screen dark = 0.62 blur = 6 }
+	enter = { together = { fade = { time = 0.5 ease = out_cubic } rise = { from = 30 time = 0.5 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.16 ease = in_cubic } rise = { to = 30 time = 0.16 ease = in_cubic } } }
+	omit = { Background default_popup_banner }
+	column = {
+		style = dialog_card  width = fill  pad = @size.card_pad  gap = 0
+		text = { name = "Title" draw = face width = fill as = @text.page align = centre fit = shrink least = 18 lines = 1 }
+		spacer = { height = 8 }
+		rule = { style = title_mark width = 56 height = 2 align = centre }
+		use = { template = dialog_rest }
+	}
+}
+
+# ---- one kind of message ---------------------------------------------------------------------------------------------
+
+# What a right click on a message or on a line of the log opens, by the pointer: where that kind of message is told of. The whole
+# of a line is its switch.
+template = {
+	name = "kind_switch"
+	params = { of }
+	stack = { width = fill  height = 38
+		checkbox = { name = "$of$_button" style = switch_row width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 12 0 62 }  align = centre  hit = none
+			text = { name = "$of$_text" draw = face style = switch_words states_of = "$of$_button" codes = strip width = fill hit = none } }
+	}
+}
+
+window = {
+	name = "MessageSettingWindow"
+	place = { left = "fact.pointer_x" top = "fact.pointer_y - 150" width = 400 keep = { @size.under_tabs 12 12 12 } }
+	enter = { together = { fade = { time = 0.2 ease = out_cubic } rise = { from = 12 time = 0.2 ease = out_cubic } } }
+	leave = { fade = { time = 0.13 ease = in_cubic } }
+	omit = { Background }
+	column = { style = panel  width = fill  pad = { 14 18 18 18 }  gap = 8
+		label = { text = "OPENHOI_MSG_KIND" as = @text.kicker lines = 1 }
+		text = { name = "title_text" draw = face width = fill as = @text.head size = 21 codes = strip fit = shrink least = 13 lines = 2 }
+		rule = { style = title_mark width = 56 height = 2 margin = { 0 0 4 0 } }
+		column = { style = section  width = fill  pad = 6  gap = 2
+			use = { template = kind_switch of = log }
+			use = { template = kind_switch of = popup }
+			use = { template = kind_switch of = onmap }
+			use = { template = kind_switch of = pause }
+		}
+		row = { width = fill  gap = 12  margin = { 8 0 0 0 }
+			button = { name = "cancel_button" style = key width = fill height = 40 }
+			button = { name = "ok_button" style = key_lit width = fill height = 40 }
+		}
+	}
+}
