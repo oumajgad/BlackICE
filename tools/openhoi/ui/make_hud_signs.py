@@ -314,6 +314,15 @@ def plus(p):
     p.line([(0, -0.7), (0, 0.7)], 2)
 
 
+def less(p):
+    p.line([(-0.65, 0), (0.65, 0)], 1.4)
+
+
+def more(p):
+    less(p)
+    p.line([(0, -0.65), (0, 0.65)], 1.4)
+
+
 def combat(p):
     p.line([(-0.85, -0.85), (0.85, 0.85)], 2)
     p.line([(0.85, -0.85), (-0.85, 0.85)], 2)
@@ -366,6 +375,70 @@ def strike(p):
     p.line([(-0.78, 0.67), (0.78, -0.67)], 1.6)
 
 
+def cap(p):
+    p.poly([(-1.1, -0.3), (0, -0.9), (1.1, -0.3), (0, 0.3)])
+    p.poly([(-0.6, 0), (0.6, 0), (0.6, 0.6), (0, 0.9), (-0.6, 0.6)])
+    p.line([(0.9, -0.2), (0.9, 0.7)], 1.5)
+    p.disc(0.9, 0.8, 0.18)
+
+
+def no_focus(p):
+    p.arc(0, 0, 0.86, 0, 360, 1.5)
+    p.line([(-0.57, 0.57), (0.57, -0.57)], 1.5)
+
+
+def ground_forces(p):
+    p.arc(0, 0.25, 0.8, 180, 360, 1.5)
+    p.line([(-1, 0.25), (1, 0.25)], 1.5)
+    p.line([(-0.4, 0.25), (-0.25, 0.75)], 1.5)
+
+
+def air_force(p):
+    p.line([(0, -1), (0, 1)], 1.5)
+    p.line([(-1, -0.05), (1, -0.05)], 1.5)
+    p.line([(-0.45, 0.75), (0.45, 0.75)], 1.5)
+
+
+def navy(p):
+    p.line([(0, -0.6), (0, 1)], 1.5)
+    p.arc(0, -0.78, 0.2, 0, 360, 1.5)
+    p.line([(-0.45, -0.25), (0.45, -0.25)], 1.5)
+    p.arc(0, 0.2, 0.8, 11, 169, 1.5)
+
+
+def gear(p):
+    p.arc(0, 0, 0.55, 0, 360, 1.5)
+    for i in range(8):
+        a = i * math.pi / 4
+        p.line([(math.cos(a) * 0.62, math.sin(a) * 0.62), (math.cos(a), math.sin(a))], 2)
+
+
+def science(p):
+    p.line([(-0.22, -1), (-0.22, -0.2), (-0.8, 0.85), (0.8, 0.85), (0.22, -0.2), (0.22, -1)], 1.5)
+    p.line([(-0.5, 0.3), (0.5, 0.3)], 1.5, 160)
+
+
+def health(p):
+    p.rect(-0.22, -0.85, 0.44, 1.7)
+    p.rect(-0.85, -0.22, 1.7, 0.44)
+
+
+def pick(p):
+    p.line([(-0.7, 0.9), (0.4, -0.3)], 1.5)
+    p.arc(0.2, -0.1, 0.75, 189, 342, 2)
+
+
+def swords(p):
+    p.line([(-0.86, 0.86), (0.86, -0.86)], 1.6)
+    p.line([(-0.86, -0.86), (0.86, 0.86)], 1.6)
+    p.line([(-0.86, 0.14), (-0.14, 0.86)], 1.6)
+    p.line([(0.86, 0.14), (0.14, 0.86)], 1.6)
+
+
+# The national focuses by the mod's own keys (the ones BiceData.NatFocus gives): the rest a pick.
+FOCUSES = {'ground_forces': ground_forces, 'air_force': air_force, 'navy': navy, 'economy': gear, 'science': science,
+           'health_and_education': health}
+
 # name: (its square's side, r, the sign)
 SIGNS = {
     # the rail's keys, the clock's, the outliner's handle
@@ -380,12 +453,48 @@ SIGNS = {
     # the tools beside the minimap
     'plans': (22, 8, plans), 'planlist': (22, 8, planlist), 'goals': (22, 8, victory), 'effects': (22, 8, effects), 'goto': (22, 8, goto),
     'zoomin': (22, 8, plus), 'zoomout': (22, 8, minus), 'strike': (22, 9, strike),
+    # BlackICE's readouts and its tab
+    'cap': (26, 10, cap), 'no_focus': (18, 7, no_focus), 'swords': (18, 7, swords), 'ic_days': (18, 7, gear),
+    'more': (11, 4.5, more), 'less': (11, 4.5, less),
     # the log's filters and the outliner's switches
     'combat': (22, 7.5, combat), 'diplomacy': (22, 7.5, letter), 'unit': (22, 7.5, lambda p: counter(p.inner(0, 0, 0.9))),
     'province': (22, 7.5, objective), 'event': (22, 7.5, event), 'others': (22, 7.5, others),
     'wing': (22, 7.5, air), 'fleet': (22, 7.5, naval), 'aircombat': (22, 7.5, marked(air, 'x', -0.15, 0.12, 0.8)),
     'navalcombat': (22, 7.5, marked(naval, 'x', -0.15, 0.15)), 'bombus': (22, 7.5, bombus), 'bombthem': (22, 7.5, bombthem),
 }
+
+
+def emblem(root):
+    """BlackICE's emblem, after the mod's own logo: two thick square brackets framing it (green, for a second tint), an
+    eagle's head over its wings, spread as bands of feathers running out past the frame, and ICE large under them."""
+    from PIL import ImageFont
+    size, u = (32, 26), 0.62
+    k = 16
+    im = Image.new('RGBA', (size[0] * k, size[1] * k), (255, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx, cy = size[0] / 2, size[1] / 2
+
+    def box(x0, y0, x1, y1, ink):
+        d.rectangle([(cx + min(x0, x1) * u) * k, (cy + y0 * u) * k, (cx + max(x0, x1) * u) * k, (cy + y1 * u) * k], fill=ink)
+    green, red, dark = (0, 255, 0, 255), (255, 0, 0, 255), (12, 0, 0, 255)
+    for s in (-1, 1):
+        box(s * 19, -19, s * 14, 19, green)
+        for y in (-19, 14):
+            box(s * 19, y, s * 8.5, y + 5, green)
+        box(s * 8.5, -19, s * 11.5, -11, green)
+        box(s * 8.5, 11, s * 11.5, 19, green)
+    for s in (-1, 1):
+        for i in range(4):
+            y = -9.5 + i * 3
+            a, b = (cx + s * 3.5 * u, cy + y * u), (cx + s * (23 - i * 2.2) * u, cy + (y + 1.2) * u)
+            for width, ink in ((2.4, dark), (1.7, red)):
+                d.line([(a[0] * k, a[1] * k), (b[0] * k, b[1] * k)], fill=ink, width=int(width * u * k))
+    d.polygon([((cx + x * u) * k, (cy + y * u) * k) for x, y in ((2.6, -17), (3.4, -12), (2.4, -8.5), (-1.8, -8), (-2.6, -11.2), (-5.6, -11.4),
+                                                                (-4.4, -13), (-2.2, -13.4), (-1, -16.6))], fill=red)
+    font = ImageFont.truetype(os.path.join(root, 'gfx/fonts/bi_menu_foot.ttf'), int(12.5 * u * k))
+    for dx, dy, ink in ((0.6, 1, dark), (0, 0, red)):
+        d.text(((cx + dx * u) * k, (cy + (11 + dy) * u) * k), 'ICE', font=font, fill=ink, anchor='ms')
+    return im.convert('RGBa').resize(size, Image.LANCZOS).convert('RGBA')
 
 
 def draw(side, r, sign):
@@ -404,7 +513,11 @@ def main():
     for i, sign in enumerate(ALERTS):
         strip.paste(draw(side, 10, sign), (i * side, 0))
     strip.save(os.path.join(out, 'alerts.png'))
-    print('wrote', len(SIGNS) + 1, 'signs')
+    for name, sign in FOCUSES.items():
+        draw(18, 7, sign).save(os.path.join(out, 'focus_' + name + '.png'))
+    draw(18, 7, pick).save(os.path.join(out, 'focus_other.png'))
+    emblem(sys.argv[1]).save(os.path.join(out, 'emblem.png'))
+    print('wrote', len(SIGNS) + len(FOCUSES) + 3, 'signs')
 
 
 if __name__ == '__main__':

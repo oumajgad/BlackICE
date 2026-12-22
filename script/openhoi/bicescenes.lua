@@ -88,6 +88,39 @@ function Bice.Focus()
 	return { active = tonumber(answer.active) or 0, rows = rows, tiers = tiers }
 end
 
+-- The mod's words for a key, its $NAME$s filled from a table and its $BR$s made line breaks.
+function Bice.Words(key, values)
+	local text = OpenHOI3.Localise(key)
+	for name, value in pairs(values or {}) do
+		text = string.gsub(text, '%$' .. name .. '%$', (string.gsub(tostring(value), '%%', '%%%%')))
+	end
+	return (string.gsub(text, '%$BR%$', '\n'))
+end
+
+-- A figure with so many decimals, one of them where not said; and with its sign.
+function Bice.Figure(value, decimals)
+	return string.format('%.' .. (decimals or 1) .. 'f', value)
+end
+
+function Bice.Signed(value)
+	return (value >= 0 and '+' or '') .. Bice.Figure(value)
+end
+
+-- A large figure shortened: 16827.5 as 16.8K.
+function Bice.Short(value)
+	local size = math.abs(value)
+	if size >= 10000 then
+		return Bice.Figure(value / 1000) .. 'K'
+	end
+	return Bice.Figure(value, size >= 1000 and 0 or 1)
+end
+
+local ROMAN = { [0] = '0', 'I', 'II', 'III', 'IV', 'V' }
+
+function Bice.Roman(tier)
+	return ROMAN[tier] or tostring(tier)
+end
+
 -- The debt of IC days: what is left, the base IC, the share paid off with (20 to 90) and the IC days a day.
 function Bice.ICDays()
 	local answer = Bice.Ask('ICDays', 'Collect')

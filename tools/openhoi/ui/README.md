@@ -7,7 +7,7 @@ run it again; an edit made in the `.tscn` itself is lost the next time its scrip
 scenes: the original never opens `interface/openhoi/`, nor this folder.
 
 **A window declared in `interface/openhoi/ui/*.ui` has no scene and no script**: the confirmation dialogs, the leader
-window, the diplomacy screen, the event windows and message popups and the options' look rows are drawn by OpenHOI3 from those files, edited as they are
+window, the diplomacy screen, the event windows and message popups, the in-game interface and the options' look rows are drawn by OpenHOI3 from those files, edited as they are
 (OpenHOI3's `docs/mechanics/uilanguage.md`); the other windows follow.
 
 The scenes not written here are their own source and are edited as they are: `mainmenu.tscn`, `lobby.tscn` and
@@ -32,8 +32,7 @@ copy of.
     GODOT=/path/to/Godot_v4.7 bash tools/openhoi/ui/check.sh make_prod_scenes
 
 writes the script's GDScript out and has Godot check it, headless; it prints nothing when it parses. Godot is taken from
-`$GODOT`, else `godot` on the PATH. `make_hud_scenes` cannot be checked so (its script is filled in with `%`): check the
-scene it writes instead, with `godot --headless --check-only -s` on the script cut out of the `.tscn`.
+`$GODOT`, else `godot` on the PATH.
 
 ## What is here
 
@@ -41,15 +40,16 @@ scene it writes instead, with `godot --headless --check-only -s` on the script c
 | --- | --- |
 | `scene_kit.py` | the look's colours and the helpers every scene draws with: fonts, keys, plates, cards, rails, text that fits |
 | `scene_faces.py` | writing a scene: its header, the nodes the engine fills, the words |
-| `make_*_scenes.py` | one per screen or family of windows: top bar and HUD, five of the six country screens, units, battles, provinces, dialogs, the lobby's panels, the options |
+| `make_*_scenes.py` | one per screen or family of windows: five of the six country screens, units, battles, provinces, dialogs, the lobby's panels, the options |
 | `make_signs.py` | the small tinted signs of the windows declared in `interface/openhoi/ui/` (needs Pillow) |
+| `make_hud_signs.py` | the signs of the in-game interface, declared there too: the bar's keys, the alerts, the map modes, the tools, the log's and the outliner's switches, BlackICE's readouts and its emblem (needs Pillow) |
 | `make_loading_scene.py`, `make_lobby_rows.py` | the loading screen's plate, the lobby's rows |
-| `hud_top_layout.py` | the top bar's two layouts, shared with the original's top bar (whose art is made outside the mod) |
+| `hud_top_layout.py` | the top bar's layout in the files both engines read (whose art is made outside the mod) |
 | `tutorial_texts.py` | the tutorial's texts, laid out for reading (`OPENHOI_BICE_TUT_TEXT_<id>` in `localisation/openhoi/bice.csv`) |
 | `check.sh` | the parse check above |
 
 The pictures some windows still use - the loading screens' photographs and the original look's `.dds` art - are made
 outside the mod, from public-domain photographs and code, and only their results are here.
 
-The yes-or-no dialogs, the leader window, the diplomacy screen and the event and message cards have no script: they are declared in `interface/openhoi/ui/`, in OpenHOI3's
+The yes-or-no dialogs, the leader window, the diplomacy screen, the event and message cards and the in-game interface - the top bar, the alerts, the offers, the map modes, the log, the outliner, the tooltip - have no script: they are declared in `interface/openhoi/ui/`, in OpenHOI3's
 interface language, which takes the place of the scenes window by window (OpenHOI3's `docs/mechanics/uilanguage.md`).
