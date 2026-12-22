@@ -135,6 +135,7 @@ def star(d, k):
 
 SIGNS = {
     'route': ((20, 24), lines([[(3, 2), (3, 17), (16, 17)], [(11, 12), (16, 17), (11, 22)]], 2)),
+    'retreat': ((20, 14), lines([[(2, 7), (18, 7)], [(7, 2), (2, 7), (7, 12)]], 2)),
     'order_division': ((56, 44), division),
     'order_air': ((56, 44), wing),
     'order_ship': ((56, 44), FLOTILLA),
