@@ -86,9 +86,13 @@ theme = {
 			or_w = 470 or_air_w = 914 or_land_h = 700 or_naval_h = 836 or_air_h = 864 or_head = 84 or_foot = 70 or_foot_pad = 26 or_hint = 30 or_switch = 28 or_cancel = 150 or_accept = 220 row_order = 48 or_sign = 36
 			or_step = 44 or_shape = 58 or_slide = 40 or_slide_bar = 24 or_slide_word = 130 or_hours = 36 or_date_w = 200 or_date_key = 24 or_date_well = 36 or_date_land_w = 300
 			# The statistics and the strategic warfare: a sheet's width and head, the index's column, a line of it, a table's row, a pie's legend; the enemies' column, a key, a chart's foot.
-			led_w = 1760 swm_w = 1460 sheet_head = 82 sheet_pad = 24 led_index = 318 led_page = 21 led_group = 30 led_row = 32 led_cell = 8 row_slice = 24 swm_enemies = 356 swm_key = 46 swm_kind = 152 swm_foot = 26 row_enemy = 62 }
+			led_w = 1760 swm_w = 1460 sheet_head = 82 sheet_pad = 24 led_index = 318 led_page = 21 led_group = 30 led_row = 32 led_cell = 8 row_slice = 24 swm_enemies = 356 swm_key = 46 swm_kind = 152 swm_foot = 26 row_enemy = 62
+			# The desk: a card's head and tabs; the plans' card, a plan, a tool, an option, an act, their words; the effects' sheet, a row of it; the go-to box.
+			desk_head = 58 desk_tabs = 50 plans_w = 384 plans_h = 410 row_plan = 48 plan_tool = 40 plan_option = 32 plan_act = 36 plan_confirm = 100 plan_cancel = 82 plan_prompt = 270
+			effects_w = 900 effects_tab = 220 effects_search = 300 effect_tile = 88 effect_name = 196 effect_side = 132 row_effect = 106
+			goto_w = 340 goto_h = 452 goto_field = 42 goto_key = 38 row_place = 34 }
 		# origo: where the triangle's own point stands in it, half a marker taken off; origo_spread a file's pixel there, in units.
-		number = { origo_spread = 1 minister_effects = 5 head_spacing = 1.5 tab_columns = 2 continent_columns = 2 build_figure = 12 ic_figure = 45 ai_figure = 19 pv_figure = 19 order_title = 32 order_accept = 24 opt_title = 72 opt_tab = 24 opt_apply = 26 help_line = 18 help_value = 16 help_minister = 19 help_cards = 4 tut_title = 30 tut_leading = 38 }
+		number = { origo_spread = 1 minister_effects = 5 head_spacing = 1.5 tab_columns = 2 continent_columns = 2 build_figure = 12 ic_figure = 45 ai_figure = 19 pv_figure = 19 order_title = 32 desk_title = 24 desk_tab = 12 effect_name = 19 effect_name_line = 22 order_accept = 24 opt_title = 72 opt_tab = 24 opt_apply = 26 help_line = 18 help_value = 16 help_minister = 19 help_cards = 4 tut_title = 30 tut_leading = 38 }
 		font = {
 			stencil = { file = "gfx/fonts/bi_menu_foot.ttf" }
 			mono = { file = "gfx/fonts/bi_mono.ttf" }
@@ -157,6 +161,8 @@ theme = {
 		sound = { lift = "sound/openhoi/menu_lift.wav" }
 	}
 	# A threat, from none to one worth a war.
+	# A tally of what an effect needs, met or not yet.
+	ramp = { name = tally at = { 0 @colour.warn } at = { 0.98 @colour.warn } at = { 1 @colour.good } }
 	ramp = { name = threat at = { 0 @colour.dim } at = { 1 @colour.warn } at = { 60 @colour.bad } }
 }
 
@@ -199,11 +205,14 @@ density = {
 			or_w = 400 or_air_w = 800 or_land_h = 600 or_naval_h = 700 or_air_h = 700 or_head = 66 or_foot = 48 or_foot_pad = 16 or_hint = 18 or_switch = 24 or_cancel = 120 or_accept = 180 row_order = 42 or_sign = 30
 			or_step = 30 or_shape = 40 or_slide = 23 or_slide_bar = 17 or_slide_word = 160 or_hours = 26 or_date_w = 178 or_date_key = 16 or_date_well = 35 or_date_land_w = 260
 			led_w = 1500 swm_w = 1240 sheet_head = 70 sheet_pad = 14 led_index = 250 led_page = 19 led_group = 24 led_row = 26 led_cell = 6 row_slice = 20 swm_enemies = 310 swm_key = 36 swm_kind = 116 swm_foot = 22 row_enemy = 52
+			desk_head = 48 desk_tabs = 44 plans_w = 330 plans_h = 350 row_plan = 42 plan_tool = 34 plan_option = 28 plan_act = 32 plan_confirm = 84 plan_cancel = 72 plan_prompt = 230
+			effects_w = 760 effects_tab = 190 effects_search = 250 effect_tile = 74 effect_name = 170 effect_side = 112 row_effect = 92
+			goto_w = 300 goto_h = 380 goto_field = 36 goto_key = 34 row_place = 30
 			opt_slab = 800 opt_left = 90 opt_right = 66 opt_top = 52 opt_foot = 36 opt_gap = 14 opt_tabs = 20 opt_tab = 134 opt_row = 40 opt_set = 220 opt_apply = 180
 			mp_slab = 620 mp_key = 270 mp_key_h = 36 mp_gap = 10 mp_list = 84
 			focus_tile = 54 bice_figure = 60 bice_puppet = 170 help_names = 206 help_line = 23 tut_w = 1160 tut_topics = 270 tut_picture_w = 330 tut_picture_h = 176
 		}
-		number = { origo_spread = 0.75 minister_effects = 5 head_spacing = 0.3 tab_columns = 2 continent_columns = 3 build_figure = 11 ic_figure = 38 ai_figure = 17 pv_figure = 16 order_title = 24 order_accept = 20 opt_title = 52 opt_tab = 21 opt_apply = 22 help_line = 16 help_value = 14 help_minister = 17 help_cards = 3 tut_title = 24 tut_leading = 30 }
+		number = { origo_spread = 0.75 minister_effects = 5 head_spacing = 0.3 tab_columns = 2 continent_columns = 3 build_figure = 11 ic_figure = 38 ai_figure = 17 pv_figure = 16 order_title = 24 desk_title = 20 desk_tab = 11 effect_name = 17 effect_name_line = 20 order_accept = 20 opt_title = 52 opt_tab = 21 opt_apply = 22 help_line = 16 help_value = 14 help_minister = 17 help_cards = 3 tut_title = 24 tut_leading = 30 }
 		text = { page = { size = 32 } section = { size = 17 } nation = { size = 15 } nation_title = { size = 32 } row = { size = 17 }
 			body = { size = 16 } act = { size = 15 } tile = { size = 17 } badge = { size = 16 } badge_down = { size = 11 } chip = { spacing = 0 }
 			stock = { size = 13 } nation_name = { size = 28 } date = { size = 12 } tab = { size = 19 }

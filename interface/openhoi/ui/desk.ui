@@ -1,0 +1,467 @@
+# The desk's windows over the map: the battle plans (interface/battleplansinterface.gui) with their tools, the options of the tool in
+# hand, the words to put on the map and the pen (interface/openhoi/battleplanpen.gui); the Strategic Effects
+# (interface/modifier_interface.gui) with their two views and their search (interface/openhoi/modifiertabs.gui); the go-to box
+# (interface/goto.gui). A key of the plans that is in hand is the one its screen says is `chosen`; the Strategic Effects say by the
+# fact `effects` which view is shown, `triggered` or `events`, and an event's by `expires` how near its end is, `week`, `month` or
+# `later`. The words are localisation/openhoi/desk.csv's, the plans' signs tools/openhoi/ui/make_desk_signs.py's. Drawn by OpenHOI3
+# (docs/mechanics/uilanguage.md).
+
+masks = {
+	"gfx/openhoi/signs/plan/new_plan.png" "gfx/openhoi/signs/plan/remove_plan.png" "gfx/openhoi/signs/plan/save_plan.png"
+	"gfx/openhoi/signs/plan/rename_plan.png" "gfx/openhoi/signs/plan/load_plan.png" "gfx/openhoi/signs/plan/delete_plan.png"
+	"gfx/openhoi/signs/plan/select.png" "gfx/openhoi/signs/plan/arrows.png" "gfx/openhoi/signs/plan/borders.png"
+	"gfx/openhoi/signs/plan/icons.png" "gfx/openhoi/signs/plan/text.png" "gfx/openhoi/signs/plan/erase.png"
+	"gfx/openhoi/signs/plan/pen.png" "gfx/openhoi/signs/plan/seen.png" "gfx/openhoi/signs/plan/unseen.png"
+	"gfx/openhoi/signs/plan/shared.png" "gfx/openhoi/signs/plan/unshared.png"
+}
+
+# ---- their looks -----------------------------------------------------------------------------------------------------
+
+style = { name = "desk_plate" parent = "hud_plate" shape = { cut = { upper_right = 22 } } }
+style = {
+	name = "desk_head"
+	layers = {
+		under = { kind = line side = bottom width = 1 colour = "#FFFFFF0F" }
+		start = { kind = line side = bottom width = 1 length = 58 colour = @colour.accent }
+	}
+}
+style = {
+	name = "desk_well"
+	shape = { cut = { lower_right = 8 } }
+	layers = {
+		body = { kind = fill colour = "#0303048C" }
+		top  = { kind = line side = top width = 2 colour = "#00000099" }
+	}
+}
+
+# A tab: the one shown stands at its picture's first frame.
+style = {
+	name = "desk_tab"
+	parent = "key"
+	pad = { 0 6 }
+	text = { as = @text.label size = @number.desk_tab spacing = 0.5 align = centre fit = shrink least = 8 }
+	when = { frame = 1 body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
+}
+
+# A key with a sign of the plans', and one that takes something away.
+style = {
+	name = "plan_key"
+	parent = "key"
+	pad = 0
+	layers = {
+		mark = { kind = none }
+		sign = { kind = picture fit = none tint = @colour.rest tint2 = @colour.lit }
+	}
+	hover = { sign = { tint = @colour.white } }
+	chosen = { sign = { tint = @colour.white } mark = { kind = bar side = left width = 3 inset = -6 ends = 6 colour = @colour.lit } }
+	disabled = { sign = { tint = @colour.off tint2 = @colour.off } }
+}
+style = {
+	name = "plan_key_away"
+	parent = "plan_key"
+	layers = { mark = { kind = bar side = left width = 2 inset = 0 ends = 6 colour = "alpha(@colour.bad, 0.6)" } }
+	hover = { mark = { colour = @colour.bad } }
+}
+
+# What the tools stand in, and a plate beside them.
+style = {
+	name = "tool_plate"
+	shape = { cut = { lower_right = 10 } }
+	layers = {
+		under = { kind = shadow offset = { 3 5 } blur = 8 colour = "#00000080" }
+		body  = { kind = fill colour = "#0E0E10F7" }
+		top   = { kind = line side = top width = 1 colour = "#FFFFFF0F" }
+	}
+}
+style = { name = "tool_column" parent = "tool_plate" layers = { mark = { kind = bar side = right width = 2 inset = 0 ends = 10 colour = "alpha(@colour.accent, 0.6)" } } }
+style = { name = "tool_prompt" parent = "tool_plate" layers = { mark = { kind = bar side = left width = 2 inset = 0 ends = 8 colour = @colour.accent } } }
+
+# An option of the tool in hand: the game's own picture of it - a line's way, a sign, a colour - without its bevelled frame.
+style = {
+	name = "plan_option"
+	shape = { cut = { lower_right = 4 } }
+	layers = {
+		body = { kind = fill colour = @colour.slot }
+		sign = { kind = picture source = own fit = stretch crop = { 14% 14% 14% 14% } pad = 3 alpha = 0.92 }
+		edge = { kind = line side = all width = 1 colour = "#FFFFFF14" }
+	}
+	hover = { sign = { alpha = 1 } edge = { colour = "#FFFFFF61" } }
+	chosen = { edge = { width = 2 colour = @colour.lit } }
+	transition = @motion.state
+}
+
+# A plan of the list, red while it is the one worked on; whether it is drawn on the map, whether the allies see it.
+style = {
+	name = "plan_row"
+	parent = "card_key"
+	checked = { body = { colour = "#2A1311FA" } mark = { colour = @colour.lit } }
+}
+style = { name = "plan_title" text = { as = @text.nation fit = ellipsis lines = 1 } hover = { text = { colour = @colour.white } } checked = { text = { colour = @colour.white } } transition = @motion.state }
+style = {
+	name = "plan_seen"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/plan/seen.png" fit = none tint = @colour.rest } }
+	hover = { sign = { tint = @colour.white } }
+	when = { frame = 2 sign = { file = "gfx/openhoi/signs/plan/unseen.png" tint = @colour.off } }
+	transition = @motion.state
+}
+style = {
+	name = "plan_shared"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/plan/shared.png" fit = none tint = @colour.lit } }
+	hover = { sign = { tint = "mix(@colour.lit, @colour.white, 0.5)" } }
+	when = { frame = 2 sign = { file = "gfx/openhoi/signs/plan/unshared.png" tint = @colour.off } }
+	transition = @motion.state
+}
+
+# The key that does what is asked, a red mark at its side; the go-to box's with the way it goes.
+style = { name = "desk_key" parent = "key" pad = { 0 5 } text = { size = 13 } }
+style = {
+	name = "desk_do"
+	parent = "key"
+	pad = { 0 5 0 8 }
+	text = { as = @text.key size = 13 }
+	layers = { mark = { kind = bar side = left width = 2 inset = 0 ends = 6 colour = "alpha(@colour.lit, 0.7)" } }
+	hover = { mark = { colour = @colour.lit } }
+	disabled = { mark = { kind = none } }
+}
+style = {
+	name = "desk_go"
+	parent = "desk_do"
+	layers = { way = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 0.92 0.5 } tint = "alpha(@colour.lit, 0.8)" } }
+	hover = { way = { tint = @colour.lit } }
+	disabled = { way = { tint = @colour.off } }
+}
+
+# A strategic effect: lit red at its side while it is in force, dark while it is not.
+style = {
+	name = "effect_row"
+	shape = { cut = { lower_right = 8 } }
+	layers = {
+		under = { kind = shadow offset = { 0 2 } blur = 3 colour = "#00000073" }
+		body  = { kind = fill colour = "#151518F5" }
+		edge  = { kind = line side = all width = 1 colour = "#FFFFFF14" }
+		mark  = { kind = bar side = left width = 3 inset = 0 ends = 8 colour = @colour.lit }
+	}
+	disabled = { body = { colour = "#0C0C0EF0" } edge = { colour = "#FFFFFF0B" } mark = { colour = "#FFFFFF14" } }
+}
+style = { name = "effect_name" text = { as = @text.nation size = @number.effect_name leading = @number.effect_name_line colour = @colour.white fit = wrap lines = 4 } disabled = { text = { colour = @colour.rest } } }
+style = {
+	name = "effect_well"
+	shape = { cut = { lower_right = 6 } }
+	layers = { body = { kind = fill colour = "#03030499" } top = { kind = line side = top width = 2 colour = "#00000099" } }
+}
+style = { name = "effect_bar" layers = { body = { kind = fill colour = @colour.slot } } }
+style = { name = "effect_ask" text = { as = @text.head size = 20 align = centre colour = @colour.rest } hover = { text = { colour = @colour.white } } transition = @motion.state }
+style = {
+	name = "effect_ends"
+	text = { as = @text.nation colour = @colour.rest lines = 1 fit = shrink least = 11 }
+	when = { fact = { expires = month } text = { colour = @colour.warn } }
+	when = { fact = { expires = week } text = { colour = @colour.bad } }
+}
+
+# A province found.
+style = {
+	name = "place_row"
+	parent = "row_strip"
+	pad = { 0 28 0 12 }
+	text = { as = @text.nation align = left fit = ellipsis lines = 1 }
+	layers = { way = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 0.96 0.5 } tint = "alpha(@colour.lit, 0)" } }
+	hover = { way = { tint = @colour.lit } text = { colour = @colour.white } }
+}
+
+# ---- how they come and go --------------------------------------------------------------------------------------------
+
+animation = { name = desk_up kind = together fade = { time = 0.3 ease = out_cubic } rise = { from = 26 time = 0.3 ease = out_cubic } }
+animation = { name = desk_away kind = together fade = { time = 0.17 ease = in_cubic } rise = { to = 26 time = 0.17 ease = in_cubic } }
+animation = { name = desk_hung kind = together fade = { time = 0.3 ease = out_cubic } rise = { from = -22 time = 0.3 ease = out_cubic } }
+animation = { name = desk_drawn_up kind = together fade = { time = 0.17 ease = in_cubic } rise = { to = -22 time = 0.17 ease = in_cubic } }
+animation = { name = tool_out kind = together fade = { time = 0.24 ease = out_cubic } slide = { from = 16 time = 0.24 ease = out_cubic } }
+animation = { name = tool_back kind = together fade = { time = 0.14 ease = in_cubic } slide = { to = 16 time = 0.14 ease = in_cubic } }
+
+# ---- what they share -------------------------------------------------------------------------------------------------
+
+template = {
+	name = "desk_head"
+	row = { name = "desk_head"  style = desk_head  width = fill  height = @size.desk_head  gap = 9  align = centre  pad = { 6 0 0 0 }
+		rule = { style = red_rule width = 3 height = "@size.desk_head * 0.52" margin = { 0 0 0 4 } hit = none }
+		column = { width = fill  gap = 1  hit = none
+			label = { text = "OPENHOI_DESK_KICKER" as = @text.kicker size = 10 spacing = 3 lines = 1 hit = none }
+			block = { name = title }
+		}
+		block = { name = keys }
+	}
+}
+
+template = {
+	name = "plan_tool"
+	params = { of }
+	button = { name = "$of$" style = plan_key layers = { sign = { file = "gfx/openhoi/signs/plan/$of$.png" } } width = @size.plan_tool height = @size.plan_tool }
+}
+template = {
+	name = "plan_act"
+	params = { of }
+	defaults = { face = plan_key }
+	button = { name = "$of$" style = $face$ layers = { sign = { file = "gfx/openhoi/signs/plan/$of$.png" } } width = "@size.plan_act + 8" height = @size.plan_act }
+}
+
+# ---- the battle plans ------------------------------------------------------------------------------------------------
+
+# The card, and out of its side the tools and what they ask.
+window = {
+	name = "battleplans_window"
+	place = { left = "screen.right - 16 - @size.plans_w" top = "screen.bottom - 250 - @size.plans_h" width = @size.plans_w height = @size.plans_h }
+	grip = desk_head
+	enter = desk_up  leave = desk_away
+	omit = { bg tab_current_title tab_historical_title }
+	free = { width = fill  height = fill
+		column = { style = desk_plate  left = 0  top = 0  width = "100%"  height = "100%"  pad = { 0 12 0 12 }
+			use = { template = desk_head
+				title = { label = { text = "OPENHOI_BP_TITLE" as = @text.head size = @number.desk_title width = fill fit = shrink least = 14 lines = 1 hit = none } }
+				keys = { button = { name = "close_button" style = key_close width = 36 height = 34 } } }
+			row = { width = fill  height = @size.desk_tabs  gap = 6  pad = { 8 4 8 4 }
+				button = { name = "tab_current" style = desk_tab text = "OPENHOI_BP_CURRENT" width = fill height = fill }
+				button = { name = "tab_historical" style = desk_tab text = "OPENHOI_BP_HISTORICAL" width = fill height = fill }
+				button = { name = "tab_saved" style = desk_tab text = "OPENHOI_BP_SAVED" width = fill height = fill }
+			}
+			stack = { style = desk_well  width = fill  height = fill  pad = { 6 4 4 6 }
+				list = { name = "listbox_plans" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 5 } }
+			}
+			stack = { width = fill  height = "@size.plan_act + 24"  valign = centre  pad = { 0 4 }
+				window = { name = "actions_list_current" }
+				window = { name = "actions_list_historical" }
+				window = { name = "actions_list_saved" }
+				# A plan being named: the box it is typed into and its two keys, in the actions' place.
+				row = { width = fill  height = @size.plan_act  gap = 8  align = stretch  when = { shows = "save_confirm" }
+					stack = { style = slot  width = fill
+						edit = { name = "save_editbox" style = typed draw = both width = fill height = fill }
+						row = { width = fill  height = fill  align = centre  pad = { 0 12 }  hit = none  when = { of = "save_editbox" state = empty }
+							label = { text = "OPENHOI_BP_NAME_HINT" as = @text.kicker lines = 1 } }
+					}
+					button = { name = "save_confirm" style = desk_do least_width = @size.plan_confirm }
+					button = { name = "save_cancel" style = desk_key least_width = @size.plan_cancel }
+				}
+			}
+		}
+		window = { name = "tools" right = "100% + 14" top = 2 }
+		window = { name = "text_prompt_window" right = "100% + 14 + @size.plan_tool + 24" top = "@size.plan_tool * 6" }
+	}
+}
+
+window = {
+	name = "battleplans_window/actions_list_current"
+	sample_width = 230
+	omit = { share_plan }
+	row = { gap = 6
+		use = { template = plan_act of = new_plan }
+		use = { template = plan_act of = remove_plan face = plan_key_away }
+		use = { template = plan_act of = save_plan }
+		use = { template = plan_act of = rename_plan }
+	}
+}
+window = {
+	name = "battleplans_window/actions_list_historical"
+	sample_width = 230
+	row = { use = { template = plan_act of = load_plan } }
+}
+window = {
+	name = "battleplans_window/actions_list_saved"
+	sample_width = 230
+	row = { gap = 6
+		use = { template = plan_act of = load_plan }
+		use = { template = plan_act of = delete_plan face = plan_key_away }
+	}
+}
+
+window = {
+	name = "battleplan_entry"
+	sample_width = 340
+	height = @size.row_plan
+	omit = { countries }
+	stack = { width = fill  height = fill  pad = { 2 0 }
+		checkbox = { name = "background_button" style = plan_row width = fill height = fill }
+		row = { width = fill  height = fill  align = centre  gap = 9  pad = { 0 8 }  hit = none
+			button = { name = "visibility" style = plan_seen width = 30 height = 28 keeps_room = yes over = yes }
+			icon = { name = "flag" as = flag draw = both style = flag_mount width = 36 height = 24 hit = none }
+			column = { width = fill  gap = 0  hit = none
+				text = { name = "title" draw = face style = plan_title states_of = "background_button" width = fill hit = none }
+				text = { name = "file_path" draw = face as = @text.kicker size = 10 width = fill fit = ellipsis lines = 1 hit = none when = { not = { of = "file_path" state = empty } } }
+			}
+			button = { name = "share_with_allies" style = plan_shared width = 32 height = 28 over = yes }
+		}
+	}
+}
+
+# The tools down the card's side, the options of the one in hand beside them.
+window = {
+	name = "battleplans_window/tools"
+	enter = tool_out  leave = tool_back
+	omit = { marker }
+	row = { gap = 6
+		window = { name = "options_window" }
+		column = { style = tool_column  pad = 8  gap = 4
+			use = { template = plan_tool of = select }
+			use = { template = plan_tool of = arrows }
+			use = { template = plan_tool of = borders }
+			use = { template = plan_tool of = icons }
+			use = { template = plan_tool of = colors }
+			use = { template = plan_tool of = text }
+			use = { template = plan_tool of = erase }
+			window = { name = "openhoi_plan_pen" }
+		}
+	}
+}
+window = {
+	name = "openhoi_plan_pen"
+	sample_width = 40
+	use = { template = plan_tool of = pen }
+}
+window = {
+	name = "tools/options_window"
+	omit = { marker }
+	stack = { style = tool_plate  pad = 9
+		place = { name = "openhoi_option_keys" as = flow axis = down reverse = yes per_line = 7 gap = 2 line_gap = 2
+			item = { style = plan_option draw = face width = @size.plan_option height = @size.plan_option } }
+	}
+}
+window = {
+	name = "battleplans_window/text_prompt_window"
+	enter = tool_out  leave = tool_back
+	omit = { bg }
+	column = { style = tool_prompt  width = @size.plan_prompt  pad = { 14 10 10 12 }  gap = 8
+		stack = { style = slot  width = fill  height = @size.plan_act
+			edit = { name = "text_editbox" style = typed draw = both width = fill height = fill }
+			row = { width = fill  height = fill  align = centre  pad = { 0 12 }  hit = none  when = { of = "text_editbox" state = empty }
+				label = { text = "OPENHOI_BP_TEXT_HINT" as = @text.kicker lines = 1 } }
+		}
+		button = { name = "apply" style = desk_do width = fill height = "@size.plan_act - 2" }
+	}
+}
+
+# ---- the Strategic Effects -------------------------------------------------------------------------------------------
+
+window = {
+	name = "modifier_window"
+	place = { left = "(screen.right - min(@size.effects_w, screen.right - 40)) / 2" top = @size.under_tabs width = "min(@size.effects_w, screen.right - 40)" height = "min(screen.bottom - @size.under_tabs - 28, 880)" }
+	enter = desk_hung  leave = desk_drawn_up
+	omit = { modifier_bg modifier_label }
+	column = { style = desk_plate  width = fill  height = fill  pad = { 0 14 14 14 }
+		use = { template = desk_head
+			title = {
+				label = { text = "MODIFIERS_ACHIEVMENTS" as = @text.head size = @number.desk_title width = fill fit = shrink least = 14 lines = 1 hit = none when = { not = { fact = { effects = events } } } }
+				label = { text = "OPENHOI_MODIFIERS_EVENT" as = @text.head size = @number.desk_title width = fill fit = shrink least = 14 lines = 1 hit = none when = { fact = { effects = events } } }
+			}
+			keys = { button = { name = "close_button" style = key_close text = "" width = 36 height = 34 } } }
+		row = { width = fill  pad = { 8 4 }  align = centre
+			window = { name = "openhoi_modifier_tabs" width = "@size.effects_tab * 2 + 8" height = "@size.desk_tabs - 14" }
+			spacer = { }
+			window = { name = "openhoi_modifier_search" width = @size.effects_search height = "@size.desk_tabs - 14" }
+		}
+		stack = { style = desk_well  width = fill  height = fill  pad = { 5 6 5 6 }
+			list = { name = "modifier_list" draw = own width = fill height = fill scroll = glide uneven = yes rail = { style = rail thumb = rail_thumb width = 6 gap = 6 } }
+		}
+	}
+}
+window = {
+	name = "openhoi_modifier_tabs"
+	sample_width = 460
+	omit = { strategic_tab_title event_tab_title }
+	row = { gap = 8
+		button = { name = "strategic_tab" style = desk_tab text = "MODIFIERS_ACHIEVMENTS" width = @size.effects_tab height = "@size.desk_tabs - 14" }
+		button = { name = "event_tab" style = desk_tab text = "OPENHOI_MODIFIERS_EVENT" width = @size.effects_tab height = "@size.desk_tabs - 14" }
+	}
+}
+window = {
+	name = "openhoi_modifier_search"
+	sample_width = 300
+	omit = { search_text_bg }
+	stack = { style = slot  width = @size.effects_search  height = "@size.desk_tabs - 14"
+		edit = { name = "search_text" style = typed draw = both width = "100% - 34" height = fill }
+		row = { width = fill  height = fill  align = centre  justify = end  pad = { 0 10 0 12 }  hit = none
+			text = { name = "search_hint" draw = face as = @text.kicker width = fill lines = 1 fit = shrink least = 8 hit = none }
+			picture = { file = "gfx/openhoi/signs/search.png" fit = none tint = @colour.dim width = 20 height = 20 hit = none }
+		}
+	}
+}
+
+# An effect: its picture, its name and whether it is in force - or when it ends -, all it changes, and what it needs. As high as
+# what it changes, so that nothing in it scrolls.
+window = {
+	name = "modifier_entry"
+	sample_width = 840
+	omit = { modifier_progress_overlay }
+	stack = { width = fill  pad = { 3 0 }
+		icon = { name = "modifier_entry_bg" style = effect_row width = fill height = fill hit = none }
+		row = { width = fill  least_height = @size.row_effect  pad = { 9 14 9 12 }  gap = 14  align = stretch
+			stack = { width = @size.effect_tile
+				stack = { style = effect_well  width = fill  height = @size.effect_tile  align = centre  valign = centre  when = { shows = "modifier_strip" }
+					icon = { name = "modifier_strip" draw = own fit = contain width = "@size.effect_tile - 8" height = "@size.effect_tile - 8" }
+				}
+			}
+			column = { width = @size.effect_name  gap = 4  pad = { 4 0 4 0 }
+				text = { name = "modifier_name" draw = face style = effect_name states_of = "modifier_entry_bg" width = fill }
+				spacer = { }
+				label = { text = "OPENHOI_SE_IN_FORCE" as = @text.kicker size = 11 spacing = 2 colour = @colour.lit lines = 1 when = { shows = "modifier_strip" not = { of = "modifier_entry_bg" state = disabled } } }
+				label = { text = "OPENHOI_SE_NOT_IN_FORCE" as = @text.kicker size = 11 spacing = 2 lines = 1 when = { shows = "modifier_strip" of = "modifier_entry_bg" state = disabled } }
+				window = { name = "openhoi_modifier_expiry" width = fill }
+			}
+			stack = { style = effect_well  width = fill  pad = { 8 12 8 12 }
+				text = { name = "modifier_effect" draw = face as = @text.effect codes = theme width = fill fit = wrap }
+			}
+			stack = { width = @size.effect_side
+				column = { width = fill  gap = 10  pad = { 7 0 0 0 }  when = { shows = "modifier_strip" }
+					row = { width = fill  gap = 8  align = centre
+						stack = { name = "ask"  style = key  pad = 0  width = 34  height = 34
+							icon = { name = "modifier_info" style = typed width = fill height = fill }
+							label = { text = "?" style = effect_ask states_of = "ask" width = fill height = fill valign = centre hit = none }
+						}
+						text = { name = "modifier_status" draw = face as = @text.tile width = fill align = centre fit = shrink least = 12 lines = 1 }
+					}
+					stack = { style = effect_bar  width = fill  height = 12  pad = { 2 0 }
+						icon = { name = "modifier_progress" as = meter form = blocks count = 12 gap = 2 width = fill height = fill colours = { "[element:modifier_progress.value|ramp:tally]" "#FFFFFF0F" } }
+					}
+				}
+			}
+		}
+	}
+}
+window = {
+	name = "openhoi_modifier_expiry"
+	sample_width = 196
+	column = { width = fill  gap = 1
+		text = { name = "modifier_expires_label" draw = face as = @text.kicker size = 10 width = fill lines = 1 fit = shrink least = 8 }
+		text = { name = "modifier_expires_date" draw = face style = effect_ends width = fill }
+	}
+}
+
+# ---- the go-to box ---------------------------------------------------------------------------------------------------
+
+window = {
+	name = "goto_box"
+	place = { left = "screen.right - 10 - @size.goto_w" top = "screen.bottom - 198 - @size.goto_h" width = @size.goto_w height = @size.goto_h }
+	grip = desk_head
+	enter = desk_up  leave = desk_away
+	omit = { goto_box goto_text }
+	column = { style = desk_plate  width = fill  height = fill  pad = { 0 12 14 12 }  gap = 10
+		use = { template = desk_head
+			title = { label = { text = "OPENHOI_GT_TITLE" as = @text.head size = @number.desk_title width = fill fit = shrink least = 14 lines = 1 hit = none } } }
+		stack = { style = slot  width = fill  height = @size.goto_field
+			edit = { name = "goto_edit" style = typed draw = both width = "100% - 36" height = fill margin = { 0 0 0 36 } }
+			row = { width = fill  height = fill  align = centre  gap = 18  pad = { 0 12 0 10 }  hit = none
+				picture = { file = "gfx/openhoi/signs/search.png" fit = none tint = @colour.lit width = 20 height = 20 hit = none }
+				label = { text = "OPENHOI_GT_HINT" as = @text.kicker width = fill lines = 1 hit = none when = { of = "goto_edit" state = empty } }
+			}
+		}
+		stack = { style = desk_well  width = fill  height = fill  pad = { 6 4 4 6 }
+			list = { name = "provinces" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 5 } }
+		}
+		row = { width = fill  height = @size.goto_key  gap = 10
+			button = { name = "goto" style = desk_go width = fill height = fill }
+			button = { name = "cancel" style = key width = fill height = fill }
+		}
+	}
+}
+window = {
+	name = "goto_box/save_game_entry"
+	sample_width = 300
+	height = @size.row_place
+	checkbox = { name = "game" style = place_row width = fill height = fill }
+}
