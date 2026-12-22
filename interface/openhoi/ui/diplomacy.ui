@@ -5,82 +5,7 @@
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
-style = {
-	name = "page"
-	shape = { cut = { lower_right = 26 } }
-	layers = {
-		under = { kind = shadow offset = { 0 4 } blur = 24 colour = "#000000A6" }
-		body  = { kind = fill material = brushed colour = @colour.page foot = 0 }
-		edge  = { kind = line side = all width = 1 colour = "#FFFFFF1A" }
-	}
-}
-
-# A part of a page: a sunk well, its title over a red line.
-style = {
-	name = "section"
-	shape = { cut = { lower_right = 12 } }
-	layers = {
-		body = { kind = fill colour = @colour.well }
-		edge = { kind = line side = all width = 1 colour = @colour.faint }
-	}
-}
-
-style = { name = "head_rule" layers = { body = { kind = fill colour = "alpha(@colour.lit, 0.55)" } } }
-
-style = {
-	name = "key_left"
-	parent = "key"
-	layers = { sign = { kind = picture file = "gfx/openhoi/signs/arrow_left.png" fit = none tint = @colour.rest } }
-	hover = { sign = { tint = @colour.white } }
-}
-
-style = {
-	name = "key_right"
-	parent = "key"
-	layers = { sign = { kind = picture file = "gfx/openhoi/signs/arrow_right.png" fit = none tint = @colour.rest } }
-	hover = { sign = { tint = @colour.white } }
-}
-
-# A small key of a set of them, the one pressed last staying lit: a filter, a continent, a part of the dossier.
-style = {
-	name = "chip"
-	pad = { 0 @size.chip_pad }
-	text = { as = @text.chip align = centre fit = shrink least = 7 codes = strip }
-	layers = {
-		body = { kind = fill colour = "#0B0B0ED9" }
-		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.25)" }
-	}
-	hover = { body = { colour = @colour.key_hover } foot = { colour = "alpha(@colour.lit, 0.8)" } text = { colour = @colour.white } }
-	chosen = { body = { colour = @colour.key_lit } foot = { colour = @colour.lit } text = { colour = @colour.white } }
-	transition = @motion.state
-}
-
-# The head of a column a list is sorted by.
-style = {
-	name = "sort_head"
-	text = { as = @text.kicker align = left codes = strip }
-	hover = { text = { colour = @colour.white } }
-}
-
-# A row of a list, lit as its button is.
-style = {
-	name = "row_strip"
-	layers = {
-		warm  = { kind = fill colour = "#00000000" }
-		under = { kind = line side = bottom width = 1 colour = @colour.faint }
-		mark  = { kind = bar side = left width = 2 inset = 2 colour = "alpha(@colour.lit, 0)" }
-	}
-	hover  = { warm = { colour = "#29120F73" } mark = { colour = @colour.lit } }
-	chosen = { warm = { colour = "#2B110EBF" } mark = { colour = @colour.lit width = 3 } }
-	transition = @motion.state
-}
-
 style = { name = "over_row" }
-
-style = {
-	name = "row_plain"
-	layers = { under = { kind = line side = bottom width = 1 colour = @colour.faint } }
-}
 
 style = {
 	name = "key_row"
@@ -154,15 +79,6 @@ style = {
 	layers = { body = { kind = fill colour = @colour.well material = bi_triangle } }
 }
 
-style = {
-	name = "tile"
-	shape = { cut = { lower_right = 6 } }
-	layers = {
-		body = { kind = fill colour = "#121214EB" }
-		foot = { kind = line side = bottom width = 1 colour = @colour.faint }
-	}
-}
-
 # ---- what its parts share --------------------------------------------------------------------------------------------
 
 columns = {
@@ -171,22 +87,6 @@ columns = {
 	col = { name = name width = fill }
 	col = { name = threat width = 56 align = right }
 	col = { name = stocks width = 106 align = right }
-}
-
-template = {
-	name = "section"
-	params = { index title }
-	column = {
-		style = section
-		width = fill  gap = 0
-		row = { width = fill  height = @size.head  pad = { 0 12 }  gap = 10  align = centre
-			label = { text = "$index$" as = @text.index }
-			label = { text = "$title$" as = @text.section width = fill fit = shrink least = 13 lines = 1 }
-			block = { name = head_more }
-		}
-		rule = { style = head_rule sweep = yes }
-		block = { name = body }
-	}
 }
 
 template = {
@@ -242,17 +142,7 @@ window = {
 	column = {
 		width = fill  height = fill  gap = @size.gap
 		pad = { 12 @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
-		row = { block = header  width = fill  height = 54  gap = 12  align = centre
-			column = { width = fill  gap = 1
-				label = { text = "OPENHOI_LOBBY_BLACK_ICE" as = @text.kicker }
-				text = { name = "headline_diplo" draw = face as = @text.page width = fill fit = shrink least = 20 lines = 1 }
-			}
-			button = { name = "mode_arrow_left" style = key_left width = 26 height = 26 }
-			text = { name = "automation_setting" draw = face as = @text.label width = 150 align = centre lines = 1 }
-			button = { name = "mode_arrow_right" style = key_right width = 26 height = 26 }
-			spacer = { width = 8 height = 1 }
-			button = { name = "close_button" style = key_close width = 34 height = 34 }
-		}
+		use = { template = page_head headline = "headline_diplo" }
 		stack = {
 			width = fill  height = fill
 			row = {

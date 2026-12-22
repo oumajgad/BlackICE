@@ -16,6 +16,7 @@ theme = {
 			# The factions, by their symbol's frame: the Comintern, the Axis, the Allies; any other.
 			faction_1 = "#C7291A"  faction_2 = "#B89961"  faction_3 = "#618AC7"  faction_other = "#8A8F99"
 			event = "#0D0E0FFC"  event_under = "#0F1011FC"  event_fog = "#0F0F11"  text_well = "#030304BF"  option = "#161619FA"
+			tile = "#121214EB"     # a card on a page's well
 			page = "#101012"       # a whole page: nothing under it shows through
 			# The screens' tabs, each its own hue: olive, copper, rose, steel, violet, sand; a speed set while the clock stands.
 			tab_1 = "#8F9E57"  tab_2 = "#C7804D"  tab_3 = "#B36B75"  tab_4 = "#6B8FC7"  tab_5 = "#9980CC"  tab_6 = "#C7B870"  tab_bice = "#9ECCF2"
@@ -36,9 +37,13 @@ theme = {
 			election_w = 1040 election_h = 820 election_side = 250 election_ring = 190 election_list = 680 row_minister = 136
 			# The top bar: its rail, the room of the nation's name, a stock's sign and figure, the gap between the stocks' groups, a tab.
 			rail = 60 nation_w = 222 stock_gap = 4 stock_sign = 22 stock_w = 58 ic_w = 156 stock_seam = 14 tab = 195 offers_left = 1376 offers_right = 60 offers_top = 61
-			bar_wide = 1790 alerts_w = 336 outliner_w = 346 switch_gap = 6 }
+			bar_wide = 1790 alerts_w = 336 outliner_w = 346 switch_gap = 6
+			# Politics: its outer columns, the parts of a set height, a minister's card and portrait, the parties' ring and table, a choice's card.
+			pol_left = 400 pol_right = 420 government = 236 pol_focus = 214 pol_buildings = 226 occupation = 200 pol_key = 176
+			card_minister = 136 photo_col = 80 row_law = 56 row_policy = 52 row_party = 32 ring = 210 ring_gap = 20 party_popularity = 104 party_organisation = 120
+			warfare = 84 warfare_sign = 40 choice_w = 680 choice_foot = 86 }
 		# origo: where the triangle's own point stands in it, half a marker taken off; origo_spread a file's pixel there, in units.
-		number = { origo_spread = 1 }
+		number = { origo_spread = 1 minister_effects = 5 head_spacing = 1.5 }
 		font = {
 			stencil = { file = "gfx/fonts/bi_menu_foot.ttf" }
 			mono = { file = "gfx/fonts/bi_mono.ttf" }
@@ -84,6 +89,15 @@ theme = {
 			date  = { font = mono size = 13 case = upper colour = @colour.rest }
 			tab   = { font = stencil size = 22 case = upper colour = @colour.rest }
 			tab_key = { font = mono size = 10 colour = @colour.dim }
+			government = { font = text size = 26 colour = @colour.white }
+			prose = { font = text size = 15 leading = 19 colour = @colour.rest }
+			minister = { font = text size = 23 colour = @colour.white }
+			trait = { font = text size = 17 colour = @colour.warn }
+			warfare = { font = mono size = 22 colour = @colour.white }
+			law   = { font = text size = 20 colour = @colour.white }
+			party = { font = text size = 15 leading = 15 colour = @colour.rest }
+			effect = { font = text size = 15 leading = 18 colour = @colour.rest }
+			effect_small = { font = text size = 14 leading = 17 colour = @colour.rest }
 			key   = { font = mono size = 14 spacing = 1 case = upper colour = @colour.rest }
 		}
 		motion = { state = { approach = 12 } pip = { approach = 9 } figure = { time = 0.28 ease = out_cubic } }
@@ -107,11 +121,16 @@ density = {
 			event_w = 480 event_pad = 14 photo = 180 event_head = 34 strip = 26 popup_flag_w = 54 popup_flag_h = 36
 			nation_w = 190 stock_sign = 20 stock_gap = 2 stock_w = 52 ic_w = 132 stock_seam = 8 tab = 164 offers_left = 1190 bar_wide = 1590 outliner_w = 306 switch_gap = 3
 			election_w = 920 election_h = 770 election_side = 212 election_ring = 150 election_list = 650 row_minister = 130
+			pol_left = 284 pol_right = 326 government = 204 pol_focus = 200 pol_buildings = 226 occupation = 160 pol_key = 146
+			card_minister = 118 photo_col = 66 row_law = 48 row_policy = 46 row_party = 28 ring = 148 ring_gap = 12 party_popularity = 80 party_organisation = 92
+			warfare = 78 warfare_sign = 24 choice_w = 620 choice_foot = 60
 		}
-		number = { origo_spread = 0.75 }
+		number = { origo_spread = 0.75 minister_effects = 5 head_spacing = 0.3 }
 		text = { page = { size = 32 } section = { size = 17 } nation = { size = 15 } nation_title = { size = 32 } row = { size = 17 }
 			body = { size = 16 } act = { size = 15 } tile = { size = 17 } badge = { size = 16 } badge_down = { size = 11 } chip = { spacing = 0 }
 			stock = { size = 13 } nation_name = { size = 28 } date = { size = 12 } tab = { size = 19 }
+			government = { size = 21 } prose = { size = 14 leading = 17 } minister = { size = 18 } trait = { size = 15 } law = { size = 18 } warfare = { size = 17 }
+			effect = { size = 13 leading = 16 } party = { size = 13 leading = 13 }
 			post = { spacing = 0 } event_title = { size = 24 leading = 28 } event_body = { size = 16 leading = 21 } event_option = { size = 15 leading = 19 } }
 	}
 }
@@ -163,7 +182,7 @@ style = {
 	hover = { lift = 1.5 body = { colour = @colour.key_hover } top = { colour = "#FFFFFF1C" } foot = { colour = "alpha(@colour.lit, 0.88)" } text = { colour = @colour.white } }
 	chosen = { body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
 	held = { lift = -1 }
-	disabled = { body = { colour = @colour.key_off } foot = { kind = none } text = { colour = @colour.off } }
+	disabled = { lift = 0 body = { colour = @colour.key_off } foot = { kind = none } text = { colour = @colour.off } }
 	transition = @motion.state
 }
 
