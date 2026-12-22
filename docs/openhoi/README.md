@@ -1062,7 +1062,8 @@ element of the original's kept: the panel slides in from the left as a unit is s
 tab like a drawer and its second view slides out beside it. A unit's rows - the commands above it, its header, the units
 under it and the browser's rows - are tinted by what it is: a division, a corps, an army, an army group, a theatre, a fleet
 or an air unit, with the kind's colour down the left and its name at the right. The original game shows the same pictures
-at their first frame, untinted.
+at their first frame, untinted. Under OpenHOI3 the panel, the panel of several units, the reorganise window, the order of battle and
+the brigade's, the ship's and the unit's cards are declared in the interface language, `interface/openhoi/ui/units.ui`, `oob.ui` and `cards.ui`.
 
 The battle plan editor has a pen under OpenHOI3 (`interface/openhoi/battleplanpen.gui`, its key under the eraser;
 `make_plan_pen.py` in the art folder): a press, the mouse and a release draw a line freehand, kept among the plan's borders.
