@@ -7,7 +7,7 @@ run it again; an edit made in the `.tscn` itself is lost the next time its scrip
 scenes: the original never opens `interface/openhoi/`, nor this folder.
 
 **A window declared in `interface/openhoi/ui/*.ui` has no scene and no script**: the confirmation dialogs, the leader
-window, the diplomacy, the politics, the intelligence, the theatres, the technology and the production screens, the event windows and message popups, the unit panel, the order of battle and the cards, the province view, the battle window, BlackICE's automatons, the in-game interface and the options' look rows are drawn by OpenHOI3 from those files, edited as they are
+window, the diplomacy, the politics, the intelligence, the theatres, the technology and the production screens, the event windows and message popups, the unit panel, the order of battle and the cards, the province view, the battle window, the orders windows, the statistics, the strategic warfare, BlackICE's automatons, the in-game interface and the options' look rows are drawn by OpenHOI3 from those files, edited as they are
 (OpenHOI3's `docs/mechanics/uilanguage.md`); the other windows follow.
 
 The scenes not written here are their own source and are edited as they are: `mainmenu.tscn`, `lobby.tscn` and
@@ -17,7 +17,7 @@ The scenes not written here are their own source and are edited as they are: `ma
 
 Python 3, nothing else. From the mod's root:
 
-    python3 tools/openhoi/ui/make_stats_scenes.py .
+    python3 tools/openhoi/ui/make_desk_scenes.py .
 
 Every `make_*_scenes.py` and `make_loading_scene.py` takes the mod's root. `make_lobby_rows.py`
 takes the scenes' folder instead (`interface/openhoi/scenes`).
@@ -29,7 +29,7 @@ copy of.
 
 ## Checking a script before a game
 
-    GODOT=/path/to/Godot_v4.7 bash tools/openhoi/ui/check.sh make_stats_scenes
+    GODOT=/path/to/Godot_v4.7 bash tools/openhoi/ui/check.sh make_desk_scenes
 
 writes the script's GDScript out and has Godot check it, headless; it prints nothing when it parses. Godot is taken from
 `$GODOT`, else `godot` on the PATH.
