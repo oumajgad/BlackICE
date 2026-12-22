@@ -459,6 +459,11 @@ func _drag_input(ev):
 # ---------------------------------------------------------------------------------------------------------------------
 # Coming and going: a card up from below and faded in, its rows after it; a row faded in by its place in the list.
 
+# Where the unit's panel ends at its right, or a fallback where none is up.
+func _unit_right(or_else: float) -> float:
+	var panel: Rect2 = window.DrawnAtOf('unit_panel')
+	return panel.end.x if panel.size.x > 0.0 else or_else
+
 func _notification(what):
 	if what != NOTIFICATION_VISIBILITY_CHANGED:
 		return
@@ -512,7 +517,7 @@ func openhoi_going() -> float:
 func _home() -> Vector2:
 	if Engine.has_meta('bi_ord_at'):
 		return Engine.get_meta('bi_ord_at')
-	var right: float = Engine.get_meta('bi_up_right', 500.0)
+	var right: float = _unit_right(500.0)
 	return Vector2(right + 12.0, TOPG)
 
 func _apply_come():

@@ -92,6 +92,11 @@ func _pass_press(ev):
 func _moves() -> bool:
 	return KIND in ['page', 'split', 'card', 'sunk']
 
+# Where the unit's panel ends at its right, or a fallback where none is up.
+func _unit_right(or_else: float) -> float:
+	var panel: Rect2 = window.DrawnAtOf('unit_panel')
+	return panel.end.x if panel.size.x > 0.0 else or_else
+
 func _notification(what):
 	if what != NOTIFICATION_VISIBILITY_CHANGED:
 		return
@@ -127,7 +132,7 @@ func _apply_come():
 	var off := 0.0
 	if KIND == 'card' or KIND == 'sunk':
 		# Beside the unit panel, wherever it stands (its scene says where its right edge is).
-		var right: float = Engine.get_meta('bi_up_right', window.global_position.x - 8.0)
+		var right: float = _unit_right(window.global_position.x - 8.0)
 		off = right + 8.0 - window.global_position.x
 	position = Vector2(off - (60.0 if KIND == 'page' else 30.0) * come, 0)
 	modulate.a = 1.0 - come
