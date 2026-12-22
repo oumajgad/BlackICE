@@ -319,6 +319,8 @@ ORDER = {
     'area_circle': mission(rings=[(0, 0, 2.5, 0)], strokes=[ring(12.5, 2), ([(0, 0), (12.5, 0)], 1.5)]),
     'day': mission(rings=[(0, 0, 6.5, 0)], strokes=[([(math.cos(i * math.pi / 4) * 9, math.sin(i * math.pi / 4) * 9),
                                                      (math.cos(i * math.pi / 4) * 12.5, math.sin(i * math.pi / 4) * 12.5)], 2) for i in range(8)]),
+    'more': mission(strokes=[([(-6, -9), (6, 0), (-6, 9)], 3)]), 'less': mission(strokes=[([(6, -9), (-6, 0), (6, 9)], 3)]),
+    'same': mission(strokes=[([(-8, -4), (8, -4)], 3), ([(-8, 4), (8, 4)], 3)]),
     'night': mission(polygons=[arc(0, 0, 9.5, math.pi * 0.02, math.pi * 1.48, 40) + arc(5, -3.5, 8, math.pi * 1.18, math.pi * 0.32, 30)]),
 }
 
