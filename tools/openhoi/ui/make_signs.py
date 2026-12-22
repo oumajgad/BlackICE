@@ -133,6 +133,96 @@ def star(d, k):
                for i, r in ((i, 9 if i % 2 == 0 else 3.8) for i in range(10))], fill=255)
 
 
+# ---- the unit panel's keys: each about the middle of a sign 26 by 24 ----
+
+def centred(size, polygons=(), strokes=(), boxes=(), rings=()):
+    """Polygons filled, strokes (points, width), boxes (x y w h) and rings (x y r width; no width: filled) about a sign's middle."""
+    cx, cy = size[0] / 2, size[1] / 2
+
+    def draw(d, k):
+        for polygon in polygons:
+            d.polygon([((cx + x) * k, (cy + y) * k) for x, y in polygon], fill=255)
+        for x, y, w, h in boxes:
+            d.rectangle([(cx + x) * k, (cy + y) * k, (cx + x + w) * k, (cy + y + h) * k], fill=255)
+        for x, y, r, width in rings:
+            box = [(cx + x - r) * k, (cy + y - r) * k, (cx + x + r) * k, (cy + y + r) * k]
+            d.ellipse(box, fill=None if width else 255, outline=255 if width else None, width=int(width * k) if width else 0)
+        for points, width in strokes:
+            lines([[(cx + x, cy + y) for x, y in points]], width)(d, k)
+    return size, draw
+
+
+def link(x):
+    return [(x, -4), (x + 11, -4), (x + 11, 4), (x, 4), (x, -4)]
+
+
+def higher(marks):
+    """A plus over a higher command's marks."""
+    strokes = [([(0, -11), (0, -3)], 2.2), ([(-4, -7), (4, -7)], 2.2)]
+    for i in range(marks):
+        x = -marks * 2.5 + 5 * i
+        strokes += [([(x + 0.5, 2.5), (x + 4, 8.5)], 1.2), ([(x + 4, 2.5), (x + 0.5, 8.5)], 1.2)]
+    return centred((32, 24), strokes=strokes)
+
+
+def aboard(plane, out):
+    """A hull or an aeroplane, an arrow down into it or up out of it."""
+    if plane:
+        polygons, boxes = [[(-10, 3), (-1, -1), (8, 3), (-1, 5)]], []
+        strokes = [([(-1, -3), (-1, 9)], 2.2)]
+    else:
+        polygons, boxes, strokes = [[(-12, 3), (10, 3), (6, 9), (-8, 9)]], [(-4, -1, 6, 4)], []
+    tip, tail = (-10, -2) if out else (-3, -11)
+    back = 3 if out else -3
+    strokes += [([(10, tail), (10, tip)], 1.8), ([(7, tip + back), (10, tip), (13, tip + back)], 1.8)]
+    return centred((30, 24), polygons, strokes, boxes)
+
+
+def points(count, outer, inner):
+    return [(math.cos(-math.pi / 2 + math.pi * i / count) * (inner if i % 2 else outer),
+             math.sin(-math.pi / 2 + math.pi * i / count) * (inner if i % 2 else outer)) for i in range(count * 2)]
+
+
+def arc(x, y, r, a, b, n=14):
+    return [(x + math.cos(a + (b - a) * i / n) * r, y + math.sin(a + (b - a) * i / n) * r) for i in range(n + 1)]
+
+
+UNIT = {
+    'unit/attach': centred((28, 24), strokes=[(link(-12), 1.8), (link(1), 1.8), ([(-6, 0), (6, 0)], 1.8)]),
+    'unit/detach': centred((32, 24), strokes=[(link(-14), 1.8), (link(3), 1.8)]),
+    'unit/create_corps': higher(3), 'unit/create_army': higher(4),
+    'unit/create_armygroup': higher(5), 'unit/create_theatre': higher(6),
+    'unit/edit': centred((26, 24), [[(-9.5, 9.5), (-8.5, 5.5), (-5.5, 8.5)]], [([(-6, 6), (7, -7)], 4)]),
+    'unit/priority': centred((26, 24), [points(5, 10, 4.2)]),
+    'unit/reinforce': centred((30, 24), [[(-11, 9), (-10, 0), (0, 0), (1, 9)]],
+                              [([(8, -3), (8, 7)], 2.2), ([(3, 2), (13, 2)], 2.2)], rings=[(-5, -6, 3.5, 0)]),
+    'unit/upgrade': centred((26, 24), [[(0, -10), (8, -1), (-8, -1)]], boxes=[(-3, -1, 6, 10)]),
+    'unit/load_ship': aboard(False, False), 'unit/unload_ship': aboard(False, True),
+    'unit/load_plane': aboard(True, False), 'unit/unload_plane': aboard(True, True),
+    'unit/reorganise': centred((26, 24), strokes=[([(-9, -4), (8, -4)], 2.2), ([(5, -8.5), (9, -4), (5, 0.5)], 2),
+                                                  ([(9, 4), (-8, 4)], 2.2), ([(-5, -0.5), (-9, 4), (-5, 8.5)], 2)]),
+    'unit/merge': centred((26, 24), strokes=[([(-9, -7), (0, 0), (-9, 7)], 2.2), ([(0, 0), (8, 0)], 2.2),
+                                             ([(4, -5), (9, 0), (4, 5)], 2)]),
+    'unit/disband': centred((26, 24), strokes=[([(-8, -8), (8, 8)], 2.8), ([(-8, 8), (8, -8)], 2.8)]),
+    'unit/new': centred((28, 28), strokes=[([(-9, 0), (-2, 0)], 2.2), ([(7, -7), (-2, 0), (7, 7)], 2.2),
+                                           ([(4, -11), (8.5, -7), (4, -3)], 1.8), ([(4, 3), (8.5, 7), (4, 11)], 1.8)]),
+    'unit/give': centred((24, 18), strokes=[([(-8, 0), (7, 0)], 2.2), ([(3, -5), (8, 0), (3, 5)], 2.2)]),
+    'unit/take': centred((24, 18), strokes=[([(8, 0), (-7, 0)], 2.2), ([(-3, -5), (-8, 0), (-3, 5)], 2.2)]),
+    'unit/small_upgrade': centred((18, 18), [[(0, -8), (7, 0), (-7, 0)]], boxes=[(-2.5, 0, 5, 7)]),
+    # where it is; the order of battle; the leader's kind: a general's star, an admiral's anchor, an air marshal's wings
+    'unit/here': centred((14, 14), rings=[(0, 0, 4.3, 3.4)]),
+    'unit/order_of_battle': centred((26, 24), strokes=[([(0, -6), (0, -2)], 2), ([(-8, 1), (-8, -2), (8, -2), (8, 1)], 2)],
+                                    boxes=[(-5, -12, 10, 6), (-11, 1, 7, 5), (4, 1, 7, 5)]),
+    'unit/open': centred((16, 14), strokes=[([(-6, -5.5), (-1, 0), (-6, 5.5)], 1.5), ([(0, -5.5), (5, 0), (0, 5.5)], 1.5)]),
+    'unit/general': centred((22, 20), [points(5, 9, 3.8)]),
+    'unit/admiral': centred((22, 22), strokes=[([(0, -4.5), (0, 8)], 1.8), ([(-5, -2), (5, -2)], 1.6),
+                                               (arc(0, 1, 7, 0.25, math.pi - 0.25), 1.8), ([(-7, 3), (-8.5, 0.5)], 1.6),
+                                               ([(7, 3), (8.5, 0.5)], 1.6)], rings=[(0, -7, 2.9, 1.4)]),
+    'unit/marshal': centred((26, 14), strokes=[([(side * 4, -2.5 + i * 2.6), (side * (11 - i * 2.2), -5 + i * 3.2)], 1.6)
+                                               for side in (-1, 1) for i in range(3)], rings=[(0, 0, 2.6, 0)]),
+}
+
+
 SIGNS = {
     'route': ((20, 24), lines([[(3, 2), (3, 17), (16, 17)], [(11, 12), (16, 17), (11, 22)]], 2)),
     'retreat': ((20, 14), lines([[(2, 7), (18, 7)], [(7, 2), (2, 7), (7, 12)]], 2)),
@@ -171,7 +261,8 @@ SIGNS = {
 
 def main():
     out = os.path.join(sys.argv[1], 'gfx/openhoi/signs')
-    os.makedirs(out, exist_ok=True)
+    os.makedirs(os.path.join(out, 'unit'), exist_ok=True)
+    SIGNS.update(UNIT)
     for name, (size, draw) in SIGNS.items():
         sign(size, draw).save(os.path.join(out, name + '.png'))
     print('wrote', len(SIGNS), 'signs')
