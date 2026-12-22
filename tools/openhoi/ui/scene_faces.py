@@ -1,6 +1,6 @@
 """The face script every BlackICE scene window shares (FACES), and the helpers that write such scenes: hosts of the engine's
 elements by name, bare with a meta 'face' the script draws, or as declared. Imported by make_lobby_scenes.py and
-make_options_scenes.py, so that the windows stay alike.
+make_lobby_rows.py, so that the windows stay alike.
 """
 
 FACES = r'''extends Control

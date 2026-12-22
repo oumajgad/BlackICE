@@ -1,0 +1,178 @@
+# The multiplayer menu (interface/temp_frontend.gui): on the options' slab (options.ui) the player's name, the games found and what
+# may be done - Host the red key, what cannot be pressed dark with no edge of light; the log of a connection in its place; the card
+# that asks for a game's name or for an address; a found game's row and a line of the log. They stand over the main menu's panel,
+# which stays dimmed under them. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# A key: iron with a red edge while it can be pressed.
+style = {
+	name = "mp_key"
+	shape = { cut = { upper_left = 8 lower_right = 8 } }
+	pad = { 0 14 0 20 }
+	text = { as = @text.title size = 22 spacing = 2 case = upper colour = @colour.rest align = left fit = shrink least = 13 lines = 1 }
+	layers = {
+		under = { kind = shadow offset = { 0 3 } colour = "#00000073" }
+		body = { kind = fill colour = "#131416F7" }
+		top  = { kind = line side = top width = 1 colour = "#FFFFFF12" }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.15)" }
+		mark = { kind = bar side = left width = 3 inset = 0 ends = 8 colour = @colour.accent }
+	}
+	hover = { lift = 1.5 body = { colour = "#211817FA" } top = { colour = "#FFFFFF24" } foot = { colour = "alpha(@colour.lit, 0.75)" } mark = { colour = @colour.lit } text = { colour = @colour.white } }
+	held = { lift = -1 }
+	disabled = { foot = { colour = "#FFFFFF0A" } mark = { kind = none } text = { colour = @colour.off } }
+	transition = @motion.state
+}
+
+style = {
+	name = "mp_well"
+	layers = {
+		body = { kind = fill colour = "#020203D1" }
+		top  = { kind = line side = top width = 3 colour = "#00000099" }
+		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF0F" }
+	}
+}
+
+# A game found: lit red while it is the one chosen.
+style = {
+	name = "game_row"
+	pad = { 0 12 }
+	text = { as = @text.setting size = 15 align = left fit = shrink least = 11 lines = 1 }
+	layers = {
+		body = { kind = fill colour = "#08080AD9" }
+		mark = { kind = bar side = left width = 3 inset = 0 ends = 0 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { body = { colour = "#160A0AE0" } text = { colour = @colour.white } }
+	checked = { body = { colour = "#240D0BEB" } mark = { colour = @colour.lit } text = { colour = @colour.white } }
+	disabled = { text = { colour = @colour.dim } }
+	transition = @motion.state
+}
+
+# The card that asks for a name: iron hung over the dimmed menu, a red line along its foot.
+style = {
+	name = "name_card"
+	shape = { cut = { upper_left = 16 lower_right = 16 } }
+	layers = {
+		under = { kind = shadow offset = { 0 6 } blur = 18 colour = "#000000A6" }
+		body  = { kind = fill material = brushed colour = @colour.page foot = 0 }
+		top   = { kind = line side = top width = 1 colour = "#FFFFFF14" }
+		foot  = { kind = line side = bottom width = 2 colour = @colour.lit }
+	}
+}
+
+# ---- what they share -------------------------------------------------------------------------------------------------
+
+# A part's head: a red mark, its number, its words.
+template = {
+	name = "menu_head"
+	params = { index words }
+	row = { width = fill  height = 16  gap = 7  align = centre
+		rule = { style = red_mark width = 3 height = 14 }
+		label = { text = "$index$" as = @text.index spacing = 2 width = 26 lines = 1 }
+		label = { text = "$words$" as = @text.label spacing = 3 width = fill fit = ellipsis lines = 1 }
+	}
+}
+style = { name = "red_mark" layers = { body = { kind = fill colour = @colour.lit } } }
+
+template = {
+	name = "mp_slab"
+	stack = { width = fill  height = fill
+		column = { style = menu_shade  width = "80%"  height = fill  hit = none }
+		column = { style = menu_slab  width = @size.mp_slab  height = fill  pad = { @size.opt_top 80 "@size.opt_foot + 6" "@size.opt_left + 14" }  gap = @size.mp_gap
+			block = { name = rest }
+		}
+	}
+}
+
+# ---- the menu --------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "multiplayer_menu"
+	layer = top
+	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
+	veil = { covers = screen dark = 0.55 blur = 14 }
+	enter = menu_in  leave = menu_out
+	omit = { bg_multiplayer_menu name_label }
+	use = { template = mp_slab rest = {
+		use = { template = menu_title title = "FE_MULTI_PLAYER" under = { label = { text = "02  //" as = @text.kicker size = 12 spacing = 3 margin = { 0 16 0 0 } lines = 1 } label = { text = "OPENHOI_MENU_NOTE_MP" as = @text.kicker size = 12 spacing = 3 width = fill fit = shrink least = 9 lines = 1 } } }
+		spacer = { height = "@size.opt_tabs - @size.mp_gap - 6" }
+		use = { template = menu_head index = "01" words = "OPENHOI_MP_PLAYER" }
+		stack = { style = option_field  width = @size.mp_key  height = 36
+			edit = { name = "playername" style = typed draw = both width = fill height = fill margin = { 0 0 0 6 } } }
+		spacer = { height = @size.mp_gap }
+		use = { template = menu_head index = "02" words = "OPENHOI_MP_GAMES" }
+		row = { width = fill  gap = 12
+			stack = { style = mp_well  width = @size.mp_key  height = @size.mp_list  pad = 8
+				list = { name = "games" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 4 gap = 4 } } }
+			button = { name = "scan" style = mp_key width = 156 height = @size.mp_key_h }
+		}
+		spacer = { height = @size.mp_gap }
+		use = { template = menu_head index = "03" words = "OPENHOI_MP_PLAY" }
+		button = { name = "host" style = menu_apply width = @size.mp_key height = @size.mp_key_h }
+		button = { name = "join" style = mp_key width = @size.mp_key height = @size.mp_key_h }
+		button = { name = "join_direct" style = mp_key width = @size.mp_key height = @size.mp_key_h }
+		button = { name = "metaserver" style = mp_key width = @size.mp_key height = @size.mp_key_h }
+		spacer = { height = fill }
+		use = { template = menu_back key = "Back" }
+	} }
+}
+
+window = {
+	name = "multiplayer_connect_menu"
+	layer = top
+	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
+	veil = { covers = screen dark = 0.55 blur = 14 }
+	enter = menu_in  leave = menu_out
+	omit = { frontend_connectlog_bg }
+	use = { template = mp_slab rest = {
+		use = { template = menu_title title = "FE_MULTI_PLAYER" under = { label = { text = "02  //" as = @text.kicker size = 12 spacing = 3 margin = { 0 16 0 0 } lines = 1 } label = { text = "OPENHOI_MP_CONNECTING" as = @text.kicker size = 12 spacing = 3 width = fill fit = shrink least = 9 lines = 1 } } }
+		spacer = { height = "@size.opt_tabs - @size.mp_gap - 6" }
+		use = { template = menu_head index = "01" words = "OPENHOI_MP_LOG" }
+		stack = { style = mp_well  width = fill  height = fill  pad = 12
+			list = { name = "info_list" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 4 gap = 4 } } }
+		spacer = { height = @size.mp_gap }
+		use = { template = menu_back key = "back" }
+	} }
+}
+
+window = {
+	name = "local_game_entry"
+	sample_width = 280
+	height = 26
+	checkbox = { name = "game" style = game_row width = fill height = 24 }
+}
+
+window = {
+	name = "connection_log_text"
+	sample_width = 500
+	text = { name = "text" draw = face as = @text.nation size = 16 width = fill fit = wrap lines = 3 }
+}
+
+# ---- the name of a game, or an address -------------------------------------------------------------------------------
+
+animation = { name = name_in kind = together fade = { time = 0.26 ease = out_cubic } scale = { from = 1.03 to = 1 time = 0.26 ease = out_cubic } }
+animation = { name = name_out kind = together fade = { time = 0.2 ease = in_cubic } scale = { from = 1 to = 0.96 time = 0.2 ease = in_cubic } }
+
+window = {
+	name = "naming_window"
+	layer = top
+	place = { left = "host.left" top = "host.top" width = 500 height = 280 keep = { 20 20 20 20 } }
+	veil = { covers = screen dark = 0.55 }
+	enter = name_in  leave = name_out
+	omit = { Background }
+	column = { style = name_card  width = fill  height = fill  pad = { 14 24 24 24 }  align = centre
+		text = { name = "Title" draw = face as = @text.title size = 30 spacing = 2 width = fill height = 40 align = centre valign = centre fit = shrink least = 16 lines = 1 }
+		row = { width = fill  height = 16  gap = 7  align = centre
+			rule = { style = red_mark width = 3 height = 14 }
+			rule = { style = faint_rule width = fill height = 1 }
+		}
+		spacer = { height = fill }
+		stack = { style = option_field  width = 312  height = 38
+			edit = { name = "edit" style = typed draw = both width = fill height = fill margin = { 0 0 0 6 } } }
+		spacer = { height = fill }
+		row = { width = fill  height = 44  justify = centre  gap = 24
+			button = { name = "back_button" style = mp_key width = 180 height = fill }
+			button = { name = "ok_host_button" style = menu_apply width = 180 height = fill }
+		}
+	}
+}
