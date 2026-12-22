@@ -1,0 +1,15 @@
+shade 1
+// Over the loading screen's pictures, as the menu's sky is: the corners darkened towards a cold black, a moving grain and faint lines.
+blend mix;
+
+param float vignette = 0.55 : 0..1;
+param float grain    = 0.07 : 0..1;
+
+vec4 surface() {
+	vec2 off = (uv - vec2(0.5)) * vec2(1.25, 1.0);
+	vec2 dot_at = floor(at / pixel);
+	float dark = smoothstep(0.35, 0.95, length(off)) * vignette;
+	float speck = hash(floor(dot_at * 0.5) + vec2(floor(time * 18.0) * 13.0)) * grain;
+	float line = 0.03 * step(0.5, fract(dot_at.y * 0.5));
+	return vec4(base.rgb, clamp(dark + line + speck, 0.0, 1.0));
+}

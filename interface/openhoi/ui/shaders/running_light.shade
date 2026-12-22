@@ -1,0 +1,12 @@
+shade 1
+// A dark well with a light running along it now and then, its tail behind it: something is alive in there.
+blend mix;
+
+param color light = #FF804DFF;
+
+vec4 surface() {
+	float run = mod(time * 0.45, 1.6) - 0.3;
+	float behind = run * size.x - at.x;
+	float glow = behind > 0.0 && behind < 36.0 && run < 1.0 ? 0.3 * (1.0 - behind / 36.0) : 0.0;
+	return vec4(mix(base.rgb, light.rgb, glow * 0.5), mix(base.a, 1.0, glow * 0.5));
+}
