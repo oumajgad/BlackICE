@@ -100,6 +100,25 @@ style = {
 	transition = @motion.state
 }
 
+# The keys that take a card out of the pile and put it on again: the same cards, a card moving off them or onto them.
+style = {
+	name = "deck_out"
+	shape = { cut = { lower_right = 5 } }
+	layers = {
+		body = { kind = fill colour = "#29181600" }
+		sign = { kind = picture file = "gfx/openhoi/signs/card_out.png" fit = none tint = @colour.rest }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { body = { colour = "#291816F2" } sign = { tint = @colour.white } foot = { colour = @colour.lit } }
+	held = { lift = -1 }
+	transition = @motion.state
+}
+style = {
+	name = "deck_in"
+	parent = "deck_out"
+	layers = { sign = { file = "gfx/openhoi/signs/card_in.png" } }
+}
+
 # The event's photograph, filling its frame.
 style = {
 	name = "event_photo"
@@ -190,8 +209,13 @@ template = {
 	row = { width = fill  height = @size.event_head  align = centre  gap = 9
 		rule = { style = title_mark width = 3 height = 16 }
 		label = { text = "$kind$" as = @text.event_kind width = fill }
+		# Out of the pile, to stand beside it by itself; once there, back on top of it.
+		key = { style = deck_out width = 34 height = 28 tooltip = "BI_EV_OUT" press = { deck = out }
+			when = { fact = { deck_many = yes deck_place = top } } }
+		key = { style = deck_in width = 34 height = 28 tooltip = "BI_EV_IN" press = { deck = in }
+			when = { fact = { deck_many = yes deck_place = out } } }
 		key = { style = deck_key width = 64 height = 28 text = "[fact.deck_count]" tooltip = "BI_EV_SHUFFLE" press = { deck = back }
-			when = { fact = { deck_many = yes } } }
+			when = { fact = { deck_many = yes deck_place = top } } }
 	}
 }
 
@@ -229,7 +253,7 @@ style = {
 window = {
 	name = "EventWindow"
 	place = { left = "host.left + host.width / 2 - @size.event_w / 2" top = host.top width = @size.event_w keep = { @size.under_tabs 12 12 12 } }
-	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } raise = card_raised back = card_back }
+	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
 	grip = "card"
 	enter = card_in
 	leave = event_out
@@ -257,7 +281,7 @@ window = {
 window = {
 	name = "Event_Province_Window"
 	place = { left = "host.left + host.width / 2 - @size.event_w / 2" top = host.top width = @size.event_w keep = { @size.under_tabs 12 12 12 } }
-	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } raise = card_raised back = card_back }
+	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
 	grip = "card"
 	enter = card_in
 	leave = event_out
@@ -328,7 +352,7 @@ template = {
 window = {
 	name = "DefaultPopup"
 	place = { left = "host.left + host.width / 2 - @size.event_w / 2" top = "host.top + 50" width = @size.event_w keep = { @size.under_tabs 12 12 12 } }
-	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } raise = card_raised back = card_back }
+	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
 	grip = "card"
 	enter = card_in
 	leave = popup_out
@@ -349,7 +373,7 @@ window = {
 window = {
 	name = "CombatStartPopup"
 	place = { left = "host.left + host.width / 2 - @size.event_w / 2" top = "host.top + 50" width = @size.event_w keep = { @size.under_tabs 12 12 12 } }
-	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } raise = card_raised back = card_back }
+	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
 	grip = "card"
 	enter = card_in
 	leave = popup_out
@@ -374,5 +398,91 @@ window = {
 			use = { template = message_keys }
 		}
 		rule = { style = event_light height = 140 }
+	}
+}
+
+# ---- an election -----------------------------------------------------------------------------------------------------
+
+# The parties' shares as a ring, who won, and the cabinet that comes in, five posts a side.
+style = {
+	name = "minister_row"
+	shape = { cut = { lower_right = 7 } }
+	layers = {
+		body = { kind = fill colour = @colour.card_row }
+		edge = { kind = line side = all width = 1 colour = "#FFFFFF14" }
+	}
+}
+style = {
+	name = "minister_photo"
+	layers = {
+		mount = { kind = shadow spread = 2 colour = "#000000CC" }
+		photo = { kind = picture source = own fit = cover }
+	}
+}
+style = { name = "pie_ring" }
+
+window = {
+	name = "ElectionResultPopup"
+	place = { left = "screen.width / 2 - @size.election_w / 2" top = "screen.height / 2 - @size.election_h / 2" width = @size.election_w keep = { @size.under_tabs 12 12 12 } }
+	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
+	grip = "card"
+	enter = card_in
+	leave = popup_out
+	omit = { Background }
+	use = { template = card_strip kind = "BI_EV_ELECTION" title = "Title" }
+	stack = { width = fill
+		when = { not = { fact = { deck_place = under } } }
+		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
+			use = { template = card_head kind = "BI_EV_ELECTION" }
+			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title fit = shrink least = 14 step = 2 lines = 1 codes = strip }
+			spacer = { height = 10 }
+			rule = { style = title_mark width = 56 height = 2 }
+			spacer = { height = 14 }
+			# As high as five posts, or as its room: the lists scroll.
+			row = { width = fill gap = 14 align = stretch clip = yes least_height = 300
+				spacer = { width = 0 height = @size.election_list margin = { 0 -14 0 0 } }
+				column = { style = event_well width = @size.election_side align = centre
+					spacer = { height = 18 }
+					icon = { name = "result_chart" as = ring style = pie_ring width = @size.election_ring height = @size.election_ring }
+					spacer = { height = 26 }
+					text = { name = "Description" draw = face hit = none width = fill as = @text.event_title align = centre fit = shrink least = 14 step = 2 lines = 3 codes = strip }
+					spacer = { height = 6 }
+					label = { text = "ELECTIONRESULTS_2" width = fill as = @text.event_line align = centre fit = shrink }
+					# Its key here, under who won, clear of the message log at the foot of the screen.
+					spacer = { height = fill }
+					column = { name = "keys" width = fill gap = 8
+						button = { name = "CenterOK" style = key_lit width = fill height = @size.key_h }
+						button = { name = "AgreeButton" style = key_lit width = fill height = @size.key_h }
+						button = { name = "DeclineButton" style = key width = fill height = @size.key_h }
+					}
+				}
+				list = { name = "minister_list1" draw = own width = fill height = fill scroll = glide
+					rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 4 } }
+				list = { name = "minister_list2" draw = own width = fill height = fill scroll = glide
+					rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 4 } }
+			}
+		}
+		rule = { style = event_light height = 140 }
+	}
+}
+
+window = {
+	name = "minister_entry2"
+	height = @size.row_minister
+	sample_width = 340
+	column = { width = fill height = fill pad = { 0 0 6 0 }
+		row = { style = minister_row width = fill height = fill gap = 12 pad = { 6 10 }
+			icon = { name = "photo" style = minister_photo width = 46 height = 62 hit = none }
+			column = { width = fill
+				row = { width = fill gap = 6 align = centre
+					icon = { name = "legend_color" draw = own fit = contain width = 12 height = 12 }
+					text = { name = "title" draw = face hit = none width = fill as = @text.post fit = shrink codes = strip }
+				}
+				text = { name = "name" draw = face hit = none width = fill as = @text.nation colour = @colour.white fit = shrink codes = strip }
+				text = { name = "personality" draw = face hit = none width = fill as = @text.small colour = @colour.dim fit = shrink codes = strip }
+				spacer = { height = 2 }
+				text = { name = "ability" draw = face hit = none width = fill as = @text.small fit = wrap codes = theme }
+			}
+		}
 	}
 }

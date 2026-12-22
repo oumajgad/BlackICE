@@ -58,7 +58,19 @@ def cards(front):
     return draw
 
 
+def moving(out):
+    """A card by the pile and an arrow from the pile to it, or from it to the pile."""
+    def draw(d, k):
+        d.rectangle([1 * k, 6 * k, 13 * k, 14 * k], fill=0, outline=140, width=k)
+        d.rectangle([3 * k, 3 * k, 15 * k, 11 * k], fill=0, outline=255, width=k)
+        tip, tail, head = (24, 17, 20.5) if out else (17, 24, 20.5)
+        lines([[(tail, 7), (tip, 7)], [(head, 3.5), (tip, 7), (head, 10.5)]], 1.6)(d, k)
+    return draw
+
+
 SIGNS = {
+    'card_out': ((26, 18), moving(True)),
+    'card_in': ((26, 18), moving(False)),
     'cards_behind': ((26, 20), cards(False)),
     'cards_front': ((26, 20), cards(True)),
     'close': ((16, 16), lines([[(3, 3), (13, 13)], [(3, 13), (13, 3)]], 2)),
