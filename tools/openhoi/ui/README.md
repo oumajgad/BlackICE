@@ -7,7 +7,7 @@ run it again; an edit made in the `.tscn` itself is lost the next time its scrip
 scenes: the original never opens `interface/openhoi/`, nor this folder.
 
 **A window declared in `interface/openhoi/ui/*.ui` has no scene and no script**: the confirmation dialogs, the leader
-window, the diplomacy and the politics screens, the event windows and message popups, the in-game interface and the options' look rows are drawn by OpenHOI3 from those files, edited as they are
+window, the diplomacy, the politics and the intelligence screens, the event windows and message popups, the in-game interface and the options' look rows are drawn by OpenHOI3 from those files, edited as they are
 (OpenHOI3's `docs/mechanics/uilanguage.md`); the other windows follow.
 
 The scenes not written here are their own source and are edited as they are: `mainmenu.tscn`, `lobby.tscn` and
@@ -51,5 +51,5 @@ writes the script's GDScript out and has Godot check it, headless; it prints not
 The pictures some windows still use - the loading screens' photographs and the original look's `.dds` art - are made
 outside the mod, from public-domain photographs and code, and only their results are here.
 
-The yes-or-no dialogs, the leader window, the diplomacy and the politics screens, the event and message cards and the in-game interface - the top bar, the alerts, the offers, the map modes, the log, the outliner, the tooltip - have no script: they are declared in `interface/openhoi/ui/`, in OpenHOI3's
+The yes-or-no dialogs, the leader window, the diplomacy, the politics and the intelligence screens, the event and message cards and the in-game interface - the top bar, the alerts, the offers, the map modes, the log, the outliner, the tooltip - have no script: they are declared in `interface/openhoi/ui/`, in OpenHOI3's
 interface language, which takes the place of the scenes window by window (OpenHOI3's `docs/mechanics/uilanguage.md`).
