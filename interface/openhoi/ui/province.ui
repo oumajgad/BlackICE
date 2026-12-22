@@ -145,7 +145,7 @@ template = {
 template = {
 	name = "pv_figure"
 	params = { sign value }
-	row = { width = fill  height = @size.pv_figure  gap = 8  align = centre
+	row = { width = fill  height = "min(@size.pv_figure, screen.bottom * 0.0297)"  gap = 8  align = centre
 		icon = { name = "$sign$" draw = own fit = contain width = 26 height = 26 }
 		text = { name = "$value$" draw = face as = @text.figure size = @number.pv_figure codes = theme width = fill fit = shrink least = 10 lines = 1 keeps_room = yes }
 	}
@@ -174,14 +174,15 @@ template = {
 window = {
 	name = "province_view"
 	tilt = with_hud
-	place = { left = "screen.left - 120" top = "screen.bottom - @size.pv_h - 62" bottom = "screen.bottom + 140" width = "@size.pv_w + 390" }
+	prepare = at_load
+	place = { left = "screen.left - 120" top = "max(@size.under_tabs, screen.bottom - @size.pv_h) - 62" bottom = "screen.bottom + 140" width = "@size.pv_w + 390" }
 	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 90 time = 0.28 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.2 ease = in_cubic } drop = { to = 90 time = 0.2 ease = in_cubic } } }
 	omit = { background overlay2 cooperation_bg }
 	row = { width = fill  height = fill  gap = 10
 		column = { width = "@size.pv_w + 120"  height = fill  gap = 6  justify = end
 			window = { name = "underground" width = fill height = 56 margin = { 0 0 0 120 } }
-			column = { style = side_plate  width = fill  height = "@size.pv_h + 140"  pad = { 0 12 152 120 }
+			column = { style = side_plate  width = fill  height = "min(@size.pv_h, screen.bottom - @size.under_tabs) + 140"  pad = { 0 12 152 120 }
 				row = { width = fill  height = 46  pad = { 0 18 0 0 }  gap = 13  align = centre
 					rule = { style = title_mark width = 3 height = 26 }
 					text = { name = "text_title" draw = face as = @text.head size = 28 width = fill fit = shrink least = 14 lines = 1 }
@@ -191,14 +192,13 @@ window = {
 					rule = { style = red_rule width = 58 height = 1 }
 					rule = { style = faint_rule width = fill height = 1 }
 				}
-				row = { width = fill  height = @size.pv_photo_h  margin = { 8 0 0 14 }  gap = 8
-					free = { width = @size.pv_photo_w  height = fill
-						rule = { style = picture_frame left = 0 right = 0 top = 0 bottom = 0 over = yes }
+				row = { width = fill  height = "min(@size.pv_photo_h, screen.bottom * 0.17)"  margin = { 8 0 0 14 }  gap = 8
+					stack = { style = picture_frame  width = @size.pv_photo_w  height = fill  free = { width = fill  height = fill  clip = yes
 						icon = { name = "terrain" style = province_photo left = 0 right = 0 top = 0 bottom = 0 over = yes }
 						stack = { left = 10 top = 10 width = 72 height = 48 over = yes  use = { template = pv_flag flag = "owner_flag" look = flag_frame } }
 						stack = { left = 90 top = 18 width = 48 height = 32 over = yes  use = { template = pv_flag flag = "occupier_flag" look = flag_occupier } }
 						box = { name = "claims" from = right left = 8 width = 188 bottom = 0 height = 32 over = yes }
-					}
+					} }
 					column = { style = sunk  width = fill  height = fill  pad = { 6 4 4 8 }  gap = 4
 						label = { text = "OPENHOI_PV_WAYS" as = @text.kicker size = 9 spacing = 2 width = fill lines = 1 }
 						list = { name = "adj" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 2 } }
@@ -212,7 +212,7 @@ window = {
 							list = { name = "buildings_right" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 4 gap = 0 } }
 						}
 					}
-					column = { width = @size.pv_side  height = fill  gap = @size.pv_gap
+					column = { width = @size.pv_side  height = fill  gap = "min(@size.pv_gap, screen.bottom * 0.0075)"
 						use = { template = side_part title = "OPENHOI_PV_WEATHER" }
 						row = { width = fill  height = 28  gap = 5  align = centre
 							icon = { name = "day_night" draw = own fit = contain width = 28 height = 28 }
@@ -238,14 +238,14 @@ window = {
 							use = { template = pv_figure sign = "rare" value = "text_raremat" }
 							use = { template = pv_figure sign = "oil" value = "text_oil" }
 						}
-						row = { style = sunk  width = fill  height = 36  pad = { 0 3 0 6 }  gap = 4  align = centre
+						row = { style = sunk  width = fill  height = "min(36, screen.bottom * 0.0334)"  pad = { 0 3 0 6 }  gap = 4  align = centre
 							text = { name = "strat_ressource" draw = face as = @text.small width = fill fit = shrink least = 9 lines = 2 }
-							icon = { name = "strategic_resource" draw = own fit = contain width = 32 height = 32 keeps_room = yes }
+							icon = { name = "strategic_resource" draw = own fit = contain width = 32 height = fill keeps_room = yes }
 						}
 						spacer = { }
-						box = { name = "allied_cooperation" from = left width = fill height = 32 }
-						button = { name = "set_cooperation" style = allies_key text = "OPENHOI_PV_ALLIES" width = fill height = 30 }
-						stack = { width = fill  height = 30
+						box = { name = "allied_cooperation" from = left width = fill height = "min(32, screen.bottom * 0.0297)" }
+						button = { name = "set_cooperation" style = allies_key text = "OPENHOI_PV_ALLIES" width = fill height = "min(30, screen.bottom * 0.0297)" }
+						stack = { width = fill  height = "min(30, screen.bottom * 0.0297)"
 							button = { name = "open_cov_ops" style = covops_key text = "OPENHOI_PV_COVOPS" width = fill height = fill }
 							row = { width = fill  height = fill  pad = { 0 8 }  align = centre  hit = none
 								text = { name = "cov_ops_points" draw = face as = @text.chip colour = @colour.warn width = fill align = right lines = 1 hit = none } }
@@ -254,7 +254,7 @@ window = {
 				}
 			}
 		}
-		stack = { width = 260  height = "min(560, @size.pv_h - 130)"  margin = { 116 0 0 0 }
+		stack = { width = 260  height = "min(560, screen.bottom - @size.under_tabs - 130)"  margin = { 116 0 0 0 }
 			window = { name = "cov_ops" width = fill height = fill }
 			column = { style = side_card  width = fill  height = fill  over = yes  pad = { 8 10 10 0 }  gap = 8  when = { not = { shows = "coop_label" } shown = no }
 				row = { width = fill  height = 24  gap = 9  align = centre
