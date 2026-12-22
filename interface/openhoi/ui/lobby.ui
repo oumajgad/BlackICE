@@ -1,0 +1,630 @@
+# The lobby (interface/lobby.gui): two slabs of iron either side of the map, their inner edges lit by the fires out there, turned a
+# few degrees towards the player and swaying as the map's camera moves; between them a plate hung from the top with the start's
+# name, and the start's major nations over the foot. On the left slab the starts and the saved games, the players and the chat; on
+# the right the chosen nation, its flag waving, the options, the game's rules and its replay keys, and Victory Conditions, Play and
+# Back. The options (interface/options.gui), the rules, the replay keys and the key to the folder of saves
+# (interface/openhoi/lobbyrules.gui, lobbyreplay.gui, lobbysavefolder.gui) are windows OpenHOI3 puts in it. All of it comes in
+# from the sides as the main menu fades, and goes with lightning as Play is pressed. A save being read veils the map and says so.
+# Then the drawer the victory conditions are chosen in (interface/victory_conditions.gui). Drawn by OpenHOI3
+# (docs/mechanics/uilanguage.md).
+
+material = { name = "bi_slab_right" shader = "interface/openhoi/ui/shaders/slab.shade" params = { side = 1 } fallback = "#101012F7" }
+material = { name = "bi_lobby_veil" shader = "interface/openhoi/ui/shaders/lobby_veil.shade" params = { left = @size.lobby_left right = @size.lobby_right } fallback = "#00000000" }
+material = { name = "bi_running_blocks" shader = "interface/openhoi/ui/shaders/running_blocks.shade" params = { light = @colour.lit } fallback = "#292A2E" }
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+style = { name = "lobby_veil" layers = { veil = { kind = fill material = bi_lobby_veil colour = "#000000" } } }
+style = { name = "lobby_slab_left" layers = { body = { kind = fill material = bi_slab colour = "#101012F7" } } }
+style = { name = "lobby_slab_right" layers = { body = { kind = fill material = bi_slab_right colour = "#101012F7" } } }
+
+style = { name = "lobby_embers" layers = { embers = { kind = fill material = bi_embers many = 26 colour = "#FFFFFF" } } }
+
+# The plate hung from the top: brushed iron, its lower corners cut, its thickness and a red hairline along the cut.
+style = {
+	name = "lobby_plate"
+	shape = { cut = { lower_left = 22 lower_right = 22 } }
+	layers = { body = { kind = fill material = brushed lip = 5 falloff = 90 colour = "#101012F7" } }
+}
+
+# A section's head: a dark band, a red mark at its start, a red hairline under it.
+style = {
+	name = "lobby_head"
+	layers = {
+		body = { kind = fill colour = "#040405CC" }
+		mark = { kind = bar side = left width = 3 inset = 0 ends = 0 colour = @colour.lit }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.accent, 0.6)" }
+	}
+}
+
+# A well sunk into the slab: darker, the lip's shadow along its top, light catching its foot.
+style = {
+	name = "lobby_well"
+	shape = { cut = { lower_right = 10 } }
+	layers = {
+		body = { kind = fill colour = "#050506E6" }
+		top  = { kind = line side = top width = 3 colour = "#0000008C" }
+		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF12" }
+	}
+}
+
+# A tab over the campaign's well: a plate of iron, or the one shown - of a piece with the well, lit along its top.
+style = {
+	name = "lobby_tab"
+	layers = {
+		body = { kind = fill colour = "#131416F5" }
+		top  = { kind = line side = top width = 1 colour = "#FFFFFF0F" }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.accent, 0.25)" }
+	}
+	hover = { lift = 2 body = { colour = "#1F1C1CFA" } top = { colour = "#FFFFFF1F" } foot = { colour = "alpha(@colour.lit, 0.85)" } }
+	when = { frame = 2 lift = 0 body = { colour = "#050506F2" } top = { width = 2 colour = @colour.lit } foot = { colour = "#00000000" } }
+	transition = @motion.state
+}
+style = {
+	name = "lobby_tab_word"
+	text = { as = @text.label size = 13 spacing = @number.lobby_spacing colour = @colour.rest align = centre codes = strip fit = shrink least = 9 lines = 1 }
+	hover = { text = { colour = @colour.white } }
+	transition = @motion.state
+}
+
+# A start or a saved game: a plate that lifts and warms under the pointer; chosen, a red lamp at its left that bleeds across it.
+style = {
+	name = "lobby_row"
+	shape = { cut = { lower_right = 8 } }
+	layers = {
+		body = { kind = fill colour = "#111214F5" }
+		lamp = { kind = fill gradient = { from = "alpha(@colour.lit, 0)" to = "alpha(@colour.lit, 0)" angle = 90 } }
+		mark = { kind = bar side = left width = 3 inset = 0 ends = 0 colour = "alpha(@colour.lit, 0)" }
+		top  = { kind = line side = top width = 1 colour = "#FFFFFF0D" }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.12)" }
+	}
+	hover = { lift = 1.5 body = { colour = "#1C1817FA" } top = { colour = "#FFFFFF1A" } foot = { colour = "alpha(@colour.lit, 0.72)" } }
+	checked = { body = { colour = "#1A1211FA" } lamp = { gradient = { from = "alpha(@colour.lit, 0.24)" to = "alpha(@colour.lit, 0)" angle = 90 } } mark = { colour = @colour.lit } foot = { colour = "alpha(@colour.lit, 0.85)" } }
+	transition = @motion.state
+}
+style = {
+	name = "lobby_start"
+	parent = "lobby_row"
+	when = { frame = 2 body = { colour = "#1A1211FA" } lamp = { gradient = { from = "alpha(@colour.lit, 0.24)" to = "alpha(@colour.lit, 0)" angle = 90 } } mark = { colour = @colour.lit } foot = { colour = "alpha(@colour.lit, 0.85)" } }
+}
+style = {
+	name = "lobby_row_name"
+	text = { as = @text.title size = 25 spacing = 0 colour = @colour.rest codes = strip fit = shrink least = 13 lines = 1 }
+	hover = { text = { colour = @colour.white } }
+	checked = { text = { colour = @colour.white } }
+	transition = @motion.state
+}
+style = { name = "lobby_start_name" parent = "lobby_row_name" when = { of = "bookmark" frame = 2 text = { colour = @colour.white } } }
+style = {
+	name = "lobby_row_date"
+	text = { as = @text.kicker size = 12 spacing = 0 codes = strip lines = 1 fit = ellipsis }
+	hover = { text = { colour = @colour.rest } }
+	checked = { text = { colour = @colour.rest } }
+	transition = @motion.state
+}
+
+# A player's row, and the host's two keys on it.
+style = { name = "lobby_player" text = { as = @text.nation size = 18 colour = @colour.white codes = strip fit = shrink least = 12 lines = 1 } }
+
+# A value stepped through by the arrows at its sides, sunk into the slab.
+style = {
+	name = "lobby_step"
+	shape = { cut = { lower_right = 6 } }
+	layers = {
+		body = { kind = fill colour = "#030304E6" }
+		top  = { kind = line side = top width = 2 colour = "#00000099" }
+		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF0F" }
+	}
+	hover = { body = { colour = "#0D0909F2" } foot = { colour = "#FFFFFF29" } }
+	transition = @motion.state
+}
+style = { name = "lobby_value" text = { as = @text.setting size = 19 colour = @colour.white align = centre codes = strip fit = shrink least = 11 lines = 1 } }
+style = { name = "lobby_words" text = { as = @text.label size = 12 spacing = 2 colour = @colour.rest codes = strip fit = shrink least = 9 lines = 1 } }
+
+# A rule of several values: each press goes on to the next.
+style = {
+	name = "lobby_cycle"
+	parent = "lobby_step"
+	pad = { 0 8 0 11 }
+	text = { as = @text.setting size = 19 colour = @colour.rest align = centre codes = strip fit = shrink least = 11 lines = 1 }
+	layers = { mark = { kind = bar side = left width = 3 inset = 0 ends = 0 colour = @colour.lit } }
+	hover = { lift = 1.5 text = { colour = @colour.white } }
+	disabled = { mark = { colour = @colour.off } text = { colour = @colour.off } }
+}
+style = {
+	name = "lobby_about"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/about.png" fit = none tint = @colour.dim } }
+	hover = { sign = { tint = @colour.lit } }
+	transition = @motion.state
+}
+
+# The small keys: the replay's, the folder's.
+style = { name = "lobby_small" parent = "key" pad = { 0 4 } text = { size = 12 spacing = 0 fit = shrink least = 9 lines = 1 } }
+
+# Victory Conditions and Back: plates of iron, their words in stencil.
+style = {
+	name = "lobby_key"
+	parent = "key"
+	shape = { cut = { lower_right = 9 } }
+	pad = { 0 10 }
+	text = { as = @text.title size = 27 spacing = 3 colour = @colour.rest align = centre codes = strip fit = shrink least = 15 lines = 1 }
+	layers = { under = { offset = { 0 3 } } foot = { colour = "alpha(@colour.lit, 0.3)" } }
+	hover = { lift = 2 foot = { colour = @colour.lit } text = { colour = @colour.white } }
+	disabled = { foot = { kind = line colour = "alpha(@colour.lit, 0.3)" } }
+}
+
+# PLAY, the heaviest plate: dark, its word engraved, until a nation is chosen; then lit from beneath by a red lamp, its word burning
+# white, coming up slowly; and white-hot, slammed down, as it is pressed.
+style = {
+	name = "lobby_play"
+	shape = { cut = { lower_right = 14 } }
+	layers = {
+		lamp  = { kind = shadow blur = 40 spread = 6 colour = "alpha(@colour.lit, 0.14)" }
+		under = { kind = shadow offset = { 0 4 } blur = 2 colour = "#00000080" }
+		body  = { kind = fill colour = "#170F0EFC" }
+		top   = { kind = line side = top width = 1 colour = "#FFFFFF14" }
+		foot  = { kind = line side = bottom width = 2 colour = @colour.lit }
+	}
+	hover = { lift = 3 lamp = { blur = 44 spread = 9 colour = "alpha(@colour.lit, 0.3)" } body = { colour = "#29120FFD" } top = { colour = "#FFFFFF24" } }
+	held = { lift = -2 }
+	disabled = { lift = 0 lamp = { colour = "alpha(@colour.lit, 0)" } body = { colour = "#0F1012FA" } foot = { colour = "alpha(@colour.lit, 0.2)" } }
+	when = { fact = { leaving = yes } lift = -2 lamp = { blur = 60 spread = 12 colour = "alpha(@colour.lit, 0.85)" } body = { colour = "#3D1410" } }
+	transition = { approach = 7 }
+}
+style = {
+	name = "lobby_word"
+	text = { as = @text.title size = @number.lobby_play spacing = 18 colour = @colour.white align = centre valign = centre codes = strip fit = shrink least = 30 lines = 1 }
+	hover = { lift = 3 }
+	held = { lift = -2 }
+	disabled = { lift = 0 text = { colour = "#060608F7" } }
+	when = { fact = { leaving = yes } lift = -2 }
+	transition = { approach = 7 }
+}
+# The lamp under PLAY breathes; the light on the lower edge of the word cut into the dark plate.
+style = { name = "lobby_breath" shape = { cut = { lower_right = 14 } } layers = { lamp = { kind = shadow blur = 40 spread = 4 colour = "alpha(@colour.lit, 0.12)" } } }
+style = { name = "lobby_cut_word" text = { as = @text.title size = @number.lobby_play spacing = 18 colour = "#FFFFFF21" align = centre valign = centre codes = strip fit = shrink least = 30 lines = 1 } }
+
+# A major nation: a plate with its flag in a well at its head and its tag under it, dulled by the smoke; under the pointer it lifts, the
+# chosen one's flag waves and its foot is lit.
+style = {
+	name = "lobby_major"
+	shape = { cut = { lower_right = 8 } }
+	pad = { 0 2 6 2 }
+	text = { as = @text.title size = 19 spacing = 2 colour = @colour.rest align = centre valign = bottom fit = shrink least = 12 lines = 1 }
+	layers = {
+		light = { kind = shadow blur = 20 spread = 2 colour = "alpha(@colour.lit, 0)" }
+		under = { kind = shadow offset = { 0 4 } colour = "#00000080" }
+		body  = { kind = fill colour = "#111113F7" }
+		top   = { kind = line side = top width = 1 colour = "#FFFFFF12" }
+		well  = { kind = bar side = top width = "@size.major_h - 32" inset = 3 ends = 3 colour = "#030303F2" }
+		flag  = { kind = picture source = own fit = stretch pad = { 5 5 31 5 } material = wave flutter = 0 dull = 1 }
+		foot  = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.15)" }
+	}
+	hover = { lift = 3 light = { colour = "alpha(@colour.lit, 0.24)" } body = { colour = "#1F1716FA" } flag = { dull = 0 } foot = { colour = "alpha(@colour.lit, 0.85)" } text = { colour = @colour.white } }
+	chosen = { light = { colour = "alpha(@colour.lit, 0.16)" } body = { colour = "#1C1210FA" } flag = { flutter = 1.6 dull = 0 } foot = { width = 2 colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
+	transition = @motion.state
+}
+
+style = { name = "lobby_flag" layers = { flag = { kind = picture source = own fit = stretch material = wave flutter = 1.6 dull = 0 } } }
+style = { name = "lobby_staff" layers = { body = { kind = fill colour = "#333030" } } }
+style = { name = "lobby_staff_top" layers = { body = { kind = fill colour = "#806B4D" } } }
+
+# A save being read: the map veiled, a plate over it.
+style = { name = "lobby_shade" layers = { body = { kind = fill colour = "#00000380" } } }
+style = {
+	name = "lobby_reading"
+	layers = {
+		under = { kind = shadow blur = 24 spread = 6 colour = "#00000080" }
+		body  = { kind = fill colour = "#101012F5" }
+		top   = { kind = line side = top width = 2 colour = @colour.accent }
+	}
+}
+style = { name = "lobby_blocks" layers = { body = { kind = fill material = bi_running_blocks colour = "#292A2E" } } }
+
+# The lightning's glare over everything.
+style = { name = "lobby_strike" layers = { glare = { kind = fill colour = "#C7D6FF" blend = add alpha = 0 } } }
+
+# ---- what its parts share --------------------------------------------------------------------------------------------
+
+template = {
+	name = "lobby_head"
+	params = { index }
+	row = { style = lobby_head  width = fill  height = @size.lobby_head  pad = { 0 10 0 14 }  align = centre
+		label = { text = "$index$" as = @text.index size = 14 width = 38 lines = 1 }
+		block = { name = title }
+	}
+}
+template = {
+	name = "lobby_title"
+	params = { words }
+	label = { text = "$words$" as = @text.title size = @number.lobby_head colour = @colour.rest width = fill fit = shrink least = 14 lines = 1 }
+}
+template = {
+	name = "lobby_part"
+	params = { index words tall }
+	column = { width = fill  height = $tall$  gap = 5
+		use = { template = lobby_head index = "$index$" title = { use = { template = lobby_title words = "$words$" } } }
+		block = { name = body }
+	}
+}
+template = {
+	name = "lobby_step"
+	params = { key }
+	row = { width = fill  height = @size.row_option  align = centre  pad = { 0 0 0 7 }
+		text = { name = "$key$" draw = face style = lobby_words width = fill hit = none }
+		row = { style = lobby_step  width = @size.option_step  height = "@size.row_option - 8"  align = centre
+			button = { name = "$key$_prev" style = option_prev width = 22 height = fill }
+			text = { name = "$key$_box" sample = "Player Control" draw = face style = lobby_value width = fill hit = none }
+			button = { name = "$key$_next" style = option_next width = 22 height = fill }
+		}
+	}
+}
+template = {
+	name = "lobby_rule"
+	params = { key }
+	row = { width = fill  height = @size.row_option  gap = 10  align = centre  pad = { 0 0 0 7 }  when = { not = { shows = "$key$" } shown = no }
+		stack = { width = fill  height = fill
+			checkbox = { name = "$key$" style = option_press width = fill height = fill }
+			row = { width = fill  height = fill  gap = 12  align = centre  hit = none
+				rule = { style = option_box states_of = "$key$" width = 18 height = 18 hit = none }
+				text = { name = "$key$_label" draw = face style = lobby_words width = fill hit = none }
+			}
+		}
+		button = { name = "$key$_help" style = lobby_about text = "" width = 22 height = 22 }
+	}
+}
+template = {
+	name = "lobby_list"
+	params = { of }
+	list = { name = "$of$" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 3 } }
+}
+
+# ---- the lobby -------------------------------------------------------------------------------------------------------
+
+# In from the sides once the menu has faded and the camera is on its way down; out as the lightning dies away.
+animation = { name = lobby_haze_in kind = fade delay = 1.24 time = 0.62 ease = out_cubic }
+animation = { name = lobby_haze_out kind = fade from = 1 to = 0 delay = 0.18 time = 1.1 ease = in_quad stay = yes }
+
+window = {
+	name = "lobby"
+	facts = { start = "" save_loading = no save_name = "" leaving = no }
+	omit = { bi_lobby_rail_left bi_lobby_rail_right frontend_chat_bg frontend_tabs_bg frontend_selected_scenario_bg year_label scenario_tab cgm_tab scenarios_label cgm_label scenarios cgm_bookmarks }
+	free = { width = fill  height = fill
+		rule = { style = lobby_veil left = 0 right = 0 top = 0 bottom = 0 hit = none
+			animate = { on = shown use = lobby_haze_in } animate = { on = leaving use = lobby_haze_out } }
+		rule = { style = lobby_embers left = "@size.lobby_left - 30" bottom = 0 width = 180 height = 280 hit = none over = yes
+			animate = { on = shown use = lobby_haze_in } animate = { on = leaving use = lobby_haze_out } }
+		rule = { style = lobby_embers right = "@size.lobby_right - 30" bottom = 0 width = 180 height = 280 hit = none over = yes
+			animate = { on = shown use = lobby_haze_in } animate = { on = leaving use = lobby_haze_out } }
+
+		# the start's major nations, over the foot of the map
+		row = { left = 0 right = 0 bottom = @size.majors_foot height = @size.major_h justify = centre over = yes
+			animate = { on = shown delay = 1.55 together = { fade = { time = 0.62 ease = out_cubic } rise = { from = 220 time = 0.62 ease = out_cubic } } }
+			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 time = 1.1 ease = in_quad } rise = { from = 0 to = 170 time = 1.1 ease = in_quad } } }
+			place = { name = "shield_position" as = row gap = 12 height = fill
+				item = { style = lobby_major text = "[element:self.country]" verbatim = yes width = @size.major_w height = @size.major_h } }
+		}
+
+		# a save being read
+		stack = { left = "@size.lobby_left - 40" right = "@size.lobby_right - 40" top = 0 bottom = 0 over = yes when = { fact = { save_loading = no } shown = no }
+			animate = { on = shown kind = fade time = 0.25 ease = out_cubic }
+			rule = { style = lobby_shade width = fill height = fill }
+			column = { width = fill  height = fill  align = centre  justify = centre  pad = { 0 20 }
+				column = { style = lobby_reading  width = fill  most_width = 560  pad = { 20 18 16 18 }  gap = 12
+					animate = { on = shown kind = rise from = 14 time = 0.25 ease = out_cubic }
+					row = { width = fill  gap = 13  align = centre
+						rule = { style = red_mark width = 3 height = 46 }
+						column = { width = fill  gap = 6
+							label = { text = "OPENHOI_LOBBY_READING" as = @text.kicker size = 11 spacing = 2.2 lines = 1 }
+							label = { text = "[fact.save_name|upper]" sample = "ITALY1936_01_03_13" as = @text.figure size = 19 width = fill height = 26 fit = shrink least = 11 lines = 1
+								change = { kind = type rate = 80 cursor = "alpha(@colour.lit, 0.9)" wait = "..." wait_rate = 2.6 calm = 0 first = yes } }
+						}
+					}
+					stack = { style = load_well  width = fill  height = 22  pad = 6  rule = { style = lobby_blocks width = fill height = fill } }
+				}
+			}
+		}
+
+		# the plate hung from the top: the start's name
+		group = { effect = sway sway = 4 left = 0 right = 0 top = -20 height = @size.lobby_plate_h over = yes
+			animate = { on = shown delay = 1.33 together = { fade = { time = 0.62 ease = out_cubic } drop = { from = -110 time = 0.62 ease = out_cubic } } }
+			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 time = 1.1 ease = in_quad } drop = { from = 0 to = -150 time = 1.1 ease = in_quad } } }
+			row = { width = fill  height = fill  justify = centre
+				column = { style = lobby_plate  height = fill  pad = { 32 "@size.lobby_plate_w * 0.12" 14 "@size.lobby_plate_w * 0.12" }  gap = 4  align = centre
+					least_width = "min(@size.lobby_plate_w, screen.right - @size.lobby_left - @size.lobby_right - 20)" most_width = "screen.right - @size.lobby_left - @size.lobby_right - 20"
+					label = { text = "[fact.start]" sample = "The Road to War - 1936" as = @text.title size = @number.lobby_start spacing = 2 align = centre fit = shrink least = 18 lines = 1 }
+					text = { name = "select_label" draw = face as = @text.kicker size = 12 spacing = "1 + @number.lobby_spacing" codes = strip width = fill align = centre fit = shrink least = 9 lines = 1 hit = none }
+				}
+			}
+		}
+
+		# the left slab: the starts and the saved games, the players, the chat
+		group = { effect = lean about = left angle = 6.3 distance = 1600 sway_angle = 2 sway = 7 dim = 0.12
+			left = -16 top = "0 - @size.lobby_over" bottom = "0 - @size.lobby_over" width = "@size.lobby_left + 16" over = yes
+			animate = { on = shown delay = 1.24 together = { fade = { time = 0.62 ease = out_cubic } slide = { from = -400 time = 0.62 ease = out_cubic } } }
+			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 time = 1.1 ease = in_quad } slide = { from = 0 to = -380 time = 1.1 ease = in_quad } lean = { from = 0 to = 66 time = 1.1 ease = in_quad } } }
+			column = { style = lobby_slab_left  width = fill  height = fill  gap = @size.lobby_gap
+				pad = { "@size.lobby_over + @size.lobby_top" 18 "@size.lobby_over + @size.lobby_foot" 32 }
+				column = { width = fill  pad = { 0 0 0 10 }
+					label = { text = "OPENHOI_LOBBY_BLACK_ICE" as = @text.kicker size = 13 spacing = 7 lines = 1 }
+					label = { text = "FE_SINGLE_PLAYER" as = @text.title size = @number.lobby_title spacing = 1 width = fill fit = shrink least = 26 lines = 1 margin = { 4 0 0 0 } }
+					rule = { style = red_mark width = 54 height = 2 }
+				}
+				use = { template = lobby_part index = "01" words = "OPENHOI_LOBBY_CAMPAIGN" tall = "@size.lobby_campaign + @size.lobby_head + 5 + @size.lobby_tab"
+					body = { column = { width = fill  height = fill
+						row = { width = fill  height = @size.lobby_tab  gap = 6
+							stack = { width = fill grow = 1.5 height = fill
+								button = { name = "newgame_tab" style = lobby_tab text = "" width = fill height = fill }
+								text = { name = "bookmarks_label" draw = face style = lobby_tab_word states_of = "newgame_tab" width = fill height = fill valign = centre hit = none }
+							}
+							stack = { width = fill height = fill
+								button = { name = "savedgame_tab" style = lobby_tab text = "" width = fill height = fill }
+								text = { name = "saved_games_label" draw = face style = lobby_tab_word states_of = "savedgame_tab" width = fill height = fill valign = centre hit = none }
+							}
+						}
+						stack = { style = lobby_well  width = fill  height = fill  pad = { 8 4 8 0 }
+							window = { name = "bookmarks" width = fill height = fill }
+							window = { name = "save_games" width = fill height = fill }
+							row = { width = fill  height = fill  align = end  justify = end  hit = none
+								window = { name = "openhoi_lobby_save_folder" margin = { 0 8 0 0 } } }
+						}
+					} } }
+				use = { template = lobby_part index = "02" words = "OPENHOI_LOBBY_PLAYERS" tall = "@size.lobby_players + @size.lobby_head + 5"
+					body = { stack = { style = lobby_well  width = fill  height = fill  pad = 8  window = { name = "multiplayer" width = fill height = fill } } } }
+				use = { template = lobby_part index = "03" words = "OPENHOI_LOBBY_COMMS" tall = fill
+					body = {
+						stack = { style = lobby_well  width = fill  height = fill  pad = { 8 6 8 10 }  use = { template = lobby_list of = "chatlog" } }
+						row = { style = lobby_well  width = fill  height = 36  pad = { 0 8 0 12 }  gap = 8  align = centre  when = { not = { shows = "lobby_chat_edit" } shown = no }
+							label = { text = ">" as = @text.figure size = 16 colour = @colour.lit lines = 1 hit = none }
+							edit = { name = "lobby_chat_edit" style = typed draw = both width = fill height = 30 }
+						}
+					} }
+			}
+		}
+
+		# the right slab: the nation, the options, the rules, the keys
+		group = { effect = lean about = right angle = 6.3 distance = 1600 sway_angle = -2 sway = 7 dim = 0.12
+			right = -16 top = "0 - @size.lobby_over" bottom = "0 - @size.lobby_over" width = "@size.lobby_right + 16" over = yes
+			animate = { on = shown delay = 1.24 together = { fade = { time = 0.62 ease = out_cubic } slide = { from = 440 time = 0.62 ease = out_cubic } } }
+			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 time = 1.1 ease = in_quad } slide = { from = 0 to = 440 time = 1.1 ease = in_quad } lean = { from = 0 to = 66 time = 1.1 ease = in_quad } } }
+			column = { style = lobby_slab_right  width = fill  height = fill  gap = @size.lobby_gap
+				pad = { "@size.lobby_over + @size.lobby_top" 36 "@size.lobby_over + @size.lobby_foot" 44 }
+				use = { template = lobby_part index = "04" words = "OPENHOI_LOBBY_NATION" tall = fit
+					body = { stack = { style = lobby_well  width = fill  least_height = @size.lobby_nation  window = { name = "singleplayer" width = fill height = fill } } } }
+				scroll = { width = fill  height = fill  rail = { style = rail thumb = rail_thumb width = 5 gap = 0 }
+					column = { width = fill  gap = @size.lobby_gap
+						window = { name = "option_window" width = fill }
+						window = { name = "openhoi_lobby_rules" width = fill }
+						window = { name = "openhoi_lobby_replay" width = fill }
+					}
+				}
+				column = { width = fill  gap = 5
+					button = { name = "victoryconditions_button" style = lobby_key width = fill height = @size.lobby_key }
+					stack = { width = fill  height = @size.lobby_play
+						rule = { style = lobby_breath width = fill height = fill hit = none when = { of = "play_button" state = disabled shown = no } animate = { kind = pulse layer = lamp from = 0.4 to = 1 time = 2.86 } }
+						button = { name = "play_button" style = lobby_play text = "" width = fill height = fill over = yes }
+						stack = { width = fill  height = fill  pad = { 3 0 0 0 }  hit = none  when = { not = { of = "play_button" state = disabled } shown = no }
+							label = { text = "[element:play_button.plain]" style = lobby_cut_word width = fill height = fill hit = none } }
+						label = { text = "[element:play_button.plain]" style = lobby_word states_of = "play_button" width = fill height = fill hit = none }
+					}
+					button = { name = "back_button" style = lobby_key width = fill height = @size.lobby_key margin = { 4 0 0 0 } }
+				}
+			}
+		}
+
+		# Play pressed: a flash, a flicker and a second flash, then the glare dying away; the thunder with it
+		rule = { style = lobby_strike left = 0 right = 0 top = 0 bottom = 0 hit = none over = yes
+			animate = { on = leaving sound = "sound/openhoi/play_thunder.wav" sequence = {
+				fade = { layer = glare from = 0 to = 0.75 time = 0.04 }
+				fade = { layer = glare from = 0.75 to = 0.19 time = 0.06 }
+				fade = { layer = glare from = 0.19 to = 0.68 time = 0.05 }
+				fade = { layer = glare from = 0.68 to = 0 time = 1.3 ease = out_expo }
+			} }
+		}
+	}
+}
+
+# ---- what stands on the slabs ----------------------------------------------------------------------------------------
+
+window = { name = "lobby/bookmarks" stack = { width = fill  height = fill  use = { template = lobby_list of = "bookmarks_list" } } }
+window = { name = "lobby/save_games" stack = { width = fill  height = fill  use = { template = lobby_list of = "save_games_list" } } }
+
+window = {
+	name = "bookmark_entry"
+	sample_width = 306
+	height = @size.row_start
+	stack = { width = fill  height = fill  pad = { 2 8 4 2 }
+		button = { name = "bookmark" style = lobby_start text = "" width = fill height = fill }
+		column = { width = fill  height = fill  justify = centre  pad = { 0 10 0 16 }  hit = none
+			text = { name = "title" draw = face style = lobby_start_name states_of = "bookmark" width = fill hit = none }
+			text = { name = "date" draw = face style = lobby_row_date states_of = "bookmark" width = fill margin = { 0 0 0 -7 } hit = none }
+		}
+	}
+}
+window = {
+	name = "savegameentry"
+	sample_width = 306
+	height = @size.row_save
+	stack = { width = fill  height = fill  pad = { 2 8 4 2 }
+		checkbox = { name = "save_game" style = lobby_row width = fill height = fill }
+		row = { width = fill  height = fill  gap = 10  align = centre  pad = { 0 10 0 9 }  hit = none
+			button = { name = "shield" draw = own fit = contain width = 24 height = 24 over = yes }
+			column = { width = fill  hit = none
+				text = { name = "title" draw = face style = lobby_row_name size = 17 states_of = "save_game" width = fill hit = none }
+				text = { name = "date" draw = face style = lobby_row_date size = 11 states_of = "save_game" width = fill margin = { 0 0 0 -7 } hit = none }
+			}
+		}
+	}
+}
+window = {
+	name = "openhoi_lobby_save_folder"
+	button = { name = "open_save_folder" style = lobby_small width = 116 height = 24 }
+}
+
+window = {
+	name = "lobby/multiplayer"
+	omit = { frontend_players_bg }
+	column = { width = fill  height = fill  gap = 4
+		flow = { width = fill  gap = 12  line_gap = 2  pad = { 4 2 2 6 }
+			text = { name = "num_players" sample = "Number of Players: 5" draw = face as = @text.label size = 13 spacing = 0 colour = @colour.white codes = strip lines = 1 hit = none }
+			text = { name = "checksum" sample = "OpenHOI3 (ABCD)" draw = face as = @text.fine size = 12 codes = strip lines = 1 hit = none }
+		}
+		use = { template = lobby_list of = "multiplayer_list" }
+	}
+}
+window = {
+	name = "multiplayer_entry"
+	sample_width = 306
+	height = @size.row_player
+	omit = { frontend_player_entry }
+	row = { width = fill  height = fill  gap = 8  align = centre  pad = { 0 8 0 6 }
+		button = { name = "player_shield" draw = own fit = contain width = 24 height = 24 }
+		text = { name = "name" draw = face style = lobby_player width = fill hit = none }
+		text = { name = "save_progress" draw = face as = @text.fine size = 12 codes = strip lines = 1 hit = none }
+	}
+}
+window = {
+	name = "multiplayer_entry_server"
+	sample_width = 306
+	height = @size.row_player
+	omit = { frontend_player_entry }
+	row = { width = fill  height = fill  gap = 8  align = centre  pad = { 0 8 0 6 }
+		button = { name = "player_shield" draw = own fit = contain width = 24 height = 24 }
+		text = { name = "name" draw = face style = lobby_player width = fill hit = none }
+		text = { name = "save_progress" draw = face as = @text.fine size = 12 codes = strip lines = 1 hit = none }
+		button = { name = "button_kick" style = lobby_small text = "OPENHOI_LOBBY_KICK" width = 46 height = 22 }
+		button = { name = "button_ban" style = lobby_small text = "OPENHOI_LOBBY_BAN" width = 40 height = 22 }
+	}
+}
+
+# The chosen nation: its flag on a staff, its name, its government, whether it is at war, who leads it and its faction's sign.
+window = {
+	name = "singleplayer"
+	omit = { frontend_selected_bg }
+	column = { width = fill  height = fill  justify = between  pad = { 10 14 14 14 }
+		row = { width = fill  gap = 12
+			free = { width = "@size.nation_flag_w + 6" height = "@size.nation_flag_h + 16" margin = { 6 0 0 0 }
+				rule = { style = lobby_staff left = 1 top = 2 width = 2 height = "@size.nation_flag_h + 14" hit = none }
+				rule = { style = lobby_staff_top left = 0 top = 0 width = 4 height = 3 hit = none over = yes }
+				button = { name = "player_shield" style = lobby_flag left = 5 top = 6 width = @size.nation_flag_w height = @size.nation_flag_h over = yes }
+			}
+			column = { width = fill  gap = 3
+				text = { name = "selected_nation_label" draw = face as = @text.title size = @number.lobby_nation codes = strip width = fill fit = shrink least = 20 lines = 1 hit = none }
+				text = { name = "selected_fog" draw = face as = @text.kicker size = 13 spacing = 1 codes = strip width = fill fit = shrink least = 9 lines = 1 hit = none }
+				text = { name = "wars_label" draw = face as = @text.label size = 14 spacing = 0.6 colour = @colour.white codes = strip width = fill fit = shrink least = 9 lines = 1 margin = { 5 0 0 0 } hit = none }
+			}
+		}
+		row = { width = fill  gap = 12  align = centre
+			stack = { style = photo_well  width = @size.nation_photo_w  height = @size.nation_photo_h  icon = { name = "photo_head_of_state" draw = own fit = stretch width = fill height = fill hit = none } }
+			column = { width = fill  gap = 2
+				text = { name = "head_of_state_label" draw = face as = @text.kicker size = 12 spacing = 1 codes = strip width = fill fit = shrink least = 9 lines = 1 hit = none }
+				text = { name = "head_of_state" draw = face as = @text.nation size = 20 colour = @colour.white codes = strip width = fill fit = shrink least = 12 lines = 1 hit = none }
+			}
+			icon = { name = "icon_factions" draw = own fit = contain width = 32 height = 36 }
+		}
+	}
+}
+
+window = {
+	name = "option_window"
+	omit = { frontend_options_bg }
+	column = { width = fill  gap = 5
+		use = { template = lobby_head index = "05" title = { text = { name = "optiontext" draw = face as = @text.title size = @number.lobby_head colour = @colour.rest codes = strip width = fill fit = shrink least = 14 lines = 1 hit = none } } }
+		column = { style = lobby_well  width = fill  pad = { 9 8 10 8 }
+			use = { template = lobby_step key = "difficulty" }
+			use = { template = lobby_step key = "arcade" }
+			use = { template = lobby_step key = "diplomacy" }
+			use = { template = lobby_step key = "production" }
+			use = { template = lobby_step key = "technology" }
+			use = { template = lobby_step key = "politics" }
+			use = { template = lobby_step key = "intel" }
+		}
+	}
+}
+window = {
+	name = "openhoi_lobby_rules"
+	omit = { background title_bar }
+	column = { width = fill  gap = 5
+		use = { template = lobby_head index = "06" title = { text = { name = "title" draw = face as = @text.title size = @number.lobby_head colour = @colour.rest codes = strip width = fill fit = shrink least = 14 lines = 1 hit = none } } }
+		column = { style = lobby_well  width = fill  pad = { 8 8 9 8 }
+			row = { width = fill  height = @size.row_option  gap = 10  align = centre  pad = { 0 0 0 7 }
+				text = { name = "wiki_behavior_label" draw = face style = lobby_words width = fill hit = none }
+				button = { name = "wiki_behavior" sample = "No fog of war" style = lobby_cycle width = "@size.option_step - 24" height = "@size.row_option - 8" }
+				button = { name = "wiki_behavior_help" style = lobby_about text = "" width = 22 height = 22 }
+			}
+			use = { template = lobby_rule key = "other_files" }
+			use = { template = lobby_rule key = "record_replay" }
+		}
+	}
+}
+window = {
+	name = "openhoi_lobby_replay"
+	omit = { background }
+	row = { width = fill  height = 28  gap = 6
+		button = { name = "watch_replay" style = lobby_small width = fill height = fill }
+		button = { name = "export_replay" style = lobby_small width = fill height = fill }
+		button = { name = "import_replay" style = lobby_small width = fill height = fill }
+	}
+}
+
+# ---- the victory conditions, a drawer out of the right slab -----------------------------------------------------------
+
+style = {
+	name = "lobby_drawer"
+	shape = { cut = { upper_left = 16 lower_left = 16 } }
+	layers = {
+		under = { kind = shadow offset = { -4 6 } blur = 24 colour = "#000000A6" }
+		body  = { kind = fill material = brushed colour = @colour.page }
+	}
+}
+style = {
+	name = "lobby_choice"
+	layers = {
+		body = { kind = fill colour = "#00000000" }
+		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF0F" }
+		mark = { kind = bar side = left width = 2 inset = 0 ends = 0 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { body = { colour = "#1F1716B3" } mark = { colour = @colour.lit } }
+	transition = @motion.state
+}
+style = {
+	name = "lobby_choice_name"
+	text = { as = @text.nation codes = strip fit = shrink least = 12 lines = 1 }
+	hover = { text = { colour = @colour.white } }
+	checked = { text = { colour = @colour.white } }
+	transition = @motion.state
+}
+
+window = {
+	name = "victory_conditions_window"
+	place = { left = "screen.right - @size.lobby_right - min(@size.lobby_vc, screen.right - @size.lobby_right - 20) + 6" top = 110 width = "min(@size.lobby_vc, screen.right - @size.lobby_right - 20)" height = "min(800, screen.bottom - 170)" }
+	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = 90 time = 0.32 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.2 ease = in_cubic } slide = { to = 90 time = 0.2 ease = in_cubic } } }
+	omit = { vclobby_bg }
+	column = { style = lobby_drawer  width = fill  height = fill  pad = { 18 22 18 22 }  gap = 12
+		use = { template = lobby_head index = "07" title = { text = { name = "vclobby_label" draw = face as = @text.title size = @number.lobby_head codes = strip width = fill fit = shrink least = 14 lines = 1 hit = none } } }
+		row = { width = fill  gap = 14  align = centre  pad = { 0 4 }
+			label = { text = "OPENHOI_LOBBY_CHOSEN" as = @text.kicker size = 13 lines = 1 hit = none }
+			text = { name = "info" sample = "15 / 15" draw = face as = @text.figure size = 17 codes = strip width = fill lines = 1 hit = none }
+		}
+		stack = { style = desk_well  width = fill  height = fill  pad = 6
+			list = { name = "conditions_list" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } } }
+		row = { width = fill  height = 44  justify = between
+			button = { name = "cancel_button" style = lobby_key width = 170 height = fill }
+			button = { name = "accept_button" style = menu_apply width = 200 height = fill }
+		}
+	}
+}
+window = {
+	name = "condition_entry"
+	sample_width = 490
+	height = @size.row_choice
+	omit = { background }
+	stack = { width = fill  height = fill  pad = { 0 12 0 0 }
+		checkbox = { name = "active" style = lobby_choice width = fill height = fill }
+		row = { width = fill  height = fill  gap = 12  align = centre  pad = { 0 10 0 12 }  hit = none
+			rule = { style = option_box states_of = "active" width = 16 height = 16 hit = none }
+			text = { name = "name" draw = face style = lobby_choice_name states_of = "active" width = fill hit = none }
+		}
+	}
+}
