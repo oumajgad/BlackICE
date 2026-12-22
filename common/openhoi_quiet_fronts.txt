@@ -1,0 +1,52 @@
+# For OpenHOI3 only: the original never opens this file.
+#
+# The "Phony War": stretches of front the AI does not attack into for a time. An entry holds for a country while its
+# trigger holds in that country's scope. It never binds a country a person plays.
+#
+#   no_attack_into         = a region of map/region.txt, or a province's id - one a line
+#   trigger                = the conditions, asked of the country that would attack
+#   unless_defenders_below = the front is open all the same while fewer enemy divisions stand in the whole of it
+
+# The Westwall: France and its allies sit behind their line until Germany goes for the Low Countries.
+westwall = {
+	no_attack_into = germany_saar
+	no_attack_into = germany_lorraine
+	no_attack_into = germany_baden
+	trigger = {
+		OR = {
+			tag = FRA
+			faction = allies
+		}
+		NOT = { date = 1940.9.1 }
+		NOT = {
+			GER = {
+				OR = {
+					war_with = BEL
+					war_with = HOL
+					war_with = LUX
+					has_country_flag = op_fall_gelb
+				}
+			}
+		}
+		# Brussels taken: the war with Belgium may be over by then
+		NOT = { 2311 = { controller = { faction = axis } } }
+	}
+}
+
+# The Maginot Line: Germany and its allies leave it alone until Verdun or Paris falls and it can be taken from behind.
+# Stripped of its garrison it is open to them.
+maginot_line = {
+	no_attack_into = france_north_maginot
+	no_attack_into = france_alsace
+	no_attack_into = france_south_maginot
+	trigger = {
+		OR = {
+			tag = GER
+			faction = axis
+		}
+		NOT = { date = 1940.9.1 }
+		NOT = { 2682 = { controller = { faction = axis } } }	# Verdun
+		NOT = { 2613 = { controller = { faction = axis } } }	# Paris
+	}
+	unless_defenders_below = 10
+}

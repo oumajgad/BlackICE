@@ -10,6 +10,7 @@ line is added to it, is in [README.md](README.md).
 #### General
 
 - The installer no longer ticks your other BlackICE versions for removal by default, and lists the ones you tick before it installs
+- OpenHOI3: a "Phony War" - the AI's France and Germany leave the Westwall and the Maginot Line alone until the campaign in the west begins
 
 ### Fixed
 
