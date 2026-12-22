@@ -126,7 +126,7 @@ end
 local SOON = 30
 
 local function trades(shown)
-	local answer = Bice.Ask('Trades', 'Collect')
+	local answer = Bice.Trades()
 	if answer == nil then
 		return
 	end
