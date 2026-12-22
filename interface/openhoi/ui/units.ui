@@ -14,6 +14,7 @@ masks = {
 	"gfx/openhoi/signs/unit/reorganise.png" "gfx/openhoi/signs/unit/merge.png" "gfx/openhoi/signs/unit/disband.png"
 	"gfx/openhoi/signs/unit/new.png" "gfx/openhoi/signs/unit/give.png" "gfx/openhoi/signs/unit/take.png"
 	"gfx/openhoi/signs/unit/here.png" "gfx/openhoi/signs/unit/order_of_battle.png" "gfx/openhoi/signs/unit/open.png"
+	"gfx/openhoi/signs/unit/two_views.png" "gfx/openhoi/signs/unit/one_view.png" "gfx/openhoi/signs/unit/branch_open.png" "gfx/openhoi/signs/unit/branch_shut.png"
 	"gfx/openhoi/signs/unit/general.png" "gfx/openhoi/signs/unit/admiral.png" "gfx/openhoi/signs/unit/marshal.png"
 }
 
@@ -216,6 +217,7 @@ style = {
 # A close key whose button has words of its own, which its sign stands for.
 style = { name = "key_close_mute" parent = "key_close" text = { colour = "#00000000" fit = clip } hover = { text = { colour = "#00000000" } } }
 style = { name = "slider_plain" layers = { track = { kind = fill colour = "#00000099" } } }
+style = { name = "slider_grip" layers = { body = { kind = bar side = left width = 6 inset = 5 ends = 0 colour = "#7F7F8AD9" } top = { kind = line side = top width = 2 inset = 5 colour = @colour.lit } } hover = { body = { colour = "#CCCCD6F2" } } transition = @motion.state }
 
 # ---- what its parts share --------------------------------------------------------------------------------------------
 
@@ -401,7 +403,7 @@ window = {
 			button = { name = "leader_button" style = leader_key text = "OPENHOI_UP_LEADER" width = fill height = fill over = yes }
 		}
 		edit = { name = "unitname" style = typed draw = both left = "@size.up_photo_w + 18" top = 6 width = "100% - (@size.up_photo_w + 18) - 66" height = 30
-			when = { fact = { row = yes } left = "@size.row_unit * 1.15 + 42" top = 4 width = "100% - @size.row_unit * 1.15 - 42 - 196" height = 28 } }
+			when = { fact = { row = yes } left = "@size.row_unit * 1.15 + 42" top = 4 width = "100% - @size.row_unit * 1.15 - 42 - 212" height = 28 } }
 		button = { name = "remove_unit_from_selection_button" style = key_close left = "100% - 58" top = 8 width = 34 height = 28
 			when = { fact = { row = yes } left = "100% - 40" top = "(@size.row_unit - 30) / 2" width = 30 } }
 		button = { name = "only_unit_from_selection_button" style = key_small text = "OPENHOI_UP_SELECT" left = "100% - 106" top = "(@size.row_unit - 30) / 2" width = 58 height = 28 }
@@ -412,9 +414,9 @@ window = {
 		}
 		icon = { name = "unit_activity" draw = own fit = scale_down left = "@size.up_photo_w + 18" top = 88 width = 140 height = 20 when = { fact = { row = yes } shown = no } }
 		icon = { name = "exp_force" draw = own fit = contain left = "100% - 106" top = 54 width = 24 height = 30 when = { fact = { row = yes } shown = no } }
-		stack = { left = "100% - 74" top = 40 width = 62 height = 45  use = { template = marked_counter }
+		stack = { left = "100% - @size.up_mark_w - 12" top = @size.up_mark_top width = @size.up_mark_w height = @size.up_mark_h  use = { template = marked_counter }
 			when = { fact = { row = yes } left = 12 top = 1 width = "@size.row_unit * 1.15" height = "@size.row_unit - 6" } }
-		text = { name = "unitstrength" draw = face as = @text.figure left = "100% - 132" top = 86 width = 120 height = 26 align = right valign = centre codes = strip fit = shrink least = 12 lines = 1
+		text = { name = "unitstrength" draw = face as = @text.figure left = "100% - 132" top = @size.up_men_top width = 120 height = 26 align = right valign = centre codes = strip fit = shrink least = 12 lines = 1
 			when = { fact = { row = yes } left = "100% - 190" top = 0 width = 76 height = "@size.row_unit - 2" size = 15 least = 10 } }
 		row = { left = "@size.up_photo_w + 18" top = "@size.up_photo_h + 5" width = "100% - (@size.up_photo_w + 18) - 12" height = 26  gap = 16
 			when = { fact = { row = yes } left = "@size.row_unit * 1.15 + 20" top = 5 width = 17 height = "@size.row_unit - 12" gap = 3 }
@@ -804,7 +806,7 @@ window = {
 			}
 			rule = { style = head_rule width = fill height = 1 margin = { 0 10 2 10 } }
 			row = { width = fill
-				scrollbar = { name = "multiunit_slider" style = slider_plain thick = 5 inset = 0 thumb = { style = rail_thumb width = 40 } width = 14 height = fill margin = { 0 0 0 4 } }
+				scrollbar = { name = "multiunit_slider" style = slider_plain thick = 5 inset = 0 thumb = { style = slider_grip width = 44 } width = 16 height = fill margin = { 0 0 0 2 } }
 				place = { name = "unitlist_start" as = column width = fill item = { width = fill } }
 			}
 			rule = { style = faint_rule width = fill height = 1 margin = { 0 10 } }

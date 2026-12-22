@@ -1,0 +1,163 @@
+# The order of battle (interface/oobbrowser.gui), beside the unit panel: the player's whole command as a tree, in one view or in two
+# side by side, a unit, a brigade or a leader dragged onto a row reorganising it. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# A unit in the tree: its kind at its left, warm and underlined where it is the one selected or may take what is dragged over it.
+style = {
+	name = "oob_row"
+	shape = { cut = { lower_right = 6 } }
+	layers = {
+		body = { kind = fill colour = @colour.tile }
+		top  = { kind = line side = top width = 1 colour = "#FFFFFF0D" }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0)" }
+		kind = { kind = bar side = left width = 3 inset = 0 ends = 4 colour = @colour.kind_1 }
+	}
+	when = { frame = { 1 2 } kind = { colour = @colour.kind_1 } }
+	when = { frame = { 3 4 } kind = { colour = @colour.kind_2 } }
+	when = { frame = { 5 6 } kind = { colour = @colour.kind_3 } }
+	when = { frame = { 7 8 } kind = { colour = @colour.kind_4 } }
+	when = { frame = { 9 10 } kind = { colour = @colour.kind_5 } }
+	when = { frame = { 11 12 } kind = { colour = @colour.kind_6 } }
+	when = { frame = { 13 14 } kind = { colour = @colour.kind_7 } }
+	when = { frame = { 2 4 6 8 10 12 14 } body = { colour = "#291311F5" } foot = { colour = @colour.lit } kind = { colour = @colour.lit } }
+	hover = { body = { colour = "#231A18F5" } }
+	disabled = { body = { colour = "#0B0B0DD9" } }
+	transition = @motion.state
+}
+style = { name = "oob_words" text = { as = @text.nation size = 16 } hover = { text = { colour = @colour.white } } disabled = { text = { colour = @colour.off } } transition = @motion.state }
+style = { name = "oob_branch" layers = { body = { kind = fill colour = "#FFFFFF24" } } }
+
+# Open or shut: a minus or a plus in a small box.
+style = {
+	name = "oob_fold"
+	layers = {
+		body = { kind = fill colour = "#00000080" }
+		edge = { kind = line side = all width = 1 colour = "#FFFFFF1A" }
+		sign = { kind = picture file = "gfx/openhoi/signs/unit/branch_shut.png" fit = none tint = @colour.rest }
+	}
+	when = { frame = 2 sign = { file = "gfx/openhoi/signs/unit/branch_open.png" } }
+	hover = { edge = { colour = "#FFFFFF66" } sign = { tint = @colour.white } }
+	transition = @motion.state
+}
+style = {
+	name = "key_views"
+	parent = "key"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/unit/one_view.png" fit = none tint = @colour.rest } }
+	hover = { sign = { tint = @colour.white } }
+	when = { frame = 2 body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } sign = { file = "gfx/openhoi/signs/unit/two_views.png" tint = @colour.white } }
+}
+# ---- the order of battle ---------------------------------------------------------------------------------------------
+
+# A view: its keys over the tree. The first two stand in one place, one of them up at a time.
+template = {
+	name = "oob_view"
+	params = { third third_word }
+	column = { width = fill  height = fill  gap = 8
+		row = { width = fill  height = 32  pad = { 0 6 }  gap = 8
+			stack = { width = fill  height = fill
+				button = { name = "collapse_button" style = key_small text = "OPENHOI_OOB_COLLAPSE" width = fill height = fill }
+				button = { name = "uncollapse_button" style = key_small text = "OPENHOI_OOB_EXPAND" width = fill height = fill over = yes }
+			}
+			button = { name = "$third$" style = key_small text = "$third_word$" width = fill height = fill }
+			button = { name = "focus_button" style = key_small text = "OPENHOI_OOB_FOCUS" width = fill height = fill }
+		}
+		column = { style = section  width = fill  height = fill  pad = 4
+			list = { name = "list" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 2 } }
+		}
+	}
+}
+
+window = {
+	name = "oobbrowser"
+	tilt = with_hud
+	place = { left = host.left top = @size.under_tabs bottom = "screen.bottom - 156" width = @size.oob_w }
+	move = { time = 0.26 ease = out_cubic }
+	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = -60 time = 0.24 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.17 ease = in_cubic } slide = { to = -60 time = 0.17 ease = in_cubic } } }
+	omit = { Background oob_bg }
+	stack = { width = fill  height = fill
+		# The plate runs well past the screen's left edge, so that leant with the bar its end never shows.
+		free = { width = fill  height = fill  rule = { style = side_plate left = -120 right = 0 top = 0 bottom = 0 } }
+		column = { width = fill  height = fill  pad = { 12 8 12 8 }  gap = 14
+			row = { width = fill  height = 32  pad = { 0 22 0 6 }  gap = 9  align = centre
+				rule = { style = title_mark width = 3 height = 26 }
+				text = { name = "oob_label" draw = face as = @text.head size = 24 codes = strip width = fill fit = shrink least = 14 lines = 1 }
+				button = { name = "split_button" style = key_views width = 46 height = 32 }
+			}
+			use = { template = oob_view third = "theatre_forces_button" third_word = "OPENHOI_OOB_THEATRES" }
+		}
+		free = { width = fill  height = 1
+			window = { name = "split_window" left = 0 top = 0 width = 0 height = 0 }
+		}
+	}
+}
+window = {
+	name = "oobbrowser/split_window"
+	tilt = with_hud
+	place = { left = "window:oobbrowser.right" top = @size.under_tabs bottom = "screen.bottom - 156" width = @size.oob_w }
+	move = { time = 0.26 ease = out_cubic }
+	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = -30 time = 0.24 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.17 ease = in_cubic } slide = { to = -30 time = 0.17 ease = in_cubic } } }
+	omit = { Background }
+	column = { style = side_plate  width = fill  height = fill  pad = { 12 8 12 8 }  gap = 14
+		row = { width = fill  height = 32  pad = { 0 22 0 6 }  gap = 9  align = centre
+			rule = { style = title_mark width = 3 height = 26 }
+			label = { text = "OPENHOI_OOB_SECOND" as = @text.head size = 24 width = fill fit = shrink least = 14 lines = 1 }
+		}
+		use = { template = oob_view third = "match_views_button" third_word = "OPENHOI_OOB_MATCH" }
+	}
+}
+
+# A row, as far in as its unit stands deep in the command (the fact `level`), a branch drawn to it from its commander's.
+window = {
+	name = "oob_unit_entry"
+	sample_width = 428
+	height = @size.row_oob
+	row = { width = fill  height = fill  pad = { 0 0 0 "fact.level * @size.oob_indent" }
+		window = { name = "oob_actual_entry" width = fill height = fill }
+	}
+}
+window = {
+	name = "oob_actual_entry"
+	sample_width = 428
+	stack = { width = fill  height = fill
+		free = { width = fill  height = fill  when = { not = { shows = "openhoi_branch" } shown = no }
+			icon = { name = "openhoi_branch" draw = face left = 0 top = 0 width = 1 height = 1 }
+			rule = { style = oob_branch left = -8 top = -4 width = 1 height = "@size.row_oob / 2 + 3" }
+			rule = { style = oob_branch left = -8 top = "@size.row_oob / 2 - 1" width = 7 height = 1 }
+		}
+		stack = { width = fill  height = fill  pad = { 1 0 3 0 }
+			button = { name = "drag_button" style = oob_row width = fill height = fill }
+			row = { width = fill  height = fill  pad = { 0 8 0 5 }  gap = 5  align = centre
+				button = { name = "expand_button" style = oob_fold width = 22 height = 22 keeps_room = yes }
+				stack = { style = picture_frame  width = @size.oob_photo  height = "@size.oob_photo * 1.3"
+					icon = { name = "leader_photo" style = own_picture width = fill height = fill } }
+				stack = { width = @size.oob_counter_w  height = @size.oob_counter_h  margin = { 0 2 4 2 }  use = { template = marked_counter } }
+				column = { width = fill  gap = 3
+					text = { name = "unit_name" draw = face style = oob_words states_of = "drag_button" codes = strip width = fill fit = shrink least = 11 lines = 1 }
+					text = { name = "unit_info" draw = own width = fill height = 16 }
+				}
+			}
+		}
+	}
+}
+
+# A leader while he is dragged.
+window = {
+	name = "oob_leader_entry"
+	sample_width = 380
+	height = 80
+	row = { style = side_card  width = fill  height = fill  pad = { 6 10 }  gap = 10  align = centre  hit = none
+		button = { name = "drag_button" draw = face style = typed width = 1 height = 1 hit = none }
+		stack = { style = picture_frame  width = 50  height = 66  icon = { name = "leader_photo" style = own_picture width = fill height = fill } }
+		column = { width = fill  gap = 4
+			row = { width = fill  gap = 8  align = centre
+				text = { name = "leader_name" draw = face as = @text.nation colour = @colour.white codes = strip width = fill fit = shrink least = 11 lines = 1 }
+				icon = { name = "leader_rank" as = meter form = blocks count = 4 gap = 3 width = 48 height = 7 colours = { @colour.warn @colour.faint } }
+			}
+			text = { name = "leader_info" draw = face as = @text.small codes = strip width = fill fit = shrink least = 11 lines = 1 }
+			box = { name = "leader_traits" from = left width = fill height = 24 }
+		}
+	}
+}
