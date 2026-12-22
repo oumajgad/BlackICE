@@ -95,13 +95,10 @@ style = {
 }
 
 style = { name = "queue_glow" layers = { body = { kind = fill colour = "alpha(@colour.lit, 0.4)" } } }
-style = { name = "sign_lock" layers = { sign = { kind = picture file = "gfx/openhoi/signs/lock.png" fit = contain tint = "#8C8C99" } } }
-style = { name = "sign_locked" parent = "sign_lock" layers = { sign = { tint = @colour.warn } } }
 style = { name = "sign_done" layers = { sign = { kind = picture file = "gfx/openhoi/signs/tick.png" fit = contain tint = @colour.good } } }
 
 # The groups' and the sections' heads: words over a short red line.
 style = { name = "group_rule" layers = { body = { kind = fill colour = @colour.accent } } }
-style = { name = "legend_mark" layers = { body = { kind = fill colour = @colour.warn } } }
 
 # Back to the home.
 style = {
@@ -112,90 +109,6 @@ style = {
 	layers = { sign = { kind = picture file = "gfx/openhoi/signs/arrow_left.png" fit = none at = { 0.07 0.5 } tint = @colour.rest } }
 	hover = { sign = { tint = @colour.lit } }
 }
-
-# A slider: its groove, the share of it set, the iron that is moved, the two ends; grey where it is locked.
-style = {
-	name = "slider_track"
-	layers = {
-		under = { kind = shadow spread = 1 colour = @colour.slot }
-		body  = { kind = fill colour = @colour.slot }
-		top   = { kind = line side = top width = 2 colour = "#00000099" }
-	}
-}
-
-style = {
-	name = "slider_fill"
-	layers = {
-		body = { kind = fill colour = @colour.accent }
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF1F" }
-	}
-	hover = { body = { colour = @colour.lit } }
-	disabled = { body = { colour = @colour.off } }
-	transition = @motion.state
-}
-
-style = {
-	name = "slider_thumb"
-	layers = {
-		under = { kind = shadow offset = { 0 2 } blur = 1 colour = "#00000073" }
-		body  = { kind = fill colour = "#292A2E" }
-		top   = { kind = line side = top width = 1 colour = "#FFFFFF40" }
-		mark  = { kind = bar side = left width = 2 inset = 4 ends = 4 colour = @colour.lit }
-	}
-	hover = { body = { colour = "#42332E" } }
-	held = { lift = 1.5 }
-	disabled = { mark = { colour = @colour.dim } }
-	transition = @motion.state
-}
-
-style = {
-	name = "slider_less"
-	layers = { sign = { kind = picture file = "gfx/openhoi/signs/hud/slower.png" fit = none tint = @colour.dim } }
-	hover = { sign = { tint = @colour.white } }
-	disabled = { sign = { tint = @colour.off } }
-	transition = @motion.state
-}
-
-style = { name = "slider_more" parent = "slider_less" layers = { sign = { file = "gfx/openhoi/signs/hud/faster.png" } } }
-
-# What a share wants, a key that sets it there.
-style = {
-	name = "need_key"
-	shape = { cut = { lower_right = 5 } }
-	layers = {
-		body = { kind = fill colour = "alpha(@colour.slot, 0.8)" }
-		mark = { kind = bar side = left width = 2 inset = 0 ends = 4 colour = "alpha(@colour.warn, 0.6)" }
-	}
-	hover = { body = { colour = @colour.key_hover } mark = { colour = @colour.warn } }
-	transition = @motion.state
-}
-
-style = { name = "lit_words" text = { as = @text.label } hover = { text = { colour = @colour.white } } transition = @motion.state }
-
-# A line of the queue, its edge how the research reaches it: in full, in part, not at all.
-style = {
-	name = "queue_line"
-	parent = "row_strip"
-	layers = {
-		glow = { kind = fill gradient = { from = "alpha(@colour.good, 0.06)" to = "alpha(@colour.good, 0)" angle = 90 } }
-		mark = { width = 3 colour = @colour.good }
-	}
-	hover = { mark = { colour = @colour.good } }
-}
-style = { name = "queue_line_part" parent = "queue_line" layers = { glow = { gradient = { from = "alpha(@colour.warn, 0.06)" to = "alpha(@colour.warn, 0)" angle = 90 } } mark = { colour = @colour.warn } }
-	hover = { mark = { colour = @colour.warn } } }
-style = { name = "queue_line_none" parent = "queue_line" layers = { glow = { gradient = { from = "alpha(@colour.bad, 0.06)" to = "alpha(@colour.bad, 0)" angle = 90 } } mark = { colour = @colour.bad } }
-	hover = { mark = { colour = @colour.bad } } }
-
-style = {
-	name = "queue_key"
-	parent = "key"
-	pad = 0
-	layers = { sign = { kind = picture fit = none tint = @colour.dim } }
-	hover = { sign = { tint = @colour.white } }
-	disabled = { sign = { tint = @colour.off } }
-}
-style = { name = "queue_cancel" parent = "queue_key" layers = { sign = { file = "gfx/openhoi/signs/close.png" fit = scale_down tint = "alpha(@colour.bad, 0.7)" } } hover = { sign = { tint = "#F2544C" } } }
 
 # The key that starts the research, or stops it: red iron.
 style = {
@@ -215,24 +128,6 @@ style = {
 style = {
 	name = "old_photo"
 	layers = { photo = { kind = picture source = own fit = contain crop = { 10 14 14 10 } material = print } }
-}
-
-style = {
-	name = "sunk"
-	shape = { cut = { lower_right = 7 } }
-	layers = {
-		body = { kind = fill colour = @colour.slot }
-		top  = { kind = line side = top width = 2 colour = "#00000099" }
-	}
-}
-
-style = {
-	name = "sliders_key"
-	parent = "key"
-	pad = { 0 12 0 36 }
-	text = { size = 12 }
-	layers = { sign = { kind = picture file = "gfx/openhoi/signs/hud/ic_days.png" fit = none at = { 0.02 0.5 } tint = @colour.warn } }
-	hover = { sign = { tint = @colour.white } }
 }
 
 # ---- what its parts share --------------------------------------------------------------------------------------------
@@ -264,15 +159,6 @@ template = {
 }
 
 template = {
-	name = "legend"
-	params = { text colour }
-	row = { gap = 5  align = centre
-		rule = { style = legend_mark width = 3 height = 11 layers = { body = { colour = $colour$ } } }
-		label = { text = "$text$" as = @text.kicker size = 9 colour = @colour.rest lines = 1 }
-	}
-}
-
-template = {
 	name = "skills_head"
 	params = { title }
 	column = { width = fill  height = 22  gap = 2
@@ -285,12 +171,6 @@ template = {
 	name = "skill_place"
 	params = { category }
 	place = { name = "$category$_position" as = stack width = fill height = "min(@size.skill, screen.bottom * 0.0316)" item = { width = fill height = fill } }
-}
-
-template = {
-	name = "queue_step"
-	params = { button sign }
-	button = { name = "$button$" style = queue_key layers = { sign = { file = "gfx/openhoi/signs/$sign$.png" } } width = @size.queue_key height = @size.queue_key }
 }
 
 template = {
@@ -439,12 +319,12 @@ window = {
 							rule = { style = faint_rule width = fill height = 1 }
 							row = { width = fill  gap = 10
 								column = { width = @size.tech_sign
-									icon = { name = "icon_research" draw = own fit = contain width = fill height = @size.tech_slider }
-									icon = { name = "icon_espionage" draw = own fit = contain width = fill height = @size.tech_slider }
-									icon = { name = "icon_diplomacy" draw = own fit = contain width = fill height = @size.tech_slider }
-									icon = { name = "icon_leadership" draw = own fit = contain width = fill height = @size.tech_slider }
+									icon = { name = "icon_research" draw = own fit = contain width = fill height = @size.share_slider }
+									icon = { name = "icon_espionage" draw = own fit = contain width = fill height = @size.share_slider }
+									icon = { name = "icon_diplomacy" draw = own fit = contain width = fill height = @size.share_slider }
+									icon = { name = "icon_leadership" draw = own fit = contain width = fill height = @size.share_slider }
 								}
-								place = { name = "leadership_slider_start" as = column width = fill item = { width = fill height = @size.tech_slider } }
+								place = { name = "leadership_slider_start" as = column width = fill item = { width = fill height = @size.share_slider } }
 							}
 							# BlackICE's LS Sliders AI key stands here, in a window of its own.
 							stack = { block = sliders_key  width = fill  height = @size.sliders_key }
@@ -791,31 +671,7 @@ window = {
 window = {
 	name = "tech_slider"
 	sample_width = 330
-	row = { width = fill  height = fill  gap = 14  align = centre
-		column = { width = fill  gap = 4
-			row = { width = fill  height = 22  gap = 6  align = centre
-				text = { name = "title" draw = face style = lit_words states_of = "actual_slider" width = fill fit = shrink least = 8 lines = 1 }
-				rule = { style = sign_locked width = 11 height = 13 when = { of = "actual_slider" state = disabled } }
-				stack = { width = @size.need_w  height = fill
-					button = { name = "ic_need_button" style = need_key width = fill height = fill }
-					row = { width = fill  height = fill  pad = { 0 6 0 10 }  align = centre  hit = none
-						text = { name = "need" draw = face as = @text.chip states_of = "ic_need_button" width = fill align = left fit = shrink least = 8 lines = 1 codes = strip hit = none } }
-				}
-			}
-			column = { width = fill
-				scrollbar = { name = "actual_slider" style = slider_track fill = slider_fill thick = 6 inset = 3 width = fill height = 18
-					less = { style = slider_less width = 14 } more = { style = slider_more width = 14 } thumb = { style = slider_thumb width = 10 } }
-				row = { width = fill  height = 3  pad = { 0 17 }
-					spacer = { } rule = { style = faint_rule width = 1 height = 3 }
-					spacer = { } rule = { style = faint_rule width = 1 height = 3 }
-					spacer = { } rule = { style = faint_rule width = 1 height = 3 }
-					spacer = { }
-				}
-			}
-		}
-		row = { style = sunk  width = @size.tech_value  height = "@size.tech_slider - 18"  pad = { 0 8 }  align = centre
-			text = { name = "value" draw = face as = @text.figure width = fill align = right codes = theme fit = shrink least = 13 lines = 1 } }
-	}
+	use = { template = share_slider }
 }
 
 window = {
