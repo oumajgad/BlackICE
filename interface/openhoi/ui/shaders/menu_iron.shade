@@ -1,0 +1,29 @@
+shade 1
+// The main menu's bar: a plate of brushed iron seen lying back from the player, dark, darker towards its foot, a hairline of red
+// along its far edge; the fires behind the city light that edge, slowly flickering, and it flares as the lightning strikes.
+blend mix;
+
+param color line = #B8170FFF;              // the hairline
+param color fire = #FF5C1FFF;              // the burning city's light
+
+vec4 surface() {
+	float from = at.y;
+	if (from < 1.0) {
+		return vec4(0.0);
+	}
+	if (from < 2.0) {
+		return vec4(line.rgb * (0.8 + 1.6 * flash) + vec3(flash * 0.25), 0.85 * base.a);
+	}
+	float fine = hash(floor(at.x));
+	float wide = hash(floor(at.x / 3.0) + 17.0);
+	float broken = hash(vec2(floor(at.x), floor(at.y / 37.0)));
+	float streak = 0.78 + 0.22 * fine + 0.2 * wide + 0.08 * (broken - 0.5);
+	float foot = 1.0 - 0.25 * smoothstep(0.0, size.y, from);
+	float sheen = flash * (0.5 + 0.5 * fine) * (1.0 - smoothstep(1.0, 91.0, from)) * 0.35;
+	// The plate rising out of the dark: the city's foreground sinks into its far edge.
+	float rise = smoothstep(2.0, 48.0, from);
+	vec3 iron = base.rgb * streak * foot * mix(0.35, 1.0, rise) + vec3(0.8, 0.82, 0.9) * sheen;
+	float burning = 0.75 + 0.25 * noise(vec2(at.x / 380.0, time * 0.9));
+	iron += fire.rgb * 0.07 * burning * (1.0 - smoothstep(0.0, 14.0, from)) * (1.0 - 0.5 * flash);
+	return vec4(iron, 0.97 * mix(0.55, 1.0, rise) * base.a);
+}

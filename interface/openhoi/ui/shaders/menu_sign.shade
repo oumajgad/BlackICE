@@ -1,0 +1,89 @@
+shade 1
+// The main menu's signs, stencilled on its plates and lit as the section stands up: 0 a division's counter, its cross struck afresh;
+// 1 three of them stacked, each solid; 2 a gear, turning; 3 a white flag, waving the harder. They catch the lightning too.
+blend mix;
+
+param float which = 0.0 : 0..3;
+param color rest = #B3B5BDFF;
+param color red  = #ED291FFF;
+param color dark = #0B0C0EFF;              // the plate, where a solid sign hides what is behind it
+
+// How much of a pixel a shape covers, by how far inside its edge it is.
+float cover(float inside, float soft) {
+	return clamp(inside / soft + 0.5, 0.0, 1.0);
+}
+
+float in_line(vec2 p, vec2 a, vec2 b, float half_width) {
+	vec2 along = b - a;
+	float t = clamp(dot(p - a, along) / max(dot(along, along), 0.0001), 0.0, 1.0);
+	return half_width - length(p - a - along * t);
+}
+
+float in_box(vec2 p, vec2 half_size) {
+	vec2 d = half_size - abs(p);
+	return min(d.x, d.y);
+}
+
+vec4 over(vec4 under, vec3 colour, float a) {
+	float whole = a + under.a * (1.0 - a);
+	return vec4((colour * a + under.rgb * under.a * (1.0 - a)) / max(whole, 0.0001), whole);
+}
+
+// A counter: its frame, its ground, the infantry's cross drawn so far, and its two marks of size over it.
+vec4 counter(vec4 under, vec2 p, vec3 ink, float filled, float drawn, bool marked, bool solid, float soft) {
+	vec2 q = p - vec2(0.0, 6.0);
+	vec2 half_size = vec2(30.0, 19.0);
+	float inside = in_box(q, half_size);
+	vec4 c = under;
+	if (solid) {
+		c = over(c, dark.rgb, cover(in_box(q, half_size + 4.0), soft));
+	}
+	c = over(c, mix(ink, red.rgb * 0.6, filled), cover(inside, soft) * mix(0.16, 0.7, filled));
+	float first = clamp(drawn * 2.0, 0.0, 1.0);
+	float second = clamp(drawn * 2.0 - 1.0, 0.0, 1.0);
+	float lines = min(inside + 2.0, 2.0 - inside);
+	lines = max(lines, min(in_line(q, -half_size, mix(-half_size, half_size, first), 2.0), inside));
+	if (second > 0.0) {
+		vec2 corner = vec2(half_size.x, -half_size.y);
+		lines = max(lines, min(in_line(q, corner, mix(corner, -corner, second), 2.0), inside));
+	}
+	if (marked) {
+		vec2 m = vec2(abs(p.x) - 7.0, p.y + 22.0);
+		lines = max(lines, max(in_line(m, vec2(-4.0), vec2(4.0), 1.6), in_line(m, vec2(4.0, -4.0), vec2(-4.0, 4.0), 1.6)));
+	}
+	return over(c, ink, cover(lines, soft));
+}
+
+vec4 surface() {
+	float lit = max(hover, focus);
+	float scale = size.y / 52.0;
+	vec2 p = (at - size * 0.5) / scale;
+	float soft = pixel / scale;
+	vec3 ink = mix(rest.rgb, vec3(1.0), max(lit, flash * 0.8));
+	vec4 c = vec4(ink, 0.0);
+	if (which < 0.5) {
+		c = counter(c, p, ink, lit, abs(2.0 * lit - 1.0), true, false, soft);
+	} else if (which < 1.5) {
+		float spread = 5.0 + 3.0 * lit;
+		c = counter(c, p + 2.0 * spread, ink * mix(0.55, 0.8, lit), 0.0, 1.0, false, true, soft);
+		c = counter(c, p + spread, ink * mix(0.75, 0.92, lit), 0.0, 1.0, false, true, soft);
+		c = counter(c, p, ink, lit, 1.0, true, true, soft);
+	} else if (which < 2.5) {
+		// Nine teeth: it turns by one of them over and over, which is a gear turning, and back to where it was.
+		float tooth = 0.6981317;
+		float turned = atan(p.y, p.x) - mod(time * 1.6, tooth) * lit;
+		float wave = cos(turned * 9.0);
+		float edge_at = mix(19.0, 25.0, smoothstep(-0.35, 0.35, wave));
+		float d = length(p);
+		c = over(c, mix(ink, vec3(0.85, 0.2, 0.15), lit * 0.6), min(cover(edge_at - d, soft), cover(d - 8.5, soft)));
+		c = over(c, ink, min(cover(1.2 - abs(edge_at - 1.0 - d), soft), cover(d - 8.5, soft)));
+	} else {
+		vec2 q = p - vec2(-22.0, -24.0);
+		float wave = sin(q.x * 0.16 - time * 4.0) * (1.5 + 3.5 * lit) * clamp(q.x / 44.0, 0.0, 1.0);
+		float cloth = min(min(q.x - 1.5, 45.5 - q.x), min(q.y - 2.0 - wave, 28.0 + wave - q.y));
+		c = over(c, mix(vec3(0.86, 0.86, 0.84), vec3(1.0), lit), cover(cloth, soft) * (0.55 + 0.4 * lit));
+		c = over(c, ink, cover(1.5 - abs(cloth), soft));
+		c = over(c, ink, cover(in_line(q, vec2(0.0), vec2(0.0, 50.0), 2.2), soft));
+	}
+	return vec4(c.rgb, c.a * base.a);
+}

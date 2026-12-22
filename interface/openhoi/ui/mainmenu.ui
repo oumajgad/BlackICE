@@ -1,0 +1,201 @@
+# The main menu (interface/temp_frontend.gui's mainmenu_panel, and the two sections of interface/openhoi/mainmenu.gui): over the
+# burning city - a scene of layers, frontend.txt's - the searchlights and the guns that stay on its picture, snow about Christmas, and
+# along the foot of the screen a bar of iron lying back from the player, its six sections let into it: Continue, the four entries,
+# Credits. The section pointed at, or chosen with the arrows, stands up off the bar. It comes on with the scene's first strike and
+# goes under the lightning as Continue is pressed. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+material = { name = "bi_menu_iron" shader = "interface/openhoi/ui/shaders/menu_iron.shade" fallback = "#101012F7" }
+material = { name = "bi_menu_inset" shader = "interface/openhoi/ui/shaders/menu_inset.shade" fallback = "#090A0BF2" }
+material = { name = "bi_menu_bolts" shader = "interface/openhoi/ui/shaders/menu_bolts.shade" fallback = "#00000000" }
+material = { name = "bi_menu_haze" shader = "interface/openhoi/ui/shaders/menu_haze.shade" fallback = "#00000000" }
+material = { name = "bi_menu_sign" shader = "interface/openhoi/ui/shaders/menu_sign.shade" fallback = "#00000000" }
+material = { name = "bi_snow" shader = "interface/openhoi/ui/shaders/snow.shade" fallback = "#00000000" }
+material = {
+	name = "bi_searchlights"
+	shader = "interface/openhoi/ui/shaders/searchlights.shade"
+	params = { photo = "gfx/openhoi/frontend/backdrop.jpg" letters = "gfx/openhoi/frontend/logo.png" }
+	fallback = "#00000000"
+}
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+style = { name = "menu_searchlights" layers = { light = { kind = fill material = bi_searchlights colour = "#FFFFFF" } } }
+style = { name = "menu_snow" layers = { snow = { kind = fill material = bi_snow colour = "#FFFFFF" } } }
+style = { name = "menu_embers" layers = { embers = { kind = fill material = bi_embers many = 60 colour = "#FFFFFF" } } }
+style = { name = "menu_haze" layers = { haze = { kind = fill material = bi_menu_haze colour = "#FFFFFF" } } }
+style = { name = "menu_iron" layers = { body = { kind = fill material = bi_menu_iron colour = "#101012" } } }
+style = { name = "menu_bolts" layers = { bolts = { kind = fill material = bi_menu_bolts colour = "#FFFFFF" } } }
+
+# A section's plate: lying in the bar, and stood up off it by the pointer or the keyboard, its shadow and a red glow on the bar round it.
+style = {
+	name = "menu_plate"
+	shape = { cut = { upper_left = 16 upper_right = 16 } }
+	layers = {
+		under = { kind = shadow blur = 40 spread = 4 colour = "#00000000" }
+		glow  = { kind = shadow blur = 60 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { raise = 1 under = { colour = "#000000B8" } glow = { colour = "alpha(@colour.lit, 0.22)" } }
+	focus = { raise = 1 under = { colour = "#000000B8" } glow = { colour = "alpha(@colour.lit, 0.22)" } }
+	sound = { hover = @sound.lift leave = "sound/openhoi/menu_settle.wav" volume = 0.36 }
+	transition = { approach = 11 }
+}
+style = {
+	name = "menu_inset"
+	shape = { cut = { upper_left = 12 lower_right = 12 } }
+	layers = { body = { kind = fill material = bi_menu_inset colour = "#090A0B" } }
+	hover = { opacity = 1 }
+	focus = { opacity = 1 }
+	transition = { approach = 11 }
+}
+style = { name = "menu_press" layers = { body = { kind = fill colour = "#00000000" } } sound = { press = "click" } }
+style = {
+	name = "menu_name"
+	text = { as = @text.title size = @number.menu_name spacing = 0 colour = "#BEC2C9" align = centre valign = centre fit = shrink least = 15 lines = 1 }
+	hover = { text = { colour = @colour.white } }
+	focus = { text = { colour = @colour.white } }
+	transition = { approach = 11 }
+}
+style = {
+	name = "menu_caption"
+	text = { as = @text.kicker size = 13 spacing = 3 align = centre valign = centre fit = shrink least = 9 lines = 1 }
+	hover = { text = { colour = @colour.rest } }
+	focus = { text = { colour = @colour.rest } }
+	transition = { approach = 11 }
+}
+style = {
+	name = "menu_sign"
+	layers = { sign = { kind = fill material = bi_menu_sign which = 0 colour = "#FFFFFF" } }
+	hover = { opacity = 1 }
+	focus = { opacity = 1 }
+	transition = { approach = 11 }
+}
+style = { name = "menu_sign_stack" parent = "menu_sign" layers = { sign = { material = bi_menu_sign which = 1 } } }
+style = { name = "menu_sign_gear" parent = "menu_sign" layers = { sign = { material = bi_menu_sign which = 2 } } }
+style = { name = "menu_sign_flag" parent = "menu_sign" layers = { sign = { material = bi_menu_sign which = 3 } } }
+
+# The bar in the dark while something is open over the menu.
+style = {
+	name = "menu_dim"
+	layers = { dark = { kind = fill colour = "#00000000" } }
+	when = { fact = { dimmed = yes } dark = { colour = "#00000080" } }
+	transition = { time = 0.4 ease = out_cubic }
+}
+style = { name = "menu_corner" layers = { body = { kind = fill colour = "#D9241A" } } }
+
+# ---- what they share -------------------------------------------------------------------------------------------------
+
+# How far everything goes into the dark as Continue is pressed: with the scene behind it.
+animation = { name = menu_away kind = fade from = 1 to = 0 time = 1.4 ease = in_quad stay = yes }
+
+# A section: its plate as deep as the bar, the part let into it, what it says and what is pressed.
+template = {
+	name = "menu_section"
+	params = { plate wide }
+	stack = { name = "$plate$"  style = menu_plate  width = $wide$  height = fill
+		rule = { style = menu_inset states_of = "$plate$" width = fill height = fill margin = { "@size.menu_bar * 0.16" 0 "@size.menu_bar * 0.04" 0 } hit = none }
+		block = { name = says }
+	}
+}
+
+template = {
+	name = "menu_key"
+	params = { key sign note }
+	use = { template = menu_section plate = "$key$_plate" wide = "min(@size.menu_key, (screen.right - 2 * (@size.menu_side + 20) - 5 * @size.menu_gap) / 4)" says = {
+		button = { name = "$key$_button" style = menu_press text = "" width = fill height = fill }
+		column = { width = fill  height = fill  pad = { "@size.menu_bar * 0.27" 14 "@size.menu_bar * 0.08" 14 }  align = centre  hit = none
+			rule = { style = $sign$ states_of = "$key$_plate" width = 130 height = "@size.menu_bar * 0.225" hit = none }
+			label = { text = "[element:$key$_button.plain]" style = menu_name states_of = "$key$_plate" width = fill height = fill hit = none }
+			label = { text = "$note$" style = menu_caption states_of = "$key$_plate" width = fill height = 20 hit = none when = { screen_narrower = 1500 shown = no } }
+		}
+	} }
+}
+
+template = { name = "menu_gap" rule = { style = menu_bolts width = @size.menu_gap height = fill hit = none } }
+
+# ---- the menu --------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "mainmenu_panel"
+	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
+	facts = { entered = no dimmed = no leaving = no continuable = no }
+	omit = { bi_menu_bar nudge_button tutorial_button credits_button gg_micro_button homepage_button forum_button facebook_button twitter_button toggle_quick_normal }
+	free = { width = fill  height = fill
+		# what stays on the city's picture as the scene creeps in: its searchlights, the guns
+		group = { effect = with_scene  when = { fact = { entered = yes } }
+			left = "window:openhoi_menu_scene.left" top = "window:openhoi_menu_scene.top" right = "screen.right - window:openhoi_menu_scene.right" bottom = "screen.bottom - window:openhoi_menu_scene.bottom"
+			animate = { on = leaving use = menu_away }
+			free = { width = fill  height = fill
+				rule = { style = menu_searchlights left = 0 right = 0 top = 0 bottom = 0 hit = none }
+				effect = { kind = horizon_flashes rate = 0.625 reach = 120 opens = yes behind = "gfx/openhoi/frontend/logo.png" left = 4% right = 4% top = 94.5% height = 20 }
+				effect = { kind = tracers rate = 0.5 opens = yes behind = "gfx/openhoi/frontend/logo.png" left = 6% right = 6% top = 50% bottom = 5.5% over = yes }
+				effect = { kind = flak rate = 0.32 opens = yes behind = "gfx/openhoi/frontend/logo.png" left = 11% right = 11% top = 19% bottom = 48% over = yes }
+			}
+		}
+		rule = { style = menu_snow left = 0 right = 0 top = 0 bottom = 0 hit = none over = yes when = { season = { from = { 12 1 } to = { 1 6 } } fact = { entered = yes } }
+			animate = { on = leaving use = menu_away } }
+
+		# the red marks beside the two corner labels
+		rule = { style = menu_corner left = 11 top = 13 width = 3 height = 12 hit = none over = yes }
+		rule = { style = menu_corner right = 11 top = 13 width = 3 height = 12 hit = none over = yes }
+
+		rule = { style = menu_embers left = 0 right = 0 bottom = "@size.menu_bar * 0.72" height = 190 hit = none over = yes when = { fact = { entered = yes } }
+			animate = { on = shown delay = 0.31 kind = fade time = 0.6 ease = out_cubic } animate = { on = leaving use = menu_away } }
+
+		# the bar: lying back, up from the foot and into its lean as it comes
+		group = { effect = lean about = bottom angle = 41 distance = 6000 dim = 0.28 raise_by = 18 raise_turn = 0.55 raise_near = 0.07 raise_edge = "#0B0C0E" raise_lip = "#BF1A12"
+			when = { fact = { entered = yes } }
+			left = -140 right = -140 bottom = 0 height = @size.menu_bar over = yes
+			animate = { on = shown delay = 0.31 together = { fade = { time = 0.35 ease = out_cubic } rise = { from = 160 time = 0.5 ease = out_cubic } lean = { from = 33 to = 0 time = 0.6 ease = out_back } } }
+			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 delay = 0.22 time = 0.7 } rise = { from = 0 to = 300 time = 0.9 ease = in_quad } lean = { from = 0 to = 33 time = 0.9 ease = in_quad } } }
+			stack = { width = fill  height = fill
+				rule = { style = menu_iron width = fill height = fill hit = none }
+				row = { width = fill  height = fill  pad = { 0 160 }  walk = yes
+					stack = { width = @size.menu_side  height = fill
+						use = { template = menu_section plate = "continue_plate" wide = fill when = { fact = { continuable = yes } } says = { window = { name = "openhoi_menu_continue" width = fill height = fill } } } }
+					stack = { width = fill  least_width = @size.menu_gap  height = fill  align = centre  use = { template = menu_gap } }
+					use = { template = menu_key key = single_player sign = menu_sign note = "OPENHOI_MENU_NOTE_SP" }
+					use = { template = menu_gap }
+					use = { template = menu_key key = multi_player sign = menu_sign_stack note = "OPENHOI_MENU_NOTE_MP" }
+					use = { template = menu_gap }
+					use = { template = menu_key key = settings sign = menu_sign_gear note = "OPENHOI_MENU_NOTE_OPTIONS" }
+					use = { template = menu_gap }
+					use = { template = menu_key key = exit sign = menu_sign_flag note = "OPENHOI_MENU_NOTE_EXIT" }
+					stack = { width = fill  least_width = @size.menu_gap  height = fill  align = centre  use = { template = menu_gap } }
+					use = { template = menu_section plate = "credits_plate" wide = @size.menu_side says = { window = { name = "openhoi_menu_credits" width = fill height = fill } } }
+				}
+				rule = { style = menu_dim width = fill height = fill hit = none over = yes }
+			}
+		}
+		rule = { style = menu_haze left = 0 right = 0 bottom = "@size.menu_bar * 0.69" height = 80 hit = none over = yes when = { fact = { entered = yes } }
+			animate = { on = shown delay = 0.31 kind = fade time = 0.6 ease = out_cubic } animate = { on = leaving use = menu_away } }
+
+		# Continue pressed: the lobby's strike and its thunder
+		use = { template = lightning_strike }
+	}
+}
+
+# Continue the last save: its country's flag, its name and the day it stands at.
+window = {
+	name = "openhoi_menu_continue"
+	sample_width = 236
+	stack = { width = fill  height = fill
+		button = { name = "continue_button" style = menu_press text = "" width = fill height = fill }
+		row = { width = fill  height = fill  pad = { "@size.menu_bar * 0.12" 10 0 14 }  gap = 10  align = centre  hit = none
+			icon = { name = "continue_flag" draw = both as = flag style = flag_mount width = "@size.menu_side * 0.23" height = "@size.menu_side * 0.155" over = yes hit = none }
+			column = { width = fill  gap = 2  hit = none
+				label = { text = "OPENHOI_CONTINUE_LAST" as = @text.setting size = 13 colour = @colour.dim width = fill fit = shrink least = 9 lines = 1 }
+				text = { name = "continue_country" sample = "United Kingdom" draw = face as = @text.setting size = 26 colour = "#DBDEE6" codes = strip width = fill fit = shrink least = 13 lines = 1 hit = none }
+				text = { name = "continue_date" sample = "8:00 1 January, 1936" draw = face as = @text.setting size = 15 colour = @colour.dim codes = strip width = fill fit = shrink least = 9 lines = 1 hit = none }
+			}
+		}
+	}
+}
+
+window = {
+	name = "openhoi_menu_credits"
+	sample_width = 236
+	stack = { width = fill  height = fill
+		button = { name = "credits_key" style = menu_press text = "" width = fill height = fill }
+		label = { text = "[element:credits_key.plain]" style = menu_name states_of = "credits_key" size = @number.menu_credits width = fill height = fill margin = { "@size.menu_bar * 0.12" 12 0 12 } hit = none }
+	}
+}

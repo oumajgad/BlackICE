@@ -91,10 +91,11 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 
 The one thing with neither is a key added to a file the original already reads - see the next section.
 
-## The interface's scenes
+## The interface's declarations
 
-On OpenHOI3 the mod's windows are drawn by Godot scenes, `interface/openhoi/scenes/*.tscn`, most of them written by the
-scripts in `tools/openhoi/ui/` - edit the script and run it again, not the scene. `tools/openhoi/ui/README.md` says how.
+On OpenHOI3 the mod's windows are declared in `interface/openhoi/ui/*.ui`, in OpenHOI3's interface language (its
+`docs/mechanics/uilanguage.md`), with their shaders in `interface/openhoi/ui/shaders/`: text, edited as it is.
+`tools/openhoi/ui/README.md` says what the scripts beside them make.
 
 ## The front end's look
 
@@ -103,8 +104,8 @@ scripts in `tools/openhoi/ui/` - edit the script and run it again, not the scene
 five beats of the title music, each fading in over the last; the title music, Karl Casey's "The Evil Has Returned", plays its intro while the
 game loads and comes in on its drop with the main menu; and the main menu is London on 7 September 1940 at night - the
 photograph's own smoke column rising over the docks, the fires along the river, and cold lightning now and then that lights
-it all, the name a dark silhouette that stands out against the lit sky. The buttons rise in on the drop; Tutorial, Credits, the store and Quick Start
-are hidden there. In the original none of this is read: its own loading pictures, title theme and main menu stay, with the
+it all, the name a dark silhouette that stands out against the lit sky. Over it, `interface/openhoi/ui/mainmenu.ui` lays the searchlights, the guns, snow from the first of December to
+Epiphany, and the iron bar with the entries, which comes up on the drop; Tutorial, the store and Quick Start are left out there. In the original none of this is read: its own loading pictures, title theme and main menu stay, with the
 four buttons in one column.
 
 Pressing Play, or loading a save, sounds a hit made in code (`sound/openhoi/game_start.wav`, by

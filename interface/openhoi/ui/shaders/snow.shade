@@ -1,0 +1,31 @@
+shade 1
+// Snow falling over the whole of its rectangle: far flakes, small and slow, and a few near ones, large and soft, drifting a little as
+// they fall. The lightning lights them up. Every pixel asks only the flakes of the cells round it.
+blend mix;
+
+param float speed = 1.0 : 0..4;
+
+float flakes(vec2 p, float cell, float falls, float drifts, float least, float most, float own) {
+	vec2 moved = p - vec2(drifts, falls) * time * speed;
+	vec2 at_cell = floor(moved / cell);
+	float a = 0.0;
+	for (int y = -1; y < 2; y++) {
+		for (int x = -1; x < 2; x++) {
+			vec2 c = at_cell + vec2(float(x), float(y));
+			vec2 dice = c + own * 57.0;
+			vec2 where = (c + vec2(hash(dice), hash(dice + 13.7))) * cell;
+			where.x += sin(time * (0.3 + 0.5 * hash(dice + 5.1)) + 6.28 * hash(dice + 2.3)) * cell * 0.12;
+			float radius = mix(least, most, hash(dice + 31.9));
+			float d = length(moved - where) / radius;
+			a = max(a, (1.0 - smoothstep(0.15, 1.0, d)) * (0.55 + 0.45 * hash(dice + 8.8)));
+		}
+	}
+	return a;
+}
+
+vec4 surface() {
+	float far = flakes(at, 108.0, 36.0, 5.0, 1.4, 2.9, 1.0) * 0.5;
+	float near = flakes(at, 290.0, 100.0, 18.0, 5.0, 10.0, 2.0) * 0.42;
+	float a = max(far, near) * (0.85 + 0.6 * flash);
+	return vec4(mix(vec3(0.82, 0.86, 0.95), vec3(1.0), 0.6 * flash), clamp(a, 0.0, 1.0) * base.a);
+}
