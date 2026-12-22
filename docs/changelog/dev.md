@@ -16,3 +16,5 @@ line is added to it, is in [README.md](README.md).
 
 - The German recon battalion "Aufklärungs-Abteilung 11" sent to Finland for Barbarossa no longer shows a garbled name
 - The "Port Strike Ready to Launch!" event no longer comes back every day until the strike is launched
+- Japan's Marco Polo Bridge Incident decision becomes available on 7 July 1937, not a month early on 7 June
+- The USA no longer joins the war against Japan before Pearl Harbor when Japan has gone to war with Britain first, which could start the Pacific war in November 1941
