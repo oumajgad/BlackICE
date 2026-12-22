@@ -37,3 +37,4 @@ line is added to it, is in [README.md](README.md).
 - Kisumu, Jinja, El Obeid, Bhamo, Bogale, Thabaung and Taunggyi, on railways, rivers or roads in 1936, and Kadugli are no longer impassable
 - Saarbrücken's steel-scrap metal now comes with the reoccupation of the Rhineland, along with its coal, instead of sitting unusable in the impassable province beforehand
 - Thio's nickel icon is drawn on the New Caledonian mainland instead of on an islet out at sea
+- The Superior Firepower doctrine's "Army Headquarters" technology can be researched to level 6 instead of stopping at 3, so its two army unit limit increases at levels 4 and 5 can be reached
