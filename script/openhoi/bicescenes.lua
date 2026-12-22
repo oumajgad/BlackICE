@@ -22,6 +22,50 @@ function Bice.Ask(name, call, ...)
 	return answer
 end
 
+-- The strategic trades of the country the pages report on: { buys, sales }, each of { buyer, seller, resource, expires_in }.
+-- BiceData.Trades reads them from GlobalTradesData, which the mod's daily scripts keep in the AI's Lua; the pages run in a Lua of
+-- their own, where nothing fills it. They are read here from the variables the mod keeps each trade in - what InitTradingData
+-- (ai_variable.lua) makes the table from after a load -, once a day: a trade is made and ended by the day.
+local kept = { day = nil, tag = nil, answer = nil }
+
+function Bice.Trades()
+	if BiceData == nil or BiceData.Players == nil or BiceData.Country == nil or G_CountryListAll == nil then
+		return nil
+	end
+	local tag = BiceData.Players.CurrentTag()
+	if tag == nil then
+		return nil
+	end
+	local today = CCurrentGameState.GetCurrentDate():GetTotalDays()
+	if kept.answer ~= nil and kept.day == today and kept.tag == tag then
+		return kept.answer
+	end
+	local Get = BiceData.Country.Get
+	local function whole(vars, name)
+		return math.floor((tonumber(Get(vars, name)) or 0) + 0.5)
+	end
+	local answer = { buys = {}, sales = {} }
+	for _, buyer in ipairs(G_CountryListAll) do
+		local vars = BiceData.Country.VariablesOf(buyer)
+		local active = vars ~= nil and whole(vars, 'zDsafe_activeTrades') or 0
+		if active > 0 then
+			local total = whole(vars, 'zDsafe_totalTrades')
+			for i = math.max(1, total - active + 1), total do
+				local trade = 'zDsafe_trade_' .. i
+				local seller = G_CountryListAll[whole(vars, trade .. '_seller')]
+				local resource = G_StratResourceListGlobal[whole(vars, trade .. '_resource')]
+				local ends = whole(vars, trade .. '_expiryDate') - today
+				if seller ~= nil and resource ~= nil and ends >= 0 and (buyer == tag or seller == tag) then
+					local into = buyer == tag and answer.buys or answer.sales
+					into[#into + 1] = { buyer = buyer, seller = seller, resource = resource, expires_in = ends }
+				end
+			end
+		end
+	end
+	kept.day, kept.tag, kept.answer = today, tag, answer
+	return answer
+end
+
 -- The production focus BlackICE has a puppet of ours run, by its index (BiceData.Puppets.Focus); 0 where it cannot be
 -- read, as an answer that is not there is taken by Ask.
 function Bice.PuppetFocus(tag)

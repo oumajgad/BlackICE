@@ -26,7 +26,7 @@ return {
 				end
 			end
 		end
-		local trades = Bice.Ask('Trades', 'Collect')
+		local trades = Bice.Trades()
 		if trades ~= nil then
 			for _, trade in ipairs(trades.buys or {}) do
 				local days = math.floor(tonumber(trade.expires_in) or 0)
