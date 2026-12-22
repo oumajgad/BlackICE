@@ -1,0 +1,533 @@
+# The intelligence screen (interface/country_espionage.gui): a page hung from the screens' tabs in four columns. Our own spies
+# and the lists at the left, the nations, the country our spies watch - its missions and its parties - and what they make of
+# it: the estimates, its research, its production or its cabinet. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# A priority's three blocks, leaning; the spies' ten, cut at a corner.
+style = { name = "pips" shape = { slant = 4 } }
+style = { name = "spy_blocks" shape = { cut = { lower_right = 3 } } }
+
+# A row that is one key and steps a priority: a click raises it, a right click lowers it. Marked red once it is set.
+style = {
+	name = "mission_key"
+	shape = { cut = { lower_right = 6 } }
+	layers = {
+		body = { kind = fill colour = @colour.tile }
+		top  = { kind = line side = top width = 1 colour = @colour.faint }
+		mark = { kind = bar side = left width = 2 inset = 0 ends = 6 colour = "#FFFFFF14" }
+	}
+	hover = { body = { colour = "#241613F5" } top = { colour = "#FFFFFF1A" } mark = { colour = "#FFFFFF80" } }
+	when = { frame = { 2 3 4 } mark = { colour = "alpha(@colour.lit, 0.9)" } }
+	transition = @motion.state
+}
+
+style = {
+	name = "priority_key"
+	parent = "slot"
+	layers = { foot = { colour = "alpha(@colour.lit, 0.15)" } }
+	hover = { body = { colour = "#1C0F0DF2" } foot = { colour = "alpha(@colour.lit, 0.9)" } }
+	transition = @motion.state
+}
+
+style = { name = "priority_words" text = { as = @text.nation } hover = { text = { colour = @colour.white } } disabled = { text = { colour = @colour.off } } transition = @motion.state }
+
+# The country chosen, under the light its row takes from the pointer.
+style = {
+	name = "nation_key"
+	shape = { cut = { lower_right = 6 } }
+	layers = {
+		warm = { kind = fill colour = "#00000000" }
+		mark = { kind = bar side = left width = 3 inset = 0 ends = 3 colour = "alpha(@colour.lit, 0)" }
+	}
+	chosen = { warm = { colour = "#2B130FF2" } mark = { colour = @colour.lit } }
+	transition = @motion.state
+}
+
+style = { name = "nation_words" text = { as = @text.nation } hover = { text = { colour = @colour.white } } chosen = { text = { colour = @colour.white } } transition = @motion.state }
+
+style = { name = "free_spies" parent = "tile" layers = { mark = { kind = bar side = left width = 3 inset = 0 ends = 8 colour = @colour.accent } } }
+
+# Agents of another country at work here.
+style = {
+	name = "alarm"
+	shape = { cut = { lower_right = 5 } }
+	text = { as = @text.share size = 16 align = centre valign = centre codes = strip }
+	layers = { body = { kind = fill colour = "alpha(@colour.lit, 0.9)" } }
+}
+
+style = { name = "coup_key" parent = "key_lit" pad = { 0 6 } text = { size = 12 least = 7 lines = 1 } }
+style = { name = "bullet" layers = { body = { kind = fill colour = @colour.accent } } }
+
+# ---- what its parts share --------------------------------------------------------------------------------------------
+
+columns = {
+	name = "targets"
+	col = { name = flag width = @size.target_flag }
+	col = { name = name width = fill }
+	col = { name = threat width = "min(@size.col_threat, screen.right * 0.025)" align = centre }
+	col = { name = covert width = "min(@size.col_covert, screen.right * 0.025)" align = centre }
+	col = { name = spies width = "min(@size.col_spies, screen.right * 0.023)" align = centre }
+	col = { name = priority width = "min(@size.col_priority, screen.right * 0.0303)" align = centre }
+}
+
+# What a priority stands at, one to three blocks lit.
+template = {
+	name = "pips"
+	params = { of wide high }
+	meter = { form = blocks count = 3 gap = 0 style = pips width = "$wide$" height = "$high$" hit = none
+		value = "[element:$of$.frame|range:1:4]"
+		colours = { @colour.lit "#00000099" "#FFFFFF1A" }
+		when = { of = "$of$" state = hover colours = { "mix(@colour.lit, #FF8C66, 0.35)" "#00000099" "#FFFFFF4D" } } }
+}
+
+# A whole row a priority's key: what it is for, its level's word and its blocks.
+template = {
+	name = "priority_row"
+	params = { button label }
+	stack = {
+		width = fill  height = @size.priority
+		button = { name = "$button$" style = priority_key width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 @size.priority_pad }  gap = "@size.priority_pad - 2"  align = centre  hit = none
+			text = { name = "$label$" draw = face style = priority_words states_of = "$button$" width = fill fit = shrink least = 11 lines = 1 codes = strip hit = none }
+			label = { text = "[loc:OPENHOI_INT_PRIO_[element:$button$.frame]]" as = @text.kicker colour = @colour.warn width = @size.level_word align = right fit = shrink least = 8 lines = 1 hit = none
+				when = { of = "$button$" frame = 1 colour = @colour.dim } }
+			use = { template = pips of = "$button$" wide = "@size.pips_big" high = 14 }
+		}
+	}
+}
+
+# One of our own figures: the whole line says what its tooltip does.
+template = {
+	name = "own_figure"
+	params = { label value }
+	row = {
+		style = row_strip  width = fill  height = @size.row_own  pad = { 0 8 }  gap = 8  align = centre
+		text = { name = "$label$" draw = face as = @text.nation width = fill fit = shrink least = 10 lines = 1 codes = strip hit = none }
+		block = { name = beside }
+		text = { name = "$value$" draw = face as = @text.share size = 16 align = right codes = theme lines = 1 hit = parent }
+	}
+}
+
+# What our spies make of one of its figures: the whole tile says what its tooltip does.
+template = {
+	name = "estimate"
+	params = { sign figure title }
+	row = {
+		style = tile  width = fill  height = fill  pad = { 0 @size.estimate_pad 0 5 }  gap = @size.estimate_pad  align = centre
+		icon = { name = "$sign$" draw = own fit = contain width = @size.estimate_sign height = @size.estimate_sign hit = none }
+		label = { text = "$title$" as = @text.small width = fill fit = shrink least = 9 lines = 1 hit = none }
+		text = { name = "$figure$" draw = face as = @text.estimate align = right codes = theme fit = shrink least = 9 lines = 1 hit = parent }
+	}
+}
+
+# What they know of its research: a short list under its words.
+template = {
+	name = "research_list"
+	params = { label list }
+	column = {
+		width = fill  height = fill  gap = 3
+		text = { name = "$label$" draw = face as = @text.kicker width = fill fit = shrink least = 8 lines = 1 codes = strip }
+		stack = { width = fill  height = fill
+			list = { name = "$list$" draw = own width = fill height = fill scroll = glide
+				rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+			label = { text = "OPENHOI_INT_NONE_KNOWN" as = @text.small colour = @colour.off margin = { 4 0 0 10 } lines = 1 hit = none
+				when = { of = "$list$" rows_over = 0 opacity = 0 } }
+		}
+	}
+}
+
+# A party's share beside the ring, the largest first; nothing where there are fewer.
+template = {
+	name = "share_line"
+	params = { place }
+	row = {
+		width = fill  height = @size.row_share  gap = 8  align = centre
+		rule = { style = party_colour width = 10 height = 14 layers = { body = { colour = "[fact.party_$place$_colour|lift:unseen:0.16]" } } }
+		label = { text = "[fact.party_$place$_share]" as = @text.share colour = @colour.rest width = fill lines = 1
+			when = { fact = { party_pointed = "place_$place$" } colour = @colour.white } }
+	}
+}
+
+template = {
+	name = "state_tab"
+	params = { button label }
+	stack = {
+		width = fill  height = @size.state_tab
+		button = { name = "$button$" style = state_key width = fill height = fill }
+		row = { width = fill  height = fill  align = centre  pad = { 0 6 }  hit = none
+			text = { name = "$label$" draw = face as = @text.label width = fill align = centre fit = shrink least = 8 lines = 1 codes = strip hit = none
+				when = { of = "$button$" frame = 2 colour = @colour.white } } }
+	}
+}
+
+# The part of its state shown now, by its button's second frame.
+style = {
+	name = "state_key"
+	parent = "key"
+	when = { frame = 2 body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } }
+}
+
+# ---- the page --------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "country_espionage"
+	style = page
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = host.top bottom = "screen.bottom + @size.edge" }
+	enter = { sequence = { drop = { from = top time = 0.34 ease = out_cubic } sweep = { time = 0.45 ease = out_cubic } } }
+	leave = { drop = { to = top time = 0.24 ease = in_cubic } }
+	tooltips = aside
+	prepare = at_load
+	omit = { bg_mainshadow bg_countryskin bg_intelligence self_button }
+	column = {
+		width = fill  height = fill  gap = @size.gap
+		pad = { 12 @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
+		use = { template = page_head headline = "headline_espionage" }
+		row = {
+			width = fill  height = fill  gap = @size.gap
+			column = {
+				width = fill  grow = 292  height = fill  gap = @size.gap
+				use = { template = section index = "01" title = "OPENHOI_INT_HOME"
+					body = { window = { name = "own_country_info" width = fill } } }
+				use = { template = section index = "02" title = "OPENHOI_INT_LISTS" height = fill
+					body = {
+						scroll = { width = fill  height = fill  pad = { 10 12 }
+							column = { width = fill  gap = @size.lists_gap
+								label = { text = "OPENHOI_INT_SHOW" as = @text.kicker lines = 1 }
+								grid = { columns = @number.tab_columns  gap = 6  width = fill
+									button = { name = "majors_button" style = key_small width = fill height = @size.list_key }
+									button = { name = "neighbours_button" style = key_small width = fill height = @size.list_key }
+									button = { name = "unaligned_button" style = key_small width = fill height = @size.list_key }
+									button = { name = "all_button" style = key_small width = fill height = @size.list_key }
+								}
+								label = { text = "OPENHOI_INT_FACTIONS" as = @text.kicker lines = 1 margin = { @size.lists_gap 0 0 0 } }
+								place = { name = "espionage_faction_start" as = row gap = 6 width = fill height = @size.list_key
+									item = { width = fill height = fill } }
+								label = { text = "OPENHOI_INT_CONTINENTS" as = @text.kicker lines = 1 margin = { @size.lists_gap 0 0 0 } }
+								place = { name = "espionage_continent_offset" as = grid columns = @number.continent_columns gap = 5 width = fill
+									item = { style = continent_key width = fill height = @size.continent } }
+							}
+						}
+					}
+				}
+			}
+			use = { template = section index = "03" title = "OPENHOI_INT_NATIONS" width = fill grow = 418 height = fill
+				body = {
+					column = { width = fill  height = fill  pad = { 8 10 8 12 }  gap = 4
+						grid = { columns = targets width = fill height = 22 align = centre pad = { 0 18 0 8 } gap = "min(@size.target_gap, screen.right * 0.003)"
+							button = { name = "sortby_name_button" col = name style = sort_head width = fill height = fill margin = { 0 0 0 6 } }
+							button = { name = "sortby_threat_button" col = threat style = sort_centred width = fill height = fill }
+							button = { name = "sortby_covert_button" col = covert style = sort_centred width = fill height = fill }
+							button = { name = "sortby_spy_level_button" col = spies style = sort_centred width = fill height = fill }
+							button = { name = "sortby_spy_priority_button" col = priority style = sort_centred width = fill height = fill }
+						}
+						rule = { style = faint_rule width = fill height = 1 }
+						list = { name = "country_listbox" draw = own width = fill height = fill scroll = glide
+							rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+					}
+				}
+			}
+			window = { name = "country_info" width = fill grow = 732 height = fill }
+		}
+	}
+}
+
+style = { name = "continent_key" parent = "chip" text = { lines = 1 } }
+style = { name = "sort_centred" parent = "sort_head" text = { align = centre fit = shrink least = 7 spacing = 0.5 } }
+
+# ---- our own spies ---------------------------------------------------------------------------------------------------
+
+window = {
+	name = "own_country_info"
+	sample_width = 292
+	omit = { label_internal }
+	column = {
+		width = fill  pad = { 10 12 10 12 }
+		row = { width = fill  gap = 12  align = centre
+			icon = { name = "country_flag" as = flag draw = both style = flag_mount width = @size.own_flag_w height = @size.own_flag_h }
+			text = { name = "label_nation" draw = face as = @text.nation size = 22 colour = @colour.white width = fill fit = shrink least = 14 lines = 1 codes = strip }
+		}
+		spacer = { height = 10 }
+		stack = { style = free_spies  width = fill  height = @size.free_spies
+			text = { name = "value_free_spies" draw = face as = @text.free_spies width = fill height = fill margin = { 0 16 } align = right valign = centre codes = theme lines = 1 }
+			text = { name = "label_free_spies" draw = face as = @text.kicker margin = { 10 0 0 16 } lines = 1 codes = strip hit = none }
+		}
+		spacer = { height = @size.own_gap }
+		use = { template = own_figure label = "label_active_spies" value = "value_active_spies" }
+		use = { template = own_figure label = "label_active_foreign_spies" value = "value_active_foreign_spies" }
+		use = { template = own_figure label = "label_partisan_efficiency" value = "value_partisan_efficiency" }
+		use = { template = own_figure label = "label_spies_caught" value = "value_spies_caught"
+			beside = {
+				stack = { width = 24  height = 24
+					text = { name = "foreign_spy_actions_indicator" draw = face style = alarm width = fill height = fill }
+				}
+			} }
+		use = { template = own_figure label = "label_our_neutrality" value = "value_our_neutrality" }
+		spacer = { height = @size.own_gap }
+		use = { template = priority_row button = "own_priority" label = "label_spies_priority" }
+		spacer = { height = @size.own_gap }
+		label = { text = "OPENHOI_INT_HOME_MISSIONS" as = @text.kicker lines = 1 }
+		spacer = { height = 6 }
+		list = { name = "our_spy_missions" draw = own width = fill scroll = none }
+	}
+}
+
+# ---- the country watched ---------------------------------------------------------------------------------------------
+
+window = {
+	name = "country_espionage/country_info"
+	sample_width = 732
+	omit = { label_external counter_intel covert_ops_icon intel_label popularity_label bi_int_ring_hole }
+	row = {
+		width = fill  height = fill  gap = @size.gap
+		column = {
+			width = fill  height = fill  gap = @size.gap
+			use = { template = section index = "04" title = "OPENHOI_INT_TARGET"
+				body = {
+					column = { width = fill  pad = { 10 12 12 12 }
+						row = { width = fill  height = @size.target_flag_h  gap = 14  align = centre
+							icon = { name = "country_flag" as = flag draw = both style = flag_mount width = @size.target_flag_w height = fill }
+							text = { name = "label_nation" draw = face as = @text.government width = fill fit = shrink least = 15 lines = 2 codes = strip }
+							icon = { name = "faction_symbol_icon" draw = own fit = contain width = 46 height = 46 }
+						}
+						spacer = { height = @size.target_gap_y }
+						row = { width = fill  gap = 12  align = end
+							column = { width = 84
+								text = { name = "label_active_spies" draw = face as = @text.kicker width = fill fit = overflow lines = 1 codes = strip hit = none }
+								text = { name = "value_active_spies" draw = face as = @text.spies width = fill codes = theme lines = 1 }
+							}
+							icon = { name = "spy_bar" as = meter form = blocks count = 10 gap = 4 style = spy_blocks width = fill height = 18 margin = { 0 0 8 0 }
+								value = "[element:spy_bar.frame|range:1:11]" colours = { "[element:value_active_spies.colour]" "#0000008C" "#FFFFFF0F" } }
+						}
+						spacer = { height = @size.target_gap_y }
+						use = { template = priority_row button = "target_priority" label = "target_priority_label" }
+						spacer = { height = @size.target_gap_y }
+						row = { width = fill  gap = 12  align = centre
+							column = { width = fill
+								text = { name = "covert_ops_label" draw = face as = @text.kicker spacing = 0.5 width = fill fit = shrink least = 7 lines = 1 codes = strip }
+								text = { name = "covert_ops_value" draw = face as = @text.figure size = 22 width = fill codes = theme lines = 1 }
+							}
+							button = { name = "attempt_coup_button" style = coup_key width = "min(@size.coup, screen.right * 0.092)" height = 36 }
+						}
+					}
+				}
+			}
+			use = { template = section index = "05" title = "OPENHOI_INT_MISSIONS" height = "min(@size.missions, screen.bottom - @size.missions_beside)"
+				body = {
+					column = { width = fill  height = fill  pad = { 10 10 6 12 }
+						list = { name = "spy_missions" draw = own width = fill height = fill scroll = glide
+							rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } } }
+				}
+			}
+			use = { template = section index = "06" title = "OPENHOI_INT_PARTIES" height = fill
+				body = {
+					row = { width = fill  height = fill  pad = { 12 12 10 "@size.ring_gap - 2" }  gap = @size.ring_gap
+						stack = { width = @size.int_ring  height = @size.int_ring  align = centre  valign = centre
+							rule = { style = int_ring_ground width = fill height = fill }
+							icon = { name = "political_popularity_chart" as = ring hole = 0.6 raise = 5 sweep = yes lift = @colour.unseen width = fill height = fill }
+							label = { text = "[fact.party_share]" as = @text.figure colour = "[fact.party_colour|lift:unseen:0.16|mix:white:0.35]" lines = 1 hit = none }
+						}
+						row = { width = fill  height = fill  gap = 6
+							column = { width = fill
+								use = { template = share_line place = 1 }
+								use = { template = share_line place = 2 }
+								use = { template = share_line place = 3 }
+								use = { template = share_line place = 4 }
+								use = { template = share_line place = 5 }
+							}
+							column = { width = fill
+								use = { template = share_line place = 6 }
+								use = { template = share_line place = 7 }
+								use = { template = share_line place = 8 }
+								use = { template = share_line place = 9 }
+								use = { template = share_line place = 10 }
+							}
+						}
+					}
+				}
+			}
+		}
+		column = {
+			width = fill  height = fill  gap = @size.gap
+			use = { template = section index = "07" title = "OPENHOI_INT_ESTIMATES"
+				body = {
+					row = { width = fill  height = @size.estimates  pad = { 10 12 }  gap = 8
+						column = { width = fill  height = fill  gap = 3
+							use = { template = estimate sign = "icon_national_unity" figure = "national_unity_number" title = "OPENHOI_INT_E_UNITY" }
+							use = { template = estimate sign = "icon_manpower" figure = "manpower_number" title = "OPENHOI_INT_E_MANPOWER" }
+							use = { template = estimate sign = "icon_dissent" figure = "dissent_number" title = "OPENHOI_INT_E_DISSENT" }
+							use = { template = estimate sign = "icon_ic_small" figure = "ic_number" title = "OPENHOI_INT_E_IC" }
+							use = { template = estimate sign = "icon_supplies_small" figure = "supplies_number" title = "OPENHOI_INT_E_SUPPLIES" }
+							use = { template = estimate sign = "icon_fuel_small" figure = "fuel_number" title = "OPENHOI_INT_E_FUEL" }
+							use = { template = estimate sign = "icon_money_small" figure = "money_number" title = "OPENHOI_INT_E_MONEY" }
+						}
+						column = { width = fill  height = fill  gap = 3
+							use = { template = estimate sign = "icon_leadership" figure = "leadership_number" title = "OPENHOI_INT_E_LEADERSHIP" }
+							use = { template = estimate sign = "icon_diplomacy" figure = "diplomacy_number" title = "OPENHOI_INT_E_DIPLOMACY" }
+							use = { template = estimate sign = "icon_espionage" figure = "espionage_number" title = "OPENHOI_INT_E_ESPIONAGE" }
+							use = { template = estimate sign = "icon_energy_small" figure = "energy_number" title = "OPENHOI_INT_E_ENERGY" }
+							use = { template = estimate sign = "icon_metal_small" figure = "metal_number" title = "OPENHOI_INT_E_METAL" }
+							use = { template = estimate sign = "icon_raremat_small" figure = "raremat_number" title = "OPENHOI_INT_E_RAREMAT" }
+							use = { template = estimate sign = "icon_oil_small" figure = "oil_number" title = "OPENHOI_INT_E_OIL" }
+						}
+					}
+				}
+			}
+			use = { template = section index = "08" title = "OPENHOI_INT_RESEARCH"
+				body = {
+					column = { width = fill  height = "max(129, min(@size.research_seen, screen.bottom - 880))"  pad = { 10 10 6 12 }  gap = 4
+						use = { template = research_list label = "current_research_label" list = "current_research" }
+						use = { template = research_list label = "top_tech_label" list = "top_tech" }
+						use = { template = research_list label = "weak_tech_label" list = "weak_tech" }
+					}
+				}
+			}
+			use = { template = section index = "09" title = "OPENHOI_INT_STATE" height = fill
+				body = {
+					column = { width = fill  height = fill  pad = { 10 10 8 12 }
+						window = { name = "country_info_sections" width = fill }
+						spacer = { height = 10 }
+						text = { name = "units_label" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 11 lines = 1 codes = strip }
+						spacer = { height = 5 }
+						rule = { style = faint_rule width = fill height = 1 }
+						spacer = { height = 6 }
+						stack = { width = fill  height = fill
+							label = { text = "OPENHOI_INT_NONE_SEEN" as = @text.small colour = @colour.off margin = { 14 0 0 10 } lines = 1 hit = none
+								when = { of = "unit_queue" rows_over = 0 opacity = 0 }
+								when = { of = "minister_list1" rows_over = 0 opacity = 0 } }
+							list = { name = "unit_queue" draw = own width = fill height = fill scroll = glide
+								rail = { style = rail thumb = rail_thumb width = 6 gap = 4 }
+								when = { not = { of = "minister_list1" rows_over = 0 } } }
+							scroll = { width = fill  height = fill  pad = { 0 12 0 0 }  when = { of = "minister_list1" rows_over = 0 }
+								rail = { style = rail thumb = rail_thumb width = 6 }
+								list = { name = "minister_list1" draw = own width = fill scroll = none }
+								list = { name = "minister_list2" draw = own width = fill scroll = none }
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+style = {
+	name = "int_ring_ground"
+	shape = { round = "@size.int_ring / 2" }
+	layers = { body = { kind = shadow spread = 4 colour = "#00000073" } }
+}
+
+window = {
+	name = "country_info_sections"
+	sample_width = 340
+	row = {
+		width = fill  gap = 6
+		use = { template = state_tab button = "button_viewproduction" label = "view_production_label" }
+		use = { template = state_tab button = "button_viewministers" label = "view_minister_label" }
+	}
+}
+
+window = {
+	name = "espionage_faction_box_window"
+	sample_width = 86
+	button = { name = "faction_symbol_button" style = key_small width = fill height = fill }
+}
+
+# ---- the rows --------------------------------------------------------------------------------------------------------
+
+# A country: the row chooses it, its blocks step our priority there.
+window = {
+	name = "espionage_country_entry"
+	sample_width = 390
+	height = @size.row_target
+	stack = {
+		style = row_strip  width = fill  height = fill
+		checkbox = { name = "country_button" style = nation_key width = fill height = fill }
+		grid = { columns = targets  rows = { fill }  width = fill  height = fill  align = centre  pad = { 0 8 }  gap = "min(@size.target_gap, screen.right * 0.003)"  hit = none
+			stack = { col = flag  style = flag_mount  width = @size.target_flag  height = "@size.target_flag * 2 / 3"
+				picture = { flag_of = "country_icon" width = fill height = fill hit = none }
+				button = { name = "country_icon" style = over_flag width = fill height = fill over = yes } }
+			row = { col = name  width = fill  height = fill  align = centre  clip = yes  hit = none
+				text = { name = "name" draw = face style = nation_words states_of = "country_button" width = fill margin = { 0 0 0 6 } fit = shrink least = 8 lines = 1 codes = strip hit = none }
+			}
+			text = { name = "threat" col = threat draw = face as = @text.share colour = @colour.rest width = fill align = centre lines = 1 codes = theme hit = none }
+			text = { name = "covert" col = covert draw = face as = @text.share colour = @colour.rest width = fill align = centre lines = 1 codes = theme hit = none }
+			text = { name = "spy_level" col = spies draw = face as = @text.share colour = @colour.rest width = fill align = centre fit = shrink least = 9 lines = 1 codes = theme hit = none }
+			stack = { col = priority  width = fill  height = fill  align = centre  valign = centre
+				button = { name = "priority" style = bare_key width = fill height = fill }
+				use = { template = pips of = "priority" wide = "min(48, screen.right * 0.029)" high = 10 }
+			}
+		}
+	}
+}
+
+# A key whose face is drawn over it.
+style = { name = "bare_key" layers = { body = { kind = fill colour = "#00000000" } } }
+
+window = {
+	name = "spy_mission_entry"
+	sample_width = 300
+	height = @size.row_mission
+	stack = {
+		width = fill  height = fill  pad = { 0 0 4 0 }
+		button = { name = "priority" style = mission_key width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 10 0 12 }  gap = 10  align = centre  hit = none
+			text = { name = "title" draw = face style = priority_words states_of = "priority" width = fill fit = shrink least = 11 lines = 1 codes = strip hit = none
+				when = { of = "priority" frame = { 2 3 4 } colour = @colour.white } }
+			use = { template = pips of = "priority" wide = 48 high = 10 }
+		}
+	}
+}
+
+# A unit they see being built: its counter, its name, how many follow it, how far it is.
+window = {
+	name = "spy_production_queue_entry"
+	sample_width = 330
+	height = @size.row_seen
+	omit = { intel_prod_entry_bg production_queue_naval production_queue_division production_queue_air production_queue_buildings }
+	column = { width = fill  height = fill  pad = { 0 0 4 0 }
+		row = { style = tile  width = fill  height = fill  pad = { 4 10 4 8 }  gap = 8  align = centre
+			icon = { name = "counter_type" draw = own fit = contain width = 64 height = 64 margin = { -18 -8 } hit = none }    # its art stands in a wide clear edge
+			column = { width = fill  gap = 5
+				row = { width = fill  gap = 8  align = centre
+					text = { name = "unit_name" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 11 lines = 1 codes = strip }
+					text = { name = "series_info" draw = face as = @text.small_figure lines = 1 codes = strip }
+				}
+				icon = { name = "prodqueue_progress" as = meter width = fill height = 6 colours = { "#9E9EA8E6" "#00000099" } }
+				text = { name = "unit_target" draw = face as = @text.kicker width = fill fit = shrink least = 8 lines = 1 codes = strip
+					when = { state = empty shown = no } }
+			}
+		}
+	}
+}
+
+window = {
+	name = "espionage_research_entry"
+	sample_width = 330
+	height = @size.row_known
+	row = { width = fill  height = fill  gap = 8  align = centre  pad = { 0 0 0 2 }
+		rule = { style = bullet width = 4 height = 4 }
+		text = { name = "label" draw = face as = @text.small width = fill fit = shrink least = 10 lines = 1 codes = theme }
+	}
+}
+
+# A post of its cabinet: the portrait, the post, who holds it, his personality; his party's colour down its left.
+window = {
+	name = "foreign_minister_entry"
+	sample_width = 330
+	height = @size.row_foreign
+	column = { width = fill  height = fill  pad = { 0 0 6 0 }
+		row = { style = tile  width = fill  height = fill  gap = 0
+			stack = { style = stripe_ground  width = 3  height = fill
+				icon = { name = "legend_color" style = party_colour width = fill height = fill over = yes
+					layers = { body = { colour = "[element:legend_color.colour]" } } } }
+			stack = { style = photo_well  width = @size.photo_foreign  height = fill  pad = 1  margin = { 3 9 3 4 }
+				icon = { name = "photo" draw = own fit = contain width = fill height = fill } }
+			column = { width = fill  height = fill  pad = { 2 8 2 0 }  justify = centre  gap = 1
+				text = { name = "title" draw = face as = @text.post spacing = 0.5 size = 10 colour = @colour.lit width = fill fit = shrink least = 7 lines = 1 codes = strip }
+				text = { name = "name" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 11 lines = 1 codes = strip }
+				text = { name = "personality" draw = face as = @text.small colour = @colour.warn width = fill fit = shrink least = 9 lines = 1 codes = strip }
+			}
+		}
+	}
+}

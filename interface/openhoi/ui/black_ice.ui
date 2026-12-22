@@ -16,6 +16,7 @@ theme = {
 			# The factions, by their symbol's frame: the Comintern, the Axis, the Allies; any other.
 			faction_1 = "#C7291A"  faction_2 = "#B89961"  faction_3 = "#618AC7"  faction_other = "#8A8F99"
 			event = "#0D0E0FFC"  event_under = "#0F1011FC"  event_fog = "#0F0F11"  text_well = "#030304BF"  option = "#161619FA"
+			unseen = "#565659"     # what a colour too dark for a well is lightened towards
 			tile = "#121214EB"     # a card on a page's well
 			page = "#101012"       # a whole page: nothing under it shows through
 			# The screens' tabs, each its own hue: olive, copper, rose, steel, violet, sand; a speed set while the clock stands.
@@ -41,9 +42,15 @@ theme = {
 			# Politics: its outer columns, the parts of a set height, a minister's card and portrait, the parties' ring and table, a choice's card.
 			pol_left = 400 pol_right = 420 government = 236 pol_focus = 214 pol_buildings = 226 occupation = 200 pol_key = 176
 			card_minister = 136 photo_col = 80 row_law = 56 row_policy = 52 row_party = 32 ring = 210 ring_gap = 20 party_popularity = 104 party_organisation = 120
-			warfare = 84 warfare_sign = 40 choice_w = 680 choice_foot = 86 }
+			warfare = 84 warfare_sign = 40 choice_w = 680 choice_foot = 86
+			# Intelligence: the nations' columns, our own figures, the country watched, what is known of it.
+			target_flag = 36 target_gap = 4 col_threat = 48 col_covert = 48 col_spies = 44 col_priority = 58 row_target = 36
+			own_flag_w = 60 own_flag_h = 40 free_spies = 74 own_gap = 10 row_own = 31 priority = 40 priority_pad = 12 level_word = 50 pips_big = 63
+			lists_gap = 6 list_key = 30 continent = 26 target_flag_w = 80 target_flag_h = 54 target_gap_y = 10 coup = 176
+			missions = 356 missions_beside = 700 estimate_sign = 22 estimate_pad = 7 row_mission = 38 int_ring = 146 estimates = 214 row_share = 24 research_seen = 196
+			state_tab = 32 row_seen = 48 row_known = 20 row_foreign = 62 photo_foreign = 40 }
 		# origo: where the triangle's own point stands in it, half a marker taken off; origo_spread a file's pixel there, in units.
-		number = { origo_spread = 1 minister_effects = 5 head_spacing = 1.5 }
+		number = { origo_spread = 1 minister_effects = 5 head_spacing = 1.5 tab_columns = 2 continent_columns = 2 }
 		font = {
 			stencil = { file = "gfx/fonts/bi_menu_foot.ttf" }
 			mono = { file = "gfx/fonts/bi_mono.ttf" }
@@ -94,6 +101,9 @@ theme = {
 			minister = { font = text size = 23 colour = @colour.white }
 			trait = { font = text size = 17 colour = @colour.warn }
 			warfare = { font = mono size = 22 colour = @colour.white }
+			estimate = { font = mono size = 14 colour = @colour.white }
+			free_spies = { font = mono size = 40 colour = @colour.white }
+			spies = { font = mono size = 30 colour = @colour.white }
 			law   = { font = text size = 20 colour = @colour.white }
 			party = { font = text size = 15 leading = 15 colour = @colour.rest }
 			effect = { font = text size = 15 leading = 18 colour = @colour.rest }
@@ -124,12 +134,18 @@ density = {
 			pol_left = 284 pol_right = 326 government = 204 pol_focus = 200 pol_buildings = 226 occupation = 160 pol_key = 146
 			card_minister = 118 photo_col = 66 row_law = 48 row_policy = 46 row_party = 28 ring = 148 ring_gap = 12 party_popularity = 80 party_organisation = 92
 			warfare = 78 warfare_sign = 24 choice_w = 620 choice_foot = 60
+			target_flag = 27 target_gap = 6 col_threat = 40 col_covert = 40 col_spies = 34 col_priority = 52 row_target = 26
+			own_flag_w = 39 own_flag_h = 26 free_spies = 38 own_gap = 4 row_own = 20 priority = 30 priority_pad = 8 level_word = 42 pips_big = 48
+			lists_gap = 3 list_key = 20 continent = 18 target_flag_w = 54 target_flag_h = 36 target_gap_y = 6 coup = 120
+			missions = 270 missions_beside = 580 estimate_sign = 16 estimate_pad = 4 row_mission = 28 int_ring = 104 estimates = 164 row_share = 19 research_seen = 180
+			state_tab = 24 row_seen = 40 row_known = 18 row_foreign = 58 photo_foreign = 30
 		}
-		number = { origo_spread = 0.75 minister_effects = 5 head_spacing = 0.3 }
+		number = { origo_spread = 0.75 minister_effects = 5 head_spacing = 0.3 tab_columns = 2 continent_columns = 3 }
 		text = { page = { size = 32 } section = { size = 17 } nation = { size = 15 } nation_title = { size = 32 } row = { size = 17 }
 			body = { size = 16 } act = { size = 15 } tile = { size = 17 } badge = { size = 16 } badge_down = { size = 11 } chip = { spacing = 0 }
 			stock = { size = 13 } nation_name = { size = 28 } date = { size = 12 } tab = { size = 19 }
 			government = { size = 21 } prose = { size = 14 leading = 17 } minister = { size = 18 } trait = { size = 15 } law = { size = 18 } warfare = { size = 17 }
+			estimate = { size = 12 } free_spies = { size = 24 } spies = { size = 22 }
 			effect = { size = 13 leading = 16 } party = { size = 13 leading = 13 }
 			post = { spacing = 0 } event_title = { size = 24 leading = 28 } event_body = { size = 16 leading = 21 } event_option = { size = 15 leading = 19 } }
 	}
