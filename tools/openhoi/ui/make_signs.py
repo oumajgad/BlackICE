@@ -214,6 +214,12 @@ UNIT = {
     'unit/order_of_battle': centred((26, 24), strokes=[([(0, -6), (0, -2)], 2), ([(-8, 1), (-8, -2), (8, -2), (8, 1)], 2)],
                                     boxes=[(-5, -12, 10, 6), (-11, 1, 7, 5), (4, 1, 7, 5)]),
     'unit/open': centred((16, 14), strokes=[([(-6, -5.5), (-1, 0), (-6, 5.5)], 1.5), ([(0, -5.5), (5, 0), (0, 5.5)], 1.5)]),
+    # the order of battle's: one view or two, a branch open or shut
+    'unit/one_view': centred((28, 20), strokes=[([(-11, -7), (-3, -7), (-3, 7), (-11, 7), (-11, -7)], 1.8)], boxes=[(2, -8, 10, 16)]),
+    'unit/two_views': centred((28, 20), strokes=[([(-11, -7), (-3, -7), (-3, 7), (-11, 7), (-11, -7)], 1.8),
+                                                 ([(3, -7), (11, -7), (11, 7), (3, 7), (3, -7)], 1.8)]),
+    'unit/branch_open': centred((14, 14), boxes=[(-5, -1, 10, 2)]),
+    'unit/branch_shut': centred((14, 14), boxes=[(-5, -1, 10, 2), (-1, -5, 2, 10)]),
     'unit/general': centred((22, 20), [points(5, 9, 3.8)]),
     'unit/admiral': centred((22, 22), strokes=[([(0, -4.5), (0, 8)], 1.8), ([(-5, -2), (5, -2)], 1.6),
                                                (arc(0, 1, 7, 0.25, math.pi - 0.25), 1.8), ([(-7, 3), (-8.5, 0.5)], 1.6),
