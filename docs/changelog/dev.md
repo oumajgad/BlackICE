@@ -10,6 +10,7 @@ line is added to it, is in [README.md](README.md).
 #### Events/Decisions
 
 - The Soviet Union gains a small-ship shipyard at Kerch in mid-1938, when the Zaliv yard opens
+- The Soviet Union builds the railway from Naushki to Ulaanbaatar in late 1949, joining the Mongolian capital to the Trans-Siberian
 
 ### Changed
 
@@ -26,6 +27,7 @@ line is added to it, is in [README.md](README.md).
 - Soviet regional towns have factories for their 1936 works: Astrakhan, Krasnodar, Orel, Vitebsk, Smolensk, Kursk, Yerevan, Kryvyy Rih, Penza, Lipetsk, Kemerovo, Kerch, Kherson, Sumy and Grozny gain industry, and the textile mills of Ivanovo, Vitebsk and Smolensk, the Astrakhan canneries and the Ulyanovsk cartridge works make supplies
 - The helium provinces Amarillo, Orenburg and Rawicz produce a little rare materials
 - Infrastructure across Sweden follows its 1936 railways: highest in Stockholm, Göteborg and Malmö and along the main lines and the Bergslagen mining towns, lower along the Norrland coast and the ore railway, and lowest in the Lapland fells
+- Mongolia starts in 1936 without railways, its steppe and Gobi crossed only by motor and caravan tracks, and the Soviet railway to Bayan Tumen in 1939 now raises every province it runs through from the border
 
 ### Fixed
 

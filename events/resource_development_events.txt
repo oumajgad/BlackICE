@@ -4976,6 +4976,9 @@ country_event = {
 			money = -1000
 			supplies = -6000
 		}
+		8693 = { infra = 1 }   # Garbun Dzagal
+		8799 = { infra = 1 }   # Khugun
+		8825 = { infra = 1 }   # Bayan Tumen
 		8850 = {
 			infra = 1
 		}
@@ -10398,5 +10401,38 @@ country_event = {
 	option = {
 		name = "Excellent"
 		3449 = { small_ship_shipyard = 1 }
+	}
+}
+#Trans-Mongolian Railway, northern section: the broad-gauge line from Naushki on the Soviet border to Ulaanbaatar, built by Soviet railway troops from 1947 and opened in November 1949.
+country_event = {
+	id = 78398
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		exists = MON
+		not = { war_with = MON }
+		8822 = { controlled_by = MON }
+		8892 = { controlled_by = MON }
+		date = 1949.11.01
+	}
+	title = "The Naushki-Ulaanbaatar Railway"
+	desc = "Our railway troops have finished the broad-gauge line from Naushki to Ulaanbaatar. The Mongolian capital is now joined to the Trans-Siberian."
+	picture = "ROM_Railway"
+	option = {
+		name = "Open the line"
+		any_country = {
+			limit = { tag = SOV ai = no }
+			money = -1500
+			supplies = -9000
+		}
+		8822 = { infra = 1 }   # Selenga Burin
+		8892 = { infra = 1 }   # Ulaanbaatar
+		8892 = { rail_terminus = 1 }   # Ulaanbaatar
+		relation = { who = MON value = 10 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
 	}
 }
