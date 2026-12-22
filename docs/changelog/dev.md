@@ -12,6 +12,10 @@ line is added to it, is in [README.md](README.md).
 - The "Haiti joins the Allies" event has its own "Haiti joins the Allies!" picture, like the other countries joining, in place of the joke one
 - With Japan played by a human, Communist China now gets cores on Manchukuo and Mengjiang alongside Nationalist China
 
+#### Map
+
+- Infrastructure across the British Isles follows the 1936 rail and road networks: highest in London, the conurbations and the coalfields, lower in rural England, Wales and Ulster, and lowest in the Highlands and islands
+
 ### Fixed
 
 - The German recon battalion "Aufklärungs-Abteilung 11" sent to Finland for Barbarossa no longer shows a garbled name
@@ -20,3 +24,5 @@ line is added to it, is in [README.md](README.md).
 - The USA no longer joins the war against Japan before Pearl Harbor when Japan has gone to war with Britain first, which could start the Pacific war in November 1941
 - The American landing fleets for Operation Overlord and Operation Dragoon have enough landing craft to carry all their divisions, which no longer come ashore with brigades missing, and the British, Canadian and Free French divisions of Overlord now cross on landing craft of their own instead of appearing in the sea zone
 - The ports of Al Ladhiqiyah, Swansea, La Serena, Yantai, Douala and Santa Isabel are shown against their own coast instead of out at sea
+- Kisumu, Jinja, El Obeid and Bhamo, on railways or rivers in 1936, and Kadugli are no longer impassable
+- Saarbrücken's steel-scrap metal now comes with the reoccupation of the Rhineland, along with its coal, instead of sitting unusable in the impassable province beforehand
