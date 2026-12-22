@@ -1,15 +1,16 @@
 shade 1
-// BlackICE's iron for a slab standing at the screen's left: brushed vertical streaks, darker towards its outer edge and its foot; its
-// right edge turned towards what is beside it - the plate's thickness, lit warm by the fires out there, a red hairline on its
+// BlackICE's iron for a slab standing at a side of the screen, the left where `side` is nought: brushed vertical streaks, darker towards its outer edge and its foot; its
+// inner edge turned towards what is beside it - the plate's thickness, lit warm by the fires out there, a red hairline on its
 // corner - and the fire's light flickering faintly over the plate near it.
 blend mix;
 
 param float face = 5.0 : 0..20;            // the thickness showing on the edge
 param color line = #B8170FE6;              // the hairline
 param color fire = #FF5C1FFF;
+param float side = 0.0 : 0..1;             // one: it stands at the right, its left edge turned
 
 vec4 surface() {
-	float d = size.x - at.x;
+	float d = side > 0.5 ? at.x : size.x - at.x;
 	float column = floor(at.x);
 	float fine = hash(vec2(column, 3.0));
 	float wide = hash(vec2(floor(at.x / 3.0), 17.0));

@@ -1,11 +1,12 @@
 shade 1
-// Embers rising from the foot of the rectangle: sixty of them, each some seconds long, set out anywhere along it, slowing as it climbs,
+// Embers rising from the foot of the rectangle: up to sixty of them, each some seconds long, set out anywhere along it, slowing as it climbs,
 // swaying a little, from a spark's orange to a dying red. Drawn in a strip as high as they climb, at the foot of what they rise over.
 blend mix;
 
 param color spark = #FF802EFF;
 param color dying = #991A0DFF;
 param float life  = 6.0 : 1..20;
+param float many  = 60.0 : 0..60;      // how many of them
 
 vec4 surface() {
 	vec3 light = vec3(0.0);
@@ -21,7 +22,7 @@ vec4 surface() {
 		float across = hash(dice) * size.x + sway * climb;
 		float breadth = 1.0 + 1.4 * hash(dice + vec2(17.0, 2.0));
 		vec2 off = abs(at - vec2(across, size.y + 4.0 - climb));
-		if (max(off.x, off.y) < breadth * 0.5 + 0.5) {
+		if (own <= many && max(off.x, off.y) < breadth * 0.5 + 0.5) {
 			float shown = smoothstep(0.0, 0.15, age) * (1.0 - smoothstep(0.55, 1.0, age)) * 0.75;
 			light = mix(spark.rgb, dying.rgb, smoothstep(0.15, 1.0, age));
 			solid = max(solid, shown);
