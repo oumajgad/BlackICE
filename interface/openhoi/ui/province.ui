@@ -1,0 +1,360 @@
+# The province view (interface/province_interface.gui's province_view), at the screen's lower left: the province's name over its
+# picture with its owner's flag, the occupier's and its claims, and the ways out of it; under them its buildings, each a key with
+# its ten levels; at the right its weather, its people, its resources, and the keys of the allied objectives and the covert
+# missions, whose lists open beside the view. Over it, where the province has an underground, the underground's strip. The plate
+# runs past the screen's left edge and its foot, so that leant with the bar its ends never show. Drawn by OpenHOI3
+# (docs/mechanics/uilanguage.md).
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+material = { name = "bi_glyph" shader = "interface/openhoi/ui/shaders/glyph.shade" fallback = "#00000000" }
+
+# A plate standing at the screen's side, its upper right corner cut: the province's, the battle's.
+style = {
+	name = "side_plate"
+	shape = { cut = { upper_right = 26 } }
+	layers = {
+		under = { kind = shadow offset = { 0 4 } blur = 24 colour = "#000000A6" }
+		body  = { kind = fill material = brushed colour = @colour.page foot = 0 }
+		edge  = { kind = line side = all width = 1 colour = "#FFFFFF1A" }
+	}
+}
+
+# A list opened beside a side plate.
+style = {
+	name = "side_card"
+	shape = { cut = { lower_right = 12 } }
+	layers = {
+		under = { kind = shadow offset = { 4 6 } blur = 8 colour = "#00000080" }
+		body  = { kind = fill colour = @colour.panel }
+		top   = { kind = line side = top width = 1 colour = @colour.hairline }
+	}
+}
+
+style = { name = "red_rule" layers = { body = { kind = fill colour = @colour.accent } } }
+style = { name = "picture_frame" layers = { edge = { kind = shadow spread = 2 colour = "#FFFFFF1A" } body = { kind = fill colour = @colour.slot } } }
+
+style = { name = "province_photo" layers = { photo = { kind = picture source = own fit = cover } } }
+
+# A flag that opens its country: a black mount and a line of light round it.
+style = {
+	name = "flag_frame"
+	layers = {
+		ring  = { kind = shadow spread = 3 colour = "#FFFFFF4D" }
+		mount = { kind = shadow spread = 2 colour = "#000000CC" }
+	}
+	hover = { ring = { colour = "#FFFFFF99" } }
+	transition = @motion.state
+}
+style = { name = "flag_occupier" parent = "flag_frame" layers = { ring = { colour = @colour.lit } } hover = { ring = { colour = "#FF8078" } } }
+
+# A building's key: the sign off the game's own picture of it, on red iron where it may be built, dark where not.
+style = {
+	name = "build_key"
+	shape = { cut = { lower_right = 4 } }
+	layers = {
+		body = { kind = fill colour = "#33110EFA" }
+		top  = { kind = line side = top width = 1 colour = "#FFFFFF1F" }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.6)" }
+		sign = { kind = picture source = own crop = { 12% 12% 22% 12% } pad = { 4 8 } material = bi_glyph tint = "#D3D3D3" }
+	}
+	hover = { lift = 1 body = { colour = "#571A14" } top = { colour = "#FFFFFF38" } foot = { colour = @colour.lit } sign = { tint = @colour.white } }
+	held = { lift = -1 }
+	disabled = { lift = 0 body = { colour = "#080809E6" } top = { colour = @colour.faint } foot = { colour = @colour.faint } sign = { tint = "#5C5C66E6" } }
+	transition = @motion.state
+}
+
+# The underground's keys: the same signs on iron.
+style = {
+	name = "glyph_key"
+	parent = "key"
+	layers = { sign = { kind = picture source = own crop = { 12% 12% 22% 12% } pad = 4 material = bi_glyph tint = "#D3D3D3" } }
+	hover = { sign = { tint = @colour.white } }
+	disabled = { sign = { tint = "#5C5C66E6" } }
+}
+style = {
+	name = "under_mission_key"
+	parent = "key"
+	layers = { sign = { kind = picture sprite = GFX_underground_mission_automatic frame = "[element:underground_mission.frame]" crop = { 12% 12% 22% 12% } pad = 4 material = bi_glyph tint = "#D3D3D3" } }
+	hover = { sign = { tint = @colour.white } }
+	disabled = { sign = { tint = "#5C5C66E6" } }
+}
+
+# A level of a building: its place, and what stands in it - working, built and idle, ordered.
+style = { name = "level_slot" layers = { body = { kind = fill colour = "#0000008C" } edge = { kind = line side = all width = 1 colour = @colour.faint } } }
+style = {
+	name = "level"
+	layers = { body = { kind = fill colour = "#75CC5C" } }
+	when = { frame = 2 body = { colour = "#F29938" } }
+	when = { frame = 3 body = { colour = "#8C8F99" } }
+}
+
+style = {
+	name = "under_strip"
+	shape = { cut = { lower_right = 10 } }
+	layers = {
+		under = { kind = shadow offset = { 0 4 } blur = 6 colour = "#00000073" }
+		body  = { kind = fill colour = "#130B0BF7" }
+		top   = { kind = line side = top width = 1 colour = "alpha(@colour.lit, 0.5)" }
+	}
+}
+
+# A key that opens a list beside the view, lit while it is open.
+style = { name = "allies_key" parent = "key" pad = { 0 6 } text = { as = @text.small size = 15 case = upper colour = @colour.rest } when = { shows = "coop_label" body = { colour = @colour.key_lit } foot = { colour = @colour.lit } text = { colour = @colour.white } } }
+style = { name = "covops_key" parent = "key" pad = { 0 20 0 6 } text = { as = @text.small size = 15 case = upper colour = @colour.rest } when = { shows = "cov_ops" body = { colour = @colour.key_lit } foot = { colour = @colour.lit } text = { colour = @colour.white } } }
+
+# A row that is one key, a red mark at its side.
+style = {
+	name = "side_row"
+	shape = { cut = { lower_right = 5 } }
+	pad = { 0 6 0 10 }
+	text = { as = @text.small size = 14 align = left fit = shrink least = 11 lines = 1 }
+	layers = {
+		body = { kind = fill colour = @colour.tile }
+		mark = { kind = bar side = left width = 2 inset = 0 ends = 5 colour = "alpha(@colour.lit, 0.2)" }
+	}
+	hover = { body = { colour = "#291412F5" } mark = { colour = @colour.lit } text = { colour = @colour.white } }
+	disabled = { body = { colour = "#0A0A0BCC" } mark = { colour = @colour.faint } text = { colour = @colour.off } }
+	transition = @motion.state
+}
+
+# ---- what its parts share --------------------------------------------------------------------------------------------
+
+# A part's head: a word over a line whose beginning is red.
+template = {
+	name = "side_part"
+	params = { title }
+	column = { width = fill  gap = 5
+		label = { text = "$title$" as = @text.kicker size = 9 spacing = 2 width = fill fit = shrink least = 7 lines = 1 }
+		row = { width = fill  height = 1
+			rule = { style = red_rule width = 28 height = 1 }
+			rule = { style = faint_rule width = fill height = 1 }
+		}
+	}
+}
+
+template = {
+	name = "side_faint"
+	params = { title }
+	column = { width = fill  gap = 5
+		label = { text = "$title$" as = @text.kicker size = 9 spacing = 2 width = fill fit = shrink least = 7 lines = 1 }
+		rule = { style = faint_rule width = fill height = 1 }
+	}
+}
+
+template = {
+	name = "pv_figure"
+	params = { sign value }
+	row = { width = fill  height = @size.pv_figure  gap = 8  align = centre
+		icon = { name = "$sign$" draw = own fit = contain width = 26 height = 26 }
+		text = { name = "$value$" draw = face as = @text.figure size = @number.pv_figure codes = theme width = fill fit = shrink least = 10 lines = 1 keeps_room = yes }
+	}
+}
+
+template = {
+	name = "pv_flag"
+	params = { flag look }
+	stack = { width = fill  height = fill  when = { not = { shows = "$flag$" } shown = no }
+		button = { name = "$flag$" style = $look$ width = fill height = fill }
+		picture = { flag_of = "$flag$" width = fill height = fill hit = none }
+	}
+}
+
+template = {
+	name = "pv_level"
+	params = { n }
+	stack = { width = @size.pv_level  height = 15
+		rule = { style = level_slot width = fill height = fill }
+		icon = { name = "plupp_$n$" style = level draw = face keeps_room = yes width = fill height = fill margin = 1 }
+	}
+}
+
+# ---- the view --------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "province_view"
+	tilt = with_hud
+	place = { left = "screen.left - 120" top = "screen.bottom - @size.pv_h - 62" bottom = "screen.bottom + 140" width = "@size.pv_w + 390" }
+	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 90 time = 0.28 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.2 ease = in_cubic } drop = { to = 90 time = 0.2 ease = in_cubic } } }
+	omit = { background overlay2 cooperation_bg }
+	row = { width = fill  height = fill  gap = 10
+		column = { width = "@size.pv_w + 120"  height = fill  gap = 6  justify = end
+			window = { name = "underground" width = fill height = 56 margin = { 0 0 0 120 } }
+			column = { style = side_plate  width = fill  height = "@size.pv_h + 140"  pad = { 0 12 152 120 }
+				row = { width = fill  height = 46  pad = { 0 18 0 0 }  gap = 13  align = centre
+					rule = { style = title_mark width = 3 height = 26 }
+					text = { name = "text_title" draw = face as = @text.head size = 28 width = fill fit = shrink least = 14 lines = 1 }
+					button = { name = "close_button" style = key_close width = 36 height = 32 }
+				}
+				row = { width = fill  height = 1  pad = { 0 0 0 14 }
+					rule = { style = red_rule width = 58 height = 1 }
+					rule = { style = faint_rule width = fill height = 1 }
+				}
+				row = { width = fill  height = @size.pv_photo_h  margin = { 8 0 0 14 }  gap = 8
+					free = { width = @size.pv_photo_w  height = fill
+						rule = { style = picture_frame left = 0 right = 0 top = 0 bottom = 0 over = yes }
+						icon = { name = "terrain" style = province_photo left = 0 right = 0 top = 0 bottom = 0 over = yes }
+						stack = { left = 10 top = 10 width = 72 height = 48 over = yes  use = { template = pv_flag flag = "owner_flag" look = flag_frame } }
+						stack = { left = 90 top = 18 width = 48 height = 32 over = yes  use = { template = pv_flag flag = "occupier_flag" look = flag_occupier } }
+						box = { name = "claims" from = right left = 8 width = 188 bottom = 0 height = 32 over = yes }
+					}
+					column = { style = sunk  width = fill  height = fill  pad = { 6 4 4 8 }  gap = 4
+						label = { text = "OPENHOI_PV_WAYS" as = @text.kicker size = 9 spacing = 2 width = fill lines = 1 }
+						list = { name = "adj" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 2 } }
+					}
+				}
+				row = { width = fill  height = fill  margin = { 14 0 0 14 }  gap = 10
+					column = { width = fill  height = fill  gap = 5
+						use = { template = side_part title = "OPENHOI_PV_BUILD" }
+						row = { width = fill  height = fill  gap = 8
+							list = { name = "buildings_left" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 4 gap = 0 } }
+							list = { name = "buildings_right" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 4 gap = 0 } }
+						}
+					}
+					column = { width = @size.pv_side  height = fill  gap = @size.pv_gap
+						use = { template = side_part title = "OPENHOI_PV_WEATHER" }
+						row = { width = fill  height = 28  gap = 5  align = centre
+							icon = { name = "day_night" draw = own fit = contain width = 28 height = 28 }
+							icon = { name = "wind_icon" draw = own fit = contain width = 24 height = 24 }
+							icon = { name = "wind_status" as = meter width = fill height = 8 colours = { "#99B8D9E6" "#00000099" } keeps_room = yes }
+							icon = { name = "ground_status_icon" draw = own fit = contain width = 28 height = 28 }
+						}
+						row = { width = fill  height = 28  gap = 6  align = centre
+							icon = { name = "weather_icon" draw = own fit = contain width = 28 height = 28 }
+							text = { name = "temperature_txt" draw = face as = @text.figure size = 17 codes = theme width = fill fit = shrink least = 10 lines = 1 keeps_room = yes }
+						}
+						use = { template = side_faint title = "OPENHOI_PV_PEOPLE" }
+						column = { width = fill
+							use = { template = pv_figure sign = "partisans_icon" value = "text_partisans" }
+							use = { template = pv_figure sign = "icon_manpower" value = "text_manpower" }
+							use = { template = pv_figure sign = "icon_leadership" value = "text_leadership" }
+							use = { template = pv_figure sign = "espionage" value = "text_espionage" }
+						}
+						use = { template = side_faint title = "OPENHOI_PV_RESOURCES" }
+						column = { width = fill
+							use = { template = pv_figure sign = "energy" value = "text_energy" }
+							use = { template = pv_figure sign = "metal" value = "text_metal" }
+							use = { template = pv_figure sign = "rare" value = "text_raremat" }
+							use = { template = pv_figure sign = "oil" value = "text_oil" }
+						}
+						row = { style = sunk  width = fill  height = 36  pad = { 0 3 0 6 }  gap = 4  align = centre
+							text = { name = "strat_ressource" draw = face as = @text.small width = fill fit = shrink least = 9 lines = 2 }
+							icon = { name = "strategic_resource" draw = own fit = contain width = 32 height = 32 keeps_room = yes }
+						}
+						spacer = { }
+						box = { name = "allied_cooperation" from = left width = fill height = 32 }
+						button = { name = "set_cooperation" style = allies_key text = "OPENHOI_PV_ALLIES" width = fill height = 30 }
+						stack = { width = fill  height = 30
+							button = { name = "open_cov_ops" style = covops_key text = "OPENHOI_PV_COVOPS" width = fill height = fill }
+							row = { width = fill  height = fill  pad = { 0 8 }  align = centre  hit = none
+								text = { name = "cov_ops_points" draw = face as = @text.chip colour = @colour.warn width = fill align = right lines = 1 hit = none } }
+						}
+					}
+				}
+			}
+		}
+		stack = { width = 260  height = "min(560, @size.pv_h - 130)"  margin = { 116 0 0 0 }
+			window = { name = "cov_ops" width = fill height = fill }
+			column = { style = side_card  width = fill  height = fill  over = yes  pad = { 8 10 10 0 }  gap = 8  when = { not = { shows = "coop_label" } shown = no }
+				row = { width = fill  height = 24  gap = 9  align = centre
+					rule = { style = title_mark width = 3 height = 22 }
+					text = { name = "coop_label" draw = face as = @text.section size = 18 codes = strip width = fill fit = shrink least = 11 lines = 1 }
+				}
+				rule = { style = faint_rule width = fill height = 1 margin = { 0 0 0 10 } }
+				stack = { width = fill  height = fill  margin = { 0 0 0 10 }
+					list = { name = "cooperation_list" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+					label = { text = "OPENHOI_PV_NO_ALLIES" as = @text.small size = 15 colour = @colour.dim width = fill lines = 1 hit = none
+						when = { of = "cooperation_list" rows_over = 1 shown = no } when = { of = "cooperation_list" rows = 1 shown = no } }
+				}
+			}
+		}
+	}
+}
+
+window = {
+	name = "province_view/underground"
+	sample_width = 460
+	omit = { background_topbar_resistance text_title }
+	row = { style = under_strip  width = fill  height = fill  pad = { 0 12 }  gap = 6  align = centre
+		button = { name = "spawn_partisan" style = glyph_key width = 34 height = 30 }
+		button = { name = "spawn_underground" style = glyph_key width = 34 height = 30 }
+		icon = { name = "supression_icon" draw = own fit = contain width = 22 height = 22 margin = { 0 0 0 4 } }
+		text = { name = "text_supression" sample = "100%" draw = face as = @text.share codes = theme width = 48 fit = shrink least = 9 lines = 1 }
+		column = { width = fill  gap = 5
+			label = { text = "OPENHOI_PV_UNDERGROUND" as = @text.kicker size = 9 spacing = 2 width = fill fit = shrink least = 7 lines = 1 }
+			icon = { name = "underground_status" as = meter width = fill height = 6 colours = { @colour.lit "#00000099" } }
+		}
+		button = { name = "underground_mission" style = under_mission_key width = 34 height = 30 margin = { 0 0 0 10 } }
+		button = { name = "close_button" style = key_close width = 32 height = 28 }
+	}
+}
+
+window = {
+	name = "province_view/cov_ops"
+	sample_width = 260
+	omit = { cov_ops_bg }
+	column = { style = side_card  width = fill  height = fill  pad = { 8 10 10 0 }  gap = 8
+		row = { width = fill  height = 24  gap = 9  align = centre
+			rule = { style = title_mark width = 3 height = 22 }
+			text = { name = "cov_ops_label" draw = face as = @text.section size = 18 codes = strip width = fill fit = shrink least = 11 lines = 1 }
+		}
+		rule = { style = faint_rule width = fill height = 1 margin = { 0 0 0 10 } }
+		list = { name = "cov_ops_list" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } margin = { 0 0 0 10 } }
+	}
+}
+
+# ---- the rows --------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "building_member"
+	sample_width = 155
+	height = @size.row_level
+	row = { width = fill  height = fill  pad = { 1 0 2 0 }  gap = 6  align = centre
+		button = { name = "building_icon" style = build_key width = @size.pv_key height = fill }
+		row = { width = fill  gap = 2  align = centre
+			use = { template = pv_level n = 0 }
+			use = { template = pv_level n = 1 }
+			use = { template = pv_level n = 2 }
+			use = { template = pv_level n = 3 }
+			use = { template = pv_level n = 4 }
+			use = { template = pv_level n = 5 }
+			use = { template = pv_level n = 6 }
+			use = { template = pv_level n = 7 }
+			use = { template = pv_level n = 8 }
+			use = { template = pv_level n = 9 }
+		}
+	}
+}
+
+window = {
+	name = "adj_member"
+	sample_width = 120
+	height = 24
+	row = { width = fill  height = fill  gap = 6  align = centre
+		icon = { name = "adj_icon" draw = own fit = contain width = 18 height = 18 }
+		text = { name = "adj_text" draw = face as = @text.small size = 16 width = fill fit = shrink least = 12 lines = 1 }
+	}
+}
+
+window = {
+	name = "cov_ops_mission_entry"
+	sample_width = 230
+	height = 32
+	stack = { width = fill  height = fill  pad = { 1 0 3 0 }
+		button = { name = "selectbutton" style = side_row width = fill height = fill }
+	}
+}
+
+window = {
+	name = "allied_coop_item"
+	sample_width = 230
+	height = 28
+	stack = { width = fill  height = fill  pad = { 0 0 2 0 }
+		checkbox = { name = "objective" style = tick_row width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 6 0 28 }  gap = 8  align = centre  hit = none
+			icon = { name = "flag" as = flag width = 27 height = 18 }
+			text = { name = "country_name" draw = face style = nation_words states_of = "objective" size = 14 width = fill fit = shrink least = 11 lines = 1 hit = none }
+		}
+	}
+}

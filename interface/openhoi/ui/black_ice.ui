@@ -17,6 +17,7 @@ theme = {
 			faction_1 = "#C7291A"  faction_2 = "#B89961"  faction_3 = "#618AC7"  faction_other = "#8A8F99"
 			event = "#0D0E0FFC"  event_under = "#0F1011FC"  event_fog = "#0F0F11"  text_well = "#030304BF"  option = "#161619FA"
 			unseen = "#565659"     # what a colour too dark for a well is lightened towards
+			attacker = "#ED6B29"  defender = "#70B361"     # a battle's two sides
 			tile = "#121214EB"     # a card on a page's well
 			page = "#101012"       # a whole page: nothing under it shows through
 			# The screens' tabs, each its own hue: olive, copper, rose, steel, violet, sand; a speed set while the clock stands.
@@ -62,9 +63,13 @@ theme = {
 			build_band = 330 build_order = 380 build_arms = 296 build_arm = 30 build_templates = 268 build_photo = 258 build_name = 280 row_type = 29
 			# BlackICE's automatons: their widths, the trades' height, a row and a box in it, the columns.
 			ai_shares_w = 780 ai_between_w = 520 ai_trades_w = 580 ai_trades_h = 536 ai_row = 42 ai_box = 30 ai_gap = 8 ai_gap_across = 12 ai_key = 34 ai_key_w = 100
-			ai_order = 104 ai_amount = 74 ai_mode = 112 ai_extra = 226 ai_wide = 104 }
+			ai_order = 104 ai_amount = 74 ai_mode = 112 ai_extra = 226 ai_wide = 104
+			# The province view: its width and height, its picture, its right column, a building's line, key and level.
+			pv_w = 460 pv_h = 882 pv_photo_w = 290 pv_photo_h = 176 pv_side = 106 pv_gap = 8 pv_figure = 32 row_level = 29 pv_key = 46 pv_level = 8
+			# The battle window: its width and height, a side's column, the band of the flags and the picture, a counter.
+			bt_w = 460 bt_h = 757 bt_col = 206 bt_pictures = 170 bt_flag_w = 108 bt_flag_h = 72 bt_photo_w = 204 bt_photo_h = 124 bt_tactic = 82 bt_counter = 50 }
 		# origo: where the triangle's own point stands in it, half a marker taken off; origo_spread a file's pixel there, in units.
-		number = { origo_spread = 1 minister_effects = 5 head_spacing = 1.5 tab_columns = 2 continent_columns = 2 build_figure = 12 ic_figure = 45 ai_figure = 19 }
+		number = { origo_spread = 1 minister_effects = 5 head_spacing = 1.5 tab_columns = 2 continent_columns = 2 build_figure = 12 ic_figure = 45 ai_figure = 19 pv_figure = 19 }
 		font = {
 			stencil = { file = "gfx/fonts/bi_menu_foot.ttf" }
 			mono = { file = "gfx/fonts/bi_mono.ttf" }
@@ -164,8 +169,10 @@ density = {
 			build_band = 314 build_order = 330 build_arms = 256 build_arm = 26 build_templates = 224 build_photo = 210 build_name = 200 row_type = 26
 			ai_shares_w = 660 ai_between_w = 440 ai_trades_w = 500 ai_trades_h = 470 ai_row = 36 ai_box = 26 ai_gap = 6 ai_gap_across = 8 ai_key = 30 ai_key_w = 84
 			ai_order = 92 ai_amount = 66 ai_mode = 96 ai_extra = 200 ai_wide = 90
+			pv_w = 400 pv_h = 800 pv_photo_w = 244 pv_photo_h = 148 pv_side = 106 pv_gap = 6 pv_figure = 28 row_level = 26 pv_key = 37 pv_level = 6
+			bt_w = 400 bt_h = 700 bt_col = 180 bt_pictures = 150 bt_flag_w = 90 bt_flag_h = 60 bt_photo_w = 176 bt_photo_h = 107 bt_tactic = 78 bt_counter = 42
 		}
-		number = { origo_spread = 0.75 minister_effects = 5 head_spacing = 0.3 tab_columns = 2 continent_columns = 3 build_figure = 11 ic_figure = 38 ai_figure = 17 }
+		number = { origo_spread = 0.75 minister_effects = 5 head_spacing = 0.3 tab_columns = 2 continent_columns = 3 build_figure = 11 ic_figure = 38 ai_figure = 17 pv_figure = 16 }
 		text = { page = { size = 32 } section = { size = 17 } nation = { size = 15 } nation_title = { size = 32 } row = { size = 17 }
 			body = { size = 16 } act = { size = 15 } tile = { size = 17 } badge = { size = 16 } badge_down = { size = 11 } chip = { spacing = 0 }
 			stock = { size = 13 } nation_name = { size = 28 } date = { size = 12 } tab = { size = 19 }
@@ -185,7 +192,7 @@ masks = {
 	"gfx/openhoi/signs/card_out.png" "gfx/openhoi/signs/card_in.png"
 	"gfx/openhoi/signs/lock.png" "gfx/openhoi/signs/tick.png" "gfx/openhoi/signs/to_top.png" "gfx/openhoi/signs/to_bottom.png"
 	"gfx/openhoi/signs/one_up.png" "gfx/openhoi/signs/one_down.png"
-	"gfx/openhoi/signs/route.png" "gfx/openhoi/signs/order_division.png" "gfx/openhoi/signs/order_air.png" "gfx/openhoi/signs/order_ship.png" "gfx/openhoi/signs/order_brigade.png"
+	"gfx/openhoi/signs/route.png" "gfx/openhoi/signs/retreat.png" "gfx/openhoi/signs/order_division.png" "gfx/openhoi/signs/order_air.png" "gfx/openhoi/signs/order_ship.png" "gfx/openhoi/signs/order_brigade.png"
 	"gfx/openhoi/signs/order_resistance.png" "gfx/openhoi/signs/order_transports.png" "gfx/openhoi/signs/order_escorts.png"
 	# the in-game interface's, by tools/openhoi/ui/make_hud_signs.py
 	"gfx/openhoi/signs/hud/more.png" "gfx/openhoi/signs/hud/less.png" "gfx/openhoi/signs/hud/cap.png" "gfx/openhoi/signs/hud/no_focus.png"

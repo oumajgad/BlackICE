@@ -1,0 +1,13 @@
+shade 1
+// The sign of one of the original's keys lifted off its key: the light sign alone, in the colour given, so that a window draws
+// the sign the player knows on a key of its own. The key's rim is left out by the layer's `crop`.
+blend mix;
+
+param float low  = 0.72 : 0..1;      // how light is none of the sign
+param float high = 0.88 : 0..1;      // how light is wholly the sign
+
+vec4 surface() {
+	vec4 shown = picture(uv);
+	float sign_part = smoothstep(low, high, dot(shown.rgb, vec3(0.3, 0.59, 0.11)));
+	return vec4(tint.rgb, sign_part * shown.a * tint.a);
+}
