@@ -170,10 +170,10 @@ window = {
 							}
 							row = { style = well  width = fill  height = 32  pad = { 0 10 }  gap = 10  align = centre
 								icon = { name = "ruling_ideology_icon" style = party_colour width = 4 height = 20
-									layers = { body = { colour = "[element:ruling_ideology_icon.colour]" } } }
+									layers = { body = { colour = "[element:ruling_ideology_icon.colour|lift:unseen:0.16]" } } }
 								label = { text = "OPENHOI_POL_RULING" as = @text.kicker }
 								text = { name = "ruling_ideology" draw = face as = @text.nation width = fill fit = shrink least = 11 lines = 1 codes = strip
-									colour = "[element:ruling_ideology_icon.colour|mix:white:0.45]" }
+									colour = "[element:ruling_ideology_icon.colour|lift:unseen:0.16|mix:white:0.45]" }
 							}
 							spacer = { height = 10 }
 							stack = { width = fill  height = 38
@@ -229,16 +229,16 @@ window = {
 							row = { width = fill  height = @size.ring  gap = @size.ring_gap
 								stack = { width = @size.ring  height = @size.ring  align = centre  valign = centre
 									rule = { style = ring_ground width = fill height = fill }
-									icon = { name = "political_popularity_chart" as = ring hole = 0.6 raise = 6 sweep = yes width = fill height = fill }
+									icon = { name = "political_popularity_chart" as = ring hole = 0.6 raise = 6 sweep = yes lift = @colour.unseen width = fill height = fill }
 									column = { width = "@size.ring * 0.5"  align = centre  hit = none
-										label = { text = "[fact.party_share]%" as = @text.figure colour = "[fact.party_colour|mix:white:0.35]" lines = 1 hit = none }
+										label = { text = "[fact.party_share]%" as = @text.figure colour = "[fact.party_colour|lift:unseen:0.16|mix:white:0.35]" lines = 1 hit = none }
 										label = { text = "OPENHOI_POL_RULING" as = @text.kicker spacing = 0.5 width = fill align = centre fit = shrink least = 7 lines = 2 hit = none
 											when = { fact = { party_pointed = yes } text = "OPENHOI_POL_POPULARITY" } }
 									}
 								}
 								column = { width = fill  height = fill  pad = { 18 4 0 0 }  gap = 8
 									row = { width = fill  gap = 10
-										rule = { style = party_colour width = 4 height = 46 layers = { body = { colour = "[fact.party_colour]" } } }
+										rule = { style = party_colour width = 4 height = 46 layers = { body = { colour = "[fact.party_colour|lift:unseen:0.16]" } } }
 										label = { text = "[fact.party_name]" as = @text.nation colour = @colour.white width = fill height = 46 fit = shrink least = 12 lines = 2 valign = centre }
 									}
 									spacer = { height = 14 }
@@ -329,10 +329,10 @@ window = {
 		row = { width = fill  height = fill  hit = none
 			stack = { style = stripe_ground  width = 4  height = fill  hit = none
 				icon = { name = "legend_color" style = party_colour width = fill height = fill over = yes
-					layers = { body = { colour = "[element:legend_color.colour]" } } }
+					layers = { body = { colour = "[element:legend_color.colour|lift:unseen:0.16]" } } }
 			}
 			rule = { style = party_shine width = 36 height = fill hit = none margin = { 0 -36 0 0 }
-				layers = { body = { gradient = { from = "[element:legend_color.colour]" to = "#00000000" angle = 90 } } } }
+				layers = { body = { gradient = { from = "[element:legend_color.colour|lift:unseen:0.16]" to = "#00000000" angle = 90 } } } }
 			column = { width = @size.photo_col  height = fill  pad = { 8 0 6 8 }  gap = 4
 				stack = { style = photo_well  width = fill  height = fill  pad = 2  hit = none
 					icon = { name = "photo" draw = own fit = contain width = fill height = fill hit = none } }
@@ -365,7 +365,7 @@ window = {
 		row = { width = fill  height = fill  hit = none
 			stack = { style = stripe_ground  width = 4  height = fill  hit = none
 				icon = { name = "legend_color" style = party_colour width = fill height = fill over = yes
-					layers = { body = { colour = "[element:legend_color.colour]" } } }
+					layers = { body = { colour = "[element:legend_color.colour|lift:unseen:0.16]" } } }
 			}
 			column = { width = 80  height = fill  pad = { 8 4 8 8 }
 				stack = { style = photo_well  width = fill  height = fill  pad = 2  hit = none
@@ -477,16 +477,16 @@ window = {
 		columns = parties  rows = { fill }  style = party_line  width = fill  height = fill  align = centre  pad = { 0 8 }  gap = 8
 		row = { col = party  width = fill  height = fill  gap = 8  align = centre
 			icon = { name = "legend_color" style = party_colour width = 4 height = fill margin = { 5 0 }
-				layers = { body = { colour = "[element:legend_color.colour]" } } }
+				layers = { body = { colour = "[element:legend_color.colour|lift:unseen:0.16]" } } }
 			text = { name = "title" draw = face as = @text.party width = fill fit = shrink least = 10 lines = 2 codes = strip hit = none
 				when = { fact = { party_pointed = yes } colour = @colour.white } }
 		}
 		row = { col = popularity  width = fill  gap = 6  align = centre
-			meter = { value = "[fact.party_share|range:0:100]" colours = { "[element:legend_color.colour]" "#0000008C" } width = fill height = 8 }
+			meter = { value = "[fact.party_share|range:0:100]" colours = { "[element:legend_color.colour|lift:unseen:0.16]" "#0000008C" } width = fill height = 8 }
 			label = { text = "[fact.party_share]%" as = @text.small_figure width = 38 align = right lines = 1 hit = none }
 		}
 		row = { col = organisation  width = fill  gap = 6  align = centre
-			meter = { value = "[fact.party_organisation|range:0:100]" colours = { "[element:legend_color.colour|mix:rest:0.3]" "#0000008C" } width = fill height = 8 }
+			meter = { value = "[fact.party_organisation|range:0:100]" colours = { "[element:legend_color.colour|lift:unseen:0.16|mix:rest:0.3]" "#0000008C" } width = fill height = 8 }
 			label = { text = "[fact.party_organisation]%" as = @text.small_figure width = 38 align = right lines = 1 hit = none }
 		}
 	}
