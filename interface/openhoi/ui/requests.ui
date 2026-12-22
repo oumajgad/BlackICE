@@ -1,0 +1,362 @@
+# The windows a row of the Diplomacy screen's actions opens (interface/diplomacydialog.gui, wardialog.gui, share_technology.gui): the
+# plain question; a trade, a slider a good; a production licence; units lent; a technology shared; a war declared, or a war goal
+# added, with its goals, countries and regions. Each is a card over the dimmed page, the top bar left clear for the stocks; a press
+# beside it is its Decline. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# A line to choose: a mission's key, lit too where its screen marks it chosen; its words and its tick go with it.
+style = {
+	name = "pick_row"
+	parent = "mission_row"
+	chosen = { body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } }
+}
+style = {
+	name = "pick_name"
+	parent = "mission_name"
+	text = { size = 17 }
+	chosen = { text = { colour = @colour.white } }
+}
+# The same with its words its own: a goal's stand clear of its sign.
+style = {
+	name = "pick_key"
+	parent = "pick_row"
+	pad = { 0 12 0 14 }
+	text = { as = @text.row size = 17 colour = @colour.rest align = left fit = shrink least = 12 lines = 1 codes = strip }
+	hover = { text = { colour = @colour.white } }
+	chosen = { text = { colour = @colour.white } }
+	disabled = { text = { colour = @colour.off } }
+}
+
+style = { name = "goal_key" parent = "pick_key" pad = { 0 12 0 50 } }
+
+# A trade's bar: its knob in the middle sells nothing and buys nothing, a mark behind it there.
+style = { name = "trade_middle" layers = { body = { kind = fill colour = @colour.dim } } }
+style = { name = "trade_reset" parent = "queue_key" layers = { sign = { file = "gfx/openhoi/signs/reset.png" fit = scale_down } } }
+
+# A unit's unfolding key: a plus in a small box, a minus while what is under the unit is listed; nothing where nothing is.
+style = {
+	name = "pick_fold"
+	parent = "oob_fold"
+	text = { colour = "alpha(@colour.rest, 0)" }
+	chosen = { sign = { file = "gfx/openhoi/signs/unit/branch_open.png" } }
+	disabled = { body = { kind = none } edge = { kind = none } sign = { kind = none } }
+}
+
+masks = { "gfx/openhoi/signs/reset.png" }
+
+# ---- what they share -------------------------------------------------------------------------------------------------
+
+template = {
+	name = "request"
+	column = { style = dialog_card  width = fill  pad = @size.req_pad  gap = 0
+		row = { width = fill  height = 52  align = centre  gap = 20
+			shield = { name = "LeftShield" style = flag_mount draw = both as = flag width = 66 height = 44 }
+			text = { name = "Title" draw = face width = fill as = @text.title align = centre fit = shrink least = 18 lines = 1 }
+			shield = { name = "RightShield" style = flag_mount draw = both as = flag width = 66 height = 44 }
+		}
+		spacer = { height = 8 }
+		rule = { style = title_mark width = 56 height = 2 align = centre }
+		spacer = { height = @size.req_gap }
+		block = { name = body }
+		spacer = { height = @size.req_gap }
+		rule = { style = faint_rule width = fill height = 1 }
+		spacer = { height = @size.req_gap }
+		row = { width = fill  justify = centre  gap = 24
+			button = { name = "DeclineButton" style = key width = @size.key_w height = @size.key_h }
+			button = { name = "AgreeButton" style = key_lit width = @size.key_w height = @size.key_h }
+		}
+	}
+}
+
+# What the other side is likely to answer, where the game says so.
+template = {
+	name = "likely_answer"
+	row = { style = sunk  width = fill  height = 34  pad = { 0 14 }  gap = 12  align = centre  when = { not = { shows = "chance_string" } shown = no }
+		label = { text = "OPENHOI_REQ_ANSWER" as = @text.kicker spacing = 1 width = fill fit = shrink least = 8 lines = 1 }
+		text = { name = "chance_string" sample = "Impossible" draw = face as = @text.label size = 14 codes = theme align = right fit = shrink least = 9 lines = 1 }
+	}
+}
+
+# A list in its well, as high as the screen gives it room for.
+template = {
+	name = "request_list"
+	params = { list }
+	defaults = { high = 330 }
+	column = { style = section  width = fill  height = "min($high$, screen.bottom - @size.req_rest)"  pad = 6
+		list = { name = "$list$" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+	}
+}
+
+template = {
+	name = "debt_note"
+	row = { width = fill  height = 20  gap = 8  align = centre  justify = centre  when = { not = { shows = "debt_desc" } shown = no }
+		rule = { style = legend_mark width = 3 height = 12 }
+		text = { name = "debt_desc" draw = face as = @text.small size = 15 colour = @colour.warn codes = strip fit = shrink least = 10 lines = 1 }
+	}
+}
+
+# ---- the plain question ----------------------------------------------------------------------------------------------
+
+window = {
+	name = "DefaultDiplomacyDialog"
+	place = { left = "(screen.right - @size.right_room - @size.req_w) / 2" centre = yes width = @size.req_w }
+	veil = { covers = host dark = 0.66 press = "DeclineButton" }
+	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 30 time = 0.28 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.16 ease = in_cubic } rise = { to = 30 time = 0.16 ease = in_cubic } } }
+	omit = { bg_diplo_new bg_default_diplo diplo_popup_banner diplo_popup_chance_bg }
+	use = { template = request
+		body = { column = { width = fill  gap = 16
+			text = { name = "Description" draw = face width = fill as = @text.body align = centre fit = wrap codes = theme }
+			use = { template = likely_answer }
+		} }
+	}
+}
+
+# ---- a trade ---------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "trade_line"
+	params = { good slider }
+	row = { style = row_plain  width = fill  height = @size.req_trade  gap = 12  pad = { 0 4 }  align = centre
+		icon = { name = "icon_$good$" draw = own fit = contain width = 28 height = 24 }
+		stack = { width = fill  height = 24  align = centre
+			row = { width = fill  height = fill  justify = centre  align = centre  hit = none  rule = { style = trade_middle width = 2 height = 14 } }
+			scrollbar = { name = "$slider$_slider" style = slider_track thick = 6 inset = 3 width = fill height = 24 over = yes
+				less = { style = slider_less width = 16 } more = { style = slider_more width = 16 } thumb = { style = slider_thumb width = 12 } }
+		}
+		button = { name = "reset_$good$" style = trade_reset width = 24 height = 24 tooltip = "OPENHOI_REQ_RESET" }
+		text = { name = "value_$good$" sample = "-250.00/Day" draw = face as = @text.share size = 16 width = 126 align = right codes = theme fit = shrink least = 9 lines = 1 }
+	}
+}
+
+window = {
+	name = "TradeDiplomacyDialog"
+	place = { left = "(screen.right - @size.right_room - @size.req_trade_w) / 2" centre = yes width = @size.req_trade_w }
+	veil = { covers = host dark = 0.66 press = "DeclineButton" }
+	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 30 time = 0.28 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.16 ease = in_cubic } rise = { to = 30 time = 0.16 ease = in_cubic } } }
+	omit = { bg_diplo_new trade_bg diplo_popup_banner diplo_popup_chance_bg }
+	use = { template = request
+		body = { column = { width = fill  gap = 12
+			column = { style = section  width = fill  pad = { 6 14 8 14 }  gap = 0
+				row = { width = fill  height = 24  gap = 12  pad = { 0 4 }  align = centre
+					spacer = { width = 28 height = 1 }
+					row = { width = fill  justify = between
+						label = { text = "OPENHOI_REQ_SELL" as = @text.kicker lines = 1 }
+						label = { text = "OPENHOI_REQ_BUY" as = @text.kicker lines = 1 }
+					}
+					spacer = { width = 162 height = 1 }
+				}
+				use = { template = trade_line good = "supplies" slider = "supplies" }
+				use = { template = trade_line good = "fuel" slider = "fuel" }
+				use = { template = trade_line good = "rare_met" slider = "rare_met" }
+				use = { template = trade_line good = "crude_oil" slider = "crude" }
+				use = { template = trade_line good = "metal" slider = "metal" }
+				use = { template = trade_line good = "energy" slider = "energy" }
+			}
+			use = { template = debt_note }
+			text = { name = "Description" draw = face width = fill least_height = 48 as = @text.body align = centre fit = wrap codes = theme }
+			use = { template = likely_answer }
+		} }
+	}
+}
+
+# ---- a licence -------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "LicenceDialog"
+	place = { left = "(screen.right - @size.right_room - @size.req_wide) / 2" centre = yes width = @size.req_wide }
+	veil = { covers = host dark = 0.66 press = "DeclineButton" }
+	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 30 time = 0.28 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.16 ease = in_cubic } rise = { to = 30 time = 0.16 ease = in_cubic } } }
+	omit = { bg_diplo_new diplo_popup_banner bg_prod_licence diplo_popup_chance_bg }
+	use = { template = request
+		body = { row = { width = fill  gap = 18
+			column = { width = fill  use = { template = request_list list = "tech_list" high = 420 } }
+			column = { width = @size.req_side  height = "min(420, screen.bottom - @size.req_rest)"  gap = 10
+				use = { template = build_step label = "serial_label" value = "serial_value" less = "serial_minus" more = "serial_plus" }
+				use = { template = build_step label = "paralell_label" value = "paralell_value" less = "paralell_minus" more = "paralell_plus" }
+				label = { text = "OPENHOI_REQ_MONEY" as = @text.kicker margin = { 6 0 0 0 } lines = 1 }
+				row = { width = fill  height = 26  gap = 10  align = centre
+					icon = { name = "money_icon" draw = own fit = contain width = 28 height = 24 }
+					scrollbar = { name = "money_slider" style = slider_track fill = slider_fill thick = 6 inset = 3 width = fill height = 24
+						less = { style = slider_less width = 16 } more = { style = slider_more width = 16 } thumb = { style = slider_thumb width = 12 } }
+				}
+				rule = { style = faint_rule width = fill height = 1 margin = { 4 0 } }
+				text = { name = "Description" draw = face width = fill as = @text.prose size = 17 leading = 22 fit = wrap codes = theme }
+				spacer = { }
+				use = { template = debt_note }
+				use = { template = likely_answer }
+			}
+		} }
+	}
+}
+
+window = {
+	name = "prod_share_entry"
+	sample_width = 420
+	height = @size.row_pick
+	stack = { width = fill  height = fill  pad = { 0 0 2 0 }
+		checkbox = { name = "select_frame" style = pick_row width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 12 0 10 }  gap = 12  align = centre  hit = none
+			icon = { name = "counter_type" style = unit_counter width = 40 height = 22 }
+			text = { name = "name" draw = face style = pick_name states_of = "select_frame" codes = strip width = fill hit = none }
+			rule = { style = mission_tick states_of = "select_frame" width = 18 height = 18 hit = none }
+		}
+	}
+}
+
+# ---- units lent ------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "ExpeditionDialog"
+	place = { left = "(screen.right - @size.right_room - @size.req_trade_w) / 2" centre = yes width = @size.req_trade_w }
+	veil = { covers = host dark = 0.66 press = "DeclineButton" }
+	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 30 time = 0.28 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.16 ease = in_cubic } rise = { to = 30 time = 0.16 ease = in_cubic } } }
+	omit = { bg_diplo_new bg_exp_force diplo_popup_banner diplo_popup_chance_bg chance_string }
+	use = { template = request
+		body = { column = { width = fill  gap = 10
+			row = { width = fill  height = 32  gap = 8
+				button = { name = "ArmyButton" style = chip width = fill height = fill }
+				button = { name = "AirButton" style = chip width = fill height = fill }
+				button = { name = "NavyButton" style = chip width = fill height = fill }
+			}
+			use = { template = request_list list = "unitlist_list" high = 400 }
+			text = { name = "Description" draw = face width = fill least_height = 46 as = @text.body align = centre fit = wrap codes = theme }
+		} }
+	}
+}
+
+# A unit, as far in as it stands deep in the command (the fact `level`).
+window = {
+	name = "expedition_entry"
+	sample_width = 600
+	height = @size.row_lend
+	row = { width = fill  height = fill  pad = { 0 0 3 "fact.level * @size.oob_indent" }  gap = 6  align = centre
+		button = { name = "expand" style = pick_fold width = 24 height = 24 }
+		stack = { width = fill  height = fill
+			checkbox = { name = "select_frame" style = pick_row width = fill height = fill }
+			row = { width = fill  height = fill  pad = { 0 12 0 10 }  gap = 12  align = centre  hit = none
+				stack = { width = @size.oob_counter_w  height = @size.oob_counter_h  use = { template = marked_counter } }
+				column = { width = fill  gap = 1
+					text = { name = "name" draw = face style = pick_name states_of = "select_frame" codes = strip width = fill hit = none }
+					text = { name = "location" draw = face style = mission_about states_of = "select_frame" codes = strip width = fill hit = none }
+				}
+				rule = { style = mission_tick states_of = "select_frame" width = 18 height = 18 hit = none }
+			}
+		}
+	}
+}
+
+# ---- a technology shared ---------------------------------------------------------------------------------------------
+
+columns = {
+	name = "theories"
+	col = { name = sign width = 34 }
+	col = { name = theory width = fill }
+	col = { name = ours width = 62 }
+	col = { name = theirs width = 62 }
+	col = { name = tick width = 20 }
+}
+
+window = {
+	name = "ShareTechnologyDialog"
+	place = { left = "(screen.right - @size.right_room - @size.req_w) / 2" centre = yes width = @size.req_w }
+	veil = { covers = host dark = 0.66 press = "DeclineButton" }
+	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 30 time = 0.28 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.16 ease = in_cubic } rise = { to = 30 time = 0.16 ease = in_cubic } } }
+	omit = { bg_diplo_new tech_desc_bg diplo_popup_banner }
+	use = { template = request
+		body = { column = { width = fill  gap = 8
+			grid = { columns = theories  rows = { fill }  width = fill  height = 20  gap = 10  pad = { 0 28 0 16 }  align = centre
+				text = { name = "tech_name_label" col = theory draw = face as = @text.kicker codes = strip width = fill fit = shrink least = 8 lines = 1 }
+				text = { name = "our" col = ours draw = face as = @text.kicker codes = strip width = fill align = right fit = shrink least = 8 lines = 1 }
+				text = { name = "their" col = theirs draw = face as = @text.kicker codes = strip width = fill align = right fit = shrink least = 8 lines = 1 }
+			}
+			use = { template = request_list list = "tech_list" high = 380 }
+			text = { name = "Description" draw = face width = fill least_height = 46 margin = { 6 0 0 0 } as = @text.prose size = 17 leading = 22 align = centre fit = wrap codes = theme }
+		} }
+	}
+}
+
+window = {
+	name = "share_tech_category_entry"
+	sample_width = 560
+	height = @size.row_pick
+	stack = { width = fill  height = fill  pad = { 0 0 2 0 }
+		checkbox = { name = "select_frame" style = pick_row width = fill height = fill }
+		grid = { columns = theories  rows = { fill }  width = fill  height = fill  gap = 10  pad = { 0 12 0 10 }  align = centre  hit = none
+			icon = { name = "tech_icon" col = sign draw = own fit = contain width = fill height = 26 }
+			text = { name = "info" col = theory draw = face style = pick_name states_of = "select_frame" codes = strip width = fill hit = none }
+			text = { name = "our_ability" col = ours draw = face as = @text.share size = 16 width = fill align = right codes = theme lines = 1 hit = none }
+			text = { name = "their_ability" col = theirs draw = face as = @text.share size = 16 width = fill align = right codes = theme lines = 1 hit = none }
+			rule = { style = mission_tick states_of = "select_frame" col = tick width = 18 height = 18 hit = none }
+		}
+	}
+}
+
+# ---- a war declared, a goal added ------------------------------------------------------------------------------------
+
+template = {
+	name = "goal_pane"
+	params = { list title }
+	column = { width = fill  height = fill  gap = 8
+		label = { text = "$title$" as = @text.kicker lines = 1 }
+		column = { style = section  width = fill  height = fill  pad = 6
+			list = { name = "$list$" draw = own width = fill height = fill least_height = 80 scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+		}
+		block = { name = back }
+	}
+}
+
+window = {
+	name = "DeclareWarDialog"
+	place = { left = "(screen.right - @size.right_room - @size.req_wide) / 2" centre = yes width = @size.req_wide }
+	veil = { covers = host dark = 0.66 press = "DeclineButton" }
+	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 30 time = 0.28 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.16 ease = in_cubic } rise = { to = 30 time = 0.16 ease = in_cubic } } }
+	omit = { bg_diplo_new WarBackground diplo_popup_banner_red }
+	use = { template = request
+		body = { row = { width = fill  height = "min(420, screen.bottom - @size.req_rest)"  gap = 20
+			stack = { width = @size.req_goals  height = fill
+				window = { name = "wargoal_setup" width = fill height = fill }
+				window = { name = "wargoal_state_select" width = fill height = fill over = yes }
+				window = { name = "wargoal_country_select" width = fill height = fill over = yes }
+			}
+			column = { width = fill  height = fill  gap = 8
+				label = { text = "OPENHOI_REQ_TERMS" as = @text.kicker lines = 1 }
+				column = { style = section  width = fill  height = fill  pad = { 12 16 }
+					scroll = { width = fill  height = fill  rail = { style = rail thumb = rail_thumb width = 6 gap = 4 }
+						text = { name = "Description" draw = face width = fill margin = 3 as = @text.body fit = wrap codes = theme }
+					}
+				}
+			}
+		} }
+	}
+}
+window = { name = "wargoal_setup" sample_width = 340 
+	use = { template = goal_pane list = "wargoal_list" title = "OPENHOI_REQ_GOALS" } }
+window = { name = "wargoal_state_select" sample_width = 340 
+	use = { template = goal_pane list = "state_list" title = "OPENHOI_REQ_REGIONS" back = { button = { name = "cancel_select" style = key width = fill height = 34 } } } }
+window = { name = "wargoal_country_select" sample_width = 340 
+	use = { template = goal_pane list = "country_list" title = "OPENHOI_REQ_COUNTRIES" back = { button = { name = "cancel_select" style = key width = fill height = 34 } } } }
+
+window = {
+	name = "wargoal_item"
+	sample_width = 320
+	height = @size.row_pick
+	stack = { width = fill  height = fill  pad = { 0 0 2 0 }
+		button = { name = "select_goal" style = goal_key width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 12 0 10 }  align = centre  hit = none
+			icon = { name = "wargoal_icon" draw = own fit = contain width = 28 height = 28 hit = none } }
+	}
+}
+template = {
+	name = "pick_words"
+	params = { button }
+	stack = { width = fill  height = fill  pad = { 0 0 2 0 }  button = { name = "$button$" style = pick_key width = fill height = fill } }
+}
+window = { name = "wargoal_state_item" sample_width = 320 height = @size.row_pick use = { template = pick_words button = "select_state" } }
+window = { name = "wargoal_country_item" sample_width = 320 height = @size.row_pick use = { template = pick_words button = "select_country" } }

@@ -1,0 +1,65 @@
+# What a right click on a map mode's button lists (interface/openhoi/mapmodes.gui) - the game's own mode, then what else the map may be
+# shaded by - and the legend that stands under the tabs while one of those is up, dragged by its head. The colours of its steps are
+# the map's own. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+window = {
+	name = "openhoi_mapmode_list"
+	place = { left = "fact.button_right - 260" top = "fact.button_top - min(372, 66 + fact.rows * @size.row_menu) - 6" width = 260 height = "min(372, 66 + fact.rows * @size.row_menu)" keep = { 62 8 8 8 } }
+	enter = { together = { fade = { time = 0.18 ease = out_cubic } rise = { from = 14 time = 0.18 ease = out_cubic } } }
+	leave = { fade = { time = 0.12 ease = in_cubic } }
+	omit = { background }
+	column = { style = panel  width = fill  height = fill  pad = { 12 10 14 10 }  gap = 8
+		label = { text = "OPENHOI_MAPMODE_SHADE_BY" as = @text.kicker margin = { 0 0 0 4 } lines = 1 }
+		list = { name = "list" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+	}
+}
+window = {
+	name = "openhoi_mapmode_entry"
+	sample_width = 230
+	height = @size.row_menu
+	stack = { width = fill  height = fill  pad = { 0 0 2 0 }  button = { name = "pick" style = pick_key width = fill height = fill } }
+}
+
+# A step of the scale: its colour, the amount it starts at under it.
+template = {
+	name = "shade_step"
+	params = { n }
+	column = { width = fill  gap = 4
+		icon = { name = "swatch_$n$" draw = own fit = stretch width = fill height = 18 }
+		text = { name = "under_$n$" sample = "1250" draw = face as = @text.small_figure size = 12 codes = strip align = centre width = fill fit = shrink least = 8 lines = 1 }
+	}
+}
+
+window = {
+	name = "openhoi_mapmode_legend"
+	place = { left = "(screen.right - @size.legend_w) / 2" top = "@size.under_tabs + 8" width = @size.legend_w keep = { 62 8 8 8 } }
+	grip = legend_head
+	remember = legend
+	enter = { together = { fade = { time = 0.24 ease = out_cubic } drop = { from = -16 time = 0.24 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.15 ease = in_cubic } drop = { to = -16 time = 0.15 ease = in_cubic } } }
+	omit = { title_bar swatch_frame }
+	stack = { width = fill
+		icon = { name = "background" draw = face style = panel width = fill height = fill }
+		column = { width = fill  pad = { 8 12 12 14 }  gap = 8  over = yes  hit = none
+			row = { name = "legend_head"  width = fill  height = 32  gap = 9  align = centre
+				rule = { style = title_mark width = 3 height = 20 hit = none }
+				text = { name = "title" draw = face as = @text.section codes = strip width = fill fit = shrink least = 12 lines = 1 hit = none }
+				button = { name = "palette" style = key_small width = 200 height = 28 }
+				button = { name = "display" style = key_small width = 240 height = 28 }
+				button = { name = "close" style = key_close_mute width = 34 height = 28 }
+			}
+			row = { width = fill  gap = 2
+				use = { template = shade_step n = 1 }
+				use = { template = shade_step n = 2 }
+				use = { template = shade_step n = 3 }
+				use = { template = shade_step n = 4 }
+				use = { template = shade_step n = 5 }
+				use = { template = shade_step n = 6 }
+				use = { template = shade_step n = 7 }
+				use = { template = shade_step n = 8 }
+				use = { template = shade_step n = 9 }
+				use = { template = shade_step n = 10 }
+			}
+		}
+	}
+}

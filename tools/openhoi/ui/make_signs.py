@@ -328,6 +328,13 @@ ORDER = {
 
 
 # The way of an attack, twice as large as a battle's marker draws it.
+def back_round(d, k):
+    """An arrow turned back on itself: to where it was."""
+    d.arc([3 * k, 4 * k, 19 * k, 20 * k], 200, 110, fill=255, width=2 * k)
+    d.polygon([(1 * k, 3 * k), (1 * k, 11.5 * k), (9 * k, 11.5 * k)], fill=255)
+
+
+SIGNS['reset'] = ((22, 22), back_round)
 SIGNS['battle_way'] = ((36, 22), lines([[(4, 18), (18, 4), (32, 18)]], 5))
 
 
