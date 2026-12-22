@@ -5,9 +5,6 @@ BlackICE's look on OpenHOI3 is declared in `interface/openhoi/ui/*.ui`, in OpenH
 materials' shaders in `interface/openhoi/ui/shaders/`. They are edited as they are; no script writes them. The original never opens
 `interface/openhoi/`, nor this folder.
 
-**One window is still a Godot scene**, the main menu's bar: `interface/openhoi/scenes/mainmenu.tscn`, its own source too
-(`interface/openhoi/scenes.txt` names it).
-
 ## What is here
 
 Python 3; the scripts that draw need Pillow.

@@ -1,0 +1,18 @@
+shade 1
+// The bolts in a gap between two sections of the main menu's bar, one near its top and one near its foot: dark iron domes that
+// catch a little of the fires' light on their far side.
+blend mix;
+
+vec4 bolt(vec2 from) {
+	float d = length(from);
+	vec4 c = vec4(0.0, 0.0, 0.0, 0.6 * (1.0 - smoothstep(5.7, 6.7, length(from - vec2(0.8, 1.8)))));
+	c = mix(c, vec4(0.11, 0.11, 0.12, 1.0), 1.0 - smoothstep(4.9, 5.9, d));
+	c = mix(c, vec4(0.2, 0.19, 0.19, 1.0), 1.0 - smoothstep(2.7, 3.7, length(from + vec2(1.1, 1.4))));
+	return mix(c, vec4(0.6, 0.4, 0.3, 0.95), 1.0 - smoothstep(0.8, 1.8, length(from + vec2(1.8, 2.2))));
+}
+
+vec4 surface() {
+	float middle = size.x * 0.5;
+	vec4 c = at.y < size.y * 0.5 ? bolt(at - vec2(middle, size.y * 0.22)) : bolt(at - vec2(middle, size.y * 0.89));
+	return vec4(c.rgb, c.a * base.a);
+}

@@ -273,6 +273,19 @@ template = {
 		button = { name = "$key$_help" style = lobby_about text = "" width = 22 height = 22 }
 	}
 }
+# The lightning over everything as Play or Continue is pressed: a flash, a flicker and a second flash, then the glare dying away; the
+# thunder with it.
+template = {
+	name = "lightning_strike"
+	rule = { style = lobby_strike left = 0 right = 0 top = 0 bottom = 0 hit = none over = yes
+		animate = { on = leaving sound = "sound/openhoi/play_thunder.wav" sequence = {
+			fade = { layer = glare from = 0 to = 0.75 time = 0.04 }
+			fade = { layer = glare from = 0.75 to = 0.19 time = 0.06 }
+			fade = { layer = glare from = 0.19 to = 0.68 time = 0.05 }
+			fade = { layer = glare from = 0.68 to = 0 time = 1.3 ease = out_expo }
+		} }
+	}
+}
 template = {
 	name = "lobby_list"
 	params = { of }
@@ -413,14 +426,7 @@ window = {
 		}
 
 		# Play pressed: a flash, a flicker and a second flash, then the glare dying away; the thunder with it
-		rule = { style = lobby_strike left = 0 right = 0 top = 0 bottom = 0 hit = none over = yes
-			animate = { on = leaving sound = "sound/openhoi/play_thunder.wav" sequence = {
-				fade = { layer = glare from = 0 to = 0.75 time = 0.04 }
-				fade = { layer = glare from = 0.75 to = 0.19 time = 0.06 }
-				fade = { layer = glare from = 0.19 to = 0.68 time = 0.05 }
-				fade = { layer = glare from = 0.68 to = 0 time = 1.3 ease = out_expo }
-			} }
-		}
+		use = { template = lightning_strike }
 	}
 }
 
