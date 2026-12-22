@@ -7,7 +7,7 @@ run it again; an edit made in the `.tscn` itself is lost the next time its scrip
 scenes: the original never opens `interface/openhoi/`, nor this folder.
 
 **A window declared in `interface/openhoi/ui/*.ui` has no scene and no script**: the confirmation dialogs, the leader
-window, the diplomacy, the politics, the intelligence, the theatres, the technology and the production screens, the event windows and message popups, the unit panel, the order of battle and the cards, the province view, the battle window, the orders windows, the statistics, the strategic warfare, BlackICE's automatons, the in-game interface and the options' look rows are drawn by OpenHOI3 from those files, edited as they are
+window, the diplomacy, the politics, the intelligence, the theatres, the technology and the production screens, the options and the multiplayer menu, the event windows and message popups, the unit panel, the order of battle and the cards, the province view, the battle window, the orders windows, the statistics, the strategic warfare, BlackICE's automatons, the in-game interface and the options' look rows are drawn by OpenHOI3 from those files, edited as they are
 (OpenHOI3's `docs/mechanics/uilanguage.md`); the other windows follow.
 
 The scenes not written here are their own source and are edited as they are: `mainmenu.tscn`, `lobby.tscn` and

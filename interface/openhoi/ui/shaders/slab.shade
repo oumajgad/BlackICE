@@ -1,0 +1,33 @@
+shade 1
+// BlackICE's iron for a slab standing at the screen's left: brushed vertical streaks, darker towards its outer edge and its foot; its
+// right edge turned towards what is beside it - the plate's thickness, lit warm by the fires out there, a red hairline on its
+// corner - and the fire's light flickering faintly over the plate near it.
+blend mix;
+
+param float face = 5.0 : 0..20;            // the thickness showing on the edge
+param color line = #B8170FE6;              // the hairline
+param color fire = #FF5C1FFF;
+
+vec4 surface() {
+	float d = size.x - at.x;
+	float column = floor(at.x);
+	float fine = hash(vec2(column, 3.0));
+	float wide = hash(vec2(floor(at.x / 3.0), 17.0));
+	float broken = hash(vec2(column, floor(at.y / 41.0) + 91.0));
+	float streak = 0.78 + 0.22 * fine + 0.2 * wide + 0.08 * (broken - 0.5);
+	float outer = 1.0 - 0.28 * smoothstep(0.0, size.x, d);
+	float foot = 1.0 - 0.22 * smoothstep(size.y * 0.35, size.y, at.y);
+	float flicker = 0.75 + 0.25 * noise(vec2(at.y / 260.0, time * 0.8));
+	vec3 iron = base.rgb * streak * outer * foot + fire.rgb * 0.035 * flicker * (1.0 - smoothstep(0.0, 90.0, d));
+	float solid = base.a;
+	if (d < 1.0) {
+		iron = line.rgb * (0.75 + 0.25 * flicker);
+		solid = line.a;
+	} else if (d < face + 1.0) {
+		iron = vec3(0.13, 0.125, 0.13) * (0.85 + 0.15 * fine) + fire.rgb * 0.07 * flicker;
+		solid = 1.0;
+	} else if (d < face + 3.0) {
+		iron = iron * 0.45;
+	}
+	return vec4(iron, solid);
+}
