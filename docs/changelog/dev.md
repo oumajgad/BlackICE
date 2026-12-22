@@ -17,3 +17,4 @@ line is added to it, is in [README.md](README.md).
 
 - OpenHOI3: the AI no longer storms the Maginot Line and the Westwall at hopeless odds
 - The installer offers to remove other versions, and checks the game folder, on every update and not only the first time it is used
+- The AI's Germany, Italy, Japan, Soviet Union and Sweden judge their decisions by their own situation again, not by another country's
