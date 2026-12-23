@@ -6,6 +6,7 @@ blend mix;
 param float which = 0.0 : 0..3;
 param color rest = #B3B5BDFF;
 param color red  = #ED291FFF;
+param color gear = #D93326FF;              // what the gear is lit towards
 param color dark = #0B0C0EFF;              // the plate, where a solid sign hides what is behind it
 
 // How much of a pixel a shape covers, by how far inside its edge it is.
@@ -75,7 +76,7 @@ vec4 surface() {
 		float wave = cos(turned * 9.0);
 		float edge_at = mix(19.0, 25.0, smoothstep(-0.35, 0.35, wave));
 		float d = length(p);
-		c = over(c, mix(ink, vec3(0.85, 0.2, 0.15), lit * 0.6), min(cover(edge_at - d, soft), cover(d - 8.5, soft)));
+		c = over(c, mix(ink, gear.rgb, lit * 0.6), min(cover(edge_at - d, soft), cover(d - 8.5, soft)));
 		c = over(c, ink, min(cover(1.2 - abs(edge_at - 1.0 - d), soft), cover(d - 8.5, soft)));
 	} else {
 		vec2 q = p - vec2(-22.0, -24.0);

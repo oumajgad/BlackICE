@@ -15,9 +15,9 @@ style = {
 	layers = {
 		body = { kind = fill colour = @colour.tile }
 		top  = { kind = line side = top width = 1 colour = @colour.faint }
-		mark = { kind = bar side = left width = 2 inset = 0 ends = 6 colour = "#FFFFFF14" }
+		mark = { kind = bar side = left width = 2 inset = 0 ends = 6 colour = @colour.hairline }
 	}
-	hover = { body = { colour = "#241613F5" } top = { colour = "#FFFFFF1A" } mark = { colour = "#FFFFFF80" } }
+	hover = { body = { colour = @colour.key_row_lit } top = { colour = @colour.gleam_edge } mark = { colour = @colour.gleam_half } }
 	when = { frame = { 2 3 4 } mark = { colour = "alpha(@colour.lit, 0.9)" } }
 	transition = @motion.state
 }
@@ -26,7 +26,7 @@ style = {
 	name = "priority_key"
 	parent = "slot"
 	layers = { foot = { colour = "alpha(@colour.lit, 0.15)" } }
-	hover = { body = { colour = "#1C0F0DF2" } foot = { colour = "alpha(@colour.lit, 0.9)" } }
+	hover = { body = { colour = @colour.priority_key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } }
 	transition = @motion.state
 }
 
@@ -37,10 +37,10 @@ style = {
 	name = "nation_key"
 	shape = { cut = { lower_right = 6 } }
 	layers = {
-		warm = { kind = fill colour = "#00000000" }
+		warm = { kind = fill colour = @colour.clear }
 		mark = { kind = bar side = left width = 3 inset = 0 ends = 3 colour = "alpha(@colour.lit, 0)" }
 	}
-	chosen = { warm = { colour = "#2B130FF2" } mark = { colour = @colour.lit } }
+	chosen = { warm = { colour = @colour.row_key_chosen } mark = { colour = @colour.lit } }
 	transition = @motion.state
 }
 
@@ -76,8 +76,8 @@ template = {
 	params = { of wide high }
 	meter = { form = blocks count = 3 gap = 0 style = pips width = "$wide$" height = "$high$" hit = none
 		value = "[element:$of$.frame|range:1:4]"
-		colours = { @colour.lit "#00000099" "#FFFFFF1A" }
-		when = { of = "$of$" state = hover colours = { "mix(@colour.lit, #FF8C66, 0.35)" "#00000099" "#FFFFFF4D" } } }
+		colours = { @colour.lit @colour.shade_groove @colour.gleam_edge }
+		when = { of = "$of$" state = hover colours = { "mix(@colour.lit, @colour.pips_spent, 0.35)" @colour.shade_groove @colour.gleam_mount } } }
 }
 
 # A whole row a priority's key: what it is for, its level's word and its blocks.
@@ -296,7 +296,7 @@ window = {
 								text = { name = "value_active_spies" draw = face as = @text.spies width = fill codes = theme lines = 1 }
 							}
 							icon = { name = "spy_bar" as = meter form = blocks count = 10 gap = 4 style = spy_blocks width = fill height = 18 margin = { 0 0 8 0 }
-								value = "[element:spy_bar.frame|range:1:11]" colours = { "[element:value_active_spies.colour]" "#0000008C" "#FFFFFF0F" } }
+								value = "[element:spy_bar.frame|range:1:11]" colours = { "[element:value_active_spies.colour]" @colour.shade_lip @colour.gleam_top } }
 						}
 						spacer = { height = @size.target_gap_y }
 						use = { template = priority_row button = "target_priority" label = "target_priority_label" }
@@ -413,7 +413,7 @@ window = {
 style = {
 	name = "int_ring_ground"
 	shape = { round = "@size.int_ring / 2" }
-	layers = { body = { kind = shadow spread = 4 colour = "#00000073" } }
+	layers = { body = { kind = shadow spread = 4 colour = @colour.shade_card } }
 }
 
 window = {
@@ -461,7 +461,7 @@ window = {
 }
 
 # A key whose face is drawn over it.
-style = { name = "bare_key" layers = { body = { kind = fill colour = "#00000000" } } }
+style = { name = "bare_key" layers = { body = { kind = fill colour = @colour.clear } } }
 
 window = {
 	name = "spy_mission_entry"
@@ -492,7 +492,7 @@ window = {
 					text = { name = "unit_name" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 11 lines = 1 codes = strip }
 					text = { name = "series_info" draw = face as = @text.small_figure lines = 1 codes = strip }
 				}
-				icon = { name = "prodqueue_progress" as = meter width = fill height = 6 colours = { "#9E9EA8E6" "#00000099" } }
+				icon = { name = "prodqueue_progress" as = meter width = fill height = 6 colours = { @colour.spies_made @colour.shade_groove } }
 				text = { name = "unit_target" draw = face as = @text.kicker width = fill fit = shrink least = 8 lines = 1 codes = strip
 					when = { state = empty shown = no } }
 			}

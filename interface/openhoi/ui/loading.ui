@@ -5,29 +5,29 @@
 # along the foot; the pictures darkened at their corners and grained. Read before anything of the install is, so its typefaces and
 # pictures are the mod's own files.
 
-material = { name = "bi_loading_grade" shader = "interface/openhoi/ui/shaders/loading_grade.shade" fallback = "#00000000" }
-material = { name = "bi_embers" shader = "interface/openhoi/ui/shaders/embers.shade" fallback = "#00000000" }
-material = { name = "bi_corner_plate" shader = "interface/openhoi/ui/shaders/corner_plate.shade" params = { seam = @colour.accent } fallback = "#101012F5" }
-material = { name = "bi_corner_flare" shader = "interface/openhoi/ui/shaders/corner_plate.shade" params = { seam = @colour.accent flare = 1 } fallback = "#00000000" }
-material = { name = "bi_running_light" shader = "interface/openhoi/ui/shaders/running_light.shade" fallback = "#030304EB" }
+material = { name = "bi_loading_grade" shader = "interface/openhoi/ui/shaders/loading_grade.shade" fallback = @colour.clear }
+material = { name = "bi_embers" shader = "interface/openhoi/ui/shaders/embers.shade" params = { spark = @colour.ember dying = @colour.ember_dying } fallback = @colour.clear }
+material = { name = "bi_corner_plate" shader = "interface/openhoi/ui/shaders/corner_plate.shade" params = { fire = @colour.fire seam = @colour.accent } fallback = @colour.panel }
+material = { name = "bi_corner_flare" shader = "interface/openhoi/ui/shaders/corner_plate.shade" params = { seam = @colour.accent flare = 1 } fallback = @colour.clear }
+material = { name = "bi_running_light" shader = "interface/openhoi/ui/shaders/running_light.shade" params = { light = @colour.running_light } fallback = @colour.loading_well }
 
-style = { name = "load_grade" layers = { grade = { kind = fill material = bi_loading_grade colour = "#030408" } } }
-style = { name = "load_embers" layers = { embers = { kind = fill material = bi_embers colour = "#FFFFFF" } } }
+style = { name = "load_grade" layers = { grade = { kind = fill material = bi_loading_grade colour = @colour.loading_grade } } }
+style = { name = "load_embers" layers = { embers = { kind = fill material = bi_embers colour = @colour.gleam } } }
 style = {
 	name = "load_plate"
 	shape = { cut = { upper_right = 34 } }
 	layers = {
-		under = { kind = shadow blur = 16 colour = "#0000008C" }
-		body = { kind = fill material = bi_corner_plate colour = "#101012F5" }
+		under = { kind = shadow blur = 16 colour = @colour.shade_lip }
+		body = { kind = fill material = bi_corner_plate colour = @colour.panel }
 	}
 }
-style = { name = "load_flare" shape = { cut = { upper_right = 34 } } layers = { flare = { kind = fill material = bi_corner_flare colour = "#000000" alpha = 0 } } }
+style = { name = "load_flare" shape = { cut = { upper_right = 34 } } layers = { flare = { kind = fill material = bi_corner_flare colour = @colour.night alpha = 0 } } }
 style = {
 	name = "load_well"
 	layers = {
-		body = { kind = fill material = bi_running_light colour = "#030304EB" }
-		top = { kind = line side = top width = 1 colour = "#000000" }
-		foot = { kind = line side = bottom width = 1 colour = "#333030CC" }
+		body = { kind = fill material = bi_running_light colour = @colour.loading_well }
+		top = { kind = line side = top width = 1 colour = @colour.night }
+		foot = { kind = line side = bottom width = 1 colour = @colour.loading_foot }
 	}
 }
 
@@ -62,7 +62,7 @@ window = {
 				}
 				stack = { style = load_well  width = fill  height = 26  pad = { 8 6 }
 					meter = { value = "[fact.share]" form = blocks count = 32 gap = 4 width = fill height = 10
-						colours = { "mix(@colour.accent, @colour.lit, 0.35)" "#292A2E" } hot = "#FFDBBF" cool = 0.5 glow = "alpha(@colour.lit, 0.12)" next = @colour.accent
+						colours = { "mix(@colour.accent, @colour.lit, 0.35)" @colour.iron_block } hot = @colour.loading_hot cool = 0.5 glow = "alpha(@colour.lit, 0.12)" next = @colour.accent
 						change = { kind = count time = 0.7 ease = out_cubic calm = 0 } }
 				}
 			}

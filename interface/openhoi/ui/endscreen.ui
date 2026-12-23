@@ -4,12 +4,12 @@
 # the winner's column lit, and last the way out. Whose victory it is the screen says (the fact `winner`). Drawn by OpenHOI3
 # (docs/mechanics/uilanguage.md).
 
-material = { name = "bi_war_smoke" shader = "interface/openhoi/ui/shaders/war_smoke.shade" fallback = "#000000" }
+material = { name = "bi_war_smoke" shader = "interface/openhoi/ui/shaders/war_smoke.shade" params = { glow = @colour.smoke_glow smoke = @colour.smoke } fallback = @colour.night }
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
-style = { name = "end_dark" layers = { night = { kind = fill colour = "#000000" } } }
-style = { name = "end_smoke" layers = { smoke = { kind = fill material = bi_war_smoke colour = "#000000" } } }
+style = { name = "end_dark" layers = { night = { kind = fill colour = @colour.night } } }
+style = { name = "end_smoke" layers = { smoke = { kind = fill material = bi_war_smoke colour = @colour.night } } }
 
 style = {
 	name = "end_result"
@@ -21,29 +21,29 @@ style = {
 	name = "end_column"
 	shape = { cut = { lower_right = 18 } }
 	layers = {
-		under = { kind = shadow offset = { 0 8 } colour = "#00000080" }
-		body = { kind = fill colour = "#0D0E10F5" }
-		top = { kind = line side = top width = 1 colour = "#FFFFFF12" }
+		under = { kind = shadow offset = { 0 8 } colour = @colour.shade }
+		body = { kind = fill colour = @colour.end_column }
+		top = { kind = line side = top width = 1 colour = @colour.hairline }
 		mark = { kind = bar side = left width = 3 ends = 10 colour = "alpha(@colour.accent, 0.5)" }
 	}
 }
-style = { name = "end_winner" parent = "end_column" layers = { body = { colour = "#150C0CF7" } mark = { colour = "alpha(@colour.lit, 0.9)" } } }
+style = { name = "end_winner" parent = "end_column" layers = { body = { colour = @colour.end_winner } mark = { colour = "alpha(@colour.lit, 0.9)" } } }
 # The winner's edge, which swells.
 style = { name = "end_ring" shape = { cut = { lower_right = 18 } } layers = { ring = { kind = line side = all width = 2 colour = @colour.lit } } }
 style = { name = "end_badge" layers = { body = { kind = fill colour = "alpha(@colour.lit, 0.9)" } } pad = { 0 12 } text = { as = @text.kicker size = 12 spacing = 3 case = upper colour = @colour.white align = centre valign = centre } }
-style = { name = "end_sign" shape = { cut = { lower_right = 6 } } layers = { body = { kind = fill colour = "#030304D9" } top = { kind = line side = top width = 2 colour = "#00000099" } } }
+style = { name = "end_sign" shape = { cut = { lower_right = 6 } } layers = { body = { kind = fill colour = @colour.end_sign } top = { kind = line side = top width = 2 colour = @colour.shade_groove } } }
 
 style = {
 	name = "end_exit"
 	shape = { cut = { lower_right = 8 } }
 	layers = {
-		under = { kind = shadow offset = { 0 4 } colour = "#00000080" }
+		under = { kind = shadow offset = { 0 4 } colour = @colour.shade }
 		light = { kind = glow side = bottom reach = 14 colour = "alpha(@colour.lit, 0)" }
-		body = { kind = fill colour = "#700D0AFA" }
-		top = { kind = line side = top width = 1 colour = "#FF8C734D" }
+		body = { kind = fill colour = @colour.order }
+		top = { kind = line side = top width = 1 colour = @colour.order_top }
 	}
 	text = { as = @text.title size = 28 spacing = 4 case = upper colour = @colour.white align = centre valign = centre }
-	hover = { lift = 2 body = { colour = "#AD1710" } light = { colour = "alpha(@colour.lit, 0.3)" } top = { colour = "#FF8C73B3" } }
+	hover = { lift = 2 body = { colour = @colour.order_lit } light = { colour = "alpha(@colour.lit, 0.3)" } top = { colour = @colour.order_top_lit } }
 	held = { lift = -1 }
 	transition = @motion.state
 }
@@ -51,10 +51,10 @@ style = {
 style = {
 	name = "end_row"
 	layers = {
-		body = { kind = fill colour = "#0A0B0C80" }
-		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF0A" }
+		body = { kind = fill colour = @colour.end_row }
+		foot = { kind = line side = bottom width = 1 colour = @colour.gleam_line }
 	}
-	when = { frame = 2 body = { colour = "#121214B3" } }
+	when = { frame = 2 body = { colour = @colour.end_row_own } }
 }
 style = {
 	name = "end_condition"
@@ -99,8 +99,8 @@ template = {
 					when = { fact = { winner = $side$ } colour = @colour.white }
 					animate = { on = shown kind = sweep delay = $points$ time = 1.3 ease = out_cubic } }
 			}
-			icon = { name = "$side$_progress" as = meter width = fill height = 14 margin = { 4 6 0 6 } colours = { @colour.accent "#020203F2" }
-				when = { fact = { winner = $side$ } colours = { @colour.lit "#020203F2" } }
+			icon = { name = "$side$_progress" as = meter width = fill height = 14 margin = { 4 6 0 6 } colours = { @colour.accent @colour.groove_deep }
+				when = { fact = { winner = $side$ } colours = { @colour.lit @colour.groove_deep } }
 				animate = { on = shown kind = sweep delay = $points$ time = 1.3 ease = out_cubic } }
 		}
 	}

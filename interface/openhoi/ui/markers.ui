@@ -10,9 +10,9 @@ style = {
 	shape = { cut = { upper_left = 7 lower_right = 7 } }
 	layers = {
 		glow = { kind = glow reach = 12 colour = "alpha(@colour.battle_even, 0.34)" }
-		under = { kind = shadow offset = { 2 3 } colour = "#00000073" }
-		body = { kind = fill colour = "#131417F0" }
-		edge = { kind = line side = all width = 1 colour = "#5C5E69" }
+		under = { kind = shadow offset = { 2 3 } colour = @colour.shade_card }
+		body = { kind = fill colour = @colour.marker_plate }
+		edge = { kind = line side = all width = 1 colour = @colour.marker_edge }
 		light = { kind = line side = top width = 2 colour = @colour.battle_even }
 	}
 	when = { data = "good" glow = { colour = "alpha(@colour.battle_good, 0.34)" } light = { colour = @colour.battle_good } }
@@ -40,9 +40,9 @@ style = {
 style = {
 	name = "battle_attacker"
 	layers = {
-		none = { kind = fill colour = "#333338" }
+		none = { kind = fill colour = @colour.marker_none }
 		flag = { kind = picture file = "[data.attacker_flag]" }
-		edge = { kind = line side = all width = 1 colour = "#00000099" }
+		edge = { kind = line side = all width = 1 colour = @colour.shade_groove }
 	}
 }
 style = { name = "battle_defender" parent = "battle_attacker" layers = { flag = { kind = picture file = "[data.defender_flag]" } } }
@@ -60,9 +60,9 @@ marker = {
 		spacer = { style = battle_plate over = yes at = { 0 0 } size = { 92 34 } }
 		spacer = { style = battle_attacker over = yes at = { 6 6 } size = { 24 16 } }
 		spacer = { style = battle_defender over = yes at = { 62 6 } size = { 24 16 } }
-		label = { text = "[data.percent]%" as = @text.small_figure colour = "#C7CCD6" align = centre valign = centre over = yes at = { 22 3 } size = { 48 22 } lines = 1 fit = overflow sample = "100%"
-			animate = { on = shown kind = flash colour = "#FFFFFF" time = 0.9 } }
-		meter = { value = "[data.share]" over = yes at = { 6 26 } size = { 80 3 } tip = "#000000CC" tip_past = 1 colours = { "#D1D6E0" "#DB3324" }
-			when = { data = "defends" colours = { "#DB3324" "#D1D6E0" } } }
+		label = { text = "[data.percent]%" as = @text.small_figure colour = @colour.marker_words align = centre valign = centre over = yes at = { 22 3 } size = { 48 22 } lines = 1 fit = overflow sample = "100%"
+			animate = { on = shown kind = flash colour = @colour.gleam time = 0.9 } }
+		meter = { value = "[data.share]" over = yes at = { 6 26 } size = { 80 3 } tip = @colour.shade_mount tip_past = 1 colours = { @colour.marker_light @colour.marker_bad }
+			when = { data = "defends" colours = { @colour.marker_bad @colour.marker_light } } }
 	}
 }

@@ -5,8 +5,8 @@
 # A readout in the bar's well: a key with nothing of its own but the light under the pointer.
 style = {
 	name = "readout"
-	layers = { warm = { kind = fill colour = "#29120F00" } }
-	hover = { warm = { colour = "#29120F8C" } }
+	layers = { warm = { kind = fill colour = "alpha(@colour.warm, 0)" } }
+	hover = { warm = { colour = @colour.warm_line } }
 	transition = @motion.state
 	sound = { press = "click" }
 }
@@ -69,7 +69,7 @@ style = {
 	name = "bice_tab"
 	parent = "tab"
 	pad = { 0 8 0 38 }
-	when = { screen_open = bice warm = { colour = "#26140F8C" } lamp = { gradient = { from = "alpha(@colour.lit, 0.22)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+	when = { screen_open = bice warm = { colour = @colour.warm_tab } lamp = { gradient = { from = "alpha(@colour.lit, 0.22)" to = "alpha(@colour.lit, 0)" angle = 0 } }
 		foot = { colour = @colour.lit } text = { colour = @colour.white } }
 	sound = { press = "message" }
 }
@@ -78,7 +78,7 @@ style = {
 	name = "warning_lamp"
 	shape = { round = 4 }
 	layers = {
-		mount = { kind = shadow spread = 2 colour = "#000000B3" }
+		mount = { kind = shadow spread = 2 colour = @colour.shade_deep }
 		body = { kind = fill colour = @colour.bad }
 	}
 }
@@ -90,7 +90,7 @@ window = {
 		label = { style = tab_hue layers = { wash = { gradient = { from = @colour.tab_bice to = "alpha(@colour.tab_bice, 0)" angle = 90 } } mark = { colour = @colour.tab_bice } }
 			left = 0 top = 0 width = 80 height = 32 hit = none }
 		key = { style = bice_tab text = "OPENHOI_BICE_KEY" left = 0 top = 0 width = 128 height = 32 press = { toggle_screen = bice } tooltip = "[data.tip]" }
-		picture = { file = "gfx/openhoi/signs/hud/emblem.png" tint = "#E0E0E6" tint2 = @colour.accent left = 2 top = 3 hit = none over = yes
+		picture = { file = "gfx/openhoi/signs/hud/emblem.png" tint = @colour.bice_sign tint2 = @colour.accent left = 2 top = 3 hit = none over = yes
 			when = { screen_open = bice tint = @colour.white tint2 = @colour.lit } }
 		label = { style = warning_lamp left = 115 top = 5 width = 8 height = 8 hit = none over = yes when = { data = "warns" } }
 	}
@@ -101,8 +101,8 @@ style = {
 	name = "tooltip"
 	shape = { cut = { lower_right = 9 } }
 	layers = {
-		under = { kind = shadow blur = 14 colour = "#000000A6" }
-		body  = { kind = fill material = brushed colour = "#0D0D0FF5" foot = 0 hairline = "#404047FF" }
+		under = { kind = shadow blur = 14 colour = @colour.shade_page }
+		body  = { kind = fill material = brushed colour = @colour.strip foot = 0 hairline = @colour.tooltip_line }
 		tick  = { kind = line side = top width = 2 length = 26 colour = @colour.lit }
 	}
 	transition = { time = 0.12 }

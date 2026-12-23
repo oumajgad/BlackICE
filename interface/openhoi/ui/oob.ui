@@ -9,7 +9,7 @@ style = {
 	shape = { cut = { lower_right = 6 } }
 	layers = {
 		body = { kind = fill colour = @colour.tile }
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF0D" }
+		top  = { kind = line side = top width = 1 colour = @colour.faint }
 		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0)" }
 		kind = { kind = bar side = left width = 3 inset = 0 ends = 4 colour = @colour.kind_1 }
 	}
@@ -20,24 +20,24 @@ style = {
 	when = { frame = { 9 10 } kind = { colour = @colour.kind_5 } }
 	when = { frame = { 11 12 } kind = { colour = @colour.kind_6 } }
 	when = { frame = { 13 14 } kind = { colour = @colour.kind_7 } }
-	when = { frame = { 2 4 6 8 10 12 14 } body = { colour = "#291311F5" } foot = { colour = @colour.lit } kind = { colour = @colour.lit } }
-	hover = { body = { colour = "#231A18F5" } }
-	disabled = { body = { colour = "#0B0B0DD9" } }
+	when = { frame = { 2 4 6 8 10 12 14 } body = { colour = @colour.row_lit } foot = { colour = @colour.lit } kind = { colour = @colour.lit } }
+	hover = { body = { colour = @colour.oob_row_lit } }
+	disabled = { body = { colour = @colour.oob_row_off } }
 	transition = @motion.state
 }
 style = { name = "oob_words" text = { as = @text.nation size = 16 } hover = { text = { colour = @colour.white } } disabled = { text = { colour = @colour.off } } transition = @motion.state }
-style = { name = "oob_branch" layers = { body = { kind = fill colour = "#FFFFFF24" } } }
+style = { name = "oob_branch" layers = { body = { kind = fill colour = @colour.gleam_lit } } }
 
 # Open or shut: a minus or a plus in a small box.
 style = {
 	name = "oob_fold"
 	layers = {
-		body = { kind = fill colour = "#00000080" }
-		edge = { kind = line side = all width = 1 colour = "#FFFFFF1A" }
+		body = { kind = fill colour = @colour.shade }
+		edge = { kind = line side = all width = 1 colour = @colour.gleam_edge }
 		sign = { kind = picture file = "gfx/openhoi/signs/unit/branch_shut.png" fit = none tint = @colour.rest }
 	}
 	when = { frame = 2 sign = { file = "gfx/openhoi/signs/unit/branch_open.png" } }
-	hover = { edge = { colour = "#FFFFFF66" } sign = { tint = @colour.white } }
+	hover = { edge = { colour = @colour.gleam_full } sign = { tint = @colour.white } }
 	transition = @motion.state
 }
 style = {

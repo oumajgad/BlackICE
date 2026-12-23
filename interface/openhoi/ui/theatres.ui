@@ -13,8 +13,8 @@ style = {
 		top  = { kind = line side = top width = 1 colour = @colour.faint }
 		mark = { kind = bar side = left width = 3 inset = 0 ends = 5 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover = { body = { colour = "#241613F5" } top = { colour = "#FFFFFF1A" } mark = { colour = "alpha(@colour.lit, 0.8)" } }
-	chosen = { body = { colour = "#2B1311F2" } mark = { colour = @colour.lit } }
+	hover = { body = { colour = @colour.key_row_lit } top = { colour = @colour.gleam_edge } mark = { colour = "alpha(@colour.lit, 0.8)" } }
+	chosen = { body = { colour = @colour.row_key_chosen } mark = { colour = @colour.lit } }
 	transition = @motion.state
 }
 
@@ -30,11 +30,11 @@ style = {
 	name = "odds_chip"
 	shape = { cut = { lower_right = 5 } }
 	layers = {
-		body = { kind = fill colour = "mix(@colour.bad, #000000, 0.78)" }
+		body = { kind = fill colour = "mix(@colour.bad, @colour.night, 0.78)" }
 		mark = { kind = bar side = left width = 3 inset = 0 colour = @colour.bad }
 	}
-	when = { frame = 1 body = { colour = "mix(@colour.good, #000000, 0.78)" } mark = { colour = @colour.good } }
-	when = { frame = 2 body = { colour = "mix(@colour.warn, #000000, 0.78)" } mark = { colour = @colour.warn } }
+	when = { frame = 1 body = { colour = "mix(@colour.good, @colour.night, 0.78)" } mark = { colour = @colour.good } }
+	when = { frame = 2 body = { colour = "mix(@colour.warn, @colour.night, 0.78)" } mark = { colour = @colour.warn } }
 }
 
 # A key that leads somewhere, or steps on: a red arrow at its right.
@@ -55,7 +55,7 @@ style = {
 	shape = { cut = { lower_right = 6 } }
 	layers = {
 		body = { kind = fill colour = "alpha(@colour.slot, 0.8)" }
-		top  = { kind = line side = top width = 2 colour = "#00000099" }
+		top  = { kind = line side = top width = 2 colour = @colour.shade_groove }
 	}
 }
 
@@ -72,10 +72,10 @@ style = {
 style = {
 	name = "force_row"
 	layers = {
-		band  = { kind = fill colour = "#00000000" }
+		band  = { kind = fill colour = @colour.clear }
 		under = { kind = line side = bottom width = 1 colour = @colour.faint }
 	}
-	odd = { band = { colour = "#FFFFFF06" } }
+	odd = { band = { colour = @colour.gleam_band } }
 }
 
 # ---- what its parts share --------------------------------------------------------------------------------------------

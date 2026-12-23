@@ -9,19 +9,19 @@
 style = {
 	name = "stat_head"
 	layers = {
-		warm = { kind = fill colour = "#29120F00" }
+		warm = { kind = fill colour = "alpha(@colour.warm, 0)" }
 		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover = { warm = { colour = "#29120F99" } foot = { colour = @colour.lit } }
+	hover = { warm = { colour = @colour.warm_sort } foot = { colour = @colour.lit } }
 	transition = @motion.state
 }
-style = { name = "column_band" layers = { body = { kind = fill colour = "#FFFFFF05" } } }
+style = { name = "column_band" layers = { body = { kind = fill colour = @colour.gleam_band } } }
 
 # The line pinned under the heads.
 style = {
 	name = "pinned_line"
 	layers = {
-		body = { kind = fill colour = "#29120F8C" }
+		body = { kind = fill colour = @colour.warm_line }
 		mark = { kind = bar side = left width = 3 inset = 0 colour = @colour.lit }
 	}
 }
@@ -51,11 +51,11 @@ style = {
 	shape = { cut = { lower_right = 10 } }
 	text = { as = @text.badge size = 24 spacing = 2 colour = @colour.white least = 13 }
 	layers = {
-		body  = { colour = "#6B0F0BFA" }
-		light = { kind = fill gradient = { from = "#FF5C1F33" to = "#FF5C1F00" angle = 0 } }
+		body  = { colour = @colour.key_order }
+		light = { kind = fill gradient = { from = "alpha(@colour.fire, 0.2)" to = "alpha(@colour.fire, 0)" angle = 0 } }
 	}
-	hover = { lift = 2 body = { colour = "#9E170FFC" } light = { gradient = { from = "#FF5C1F66" to = "#FF5C1F00" angle = 0 } } }
-	disabled = { body = { colour = "#121213F2" } light = { kind = none } }
+	hover = { lift = 2 body = { colour = @colour.key_order_lit } light = { gradient = { from = "alpha(@colour.fire, 0.4)" to = "alpha(@colour.fire, 0)" angle = 0 } } }
+	disabled = { body = { colour = @colour.key_dead } light = { kind = none } }
 }
 
 # What the IC costs, its edge how the production's share can bear it.
@@ -66,16 +66,16 @@ style = {
 	name = "choice_plate"
 	shape = { cut = { lower_right = 10 } }
 	layers = {
-		under = { kind = shadow offset = { 0 4 } blur = 8 colour = "#00000099" }
-		body  = { kind = fill colour = "#0F1012FC" }
-		edge  = { kind = line side = all width = 1 colour = "#FFFFFF1A" }
+		under = { kind = shadow offset = { 0 4 } blur = 8 colour = @colour.shade_groove }
+		body  = { kind = fill colour = @colour.choice_plate }
+		edge  = { kind = line side = all width = 1 colour = @colour.gleam_edge }
 		mark  = { kind = bar side = left width = 3 inset = 0 colour = @colour.accent }
 	}
 }
 style = {
 	name = "current_choice"
 	layers = {
-		body = { kind = fill colour = "#2B110F99" }
+		body = { kind = fill colour = @colour.current_choice }
 		mark = { kind = bar side = left width = 3 inset = 2 colour = @colour.lit }
 	}
 }

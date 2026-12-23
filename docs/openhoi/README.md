@@ -81,9 +81,8 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | interface elements for the engine | `interface/openhoi/*.gui` |
 | the decision list's groups, in order | `interface/openhoi/decision_categories.txt` |
 | the front end's look: the loading slideshow, the title music, the main menu's scene | `interface/openhoi/frontend.txt` |
-| the buttons' look: glass, the picture under the mouse, the lightning | `interface/openhoi/buttons.txt` |
 | how windows come in and go out: a drawer's slide, a pull into focus | `interface/openhoi/windows.txt` |
-| their pictures and music | `gfx/loadingscreens/openhoi/`, `gfx/openhoi/frontend/`, `gfx/openhoi/interface/`, `music/openhoi/` |
+| their pictures and music | `gfx/loadingscreens/openhoi/`, `gfx/openhoi/frontend/`, `music/openhoi/` |
 | their texts | `localisation/openhoi/*.csv` |
 | an enhanced game's saves | `save games/openhoi/` (the player's folder) |
 | the player's settings for it | `openhoi_settings.txt` (the player's folder, beside `settings.txt`) |
@@ -119,8 +118,7 @@ user's choice of mock-ups, 2026-12-17): `bi_menu_bar`, BlackICE's own element in
 four buttons as its cells, 360 apart about the middle, in the stencil capitals `bi_menu_foot` on a picture of nothing
 (`GFX_bi_menu_button`). The loading line is set in JetBrains Mono (`Loading_Font`, now the bitmap font `bi_mono_w`),
 and the original's strip behind it is a plain dark band (`gfx/load_textbg.dds`). Both engines draw those. Under
-OpenHOI3 `interface/openhoi/buttons.txt` lights the cell under the mouse - lighter iron, a red top edge - and turns its
-word white; `frontend.txt` lifts the menu's scene a tenth of the screen (`rise`) so that the skyline stands clear of
+OpenHOI3 the bar is declared in `interface/openhoi/ui/mainmenu.ui`; `frontend.txt` lifts the menu's scene a tenth of the screen (`rise`) so that the skyline stands clear of
 the bar, brings the bar and its entries up from the foot on the drop, and writes the loading line on a small iron
 plate flush to the lower left corner (`gfx/openhoi/loading/plate.png`), its step's number before it and a red segment
 lit under it for each step so far, so that the whole picture is seen. Each font is three files in `gfx/fonts/`: the
@@ -132,8 +130,7 @@ The game options window, both the front end's and the in-game one, is laid out a
 560 by 700, centred, the title and tabs in the stencil capitals, each row a name on the left and its control on the
 right, with pictures of its own (`GFX_bi_*` in `interface/settings.gfx`) so the sliders, boxes and arrows the other
 screens share keep theirs, and four fonts of its own (`bi_title`, `bi_tab`, `bi_label`, `bi_value`). Under OpenHOI3
-`buttons.txt` makes the panel frosted glass, marks the open tab with an amber line, and lights the arrows and Apply
-and Back under the mouse. The layout is made by `patch_settings_layout.py` of the art scripts, which places every
+the options are declared in `interface/openhoi/ui/options.ui`. The layout is made by `patch_settings_layout.py` of the art scripts, which places every
 element by its name.
 
 The lobby (Single Player) is laid out anew in both engines in an "iron rails" look (the user's choice of three
@@ -149,7 +146,7 @@ start's name stands on an iron plate hung from the top edge between the rails (`
 red seam about it), kept to one line (`interface/openhoi/oneline.gui`). The data is set in JetBrains Mono (SIL Open Font License,
 `gfx/fonts/OFL_JetBrainsMono.txt`), the headings in the stencil (fonts `bi_mono`, `bi_mono_w`, `bi_mono_s`,
 `bi_head`, `bi_nation`, `bi_rail`, `bi_word`, `bi_play_dark`). The rails are drawn 1440 tall, so that they reach the
-foot at any interface scale. Under OpenHOI3 `buttons.txt` underlines the words under the mouse and heats Play's slab,
+foot at any interface scale. Under OpenHOI3 the lobby is declared in `interface/openhoi/ui/lobby.ui`,
 and the rails slide in whole from the edges as the lobby arrives (`frontend.txt`). The pictures are made by
 `make_lobby_rails_art.py` and the layout by `patch_lobby_rails_layout.py` of the art scripts; the start's row is
 `GFX_bi_lobby_entry`, named as its icon in `common/bookmarks.txt`.
@@ -167,7 +164,7 @@ speed as a small readout (PAUSED, red pips, - and +), and the stocks in their gr
 manpower, politics - their own icons in their colours beside mono figures, two to a column with no labels; after them
 a divider, then the game's alerts in the rail; the diplomatic messages' icons stand under it, beside the screens' plate. The screens are words
 on a plate hung under the rail (`GFX_bi_top_tabs`), their shortcut keys before them; the strategic warfare map, Ledger
-and Menu are iron keys at the top right, and under OpenHOI3 `interface/openhoi/hud.txt` writes manpower short (2.58M). Under OpenHOI3 `buttons.txt` underlines the screen open in red and the tab under the mouse faintly, and
+and Menu are iron keys at the top right, and under OpenHOI3 `interface/openhoi/hud.txt` writes manpower short (2.58M). Under OpenHOI3 the bar is declared in `interface/openhoi/ui/hud.ui`, and
 `interface/openhoi/topbar.gui` adds the Wiki's key beside Menu and Ledger. Made by `make_hud_top.py` of the art scripts.
 
 The bar's files are laid out to fit a screen 1280 wide (2026-12-21), because the original reads nothing but them and
@@ -289,7 +286,7 @@ small ones), 05 Production queue (rows with a coloured edge for on schedule, sho
 07 Trade. Every element keeps its name; the page and its keys are BlackICE's own pictures (`bi_prod_*`, made with the
 layout by `make_prod_screen.py` of the art scripts), so the original shows the same page. Under OpenHOI3 the page drops
 out of the tab plate and is drawn back up into it (`interface/openhoi/windows.txt`), the Sliders AI and Trade AI
-buttons fading in once it has landed, and a key lights under the mouse (`buttons.txt`). It, the windows a unit is
+buttons fading in once it has landed. It, the windows a unit is
 ordered from and its small dialogs are declared for OpenHOI3 in `interface/openhoi/ui/production.ui`, `builders.ui` and
 `production_dialogs.ui`; the Sliders AI, LS Sliders AI and Trade AI windows in `automatons.ui`. The country's own skin, which
 the engine lays behind the screen, lies under the page and does not show.

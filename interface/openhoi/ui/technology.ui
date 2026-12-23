@@ -10,25 +10,25 @@ style = {
 	name = "folder_key"
 	shape = { cut = { lower_right = 8 } }
 	layers = {
-		under = { kind = shadow offset = { 0 2.5 } blur = 2 colour = "#0000006B" }
-		body  = { kind = fill colour = "#17181BF7" }
-		top   = { kind = line side = top width = 1 colour = "#FFFFFF12" }
+		under = { kind = shadow offset = { 0 2.5 } blur = 2 colour = @colour.shade_folder }
+		body  = { kind = fill colour = @colour.folder_key }
+		top   = { kind = line side = top width = 1 colour = @colour.hairline }
 		foot  = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.2)" }
 		mark  = { kind = bar side = left width = 2 inset = 0 colour = "alpha(@colour.lit, 0.25)" }
 	}
-	hover = { lift = 2 body = { colour = "#2B1816FA" } top = { colour = "#FFFFFF24" } foot = { colour = @colour.lit } mark = { colour = @colour.lit } }
+	hover = { lift = 2 body = { colour = @colour.folder_key_lit } top = { colour = @colour.gleam_lit } foot = { colour = @colour.lit } mark = { colour = @colour.lit } }
 	held = { lift = 1 }
 	disabled = { body = { colour = @colour.key_off } }
 	transition = @motion.state
 }
 
 # The dark figure of a folder button's own picture, alone, in the colour given.
-material = { name = "bi_figure" shader = "interface/openhoi/ui/shaders/figure.shade" fallback = "#00000000" }
+material = { name = "bi_figure" shader = "interface/openhoi/ui/shaders/figure.shade" fallback = @colour.clear }
 
 style = {
 	name = "folder_sign"
 	layers = { sign = { kind = picture fit = contain crop = { 5% 12% 37% 12% } material = bi_figure tint = @colour.rest } }
-	hover = { lift = 2 sign = { tint = "#FFD9CC" } }
+	hover = { lift = 2 sign = { tint = @colour.folder_sign_lit } }
 	held = { lift = 1 }
 	transition = @motion.state
 }
@@ -47,7 +47,7 @@ style = { name = "folder_picture" layers = { picture = { kind = picture source =
 # The tree, coming up as the home goes past the eye and gone back down as it returns.
 style = {
 	name = "tree_view"
-	layers = { body = { kind = fill colour = "#00000047" } }
+	layers = { body = { kind = fill colour = @colour.shade_tree } }
 	when = { shows = "openhoi_tech_home" opacity = 0 scale = 0.88 }
 	transition = { approach = 9 }
 }
@@ -58,16 +58,16 @@ style = {
 	name = "tech_card"
 	shape = { cut = { lower_right = 7 } }
 	layers = {
-		under = { kind = shadow offset = { 0 2 } blur = 2 colour = "#00000073" }
-		body  = { kind = fill colour = "#1C1D20FA" }
+		under = { kind = shadow offset = { 0 2 } blur = 2 colour = @colour.shade_card }
+		body  = { kind = fill colour = @colour.tech_card }
 		glow  = { kind = fill gradient = { from = "alpha(@colour.warn, 0.07)" to = "alpha(@colour.warn, 0)" angle = 90 } }
 		edge  = { kind = line side = all width = 1 colour = "alpha(@colour.warn, 0.22)" }
-		top   = { kind = line side = top width = 1 colour = "#FFFFFF12" }
+		top   = { kind = line side = top width = 1 colour = @colour.hairline }
 		mark  = { kind = bar side = left width = 3 inset = 0 colour = @colour.warn }
 	}
 	when = { shows = "tech_status_researching" mark = { colour = @colour.lit } edge = { colour = "alpha(@colour.lit, 0.4)" }
 		glow = { gradient = { from = "alpha(@colour.lit, 0.12)" to = "alpha(@colour.lit, 0)" angle = 90 } } }
-	hover = { lift = 1.2 body = { colour = "#2A1B18FA" } edge = { colour = "#FFFFFF4D" } top = { colour = "#FFFFFF26" } }
+	hover = { lift = 1.2 body = { colour = @colour.tech_card_lit } edge = { colour = @colour.gleam_mount } top = { colour = @colour.gleam_lit } }
 	held = { lift = -0.8 }
 	transition = @motion.state
 }
@@ -76,9 +76,9 @@ style = {
 	name = "tech_card_done"
 	parent = "tech_card"
 	layers = {
-		body = { colour = "#0F1511F7" }
+		body = { colour = @colour.tech_card_done }
 		glow = { kind = none }
-		edge = { colour = "#FFFFFF0D" }
+		edge = { colour = @colour.faint }
 		mark = { colour = "alpha(@colour.good, 0.85)" }
 	}
 }
@@ -87,10 +87,10 @@ style = {
 	name = "tech_card_locked"
 	parent = "tech_card"
 	layers = {
-		body = { colour = "#08080AF2" }
+		body = { colour = @colour.tech_card_locked }
 		glow = { kind = none }
-		edge = { colour = "#FFFFFF0D" }
-		mark = { colour = "#4D4D57" }
+		edge = { colour = @colour.faint }
+		mark = { colour = @colour.tech_card_locked_mark }
 	}
 }
 
@@ -117,9 +117,9 @@ style = {
 	shape = { cut = { lower_right = 8 } }
 	text = { as = @text.option colour = @colour.white }
 	layers = {
-		under = { offset = { 0 3 } blur = 3 colour = "#00000066" }
+		under = { offset = { 0 3 } blur = 3 colour = @colour.shade_drop }
 		body  = { colour = "darken(@colour.accent, 0.25)" }
-		top   = { colour = "#FFFFFF2E" }
+		top   = { colour = @colour.gleam_clear }
 		foot  = { colour = @colour.lit }
 	}
 	hover = { body = { colour = "mix(@colour.accent, @colour.lit, 0.35)" } }
@@ -240,7 +240,7 @@ window = {
 							use = { template = legend text = "OPENHOI_TECH_OPEN" colour = @colour.warn }
 							use = { template = legend text = "OPENHOI_TECH_QUEUED" colour = @colour.lit }
 							use = { template = legend text = "OPENHOI_TECH_DONE" colour = @colour.good }
-							use = { template = legend text = "OPENHOI_TECH_LOCKED" colour = "#5C5C66" }
+							use = { template = legend text = "OPENHOI_TECH_LOCKED" colour = @colour.tree_line }
 						}
 					}
 					rule = { style = head_rule sweep = yes }
@@ -444,8 +444,8 @@ window = {
 		column = { width = fill  height = fill  pad = { 2 7 3 9 }  hit = none
 			row = { width = fill  height = 15  gap = 8  align = centre
 				label = { text = "[fact.technology]" as = @text.nation size = 14 colour = @colour.white width = fill height = 15 fit = shrink least = 10 lines = 1 hit = none
-					when = { shows = "bg_finnished" colour = "#C7D6C7" }
-					when = { shows = "bg_cant" colour = "#80808A" } }
+					when = { shows = "bg_finnished" colour = @colour.tech_known_words }
+					when = { shows = "bg_cant" colour = @colour.quiet } }
 				label = { text = "[fact.level]" as = @text.small_figure size = 10 colour = @colour.dim lines = 1 hit = none
 					when = { shows = "bg_oneshot" colour = @colour.warn }
 					when = { shows = "bg_endless" colour = @colour.warn } }
@@ -464,7 +464,7 @@ window = {
 		}
 		column = { width = fill  height = fill  pad = { 0 9 1 3 }  hit = none
 			spacer = { }
-			icon = { name = "progress" as = meter width = fill height = 2 hit = none colours = { "#BEC2C999" "#0000008C" }
+			icon = { name = "progress" as = meter width = fill height = 2 hit = none colours = { @colour.tech_done_bar @colour.shade_lip }
 				when = { shows = "bg_finnished" shown = no } }
 		}
 	}
@@ -597,7 +597,7 @@ window = {
 			when = { screen_narrower = 1500 pad = { 0 0 0 0 } }
 			text = { name = "skill" draw = face as = @text.small_figure colour = @colour.white width = fill height = 14 codes = theme fit = shrink least = 8 lines = 1 }
 			icon = { name = "tech_skill_indicator" as = meter form = blocks count = 10 gap = 2 partial = yes width = fill height = 4
-				value = "[element:tech_skill_indicator.frame|range:1:21]" colours = { "alpha(@colour.rest, 0.9)" "#0000008C" } }
+				value = "[element:tech_skill_indicator.frame|range:1:21]" colours = { "alpha(@colour.rest, 0.9)" @colour.shade_lip } }
 		}
 	}
 }
@@ -623,7 +623,7 @@ window = {
 				icon = { name = "photo" draw = face style = old_photo width = fill height = fill } }
 			column = { style = sunk  width = fill  grow = 54  height = fill  pad = { 6 6 6 10 }  gap = 4
 				label = { text = "OPENHOI_TECH_DESCRIPTION" as = @text.kicker size = 9 spacing = 2 }
-				scroll = { name = "words" width = fill  height = fill  fade = 14  fade_colour = "#030304F2"
+				scroll = { name = "words" width = fill  height = fill  fade = 14  fade_colour = @colour.slot
 					rail = { style = rail thumb = rail_thumb width = 5 }
 					text = { name = "desc" draw = face hit = none as = @text.small size = 14 leading = 19 width = fill fit = wrap codes = strip margin = { 0 14 0 0 } }
 				}
@@ -701,9 +701,9 @@ window = {
 			row = { width = fill  gap = 2  align = end
 				column = { width = fill  gap = 3  margin = { 0 12 0 0 }
 					text = { name = "data" draw = face as = @text.small_figure size = 11 colour = @colour.dim width = fill fit = shrink least = 8 lines = 1 codes = strip hit = none }
-					icon = { name = "progress" as = meter width = fill height = 3 hit = none colours = { @colour.good "#00000099" }
-						when = { shows = "bg_current_orange" colours = { @colour.warn "#00000099" } }
-						when = { shows = "bg_current_red" colours = { @colour.bad "#00000099" } } }
+					icon = { name = "progress" as = meter width = fill height = 3 hit = none colours = { @colour.good @colour.shade_groove }
+						when = { shows = "bg_current_orange" colours = { @colour.warn @colour.shade_groove } }
+						when = { shows = "bg_current_red" colours = { @colour.bad @colour.shade_groove } } }
 				}
 				use = { template = queue_step button = "tech_prio_maxup" sign = "to_top" }
 				use = { template = queue_step button = "tech_prio_up" sign = "one_up" }

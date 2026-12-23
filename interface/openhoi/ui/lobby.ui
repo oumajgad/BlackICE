@@ -8,30 +8,30 @@
 # Then the drawer the victory conditions are chosen in (interface/victory_conditions.gui). Drawn by OpenHOI3
 # (docs/mechanics/uilanguage.md).
 
-material = { name = "bi_slab_right" shader = "interface/openhoi/ui/shaders/slab.shade" params = { side = 1 } fallback = "#101012F7" }
-material = { name = "bi_lobby_veil" shader = "interface/openhoi/ui/shaders/lobby_veil.shade" params = { left = @size.lobby_left right = @size.lobby_right } fallback = "#00000000" }
-material = { name = "bi_running_blocks" shader = "interface/openhoi/ui/shaders/running_blocks.shade" params = { light = @colour.lit } fallback = "#292A2E" }
+material = { name = "bi_slab_right" shader = "interface/openhoi/ui/shaders/slab.shade" params = { line = "alpha(@colour.accent, 0.902)" fire = @colour.fire side = 1 } fallback = @colour.panel }
+material = { name = "bi_lobby_veil" shader = "interface/openhoi/ui/shaders/lobby_veil.shade" params = { warm = @colour.veil_warm left = @size.lobby_left right = @size.lobby_right } fallback = @colour.clear }
+material = { name = "bi_running_blocks" shader = "interface/openhoi/ui/shaders/running_blocks.shade" params = { light = @colour.lit } fallback = @colour.iron_block }
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
-style = { name = "lobby_veil" layers = { veil = { kind = fill material = bi_lobby_veil colour = "#000000" } } }
-style = { name = "lobby_slab_left" layers = { body = { kind = fill material = bi_slab colour = "#101012F7" } } }
-style = { name = "lobby_slab_right" layers = { body = { kind = fill material = bi_slab_right colour = "#101012F7" } } }
+style = { name = "lobby_veil" layers = { veil = { kind = fill material = bi_lobby_veil colour = @colour.night } } }
+style = { name = "lobby_slab_left" layers = { body = { kind = fill material = bi_slab colour = @colour.panel } } }
+style = { name = "lobby_slab_right" layers = { body = { kind = fill material = bi_slab_right colour = @colour.panel } } }
 
-style = { name = "lobby_embers" layers = { embers = { kind = fill material = bi_embers many = 26 colour = "#FFFFFF" } } }
+style = { name = "lobby_embers" layers = { embers = { kind = fill material = bi_embers many = 26 colour = @colour.gleam } } }
 
 # The plate hung from the top: brushed iron, its lower corners cut, its thickness and a red hairline along the cut.
 style = {
 	name = "lobby_plate"
 	shape = { cut = { lower_left = 22 lower_right = 22 } }
-	layers = { body = { kind = fill material = brushed lip = 5 falloff = 90 colour = "#101012F7" } }
+	layers = { body = { kind = fill material = brushed lip = 5 falloff = 90 colour = @colour.panel } }
 }
 
 # A section's head: a dark band, a red mark at its start, a red hairline under it.
 style = {
 	name = "lobby_head"
 	layers = {
-		body = { kind = fill colour = "#040405CC" }
+		body = { kind = fill colour = @colour.lobby_head }
 		mark = { kind = bar side = left width = 3 inset = 0 ends = 0 colour = @colour.lit }
 		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.accent, 0.6)" }
 	}
@@ -42,9 +42,9 @@ style = {
 	name = "lobby_well"
 	shape = { cut = { lower_right = 10 } }
 	layers = {
-		body = { kind = fill colour = "#050506E6" }
-		top  = { kind = line side = top width = 3 colour = "#0000008C" }
-		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF12" }
+		body = { kind = fill colour = @colour.lobby_well }
+		top  = { kind = line side = top width = 3 colour = @colour.shade_lip }
+		foot = { kind = line side = bottom width = 1 colour = @colour.hairline }
 	}
 }
 
@@ -52,12 +52,12 @@ style = {
 style = {
 	name = "lobby_tab"
 	layers = {
-		body = { kind = fill colour = "#131416F5" }
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF0F" }
+		body = { kind = fill colour = @colour.key_iron }
+		top  = { kind = line side = top width = 1 colour = @colour.gleam_top }
 		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.accent, 0.25)" }
 	}
-	hover = { lift = 2 body = { colour = "#1F1C1CFA" } top = { colour = "#FFFFFF1F" } foot = { colour = "alpha(@colour.lit, 0.85)" } }
-	when = { frame = 2 lift = 0 body = { colour = "#050506F2" } top = { width = 2 colour = @colour.lit } foot = { colour = "#00000000" } }
+	hover = { lift = 2 body = { colour = @colour.lobby_tab_lit } top = { colour = @colour.gleam_ring } foot = { colour = "alpha(@colour.lit, 0.85)" } }
+	when = { frame = 2 lift = 0 body = { colour = @colour.lobby_tab_open } top = { width = 2 colour = @colour.lit } foot = { colour = @colour.clear } }
 	transition = @motion.state
 }
 style = {
@@ -72,20 +72,20 @@ style = {
 	name = "lobby_row"
 	shape = { cut = { lower_right = 8 } }
 	layers = {
-		body = { kind = fill colour = "#111214F5" }
+		body = { kind = fill colour = @colour.lobby_row }
 		lamp = { kind = fill gradient = { from = "alpha(@colour.lit, 0)" to = "alpha(@colour.lit, 0)" angle = 90 } }
 		mark = { kind = bar side = left width = 3 inset = 0 ends = 0 colour = "alpha(@colour.lit, 0)" }
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF0D" }
+		top  = { kind = line side = top width = 1 colour = @colour.faint }
 		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.12)" }
 	}
-	hover = { lift = 1.5 body = { colour = "#1C1817FA" } top = { colour = "#FFFFFF1A" } foot = { colour = "alpha(@colour.lit, 0.72)" } }
-	checked = { body = { colour = "#1A1211FA" } lamp = { gradient = { from = "alpha(@colour.lit, 0.24)" to = "alpha(@colour.lit, 0)" angle = 90 } } mark = { colour = @colour.lit } foot = { colour = "alpha(@colour.lit, 0.85)" } }
+	hover = { lift = 1.5 body = { colour = @colour.lobby_row_lit } top = { colour = @colour.gleam_edge } foot = { colour = "alpha(@colour.lit, 0.72)" } }
+	checked = { body = { colour = @colour.lobby_lit } lamp = { gradient = { from = "alpha(@colour.lit, 0.24)" to = "alpha(@colour.lit, 0)" angle = 90 } } mark = { colour = @colour.lit } foot = { colour = "alpha(@colour.lit, 0.85)" } }
 	transition = @motion.state
 }
 style = {
 	name = "lobby_start"
 	parent = "lobby_row"
-	when = { frame = 2 body = { colour = "#1A1211FA" } lamp = { gradient = { from = "alpha(@colour.lit, 0.24)" to = "alpha(@colour.lit, 0)" angle = 90 } } mark = { colour = @colour.lit } foot = { colour = "alpha(@colour.lit, 0.85)" } }
+	when = { frame = 2 body = { colour = @colour.lobby_lit } lamp = { gradient = { from = "alpha(@colour.lit, 0.24)" to = "alpha(@colour.lit, 0)" angle = 90 } } mark = { colour = @colour.lit } foot = { colour = "alpha(@colour.lit, 0.85)" } }
 }
 style = {
 	name = "lobby_row_name"
@@ -111,11 +111,11 @@ style = {
 	name = "lobby_step"
 	shape = { cut = { lower_right = 6 } }
 	layers = {
-		body = { kind = fill colour = "#030304E6" }
-		top  = { kind = line side = top width = 2 colour = "#00000099" }
-		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF0F" }
+		body = { kind = fill colour = @colour.recess }
+		top  = { kind = line side = top width = 2 colour = @colour.shade_groove }
+		foot = { kind = line side = bottom width = 1 colour = @colour.gleam_top }
 	}
-	hover = { body = { colour = "#0D0909F2" } foot = { colour = "#FFFFFF29" } }
+	hover = { body = { colour = @colour.recess_lit } foot = { colour = @colour.gleam_clear } }
 	transition = @motion.state
 }
 style = { name = "lobby_value" text = { as = @text.setting size = 19 colour = @colour.white align = centre codes = strip fit = shrink least = 11 lines = 1 } }
@@ -160,15 +160,15 @@ style = {
 	shape = { cut = { lower_right = 14 } }
 	layers = {
 		lamp  = { kind = shadow blur = 40 spread = 6 colour = "alpha(@colour.lit, 0.14)" }
-		under = { kind = shadow offset = { 0 4 } blur = 2 colour = "#00000080" }
-		body  = { kind = fill colour = "#170F0EFC" }
-		top   = { kind = line side = top width = 1 colour = "#FFFFFF14" }
+		under = { kind = shadow offset = { 0 4 } blur = 2 colour = @colour.shade }
+		body  = { kind = fill colour = @colour.lobby_play }
+		top   = { kind = line side = top width = 1 colour = @colour.hairline }
 		foot  = { kind = line side = bottom width = 2 colour = @colour.lit }
 	}
-	hover = { lift = 3 lamp = { blur = 44 spread = 9 colour = "alpha(@colour.lit, 0.3)" } body = { colour = "#29120FFD" } top = { colour = "#FFFFFF24" } }
+	hover = { lift = 3 lamp = { blur = 44 spread = 9 colour = "alpha(@colour.lit, 0.3)" } body = { colour = @colour.lobby_play_lit } top = { colour = @colour.gleam_lit } }
 	held = { lift = -2 }
-	disabled = { lift = 0 lamp = { colour = "alpha(@colour.lit, 0)" } body = { colour = "#0F1012FA" } foot = { colour = "alpha(@colour.lit, 0.2)" } }
-	when = { fact = { leaving = yes } lift = -2 lamp = { blur = 60 spread = 12 colour = "alpha(@colour.lit, 0.85)" } body = { colour = "#3D1410" } }
+	disabled = { lift = 0 lamp = { colour = "alpha(@colour.lit, 0)" } body = { colour = @colour.lobby_play_off } foot = { colour = "alpha(@colour.lit, 0.2)" } }
+	when = { fact = { leaving = yes } lift = -2 lamp = { blur = 60 spread = 12 colour = "alpha(@colour.lit, 0.85)" } body = { colour = @colour.lobby_play_set } }
 	transition = { approach = 7 }
 }
 style = {
@@ -176,13 +176,13 @@ style = {
 	text = { as = @text.title size = @number.lobby_play spacing = 18 colour = @colour.white align = centre valign = centre codes = strip fit = shrink least = 30 lines = 1 }
 	hover = { lift = 3 }
 	held = { lift = -2 }
-	disabled = { lift = 0 text = { colour = "#060608F7" } }
+	disabled = { lift = 0 text = { colour = @colour.lobby_word_off } }
 	when = { fact = { leaving = yes } lift = -2 }
 	transition = { approach = 7 }
 }
 # The lamp under PLAY breathes; the light on the lower edge of the word cut into the dark plate.
 style = { name = "lobby_breath" shape = { cut = { lower_right = 14 } } layers = { lamp = { kind = shadow blur = 40 spread = 4 colour = "alpha(@colour.lit, 0.12)" } } }
-style = { name = "lobby_cut_word" text = { as = @text.title size = @number.lobby_play spacing = 18 colour = "#FFFFFF21" align = centre valign = centre codes = strip fit = shrink least = 30 lines = 1 } }
+style = { name = "lobby_cut_word" text = { as = @text.title size = @number.lobby_play spacing = 18 colour = @colour.gleam_ring align = centre valign = centre codes = strip fit = shrink least = 30 lines = 1 } }
 
 # A major nation: a plate with its flag in a well at its head and its tag under it, dulled by the smoke; under the pointer it lifts, the
 # chosen one's flag waves and its foot is lit.
@@ -193,36 +193,36 @@ style = {
 	text = { as = @text.title size = 19 spacing = 2 colour = @colour.rest align = centre valign = bottom fit = shrink least = 12 lines = 1 }
 	layers = {
 		light = { kind = shadow blur = 20 spread = 2 colour = "alpha(@colour.lit, 0)" }
-		under = { kind = shadow offset = { 0 4 } colour = "#00000080" }
-		body  = { kind = fill colour = "#111113F7" }
-		top   = { kind = line side = top width = 1 colour = "#FFFFFF12" }
-		well  = { kind = bar side = top width = "@size.major_h - 32" inset = 3 ends = 3 colour = "#030303F2" }
+		under = { kind = shadow offset = { 0 4 } colour = @colour.shade }
+		body  = { kind = fill colour = @colour.lobby_major }
+		top   = { kind = line side = top width = 1 colour = @colour.hairline }
+		well  = { kind = bar side = top width = "@size.major_h - 32" inset = 3 ends = 3 colour = @colour.lobby_major_well }
 		flag  = { kind = picture source = own fit = stretch pad = { 5 5 31 5 } material = wave flutter = 0 dull = 1 }
 		foot  = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.15)" }
 	}
-	hover = { lift = 3 light = { colour = "alpha(@colour.lit, 0.24)" } body = { colour = "#1F1716FA" } flag = { dull = 0 } foot = { colour = "alpha(@colour.lit, 0.85)" } text = { colour = @colour.white } }
-	chosen = { light = { colour = "alpha(@colour.lit, 0.16)" } body = { colour = "#1C1210FA" } flag = { flutter = 1.6 dull = 0 } foot = { width = 2 colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
+	hover = { lift = 3 light = { colour = "alpha(@colour.lit, 0.24)" } body = { colour = @colour.lobby_major_lit } flag = { dull = 0 } foot = { colour = "alpha(@colour.lit, 0.85)" } text = { colour = @colour.white } }
+	chosen = { light = { colour = "alpha(@colour.lit, 0.16)" } body = { colour = @colour.lobby_major_chosen } flag = { flutter = 1.6 dull = 0 } foot = { width = 2 colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
 	transition = @motion.state
 }
 
 style = { name = "lobby_flag" layers = { flag = { kind = picture source = own fit = stretch material = wave flutter = 1.6 dull = 0 } } }
-style = { name = "lobby_staff" layers = { body = { kind = fill colour = "#333030" } } }
-style = { name = "lobby_staff_top" layers = { body = { kind = fill colour = "#806B4D" } } }
+style = { name = "lobby_staff" layers = { body = { kind = fill colour = @colour.staff } } }
+style = { name = "lobby_staff_top" layers = { body = { kind = fill colour = @colour.staff_top } } }
 
 # A save being read: the map veiled, a plate over it.
-style = { name = "lobby_shade" layers = { body = { kind = fill colour = "#00000380" } } }
+style = { name = "lobby_shade" layers = { body = { kind = fill colour = @colour.lobby_shade } } }
 style = {
 	name = "lobby_reading"
 	layers = {
-		under = { kind = shadow blur = 24 spread = 6 colour = "#00000080" }
-		body  = { kind = fill colour = "#101012F5" }
+		under = { kind = shadow blur = 24 spread = 6 colour = @colour.shade }
+		body  = { kind = fill colour = @colour.panel }
 		top   = { kind = line side = top width = 2 colour = @colour.accent }
 	}
 }
-style = { name = "lobby_blocks" layers = { body = { kind = fill material = bi_running_blocks colour = "#292A2E" } } }
+style = { name = "lobby_blocks" layers = { body = { kind = fill material = bi_running_blocks colour = @colour.iron_block } } }
 
 # The lightning's glare over everything.
-style = { name = "lobby_strike" layers = { glare = { kind = fill colour = "#C7D6FF" blend = add alpha = 0 } } }
+style = { name = "lobby_strike" layers = { glare = { kind = fill colour = @colour.lightning blend = add alpha = 0 } } }
 
 # ---- what its parts share --------------------------------------------------------------------------------------------
 
@@ -579,18 +579,18 @@ style = {
 	name = "lobby_drawer"
 	shape = { cut = { upper_left = 16 lower_left = 16 } }
 	layers = {
-		under = { kind = shadow offset = { -4 6 } blur = 24 colour = "#000000A6" }
+		under = { kind = shadow offset = { -4 6 } blur = 24 colour = @colour.shade_page }
 		body  = { kind = fill material = brushed colour = @colour.page }
 	}
 }
 style = {
 	name = "lobby_choice"
 	layers = {
-		body = { kind = fill colour = "#00000000" }
-		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF0F" }
+		body = { kind = fill colour = @colour.clear }
+		foot = { kind = line side = bottom width = 1 colour = @colour.gleam_top }
 		mark = { kind = bar side = left width = 2 inset = 0 ends = 0 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover = { body = { colour = "#1F1716B3" } mark = { colour = @colour.lit } }
+	hover = { body = { colour = @colour.lobby_choice_lit } mark = { colour = @colour.lit } }
 	transition = @motion.state
 }
 style = {

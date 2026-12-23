@@ -30,8 +30,8 @@ style = {
 style = { name = "part_key_on" parent = "part_key" text = { colour = @colour.white } layers = { foot = { colour = @colour.lit } } hover = { foot = { colour = @colour.lit } } }
 
 style = { name = "press_key" parent = "key_small" pad = { 0 10 } sound = { press = "click" } }
-style = { name = "press_key_on" parent = "press_key" layers = { body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } } text = { colour = @colour.white } hover = { body = { colour = "#3A1814FA" } } }
-style = { name = "press_key_off" parent = "press_key" layers = { body = { colour = @colour.key_off } foot = { colour = "#FFFFFF0A" } } text = { colour = @colour.off } }
+style = { name = "press_key_on" parent = "press_key" layers = { body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } } text = { colour = @colour.white } hover = { body = { colour = @colour.key_lit_hover } } }
+style = { name = "press_key_off" parent = "press_key" layers = { body = { colour = @colour.key_off } foot = { colour = @colour.gleam_line } } text = { colour = @colour.off } }
 
 style = { name = "help_key" parent = "press_key" pad = { 0 22 } }
 style = { name = "help_key_on" parent = "press_key_on" pad = { 0 22 } }
@@ -39,8 +39,8 @@ style = { name = "step_key" parent = "press_key" pad = 0 text = { size = 16 } }
 style = { name = "step_key_off" parent = "press_key_off" pad = 0 text = { size = 16 } }
 
 # A row's switch: what is pressed is the words with it.
-style = { name = "press_area" layers = { body = { kind = fill colour = "#00000000" } } sound = { press = "click" } }
-style = { name = "switch_on" parent = "switch" layers = { track = { colour = "#330D0AF2" } knob = { side = right colour = @colour.lit } } }
+style = { name = "press_area" layers = { body = { kind = fill colour = @colour.clear } } sound = { press = "click" } }
+style = { name = "switch_on" parent = "switch" layers = { track = { colour = @colour.switch_on } knob = { side = right colour = @colour.lit } } }
 style = { name = "switch_word" text = { as = @text.chip spacing = 1 colour = @colour.dim lines = 1 fit = shrink least = 7 } hover = { text = { colour = @colour.white } } transition = @motion.state }
 style = { name = "switch_word_on" parent = "switch_word" text = { colour = @colour.white } }
 
@@ -49,27 +49,27 @@ style = {
 	name = "focus_tile"
 	parent = "key"
 	shape = { cut = { lower_right = 6 } }
-	layers = { body = { colour = "#131416F2" } }
-	hover = { lift = 2 body = { colour = "#261A17FA" } }
+	layers = { body = { colour = @colour.focus_tile } }
+	hover = { lift = 2 body = { colour = @colour.key_hover } }
 	sound = { press = "click" }
 }
-style = { name = "focus_tile_on" parent = "focus_tile" layers = { body = { colour = "#2B1311FA" } foot = { colour = "alpha(@colour.lit, 0.95)" } } hover = { body = { colour = "#33191AFA" } } }
+style = { name = "focus_tile_on" parent = "focus_tile" layers = { body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.95)" } } hover = { body = { colour = @colour.focus_tile_on_lit } } }
 style = { name = "focus_sign" layers = { sign = { kind = picture file = "gfx/openhoi/signs/hud/focus_[data.none].png" fit = scale_down tint = @colour.rest } } hover = { sign = { tint = @colour.white } } transition = @motion.state }
 style = { name = "tier_mark" layers = { body = { kind = fill colour = "alpha(@colour.white, 0.5)" } } }
 
 style = { name = "chip_ice" parent = "key" pad = { 0 10 } layers = { mark = { kind = bar side = left width = 2 inset = 0 ends = 4 colour = "alpha(@colour.away, 0.7)" } } hover = { mark = { colour = @colour.away } } sound = { press = "message" } }
 
-style = { name = "alternate" layers = { body = { kind = fill colour = "#FFFFFF05" } } }
+style = { name = "alternate" layers = { body = { kind = fill colour = @colour.gleam_band } } }
 style = { name = "warn_mark" layers = { body = { kind = fill colour = @colour.lit } } }
-style = { name = "topic_frame" layers = { under = { kind = shadow offset = { 0 4 } blur = 3 colour = "#00000073" } edge = { kind = line side = all width = 1 colour = "#FFFFFF14" } } }
+style = { name = "topic_frame" layers = { under = { kind = shadow offset = { 0 4 } blur = 3 colour = @colour.shade_card } edge = { kind = line side = all width = 1 colour = @colour.hairline } } }
 
 style = {
 	name = "topic_row"
 	parent = "row_strip"
-	layers = { under = { colour = "#FFFFFF08" } }
+	layers = { under = { colour = @colour.gleam_line } }
 	sound = { press = "click" }
 }
-style = { name = "topic_row_on" parent = "topic_row" layers = { warm = { colour = "#2B13118C" } mark = { colour = @colour.lit width = 3 inset = 0 } } }
+style = { name = "topic_row_on" parent = "topic_row" layers = { warm = { colour = @colour.topic_row_chosen } mark = { colour = @colour.lit width = 3 inset = 0 } } }
 
 # ---- what they share -------------------------------------------------------------------------------------------------
 
@@ -101,7 +101,7 @@ template = {
 		}
 		free = { width = fill  height = 12
 			column = { style = slider_track  left = 0  right = 0  top = 3  height = 6
-				meter = { value = "[item.share]" colours = { "alpha(@colour.rest, 0.85)" "#00000000" } width = fill height = fill when = { data = "item.active" colours = { "alpha(@colour.warn, 0.85)" "#00000000" } } } }
+				meter = { value = "[item.share]" colours = { "alpha(@colour.rest, 0.85)" @colour.clear } width = fill height = fill when = { data = "item.active" colours = { "alpha(@colour.warn, 0.85)" @colour.clear } } } }
 			# The tiers' days - 90, 360, 720 - on the way to the last of them.
 			rule = { style = tier_mark left = "12.5%" top = 0 width = 1 height = 12 }
 			rule = { style = tier_mark left = "50%" top = 0 width = 1 height = 12 }
@@ -161,9 +161,9 @@ window = {
 								label = { text = "x2" as = @text.chip colour = @colour.lit lines = 1 when = { data = "item.doubled" } }
 								label = { text = "[item.figure]" as = @text.small_figure size = 11 lines = 1 when = { data = "item.near" colour = @colour.white } }
 							}
-							meter = { value = "[item.share]" colours = { @colour.warn "#0000008C" } width = fill height = 3
-								when = { data = "item.near" colours = { @colour.good "#0000008C" } }
-								when = { data = "item.doubled" colours = { @colour.lit "#0000008C" } } }
+							meter = { value = "[item.share]" colours = { @colour.warn @colour.shade_lip } width = fill height = 3
+								when = { data = "item.near" colours = { @colour.good @colour.shade_lip } }
+								when = { data = "item.doubled" colours = { @colour.lit @colour.shade_lip } } }
 						}
 					}
 				}

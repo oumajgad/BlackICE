@@ -7,6 +7,7 @@ blend mix;
 param float cut = 12.0;                    // its two cut corners, as its style has them
 param color red = #B8170FFF;
 param color lamp = #F21F12FF;
+param color run_out = #DB261AFF;          // the hairline that runs out along its top
 
 vec4 surface() {
 	float lit = max(hover, focus);
@@ -33,7 +34,7 @@ vec4 surface() {
 	}
 	float run = (size.x - cut - 6.0) * lit;
 	if (at.y >= 1.0 && at.y < 2.2 && at.x > cut && at.x < cut + run) {
-		c = mix(c, vec3(0.86, 0.15, 0.1), 0.95 * (1.0 - (at.x - cut) / max(size.x - cut, 1.0)));
+		c = mix(c, run_out.rgb, 0.95 * (1.0 - (at.x - cut) / max(size.x - cut, 1.0)));
 		a = 1.0;
 	}
 	return vec4(c, a * base.a);

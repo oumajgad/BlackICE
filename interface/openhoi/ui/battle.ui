@@ -10,8 +10,8 @@
 style = {
 	name = "side_bar"
 	shape = { cut = { lower_right = 5 } }
-	layers = { body = { kind = fill colour = "#2F1508F2" } foot = { kind = line side = bottom width = 2 colour = @colour.attacker } }
-	when = { fact = { side = defender } body = { colour = "#162413F2" } foot = { colour = @colour.defender } }
+	layers = { body = { kind = fill colour = @colour.attacker_plate } foot = { kind = line side = bottom width = 2 colour = @colour.attacker } }
+	when = { fact = { side = defender } body = { colour = @colour.defender_plate } foot = { colour = @colour.defender } }
 }
 style = { name = "side_mark" layers = { body = { kind = fill colour = @colour.attacker } } when = { fact = { side = defender } body = { colour = @colour.defender } } }
 
@@ -19,7 +19,7 @@ style = { name = "battle_divide" layers = { body = { kind = fill colour = "alpha
 style = {
 	name = "width_ring"
 	shape = { round = 31 }
-	layers = { ring = { kind = shadow spread = 1 colour = @colour.lit } body = { kind = fill colour = "#08080AF7" } }
+	layers = { ring = { kind = shadow spread = 1 colour = @colour.lit } body = { kind = fill colour = @colour.width_ring } }
 }
 
 style = {
@@ -118,8 +118,8 @@ template = {
 template = {
 	name = "unit_bars"
 	row = { height = fill  gap = 3
-		icon = { name = "str_bar" as = meter axis = up width = 5 height = fill colours = { @colour.good "#000000B3" } }
-		icon = { name = "org_bar" as = meter axis = up width = 5 height = fill colours = { @colour.warn "#000000B3" } keeps_room = yes }
+		icon = { name = "str_bar" as = meter axis = up width = 5 height = fill colours = { @colour.good @colour.shade_deep } }
+		icon = { name = "org_bar" as = meter axis = up width = 5 height = fill colours = { @colour.warn @colour.shade_deep } keeps_room = yes }
 	}
 }
 
@@ -138,7 +138,7 @@ window = {
 			text = { name = "label_battlename" draw = face as = @text.head size = 26 width = fill align = centre fit = shrink least = 14 lines = 1 }
 			button = { name = "closebutton" style = key_close width = 36 height = 32 }
 		}
-		icon = { name = "combat_progress" as = meter tip = @colour.white width = fill height = 9 margin = { 0 14 } colours = { "#CA5B22" "#497440" } }
+		icon = { name = "combat_progress" as = meter tip = @colour.white width = fill height = 9 margin = { 0 14 } colours = { @colour.combat_theirs @colour.combat_ours } }
 		stack = { width = fill  height = fill
 			# What stands between the columns and over them.
 			column = { width = fill  height = fill  align = centre  margin = { 7 0 0 0 }

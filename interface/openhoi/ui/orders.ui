@@ -31,27 +31,27 @@ style = {
 	shape = { cut = { upper_right = 24 } }
 	layers = { top = { kind = line side = top width = 2 colour = "alpha(@colour.accent, 0.55)" } }
 }
-style = { name = "order_head" layers = { under = { kind = line side = bottom width = 1 colour = "#FFFFFF0F" } } }
-style = { name = "grip_line" layers = { body = { kind = fill colour = "#FFFFFF1F" } } }
+style = { name = "order_head" layers = { under = { kind = line side = bottom width = 1 colour = @colour.gleam_top } } }
+style = { name = "grip_line" layers = { body = { kind = fill colour = @colour.gleam_ring } } }
 
 # A mission: a key as wide as the list, lit with a red edge while it is the one chosen, dark where it cannot be given.
 style = {
 	name = "mission_row"
 	shape = { cut = { lower_right = 7 } }
 	layers = {
-		body = { kind = fill colour = "#0F1012E6" }
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF0D" }
+		body = { kind = fill colour = @colour.mission_row }
+		top  = { kind = line side = top width = 1 colour = @colour.faint }
 		mark = { kind = bar side = left width = 3 inset = 0 ends = 6 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover = { body = { colour = "#261715F5" } top = { colour = "#FFFFFF1A" } mark = { colour = @colour.lit } }
-	checked = { body = { colour = "#310F0DF7" } mark = { colour = @colour.lit } }
-	disabled = { body = { colour = "#0B0B0DE6" } mark = { colour = "#FFFFFF0F" } }
+	hover = { body = { colour = @colour.mission_row_lit } top = { colour = @colour.gleam_edge } mark = { colour = @colour.lit } }
+	checked = { body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } }
+	disabled = { body = { colour = @colour.mission_row_off } mark = { colour = @colour.gleam_top } }
 	transition = @motion.state
 }
 style = {
 	name = "mission_well"
 	shape = { cut = { lower_right = 4 } }
-	layers = { body = { kind = fill colour = @colour.slot } top = { kind = line side = top width = 1 colour = "#00000099" } }
+	layers = { body = { kind = fill colour = @colour.slot } top = { kind = line side = top width = 1 colour = @colour.shade_groove } }
 }
 style = {
 	name = "mission_sign"
@@ -80,12 +80,12 @@ style = {
 	name = "mission_tick"
 	layers = {
 		body = { kind = fill colour = "alpha(@colour.lit, 0)" }
-		edge = { kind = line side = all width = 1 colour = "#FFFFFF1A" }
+		edge = { kind = line side = all width = 1 colour = @colour.gleam_edge }
 		sign = { kind = picture file = "gfx/openhoi/signs/tick_box.png" fit = scale_down tint = "alpha(@colour.white, 0)" }
 	}
-	hover = { edge = { colour = "#FFFFFF59" } }
+	hover = { edge = { colour = @colour.gleam_tick } }
 	checked = { body = { colour = @colour.lit } edge = { colour = @colour.lit } sign = { tint = @colour.white } }
-	disabled = { edge = { colour = "#FFFFFF00" } sign = { file = "gfx/openhoi/signs/close.png" tint = "#FFFFFF24" } }
+	disabled = { edge = { colour = @colour.gleam_off } sign = { file = "gfx/openhoi/signs/close.png" tint = @colour.gleam_lit } }
 	transition = @motion.state
 }
 
@@ -96,14 +96,14 @@ style = {
 	shape = { cut = { lower_right = 7 } }
 	text = { as = @text.act size = @number.order_accept spacing = 3 colour = @colour.white least = 13 }
 	layers = {
-		under = { offset = { 0 3 } blur = 2 colour = "#00000073" }
-		body = { colour = "#700D0AFA" }
-		top = { colour = "#FF8C734D" }
-		foot = { colour = "#00000000" }
+		under = { offset = { 0 3 } blur = 2 colour = @colour.shade_card }
+		body = { colour = @colour.order }
+		top = { colour = @colour.order_top }
+		foot = { colour = @colour.clear }
 	}
-	hover = { lift = 2 under = { blur = 9 colour = "alpha(@colour.lit, 0.3)" } body = { colour = "#AD1710" } top = { colour = "#FF8C73B3" } }
-	disabled = { under = { colour = "#00000073" } body = { colour = "#121214F2" } top = { colour = "#FFFFFF0D" } text = { colour = @colour.off } }
-	when = { fact = { accepted = yes } body = { colour = "#D12015" } }
+	hover = { lift = 2 under = { blur = 9 colour = "alpha(@colour.lit, 0.3)" } body = { colour = @colour.order_lit } top = { colour = @colour.order_top_lit } }
+	disabled = { under = { colour = @colour.shade_card } body = { colour = @colour.key_dead } top = { colour = @colour.faint } text = { colour = @colour.off } }
+	when = { fact = { accepted = yes } body = { colour = @colour.order_given } }
 }
 
 # A switch the whole row wide, its knob at the side it is set to; its words over it.
@@ -111,17 +111,17 @@ style = {
 	name = "switch_row"
 	shape = { cut = { lower_right = 5 } }
 	layers = {
-		body  = { kind = fill colour = "#0D0D0F00" }
-		track = { kind = bar side = left width = 40 inset = 8 ends = 5 colour = "#030304F2" }
+		body  = { kind = fill colour = "alpha(@colour.strip, 0)" }
+		track = { kind = bar side = left width = 40 inset = 8 ends = 5 colour = @colour.slot }
 		knob  = { kind = bar side = left width = 16 inset = 10 ends = 7 colour = @colour.off }
 	}
-	hover = { body = { colour = "#1C1512CC" } knob = { colour = "mix(@colour.off, @colour.white, 0.3)" } }
-	checked = { track = { colour = "#330D0AF2" } knob = { inset = 30 colour = @colour.lit } }
+	hover = { body = { colour = @colour.switch_row_lit } knob = { colour = "mix(@colour.off, @colour.white, 0.3)" } }
+	checked = { track = { colour = @colour.switch_on } knob = { inset = 30 colour = @colour.lit } }
 	transition = @motion.state
 }
 style = { name = "switch_words" text = { as = @text.nation fit = shrink least = 11 lines = 1 } hover = { text = { colour = @colour.white } } checked = { text = { colour = @colour.white } } transition = @motion.state }
 
-style = { name = "step_pip" layers = { body = { kind = fill colour = "#FFFFFF1A" } } transition = @motion.pip }
+style = { name = "step_pip" layers = { body = { kind = fill colour = @colour.gleam_edge } } transition = @motion.pip }
 style = { name = "step_pip_lit" parent = "step_pip" layers = { body = { colour = @colour.lit } } }
 
 # A shape of an air mission's area: its sign over its word, lit while it is the one.
@@ -146,11 +146,11 @@ style = {
 style = {
 	name = "day_sign"
 	layers = { sign = { kind = picture file = "gfx/openhoi/signs/order/day.png" fit = none tint = @colour.warn } }
-	when = { frame = 2 sign = { file = "gfx/openhoi/signs/order/night.png" tint = "#B8C7E6" } }
+	when = { frame = 2 sign = { file = "gfx/openhoi/signs/order/night.png" tint = @colour.moon } }
 }
 
 # A date's figures, each in its column between its two keys; dark while the date is not asked for.
-style = { name = "date_well" layers = { body = { kind = fill colour = "#030304F2" } edge = { kind = line side = right width = 1 colour = "#FFFFFF0F" } } }
+style = { name = "date_well" layers = { body = { kind = fill colour = @colour.slot } edge = { kind = line side = right width = 1 colour = @colour.gleam_top } } }
 style = { name = "date_word" text = { as = @text.kicker size = 8 align = centre lines = 1 fit = shrink least = 6 } disabled = { text = { colour = @colour.off } } when = { fact = { stands_at = land_mission_timewidget_start } text = { size = 11 spacing = 2 } } }
 style = { name = "date_figure" text = { as = @text.stock size = 17 case = upper align = centre lines = 1 fit = shrink least = 10 } disabled = { text = { colour = @colour.off } } when = { fact = { stands_at = land_mission_timewidget_start } text = { size = 25 } } }
 style = { name = "date_up" parent = "key" pad = 0 layers = { sign = { kind = picture file = "gfx/openhoi/signs/one_up.png" fit = scale_down tint = @colour.rest } } hover = { sign = { tint = @colour.white } } disabled = { sign = { tint = @colour.off } } }
@@ -430,6 +430,6 @@ window = {
 			use = { template = date_column part = day word = "OPENHOI_ORD_DAY" nth = 3 }
 			use = { template = date_column part = hour word = "OPENHOI_ORD_HOUR" nth = 4 }
 		}
-		text = { name = "date" draw = face as = @text.small colour = "#00000000" width = fill height = 18 fit = clip lines = 1 hit = none }
+		text = { name = "date" draw = face as = @text.small colour = @colour.clear width = fill height = 18 fit = clip lines = 1 hit = none }
 	}
 }
