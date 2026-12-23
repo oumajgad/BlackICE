@@ -1197,9 +1197,14 @@ function P.ForeignMinister_CallAlly(voForeignMinisterData)
 	if voForeignMinisterData.FactionName ~= "axis" then
 		return true
 	end
-	local loMonth = CCurrentGameState.GetCurrentDate():GetMonthOfYear()
+	-- From 1941 on the allies are only called once the Axis holds Belgrade: Yugoslavia had just sided with the Allies, and
+	-- the Balkan countries that helped against it are then drawn into the war. War with the Soviets or the USA calls them anyway
 	local loYear = CCurrentGameState.GetCurrentDate():GetYear()
-	if not (loMonth < 6 and loYear == 1941) or loYear > 1941 then
+	local loBelgradeFaction = CCurrentGameState.GetProvince(3912):GetController():GetCountry():GetFaction() -- Beograd
+	if loYear < 1941
+	or loBelgradeFaction == voForeignMinisterData.Faction
+	or voForeignMinisterData.ministerCountry:GetRelation(CCountryDataBase.GetTag("SOV")):HasWar()
+	or voForeignMinisterData.ministerCountry:GetRelation(CCountryDataBase.GetTag("USA")):HasWar() then
 		-- Get a list of all your allies
 		local laAllies = {}
 		for loAllyTag in voForeignMinisterData.ministerCountry:GetAllies() do

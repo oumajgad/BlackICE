@@ -88,7 +88,7 @@ yugoslav_campaign = {
 	from_allies = yes
 	trigger = {
 		tag = GER
-		date = 1941.2.10
+		date = 1941.1.1
 		NOT = { date = 1941.5.15 }
 		exists = YUG
 		NOT = { YUG = { faction = axis } }
@@ -96,4 +96,19 @@ yugoslav_campaign = {
 		NOT = { war_with = SOV }
 	}
 	min_divisions = 40
+}
+
+# Barbarossa: the attack on the Soviet Union.
+barbarossa = {
+	facing = SOV
+	from_allies = yes
+	trigger = {
+		tag = GER
+		date = 1941.5.1
+		NOT = { war_with = SOV }
+		NOT = { year = 1942 }  # to catch any postwar cases
+		exists = SOV
+		3912 = { controller = { faction = axis } }	# Beograd
+	}
+	min_divisions = 120
 }
