@@ -7,17 +7,18 @@
 material = {
 	name = "bi_slab"
 	shader = "interface/openhoi/ui/shaders/slab.shade"
-	fallback = "#101012ED"
+	params = { line = "alpha(@colour.accent, 0.902)" fire = @colour.fire }
+	fallback = @colour.slab
 }
 
 masks = { "gfx/openhoi/signs/step_left.png" "gfx/openhoi/signs/step_right.png" }
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
-style = { name = "menu_slab" layers = { body = { kind = fill material = bi_slab colour = "#101012ED" } } }
+style = { name = "menu_slab" layers = { body = { kind = fill material = bi_slab colour = @colour.slab } } }
 
 # What is behind, darker still towards the slab.
-style = { name = "menu_shade" layers = { body = { kind = fill gradient = { from = "#000000B0" to = "#00000000" angle = 90 } } } }
+style = { name = "menu_shade" layers = { body = { kind = fill gradient = { from = @colour.shade_deep to = @colour.clear angle = 90 } } } }
 
 # A tab: a word, a red bar drawn out under the one shown.
 style = {
@@ -34,12 +35,12 @@ style = {
 style = {
 	name = "option_strip"
 	layers = {
-		body = { kind = fill colour = "#05050680" }
-		top  = { kind = line side = top width = 1 colour = "#00000080" }
-		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF09" }
+		body = { kind = fill colour = @colour.option_strip }
+		top  = { kind = line side = top width = 1 colour = @colour.shade }
+		foot = { kind = line side = bottom width = 1 colour = @colour.gleam_line }
 		mark = { kind = bar side = left width = 3 inset = 0 ends = 0 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover = { body = { colour = "#130B0A9E" } foot = { colour = "#FFFFFF16" } mark = { colour = @colour.lit } }
+	hover = { body = { colour = @colour.option_strip_lit } foot = { colour = @colour.hairline } mark = { colour = @colour.lit } }
 	transition = @motion.state
 }
 style = {
@@ -51,18 +52,18 @@ style = {
 style = { name = "option_value" text = { as = @text.setting colour = @colour.white align = centre fit = shrink least = 12 lines = 1 } }
 
 # What is pressed of a row whose face is drawn by others.
-style = { name = "option_press" layers = { body = { kind = fill colour = "#00000000" } } }
+style = { name = "option_press" layers = { body = { kind = fill colour = @colour.clear } } }
 
 # The slot between a stepper's two arrows, and its arrows.
 style = {
 	name = "option_slot"
 	shape = { cut = { lower_right = 6 } }
 	layers = {
-		body = { kind = fill colour = "#030304E6" }
-		top  = { kind = line side = top width = 2 colour = "#00000099" }
-		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF0F" }
+		body = { kind = fill colour = @colour.recess }
+		top  = { kind = line side = top width = 2 colour = @colour.shade_groove }
+		foot = { kind = line side = bottom width = 1 colour = @colour.gleam_top }
 	}
-	hover = { body = { colour = "#0D0909F2" } foot = { colour = "#FFFFFF29" } }
+	hover = { body = { colour = @colour.recess_lit } foot = { colour = @colour.gleam_clear } }
 	transition = @motion.state
 }
 style = {
@@ -83,36 +84,36 @@ style = {
 style = {
 	name = "option_box"
 	layers = {
-		under = { kind = shadow offset = { 0 2 } colour = "#00000066" }
-		body = { kind = fill colour = "#030304F2" }
+		under = { kind = shadow offset = { 0 2 } colour = @colour.shade_drop }
+		body = { kind = fill colour = @colour.slot }
 		edge = { kind = line side = all width = 1 colour = @colour.dim }
 		sign = { kind = picture file = "gfx/openhoi/signs/tick_box.png" fit = scale_down tint = "alpha(@colour.white, 0)" }
 	}
 	hover = { edge = { colour = @colour.lit } }
-	checked = { body = { colour = "#99130EFA" } edge = { colour = "mix(@colour.dim, @colour.lit, 0.7)" } sign = { tint = @colour.white } }
+	checked = { body = { colour = @colour.option_ticked } edge = { colour = "mix(@colour.dim, @colour.lit, 0.7)" } sign = { tint = @colour.white } }
 	disabled = { edge = { colour = @colour.off } }
 	transition = @motion.state
 }
-style = { name = "option_box_on" parent = "option_box" layers = { body = { colour = "#99130EFA" } edge = { colour = "mix(@colour.dim, @colour.lit, 0.7)" } sign = { tint = @colour.white } } }
+style = { name = "option_box_on" parent = "option_box" layers = { body = { colour = @colour.option_ticked } edge = { colour = "mix(@colour.dim, @colour.lit, 0.7)" } sign = { tint = @colour.white } } }
 
 # A slider: its groove, the red of what is set, the iron that is moved.
 style = {
 	name = "option_groove"
 	layers = {
-		body = { kind = fill colour = "#020203F2" }
-		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF12" }
+		body = { kind = fill colour = @colour.groove_deep }
+		foot = { kind = line side = bottom width = 1 colour = @colour.hairline }
 	}
 }
 style = { name = "option_fill" layers = { body = { kind = fill colour = @colour.accent } } hover = { body = { colour = @colour.lit } } disabled = { body = { colour = @colour.off } } transition = @motion.state }
 style = {
 	name = "option_thumb"
 	layers = {
-		under = { kind = shadow offset = { 1 3 } colour = "#00000080" }
-		body = { kind = fill colour = "#29292B" }
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF33" }
+		under = { kind = shadow offset = { 1 3 } colour = @colour.shade }
+		body = { kind = fill colour = @colour.iron_block }
+		top  = { kind = line side = top width = 1 colour = @colour.gleam_strong }
 		foot = { kind = line side = bottom width = 2 colour = @colour.lit }
 	}
-	hover = { lift = 2 body = { colour = "#423633" } top = { colour = "#FFFFFF66" } }
+	hover = { lift = 2 body = { colour = @colour.option_thumb_lit } top = { colour = @colour.gleam_full } }
 	held = { lift = 3 }
 	disabled = { foot = { colour = @colour.off } }
 	transition = @motion.state
@@ -123,11 +124,11 @@ style = {
 	name = "option_field"
 	shape = { cut = { lower_right = 6 } }
 	layers = {
-		body = { kind = fill colour = "#030304E6" }
-		top  = { kind = line side = top width = 2 colour = "#00000099" }
+		body = { kind = fill colour = @colour.recess }
+		top  = { kind = line side = top width = 2 colour = @colour.shade_groove }
 		mark = { kind = bar side = left width = 3 inset = 0 ends = 0 colour = @colour.accent }
 	}
-	hover = { body = { colour = "#0D0909F2" } mark = { colour = @colour.lit } }
+	hover = { body = { colour = @colour.recess_lit } mark = { colour = @colour.lit } }
 	transition = @motion.state
 }
 
@@ -138,14 +139,14 @@ style = {
 	text = { as = @text.title size = @number.opt_apply spacing = 3 case = upper colour = @colour.white align = centre fit = shrink least = 14 }
 	pad = { 0 15 }
 	layers = {
-		under = { kind = shadow offset = { 0 3 } blur = 2 colour = "#00000073" }
-		body = { kind = fill colour = "#700D0AFA" }
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF12" }
-		foot = { kind = line side = bottom width = 1 colour = "#FF80664D" }
+		under = { kind = shadow offset = { 0 3 } blur = 2 colour = @colour.shade_card }
+		body = { kind = fill colour = @colour.order }
+		top  = { kind = line side = top width = 1 colour = @colour.hairline }
+		foot = { kind = line side = bottom width = 1 colour = @colour.apply_foot }
 	}
-	hover = { lift = 2 under = { blur = 10 colour = "alpha(@colour.lit, 0.24)" } body = { colour = "#A8160F" } top = { colour = "#FFFFFF24" } foot = { colour = "#FF8066B3" } }
+	hover = { lift = 2 under = { blur = 10 colour = "alpha(@colour.lit, 0.24)" } body = { colour = @colour.menu_apply_lit } top = { colour = @colour.gleam_lit } foot = { colour = @colour.apply_foot_lit } }
 	held = { lift = -1 }
-	disabled = { under = { colour = "#00000073" } body = { colour = "#131316F7" } foot = { colour = "#FFFFFF0A" } text = { colour = @colour.off } }
+	disabled = { under = { colour = @colour.shade_card } body = { colour = @colour.menu_apply_off } foot = { colour = @colour.gleam_line } text = { colour = @colour.off } }
 	transition = @motion.state
 }
 style = {
@@ -157,7 +158,7 @@ style = {
 }
 style = {
 	name = "menu_tag"
-	layers = { body = { kind = fill colour = "#030304E6" } edge = { kind = line side = all width = 1 colour = @colour.dim } }
+	layers = { body = { kind = fill colour = @colour.recess } edge = { kind = line side = all width = 1 colour = @colour.dim } }
 	hover = { edge = { colour = @colour.lit } }
 	transition = @motion.state
 }

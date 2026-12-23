@@ -15,27 +15,27 @@ style = {
 		way  = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 0.96 0.5 } tint = @colour.rest }
 	}
 	hover = { way = { tint = @colour.lit } }
-	disabled = { way = { tint = "#00000000" } }
+	disabled = { way = { tint = @colour.clear } }
 }
 
 # The words on such a row, lit as it is.
 style = { name = "row_kicker" text = { as = @text.kicker spacing = @number.head_spacing } hover = { text = { colour = @colour.rest } } transition = @motion.state }
-style = { name = "row_words" text = { as = @text.nation colour = @colour.white } hover = { text = { colour = "#FFEBE0" } } transition = @motion.state }
+style = { name = "row_words" text = { as = @text.nation colour = @colour.white } hover = { text = { colour = @colour.row_words_lit } } transition = @motion.state }
 
 # A minister's card, all of it a key: his party's colour down its left.
 style = {
 	name = "minister_card"
 	parent = "card_key"
 	shape = { cut = { lower_right = 10 } }
-	text = { as = @text.chip colour = "#00000000" }
+	text = { as = @text.chip colour = @colour.clear }
 	layers = { body = { colour = @colour.tile } mark = { kind = none } }
 	hover = { mark = { kind = none } }
-	disabled = { body = { colour = @colour.tile } edge = { colour = "#FFFFFF14" } mark = { kind = none } }
+	disabled = { body = { colour = @colour.tile } edge = { colour = @colour.hairline } mark = { kind = none } }
 }
 
 style = { name = "stripe_ground" layers = { body = { kind = fill colour = @colour.off } } }
-style = { name = "party_colour" layers = { body = { kind = fill colour = "#00000000" } } }
-style = { name = "party_shine" layers = { body = { kind = fill gradient = { from = "#00000000" to = "#00000000" angle = 90 } alpha = 0.06 } } }
+style = { name = "party_colour" layers = { body = { kind = fill colour = @colour.clear } } }
+style = { name = "party_shine" layers = { body = { kind = fill gradient = { from = @colour.clear to = @colour.clear angle = 90 } alpha = 0.06 } } }
 
 # A key in a section's head.
 style = { name = "key_head" parent = "key" pad = { 0 6 } }
@@ -46,7 +46,7 @@ style = {
 	shape = { cut = { lower_right = 8 } }
 	layers = {
 		body = { kind = fill colour = @colour.tile }
-		mark = { kind = bar side = left width = 4 inset = 0 colour = "#FFFFFF14" }
+		mark = { kind = bar side = left width = 4 inset = 0 colour = @colour.hairline }
 	}
 	hover = { body = { colour = @colour.card_lit } }
 	disabled = { body = { colour = @colour.tile } }
@@ -60,14 +60,14 @@ style = { name = "tag" layers = { body = { kind = fill colour = "alpha(@colour.l
 style = {
 	name = "party_line"
 	parent = "row_strip"
-	when = { fact = { party_pointed = yes } warm = { colour = "#29120F73" } mark = { colour = @colour.lit } }
+	when = { fact = { party_pointed = yes } warm = { colour = @colour.warm_row } mark = { colour = @colour.lit } }
 }
 
 # The ground the ring lies on.
 style = {
 	name = "ring_ground"
 	shape = { round = "@size.ring / 2" }
-	layers = { body = { kind = shadow spread = 4 colour = "#00000073" } }
+	layers = { body = { kind = shadow spread = 4 colour = @colour.shade_card } }
 }
 
 style = {
@@ -332,7 +332,7 @@ window = {
 					layers = { body = { colour = "[element:legend_color.colour|lift:unseen:0.16]" } } }
 			}
 			rule = { style = party_shine width = 36 height = fill hit = none margin = { 0 -36 0 0 }
-				layers = { body = { gradient = { from = "[element:legend_color.colour|lift:unseen:0.16]" to = "#00000000" angle = 90 } } } }
+				layers = { body = { gradient = { from = "[element:legend_color.colour|lift:unseen:0.16]" to = @colour.clear angle = 90 } } } }
 			column = { width = @size.photo_col  height = fill  pad = { 8 0 6 8 }  gap = 4
 				stack = { style = photo_well  width = fill  height = fill  pad = 2  hit = none
 					icon = { name = "photo" draw = own fit = contain width = fill height = fill hit = none } }
@@ -482,11 +482,11 @@ window = {
 				when = { fact = { party_pointed = yes } colour = @colour.white } }
 		}
 		row = { col = popularity  width = fill  gap = 6  align = centre
-			meter = { value = "[fact.party_share|range:0:100]" colours = { "[element:legend_color.colour|lift:unseen:0.16]" "#0000008C" } width = fill height = 8 }
+			meter = { value = "[fact.party_share|range:0:100]" colours = { "[element:legend_color.colour|lift:unseen:0.16]" @colour.shade_lip } width = fill height = 8 }
 			label = { text = "[fact.party_share]%" as = @text.small_figure width = 38 align = right lines = 1 hit = none }
 		}
 		row = { col = organisation  width = fill  gap = 6  align = centre
-			meter = { value = "[fact.party_organisation|range:0:100]" colours = { "[element:legend_color.colour|lift:unseen:0.16|mix:rest:0.3]" "#0000008C" } width = fill height = 8 }
+			meter = { value = "[fact.party_organisation|range:0:100]" colours = { "[element:legend_color.colour|lift:unseen:0.16|mix:rest:0.3]" @colour.shade_lip } width = fill height = 8 }
 			label = { text = "[fact.party_organisation]%" as = @text.small_figure width = 38 align = right lines = 1 hit = none }
 		}
 	}

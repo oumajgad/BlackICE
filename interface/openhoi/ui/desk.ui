@@ -21,7 +21,7 @@ style = { name = "desk_plate" parent = "hud_plate" shape = { cut = { upper_right
 style = {
 	name = "desk_head"
 	layers = {
-		under = { kind = line side = bottom width = 1 colour = "#FFFFFF0F" }
+		under = { kind = line side = bottom width = 1 colour = @colour.gleam_top }
 		start = { kind = line side = bottom width = 1 length = 58 colour = @colour.accent }
 	}
 }
@@ -29,8 +29,8 @@ style = {
 	name = "desk_well"
 	shape = { cut = { lower_right = 8 } }
 	layers = {
-		body = { kind = fill colour = "#0303048C" }
-		top  = { kind = line side = top width = 2 colour = "#00000099" }
+		body = { kind = fill colour = @colour.desk_well }
+		top  = { kind = line side = top width = 2 colour = @colour.shade_groove }
 	}
 }
 
@@ -68,9 +68,9 @@ style = {
 	name = "tool_plate"
 	shape = { cut = { lower_right = 10 } }
 	layers = {
-		under = { kind = shadow offset = { 3 5 } blur = 8 colour = "#00000080" }
-		body  = { kind = fill colour = "#0E0E10F7" }
-		top   = { kind = line side = top width = 1 colour = "#FFFFFF0F" }
+		under = { kind = shadow offset = { 3 5 } blur = 8 colour = @colour.shade }
+		body  = { kind = fill colour = @colour.tool_plate }
+		top   = { kind = line side = top width = 1 colour = @colour.gleam_top }
 	}
 }
 style = { name = "tool_column" parent = "tool_plate" layers = { mark = { kind = bar side = right width = 2 inset = 0 ends = 10 colour = "alpha(@colour.accent, 0.6)" } } }
@@ -83,9 +83,9 @@ style = {
 	layers = {
 		body = { kind = fill colour = @colour.slot }
 		sign = { kind = picture source = own fit = stretch crop = { 14% 14% 14% 14% } pad = 3 alpha = 0.92 }
-		edge = { kind = line side = all width = 1 colour = "#FFFFFF14" }
+		edge = { kind = line side = all width = 1 colour = @colour.hairline }
 	}
-	hover = { sign = { alpha = 1 } edge = { colour = "#FFFFFF61" } }
+	hover = { sign = { alpha = 1 } edge = { colour = @colour.gleam_frame } }
 	chosen = { edge = { width = 2 colour = @colour.lit } }
 	transition = @motion.state
 }
@@ -94,7 +94,7 @@ style = {
 style = {
 	name = "plan_row"
 	parent = "card_key"
-	checked = { body = { colour = "#2A1311FA" } mark = { colour = @colour.lit } }
+	checked = { body = { colour = @colour.key_lit } mark = { colour = @colour.lit } }
 }
 style = { name = "plan_title" text = { as = @text.nation fit = ellipsis lines = 1 } hover = { text = { colour = @colour.white } } checked = { text = { colour = @colour.white } } transition = @motion.state }
 style = {
@@ -136,18 +136,18 @@ style = {
 	name = "effect_row"
 	shape = { cut = { lower_right = 8 } }
 	layers = {
-		under = { kind = shadow offset = { 0 2 } blur = 3 colour = "#00000073" }
-		body  = { kind = fill colour = "#151518F5" }
-		edge  = { kind = line side = all width = 1 colour = "#FFFFFF14" }
+		under = { kind = shadow offset = { 0 2 } blur = 3 colour = @colour.shade_card }
+		body  = { kind = fill colour = @colour.plate_row }
+		edge  = { kind = line side = all width = 1 colour = @colour.hairline }
 		mark  = { kind = bar side = left width = 3 inset = 0 ends = 8 colour = @colour.lit }
 	}
-	disabled = { body = { colour = "#0C0C0EF0" } edge = { colour = "#FFFFFF0B" } mark = { colour = "#FFFFFF14" } }
+	disabled = { body = { colour = @colour.effect_row_off } edge = { colour = @colour.gleam_line } mark = { colour = @colour.hairline } }
 }
 style = { name = "effect_name" text = { as = @text.nation size = @number.effect_name leading = @number.effect_name_line colour = @colour.white fit = wrap lines = 4 } disabled = { text = { colour = @colour.rest } } }
 style = {
 	name = "effect_well"
 	shape = { cut = { lower_right = 6 } }
-	layers = { body = { kind = fill colour = "#03030499" } top = { kind = line side = top width = 2 colour = "#00000099" } }
+	layers = { body = { kind = fill colour = @colour.effect_well } top = { kind = line side = top width = 2 colour = @colour.shade_groove } }
 }
 style = { name = "effect_bar" layers = { body = { kind = fill colour = @colour.slot } } }
 style = { name = "effect_ask" text = { as = @text.head size = 20 align = centre colour = @colour.rest } hover = { text = { colour = @colour.white } } transition = @motion.state }
@@ -416,7 +416,7 @@ window = {
 						text = { name = "modifier_status" draw = face as = @text.tile width = fill align = centre fit = shrink least = 12 lines = 1 }
 					}
 					stack = { style = effect_bar  width = fill  height = 12  pad = { 2 0 }
-						icon = { name = "modifier_progress" as = meter form = blocks count = 12 gap = 2 width = fill height = fill colours = { "[element:modifier_progress.value|ramp:tally]" "#FFFFFF0F" } }
+						icon = { name = "modifier_progress" as = meter form = blocks count = 12 gap = 2 width = fill height = fill colours = { "[element:modifier_progress.value|ramp:tally]" @colour.gleam_top } }
 					}
 				}
 			}

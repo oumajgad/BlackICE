@@ -12,24 +12,24 @@ style = {
 	pad = { 0 14 0 20 }
 	text = { as = @text.title size = 22 spacing = 2 case = upper colour = @colour.rest align = left fit = shrink least = 13 lines = 1 }
 	layers = {
-		under = { kind = shadow offset = { 0 3 } colour = "#00000073" }
-		body = { kind = fill colour = "#131416F7" }
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF12" }
+		under = { kind = shadow offset = { 0 3 } colour = @colour.shade_card }
+		body = { kind = fill colour = @colour.key_iron }
+		top  = { kind = line side = top width = 1 colour = @colour.hairline }
 		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.15)" }
 		mark = { kind = bar side = left width = 3 inset = 0 ends = 8 colour = @colour.accent }
 	}
-	hover = { lift = 1.5 body = { colour = "#211817FA" } top = { colour = "#FFFFFF24" } foot = { colour = "alpha(@colour.lit, 0.75)" } mark = { colour = @colour.lit } text = { colour = @colour.white } }
+	hover = { lift = 1.5 body = { colour = @colour.iron_lit } top = { colour = @colour.gleam_lit } foot = { colour = "alpha(@colour.lit, 0.75)" } mark = { colour = @colour.lit } text = { colour = @colour.white } }
 	held = { lift = -1 }
-	disabled = { foot = { colour = "#FFFFFF0A" } mark = { kind = none } text = { colour = @colour.off } }
+	disabled = { foot = { colour = @colour.gleam_line } mark = { kind = none } text = { colour = @colour.off } }
 	transition = @motion.state
 }
 
 style = {
 	name = "mp_well"
 	layers = {
-		body = { kind = fill colour = "#020203D1" }
-		top  = { kind = line side = top width = 3 colour = "#00000099" }
-		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF0F" }
+		body = { kind = fill colour = @colour.mp_well }
+		top  = { kind = line side = top width = 3 colour = @colour.shade_groove }
+		foot = { kind = line side = bottom width = 1 colour = @colour.gleam_top }
 	}
 }
 
@@ -39,11 +39,11 @@ style = {
 	pad = { 0 12 }
 	text = { as = @text.setting size = 15 align = left fit = shrink least = 11 lines = 1 }
 	layers = {
-		body = { kind = fill colour = "#08080AD9" }
+		body = { kind = fill colour = @colour.game_row }
 		mark = { kind = bar side = left width = 3 inset = 0 ends = 0 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover = { body = { colour = "#160A0AE0" } text = { colour = @colour.white } }
-	checked = { body = { colour = "#240D0BEB" } mark = { colour = @colour.lit } text = { colour = @colour.white } }
+	hover = { body = { colour = @colour.game_row_lit } text = { colour = @colour.white } }
+	checked = { body = { colour = @colour.game_row_chosen } mark = { colour = @colour.lit } text = { colour = @colour.white } }
 	disabled = { text = { colour = @colour.dim } }
 	transition = @motion.state
 }
@@ -53,9 +53,9 @@ style = {
 	name = "name_card"
 	shape = { cut = { upper_left = 16 lower_right = 16 } }
 	layers = {
-		under = { kind = shadow offset = { 0 6 } blur = 18 colour = "#000000A6" }
+		under = { kind = shadow offset = { 0 6 } blur = 18 colour = @colour.shade_page }
 		body  = { kind = fill material = brushed colour = @colour.page foot = 0 }
-		top   = { kind = line side = top width = 1 colour = "#FFFFFF14" }
+		top   = { kind = line side = top width = 1 colour = @colour.hairline }
 		foot  = { kind = line side = bottom width = 2 colour = @colour.lit }
 	}
 }

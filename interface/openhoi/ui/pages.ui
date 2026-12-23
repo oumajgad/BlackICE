@@ -5,9 +5,9 @@ style = {
 	name = "page"
 	shape = { cut = { lower_right = 26 } }
 	layers = {
-		under = { kind = shadow offset = { 0 4 } blur = 24 colour = "#000000A6" }
+		under = { kind = shadow offset = { 0 4 } blur = 24 colour = @colour.shade_page }
 		body  = { kind = fill material = brushed colour = @colour.page foot = 0 }
-		edge  = { kind = line side = all width = 1 colour = "#FFFFFF1A" }
+		edge  = { kind = line side = all width = 1 colour = @colour.gleam_edge }
 	}
 }
 
@@ -43,7 +43,7 @@ style = {
 	pad = { 0 @size.chip_pad }
 	text = { as = @text.chip align = centre fit = shrink least = 7 codes = strip }
 	layers = {
-		body = { kind = fill colour = "#0B0B0ED9" }
+		body = { kind = fill colour = @colour.chip }
 		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.25)" }
 	}
 	hover = { body = { colour = @colour.key_hover } foot = { colour = "alpha(@colour.lit, 0.8)" } text = { colour = @colour.white } }
@@ -56,7 +56,7 @@ style = { name = "key_small" parent = "key" pad = { 0 4 } text = { as = @text.ch
 
 # A row's name, lit as its key is; a flag that can be pressed, a thin light round it under the pointer.
 style = { name = "nation_words" text = { as = @text.nation } hover = { text = { colour = @colour.white } } chosen = { text = { colour = @colour.white } } transition = @motion.state }
-style = { name = "over_flag" layers = { edge = { kind = line side = all width = 1 colour = "#FFFFFF00" } } hover = { edge = { colour = "#FFFFFF66" } } transition = @motion.state }
+style = { name = "over_flag" layers = { edge = { kind = line side = all width = 1 colour = @colour.gleam_off } } hover = { edge = { colour = @colour.gleam_full } } transition = @motion.state }
 
 style = {
 	name = "key_words"
@@ -75,12 +75,12 @@ style = {
 style = {
 	name = "row_strip"
 	layers = {
-		warm  = { kind = fill colour = "#00000000" }
+		warm  = { kind = fill colour = @colour.clear }
 		under = { kind = line side = bottom width = 1 colour = @colour.faint }
 		mark  = { kind = bar side = left width = 2 inset = 2 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover  = { warm = { colour = "#29120F73" } mark = { colour = @colour.lit } }
-	chosen = { warm = { colour = "#2B110EBF" } mark = { colour = @colour.lit width = 3 } }
+	hover  = { warm = { colour = @colour.warm_row } mark = { colour = @colour.lit } }
+	chosen = { warm = { colour = @colour.warm_chosen } mark = { colour = @colour.lit width = 3 } }
 	transition = @motion.state
 }
 
@@ -145,11 +145,11 @@ style = {
 	shape = { cut = { lower_right = 7 } }
 	layers = {
 		body = { kind = fill colour = @colour.slot }
-		top  = { kind = line side = top width = 2 colour = "#00000099" }
+		top  = { kind = line side = top width = 2 colour = @colour.shade_groove }
 	}
 }
 
-style = { name = "sign_lock" layers = { sign = { kind = picture file = "gfx/openhoi/signs/lock.png" fit = contain tint = "#8C8C99" } } }
+style = { name = "sign_lock" layers = { sign = { kind = picture file = "gfx/openhoi/signs/lock.png" fit = contain tint = @colour.lock } } }
 style = { name = "sign_locked" parent = "sign_lock" layers = { sign = { tint = @colour.warn } } }
 style = { name = "legend_mark" layers = { body = { kind = fill colour = @colour.warn } } }
 
@@ -159,7 +159,7 @@ style = {
 	layers = {
 		under = { kind = shadow spread = 1 colour = @colour.slot }
 		body  = { kind = fill colour = @colour.slot }
-		top   = { kind = line side = top width = 2 colour = "#00000099" }
+		top   = { kind = line side = top width = 2 colour = @colour.shade_groove }
 	}
 }
 
@@ -167,7 +167,7 @@ style = {
 	name = "slider_fill"
 	layers = {
 		body = { kind = fill colour = @colour.accent }
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF1F" }
+		top  = { kind = line side = top width = 1 colour = @colour.gleam_ring }
 	}
 	hover = { body = { colour = @colour.lit } }
 	disabled = { body = { colour = @colour.off } }
@@ -177,12 +177,12 @@ style = {
 style = {
 	name = "slider_thumb"
 	layers = {
-		under = { kind = shadow offset = { 0 2 } blur = 1 colour = "#00000073" }
-		body  = { kind = fill colour = "#292A2E" }
-		top   = { kind = line side = top width = 1 colour = "#FFFFFF40" }
+		under = { kind = shadow offset = { 0 2 } blur = 1 colour = @colour.shade_card }
+		body  = { kind = fill colour = @colour.iron_block }
+		top   = { kind = line side = top width = 1 colour = @colour.gleam_bright }
 		mark  = { kind = bar side = left width = 2 inset = 4 ends = 4 colour = @colour.lit }
 	}
-	hover = { body = { colour = "#42332E" } }
+	hover = { body = { colour = @colour.slider_thumb_lit } }
 	held = { lift = 1.5 }
 	disabled = { mark = { colour = @colour.dim } }
 	transition = @motion.state
@@ -235,7 +235,7 @@ style = {
 	hover = { sign = { tint = @colour.white } }
 	disabled = { sign = { tint = @colour.off } }
 }
-style = { name = "queue_cancel" parent = "queue_key" layers = { sign = { file = "gfx/openhoi/signs/close.png" fit = scale_down tint = "alpha(@colour.bad, 0.7)" } } hover = { sign = { tint = "#F2544C" } } }
+style = { name = "queue_cancel" parent = "queue_key" layers = { sign = { file = "gfx/openhoi/signs/close.png" fit = scale_down tint = "alpha(@colour.bad, 0.7)" } } hover = { sign = { tint = @colour.cancel_lit } } }
 
 # A value marked on a slider: what it may not go past.
 style = { name = "slider_mark" layers = { body = { kind = bar side = left width = 2 inset = 0 ends = 2 colour = @colour.warn } } }

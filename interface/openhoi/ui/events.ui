@@ -19,10 +19,10 @@ animation = {
 	name = event_out
 	kind = together
 	sound = "sound/openhoi/ev_seal.wav"  volume = 0.7
-	flash = { colour = "#FF9E8552" time = 0.27 ease = in_quad }
+	flash = { colour = @colour.order_flash time = 0.27 ease = in_quad }
 	sequence = {
 		scale = { from = 1 to = 1.035 time = 0.07 ease = out_quad }
-		shut = { about = chosen time = 0.2 ease = in_cubic width = 3 colour = "#FF8C6B" glow = 16 light = "alpha(@colour.lit, 0.22)" }
+		shut = { about = chosen time = 0.2 ease = in_cubic width = 3 colour = @colour.order_shut glow = 16 light = "alpha(@colour.lit, 0.22)" }
 		fade = { time = 0.16 ease = out_quad }
 	}
 }
@@ -30,10 +30,10 @@ animation = {
 	name = popup_out
 	kind = together
 	sound = "sound/openhoi/ev_seal.wav"  volume = 0.7
-	flash = { colour = "#FF9E8552" time = 0.27 ease = in_quad }
+	flash = { colour = @colour.order_flash time = 0.27 ease = in_quad }
 	sequence = {
 		scale = { from = 1 to = 1.035 time = 0.07 ease = out_quad }
-		shut = { about = keys time = 0.2 ease = in_cubic width = 3 colour = "#FF8C6B" glow = 16 light = "alpha(@colour.lit, 0.22)" }
+		shut = { about = keys time = 0.2 ease = in_cubic width = 3 colour = @colour.order_shut glow = 16 light = "alpha(@colour.lit, 0.22)" }
 		fade = { time = 0.16 ease = out_quad }
 	}
 }
@@ -54,7 +54,7 @@ style = {
 	name = "event_card"
 	shape = { cut = { lower_right = 22 } }
 	layers = {
-		under = { kind = shadow offset = { 8 16 } blur = 44 colour = "#000000B3" }
+		under = { kind = shadow offset = { 8 16 } blur = 44 colour = @colour.shade_deep }
 		body  = { kind = fill colour = @colour.event }
 		top   = { kind = line side = top width = 3 colour = @colour.accent }
 		shine = { kind = line side = top width = 1 inset = 3 colour = @colour.hairline }
@@ -62,7 +62,7 @@ style = {
 }
 style = {
 	name = "event_light"
-	layers = { body = { kind = fill gradient = { from = "#FFFFFF09" to = "#FFFFFF00" } } }
+	layers = { body = { kind = fill gradient = { from = @colour.gleam_line to = @colour.gleam_off } } }
 }
 
 # What shows of a card under others.
@@ -70,12 +70,12 @@ style = {
 	name = "event_strip"
 	shape = { cut = { lower_right = 22 } }
 	layers = {
-		under = { kind = shadow offset = { 0 6 } blur = 18 colour = "#00000080" }
+		under = { kind = shadow offset = { 0 6 } blur = 18 colour = @colour.shade }
 		body  = { kind = fill colour = @colour.event_under }
 		top   = { kind = line side = top width = 2 colour = "alpha(@colour.accent, 0.8)" }
-		shine = { kind = line side = top width = 1 inset = 2 colour = "#FFFFFF12" }
+		shine = { kind = line side = top width = 1 inset = 2 colour = @colour.hairline }
 	}
-	hover = { body = { colour = "#1A1514FC" } top = { colour = @colour.lit } }
+	hover = { body = { colour = @colour.event_strip_lit } top = { colour = @colour.lit } }
 	transition = @motion.state
 }
 style = {
@@ -90,12 +90,12 @@ style = {
 	pad = { 0 8 }
 	text = { as = @text.deck_count align = right }
 	layers = {
-		body   = { kind = fill colour = "#29181600" }
+		body   = { kind = fill colour = "alpha(@colour.deck_lit, 0)" }
 		behind = { kind = picture file = "gfx/openhoi/signs/cards_behind.png" fit = none at = { 0.3 0.5 } tint = @colour.rest }
 		front  = { kind = picture file = "gfx/openhoi/signs/cards_front.png" fit = none at = { 0.3 0.5 } tint = @colour.rest }
 		foot   = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover = { body = { colour = "#291816F2" } front = { at = { 0.36 0.2 } tint = @colour.white } behind = { tint = @colour.white } foot = { colour = @colour.lit } }
+	hover = { body = { colour = @colour.deck_lit } front = { at = { 0.36 0.2 } tint = @colour.white } behind = { tint = @colour.white } foot = { colour = @colour.lit } }
 	held = { front = { at = { 0.3 0.5 } } }
 	transition = @motion.state
 }
@@ -105,11 +105,11 @@ style = {
 	name = "deck_out"
 	shape = { cut = { lower_right = 5 } }
 	layers = {
-		body = { kind = fill colour = "#29181600" }
+		body = { kind = fill colour = "alpha(@colour.deck_lit, 0)" }
 		sign = { kind = picture file = "gfx/openhoi/signs/card_out.png" fit = none tint = @colour.rest }
 		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover = { body = { colour = "#291816F2" } sign = { tint = @colour.white } foot = { colour = @colour.lit } }
+	hover = { body = { colour = @colour.deck_lit } sign = { tint = @colour.white } foot = { colour = @colour.lit } }
 	held = { lift = -1 }
 	transition = @motion.state
 }
@@ -123,17 +123,17 @@ style = {
 style = {
 	name = "event_photo"
 	layers = {
-		mount = { kind = shadow spread = 1 colour = "#000000E6" }
+		mount = { kind = shadow spread = 1 colour = @colour.shade_photo }
 		photo = { kind = picture source = own fit = cover }
 	}
 }
 style = {
 	name = "photo_foot"
-	layers = { body = { kind = fill gradient = { from = "#0D0D0F00" to = "#0D0D0FBF" } } }
+	layers = { body = { kind = fill gradient = { from = "alpha(@colour.strip, 0)" to = @colour.photo_foot } } }
 }
 style = {
 	name = "photo_edge"
-	layers = { edge = { kind = line side = all width = 1 colour = "#FFFFFF1A" } }
+	layers = { edge = { kind = line side = all width = 1 colour = @colour.gleam_edge } }
 }
 
 # The text's well: black glass let into the card.
@@ -143,7 +143,7 @@ style = {
 	pad = { 13 18 }
 	layers = {
 		body = { kind = fill colour = @colour.text_well }
-		dusk = { kind = line side = top width = 1 colour = "#000000B3" }
+		dusk = { kind = line side = top width = 1 colour = @colour.shade_deep }
 		foot = { kind = line side = bottom width = 1 colour = @colour.faint }
 	}
 }
@@ -156,18 +156,18 @@ style = {
 	pad = { 12 20 12 26 }
 	text = { as = @text.event_option codes = theme }
 	layers = {
-		under = { kind = shadow offset = { 0 3 } blur = 2 colour = "#00000066" }
+		under = { kind = shadow offset = { 0 3 } blur = 2 colour = @colour.shade_drop }
 		body  = { kind = fill colour = @colour.option }
-		top   = { kind = line side = top width = 1 colour = "#FFFFFF12" }
+		top   = { kind = line side = top width = 1 colour = @colour.hairline }
 		mark  = { kind = bar side = left width = 2 inset = 10 colour = "alpha(@colour.lit, 0.35)" }
 		foot  = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.2)" }
-		wait  = { kind = line side = bottom width = 2 colour = "#00000000" }
+		wait  = { kind = line side = bottom width = 2 colour = @colour.clear }
 	}
 	when = { fact = { answered = yes } not = { state = chosen } text = { colour = @colour.off } mark = { colour = "alpha(@colour.off, 0.6)" } }
-	hover = { lift = 1.5 body = { colour = "#291816FA" } top = { colour = "#FFFFFF21" } mark = { colour = @colour.lit } foot = { colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
+	hover = { lift = 1.5 body = { colour = @colour.option_lit } top = { colour = @colour.gleam_ring } mark = { colour = @colour.lit } foot = { colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
 	held = { lift = -1 }
-	chosen = { body = { colour = "#2B1311FA" } mark = { colour = @colour.lit } foot = { colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
-	disabled = { foot = { colour = "#00000000" } wait = { colour = "alpha(@colour.lit, 0.6)" } }
+	chosen = { body = { colour = @colour.key_lit } mark = { colour = @colour.lit } foot = { colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
+	disabled = { foot = { colour = @colour.clear } wait = { colour = "alpha(@colour.lit, 0.6)" } }
 	transition = @motion.state
 }
 
@@ -232,19 +232,19 @@ template = {
 
 template = {
 	name = "event_text"
-	scroll = { style = event_well  width = fill  least_height = 90  fade = 24  fade_colour = "#030304F2"
+	scroll = { style = event_well  width = fill  least_height = 90  fade = 24  fade_colour = @colour.slot
 		rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 4 }
 		text = { name = "Description" draw = face hit = none width = fill as = @text.event_body fit = wrap codes = theme }
 	}
 }
-style = { name = "rail_line" layers = { track = { kind = bar side = left width = 3 inset = 1 colour = "#00000099" } } }
+style = { name = "rail_line" layers = { track = { kind = bar side = left width = 3 inset = 1 colour = @colour.shade_groove } } }
 style = {
 	name = "rail_line_thumb"
 	layers = {
-		body = { kind = bar side = left width = 3 inset = 1 colour = "#80808AD9" }
+		body = { kind = bar side = left width = 3 inset = 1 colour = @colour.thumb }
 		top  = { kind = line side = top width = 2 length = 4 colour = @colour.lit }
 	}
-	hover = { body = { colour = "#CCCCD6F2" } }
+	hover = { body = { colour = @colour.thumb_lit } }
 	transition = @motion.state
 }
 
@@ -324,7 +324,7 @@ template = {
 		spacer = { height = 14 }
 		rule = { style = title_mark width = 56 height = 2 align = centre }
 		spacer = { height = 14 }
-		scroll = { style = event_well  width = fill  least_height = 60  fade = 24  fade_colour = "#030304F2"
+		scroll = { style = event_well  width = fill  least_height = 60  fade = 24  fade_colour = @colour.slot
 			when = { not = { of = "Line2" state = empty } }
 			rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 4 }
 			text = { name = "Line2" draw = face hit = none width = fill as = @text.event_body fit = wrap codes = theme }
@@ -409,13 +409,13 @@ style = {
 	shape = { cut = { lower_right = 7 } }
 	layers = {
 		body = { kind = fill colour = @colour.card_row }
-		edge = { kind = line side = all width = 1 colour = "#FFFFFF14" }
+		edge = { kind = line side = all width = 1 colour = @colour.hairline }
 	}
 }
 style = {
 	name = "minister_photo"
 	layers = {
-		mount = { kind = shadow spread = 2 colour = "#000000CC" }
+		mount = { kind = shadow spread = 2 colour = @colour.shade_mount }
 		photo = { kind = picture source = own fit = cover }
 	}
 }

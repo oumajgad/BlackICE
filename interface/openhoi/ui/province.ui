@@ -7,16 +7,16 @@
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
-material = { name = "bi_glyph" shader = "interface/openhoi/ui/shaders/glyph.shade" fallback = "#00000000" }
+material = { name = "bi_glyph" shader = "interface/openhoi/ui/shaders/glyph.shade" fallback = @colour.clear }
 
 # A plate standing at the screen's side, its upper right corner cut: the province's, the battle's.
 style = {
 	name = "side_plate"
 	shape = { cut = { upper_right = 26 } }
 	layers = {
-		under = { kind = shadow offset = { 0 4 } blur = 24 colour = "#000000A6" }
+		under = { kind = shadow offset = { 0 4 } blur = 24 colour = @colour.shade_page }
 		body  = { kind = fill material = brushed colour = @colour.page foot = 0 }
-		edge  = { kind = line side = all width = 1 colour = "#FFFFFF1A" }
+		edge  = { kind = line side = all width = 1 colour = @colour.gleam_edge }
 	}
 }
 
@@ -25,14 +25,14 @@ style = {
 	name = "side_card"
 	shape = { cut = { lower_right = 12 } }
 	layers = {
-		under = { kind = shadow offset = { 4 6 } blur = 8 colour = "#00000080" }
+		under = { kind = shadow offset = { 4 6 } blur = 8 colour = @colour.shade }
 		body  = { kind = fill colour = @colour.panel }
 		top   = { kind = line side = top width = 1 colour = @colour.hairline }
 	}
 }
 
 style = { name = "red_rule" layers = { body = { kind = fill colour = @colour.accent } } }
-style = { name = "picture_frame" layers = { edge = { kind = shadow spread = 2 colour = "#FFFFFF1A" } body = { kind = fill colour = @colour.slot } } }
+style = { name = "picture_frame" layers = { edge = { kind = shadow spread = 2 colour = @colour.gleam_edge } body = { kind = fill colour = @colour.slot } } }
 
 style = { name = "province_photo" layers = { photo = { kind = picture source = own fit = cover } } }
 
@@ -40,27 +40,27 @@ style = { name = "province_photo" layers = { photo = { kind = picture source = o
 style = {
 	name = "flag_frame"
 	layers = {
-		ring  = { kind = shadow spread = 3 colour = "#FFFFFF4D" }
-		mount = { kind = shadow spread = 2 colour = "#000000CC" }
+		ring  = { kind = shadow spread = 3 colour = @colour.gleam_mount }
+		mount = { kind = shadow spread = 2 colour = @colour.shade_mount }
 	}
-	hover = { ring = { colour = "#FFFFFF99" } }
+	hover = { ring = { colour = @colour.gleam_flag } }
 	transition = @motion.state
 }
-style = { name = "flag_occupier" parent = "flag_frame" layers = { ring = { colour = @colour.lit } } hover = { ring = { colour = "#FF8078" } } }
+style = { name = "flag_occupier" parent = "flag_frame" layers = { ring = { colour = @colour.lit } } hover = { ring = { colour = @colour.occupier_lit } } }
 
 # A building's key: the sign off the game's own picture of it, on red iron where it may be built, dark where not.
 style = {
 	name = "build_key"
 	shape = { cut = { lower_right = 4 } }
 	layers = {
-		body = { kind = fill colour = "#33110EFA" }
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF1F" }
+		body = { kind = fill colour = @colour.build_key }
+		top  = { kind = line side = top width = 1 colour = @colour.gleam_ring }
 		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.6)" }
-		sign = { kind = picture source = own crop = { 12% 12% 22% 12% } pad = { 4 8 } material = bi_glyph tint = "#D3D3D3" }
+		sign = { kind = picture source = own crop = { 12% 12% 22% 12% } pad = { 4 8 } material = bi_glyph tint = @colour.sign_rest }
 	}
-	hover = { lift = 1 body = { colour = "#571A14" } top = { colour = "#FFFFFF38" } foot = { colour = @colour.lit } sign = { tint = @colour.white } }
+	hover = { lift = 1 body = { colour = @colour.build_key_lit } top = { colour = @colour.gleam_lift } foot = { colour = @colour.lit } sign = { tint = @colour.white } }
 	held = { lift = -1 }
-	disabled = { lift = 0 body = { colour = "#080809E6" } top = { colour = @colour.faint } foot = { colour = @colour.faint } sign = { tint = "#5C5C66E6" } }
+	disabled = { lift = 0 body = { colour = @colour.build_key_off } top = { colour = @colour.faint } foot = { colour = @colour.faint } sign = { tint = @colour.sign_off } }
 	transition = @motion.state
 }
 
@@ -68,33 +68,33 @@ style = {
 style = {
 	name = "glyph_key"
 	parent = "key"
-	layers = { sign = { kind = picture source = own crop = { 12% 12% 22% 12% } pad = 4 material = bi_glyph tint = "#D3D3D3" } }
+	layers = { sign = { kind = picture source = own crop = { 12% 12% 22% 12% } pad = 4 material = bi_glyph tint = @colour.sign_rest } }
 	hover = { sign = { tint = @colour.white } }
-	disabled = { sign = { tint = "#5C5C66E6" } }
+	disabled = { sign = { tint = @colour.sign_off } }
 }
 style = {
 	name = "under_mission_key"
 	parent = "key"
-	layers = { sign = { kind = picture sprite = GFX_underground_mission_automatic frame = "[element:underground_mission.frame]" crop = { 12% 12% 22% 12% } pad = 4 material = bi_glyph tint = "#D3D3D3" } }
+	layers = { sign = { kind = picture sprite = GFX_underground_mission_automatic frame = "[element:underground_mission.frame]" crop = { 12% 12% 22% 12% } pad = 4 material = bi_glyph tint = @colour.sign_rest } }
 	hover = { sign = { tint = @colour.white } }
-	disabled = { sign = { tint = "#5C5C66E6" } }
+	disabled = { sign = { tint = @colour.sign_off } }
 }
 
 # A level of a building: its place, and what stands in it - working, built and idle, ordered.
-style = { name = "level_slot" layers = { body = { kind = fill colour = "#0000008C" } edge = { kind = line side = all width = 1 colour = @colour.faint } } }
+style = { name = "level_slot" layers = { body = { kind = fill colour = @colour.shade_lip } edge = { kind = line side = all width = 1 colour = @colour.faint } } }
 style = {
 	name = "level"
-	layers = { body = { kind = fill colour = "#75CC5C" } }
-	when = { frame = 2 body = { colour = "#F29938" } }
-	when = { frame = 3 body = { colour = "#8C8F99" } }
+	layers = { body = { kind = fill colour = @colour.level_built } }
+	when = { frame = 2 body = { colour = @colour.level_building } }
+	when = { frame = 3 body = { colour = @colour.level_damaged } }
 }
 
 style = {
 	name = "under_strip"
 	shape = { cut = { lower_right = 10 } }
 	layers = {
-		under = { kind = shadow offset = { 0 4 } blur = 6 colour = "#00000073" }
-		body  = { kind = fill colour = "#130B0BF7" }
+		under = { kind = shadow offset = { 0 4 } blur = 6 colour = @colour.shade_card }
+		body  = { kind = fill colour = @colour.under_strip }
 		top   = { kind = line side = top width = 1 colour = "alpha(@colour.lit, 0.5)" }
 	}
 }
@@ -113,8 +113,8 @@ style = {
 		body = { kind = fill colour = @colour.tile }
 		mark = { kind = bar side = left width = 2 inset = 0 ends = 5 colour = "alpha(@colour.lit, 0.2)" }
 	}
-	hover = { body = { colour = "#291412F5" } mark = { colour = @colour.lit } text = { colour = @colour.white } }
-	disabled = { body = { colour = "#0A0A0BCC" } mark = { colour = @colour.faint } text = { colour = @colour.off } }
+	hover = { body = { colour = @colour.row_lit } mark = { colour = @colour.lit } text = { colour = @colour.white } }
+	disabled = { body = { colour = @colour.side_row_off } mark = { colour = @colour.faint } text = { colour = @colour.off } }
 	transition = @motion.state
 }
 
@@ -217,7 +217,7 @@ window = {
 						row = { width = fill  height = 28  gap = 5  align = centre
 							icon = { name = "day_night" draw = own fit = contain width = 28 height = 28 }
 							icon = { name = "wind_icon" draw = own fit = contain width = 24 height = 24 }
-							icon = { name = "wind_status" as = meter width = fill height = 8 colours = { "#99B8D9E6" "#00000099" } keeps_room = yes }
+							icon = { name = "wind_status" as = meter width = fill height = 8 colours = { @colour.wind @colour.shade_groove } keeps_room = yes }
 							icon = { name = "ground_status_icon" draw = own fit = contain width = 28 height = 28 }
 						}
 						row = { width = fill  height = 28  gap = 6  align = centre
@@ -283,7 +283,7 @@ window = {
 		text = { name = "text_supression" sample = "100%" draw = face as = @text.share codes = theme width = 48 fit = shrink least = 9 lines = 1 }
 		column = { width = fill  gap = 5
 			label = { text = "OPENHOI_PV_UNDERGROUND" as = @text.kicker size = 9 spacing = 2 width = fill fit = shrink least = 7 lines = 1 }
-			icon = { name = "underground_status" as = meter width = fill height = 6 colours = { @colour.lit "#00000099" } }
+			icon = { name = "underground_status" as = meter width = fill height = 6 colours = { @colour.lit @colour.shade_groove } }
 		}
 		button = { name = "underground_mission" style = under_mission_key width = 34 height = 30 margin = { 0 0 0 10 } }
 		button = { name = "close_button" style = key_close width = 32 height = 28 }

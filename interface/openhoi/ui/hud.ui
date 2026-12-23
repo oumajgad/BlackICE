@@ -9,7 +9,7 @@
 style = {
 	name = "hud_plate"
 	layers = {
-		under = { kind = shadow offset = { 0 3 } blur = 22 colour = "#0000009E" }
+		under = { kind = shadow offset = { 0 3 } blur = 22 colour = @colour.shade_bar }
 		body  = { kind = fill material = brushed colour = @colour.panel foot = 0 }
 	}
 }
@@ -21,23 +21,23 @@ style = {
 	name = "hud_well"
 	shape = { cut = { lower_right = 6 } }
 	layers = {
-		body = { kind = fill colour = "#040405C7" }
-		lip  = { kind = line side = top width = 2 colour = "#0000008C" }
-		foot = { kind = line side = bottom width = 1 colour = "#FFFFFF0D" }
+		body = { kind = fill colour = @colour.hud_well }
+		lip  = { kind = line side = top width = 2 colour = @colour.shade_lip }
+		foot = { kind = line side = bottom width = 1 colour = @colour.faint }
 		glow = { kind = line side = bottom width = 2 length = 3 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover = { body = { colour = "#0F0908D9" } foot = { colour = "#FFFFFF1A" } glow = { length = 25 colour = @colour.lit } }
+	hover = { body = { colour = @colour.hud_well_lit } foot = { colour = @colour.gleam_edge } glow = { length = 25 colour = @colour.lit } }
 	transition = @motion.state
 }
 
-style = { name = "keys_well" parent = "hud_well" hover = { body = { colour = "#040405C7" } foot = { colour = "#FFFFFF0D" } glow = { length = 3 colour = "alpha(@colour.lit, 0)" } } }
+style = { name = "keys_well" parent = "hud_well" hover = { body = { colour = @colour.hud_well } foot = { colour = @colour.faint } glow = { length = 3 colour = "alpha(@colour.lit, 0)" } } }
 
 style = {
 	name = "flag_recess"
 	shape = { cut = { lower_right = 8 } }
 	layers = {
-		body = { kind = fill colour = "#030303E6" }
-		edge = { kind = line side = all width = 1 colour = "#FFFFFF12" }
+		body = { kind = fill colour = @colour.flag_recess }
+		edge = { kind = line side = all width = 1 colour = @colour.hairline }
 		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.accent, 0.8)" }
 	}
 }
@@ -46,10 +46,10 @@ style = {
 style = {
 	name = "stock_figure"
 	text = { as = @text.stock codes = theme align = left fit = shrink least = 10 }
-	change = { kind = roll as = @motion.figure stagger = 0.045 from = right light = "#FFF7E68C" calm = 0 }
+	change = { kind = roll as = @motion.figure stagger = 0.045 from = right light = @colour.stock_light calm = 0 }
 }
 
-style = { name = "well_seam" layers = { body = { kind = fill colour = "#FFFFFF0A" } } }
+style = { name = "well_seam" layers = { body = { kind = fill colour = @colour.gleam_line } } }
 
 # A key of the rail: a sign on iron, lifting and lit from below under the pointer, with the menu's quiet sound.
 style = {
@@ -57,20 +57,20 @@ style = {
 	parent = "key"
 	shape = { cut = { lower_right = 7 } }
 	layers = {
-		under = { offset = { 0 2 } blur = 6 colour = "#00000073" }
-		body  = { colour = "#1A1A1DF7" }
-		top   = { colour = "#FFFFFF12" }
+		under = { offset = { 0 2 } blur = 6 colour = @colour.shade_card }
+		body  = { colour = @colour.hud_key }
+		top   = { colour = @colour.hairline }
 		foot  = { colour = "alpha(@colour.lit, 0.25)" }
 		sign  = { kind = picture fit = none tint = @colour.rest }
 	}
-	hover = { lift = 2 body = { colour = "#261B18FA" } top = { colour = "#FFFFFF1F" } foot = { colour = "alpha(@colour.lit, 0.95)" } sign = { tint = @colour.white } }
+	hover = { lift = 2 body = { colour = @colour.key_hover } top = { colour = @colour.gleam_ring } foot = { colour = "alpha(@colour.lit, 0.95)" } sign = { tint = @colour.white } }
 	disabled = { sign = { tint = @colour.off } }
 	sound = { hover = @sound.lift volume = 0.16 }
 }
 
 
 # The clock - frame 1 of its indicator stopped at no speed told, 2 to 6 the five speeds running, 7 to 11 the same stopped: its words, its two keys and the five blocks of its speed, which turn into arrows as it runs.
-style = { name = "clock_face" layers = { body = { kind = fill colour = "#00000000" } } }
+style = { name = "clock_face" layers = { body = { kind = fill colour = @colour.clear } } }
 
 style = { name = "clock_paused" text = { as = @text.clock colour = @colour.lit } }
 
@@ -79,11 +79,11 @@ style = { name = "clock_running" text = { as = @text.clock colour = @colour.dim 
 style = {
 	name = "clock_key"
 	layers = {
-		body = { kind = fill colour = "#1A1A1D" }
+		body = { kind = fill colour = @colour.clock_key }
 		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.3)" }
 		sign = { kind = picture fit = none tint = @colour.rest }
 	}
-	hover = { lift = 1 body = { colour = "#291A17" } foot = { colour = "alpha(@colour.lit, 0.9)" } sign = { tint = @colour.white } }
+	hover = { lift = 1 body = { colour = @colour.clock_key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } sign = { tint = @colour.white } }
 	held = { lift = -1 }
 	transition = @motion.state
 	sound = { hover = @sound.lift volume = 0.16 }
@@ -92,7 +92,7 @@ style = {
 
 style = {
 	name = "pip"
-	layers = { body = { kind = fill colour = "#2B2B30" } }
+	layers = { body = { kind = fill colour = @colour.iron_block } }
 	when = { of = "speed_indicator" frame = { 2 3 4 5 6 } shape = { cut = { upper_right = 4.5 lower_right = 4.5 } notch = { left = 4.5 } } }
 	transition = @motion.pip
 }
@@ -104,13 +104,13 @@ style = {
 	pad = { 0 8 0 34 }
 	text = { as = @text.tab align = left fit = shrink least = 13 codes = strip }
 	layers = {
-		warm = { kind = fill colour = "#26140F00" }
+		warm = { kind = fill colour = "alpha(@colour.warm_tab, 0)" }
 		lamp = { kind = fill gradient = { from = "alpha(@colour.lit, 0)" to = "alpha(@colour.lit, 0)" angle = 0 } }
 		foot = { kind = line side = bottom width = 2 inset = 1 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover  = { lift = 2 warm = { colour = "#26140F8C" } lamp = { gradient = { from = "alpha(@colour.lit, 0.12)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+	hover  = { lift = 2 warm = { colour = @colour.warm_tab } lamp = { gradient = { from = "alpha(@colour.lit, 0.12)" to = "alpha(@colour.lit, 0)" angle = 0 } }
 		foot = { colour = "alpha(@colour.lit, 0.6)" } text = { colour = @colour.white } }
-	chosen = { warm = { colour = "#26140F8C" } lamp = { gradient = { from = "alpha(@colour.lit, 0.22)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+	chosen = { warm = { colour = @colour.warm_tab } lamp = { gradient = { from = "alpha(@colour.lit, 0.22)" to = "alpha(@colour.lit, 0)" angle = 0 } }
 		foot = { colour = @colour.lit } text = { colour = @colour.white } }
 	disabled = { text = { colour = @colour.off } }
 	transition = @motion.state
@@ -136,15 +136,15 @@ style = {
 	name = "handle"
 	shape = { cut = { upper_left = 7 lower_left = 7 } }
 	layers = {
-		under = { kind = shadow offset = { -1 3 } blur = 20 colour = "#000000A6" }
-		body  = { kind = fill colour = "#121214F7" }
-		edge  = { kind = line side = all width = 1 colour = "#FFFFFF17" }
+		under = { kind = shadow offset = { -1 3 } blur = 20 colour = @colour.shade_page }
+		body  = { kind = fill colour = @colour.handle }
+		edge  = { kind = line side = all width = 1 colour = @colour.hairline }
 		mark  = { kind = bar side = left width = 2 inset = 2 ends = 10 colour = "alpha(@colour.accent, 0.9)" }
 	}
-	hover = { shift = { -3 0 } body = { colour = "#211714FA" } edge = { colour = "#FFFFFF2B" } }
+	hover = { shift = { -3 0 } body = { colour = @colour.iron_lit } edge = { colour = @colour.gleam_clear } }
 	when = { frame = 2
 		shape = { cut = { upper_left = 0 lower_left = 0 lower_right = 5 } }
-		under = { colour = "#00000000" } body = { colour = "#1A1A1DF7" } edge = { colour = "#FFFFFF0D" } mark = { colour = "alpha(@colour.accent, 0)" } }
+		under = { colour = @colour.clear } body = { colour = @colour.hud_key } edge = { colour = @colour.faint } mark = { colour = "alpha(@colour.accent, 0)" } }
 	sound = { hover = @sound.lift volume = 0.16 }
 	transition = @motion.state
 }
@@ -332,16 +332,16 @@ style = {
 	name = "alert"
 	shape = { cut = { lower_right = 6 } }
 	layers = {
-		under  = { kind = shadow offset = { 0 2 } blur = 2 colour = "#00000073" }
-		body   = { kind = fill colour = "#161618F7" }
+		under  = { kind = shadow offset = { 0 2 } blur = 2 colour = @colour.shade_card }
+		body   = { kind = fill colour = @colour.hud_tile }
 		lamp   = { kind = fill gradient = { from = "alpha(@colour.amber, 0.08)" to = "alpha(@colour.amber, 0)" angle = 0 } }
 		arrive = { kind = fill gradient = { from = "alpha(@colour.amber, 0.42)" to = "alpha(@colour.amber, 0.1)" angle = 0 } alpha = 0 }
-		top    = { kind = line side = top width = 1 colour = "#FFFFFF0F" }
+		top    = { kind = line side = top width = 1 colour = @colour.gleam_top }
 		foot   = { kind = line side = bottom width = 1 colour = "alpha(@colour.amber, 0.45)" }
-		sign   = { kind = picture file = "gfx/openhoi/signs/hud/alerts.png" frames = 16 frame = "[element:alerticon.frame]" fit = none tint = @colour.amber tint2 = "#D12E21" }
+		sign   = { kind = picture file = "gfx/openhoi/signs/hud/alerts.png" frames = 16 frame = "[element:alerticon.frame]" fit = none tint = @colour.amber tint2 = @colour.sign_mark }
 	}
-	hover = { lift = 2 body = { colour = "#2B1C12FA" } lamp = { gradient = { from = "alpha(@colour.amber, 0.22)" to = "alpha(@colour.amber, 0)" angle = 0 } }
-		top = { colour = "#FFFFFF1F" } foot = { colour = "alpha(@colour.amber, 0.95)" } sign = { tint = "mix(@colour.amber, @colour.white, 0.35)" } }
+	hover = { lift = 2 body = { colour = @colour.alert_lit } lamp = { gradient = { from = "alpha(@colour.amber, 0.22)" to = "alpha(@colour.amber, 0)" angle = 0 } }
+		top = { colour = @colour.gleam_ring } foot = { colour = "alpha(@colour.amber, 0.95)" } sign = { tint = "mix(@colour.amber, @colour.white, 0.35)" } }
 	transition = @motion.state
 }
 
@@ -364,18 +364,18 @@ style = {
 	shape = { cut = { lower_right = 7 } }
 	layers = {
 		alarm  = { kind = shadow blur = 14 spread = 3 colour = @colour.lit alpha = 0 }
-		under  = { kind = shadow offset = { 0 1 } blur = 7 colour = "#0000008C" }
-		body   = { kind = fill colour = "#161618F7" }
+		under  = { kind = shadow offset = { 0 1 } blur = 7 colour = @colour.shade_lip }
+		body   = { kind = fill colour = @colour.hud_tile }
 		lamp   = { kind = fill gradient = { from = "alpha(@colour.lit, 0.08)" to = "alpha(@colour.lit, 0)" angle = 0 } }
 		arrive = { kind = fill gradient = { from = "alpha(@colour.lit, 0.4)" to = "alpha(@colour.lit, 0.1)" angle = 0 } alpha = 0 }
 		sign   = { kind = picture sprite = GFX_diplo_message_icons frame = "[element:diplomessageicon_button.frame]" material = tone }
-		bright = { kind = picture sprite = GFX_diplo_message_icons frame = "[element:diplomessageicon_button.frame]" material = tone dark = "#1A0F0EFF" light = "#FFF2E0FF" alpha = 0 }
-		top    = { kind = line side = top width = 1 colour = "#FFFFFF0F" }
+		bright = { kind = picture sprite = GFX_diplo_message_icons frame = "[element:diplomessageicon_button.frame]" material = tone dark = @colour.offer_dark light = @colour.offer_light alpha = 0 }
+		top    = { kind = line side = top width = 1 colour = @colour.gleam_top }
 		foot   = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.45)" }
 		ring   = { kind = line side = all width = 1 colour = "alpha(@colour.lit, 0.75)" alpha = 0 }
 	}
-	hover = { lift = 2 body = { colour = "#291412FA" } lamp = { gradient = { from = "alpha(@colour.lit, 0.2)" to = "alpha(@colour.lit, 0)" angle = 0 } }
-		top = { colour = "#FFFFFF1F" } foot = { colour = "alpha(@colour.lit, 0.95)" } }
+	hover = { lift = 2 body = { colour = @colour.row_lit } lamp = { gradient = { from = "alpha(@colour.lit, 0.2)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		top = { colour = @colour.gleam_ring } foot = { colour = "alpha(@colour.lit, 0.95)" } }
 	urgent = { alarm = { alpha = 0.9 } bright = { alpha = 1 } ring = { alpha = 1 } }
 	transition = @motion.state
 	sound = { hover = @sound.lift volume = 0.16 }
@@ -413,12 +413,12 @@ style = { name = "modes_well" parent = "keys_well" shape = { cut = { upper_left 
 style = {
 	name = "map_mode"
 	layers = {
-		body = { kind = fill colour = "#FFFFFF00" }
+		body = { kind = fill colour = @colour.gleam_off }
 		foot = { kind = line side = bottom width = 2 colour = "alpha(@colour.lit, 0)" }
 		sign = { kind = picture fit = none tint = @colour.dim }
 	}
-	hover = { body = { colour = "#FFFFFF0F" } sign = { tint = @colour.white } }
-	when = { frame = 2 body = { colour = "#330F0DCC" } foot = { colour = @colour.lit } sign = { tint = "mix(@colour.lit, @colour.white, 0.25)" } }
+	hover = { body = { colour = @colour.gleam_top } sign = { tint = @colour.white } }
+	when = { frame = 2 body = { colour = @colour.map_mode_on } foot = { colour = @colour.lit } sign = { tint = "mix(@colour.lit, @colour.white, 0.25)" } }
 	transition = @motion.state
 }
 
@@ -441,11 +441,11 @@ style = {
 	shape = { cut = { upper_left = 8 } }
 	pad = { 0 8 4 16 }
 	layers = {
-		under = { kind = shadow blur = 16 colour = "#0000008C" }
-		body  = { kind = fill colour = "#121214F7" }
+		under = { kind = shadow blur = 16 colour = @colour.shade_lip }
+		body  = { kind = fill colour = @colour.handle }
 		edge  = { kind = line side = all width = 1 colour = "alpha(@colour.accent, 0.9)" }
 	}
-	hover = { lift = 2 body = { colour = "#211714FA" } }
+	hover = { lift = 2 body = { colour = @colour.iron_lit } }
 	sound = { hover = @sound.lift volume = 0.16 }
 	transition = @motion.state
 }
@@ -454,11 +454,11 @@ style = {
 style = {
 	name = "sign_switch"
 	layers = {
-		body   = { kind = fill colour = "#FFFFFF00" }
-		sign   = { kind = picture fit = none tint = @colour.rest tint2 = "#D12E21" }
+		body   = { kind = fill colour = @colour.gleam_off }
+		sign   = { kind = picture fit = none tint = @colour.rest tint2 = @colour.sign_mark }
 		strike = { kind = picture file = "gfx/openhoi/signs/hud/strike.png" fit = none tint = "alpha(@colour.lit, 0.8)" alpha = 0 }
 	}
-	hover = { body = { colour = "#FFFFFF0F" } sign = { tint = @colour.white } }
+	hover = { body = { colour = @colour.gleam_top } sign = { tint = @colour.white } }
 	transition = @motion.state
 }
 
@@ -578,7 +578,7 @@ style = {
 style = {
 	name = "outliner_title"
 	layers = {
-		band = { kind = fill colour = "#00000073" }
+		band = { kind = fill colour = @colour.shade_card }
 	}
 }
 
@@ -586,11 +586,11 @@ style = {
 style = {
 	name = "outliner_row"
 	layers = {
-		warm  = { kind = fill colour = "#F2664000" }
-		under = { kind = line side = bottom width = 1 colour = "#FFFFFF06" }
+		warm  = { kind = fill colour = "alpha(@colour.outliner_warm, 0)" }
+		under = { kind = line side = bottom width = 1 colour = @colour.gleam_band }
 		mark  = { kind = bar side = left width = 2 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover = { warm = { colour = "#F2664014" } mark = { colour = @colour.lit } }
+	hover = { warm = { colour = @colour.outliner_warm } mark = { colour = @colour.lit } }
 	transition = @motion.state
 }
 
@@ -598,10 +598,10 @@ style = {
 style = {
 	name = "unfold"
 	layers = {
-		edge = { kind = line side = all width = 1 colour = "#FFFFFF14" }
+		edge = { kind = line side = all width = 1 colour = @colour.hairline }
 		sign = { kind = picture file = "gfx/openhoi/signs/hud/more.png" fit = none tint = @colour.rest }
 	}
-	hover = { edge = { colour = "#FFFFFF33" } sign = { tint = @colour.white } }
+	hover = { edge = { colour = @colour.gleam_strong } sign = { tint = @colour.white } }
 	when = { frame = 2 sign = { file = "gfx/openhoi/signs/hud/less.png" } }
 	disabled = { edge = { kind = none } sign = { kind = none } }
 	transition = @motion.state

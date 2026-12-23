@@ -5,6 +5,7 @@ blend mix;
 
 param float cut   = 34.0 : 0..200;
 param color seam  = #B81712FF;
+param color fire  = #FF5C1FFF;        // the warmth of its edge
 param float flare = 0.0 : 0..1;       // one: the hairline alone, flaring
 
 vec4 surface() {
@@ -22,7 +23,7 @@ vec4 surface() {
 	float broken = hash(vec2(column, floor(at.y / 41.0) + 91.0));
 	float streak = 0.8 + 0.2 * fine + 0.18 * wide + 0.07 * (broken - 0.5);
 	vec3 iron = base.rgb * streak * (1.0 - 0.3 * smoothstep(0.0, 90.0, inside));
-	iron += vec3(1.0, 0.36, 0.12) * 0.03 * (1.0 - smoothstep(0.0, 18.0, inside));
+	iron += fire.rgb * 0.03 * (1.0 - smoothstep(0.0, 18.0, inside));
 	iron += vec3(0.075, 0.068, 0.062) * (1.0 - smoothstep(0.0, 1.2, abs(inside - 3.6)));
 	return vec4(mix(iron, seam.rgb, 1.0 - smoothstep(0.0, 1.3, inside)), base.a);
 }

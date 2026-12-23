@@ -9,7 +9,7 @@ style = {
 	name = "ic_tile"
 	parent = "tile"
 	layers = {
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF0F" }
+		top  = { kind = line side = top width = 1 colour = @colour.gleam_top }
 		mark = { kind = bar side = left width = 3 inset = 0 ends = 6 colour = @colour.accent }
 	}
 }
@@ -19,7 +19,7 @@ style = {
 	name = "stock_tile"
 	parent = "tile"
 	layers = {
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF0F" }
+		top  = { kind = line side = top width = 1 colour = @colour.gleam_top }
 		mark = { kind = bar side = left width = 2 inset = 0 ends = 4 colour = "alpha(@colour.lit, 0)" }
 	}
 	hover = { mark = { colour = @colour.lit } }
@@ -31,14 +31,14 @@ style = {
 	name = "order_key"
 	shape = { cut = { lower_right = 10 } }
 	layers = {
-		under = { kind = shadow offset = { 0 3 } blur = 2 colour = "#00000066" }
-		body  = { kind = fill colour = "#161618F7" }
+		under = { kind = shadow offset = { 0 3 } blur = 2 colour = @colour.shade_drop }
+		body  = { kind = fill colour = @colour.hud_tile }
 		light = { kind = fill gradient = { from = "alpha(@colour.lit, 0.1)" to = "alpha(@colour.lit, 0)" angle = 0 } }
-		top   = { kind = line side = top width = 1 colour = "#FFFFFF12" }
+		top   = { kind = line side = top width = 1 colour = @colour.hairline }
 		foot  = { kind = line side = bottom width = 2 colour = "alpha(@colour.lit, 0.5)" }
 	}
-	hover = { lift = 2 body = { colour = "#291816FA" } light = { gradient = { from = "alpha(@colour.lit, 0.26)" to = "alpha(@colour.lit, 0)" angle = 0 } }
-		top = { colour = "#FFFFFF1F" } foot = { colour = @colour.lit } }
+	hover = { lift = 2 body = { colour = @colour.option_lit } light = { gradient = { from = "alpha(@colour.lit, 0.26)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		top = { colour = @colour.gleam_ring } foot = { colour = @colour.lit } }
 	held = { lift = 1 }
 	disabled = { lift = 0 body = { colour = @colour.key_off } light = { kind = none } foot = { kind = none } }
 	transition = @motion.state
@@ -63,7 +63,7 @@ style = {
 }
 style = {
 	name = "order_letter"
-	layers = { edge = { kind = line side = all width = 1 colour = "#FFFFFF14" } }
+	layers = { edge = { kind = line side = all width = 1 colour = @colour.hairline } }
 	text = { as = @text.small_figure size = 10 colour = @colour.dim align = centre lines = 1 }
 	hover = { lift = 2 text = { colour = @colour.white } }
 	held = { lift = 1 }
@@ -82,10 +82,10 @@ style = {
 }
 
 # A line of the build queue lights a little less than a line that is one key.
-style = { name = "build_line" parent = "queue_line" hover = { warm = { colour = "#29120F3A" } } }
-style = { name = "build_line_part" parent = "queue_line_part" hover = { warm = { colour = "#29120F3A" } } }
-style = { name = "build_line_none" parent = "queue_line_none" hover = { warm = { colour = "#29120F3A" } } }
-style = { name = "row_faint" parent = "row_strip" hover = { warm = { colour = "#29120F3A" } mark = { colour = "alpha(@colour.lit, 0.5)" } } }
+style = { name = "build_line" parent = "queue_line" hover = { warm = { colour = @colour.warm_faint } } }
+style = { name = "build_line_part" parent = "queue_line_part" hover = { warm = { colour = @colour.warm_faint } } }
+style = { name = "build_line_none" parent = "queue_line_none" hover = { warm = { colour = @colour.warm_faint } } }
+style = { name = "row_faint" parent = "row_strip" hover = { warm = { colour = @colour.warm_faint } mark = { colour = "alpha(@colour.lit, 0.5)" } } }
 
 style = {
 	name = "counter_well"
@@ -467,9 +467,9 @@ window = {
 			}
 			column = { width = @size.build_date  gap = 2  hit = none
 				text = { name = "eta_date" draw = face as = @text.small_figure size = 12 spacing = 0 width = fill fit = shrink least = 8 lines = 1 hit = none }
-				icon = { name = "prodqueue_progress" as = meter width = fill height = 5 hit = none colours = { @colour.good "#00000099" }
-					when = { shows = "production_queue_orange" colours = { @colour.warn "#00000099" } }
-					when = { shows = "production_queue_red" colours = { @colour.bad "#00000099" } } }
+				icon = { name = "prodqueue_progress" as = meter width = fill height = 5 hit = none colours = { @colour.good @colour.shade_groove }
+					when = { shows = "production_queue_orange" colours = { @colour.warn @colour.shade_groove } }
+					when = { shows = "production_queue_red" colours = { @colour.bad @colour.shade_groove } } }
 				label = { text = "[element:prodqueue_progress.value|percent]" as = @text.small_figure size = 10 colour = @colour.dim lines = 1 hit = none }
 			}
 			column = { width = @size.build_ic  gap = 4  hit = none

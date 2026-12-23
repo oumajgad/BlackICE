@@ -32,12 +32,12 @@ style = {
 	name = "side_tally"
 	shape = { cut = { lower_right = 8 } }
 	layers = {
-		under = { kind = shadow offset = { 0 2 } blur = 3 colour = "#00000073" }
-		body  = { kind = fill colour = "#111113F5" }
-		edge  = { kind = line side = all width = 1 colour = "#FFFFFF0F" }
+		under = { kind = shadow offset = { 0 2 } blur = 3 colour = @colour.shade_card }
+		body  = { kind = fill colour = @colour.side_tally }
+		edge  = { kind = line side = all width = 1 colour = @colour.gleam_top }
 	}
 }
-style = { name = "side_tally_own" parent = "side_tally" layers = { body = { colour = "#1E1E22FA" } edge = { colour = "#FFFFFF33" } } }
+style = { name = "side_tally_own" parent = "side_tally" layers = { body = { colour = @colour.side_tally_own } edge = { colour = @colour.gleam_strong } } }
 style = { name = "win_mark" layers = { body = { kind = fill colour = @colour.white } } }
 
 # A condition: hollow until it is met, then green at its side.
@@ -45,12 +45,12 @@ style = {
 	name = "aim_row"
 	shape = { cut = { lower_right = 6 } }
 	layers = {
-		body = { kind = fill colour = "#151518F5" }
-		edge = { kind = line side = all width = 1 colour = "#FFFFFF0F" }
-		mark = { kind = bar side = left width = 3 inset = 0 ends = 5 colour = "#FFFFFF1A" }
+		body = { kind = fill colour = @colour.plate_row }
+		edge = { kind = line side = all width = 1 colour = @colour.gleam_top }
+		mark = { kind = bar side = left width = 3 inset = 0 ends = 5 colour = @colour.gleam_edge }
 	}
-	when = { frame = 2 body = { colour = "#141C13F7" } mark = { colour = @colour.good } }
-	hover = { edge = { colour = "#FFFFFF38" } }
+	when = { frame = 2 body = { colour = @colour.aim_row_met } mark = { colour = @colour.good } }
+	hover = { edge = { colour = @colour.gleam_lift } }
 	transition = @motion.state
 }
 style = {
@@ -131,7 +131,7 @@ template = {
 					text = { name = "$met$" sample = "15 / 15" draw = face as = @text.figure size = @number.aim_figure align = right codes = strip width = @size.aim_met fit = shrink least = 12 lines = 1 hit = none }
 				}
 				stack = { width = fill  height = 14
-					icon = { name = "$bar$" as = meter form = blocks count = 15 gap = 3 width = fill height = 8 margin = { 6 0 0 0 } colours = { $hue$ "#FFFFFF17" } hit = none }
+					icon = { name = "$bar$" as = meter form = blocks count = 15 gap = 3 width = fill height = 8 margin = { 6 0 0 0 } colours = { $hue$ @colour.hairline } hit = none }
 					free = { width = fill  height = 14
 						rule = { style = win_mark left = "(100% + 3) * fact.vc_to_win / 15 - 3" top = 0 width = 2 height = 14 } }
 				}

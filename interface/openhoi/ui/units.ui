@@ -21,7 +21,7 @@ masks = {
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
 # A hairline cut into the iron between two parts, and under a row.
-style = { name = "seam" layers = { dark = { kind = fill colour = "#0000008C" } light = { kind = line side = bottom width = 1 colour = "#FFFFFF09" } } }
+style = { name = "seam" layers = { dark = { kind = fill colour = @colour.shade_lip } light = { kind = line side = bottom width = 1 colour = @colour.gleam_line } } }
 
 # A unit's kind: a mark, a band, a word, each by the frame of the picture that tells it.
 style = {
@@ -59,11 +59,11 @@ style = {
 style = {
 	name = "unit_row"
 	layers = {
-		warm  = { kind = fill colour = "#29120F00" }
-		under = { kind = line side = bottom width = 1 colour = "#FFFFFF0B" }
+		warm  = { kind = fill colour = "alpha(@colour.warm, 0)" }
+		under = { kind = line side = bottom width = 1 colour = @colour.gleam_line }
 		edge  = { kind = bar side = left width = 2 inset = 0 ends = 3 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover = { warm = { colour = "#29120F80" } edge = { colour = @colour.lit } }
+	hover = { warm = { colour = @colour.warm_head } edge = { colour = @colour.lit } }
 	transition = @motion.state
 }
 
@@ -99,18 +99,18 @@ style = {
 # The leader's picture in its black mount, and the key over it: a red frame, its word up under the pointer.
 style = {
 	name = "leader_mount"
-	layers = { body = { kind = fill colour = "#000000D9" } photo = { kind = picture source = own fit = contain pad = 3 } }
+	layers = { body = { kind = fill colour = @colour.shade_frame } photo = { kind = picture source = own fit = contain pad = 3 } }
 }
 style = {
 	name = "leader_key"
 	pad = { 0 3 6 3 }
 	text = { as = @text.kicker size = 9 spacing = 1.5 colour = "alpha(@colour.white, 0)" align = centre valign = bottom fit = shrink least = 7 lines = 1 }
 	layers = {
-		tag  = { kind = bar side = bottom width = 16 inset = 3 ends = 3 colour = "#0D050500" }
+		tag  = { kind = bar side = bottom width = 16 inset = 3 ends = 3 colour = "alpha(@colour.leader_tag, 0)" }
 		edge = { kind = line side = all width = 1 colour = "alpha(@colour.lit, 0.25)" }
 	}
-	hover = { tag = { colour = "#0D0505D9" } edge = { colour = @colour.lit } text = { colour = @colour.white } }
-	disabled = { tag = { colour = "#0D050500" } edge = { colour = "#FFFFFF14" } text = { colour = "alpha(@colour.white, 0)" } }
+	hover = { tag = { colour = @colour.leader_tag } edge = { colour = @colour.lit } text = { colour = @colour.white } }
+	disabled = { tag = { colour = "alpha(@colour.leader_tag, 0)" } edge = { colour = @colour.hairline } text = { colour = "alpha(@colour.white, 0)" } }
 	transition = @motion.state
 }
 style = {
@@ -122,7 +122,7 @@ style = {
 
 # A unit's counter with the mark of its size over it, off the game's 64-pixel pictures; the well a row's stands in.
 style = { name = "unit_counter_marked" layers = { sign = { kind = picture source = own fit = contain crop = { 4 13 32 13 } } } }
-style = { name = "unit_counter_well" layers = { body = { kind = fill colour = "#00000059" } } }
+style = { name = "unit_counter_well" layers = { body = { kind = fill colour = @colour.shade_key } } }
 
 # Where the unit is, the key that takes the map there.
 style = {
@@ -137,7 +137,7 @@ style = {
 	shape = { cut = { lower_right = 6 } }
 	layers = {
 		body  = { kind = fill colour = @colour.slot }
-		shade = { kind = line side = top width = 2 colour = "#00000099" }
+		shade = { kind = line side = top width = 2 colour = @colour.shade_groove }
 		mark  = { kind = bar side = left width = 3 inset = 0 ends = 6 colour = @colour.accent }
 	}
 }
@@ -174,10 +174,10 @@ style = { name = "choice_row" parent = "key" pad = { 0 10 } text = { as = @text.
 style = {
 	name = "list_head"
 	layers = {
-		body = { kind = fill colour = "#00000052" }
+		body = { kind = fill colour = @colour.shade_head }
 		mark = { kind = bar side = left width = 3 inset = 12 ends = 6 colour = @colour.accent }
 	}
-	hover = { body = { colour = "#29120F80" } }
+	hover = { body = { colour = @colour.warm_head } }
 	transition = @motion.state
 }
 
@@ -186,12 +186,12 @@ style = {
 	name = "oob_tab"
 	shape = { cut = { upper_right = 8 lower_right = 8 } }
 	layers = {
-		under = { kind = shadow offset = { 2 3 } blur = 3 colour = "#00000066" }
-		body  = { kind = fill colour = "#131416F7" }
-		edge  = { kind = line side = all width = 1 colour = "#FFFFFF1A" }
+		under = { kind = shadow offset = { 2 3 } blur = 3 colour = @colour.shade_drop }
+		body  = { kind = fill colour = @colour.key_iron }
+		edge  = { kind = line side = all width = 1 colour = @colour.gleam_edge }
 		mark  = { kind = bar side = right width = 2 inset = 3 ends = 16 colour = "alpha(@colour.lit, 0.35)" }
 	}
-	hover = { body = { colour = "#261714FA" } edge = { colour = "#FFFFFF2E" } mark = { colour = @colour.lit } }
+	hover = { body = { colour = @colour.oob_tab_lit } edge = { colour = @colour.gleam_clear } mark = { colour = @colour.lit } }
 	transition = @motion.state
 }
 style = { name = "oob_letters" text = { as = @text.section size = 15 spacing = 0 leading = 17 colour = @colour.rest align = centre } hover = { text = { colour = @colour.white } } transition = @motion.state }
@@ -203,8 +203,8 @@ style = {
 	name = "unit_card_row"
 	shape = { cut = { lower_right = 6 } }
 	layers = {
-		body = { kind = fill colour = "#121214F2" }
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF0D" }
+		body = { kind = fill colour = @colour.key_dead }
+		top  = { kind = line side = top width = 1 colour = @colour.faint }
 		kind = { kind = bar side = left width = 3 inset = 4 ends = 6 colour = @colour.kind_1 }
 	}
 	when = { of = "unitpanel_bg" frame = 2 kind = { colour = @colour.kind_2 } }
@@ -215,9 +215,9 @@ style = {
 	when = { of = "unitpanel_bg" frame = 7 kind = { colour = @colour.kind_7 } }
 }
 # A close key whose button has words of its own, which its sign stands for.
-style = { name = "key_close_mute" parent = "key_close" text = { colour = "#00000000" fit = clip } hover = { text = { colour = "#00000000" } } }
-style = { name = "slider_plain" layers = { track = { kind = fill colour = "#00000099" } } }
-style = { name = "slider_grip" layers = { body = { kind = bar side = left width = 6 inset = 5 ends = 0 colour = "#7F7F8AD9" } top = { kind = line side = top width = 2 inset = 5 colour = @colour.lit } } hover = { body = { colour = "#CCCCD6F2" } } transition = @motion.state }
+style = { name = "key_close_mute" parent = "key_close" text = { colour = @colour.clear fit = clip } hover = { text = { colour = @colour.clear } } }
+style = { name = "slider_plain" layers = { track = { kind = fill colour = @colour.shade_groove } } }
+style = { name = "slider_grip" layers = { body = { kind = bar side = left width = 6 inset = 5 ends = 0 colour = @colour.thumb } top = { kind = line side = top width = 2 inset = 5 colour = @colour.lit } } hover = { body = { colour = @colour.thumb_lit } } transition = @motion.state }
 
 # ---- what its parts share --------------------------------------------------------------------------------------------
 
@@ -238,7 +238,7 @@ template = {
 	params = { bar word hue }
 	column = { width = fill  gap = 2
 		row = { width = fill  gap = 4  align = centre  use = { template = bar_words bar = "$bar$" word = "$word$" } }
-		icon = { name = "$bar$" as = meter width = fill height = 7 colours = { $hue$ "#000000BF" } }
+		icon = { name = "$bar$" as = meter width = fill height = 7 colours = { $hue$ @colour.shade_meter } }
 	}
 }
 
@@ -246,8 +246,8 @@ template = {
 template = {
 	name = "row_bars"
 	row = { height = fill  gap = 3
-		icon = { name = "str_bar" as = meter axis = up width = 7 height = fill colours = { @colour.good "#000000BF" } keeps_room = yes }
-		icon = { name = "org_bar" as = meter axis = up width = 7 height = fill colours = { @colour.warn "#000000BF" } keeps_room = yes }
+		icon = { name = "str_bar" as = meter axis = up width = 7 height = fill colours = { @colour.good @colour.shade_meter } keeps_room = yes }
+		icon = { name = "org_bar" as = meter axis = up width = 7 height = fill colours = { @colour.warn @colour.shade_meter } keeps_room = yes }
 	}
 }
 
@@ -422,11 +422,11 @@ window = {
 			when = { fact = { row = yes } left = "@size.row_unit * 1.15 + 20" top = 5 width = 17 height = "@size.row_unit - 12" gap = 3 }
 			column = { width = fill  height = fill  gap = 2
 				row = { width = fill  gap = 4  align = centre  when = { fact = { row = yes } shown = no }  use = { template = bar_words bar = "str_bar" word = "OPENHOI_UP_STRENGTH" } }
-				icon = { name = "str_bar" as = meter width = fill height = 7 colours = { @colour.good "#000000BF" } when = { fact = { row = yes } axis = up height = fill } }
+				icon = { name = "str_bar" as = meter width = fill height = 7 colours = { @colour.good @colour.shade_meter } when = { fact = { row = yes } axis = up height = fill } }
 			}
 			column = { width = fill  height = fill  gap = 2
 				row = { width = fill  gap = 4  align = centre  when = { fact = { row = yes } shown = no }  use = { template = bar_words bar = "org_bar" word = "OPENHOI_UP_ORG" } }
-				icon = { name = "org_bar" as = meter width = fill height = 7 colours = { @colour.warn "#000000BF" } when = { fact = { row = yes } axis = up height = fill } }
+				icon = { name = "org_bar" as = meter width = fill height = 7 colours = { @colour.warn @colour.shade_meter } when = { fact = { row = yes } axis = up height = fill } }
 			}
 		}
 	}
@@ -547,7 +547,7 @@ template = {
 	params = { word bar hue }
 	column = { width = fill  gap = 4
 		text = { name = "$word$" draw = face as = @text.kicker codes = strip width = fill fit = shrink least = 8 lines = 1 }
-		icon = { name = "$bar$" as = meter width = fill height = 8 colours = { $hue$ "#000000BF" } }
+		icon = { name = "$bar$" as = meter width = fill height = 8 colours = { $hue$ @colour.shade_meter } }
 	}
 }
 window = {

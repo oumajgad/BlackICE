@@ -4,53 +4,53 @@
 # Credits. The section pointed at, or chosen with the arrows, stands up off the bar. It comes on with the scene's first strike and
 # goes under the lightning as Continue is pressed. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
 
-material = { name = "bi_menu_iron" shader = "interface/openhoi/ui/shaders/menu_iron.shade" fallback = "#101012F7" }
-material = { name = "bi_menu_inset" shader = "interface/openhoi/ui/shaders/menu_inset.shade" fallback = "#090A0BF2" }
-material = { name = "bi_menu_bolts" shader = "interface/openhoi/ui/shaders/menu_bolts.shade" fallback = "#00000000" }
-material = { name = "bi_menu_haze" shader = "interface/openhoi/ui/shaders/menu_haze.shade" fallback = "#00000000" }
-material = { name = "bi_menu_sign" shader = "interface/openhoi/ui/shaders/menu_sign.shade" fallback = "#00000000" }
-material = { name = "bi_snow" shader = "interface/openhoi/ui/shaders/snow.shade" fallback = "#00000000" }
+material = { name = "bi_menu_iron" shader = "interface/openhoi/ui/shaders/menu_iron.shade" params = { line = @colour.accent fire = @colour.fire } fallback = @colour.panel }
+material = { name = "bi_menu_inset" shader = "interface/openhoi/ui/shaders/menu_inset.shade" params = { red = @colour.accent lamp = @colour.lamp run_out = @colour.lamp_line } fallback = "alpha(@colour.menu_inset, 0.949)" }
+material = { name = "bi_menu_bolts" shader = "interface/openhoi/ui/shaders/menu_bolts.shade" fallback = @colour.clear }
+material = { name = "bi_menu_haze" shader = "interface/openhoi/ui/shaders/menu_haze.shade" params = { fire = @colour.fire } fallback = @colour.clear }
+material = { name = "bi_menu_sign" shader = "interface/openhoi/ui/shaders/menu_sign.shade" params = { rest = @colour.menu_sign red = @colour.lit gear = @colour.gear_lit dark = @colour.menu_edge } fallback = @colour.clear }
+material = { name = "bi_snow" shader = "interface/openhoi/ui/shaders/snow.shade" fallback = @colour.clear }
 material = {
 	name = "bi_searchlights"
 	shader = "interface/openhoi/ui/shaders/searchlights.shade"
-	params = { photo = "gfx/openhoi/frontend/backdrop.jpg" letters = "gfx/openhoi/frontend/logo.png" }
-	fallback = "#00000000"
+	params = { light = @colour.searchlight photo = "gfx/openhoi/frontend/backdrop.jpg" letters = "gfx/openhoi/frontend/logo.png" }
+	fallback = @colour.clear
 }
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
-style = { name = "menu_searchlights" layers = { light = { kind = fill material = bi_searchlights colour = "#FFFFFF" } } }
-style = { name = "menu_snow" layers = { snow = { kind = fill material = bi_snow colour = "#FFFFFF" } } }
-style = { name = "menu_embers" layers = { embers = { kind = fill material = bi_embers many = 60 colour = "#FFFFFF" } } }
-style = { name = "menu_haze" layers = { haze = { kind = fill material = bi_menu_haze colour = "#FFFFFF" } } }
-style = { name = "menu_iron" layers = { body = { kind = fill material = bi_menu_iron colour = "#101012" } } }
-style = { name = "menu_bolts" layers = { bolts = { kind = fill material = bi_menu_bolts colour = "#FFFFFF" } } }
+style = { name = "menu_searchlights" layers = { light = { kind = fill material = bi_searchlights colour = @colour.gleam } } }
+style = { name = "menu_snow" layers = { snow = { kind = fill material = bi_snow colour = @colour.gleam } } }
+style = { name = "menu_embers" layers = { embers = { kind = fill material = bi_embers many = 60 colour = @colour.gleam } } }
+style = { name = "menu_haze" layers = { haze = { kind = fill material = bi_menu_haze colour = @colour.gleam } } }
+style = { name = "menu_iron" layers = { body = { kind = fill material = bi_menu_iron colour = @colour.menu_iron } } }
+style = { name = "menu_bolts" layers = { bolts = { kind = fill material = bi_menu_bolts colour = @colour.gleam } } }
 
 # A section's plate: lying in the bar, and stood up off it by the pointer or the keyboard, its shadow and a red glow on the bar round it.
 style = {
 	name = "menu_plate"
 	shape = { cut = { upper_left = 16 upper_right = 16 } }
 	layers = {
-		under = { kind = shadow blur = 40 spread = 4 colour = "#00000000" }
+		under = { kind = shadow blur = 40 spread = 4 colour = @colour.clear }
 		glow  = { kind = shadow blur = 60 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover = { raise = 1 under = { colour = "#000000B8" } glow = { colour = "alpha(@colour.lit, 0.22)" } }
-	focus = { raise = 1 under = { colour = "#000000B8" } glow = { colour = "alpha(@colour.lit, 0.22)" } }
+	hover = { raise = 1 under = { colour = @colour.shade_lifted } glow = { colour = "alpha(@colour.lit, 0.22)" } }
+	focus = { raise = 1 under = { colour = @colour.shade_lifted } glow = { colour = "alpha(@colour.lit, 0.22)" } }
 	sound = { hover = @sound.lift leave = "sound/openhoi/menu_settle.wav" volume = 0.36 }
 	transition = { approach = 11 }
 }
 style = {
 	name = "menu_inset"
 	shape = { cut = { upper_left = 12 lower_right = 12 } }
-	layers = { body = { kind = fill material = bi_menu_inset colour = "#090A0B" } }
+	layers = { body = { kind = fill material = bi_menu_inset colour = @colour.menu_inset } }
 	hover = { opacity = 1 }
 	focus = { opacity = 1 }
 	transition = { approach = 11 }
 }
-style = { name = "menu_press" layers = { body = { kind = fill colour = "#00000000" } } sound = { press = "click" } }
+style = { name = "menu_press" layers = { body = { kind = fill colour = @colour.clear } } sound = { press = "click" } }
 style = {
 	name = "menu_name"
-	text = { as = @text.title size = @number.menu_name spacing = 0 colour = "#BEC2C9" align = centre valign = centre fit = shrink least = 15 lines = 1 }
+	text = { as = @text.title size = @number.menu_name spacing = 0 colour = @colour.rest align = centre valign = centre fit = shrink least = 15 lines = 1 }
 	hover = { text = { colour = @colour.white } }
 	focus = { text = { colour = @colour.white } }
 	transition = { approach = 11 }
@@ -64,7 +64,7 @@ style = {
 }
 style = {
 	name = "menu_sign"
-	layers = { sign = { kind = fill material = bi_menu_sign which = 0 colour = "#FFFFFF" } }
+	layers = { sign = { kind = fill material = bi_menu_sign which = 0 colour = @colour.gleam } }
 	hover = { opacity = 1 }
 	focus = { opacity = 1 }
 	transition = { approach = 11 }
@@ -76,11 +76,11 @@ style = { name = "menu_sign_flag" parent = "menu_sign" layers = { sign = { mater
 # The bar in the dark while something is open over the menu.
 style = {
 	name = "menu_dim"
-	layers = { dark = { kind = fill colour = "#00000000" } }
-	when = { fact = { dimmed = yes } dark = { colour = "#00000080" } }
+	layers = { dark = { kind = fill colour = @colour.clear } }
+	when = { fact = { dimmed = yes } dark = { colour = @colour.shade } }
 	transition = { time = 0.4 ease = out_cubic }
 }
-style = { name = "menu_corner" layers = { body = { kind = fill colour = "#D9241A" } } }
+style = { name = "menu_corner" layers = { body = { kind = fill colour = @colour.menu_corner } } }
 
 # ---- what they share -------------------------------------------------------------------------------------------------
 
@@ -142,7 +142,7 @@ window = {
 			animate = { on = shown delay = 0.31 kind = fade time = 0.6 ease = out_cubic } animate = { on = leaving use = menu_away } }
 
 		# the bar: lying back, up from the foot and into its lean as it comes
-		group = { effect = lean about = bottom angle = 41 distance = 6000 dim = 0.28 raise_by = 18 raise_turn = 0.55 raise_near = 0.07 raise_edge = "#0B0C0E" raise_lip = "#BF1A12"
+		group = { effect = lean about = bottom angle = 41 distance = 6000 dim = 0.28 raise_by = 18 raise_turn = 0.55 raise_near = 0.07 raise_edge = @colour.menu_edge raise_lip = @colour.menu_lip
 			when = { fact = { entered = yes } }
 			left = -140 right = -140 bottom = 0 height = @size.menu_bar over = yes
 			animate = { on = shown delay = 0.31 together = { fade = { time = 0.35 ease = out_cubic } rise = { from = 160 time = 0.5 ease = out_cubic } lean = { from = 33 to = 0 time = 0.6 ease = out_back } } }
@@ -184,7 +184,7 @@ window = {
 			icon = { name = "continue_flag" draw = both as = flag style = flag_mount width = "@size.menu_side * 0.23" height = "@size.menu_side * 0.155" over = yes hit = none }
 			column = { width = fill  gap = 2  hit = none
 				label = { text = "OPENHOI_CONTINUE_LAST" as = @text.setting size = 13 colour = @colour.dim width = fill fit = shrink least = 9 lines = 1 }
-				text = { name = "continue_country" sample = "United Kingdom" draw = face as = @text.setting size = 26 colour = "#DBDEE6" codes = strip width = fill fit = shrink least = 13 lines = 1 hit = none }
+				text = { name = "continue_country" sample = "United Kingdom" draw = face as = @text.setting size = 26 colour = @colour.continue_words codes = strip width = fill fit = shrink least = 13 lines = 1 hit = none }
 				text = { name = "continue_date" sample = "8:00 1 January, 1936" draw = face as = @text.setting size = 15 colour = @colour.dim codes = strip width = fill fit = shrink least = 9 lines = 1 hit = none }
 			}
 		}

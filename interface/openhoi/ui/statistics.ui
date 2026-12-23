@@ -37,31 +37,31 @@ style = {
 	name = "table_head"
 	text = { as = @text.kicker spacing = 0 lines = 1 }
 	layers = {
-		body = { kind = fill colour = "#00000059" }
-		way  = { kind = picture file = "gfx/openhoi/signs/sort_up.png" fit = none at = { 1 0.5 } tint = "#00000000" }
-		back = { kind = picture file = "gfx/openhoi/signs/sort_down.png" fit = none at = { 1 0.5 } tint = "#00000000" }
+		body = { kind = fill colour = @colour.shade_key }
+		way  = { kind = picture file = "gfx/openhoi/signs/sort_up.png" fit = none at = { 1 0.5 } tint = @colour.clear }
+		back = { kind = picture file = "gfx/openhoi/signs/sort_down.png" fit = none at = { 1 0.5 } tint = @colour.clear }
 		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.accent, 0.8)" }
 	}
-	hover = { body = { colour = "#29120F80" } text = { colour = @colour.rest } }
+	hover = { body = { colour = @colour.warm_head } text = { colour = @colour.rest } }
 	chosen = { way = { tint = @colour.lit } text = { colour = @colour.white } }
 	when = { state = chosen  fact = { sort_reversed = yes }  way = { kind = none }  back = { tint = @colour.lit } }
 }
 style = {
 	name = "table_row"
 	layers = {
-		body = { kind = fill colour = "#FFFFFF06" }
-		mark = { kind = bar side = left width = 3 inset = 0 ends = 3 colour = "#00000000" }
+		body = { kind = fill colour = @colour.gleam_band }
+		mark = { kind = bar side = left width = 3 inset = 0 ends = 3 colour = @colour.clear }
 	}
-	odd = { body = { colour = "#FFFFFF00" } }
-	chosen = { body = { colour = "#3D120D80" } mark = { colour = @colour.accent } }
-	hover = { body = { colour = "#29120F8C" } mark = { width = 2 colour = @colour.lit } }
+	odd = { body = { colour = @colour.gleam_off } }
+	chosen = { body = { colour = @colour.table_row_chosen } mark = { colour = @colour.accent } }
+	hover = { body = { colour = @colour.warm_line } mark = { width = 2 colour = @colour.lit } }
 }
-style = { name = "table_row_press" parent = "table_row" layers = { sign = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 1 0.5 } tint = "#00000000" } } hover = { sign = { tint = @colour.lit } } }
+style = { name = "table_row_press" parent = "table_row" layers = { sign = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 1 0.5 } tint = @colour.clear } } hover = { sign = { tint = @colour.lit } } }
 style = { name = "table_names" text = { as = @text.nation colour = @colour.white codes = strip } }
 style = { name = "table_words" text = { as = @text.nation codes = strip } hover = { text = { colour = @colour.white } } chosen = { text = { colour = @colour.white } } }
 style = { name = "table_figures" text = { as = @text.stock colour = @colour.rest codes = strip } hover = { text = { colour = @colour.white } } chosen = { text = { colour = @colour.white } } }
 
-style = { name = "page_row" parent = "row_strip" layers = { under = { kind = none } } when = { fact = { chosen = yes } warm = { colour = "#330F0DBF" } mark = { colour = @colour.lit width = 3 inset = 0 } } }
+style = { name = "page_row" parent = "row_strip" layers = { under = { kind = none } } when = { fact = { chosen = yes } warm = { colour = @colour.page_row_chosen } mark = { colour = @colour.lit width = 3 inset = 0 } } }
 style = { name = "page_number" text = { as = @text.index colour = @colour.dim size = 11 lines = 1 } when = { fact = { chosen = yes } text = { colour = @colour.lit } } }
 style = { name = "page_words" text = { as = @text.nation size = 15 fit = shrink least = 10 lines = 1 codes = strip } hover = { text = { colour = @colour.white } } when = { fact = { chosen = yes } text = { colour = @colour.white } } }
 
@@ -116,7 +116,7 @@ style = {
 	when = { fact = { slice = 47 } body = { colour = @colour.slice_15 } }
 	when = { fact = { slice = 48 } body = { colour = @colour.slice_16 } }
 }
-style = { name = "slice_row" layers = { warm = { kind = fill colour = "#00000000" } } hover = { warm = { colour = "#29120F8C" } } when = { fact = { pointed = yes } warm = { colour = "#29120F8C" } } transition = @motion.state }
+style = { name = "slice_row" layers = { warm = { kind = fill colour = @colour.clear } } hover = { warm = { colour = @colour.warm_line } } when = { fact = { pointed = yes } warm = { colour = @colour.warm_line } } transition = @motion.state }
 style = { name = "slice_words" text = { as = @text.nation size = 15 fit = ellipsis lines = 1 codes = strip } when = { fact = { pointed = yes } text = { colour = @colour.white } } }
 style = { name = "slice_share" text = { as = @text.stock size = 14 colour = @colour.rest lines = 1 } when = { fact = { pointed = yes } text = { colour = @colour.white } } }
 
@@ -203,7 +203,7 @@ window = {
 		}
 		row = { width = fill  height = fill  gap = 24  align = centre
 			stack = { width = "42%"  height = fill  pad = 6
-				icon = { name = "pie" as = ring hole = 0.54 raise = 6 width = fill height = fill colours = { "#00000000" "#FFFFFF14" }
+				icon = { name = "pie" as = ring hole = 0.54 raise = 6 width = fill height = fill colours = { @colour.clear @colour.hairline }
 					palette = { @colour.slice_1 @colour.slice_2 @colour.slice_3 @colour.slice_4 @colour.slice_5 @colour.slice_6 @colour.slice_7 @colour.slice_8
 						@colour.slice_9 @colour.slice_10 @colour.slice_11 @colour.slice_12 @colour.slice_13 @colour.slice_14 @colour.slice_15 @colour.slice_16 } }
 				label = { text = "[fact.pointed]" as = @text.figure size = 22 width = fill height = fill align = centre valign = centre hit = none }
@@ -230,9 +230,9 @@ style = { name = "kind_key" parent = "key_small" when = { frame = 2 body = { col
 style = { name = "period_key" parent = "key_small" when = { frame = 1 body = { colour = @colour.key_lit } foot = { width = 3 colour = @colour.lit } } }
 style = { name = "kind_words" text = { as = @text.act size = 18 align = centre fit = shrink least = 10 lines = 1 codes = strip } hover = { text = { colour = @colour.white } } }
 style = { name = "period_words" text = { as = @text.key size = 13 spacing = 1.5 align = centre fit = shrink least = 8 lines = 1 codes = strip } hover = { text = { colour = @colour.white } } }
-style = { name = "chart_well" shape = { cut = { lower_right = 4 } } layers = { body = { kind = fill colour = "#030304F2" } top = { kind = line side = top width = 1 colour = "#00000099" } } }
-style = { name = "chart_line" layers = { body = { kind = fill colour = "#FFFFFF0B" } } }
-style = { name = "compared_ring" shape = { round = 22 } layers = { body = { kind = fill colour = "#030304E6" } edge = { kind = line side = all width = 1.5 colour = "alpha(@colour.lit, 0.7)" } } }
+style = { name = "chart_well" shape = { cut = { lower_right = 4 } } layers = { body = { kind = fill colour = @colour.slot } top = { kind = line side = top width = 1 colour = @colour.shade_groove } } }
+style = { name = "chart_line" layers = { body = { kind = fill colour = @colour.gleam_line } } }
+style = { name = "compared_ring" shape = { round = 22 } layers = { body = { kind = fill colour = @colour.recess } edge = { kind = line side = all width = 1.5 colour = "alpha(@colour.lit, 0.7)" } } }
 style = {
 	name = "compared_sign"
 	layers = { sign = { kind = picture file = "gfx/openhoi/signs/order/more.png" fit = none tint = @colour.warn } }
@@ -243,16 +243,16 @@ style = {
 	name = "enemy_row"
 	shape = { cut = { lower_right = 7 } }
 	layers = {
-		body = { kind = fill colour = "#121214EB" }
-		top  = { kind = line side = top width = 1 colour = "#FFFFFF0F" }
+		body = { kind = fill colour = @colour.tile }
+		top  = { kind = line side = top width = 1 colour = @colour.gleam_top }
 		mark = { kind = bar side = left width = 3 inset = 0 ends = 4 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover = { body = { colour = "#261A17F5" } }
-	checked = { body = { colour = "#2B1211F5" } mark = { colour = @colour.lit } }
+	hover = { body = { colour = @colour.key_hover } }
+	checked = { body = { colour = @colour.key_lit } mark = { colour = @colour.lit } }
 	transition = @motion.state
 }
 style = { name = "enemy_name" text = { as = @text.nation size = 18 fit = shrink least = 11 lines = 1 codes = strip } hover = { text = { colour = @colour.white } } checked = { text = { colour = @colour.white } } transition = @motion.state }
-style = { name = "enemy_tick" layers = { body = { kind = fill colour = "#030304F2" } edge = { kind = line side = all width = 1 colour = "#FFFFFF24" } mark = { kind = bar side = left width = 8 inset = 3 ends = 3 colour = "alpha(@colour.lit, 0)" } } hover = { edge = { colour = "#FFFFFF57" } } checked = { mark = { colour = @colour.lit } } transition = @motion.state }
+style = { name = "enemy_tick" layers = { body = { kind = fill colour = @colour.slot } edge = { kind = line side = all width = 1 colour = @colour.gleam_lit } mark = { kind = bar side = left width = 8 inset = 3 ends = 3 colour = "alpha(@colour.lit, 0)" } } hover = { edge = { colour = @colour.gleam_tick } } checked = { mark = { colour = @colour.lit } } transition = @motion.state }
 
 template = {
 	name = "chart"
@@ -260,7 +260,7 @@ template = {
 	stack = { style = chart_well  width = fill  height = fill
 		column = { width = fill  height = fill  pad = { 0 4 }  hit = none
 			spacer = { } rule = { style = chart_line width = fill height = 1 } spacer = { } rule = { style = chart_line width = fill height = 1 } spacer = { } rule = { style = chart_line width = fill height = 1 } spacer = { } }
-		icon = { name = "$lines_of$" as = lines thick = 2 glow = 6 flat = "#80808A" width = fill height = fill margin = 8 }
+		icon = { name = "$lines_of$" as = lines thick = 2 glow = 6 flat = @colour.quiet width = fill height = fill margin = 8 }
 	}
 }
 template = {
