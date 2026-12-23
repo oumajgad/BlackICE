@@ -14,6 +14,10 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: during the "Phony War" the AI mans the Westwall and the Maginot Line with a limited force and keeps the rest behind them as a reserve
 - OpenHOI3: the AI's Germany lines up for Weserubung, Fall Gelb and Yugoslavia beforehand, and its France behind the Belgian border instead of the Italian one
 
+#### Models/Graphics/Sounds
+
+- 1,359 American generals now show their real photograph instead of the Army or Air Force emblem
+
 ### Fixed
 
 - OpenHOI3: the AI no longer storms the Maginot Line and the Westwall at hopeless odds
