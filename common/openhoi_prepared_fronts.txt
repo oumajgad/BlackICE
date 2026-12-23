@@ -1,0 +1,99 @@
+# For OpenHOI3 only: the original never opens this file.
+#
+# Fronts the AI prepares: borders a country lines up along before a war, or keeps fewer divisions on than it would. An
+# entry holds for a country while its trigger holds in that country's scope. It never binds a country a person plays.
+#
+#   facing        = a region of map/region.txt, a province's id, or a country's tag for all it holds across the border -
+#                   one a line
+#   from_allies   = yes: the borders of its faction members at war beside it count too, but for one a person plays
+#   trigger       = the conditions, asked of the country that lines up
+#   min_divisions = at least so many divisions along the whole of it, sent from other theatres where they are missing
+#                   - let go while an enemy holds a province of the country's own at home
+#                   - and the country faced is kept clear of its divisions, so that war can be declared on it
+#   max_divisions = it counts for no more than so many in what the country's theatres ask for
+
+# Weserubung: a month before the decision, and until Denmark is gone. The most keeps the west from being emptied for it.
+weserubung = {
+	facing = denmark_region
+	trigger = {
+		tag = GER
+		date = 1940.3.10
+		NOT = { date = 1941.1.1 }
+		war_with = FRA
+	}
+	min_divisions = 10
+	max_divisions = 20
+}
+
+# Fall Gelb: the Low Countries' border from a month before the decision.
+fall_gelb = {
+	facing = belgium_region
+	facing = luxemburg
+	facing = holland_denhaag
+	facing = holland_southeast
+	facing = holland_haarlem
+	facing = holland_northwest
+	facing = holland_utrecht
+	facing = holland_enschede
+	facing = holland_zwolle
+	facing = holland_emmen
+	trigger = {
+		tag = GER
+		date = 1940.4.1
+		NOT = { date = 1941.1.1 }
+		war_with = FRA
+	}
+	min_divisions = 30
+}
+
+# France keeps the bulk of its army for the north while Italy stays out of the war...
+alpine_front = {
+	facing = northern_italy_region
+	trigger = {
+		tag = FRA
+		war_with = GER
+		NOT = { war_with = ITA }
+	}
+	max_divisions = 20
+}
+
+# ...and lines up behind the Belgian border.
+dyle_plan = {
+	facing = belgium_region
+	facing = luxemburg
+	trigger = {
+		tag = FRA
+		war_with = GER
+		NOT = { date = 1941.1.1 }
+	}
+	min_divisions = 30
+}
+
+# The Soviet border: Germany does not match the Red Army there division for division while it fights in the west.
+eastern_border = {
+	facing = SOV
+	trigger = {
+		tag = GER
+		date = 1939.9.1
+		NOT = { date = 1941.1.1 }
+		NOT = { war_with = SOV }
+	}
+	max_divisions = 15
+}
+
+# Yugoslavia: some weeks before the attack, once France is beaten, and until the Balkans are done with. Hungary, Romania
+# and Bulgaria are lined up in too where they fight beside Germany.
+yugoslav_campaign = {
+	facing = YUG
+	from_allies = yes
+	trigger = {
+		tag = GER
+		date = 1941.2.10
+		NOT = { date = 1941.5.15 }
+		exists = YUG
+		NOT = { YUG = { faction = axis } }
+		3479 = { controller = { faction = axis } }	# Bordeaux
+		NOT = { war_with = SOV }
+	}
+	min_divisions = 40
+}

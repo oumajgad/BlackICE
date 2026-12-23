@@ -11,7 +11,8 @@ line is added to it, is in [README.md](README.md).
 
 - The installer no longer ticks your other BlackICE versions for removal by default, and lists the ones you tick before it installs
 - OpenHOI3: a "Phony War" - the AI's France and Germany leave the Westwall and the Maginot Line alone until the campaign in the west begins
-- OpenHOI3: during the "Phony War" the AI's Germany mans the Westwall with a limited force and keeps the rest behind it as a reserve
+- OpenHOI3: during the "Phony War" the AI mans the Westwall and the Maginot Line with a limited force and keeps the rest behind them as a reserve
+- OpenHOI3: the AI's Germany lines up for Weserubung, Fall Gelb and Yugoslavia beforehand, and its France behind the Belgian border instead of the Italian one
 
 ### Fixed
 
