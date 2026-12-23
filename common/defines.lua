@@ -397,7 +397,8 @@ weather = {
 	HIGHTEMPERATUREATTRITIONTHRESHOLD 	= 40,
 	LOWTEMPERATUREATTRITIONTHRESHOLD 	= -5, -- was -10
 	WINDATTRITIONTHRESHOLD 				= 30,
-	CLOUDCOVERAGETEMPERATUREDROP 		= 8,
+	-- OpenHOI3's climates already hold their real temperatures, cloud's chill and all, so cloud takes none off them.
+	CLOUDCOVERAGETEMPERATUREDROP 		= 0, -- was 8
 	LANDRAINIMPACTMODIFIER				= 0.005,
 	LANDRAINIMPACTCAP 					= 0.45,
 	LANDLOWTEMPERATURETHRESHOLD 		= 5, -- was -1
@@ -428,10 +429,13 @@ weather = {
 	-- OpenHOI3's enhanced engine alone: the share of the way to its climate's figure (map/openhoi_climates.txt) a
 	-- province moves each hour, so that afternoons and nights reach their highs and lows. Without it the original's step.
 	OPENHOI_CLIMATE_CATCH_UP 			= 0.333,
+	-- OpenHOI3's enhanced engine alone: the cloud land may hold away from a front before any of it rains. Without it
+	-- all of it rains at once, so land is only cloudy while it rains.
+	OPENHOI_LAND_RAIN_BAR 				= 0.9,
 	WEATHERMOVEMENTDELAY 				= 2,
 	LOWPRESSUREBASE 					= 100,
 	LOWPRESSUREOFFSET 					= 100,
-	ALLOWEDTOFLYTHRESHOLD 				= 0.7,
+	ALLOWEDTOFLYTHRESHOLD 				= 0.9, -- was 0.7; with OpenHOI3's cloud, 0.7 grounded aircraft in a third of all hours
 	SPOTTINGCLOUDMODIFIER 				= 0.2,
 	SPOTTINGRAINMODIFIER 				= 0.2,
 	MUDDYNESSSUPPLYTAXMODIFIER			= 0.9,
