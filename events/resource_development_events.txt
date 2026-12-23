@@ -10499,3 +10499,31 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Tanggu New Harbour: the deep-water port at the mouth of the Hai He, begun by the Japanese North China authorities in 1939 to free Tianjin's trade from the silted Dagu bar; the first berths were in use before 1945.
+#Picture: Tangu Pier, Tianjin, a wartime Matsumura Co. postcard held by Kyoto University Library (Rare Materials Digital Archive, RB00031141); cropped and resized.
+country_event = {
+	id = 78401
+	fire_only_once = yes
+	trigger = {
+		tag = JAP
+		controls = 5018
+		date = 1939.10.01
+	}
+	title = "Tanggu New Harbour"
+	desc = "Work has begun on a deep-water harbour at Tanggu, at the mouth of the Hai He. Ships will no longer wait off the Dagu bar to reach Tianjin."
+	picture = "jap_tanggu_harbour"
+	option = {
+		name = "Build it"
+		any_country = {
+			limit = { tag = JAP ai = no }
+			money = -1000
+			supplies = -6000
+		}
+		5018 = { naval_base = 1 }   # Tianjin: Tanggu
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
