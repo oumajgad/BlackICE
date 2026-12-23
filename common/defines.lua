@@ -425,6 +425,9 @@ weather = {
 	HOURLYFROZENINCREASE 				= 0.075,
 	HOURLYTHAW 							= 0.025,
 	TEMPERATURECHANGESPEED 				= 0.075,
+	-- OpenHOI3's enhanced engine alone: the share of the way to its climate's figure (map/openhoi_climates.txt) a
+	-- province moves each hour, so that afternoons and nights reach their highs and lows. Without it the original's step.
+	OPENHOI_CLIMATE_CATCH_UP 			= 0.333,
 	WEATHERMOVEMENTDELAY 				= 2,
 	LOWPRESSUREBASE 					= 100,
 	LOWPRESSUREOFFSET 					= 100,
