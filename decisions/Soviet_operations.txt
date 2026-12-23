@@ -452,4 +452,79 @@ diplomatic_decisions = {
 			factor = 1
 		}
 	}
+	Operation_August_Storm_decision = {
+		major = yes
+		potential = {
+			tag = SOV
+			not = {
+				has_global_flag = NO_MODIFIERS
+			}
+			not = {
+				has_country_flag = op_august_storm
+			}
+			war_with = JAP
+		}
+		allow = {
+			war_with = JAP
+			not = {
+				war_with = GER
+				war_with = ENG
+				war_with = USA
+				war_with = FRA
+			}
+		}
+		effect = {
+			set_country_flag = op_august_storm
+			OMG = {		# AI BONUS
+				any_country = {
+					limit = {
+						tag = SOV
+						not = {
+							has_country_flag = BlackICE
+						}
+					}
+					supplies = 40000
+					fuel = 40000
+					add_country_modifier = {
+						name = "August_Storm_AI"
+						duration = 30
+					}
+				}
+				any_country = {
+					limit = {
+						tag = MON
+						war_with = JAP
+						not = {
+							has_country_flag = BlackICE
+						}
+					}
+					add_country_modifier = {
+						name = "August_Storm_AI"
+						duration = 30
+					}
+				}
+			}
+			OMG = {		# PLAYER BONUS
+				any_country = {
+					limit = {
+						OR = {
+							tag = SOV
+							AND = {
+								tag = MON
+								war_with = JAP
+							}
+						}
+						has_country_flag = BlackICE
+					}
+					add_country_modifier = {
+						name = "August_Storm"
+						duration = 30
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
 }
