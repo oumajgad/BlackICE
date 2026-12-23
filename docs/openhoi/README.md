@@ -112,6 +112,10 @@ unit panel and in a list of selected units - lists every ship or wing with its s
 where the original lists only the damaged ones. Its heading is `OPENHOI_UW_FOLLOWING_UNITS` in
 `localisation/openhoi/texts.csv`. BlackICE names it.
 
+**`outliner_hierarchy`**: the outliner's fleets and air units stand under their theatres and headquarters, as its land
+units do; a top-level unit with none is left out, and each shows its number of ships or wings. The original lists every
+fleet and air unit by itself. BlackICE names it.
+
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
 
