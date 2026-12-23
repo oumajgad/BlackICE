@@ -5,6 +5,12 @@ line is added to it, is in [README.md](README.md).
 
 ## [dev] - Unreleased
 
+### Added
+
+#### Map
+
+- OpenHOI3: a right click on the Political map mode button offers "Factions", which colours the map by faction
+
 ### Changed
 
 #### General
