@@ -24,3 +24,4 @@ line is added to it, is in [README.md](README.md).
 - The installer offers removal of older versions consistently now
 - Countries no longer judge their decisions using the wrong data
 - Denmark no longer joins the Allies before it is at war
+- OpenHOI3: military access to an ally no longer stops attacks out of its land
