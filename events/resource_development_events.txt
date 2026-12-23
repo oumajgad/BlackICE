@@ -10436,3 +10436,66 @@ country_event = {
 		ai_chance = { factor = 0 }
 	}
 }
+#Main North Line: the gap along the Kaikoura coast between Parnassus and Wharanui, closing the railway from Christchurch to the Picton ferry. Opened in December 1945.
+country_event = {
+	id = 78399
+	fire_only_once = yes
+	trigger = {
+		tag = NZL
+		controls = 10472
+		controls = 8072
+		controls = 8069
+		date = 1945.12.15
+	}
+	title = "The Main North Line"
+	desc = "The line along the Kaikoura coast is finished. Christchurch is joined by rail to Picton and the Cook Strait ferry to Wellington."
+	picture = "ROM_Railway"
+	option = {
+		name = "Open the line"
+		any_country = {
+			limit = { tag = NZL ai = no }
+			money = -1000
+			supplies = -6000
+		}
+		10472 = { infra = 1 }   # Westport: the North Canterbury section
+		8072 = { infra = 1 }   # Kaikoura
+		8069 = { infra = 1 }   # Blenheim
+		8069 = { rail_terminus = 1 }   # Blenheim: Picton
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+#Palmerston North-Gisborne Line: the extension from Napier through Wairoa to Gisborne, halted by the 1931 Hawke's Bay earthquake and completed in September 1942.
+country_event = {
+	id = 78400
+	fire_only_once = yes
+	trigger = {
+		tag = NZL
+		controls = 8065
+		controls = 8053
+		controls = 8046
+		date = 1942.09.03
+	}
+	title = "The Napier-Gisborne Railway"
+	desc = "The line from Napier through Wairoa has reached Gisborne. Poverty Bay is joined to the national network at last."
+	picture = "ROM_Railway"
+	option = {
+		name = "Open the line"
+		any_country = {
+			limit = { tag = NZL ai = no }
+			money = -1000
+			supplies = -6000
+		}
+		8053 = { infra = 1 }   # Wairoa
+		8046 = { infra = 1 }   # Gisborne
+		8046 = { rail_terminus = 1 }   # Gisborne
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
