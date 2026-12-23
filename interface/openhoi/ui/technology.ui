@@ -197,7 +197,7 @@ template = {
 window = {
 	name = "country_technology"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = host.top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = "host.top + @size.page_drop" bottom = "screen.bottom + @size.edge" }
 	enter = { sequence = { drop = { from = top time = 0.34 ease = out_cubic } sweep = { time = 0.35 ease = out_cubic } } }
 	leave = { drop = { to = top time = 0.24 ease = in_cubic } }
 	tooltips = aside
@@ -634,6 +634,7 @@ window = {
 					rail = { style = rail thumb = rail_thumb width = 5 gap = 4 } }
 			}
 			column = { width = "min(@size.tech_facts, screen.right * 0.13)"  height = fill  gap = 6
+				when = { density = small width = @size.tech_facts }
 				row = { style = tile  width = fill  pad = { 5 10 }  gap = 12  align = centre
 					icon = { name = "icon_finish_type" draw = own fit = contain width = 26 height = 26 }
 					use = { template = fact title = "OPENHOI_TECH_DIFFICULTY" text = "difficulty" }

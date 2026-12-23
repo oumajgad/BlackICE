@@ -89,7 +89,7 @@ theme = {
 		}
 		size = { cut = 18 cut_key = 5 key_w = 190 key_h = 48 card_pad = 34 under_tabs = 104 row_leader = 80
 			# A country screen's page: how far it runs past the screen's edge, what it leaves the minimap, its margin and gaps.
-			edge = 16 right_room = 390 margin = 18 gap = 14 head = 34 chip = 22 chip_pad = 4 tile = 62 page_top = 97
+			edge = 16 right_room = 390 page_drop = 0 margin = 18 gap = 14 head = 34 chip = 22 chip_pad = 4 tile = 62 page_top = 97
 			origo_x = 196 origo_y = 142 marker = 32
 			col_nations = 360 col_nation = 560 alignment = 474 badge_room = 68 triangle_w = 400 triangle_h = 346 spine = 380
 			nation_flag = 38 flag_round = 30 row_nation = 30 row_decision = 30 row_action = 28 row_status = 24
@@ -107,7 +107,9 @@ theme = {
 			# BlackICE's own pages: a focus's tile, a figure's column, a puppet's name, the help's names and lines; the tutorial's card, its topics, its picture.
 			focus_tile = 62 bice_figure = 100 bice_puppet = 250 help_names = 270 help_line = 27 tut_w = 1360 tut_topics = 340 tut_picture_w = 442 tut_picture_h = 236
 			# The top bar: its rail, the room of the nation's name, a stock's sign and figure, the gap between the stocks' groups, a tab.
-			rail = 60 nation_w = 222 stock_gap = 4 stock_sign = 22 stock_w = 58 ic_w = 156 stock_seam = 14 tab = 195 offers_left = 1376 offers_right = 60 offers_top = 61
+			rail = 60 nation_w = 222 stock_gap = 4 stock_sign = 22 stock_w = 58 ic_w = 156 stock_seam = 14 tab = 195 offers_left = 1376 offers_right = 60 offers_top = 61 under_row = 107
+			# How far from the screen's right edge what stands beside the unit panel is kept: here past it, the screen being wide enough.
+			beside = -400
 			bar_wide = 1790 alerts_w = 336 outliner_w = 346 switch_gap = 6
 			# Politics: its outer columns, the parts of a set height, a minister's card and portrait, the parties' ring and table, a choice's card.
 			pol_left = 400 pol_right = 420 government = 236 pol_focus = 214 pol_buildings = 226 occupation = 200 pol_key = 176
@@ -185,6 +187,7 @@ theme = {
 			figure = { font = mono size = 24 colour = @colour.white }
 			label = { font = mono size = 12 spacing = 1 case = upper colour = @colour.rest }
 			kicker = { font = mono size = 11 spacing = 1.5 case = upper colour = @colour.dim }
+			target_head = { font = mono size = 11 spacing = 0.5 case = upper colour = @colour.dim }
 			page  = { font = stencil size = 40 spacing = 1.5 case = upper colour = @colour.white }
 			section = { font = stencil size = 20 spacing = 1.4 case = upper colour = @colour.white }
 			index = { font = mono size = 12 spacing = 1 colour = @colour.lit }
@@ -241,11 +244,13 @@ theme = {
 	ramp = { name = threat at = { 0 @colour.dim } at = { 1 @colour.warn } at = { 60 @colour.bad } }
 }
 
-# The same look, denser: thinner rows, closer gaps, narrower columns. Taken by itself on a canvas narrower than this.
+# A small window: the interface is shrunk to fit it down to this, and below it has less room instead.
+canvas = { least_scale = 0.75 }
+
+# The same look, denser: thinner rows, closer gaps, narrower columns.
 density = {
 	name = "compact"
 	title = "OPENHOI_DENSITY_COMPACT"
-	below = 1600
 	tokens = {
 		size = {
 			margin = 12 gap = 8 head = 28 chip = 20 tile = 54 origo_x = 148 origo_y = 107.5 marker = 28
@@ -570,4 +575,19 @@ style = {
 	hover = { edge = { colour = @colour.gleam_bright } }
 	checked = { track = { colour = @colour.switch_on } knob = { side = right colour = @colour.lit } }
 	transition = @motion.state
+}
+
+# A canvas narrower than this, whatever is chosen: compact, the pages over the whole width and under the alerts' row. Not to be chosen.
+density = {
+	name = "small"
+	parent = "compact"
+	offered = no
+	below = 1900
+	tokens = {
+		# The right edge is the outliner's handle's; what stands under the tabs stands under the alerts' row too.
+		size = { right_room = 28 page_drop = 53 page_top = 150 under_tabs = 156 under_row = 102 col_nations = 336 col_nation = 408 build_arm = 22 beside = 8
+			bar_wide = 1900 prod_right = 400 }
+		number = { least_text = 9 }
+		text = { target_head = { font = text size = 14 spacing = 0 } }
+	}
 }
