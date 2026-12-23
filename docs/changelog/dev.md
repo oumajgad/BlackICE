@@ -9,5 +9,5 @@ line is added to it, is in [README.md](README.md).
 
 #### Map
 
-- On OpenHOI3, temperatures follow real climate data: 24 climates, each with its own summer and winter.
+- On OpenHOI3, temperatures follow real 1936-1950 data: 24 climates, each with its own summer and winter, day and night.
 - On OpenHOI3, the seasons change gradually instead of jumping from one season to the next.
