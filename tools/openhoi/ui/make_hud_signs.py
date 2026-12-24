@@ -428,6 +428,15 @@ def pick(p):
     p.arc(0.2, -0.1, 0.75, 189, 342, 2)
 
 
+def play(p):
+    p.poly([(-0.68, -0.95), (0.95, 0), (-0.68, 0.95)])
+
+
+def pause(p):
+    p.rect(-0.72, -0.95, 0.5, 1.9)
+    p.rect(0.22, -0.95, 0.5, 1.9)
+
+
 def swords(p):
     p.line([(-0.86, 0.86), (0.86, -0.86)], 1.6)
     p.line([(-0.86, -0.86), (0.86, 0.86)], 1.6)
@@ -444,6 +453,7 @@ SIGNS = {
     # the rail's keys, the clock's, the outliner's handle
     'swm': (26, 9, swm), 'ledger': (26, 9, ledger), 'menu': (26, 9, menu), 'wiki': (26, 9, wiki),
     'slower': (14, 6.4, minus), 'faster': (14, 6.4, plus),
+    'play': (22, 9, play), 'pause': (22, 9, pause),
     'open_left': (14, 10, chevron_left), 'shut_right': (14, 10, chevron_right), 'open_up': (14, 10, chevron_up), 'shut_down': (14, 10, chevron_down),
     # the map modes
     'terrain': (18, 7, terrain), 'terrain2': (18, 7, terrain2), 'political': (18, 7, political), 'weather': (18, 7, weather),

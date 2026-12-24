@@ -101,8 +101,8 @@ style = {
 style = {
 	name = "tab"
 	shape = { cut = { lower_right = 8 } }
-	pad = { 0 8 0 34 }
-	text = { as = @text.tab align = left fit = shrink least = 13 codes = strip }
+	pad = { 0 8 0 10 }
+	text = { as = @text.tab align = centre fit = shrink least = 13 codes = strip }
 	layers = {
 		warm = { kind = fill colour = "alpha(@colour.warm_tab, 0)" }
 		lamp = { kind = fill gradient = { from = "alpha(@colour.lit, 0)" to = "alpha(@colour.lit, 0)" angle = 0 } }
@@ -117,17 +117,15 @@ style = {
 	sound = { hover = @sound.lift volume = 0.16 }
 }
 
-# Each tab's own hue, a wash from its left edge and a thin bar there, and its key's name written in it.
+# Each tab's own hue: a wash from its left edge and a thin bar there. Its words are tinted with it (the template `tab`).
 style = {
 	name = "tab_hue"
 	layers = {
 		wash = { kind = fill alpha = 0.15 }
 		mark = { kind = bar side = left width = 2 ends = 5 alpha = 0.55 }
 	}
-	text = { as = @text.tab_key }
-	pad = { 0 0 0 8 }
-	hover = { lift = 2 wash = { alpha = 0.22 } mark = { alpha = 0.9 } text = { colour = @colour.rest } }
-	chosen = { wash = { alpha = 0.21 } text = { colour = @colour.lit } }
+	hover = { lift = 2 wash = { alpha = 0.22 } mark = { alpha = 0.9 } }
+	chosen = { wash = { alpha = 0.21 } }
 	transition = @motion.state
 }
 
@@ -177,12 +175,12 @@ template = {
 	name = "clock"
 	params = { }
 	stack = { style = hud_well width = 132 height = 50
-		button = { name = "pause_bg" style = clock_face width = fill height = fill }
+		button = { name = "pause_bg" style = clock_face width = fill height = fill tooltip = "OPENHOI_HUD_CLOCK_TIP" }
 		free = { width = fill height = fill hit = none
 			label = { text = "OPENHOI_HUD_PAUSED" style = clock_paused left = 10 top = 5 when = { of = "speed_indicator" frame = { 1 7 8 9 10 11 } } hit = none
 				animate = { kind = pulse from = 1 to = 0.44 time = 2.4 } }
 			label = { text = "OPENHOI_HUD_SPEED" style = clock_running states_of = "pause_bg" left = 10 top = 5 when = { of = "speed_indicator" frame = { 2 3 4 5 6 } } hit = none }
-			button = { name = "speed_indicator" style = clock_face left = 14 top = 27 width = 62 height = 16 over = yes }
+			button = { name = "speed_indicator" style = clock_face left = 14 top = 27 width = 62 height = 16 over = yes tooltip = "OPENHOI_HUD_SPEED_TIP" }
 			row = { left = 17 top = 30 gap = 3 hit = none over = yes
 				label = { style = pip width = 9 height = 10 hit = none
 					when = { of = "speed_indicator" frame = { 7 8 9 10 11 } layers = { body = { colour = @colour.pip_set } } }
@@ -200,19 +198,19 @@ template = {
 					when = { of = "speed_indicator" frame = { 11 } layers = { body = { colour = @colour.pip_set } } }
 					when = { of = "speed_indicator" frame = { 6 } layers = { body = { colour = @colour.lit } } } }
 			}
-			button = { name = "button_speeddown" style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/slower.png" } } left = 85 top = 7 width = 20 height = 20 over = yes }
-			button = { name = "button_speedup" style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/faster.png" } } left = 105 top = 7 width = 20 height = 20 over = yes }
+			button = { name = "button_speeddown" style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/slower.png" } } left = 85 top = 7 width = 20 height = 20 over = yes tooltip = "OPENHOI_HUD_SLOWER_TIP" }
+			button = { name = "button_speedup" style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/faster.png" } } left = 105 top = 7 width = 20 height = 20 over = yes tooltip = "OPENHOI_HUD_FASTER_TIP" }
 		}
 	}
 }
 
 template = {
 	name = "tab"
-	params = { button key hue }
-	stack = { width = "min(@size.tab, (screen.width - 375) / 6)" height = 32
-		label = { text = "$key$" style = tab_hue colour = "darken($hue$, 0.15)" states_of = "$button$"
+	params = { button hue tip }
+	stack = { width = @size.tab height = 32
+		label = { style = tab_hue states_of = "$button$"
 			layers = { wash = { gradient = { from = $hue$ to = "alpha($hue$, 0)" angle = 90 } } mark = { colour = $hue$ } } width = 62% height = fill hit = none }
-		button = { name = "$button$" style = tab width = fill height = fill }
+		button = { name = "$button$" style = tab colour = "mix(@colour.rest, $hue$, 0.4)" tooltip = "$tip$" width = fill height = fill }
 	}
 }
 
@@ -226,16 +224,16 @@ window = {
 	omit = { bi_top_rail bi_top_tabs topbar_bg topbar_overlay bi_top_keys_well }
 	free = { width = fill height = fill
 		# Past the screen's edges, so that leaning it never shows its end.
-		row = { style = hud_plate left = "0 - @size.edge" right = "0 - @size.edge" top = "0 - @size.edge" height = "@size.rail + @size.edge"
+		row = { block = rail style = hud_plate left = "0 - @size.edge" right = "0 - @size.edge" top = "0 - @size.edge" height = "@size.rail + @size.edge"
 			pad = { 16 20 0 26 } gap = 0 align = start
 			stack = { style = flag_recess width = 70 height = 48 margin = { 6 14 0 0 } pad = 3
 				icon = { name = "player_flag" as = flag material = wave width = fill height = fill }
 			}
 			column = { width = @size.nation_w height = 60 pad = { 0 0 0 0 } gap = -3
 				text = { name = "CountryName" draw = face as = @text.nation_name width = fill height = 41 fit = shrink least = 18 lines = 1 codes = strip }
-				text = { name = "DateText" draw = face as = @text.date width = fill height = 18 fit = shrink least = 9 lines = 1 codes = strip }
+				text = { name = "DateText" draw = face as = @text.label text = "[element:DateText.plain|word:1]  [element:DateText.plain|word:2|before:,] [element:DateText.plain|word:3] [element:DateText.plain|word:4]" width = fill height = 18 fit = shrink least = 12 lines = 1 codes = strip }
 			}
-			column = { block = clock_rail pad = { 4 11 0 0 }
+			column = { pad = { 4 11 0 0 }
 				use = { template = clock }
 			}
 			row = { height = 50 margin = { 4 0 0 0 }
@@ -252,47 +250,50 @@ window = {
 			}
 			spacer = { width = 20 }
 			# The alerts' row begins here (alerts.gui; their windows measure from it).
-			row = { block = alerts_rail width = fill height = 50 margin = { 8 0 0 0 }
+			row = { width = fill height = 50 margin = { 8 0 0 0 }
 				spacer = { name = "alerts" width = fill height = 40 }
 			}
-			row = { block = readouts
+			row = {
 				window = { name = "openhoi_bice_hud" width = 216 height = 58 }
 			}
 			row = { style = keys_well height = 50 margin = { 4 0 0 14 } pad = { 6 6 0 6 } gap = 8
-				button = { name = "swm_open" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/swm.png" } } width = 38 height = 38 }
+				button = { name = "swm_open" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/swm.png" } } width = 38 height = 38 tooltip = "OPENHOI_HUD_SWM_TIP" }
 				# The Wiki's key is a window of its own (openhoi_topbar), put over this.
 				spacer = { name = "wiki" width = 38 height = 38 }
-				button = { name = "topbarbutton_statistics" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/ledger.png" } } width = 38 height = 38 }
-				button = { name = "topbar_menubutton" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/menu.png" } } width = 38 height = 38 }
+				button = { name = "topbarbutton_statistics" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/ledger.png" } } width = 38 height = 38 tooltip = "OPENHOI_HUD_LEDGER_TIP" }
+				button = { name = "topbar_menubutton" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/menu.png" } } width = 38 height = 38 tooltip = "OPENHOI_HUD_MENU_TIP" }
 			}
 		}
-		row = { style = tab_plate name = "tabs" over = yes left = 6 top = 59 height = 44 pad = { 4 24 6 16 } gap = 0 align = start
-			row = { block = clock_plate }
-			use = { template = tab button = topbarbutton_diplo key = F1 hue = @colour.tab_1 }
+		row = { block = tabs style = tab_plate name = "tabs" over = yes left = 6 top = 59 height = 44 pad = { 4 24 6 16 } gap = 0 align = start
+			use = { template = tab button = topbarbutton_diplo hue = @colour.tab_1 tip = OPENHOI_HUD_TAB_DIPLOMACY }
 			use = { template = tab_seam }
-			use = { template = tab button = topbarbutton_prod key = F2 hue = @colour.tab_2 }
+			use = { template = tab button = topbarbutton_prod hue = @colour.tab_2 tip = OPENHOI_HUD_TAB_PRODUCTION }
 			use = { template = tab_seam }
-			use = { template = tab button = topbarbutton_tech key = F3 hue = @colour.tab_3 }
+			use = { template = tab button = topbarbutton_tech hue = @colour.tab_3 tip = OPENHOI_HUD_TAB_TECHNOLOGY }
 			use = { template = tab_seam }
-			use = { template = tab button = topbarbutton_politics key = F4 hue = @colour.tab_4 }
+			use = { template = tab button = topbarbutton_politics hue = @colour.tab_4 tip = OPENHOI_HUD_TAB_POLITICS }
 			use = { template = tab_seam }
-			use = { template = tab button = topbarbutton_intelligence key = F5 hue = @colour.tab_5 }
+			use = { template = tab button = topbarbutton_intelligence hue = @colour.tab_5 tip = OPENHOI_HUD_TAB_INTELLIGENCE }
 			use = { template = tab_seam }
-			use = { template = tab button = topbarbutton_theatre key = F6 hue = @colour.tab_6 }
+			use = { template = tab button = topbarbutton_theatre hue = @colour.tab_6 tip = OPENHOI_HUD_TAB_THEATRES }
 			window = { name = "openhoi_bice_tab" width = 128 height = 34 margin = { 0 0 0 16 } }
 		}
 		# The offers stand beside the tabs' plate (menubar.gui; their window measures from it).
-		row = { block = under_plate over = yes left = @size.offers_left right = @size.offers_right top = @size.offers_top height = 58
+		row = { block = offers over = yes left = @size.offers_left right = @size.offers_right top = @size.offers_top height = 58
 			spacer = { name = "offers" width = 40 height = 40 }
 		}
-		button = { name = "topbar_outlinerbutton" style = handle right = -60 top = 76 width = 92 height = 140
-			when = { frame = 2 right = 4 top = 78 width = 26 height = 28 } }
-		label = { style = handle_words text = "OPENHOI_HUD_OUTLINER" states_of = "topbar_outlinerbutton" right = -30 top = 146 width = 92 height = 16 turn = 90 hit = none over = yes
-			when = { not = { of = "topbar_outlinerbutton" frame = 2 } } }
-		picture = { file = "gfx/openhoi/signs/hud/open_left.png" tint = @colour.lit right = 7 top = 85 width = 14 height = 14 hit = none over = yes
-			when = { not = { of = "topbar_outlinerbutton" frame = 2 } } }
-		picture = { file = "gfx/openhoi/signs/hud/shut_right.png" tint = @colour.lit right = 10 top = 85 width = 14 height = 14 hit = none over = yes
-			when = { of = "topbar_outlinerbutton" frame = 2 } }
+		# The outliner's: a handle past the screen's edge while it is shut, a key in the drawer's head while it is open; neither beside a screen.
+		free = { right = 0 top = 60 width = 100 height = 160 hit = none over = yes
+			when = { not = { screen_open = any } }
+			button = { name = "topbar_outlinerbutton" style = handle right = -60 top = 16 width = 92 height = 140 tooltip = "OPENHOI_HUD_OUTLINER_TIP"
+				when = { frame = 2 right = 8 top = 71 width = 28 height = 28 } }
+			label = { style = handle_words text = "OPENHOI_HUD_OUTLINER" states_of = "topbar_outlinerbutton" right = -30 top = 86 width = 92 height = 18 turn = 90 hit = none over = yes
+				when = { not = { of = "topbar_outlinerbutton" frame = 2 } } }
+			picture = { file = "gfx/openhoi/signs/hud/open_left.png" tint = @colour.lit right = 7 top = 25 width = 14 height = 14 hit = none over = yes
+				when = { not = { of = "topbar_outlinerbutton" frame = 2 } } }
+			picture = { file = "gfx/openhoi/signs/hud/shut_right.png" tint = @colour.lit right = 15 top = 78 width = 14 height = 14 hit = none over = yes
+				when = { of = "topbar_outlinerbutton" frame = 2 } }
+		}
 	}
 }
 
@@ -301,27 +302,163 @@ window = {
 	name = "openhoi_topbar"
 	tilt = with_hud
 	free = { width = fill height = fill
-		button = { name = "topbarbutton_openhoiwiki" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/wiki.png" } } width = 38 height = 38 left = "node:topbar/wiki.left" top = "node:topbar/wiki.top" }
+		button = { name = "topbarbutton_openhoiwiki" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/wiki.png" } } width = "node:topbar/wiki.width" height = "node:topbar/wiki.height" left = "node:topbar/wiki.left" top = "node:topbar/wiki.top" }
 	}
 }
 
-# ---- a narrower canvas: the clock goes to the tabs' plate, and the alerts, the offers and BlackICE's readouts to a row under it
+# ---- compact: a bar of its own ---------------------------------------------------------------------------------------
+# One rail 56 high with everything on it - the clock beside the nation's name, the stocks, BlackICE's readouts with the tutorial's
+# key, the keys - and under it the tabs, four letters each, with the offers to their right and the alerts in a row beneath. Laid
+# out for a canvas of 1365 (1024 by 768); what a wider one has over goes to the figures' room and between the groups.
+
+# A stock's figure, larger where there is the room.
+style = { name = "stock_figure_dense" parent = "stock_figure" text = { size = 15 least = 12 } when = { screen_wider = 1899 text = { size = 16 } } }
+
+template = {
+	name = "dense_stock"
+	params = { sign figure room }
+	row = { gap = 3 align = centre height = 21
+		icon = { name = "$sign$" draw = own fit = contain width = 19 height = 19 }
+		text = { name = "$figure$" style = stock_figure_dense width = $room$ height = 21 }
+	}
+}
+
+template = {
+	name = "dense_stocks"
+	params = { sign_1 figure_1 sign_2 figure_2 room }
+	column = { style = hud_well height = fill pad = { 2 3 0 6 } gap = 1
+		use = { template = dense_stock sign = "$sign_1$" figure = "$figure_1$" room = $room$ }
+		use = { template = dense_stock sign = "$sign_2$" figure = "$figure_2$" room = $room$ }
+	}
+}
+
+template = { name = "dense_seam" params = { } spacer = { width = "clamp((screen.width - 1365) * 0.06 + 6, 6, 40)" } }
+
+# The clock with no word: a tile that says whether time stands - two bars, red and breathing - or runs, an arrow; the five blocks
+# of the speed; its two keys.
+style = {
+	name = "clock_tile"
+	shape = { cut = { lower_right = 5 } }
+	layers = {
+		body = { kind = fill colour = @colour.clock_key }
+		lamp = { kind = fill gradient = { from = "alpha(@colour.lit, 0)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		foot = { kind = line side = bottom width = 2 colour = @colour.hairline }
+	}
+	hover = { body = { colour = @colour.clock_key_lit } }
+	when = { of = "speed_indicator" frame = { 1 7 8 9 10 11 } lamp = { gradient = { from = "alpha(@colour.lit, 0.42)" to = "alpha(@colour.lit, 0.06)" angle = 0 } } foot = { colour = @colour.lit } }
+	transition = @motion.state
+}
+masks = { "gfx/openhoi/signs/hud/play.png" "gfx/openhoi/signs/hud/pause.png" }
+
+template = {
+	name = "dense_clock"
+	params = { }
+	free = { style = hud_well width = 112 height = 48 hit = none
+		button = { name = "pause_bg" style = clock_tile left = 5 top = 5 width = 34 height = 38 tooltip = "OPENHOI_HUD_CLOCK_TIP" }
+		picture = { file = "gfx/openhoi/signs/hud/pause.png" tint = @colour.white left = 11 top = 12 width = 22 height = 22 hit = none over = yes
+			when = { of = "speed_indicator" frame = { 1 7 8 9 10 11 } } animate = { kind = pulse from = 1 to = 0.5 time = 2.4 } }
+		picture = { file = "gfx/openhoi/signs/hud/play.png" tint = @colour.rest left = 11 top = 12 width = 22 height = 22 hit = none over = yes
+			when = { of = "speed_indicator" frame = { 2 3 4 5 6 } } }
+		button = { name = "speed_indicator" style = clock_face left = 44 top = 4 width = 64 height = 18 tooltip = "OPENHOI_HUD_SPEED_TIP" }
+		row = { left = 47 top = 8 gap = 3 hit = none over = yes
+			label = { style = pip width = 9 height = 10 hit = none
+				when = { of = "speed_indicator" frame = { 7 8 9 10 11 } layers = { body = { colour = @colour.accent } } }
+				when = { of = "speed_indicator" frame = { 2 3 4 5 6 } layers = { body = { colour = @colour.lit } } } }
+			label = { style = pip width = 9 height = 10 hit = none
+				when = { of = "speed_indicator" frame = { 8 9 10 11 } layers = { body = { colour = @colour.accent } } }
+				when = { of = "speed_indicator" frame = { 3 4 5 6 } layers = { body = { colour = @colour.lit } } } }
+			label = { style = pip width = 9 height = 10 hit = none
+				when = { of = "speed_indicator" frame = { 9 10 11 } layers = { body = { colour = @colour.accent } } }
+				when = { of = "speed_indicator" frame = { 4 5 6 } layers = { body = { colour = @colour.lit } } } }
+			label = { style = pip width = 9 height = 10 hit = none
+				when = { of = "speed_indicator" frame = { 10 11 } layers = { body = { colour = @colour.accent } } }
+				when = { of = "speed_indicator" frame = { 5 6 } layers = { body = { colour = @colour.lit } } } }
+			label = { style = pip width = 9 height = 10 hit = none
+				when = { of = "speed_indicator" frame = { 11 } layers = { body = { colour = @colour.accent } } }
+				when = { of = "speed_indicator" frame = { 6 } layers = { body = { colour = @colour.lit } } } }
+		}
+		button = { name = "button_speeddown" style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/slower.png" } } left = 45 top = 24 width = 29 height = 19 tooltip = "OPENHOI_HUD_SLOWER_TIP" }
+		button = { name = "button_speedup" style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/faster.png" } } left = 76 top = 24 width = 29 height = 19 tooltip = "OPENHOI_HUD_FASTER_TIP" }
+	}
+}
+
+template = {
+	name = "dense_key"
+	params = { button sign tip }
+	button = { name = "$button$" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } tooltip = "$tip$" width = 34 height = 38 }
+}
+
+style = { name = "dense_tab" parent = "tab" pad = { 0 4 0 6 } }
+
+template = {
+	name = "dense_tab"
+	params = { button words hue tip }
+	stack = { width = "clamp((screen.width - 1365) * 0.03 + 76, 76, 92)" height = 30
+		label = { style = tab_hue states_of = "$button$"
+			layers = { wash = { gradient = { from = $hue$ to = "alpha($hue$, 0)" angle = 90 } } mark = { colour = $hue$ } } width = 80% height = fill hit = none }
+		button = { name = "$button$" style = dense_tab text = "$words$" colour = "mix(@colour.rest, $hue$, 0.4)" tooltip = "$tip$" width = fill height = fill }
+	}
+}
 
 patch = {
 	window = "topbar"
-	when = { screen_narrower = @size.bar_wide }
-	replace = { block = clock_rail }
-	replace = { block = clock_plate
-		stack = { margin = { -4 14 0 -8 } use = { template = clock } }
-	}
-	replace = { block = alerts_rail spacer = { width = fill } }
-	replace = { block = readouts }
-	replace = { block = under_plate
-		row = { left = 16 right = 392 top = @size.under_row height = 58 over = yes
-			spacer = { name = "alerts" width = @size.alerts_w height = 40 }
-			spacer = { name = "offers" width = fill height = 40 }
-			window = { name = "openhoi_bice_hud" width = 216 height = 58 }
+	when = { density = compact }
+	replace = { block = rail
+		row = { style = hud_plate left = "0 - @size.edge" right = "0 - @size.edge" top = "0 - @size.edge" height = "56 + @size.edge"
+			pad = { 20 26 0 26 } gap = 0 align = start
+			stack = { style = flag_recess width = 62 height = 44 margin = { 2 10 0 0 } pad = 3
+				icon = { name = "player_flag" as = flag material = wave width = fill height = fill }
+			}
+			column = { width = "clamp((screen.width - 1365) * 0.09 + 172, 172, 214)" height = 52 margin = { -3 0 0 0 } gap = -2
+				text = { name = "CountryName" draw = face as = @text.nation_name width = fill height = 34 fit = shrink least = 16 lines = 1 codes = strip }
+				text = { name = "DateText" draw = face as = @text.label text = "[element:DateText.plain|word:1]  [element:DateText.plain|word:2|before:,] [element:DateText.plain|word:3] [element:DateText.plain|word:4]" width = fill height = 18 fit = shrink least = 11 lines = 1 codes = strip }
+			}
+			use = { template = dense_clock }
+			use = { template = dense_seam }
+			row = { height = 48
+				use = { template = dense_stocks sign_1 = icon_energy_small figure_1 = energy_number sign_2 = icon_metal_small figure_2 = metal_number room = "clamp((screen.width - 1365) * 0.01 + 47, 47, 52)" }
+				use = { template = dense_stocks sign_1 = icon_raremat_small figure_1 = raremat_number sign_2 = icon_oil_small figure_2 = oil_number room = "clamp((screen.width - 1365) * 0.01 + 47, 47, 52)" }
+				use = { template = dense_seam }
+				use = { template = dense_stocks sign_1 = icon_ic_small figure_1 = ic_number sign_2 = icon_money_small figure_2 = money_number room = "clamp((screen.width - 1365) * 0.02 + 118, 118, 126)" }
+				use = { template = dense_stocks sign_1 = icon_supplies_small figure_1 = supplies_number sign_2 = icon_fuel_small figure_2 = fuel_number room = "clamp((screen.width - 1365) * 0.01 + 47, 47, 52)" }
+				use = { template = dense_seam }
+				use = { template = dense_stocks sign_1 = icon_manpower figure_1 = manpower_number sign_2 = icon_leadership figure_2 = leadership_number room = "clamp((screen.width - 1365) * 0.01 + 47, 47, 52)" }
+				use = { template = dense_stocks sign_1 = icon_diplomacy figure_1 = diplomacy_number sign_2 = icon_espionage figure_2 = espionage_number room = "clamp((screen.width - 1365) * 0.01 + 28, 28, 34)" }
+				use = { template = dense_seam }
+				use = { template = dense_stocks sign_1 = icon_dissent figure_1 = dissent_number sign_2 = icon_national_unity figure_2 = national_unity_number room = "clamp((screen.width - 1365) * 0.01 + 40, 40, 46)" }
+			}
+			spacer = { width = fill }
+			window = { name = "openhoi_bice_hud" width = 205 height = 48 }
+			row = { style = keys_well height = 48 margin = { 0 0 0 6 } pad = { 5 5 0 5 } gap = 4
+				use = { template = dense_key button = swm_open sign = swm tip = OPENHOI_HUD_SWM_TIP }
+				spacer = { name = "wiki" width = 34 height = 38 }
+				use = { template = dense_key button = topbarbutton_statistics sign = ledger tip = OPENHOI_HUD_LEDGER_TIP }
+				use = { template = dense_key button = topbar_menubutton sign = menu tip = OPENHOI_HUD_MENU_TIP }
+			}
 		}
+	}
+	replace = { block = tabs
+		row = { left = 6 right = @size.offers_right top = 55 height = 56 gap = 10 align = start over = yes
+			row = { style = tab_plate name = "tabs" height = 40 pad = { 4 22 6 14 } gap = 0 align = start
+				use = { template = dense_tab button = topbarbutton_diplo words = OPENHOI_HUD_DIPL hue = @colour.tab_1 tip = OPENHOI_HUD_TAB_DIPLOMACY }
+				use = { template = tab_seam }
+				use = { template = dense_tab button = topbarbutton_prod words = OPENHOI_HUD_PROD hue = @colour.tab_2 tip = OPENHOI_HUD_TAB_PRODUCTION }
+				use = { template = tab_seam }
+				use = { template = dense_tab button = topbarbutton_tech words = OPENHOI_HUD_TECH hue = @colour.tab_3 tip = OPENHOI_HUD_TAB_TECHNOLOGY }
+				use = { template = tab_seam }
+				use = { template = dense_tab button = topbarbutton_politics words = OPENHOI_HUD_POLI hue = @colour.tab_4 tip = OPENHOI_HUD_TAB_POLITICS }
+				use = { template = tab_seam }
+				use = { template = dense_tab button = topbarbutton_intelligence words = OPENHOI_HUD_INTE hue = @colour.tab_5 tip = OPENHOI_HUD_TAB_INTELLIGENCE }
+				use = { template = tab_seam }
+				use = { template = dense_tab button = topbarbutton_theatre words = OPENHOI_HUD_THEA hue = @colour.tab_6 tip = OPENHOI_HUD_TAB_THEATRES }
+				use = { template = tab_seam }
+				window = { name = "openhoi_bice_tab" height = 30 }
+			}
+			spacer = { name = "offers" width = fill height = 40 margin = { 3 0 0 0 } }
+		}
+	}
+	replace = { block = offers
+		spacer = { name = "alerts" left = 8 top = 95 width = "screen.width - 60" height = 40 }
 	}
 }
 
@@ -384,7 +521,7 @@ style = {
 window = {
 	name = "diplomessageicons_window"
 	tilt = with_hud
-	place = { left = "node:topbar/offers.left" top = "node:topbar/offers.top" width = 420 height = 60 }
+	place = { left = "node:topbar/offers.left" top = "node:topbar/offers.top" width = "max(420, node:topbar/offers.width - 40)" height = 60 }
 	free = { width = fill height = fill }
 }
 
@@ -511,17 +648,18 @@ window = {
 		icon = { name = "minimap_bg_shadow" draw = own right = 60 bottom = 14 width = 320 height = 128 over = yes }
 		column = { right = 14 bottom = 6 gap = 3 over = yes
 			button = { name = "menubar_plans_toggle" style = tool layers = { sign = { file = "gfx/openhoi/signs/hud/plans.png" } } width = 28 height = 24
-				when = { frame = 2 layers = { sign = { file = "gfx/openhoi/signs/hud/plans.png" tint = @colour.dim } strike = { alpha = 1 } } } }
+				when = { frame = 2 layers = { sign = { file = "gfx/openhoi/signs/hud/plans.png" tint = @colour.dim } strike = { alpha = 1 } } }
+				off_tooltip = "OPENHOI_HUD_PLANS_OFF" }
 			use = { template = tool button = menubar_plans_open sign = planlist }
 			use = { template = tool button = menubar_goals_button sign = goals }
 			use = { template = tool button = menubar_modifiers_button sign = effects }
-			use = { template = tool button = button_goto sign = goto }
-			use = { template = tool button = map_zoom_in sign = zoomin }
-			use = { template = tool button = map_zoom_out sign = zoomout }
+			button = { name = "button_goto" style = tool layers = { sign = { file = "gfx/openhoi/signs/hud/goto.png" } } width = 28 height = 24 tooltip = "OPENHOI_HUD_GOTO_TIP" }
+			button = { name = "map_zoom_in" style = tool layers = { sign = { file = "gfx/openhoi/signs/hud/zoomin.png" } } width = 28 height = 24 tooltip = "OPENHOI_HUD_NEARER_TIP" }
+			button = { name = "map_zoom_out" style = tool layers = { sign = { file = "gfx/openhoi/signs/hud/zoomout.png" } } width = 28 height = 24 tooltip = "OPENHOI_HUD_FARTHER_TIP" }
 		}
 		window = { name = "messagelog_window" right = 394 bottom = "0 - @size.edge" width = 560 height = "150 + @size.edge" over = yes }
 		stack = { right = 394 bottom = -6 width = 150 height = 30 valign = centre over = yes
-			button = { name = "OPENbutton" style = log_tab width = fill height = fill }
+			button = { name = "OPENbutton" style = log_tab width = fill height = fill tooltip = "OPENHOI_HUD_LOG_OPEN_TIP" }
 			label = { text = "OPENHOI_HUD_LOG" as = @text.clock margin = { 0 0 6 16 } hit = none when = { fact = { log_shut = yes } } }
 			picture = { file = "gfx/openhoi/signs/hud/open_up.png" tint = @colour.lit width = 14 height = 14 align = end margin = { 0 12 6 0 } hit = none when = { fact = { log_shut = yes } } }
 		}
@@ -546,13 +684,9 @@ window = {
 			use = { template = log_filter button = messagecat_events sign = event }
 			use = { template = log_filter button = messagecat_others sign = others }
 			spacer = { width = fill }
-			button = { name = "closebutton" style = sign_switch layers = { sign = { file = "gfx/openhoi/signs/hud/shut_down.png" tint = @colour.lit } } width = 28 height = 24 }
+			button = { name = "closebutton" style = sign_switch layers = { sign = { file = "gfx/openhoi/signs/hud/shut_down.png" tint = @colour.lit } } width = 28 height = 24 tooltip = "OPENHOI_HUD_LOG_SHUT_TIP" }
 		}
-		stack = { width = fill height = 1 pad = { 0 14 }
-			rule = { style = faint_rule }
-			rule = { style = title_mark width = 26 }
-		}
-		list = { name = "messagelog" draw = own width = fill height = 104 margin = { 5 12 0 14 } scroll = glide
+		list = { name = "messagelog" draw = own width = fill height = 108 margin = { 2 10 0 12 } scroll = glide uneven = yes gap = 3 border = 0
 			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
 	}
 }
@@ -575,24 +709,12 @@ style = {
 	checked = { sign = { tint = @colour.rest } foot = { colour = "alpha(@colour.lit, 0.85)" } }
 }
 
-style = {
-	name = "outliner_title"
-	layers = {
-		band = { kind = fill colour = @colour.shade_card }
-	}
-}
+# A row: a card, as every list's, marked red at its open edge under the pointer.
+style = { name = "outliner_row" parent = "row_card" }
 
-# A row, lit warm under the pointer with a red mark at its open edge.
-style = {
-	name = "outliner_row"
-	layers = {
-		warm  = { kind = fill colour = "alpha(@colour.outliner_warm, 0)" }
-		under = { kind = line side = bottom width = 1 colour = @colour.gleam_band }
-		mark  = { kind = bar side = left width = 2 colour = "alpha(@colour.lit, 0)" }
-	}
-	hover = { warm = { colour = @colour.outliner_warm } mark = { colour = @colour.lit } }
-	transition = @motion.state
-}
+# A figure at a row's head, right in its column; what it stands for; both by the theme's own colours.
+style = { name = "outliner_figure" text = { as = @text.small_figure align = right fit = shrink least = 12 lines = 1 codes = theme } }
+style = { name = "outliner_words" text = { as = @text.small align = left fit = ellipsis lines = 1 codes = theme } }
 
 # A unit's units shown or hidden; nothing for a unit that has none.
 style = {
@@ -613,6 +735,7 @@ template = {
 	checkbox = { name = "$button$" style = section_switch layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } width = 24 height = 26 }
 }
 
+# Its key stands in its head, at the right end (the bar's topbar_outlinerbutton); the rows are cards on the drawer's own dark.
 window = {
 	name = "outliner"
 	tilt = with_hud
@@ -620,8 +743,8 @@ window = {
 	place = { left = "screen.right - @size.outliner_w" top = 124 width = "@size.outliner_w + @size.edge" }
 	enter = { kind = slide from = { 380 0 } time = 0.26 ease = out_cubic fade = { from = 0 to = 1 time = 0.12 } }
 	leave = { kind = slide to = { 380 0 } time = 0.2 ease = in_cubic fade = { from = 1 to = 0 time = 0.12 delay = 0.08 } }
-	column = { style = outliner_drawer width = fill pad = { 6 0 14 8 }
-		row = { height = 28 pad = { 0 0 0 18 } gap = @size.switch_gap
+	column = { style = outliner_drawer width = fill pad = { 7 0 14 10 } gap = 5
+		row = { height = 28 gap = @size.switch_gap align = centre
 			use = { template = section_switch button = outliner_view_landunits sign = unit }
 			use = { template = section_switch button = outliner_view_airunits sign = wing }
 			use = { template = section_switch button = outliner_view_navalunits sign = fleet }
@@ -632,23 +755,20 @@ window = {
 			use = { template = section_switch button = outliner_view_bombonthem sign = bombthem }
 			use = { template = section_switch button = outliner_view_ao sign = province }
 		}
-		stack = { width = fill height = 10 pad = { 3 40 0 8 }
-			rule = { style = faint_rule }
-			rule = { style = title_mark width = 26 }
-		}
-		list = { name = "outliner_list" draw = own width = "@size.outliner_w - 12" scroll = glide
+		list = { name = "outliner_list" draw = own width = "@size.outliner_w - 18" most_height = "screen.bottom - 400" scroll = glide uneven = yes gap = 2 border = 0
 			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
 	}
 }
 
+# A section's name, with the same room over it as under it.
 window = {
 	name = "outliner_header_entry"
 	sample_width = 324
-	height = 16
+	height = 26
 	omit = { outliner_header }
-	row = { style = outliner_title width = fill height = 15 margin = { 1 0 0 0 } align = centre gap = 8 pad = { 0 0 0 4 }
+	row = { width = fill height = fill align = centre gap = 8 pad = { 0 0 0 2 }
 		rule = { style = pick_mark width = 12 height = 2 }
-		text = { name = "entry_text" draw = own width = fill height = 16 }
+		text = { name = "entry_text" draw = face as = @text.label colour = @colour.white width = fill fit = shrink least = 12 lines = 1 }
 	}
 }
 
@@ -657,12 +777,12 @@ style = { name = "pick_mark" layers = { body = { kind = fill colour = @colour.li
 window = {
 	name = "outliner_province_entry"
 	sample_width = 324
-	height = 16
+	height = 23
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
-		row = { width = fill height = fill pad = { 0 2 0 16 } gap = 4 hit = none
-			text = { name = "occupied" draw = own width = 44 height = 16 hit = none }
-			text = { name = "entry_text" draw = own width = fill height = 16 hit = none }
+		row = { width = fill height = fill pad = { 0 6 0 24 } gap = 9 align = centre hit = none
+			text = { name = "occupied" draw = face style = outliner_figure width = 56 hit = none }
+			text = { name = "entry_text" draw = face style = outliner_words states_of = "outliner_standard" width = fill hit = none }
 			icon = { name = "siege" draw = own fit = contain width = 14 height = 14 }
 		}
 	}
@@ -671,12 +791,12 @@ window = {
 window = {
 	name = "outliner_combat_entry"
 	sample_width = 324
-	height = 16
+	height = 23
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
-		row = { width = fill height = fill pad = { 0 2 0 16 } gap = 4 hit = none
-			text = { name = "info_text" draw = own width = 120 height = 16 hit = none }
-			text = { name = "entry_text" draw = own width = fill height = 16 hit = none }
+		row = { width = fill height = fill pad = { 0 6 0 24 } gap = 9 align = centre hit = none
+			text = { name = "info_text" draw = face style = outliner_figure width = 56 hit = none }
+			text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
 		}
 	}
 }
@@ -684,12 +804,12 @@ window = {
 window = {
 	name = "outliner_standard_entry"
 	sample_width = 324
-	height = 16
+	height = 23
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
-		row = { width = fill height = fill pad = { 0 2 0 16 } gap = 2 hit = none
-			text = { name = "info_text" draw = own width = 46 height = 16 hit = none }
-			text = { name = "entry_text" draw = own width = fill height = 16 hit = none }
+		row = { width = fill height = fill pad = { 0 6 0 24 } gap = 9 align = centre hit = none
+			text = { name = "info_text" draw = face style = outliner_figure width = 56 hit = none }
+			text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
 		}
 	}
 }
@@ -697,37 +817,40 @@ window = {
 window = {
 	name = "outliner_allied_objective_entry"
 	sample_width = 324
-	height = 16
+	height = 23
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
-		text = { name = "entry_text" draw = own width = fill height = 16 margin = { 0 2 0 16 } hit = none }
+		row = { width = fill height = fill pad = { 0 6 0 24 } align = centre hit = none
+			text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
+		}
 	}
 }
 
-# A unit's row: the row itself, and over it the unit, which its screen puts in further on the deeper it stands.
+# A unit's row: the row itself, and over it the unit, which its screen puts in further on the deeper it stands (outliner_browser_offset,
+# ten a level) and which ends with the row all the same.
 window = {
 	name = "outliner_unit_entry_bg"
 	sample_width = 324
-	height = 16
+	height = 23
 	button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
 }
 
 window = {
 	name = "outliner_top_unit_entry"
-	row = { width = "@size.outliner_w - 24" height = 16 pad = { 0 0 0 12 } gap = 4 align = centre
-		button = { name = "expand_button" style = unfold width = 11 height = 11 hit = { grow = 3 } }
-		text = { name = "info_text" draw = own width = 54 height = 16 margin = { 0 0 0 3 } hit = none }
-		text = { name = "entry_text" draw = own width = fill height = 16 hit = none }
+	row = { width = "@size.outliner_w - 28 - fact.level * 10" height = 23 pad = { 0 6 0 7 } gap = 0 align = centre
+		button = { name = "expand_button" style = unfold width = 13 height = 13 hit = { grow = 4 } }
+		text = { name = "info_text" draw = face style = outliner_figure width = 56 margin = { 0 9 0 4 } hit = none }
+		text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
 		icon = { name = "movment" draw = own fit = contain width = 14 height = 12 }
 	}
 }
 
-# A line of the log, a press of it going where it speaks of.
+# A message of the log, a card of its own; a press of it goes where it speaks of. Its lines begin alike.
 style = {
 	name = "log_line"
-	pad = { 0 4 0 6 }
-	text = { as = @text.fine size = 12 align = left codes = theme fit = clip lines = 1 }
+	parent = "row_card"
+	pad = { 3 8 4 10 }
+	text = { as = @text.small align = left codes = theme fit = wrap }
 	hover = { text = { colour = @colour.white } }
-	transition = @motion.state
 }
-window = { name = "logtext" sample_width = 520 height = 17 button = { name = "messagelogbutton" style = log_line width = fill height = fill } }
+window = { name = "logtext" sample_width = 520 column = { width = fill button = { name = "messagelogbutton" style = log_line width = fill } } }

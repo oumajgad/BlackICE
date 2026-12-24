@@ -22,44 +22,90 @@ style = { name = "key_tutorial" parent = "hud_key" sound = { press = "click" } w
 
 window = {
 	name = "openhoi_bice_hud"
-	row = { width = 216 height = 58 gap = 6 pad = { 4 0 0 0 }
-		spacer = { width = fill }
-		row = { style = keys_well height = 50 gap = 0
-			column = { width = 100 height = 50
-				stack = { width = fill height = 25 valign = centre
+	stack = { width = fill align = end
+		row = { block = readouts width = 216 height = 58 gap = 6 pad = { 4 0 0 0 }
+			spacer = { width = fill }
+			row = { style = keys_well height = 50 gap = 0
+				column = { width = 100 height = 50
+					stack = { width = fill height = 25 valign = centre
+						key = { style = readout width = fill height = 23 press = { open_screen = politics } tooltip = "[data.focus_tip]" }
+						row = { width = fill height = 18 pad = { 0 8 0 5 } gap = 6 align = centre hit = none when = { data = "focus" }
+							picture = { file = "gfx/openhoi/signs/hud/focus_[data.focus.key].png" tint = @colour.rest width = 18 height = 18 when = { data = "focus.tiered" tint = @colour.warn } }
+							row = { gap = 2 align = centre
+								label = { style = tier_pip width = 7 height = 7 when = { data = "focus.pips.1" layers = { body = { alpha = 1 } } } }
+								label = { style = tier_pip width = 7 height = 7 when = { data = "focus.pips.2" layers = { body = { alpha = 1 } } } }
+								label = { style = tier_pip width = 7 height = 7 when = { data = "focus.pips.3" layers = { body = { alpha = 1 } } } }
+							}
+							label = { text = "[data.focus.figure]" as = @text.readout width = fill align = right }
+						}
+						row = { width = fill height = 18 pad = { 0 8 0 5 } align = centre hit = none when = { not = { data = "focus" } }
+							picture = { file = "gfx/openhoi/signs/hud/no_focus.png" tint = @colour.off }
+							label = { text = "-" as = @text.readout colour = @colour.off width = fill align = right }
+						}
+					}
+					stack = { width = fill height = 25 valign = centre
+						key = { style = readout width = fill height = 23 press = { open_screen = politics } tooltip = "[data.war.tip]" }
+						row = { width = fill height = 18 pad = { 0 8 0 5 } align = centre hit = none
+							picture = { file = "gfx/openhoi/signs/hud/swords.png" tint = @colour.dim when = { data = "war.rising" tint = @colour.bad } }
+							label = { text = "[data.war.figure]" as = @text.readout width = fill align = right when = { data = "war.some" colour = @colour.warn } }
+						}
+					}
+				}
+				stack = { width = 70 height = 50 valign = centre align = centre when = { data = "icdays" }
+					key = { style = readout width = fill height = 48 press = { open_screen = production } tooltip = "[data.icdays.tip]" }
+					column = { width = fill align = centre gap = 2 hit = none
+						picture = { file = "gfx/openhoi/signs/hud/ic_days.png" tint = @colour.warn }
+						label = { text = "[data.icdays.figure]" as = @text.readout colour = @colour.warn }
+					}
+				}
+			}
+			key = { style = key_tutorial layers = { sign = { file = "gfx/openhoi/signs/hud/cap.png" } } width = 38 height = 38 margin = { 6 0 0 0 }
+				press = { toggle_page = "bice/tutorial" } tooltip = "OPENHOI_BICE_TUTORIAL_TIP" }
+		}
+	}
+}
+
+# Compact's: one well with the readouts, the debt of IC days while there is one, and the tutorial's key (hud.ui, the bar of its own).
+patch = {
+	window = "openhoi_bice_hud"
+	when = { density = compact }
+	replace = { block = readouts
+		row = { style = keys_well height = 48 pad = { 0 5 0 2 } gap = 0 align = start
+			column = { width = 98 height = 48
+				stack = { width = fill height = 24 valign = centre
 					key = { style = readout width = fill height = 23 press = { open_screen = politics } tooltip = "[data.focus_tip]" }
-					row = { width = fill height = 18 pad = { 0 8 0 5 } gap = 6 align = centre hit = none when = { data = "focus" }
+					row = { width = fill height = 18 pad = { 0 6 0 5 } gap = 4 align = centre hit = none when = { data = "focus" }
 						picture = { file = "gfx/openhoi/signs/hud/focus_[data.focus.key].png" tint = @colour.rest width = 18 height = 18 when = { data = "focus.tiered" tint = @colour.warn } }
-						row = { gap = 2 align = centre
+						row = { gap = 1 align = centre
 							label = { style = tier_pip width = 7 height = 7 when = { data = "focus.pips.1" layers = { body = { alpha = 1 } } } }
 							label = { style = tier_pip width = 7 height = 7 when = { data = "focus.pips.2" layers = { body = { alpha = 1 } } } }
 							label = { style = tier_pip width = 7 height = 7 when = { data = "focus.pips.3" layers = { body = { alpha = 1 } } } }
 						}
 						label = { text = "[data.focus.figure]" as = @text.readout width = fill align = right }
 					}
-					row = { width = fill height = 18 pad = { 0 8 0 5 } align = centre hit = none when = { not = { data = "focus" } }
+					row = { width = fill height = 18 pad = { 0 6 0 5 } align = centre hit = none when = { not = { data = "focus" } }
 						picture = { file = "gfx/openhoi/signs/hud/no_focus.png" tint = @colour.off }
 						label = { text = "-" as = @text.readout colour = @colour.off width = fill align = right }
 					}
 				}
-				stack = { width = fill height = 25 valign = centre
+				stack = { width = fill height = 24 valign = centre
 					key = { style = readout width = fill height = 23 press = { open_screen = politics } tooltip = "[data.war.tip]" }
-					row = { width = fill height = 18 pad = { 0 8 0 5 } align = centre hit = none
+					row = { width = fill height = 18 pad = { 0 6 0 5 } align = centre hit = none
 						picture = { file = "gfx/openhoi/signs/hud/swords.png" tint = @colour.dim when = { data = "war.rising" tint = @colour.bad } }
 						label = { text = "[data.war.figure]" as = @text.readout width = fill align = right when = { data = "war.some" colour = @colour.warn } }
 					}
 				}
 			}
-			stack = { width = 70 height = 50 valign = centre align = centre when = { data = "icdays" }
-				key = { style = readout width = fill height = 48 press = { open_screen = production } tooltip = "[data.icdays.tip]" }
+			stack = { width = 56 height = 48 valign = centre align = centre when = { data = "icdays" }
+				key = { style = readout width = fill height = 46 press = { open_screen = production } tooltip = "[data.icdays.tip]" }
 				column = { width = fill align = centre gap = 2 hit = none
 					picture = { file = "gfx/openhoi/signs/hud/ic_days.png" tint = @colour.warn }
 					label = { text = "[data.icdays.figure]" as = @text.readout colour = @colour.warn }
 				}
 			}
+			key = { style = key_tutorial layers = { sign = { file = "gfx/openhoi/signs/hud/cap.png" } } width = 34 height = 38 margin = { 5 0 0 4 }
+				press = { toggle_page = "bice/tutorial" } tooltip = "OPENHOI_BICE_TUTORIAL_TIP" }
 		}
-		key = { style = key_tutorial layers = { sign = { file = "gfx/openhoi/signs/hud/cap.png" } } width = 38 height = 38 margin = { 6 0 0 0 }
-			press = { toggle_page = "bice/tutorial" } tooltip = "OPENHOI_BICE_TUTORIAL_TIP" }
 	}
 }
 
@@ -68,7 +114,8 @@ window = {
 style = {
 	name = "bice_tab"
 	parent = "tab"
-	pad = { 0 8 0 38 }
+	pad = { 0 12 0 38 }
+	text = { colour = "mix(@colour.rest, @colour.tab_bice, 0.4)" }
 	when = { screen_open = bice warm = { colour = @colour.warm_tab } lamp = { gradient = { from = "alpha(@colour.lit, 0.22)" to = "alpha(@colour.lit, 0)" angle = 0 } }
 		foot = { colour = @colour.lit } text = { colour = @colour.white } }
 	sound = { press = "message" }
@@ -85,7 +132,8 @@ style = {
 
 window = {
 	name = "openhoi_bice_tab"
-	free = { width = 128 height = 34
+	stack = {
+	free = { block = bice_tab width = 128 height = 34
 		label = { style = well_seam left = -9 top = 7 width = 1 height = 20 hit = none }
 		label = { style = tab_hue layers = { wash = { gradient = { from = @colour.tab_bice to = "alpha(@colour.tab_bice, 0)" angle = 90 } } mark = { colour = @colour.tab_bice } }
 			left = 0 top = 0 width = 80 height = 32 hit = none }
@@ -93,6 +141,22 @@ window = {
 		picture = { file = "gfx/openhoi/signs/hud/emblem.png" tint = @colour.bice_sign tint2 = @colour.accent left = 2 top = 3 hit = none over = yes
 			when = { screen_open = bice tint = @colour.white tint2 = @colour.lit } }
 		label = { style = warning_lamp left = 115 top = 5 width = 8 height = 8 hit = none over = yes when = { data = "warns" } }
+	}
+	}
+}
+
+patch = {
+	window = "openhoi_bice_tab"
+	when = { density = compact }
+	replace = { block = bice_tab
+		free = { width = 108 height = 30
+			label = { style = tab_hue layers = { wash = { gradient = { from = @colour.tab_bice to = "alpha(@colour.tab_bice, 0)" angle = 90 } } mark = { colour = @colour.tab_bice } }
+				left = 0 top = 0 width = 80 height = 30 hit = none }
+			key = { style = bice_tab text = "OPENHOI_BICE_KEY" left = 0 top = 0 width = 108 height = 30 press = { toggle_screen = bice } tooltip = "[data.tip]" }
+			picture = { file = "gfx/openhoi/signs/hud/emblem.png" tint = @colour.bice_sign tint2 = @colour.accent left = 3 top = 2 hit = none over = yes
+				when = { screen_open = bice tint = @colour.white tint2 = @colour.lit } }
+			label = { style = warning_lamp left = 97 top = 4 width = 8 height = 8 hit = none over = yes when = { data = "warns" } }
+		}
 	}
 }
 
