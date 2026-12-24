@@ -15,7 +15,7 @@ theme = {
 			# them has light words on it.
 			khaki = "#D2BF7E"  khaki_lit = "#EAD998"  khaki_off = "#76764F"  yellow = "#F0BE32"  yellow_lit = "#FFD75C"  yellow_given = "#FFE58A"
 			# The paint of a part's head; the dark along a key's foot; a line on paper; ink where a state alone asks for it.
-			head_paint = "#CDA136"  foot = "#0E0A0466"  paper_line = "#8A6A3480"  ink = "#0F0B03"
+			head_paint = "#CDA136"  foot = "#0E0A0466"  canvas = "#2C2112"  paper_line = "#8A6A3480"  ink = "#0F0B03"
 			veil = "#0E0A04"     # what a window's veil goes towards: a warm dark, not black
 			accent = "#D9A827"  lit = "#FFCF33"
 			rest = "#EFE8C8"  white = "#FFFBE6"  dim = "#BEBB95"  off = "#85865F"
@@ -208,6 +208,11 @@ theme = {
 	style = { name = "folder_plate" parent = "folder_plate" layers = { body = { material = mil_steel tooth = 0.8 uneven = 0.5 lip = 1.6 fall = 0.22 } } }
 	style = { name = "folder_card" parent = "folder_card" layers = { shade = { gradient = { from = "alpha(@colour.night, 0.88)" to = "alpha(@colour.night, 0.10)" angle = 0 } } }
 		hover = { shade = { gradient = { from = "alpha(@colour.night, 0.80)" to = "alpha(@colour.night, 0)" angle = 0 } } } }
+	# The builders: the figures' signs of the original's are black, so their heads are a strip of enamel; a choice laid over a part is canvas.
+	style = { name = "stat_head" parent = "stat_head" layers = { plate = { kind = fill material = mil_steel colour = @colour.khaki_off lip = 0 fall = 0.2 } } }
+	style = { name = "choice_plate" parent = "choice_plate" layers = { body = { material = mil_canvas colour = @colour.canvas } top = { colour = @colour.head_paint width = 3 } } }
+	# A box to tick, empty: seen on a row's steel.
+	style = { name = "mission_tick" parent = "mission_tick" layers = { edge = { colour = "alpha(@colour.caption, 0.55)" } } checked = { sign = { tint = @colour.ink } } }
 	# Agents at work here, a law in force: words on brass or on yellow.
 	style = { name = "alarm" parent = "alarm" text = { colour = @colour.ink } }
 	style = { name = "in_force" parent = "in_force" ground = none }
@@ -263,6 +268,18 @@ theme = {
 		when = { data = "good" glow = { colour = "alpha(@colour.battle_good, 0.5)" } light = { colour = @colour.battle_good } }
 		when = { data = "bad" glow = { colour = "alpha(@colour.battle_bad, 0.5)" } light = { colour = @colour.battle_bad } }
 	}
+	style = { name = "desk_well" parent = "desk_well" ground = none layers = { body = { material = mil_canvas colour = @colour.well } } }
+	# A page of the statistics in a small window, a channel of the chat: chips, so the chosen one is yellow and its words, a text of their own, ink.
+	style = { name = "page_chip" parent = "page_chip" when = { fact = { chosen = yes } body = { colour = @colour.yellow } foot = { colour = @colour.foot } } }
+	style = { name = "page_chip_words" parent = "page_chip_words" chosen = { text = { colour = @colour.ink } } when = { fact = { chosen = yes } text = { colour = @colour.ink } } }
+	style = { name = "channel_words" parent = "channel_words" chosen = { text = { colour = @colour.ink } } }
+	style = { name = "under_strip" parent = "under_strip" layers = { body = { material = mil_steel lip = 2.4 } top = { kind = none } } }
+	# An election's report: the cabinet on sheets of the same paper, a post's name in a brown ink, since red among good and bad figures would be one.
+	ground = {
+		name = ballot
+		tokens = { colour = { rest = "#2E2714" white = "#1E180A" caption = "#4E4427" dim = "#5E5231" off = "#8C8062" lit = "#5C4208" good = "#24500B" bad = "#8E1804" warn = "#694100" away = "#1F4A66" } }
+	}
+	style = { name = "elected_card" parent = "elected_card" ground = ballot layers = { body = { material = mil_paper colour = @colour.text_well age = 0.3 } top = { colour = @colour.paper_line } } }
 	# ==== end of the windows over the map ====================================================================================================
 
 	# ==== THE FRONT END (the main menu, the options, the lobby, the loading and the end screen) ==============================================
