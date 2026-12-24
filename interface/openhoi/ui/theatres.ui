@@ -78,12 +78,14 @@ template = {
 		when = { of = "$of$" frame = 2 colour = "mix(@colour.warn, @colour.white, 0.22)" } }
 }
 
+style = { name = "stance_ground" parent = "sunk" }
+
 # What one of the three arms is told to do: read, not pressed.
 template = {
 	name = "stance_tile"
 	params = { icon title text tip }
 	row = {
-		style = sunk  width = fill  most_width = 330  height = fill  pad = { 0 10 }  gap = 10  align = centre  tooltip = "$tip$"
+		style = stance_ground  width = fill  most_width = 330  height = fill  pad = { 0 10 }  gap = 10  align = centre  tooltip = "$tip$"
 		icon = { name = "$icon$" draw = own fit = contain width = @size.stance_sign height = @size.stance_sign }
 		column = { width = fill  gap = 0
 			label = { text = "$title$" as = @text.kicker width = fill lines = 1 }
@@ -96,7 +98,7 @@ template = {
 	name = "stance_line"
 	params = { icon text tip }
 	row = {
-		style = sunk  width = fill  most_width = 230  height = fill  pad = { 0 10 }  gap = 9  align = centre  tooltip = "$tip$"
+		style = stance_ground  width = fill  most_width = 230  height = fill  pad = { 0 10 }  gap = 9  align = centre  tooltip = "$tip$"
 		icon = { name = "$icon$" draw = own fit = contain width = 26 height = 26 }
 		text = { name = "$text$" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 13 lines = 1 codes = strip }
 	}
