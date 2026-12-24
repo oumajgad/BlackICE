@@ -114,7 +114,7 @@ template = {
 		# In line with the words on the cards.
 		text = { name = "$label$" draw = face as = @text.kicker width = fill margin = { 0 @size.row_pad } lines = 1 codes = strip }
 		label = { text = "OPENHOI_INT_NONE_KNOWN" as = @text.body colour = @colour.dim margin = { 0 @size.row_pad } lines = 1 hit = none when = { of = "$list$" rows_over = 0 shown = no } }
-		list = { name = "$list$" draw = own width = fill scroll = none gap = 3 border = 0 }
+		list = { name = "$list$" draw = own width = fill scroll = none uneven = yes gap = 3 border = 0 }
 	}
 }
 
@@ -204,7 +204,7 @@ window = {
 							use = { template = target_heads threat = "OPENHOI_DIP_THREAT" covert = "OPENHOI_INT_COVERT" spies = "OPENHOI_INT_SPIES" prio = "OPENHOI_INT_PRIO" } }
 						stack = { width = fill  height = fill
 							label = { text = "OPENHOI_DIP_NOT_FOUND" as = @text.body colour = @colour.dim margin = { 6 @size.row_pad } width = fill fit = wrap hit = none when = { of = "country_listbox" rows_over = 0 shown = no } }
-							list = { name = "country_listbox" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
+							list = { name = "country_listbox" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0
 								rail = { style = rail thumb = rail_thumb } }
 						}
 					}
@@ -294,7 +294,7 @@ window = {
 	row = {
 		width = fill  height = fill  gap = @size.gap
 		column = {
-			width = "50% - @size.gap / 2"  height = fill  gap = @size.gap  when = { density = small width = "47% - @size.gap / 2" }
+			width = 50%  height = fill  gap = @size.gap  when = { density = small width = 46% }
 			use = { template = section title = "OPENHOI_INT_TARGET"
 				body = {
 					column = { width = fill  pad = @size.row_pad  gap = @size.target_gap_y
@@ -341,7 +341,7 @@ window = {
 			}
 		}
 		column = {
-			width = "50% - @size.gap / 2"  height = fill  gap = @size.gap  when = { density = small width = "53% - @size.gap / 2" }
+			width = 50%  height = fill  gap = @size.gap  when = { density = small width = 54% }
 			use = { template = section title = "OPENHOI_INT_ESTIMATES"
 				body = {
 					row = { width = fill  pad = @size.row_pad  gap = 6
@@ -434,19 +434,18 @@ window = {
 window = {
 	name = "espionage_country_entry"
 	sample_width = 390
-	height = "@size.row_nation + 4"
 	stack = {
-		width = fill  height = fill
+		width = fill  least_height = "@size.row_nation + 4"  valign = centre     # higher where its name takes a second line
 		checkbox = { name = "country_button" style = row_card width = fill height = fill }
-		grid = { columns = targets  rows = { fill }  width = fill  height = fill  align = centre  pad = { 0 @size.row_pad }  gap = 6  hit = none
+		grid = { columns = targets  width = fill  align = centre  pad = { 5 @size.row_pad }  gap = 6  hit = none
 			stack = { col = flag  style = flag_mount  width = @size.target_flag  height = "@size.target_flag * 2 / 3"
 				picture = { flag_of = "country_icon" width = fill height = fill hit = none }
 				button = { name = "country_icon" style = over_flag width = fill height = fill over = yes } }
-			text = { name = "name" col = name draw = face style = row_name states_of = "country_button" leading = 16 lines = 2 width = fill hit = none }
+			text = { name = "name" col = name draw = face style = row_name states_of = "country_button" leading = 18 fit = wrap lines = 3 width = fill hit = none }
 			text = { name = "threat" col = threat draw = face as = @text.share colour = @colour.rest width = fill align = centre lines = 1 codes = theme hit = none }
 			text = { name = "covert" col = covert draw = face as = @text.share colour = @colour.rest width = fill align = centre lines = 1 codes = theme hit = none }
 			text = { name = "spy_level" col = spies draw = face as = @text.share colour = @colour.rest width = fill align = centre fit = shrink least = 12 lines = 1 codes = theme hit = none }
-			stack = { col = priority  width = fill  height = fill  align = centre  valign = centre
+			stack = { col = priority  width = fill  height = "@size.row_nation - 6"  align = centre  valign = centre
 				button = { name = "priority" style = bare_key tooltip = "OPENHOI_INT_PRIO_TIP" width = fill height = fill }
 				use = { template = pips of = "priority" wide = "@size.int_prio - 8" high = 11 }
 			}
@@ -498,9 +497,8 @@ window = {
 window = {
 	name = "espionage_research_entry"
 	sample_width = 330
-	height = "@size.row_status - 3"
-	row = { style = row_still  width = fill  height = fill  align = centre  pad = { 0 @size.row_pad }
-		text = { name = "label" draw = face as = @text.small width = fill fit = shrink least = 12 lines = 1 codes = theme }
+	row = { style = row_still  width = fill  least_height = "@size.row_status - 3"  align = centre  pad = { 3 @size.row_pad }
+		text = { name = "label" draw = face as = @text.small leading = 17 width = fill fit = wrap lines = 3 codes = theme }
 	}
 }
 

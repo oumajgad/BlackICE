@@ -163,7 +163,7 @@ template = {
 	name = "build_fact"
 	params = { label value }
 	stack = { width = fill  height = 50
-		column = { style = row_still  width = fill  height = fill  pad = { 0 6 0 10 }  gap = 0  justify = centre  clip = yes
+		column = { style = row_still  width = fill  height = fill  pad = { 0 4 0 8 }  gap = 0  justify = centre  clip = yes
 			text = { name = "$label$" draw = face as = @text.kicker spacing = 0 width = fill fit = shrink least = 12 lines = 1 }
 			text = { name = "$value$" draw = face as = @text.stock size = 17 width = fill codes = theme fit = shrink least = 12 lines = 1 }
 		}
@@ -415,7 +415,7 @@ template = {
 	name = "told_list"
 	params = { list }
 	defaults = { most = 3 }
-	list = { name = "$list$" draw = own width = fill height = fill scroll = glide across = 2 gap = @size.row_gap border = 0
+	list = { name = "$list$" draw = own width = fill height = fill scroll = glide uneven = yes across = 2 gap = @size.row_gap border = 0
 		rail = { style = rail thumb = rail_thumb }
 		when = { screen_wider = 2300 across = $most$ } }
 }
@@ -429,7 +429,9 @@ window = {
 			use = { template = builder_panel photo = "selected_ship_photo" label = "selected_ship_label"
 				told = { use = { template = told_list list = "models" } } }
 			spacer = { height = "@size.gap + @size.head + @size.line + @size.row_pad + 28 + 4" }
-			row = { width = fill  height = @size.row_type  pad = { 0 "@size.row_pad + @size.rail_width + @size.rail_gap" 0 @size.row_pad }
+			# As wide as the lines under it, which end before their rail only while they scroll.
+			row = { width = fill  height = @size.row_type  pad = { 0 @size.row_pad }
+				when = { of = "queue" state = scrolls pad = { 0 "@size.row_pad + @size.rail_width + @size.rail_gap" 0 @size.row_pad } }
 				list = { name = "stats_pos" draw = own width = fill height = fill scroll = none border = 0 } }
 		}
 		row = { width = fill  height = @size.build_band  hit = none
@@ -474,12 +476,11 @@ window = {
 window = {
 	name = "shipbuild_model_entry"
 	sample_width = 700
-	height = 46
 	omit = { ship_column }
-	row = { style = row_still  width = fill  height = fill  pad = { 0 8 0 @size.row_pad }  gap = 8  align = centre
-		column = { width = fill  gap = 0  clip = yes
-			text = { name = "title" draw = face as = @text.small colour = @colour.caption width = fill codes = strip fit = shrink least = 12 lines = 1 }
-			text = { name = "name" draw = face as = @text.nation colour = @colour.white width = fill codes = strip fit = shrink least = 13 lines = 1 }
+	row = { style = row_still  width = fill  least_height = 46  pad = { 4 8 4 @size.row_pad }  gap = 8  align = centre
+		column = { width = fill  gap = 0
+			text = { name = "title" draw = face as = @text.small colour = @colour.caption width = fill codes = strip fit = wrap }
+			text = { name = "name" draw = face as = @text.nation colour = @colour.white width = fill codes = strip leading = 18 fit = wrap }
 		}
 		button = { name = "select" style = key_small text = "OPENHOI_BUILD_CHANGE" width = 78 height = 28 }
 	}

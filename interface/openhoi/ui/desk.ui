@@ -181,7 +181,7 @@ window = {
 				button = { name = "tab_saved" style = desk_tab text = "OPENHOI_BP_SAVED" width = fill height = fill }
 			}
 			stack = { style = desk_well  width = fill  height = fill  pad = 6
-				list = { name = "listbox_plans" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
+				list = { name = "listbox_plans" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
 				use = { template = no_plans list = current words = "OPENHOI_BP_NO_CURRENT" }
 				use = { template = no_plans list = historical words = "OPENHOI_BP_NO_HISTORICAL" }
 				use = { template = no_plans list = saved words = "OPENHOI_BP_NO_SAVED" }
@@ -237,14 +237,13 @@ window = {
 window = {
 	name = "battleplan_entry"
 	sample_width = 340
-	height = @size.row_plan
 	omit = { countries file_path }
-	stack = { width = fill  height = fill
+	stack = { width = fill  least_height = @size.row_plan  valign = centre     # higher where its name takes a second line
 		checkbox = { name = "background_button" style = row_tick width = fill height = fill }
-		row = { width = fill  height = fill  align = centre  gap = 10  pad = { 0 8 0 12 }  hit = none
+		row = { width = fill  align = centre  gap = 10  pad = { 4 8 4 12 }  hit = none
 			icon = { name = "flag" as = flag draw = both style = flag_mount width = 36 height = 24 hit = none }
-			column = { width = fill  clip = yes  hit = none
-				text = { name = "title" draw = face style = row_name states_of = "background_button" width = fill hit = none }
+			column = { width = fill  hit = none
+				text = { name = "title" draw = face style = row_name states_of = "background_button" leading = 18 fit = wrap lines = 3 width = fill hit = none }
 				label = { text = "[fact.file]" as = @text.small colour = @colour.caption verbatim = yes width = fill fit = ellipsis lines = 1 hit = none when = { fact = { file = none } shown = no } }
 			}
 			button = { name = "visibility" style = plan_seen width = 32 height = 28 over = yes }

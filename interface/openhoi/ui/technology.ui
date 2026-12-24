@@ -378,7 +378,11 @@ template = {
 	params = { of }
 	stack = { width = fill
 		column = { width = fill  pad = { @size.tech_card_pad 10 @size.tech_card_pad 13 }  gap = 4  hit = none
-			label = { text = "$of$" as = @text.row width = fill fit = wrap margin = { 0 25 0 0 } opacity = 0 hit = none }
+			# The card's own line, its sign beside the name: broken where that is, to the unit.
+			row = { width = fill  gap = 8  align = start  opacity = 0  hit = none
+				label = { text = "$of$" as = @text.row width = fill fit = wrap hit = none }
+				spacer = { width = 16 height = 1 }
+			}
 			spacer = { width = fill height = 18 }
 		}
 		place = { name = "$of$_position" as = stack width = fill height = fill over = yes item = { width = fill height = fill } }

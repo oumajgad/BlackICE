@@ -176,16 +176,17 @@ window = {
 window = {
 	name = "openhoi_bice_buildings"
 	sample_width = 620
-	use = { template = section height = fill title = "OPENHOI_BICE_BUILDINGS"
-		body = { stack = { width = fill  height = fill  pad = @size.row_pad
+	use = { template = section title = "OPENHOI_BICE_BUILDINGS"
+		# As high as seven cards before the page has gathered them; a long name takes a second line, and its card is as much higher.
+		body = { stack = { width = fill  least_height = "@size.row_pad * 2 + @size.row_status * 7 + @size.row_gap * 6"  pad = @size.row_pad
 			use = { template = gathering of = columns }
-			row = { each = "data.columns" samples = 3  width = fill  height = fill  gap = 8
-				column = { each = "item.rows" key = "item.key" samples = 7  width = fill  height = fill  gap = @size.row_gap
-					stack = { width = fill  height = @size.row_status
+			row = { each = "data.columns" samples = 3  width = fill  gap = 8
+				column = { each = "item.rows" key = "item.key" samples = 7  width = fill  gap = @size.row_gap
+					stack = { width = fill  least_height = @size.row_status
 						key = { name = "building" style = row_card width = fill height = fill tooltip = "[item.tip]" }
-						column = { width = fill  height = fill  pad = { 0 6 2 6 }  hit = none
-							row = { width = fill  height = fill  gap = 4  align = centre
-								label = { text = "[item.name]" style = nation_words size = 14 states_of = "building" width = fill fit = shrink least = 12 lines = 1 hit = none }
+						column = { width = fill  pad = { 0 6 2 6 }  hit = none
+							row = { width = fill  least_height = "@size.row_status - 5"  gap = 4  align = centre  pad = { 3 0 2 0 }
+								label = { text = "[item.name]" style = nation_words size = 14 leading = 16 states_of = "building" width = fill fit = wrap hit = none }
 								label = { text = "x2" as = @text.chip colour = @colour.good lines = 1 when = { data = "item.doubled" } }
 								label = { text = "[item.figure]" as = @text.small_figure lines = 1 when = { data = "item.near" colour = @colour.white } }
 							}
@@ -707,7 +708,7 @@ template = {
 	column = { each = "data.topics" samples = 13  width = @size.tut_topics  height = fill  gap = @size.row_gap
 		stack = { width = fill  height = fill  most_height = 46
 			key = { name = "topic" style = good_row width = fill height = fill press = { set = { topic = "[item.at]" } } when = { fact = { topic = "[item.at]" } style = good_row_on } }
-			label = { text = "[item.title]" style = row_name states_of = "topic" width = fill height = fill valign = centre margin = { 0 10 0 14 } hit = none when = { fact = { topic = "[item.at]" } colour = @colour.white } }
+			label = { text = "[item.title]" style = row_name states_of = "topic" leading = 18 fit = wrap lines = 2 width = fill height = fill valign = centre margin = { 0 10 0 14 } hit = none when = { fact = { topic = "[item.at]" } colour = @colour.white } }
 		}
 	}
 }
