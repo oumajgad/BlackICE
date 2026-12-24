@@ -5,7 +5,7 @@
 # left edge, so that leant with the bar its end never shows. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
 
 # A building waiting: its sign, as the province view has it.
-style = { name = "waiting_building" layers = { sign = { kind = picture crop = { 12% 12% 22% 12% } fit = contain material = bi_glyph tint = @colour.rest } } }
+style = { name = "waiting_building" layers = { sign = { kind = picture crop = { 19% 14% 25% 14% } fit = contain material = bi_glyph tint = @colour.rest } } }
 
 window = {
 	name = "sidebar_deploy"
@@ -54,7 +54,7 @@ window = {
 		row = { width = fill  height = fill  pad = { 0 @size.row_pad }  gap = 10  align = centre  hit = none
 			stack = { width = @size.oob_counter_w  height = @size.oob_counter_h
 				stack = { width = fill  height = fill  when = { not = { shows = "counter_type" } shown = no }  use = { template = marked_counter } }
-				rule = { style = waiting_building layers = { sign = { sprite = "GFX_provinceview_[fact.building]" } } width = fill height = fill hit = none margin = 5 when = { shows = "counter_type" shown = no } }
+				rule = { style = waiting_building layers = { sign = { sprite = "[fact.sign]" } } width = fill height = fill hit = none margin = 5 when = { shows = "counter_type" shown = no } }
 			}
 			text = { name = "name" draw = face style = pick_name states_of = "select" codes = strip width = fill hit = none }
 		}
