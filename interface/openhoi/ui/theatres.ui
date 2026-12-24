@@ -1,22 +1,9 @@
 # The theatres screen (interface/country_theatres.gui): a page hung from the screens' tabs in three columns. Our theatres and the
-# allies' at the left; the one chosen over the other two - its stances, a card for each of its fronts, its orders and its forces.
+# allies' at the left, the country's readiness under them; the one chosen over the other two - its stances, a card for each of its
+# fronts, its orders and its forces. Compact has the chosen one in a single line, slim cards for its fronts and its forces two by two.
 # Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
-
-# A theatre of the lists, one key: the one shown stays lit.
-style = {
-	name = "theatre_key"
-	shape = { cut = { lower_right = 6 } }
-	layers = {
-		body = { kind = fill colour = @colour.tile }
-		top  = { kind = line side = top width = 1 colour = @colour.faint }
-		mark = { kind = bar side = left width = 3 inset = 0 ends = 5 colour = "alpha(@colour.lit, 0)" }
-	}
-	hover = { body = { colour = @colour.key_row_lit } top = { colour = @colour.gleam_edge } mark = { colour = "alpha(@colour.lit, 0.8)" } }
-	chosen = { body = { colour = @colour.row_key_chosen } mark = { colour = @colour.lit } }
-	transition = @motion.state
-}
 
 # How a plan's power stands beside the enemy's, by the frame of the game's own mark: strong, even, weak.
 style = {
@@ -30,24 +17,22 @@ style = {
 	name = "odds_chip"
 	shape = { cut = { lower_right = 5 } }
 	layers = {
-		body = { kind = fill colour = "mix(@colour.bad, @colour.night, 0.78)" }
+		body = { kind = fill colour = "mix(@colour.bad, @colour.night, 0.72)" }
 		mark = { kind = bar side = left width = 3 inset = 0 colour = @colour.bad }
 	}
-	when = { frame = 1 body = { colour = "mix(@colour.good, @colour.night, 0.78)" } mark = { colour = @colour.good } }
-	when = { frame = 2 body = { colour = "mix(@colour.warn, @colour.night, 0.78)" } mark = { colour = @colour.warn } }
+	when = { frame = 1 body = { colour = "mix(@colour.good, @colour.night, 0.72)" } mark = { colour = @colour.good } }
+	when = { frame = 2 body = { colour = "mix(@colour.warn, @colour.night, 0.72)" } mark = { colour = @colour.warn } }
 }
 
 # A key that leads somewhere, or steps on: a red arrow at its right.
 style = {
 	name = "key_onward"
 	parent = "key"
-	pad = { 0 24 0 12 }
-	text = { lines = 1 }
+	pad = { 0 26 0 12 }
+	text = { lines = 1 least = 12 }
 	layers = { sign = { kind = picture file = "gfx/openhoi/signs/arrow_right.png" fit = none at = { 0.95 0.5 } tint = @colour.lit } }
 	disabled = { sign = { tint = @colour.off } }
 }
-
-style = { name = "build_words" parent = "key_words" text = { colour = @colour.rest } hover = { lift = 1.5 text = { colour = @colour.white } } transition = @motion.state }
 
 # What is short, sunk in its card.
 style = {
@@ -63,61 +48,73 @@ style = {
 	name = "front_card"
 	shape = { cut = { lower_right = 10 } }
 	layers = {
-		body = { kind = fill colour = @colour.tile }
-		top  = { kind = line side = top width = 1 colour = @colour.faint }
-		mark = { kind = line side = left width = 3 length = 40 colour = @colour.accent }
+		body = { kind = fill colour = @colour.row }
+		top  = { kind = line side = top width = 1 colour = @colour.gleam_top }
+		mark = { kind = bar side = left width = 3 inset = 0 colour = @colour.accent }
 	}
-}
-
-style = {
-	name = "force_row"
-	layers = {
-		band  = { kind = fill colour = @colour.clear }
-		under = { kind = line side = bottom width = 1 colour = @colour.faint }
-	}
-	odd = { band = { colour = @colour.gleam_band } }
 }
 
 # ---- what its parts share --------------------------------------------------------------------------------------------
 
+# A list of the page's: its rows cards, a line of its own where it has none.
+template = {
+	name = "theatre_list"
+	params = { list none }
+	defaults = { across = 1 small = 1 }
+	stack = { width = fill  height = fill  pad = @size.row_pad
+		list = { name = "$list$" draw = own width = fill height = fill scroll = glide across = $across$ gap = @size.row_gap border = 0
+			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } when = { density = small across = $small$ } }
+		label = { text = "$none$" as = @text.body colour = @colour.dim margin = { 2 4 0 4 } hit = none when = { of = "$list$" rows_over = 0 shown = no } }
+	}
+}
+
 # The word for how a plan's power stands, by the mark of the name.
 template = {
 	name = "odds_word"
-	params = { of wide size }
-	label = { text = "[loc:OPENHOI_TH_ODDS_[element:$of$.frame]]" as = @text.kicker size = "$size$" colour = "mix(@colour.bad, @colour.white, 0.22)"
-		width = "$wide$" fit = shrink least = 7 lines = 1 hit = none
+	params = { of }
+	label = { text = "[loc:OPENHOI_TH_ODDS_[element:$of$.frame]]" as = @text.kicker colour = "mix(@colour.bad, @colour.white, 0.22)"
+		width = fill lines = 1 hit = none
 		when = { of = "$of$" frame = 1 colour = "mix(@colour.good, @colour.white, 0.22)" }
 		when = { of = "$of$" frame = 2 colour = "mix(@colour.warn, @colour.white, 0.22)" } }
 }
 
+# What one of the three arms is told to do: read, not pressed.
 template = {
 	name = "stance_tile"
-	params = { icon title text }
+	params = { icon title text tip }
 	row = {
-		style = tile  width = fill  height = fill  pad = { 0 8 }  gap = 8  align = centre
+		style = sunk  width = fill  most_width = 330  height = fill  pad = { 0 10 }  gap = 10  align = centre  tooltip = "$tip$"
 		icon = { name = "$icon$" draw = own fit = contain width = @size.stance_sign height = @size.stance_sign }
-		column = { width = fill  gap = 1
-			label = { text = "$title$" as = @text.kicker size = 10 width = fill fit = shrink least = 7 lines = 1 }
-			text = { name = "$text$" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 9 lines = 1 codes = strip }
+		column = { width = fill  gap = 0
+			label = { text = "$title$" as = @text.kicker width = fill lines = 1 }
+			text = { name = "$text$" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 13 lines = 1 codes = strip }
 		}
+	}
+}
+# The same in one line of its own.
+template = {
+	name = "stance_line"
+	params = { icon text tip }
+	row = {
+		style = sunk  width = fill  most_width = 230  height = fill  pad = { 0 10 }  gap = 9  align = centre  tooltip = "$tip$"
+		icon = { name = "$icon$" draw = own fit = contain width = 26 height = 26 }
+		text = { name = "$text$" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 13 lines = 1 codes = strip }
 	}
 }
 
 # A front's odds: the game's mark as a chip, and what it says of them.
 template = {
 	name = "odds_chip"
-	stack = { width = @size.odds  height = 22
+	stack = { width = @size.odds  height = 26  tooltip = "OPENHOI_TH_ODDS_TIP"
 		icon = { name = "current_odds" draw = face style = odds_chip width = fill height = fill }
-		row = { width = fill  height = fill  pad = { 0 5 0 9 }  align = centre  hit = none
-			use = { template = odds_word of = "current_odds" wide = fill size = 11 } }
+		row = { width = fill  height = fill  pad = { 0 5 0 11 }  align = centre  hit = none
+			use = { template = odds_word of = "current_odds" } }
 	}
 }
 
 template = {
 	name = "odds_words"
-	params = { lines }
-	defaults = { align = left }
-	text = { name = "odds_description" draw = face as = @text.prose leading = 17 colour = "mix(@colour.bad, @colour.white, 0.45)" width = fill align = $align$ fit = shrink least = 8 lines = $lines$ codes = strip
+	text = { name = "odds_description" draw = face as = @text.small leading = 18 colour = "mix(@colour.bad, @colour.white, 0.45)" width = fill lines = 2 fit = shrink least = 13 codes = strip
 		when = { of = "current_odds" frame = 1 colour = "mix(@colour.good, @colour.white, 0.45)" }
 		when = { of = "current_odds" frame = 2 colour = "mix(@colour.warn, @colour.white, 0.45)" } }
 }
@@ -128,9 +125,20 @@ template = {
 	params = { wide high }
 	stack = {
 		width = "$wide$"  height = "$high$"
-		button = { name = "build" style = key width = fill height = fill }
-		row = { width = fill  height = fill  pad = { 0 6 }  align = centre  hit = none
-			text = { name = "build_text" draw = face style = build_words states_of = "build" width = fill align = centre fit = shrink least = 8 lines = 1 hit = none } }
+		button = { name = "build" style = key width = fill height = fill tooltip = "OPENHOI_TH_BUILD_TIP" off_tooltip = "OPENHOI_TH_BUILD_OFF" }
+		text = { name = "build_text" draw = face style = key_words states_of = "build" width = fill height = fill valign = centre margin = { 0 6 } hit = none }
+	}
+}
+
+# What is needed: so many of a kind, each by its counter, the order for all of it beside.
+template = {
+	name = "needs_line"
+	params = { text of wide high }
+	row = { width = fill  gap = 10  align = centre
+		row = { style = recess  width = fill  height = "$high$"  pad = { 0 8 0 12 }  align = centre
+			text = { name = "$text$" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 13 lines = 2 when = { fact = { $of$ = no } shown = no } }
+			label = { text = "OPENHOI_TH_NO_NEEDS" as = @text.nation colour = @colour.dim width = fill lines = 1 when = { not = { fact = { $of$ = no } } shown = no } } }
+		use = { template = build_key wide = "$wide$" high = "$high$" }
 	}
 }
 
@@ -139,10 +147,9 @@ template = {
 	name = "order"
 	params = { label text }
 	column = {
-		width = fill  height = fill  gap = 5
-		text = { name = "$label$" draw = face as = @text.kicker width = fill fit = shrink least = 8 lines = 1 codes = strip }
-		rule = { style = faint_rule width = fill height = 1 }
-		text = { name = "$text$" draw = face as = @text.nation colour = @colour.white leading = 22 width = fill height = fill valign = top fit = shrink least = 11 lines = 3 }
+		width = fill  height = fill  gap = 3
+		text = { name = "$label$" draw = face as = @text.kicker width = fill fit = shrink least = 12 lines = 1 codes = strip }
+		text = { name = "$text$" draw = face as = @text.body colour = @colour.white width = fill height = fill valign = top fit = shrink least = 14 lines = 3 }
 	}
 }
 
@@ -162,32 +169,16 @@ window = {
 		pad = { 12 @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		use = { template = page_head headline = "headline_theatres" automation = { } }
 		row = {
-			width = fill  height = fill  gap = @size.gap
+			width = fill  height = fill  gap = @size.gap  justify = between
 			column = {
-				width = fill  grow = 330  height = fill  gap = @size.gap
-				use = { template = section index = "01" title = "OPENHOI_TH_OURS" height = fill
-					body = {
-						stack = { width = fill  height = fill  pad = { 12 8 8 12 }
-							list = { name = "my_theatres" draw = own width = fill height = fill scroll = glide
-								rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
-							label = { text = "OPENHOI_TH_NONE_OURS" as = @text.prose colour = @colour.dim margin = { 4 0 0 2 } hit = none
-								when = { of = "my_theatres" rows_over = 0 opacity = 0 } }
-						}
-					}
-				}
-				use = { template = section index = "02" title = "OPENHOI_TH_ALLIED" height = fill
-					body = {
-						stack = { width = fill  height = fill  pad = { 12 8 8 12 }
-							list = { name = "allied_theatres" draw = own width = fill height = fill scroll = glide
-								rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
-							label = { text = "OPENHOI_TH_NONE_ALLIED" as = @text.prose colour = @colour.dim margin = { 4 0 0 2 } hit = none
-								when = { of = "allied_theatres" rows_over = 0 opacity = 0 } }
-						}
-					}
-				}
+				width = "clamp(@size.theatres_w + (screen.right - 1920) * 0.12, @size.theatres_w, @size.col_side_most)"  height = fill  gap = @size.gap
+				use = { template = section title = "OPENHOI_TH_OURS" height = fill
+					body = { use = { template = theatre_list list = "my_theatres" none = "OPENHOI_TH_NONE_OURS" } } }
+				use = { template = section title = "OPENHOI_TH_ALLIED" height = fill
+					body = { use = { template = theatre_list list = "allied_theatres" none = "OPENHOI_TH_NONE_ALLIED" } } }
 				window = { name = "openhoi_bice_readiness" width = fill height = @size.readiness }
 			}
-			window = { name = "selected_theatre" width = fill grow = 1134 height = fill }
+			window = { name = "selected_theatre" width = fill height = fill }
 		}
 	}
 }
@@ -200,56 +191,75 @@ window = {
 	omit = { areas_label forces forces_label }
 	column = {
 		width = fill  height = fill  gap = @size.gap
-		use = { template = section index = "03" title = "OPENHOI_TH_THEATRE"
-			body = {
-				row = { width = fill  height = @size.theatre_head  pad = { 12 14 12 14 }  gap = 16
-					stack = { style = flag_mount  width = @size.theatre_flag  height = "@size.theatre_flag * 2 / 3"
-						picture = { flag_of = "country_icon" width = fill height = fill hit = none }
-						button = { name = "country_icon" style = over_flag width = fill height = fill over = yes } }
-					column = { width = fill  height = fill  gap = 6
-						text = { name = "title" draw = face as = @text.government width = fill fit = shrink least = 15 lines = 1 codes = strip }
-						row = { width = fill  height = fill  gap = 10
-							use = { template = stance_tile icon = "land_stance_icon" title = "OPENHOI_TH_LAND" text = "land_stance" }
-							use = { template = stance_tile icon = "air_stance_icon" title = "OPENHOI_TH_AIR" text = "air_stance" }
-							use = { template = stance_tile icon = "naval_stance_icon" title = "OPENHOI_TH_NAVAL" text = "naval_stance" }
+		column = { block = chosen  width = fill
+			use = { template = section title = "OPENHOI_TH_THEATRE"
+				body = {
+					row = { width = fill  height = @size.theatre_head  pad = 12  gap = 16
+						stack = { style = flag_mount  width = @size.theatre_flag  height = "@size.theatre_flag * 2 / 3"
+							picture = { flag_of = "country_icon" width = fill height = fill hit = none }
+							button = { name = "country_icon" style = over_flag width = fill height = fill over = yes } }
+						column = { width = fill  height = fill  gap = 8
+							text = { name = "title" draw = face as = @text.government width = fill fit = shrink least = 15 lines = 1 codes = strip }
+							row = { width = fill  height = fill  gap = 10
+								use = { template = stance_tile icon = "land_stance_icon" title = "OPENHOI_TH_LAND" text = "land_stance" tip = "OPENHOI_TH_LAND_TIP" }
+								use = { template = stance_tile icon = "air_stance_icon" title = "OPENHOI_TH_AIR" text = "air_stance" tip = "OPENHOI_TH_AIR_TIP" }
+								use = { template = stance_tile icon = "naval_stance_icon" title = "OPENHOI_TH_NAVAL" text = "naval_stance" tip = "OPENHOI_TH_NAVAL_TIP" }
+							}
 						}
+						button = { name = "goto_button" style = key_onward text = "OPENHOI_TH_GOTO" tooltip = "OPENHOI_TH_GOTO_TIP" width = 130 height = @size.goto }
 					}
-					button = { name = "goto_button" style = key_onward width = "min(150, screen.right * 0.075)" height = @size.goto }
 				}
 			}
 		}
 		row = {
-			width = fill  height = fill  gap = @size.gap
-			use = { template = section index = "04" title = "OPENHOI_TH_FRONTS" width = fill grow = 55 height = fill
-				body = {
-					stack = { width = fill  height = fill  pad = { 12 8 8 12 }
-						list = { name = "areas" draw = own width = fill height = fill scroll = glide
-							rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
-						label = { text = "OPENHOI_TH_NO_FRONTS" as = @text.prose colour = @colour.dim margin = { 4 0 0 2 } hit = none
-							when = { of = "areas" rows_over = 0 opacity = 0 } }
-					}
-				}
+			width = fill  height = fill  gap = @size.gap  justify = between
+			use = { template = section title = "OPENHOI_TH_FRONTS" width = fill grow = @number.front_share most_width = @size.fronts_most height = fill
+				body = { use = { template = theatre_list list = "areas" none = "OPENHOI_TH_NO_FRONTS" } }
 			}
 			column = {
-				width = fill  grow = 45  height = fill  gap = @size.gap
-				use = { template = section index = "05" title = "OPENHOI_TH_ORDERS" height = "min(@size.orders, screen.bottom * 0.306)"
+				width = fill  grow = "100 - @number.front_share"  most_width = @size.col_dossier_most  height = fill  gap = @size.gap
+				use = { template = section title = "OPENHOI_TH_ORDERS" height = @size.orders
 					body = {
-						column = { width = fill  height = fill  pad = { 10 14 8 14 }  gap = 6
-							text = { name = "immediate_needs_label" draw = face as = @text.kicker width = fill fit = shrink least = 8 lines = 1 codes = strip }
-							row = { style = recess  width = fill  height = @size.needs  pad = { 0 8 0 10 }  gap = 10  align = centre
-								text = { name = "immediate_needs" draw = face as = @text.nation size = 20 colour = @colour.white width = fill fit = shrink least = 11 lines = 2 }
-								use = { template = build_key wide = "min(120, screen.right * 0.07)" high = @size.goto }
+						column = { width = fill  height = fill  pad = { 10 12 8 12 }  gap = 10
+							column = { width = fill  gap = 5
+								text = { name = "immediate_needs_label" draw = face as = @text.kicker width = fill fit = shrink least = 12 lines = 1 codes = strip }
+								use = { template = needs_line text = "immediate_needs" of = theatre_needs wide = 104 high = @size.goto }
 							}
-							spacer = { height = 2 }
-							use = { template = order label = "objective_label" text = "objective" }
-							use = { template = order label = "current_operation_label" text = "current_operation" }
+							column = { block = orders  width = fill  height = fill  gap = 8
+								use = { template = order label = "objective_label" text = "objective" }
+								use = { template = order label = "current_operation_label" text = "current_operation" }
+							}
 						}
 					}
 				}
-				use = { template = section index = "06" title = "OPENHOI_TH_FORCES" height = fill
+				use = { template = section title = "OPENHOI_TH_FORCES" height = fill
 					body = { window = { name = "openhoi_theatre_forces" width = fill height = fill } }
 				}
 			}
+		}
+	}
+}
+
+# Compact: its name, its stances and the way to it in one line, no head over them; what it is after beside what it is doing.
+patch = {
+	window = "selected_theatre"
+	when = { density = compact }
+	replace = { block = chosen
+		row = { style = section  width = fill  height = 50  pad = { 6 8 }  gap = 10  align = centre
+			stack = { style = flag_mount  width = 48  height = 32
+				picture = { flag_of = "country_icon" width = fill height = fill hit = none }
+				button = { name = "country_icon" style = over_flag width = fill height = fill over = yes } }
+			text = { name = "title" draw = face as = @text.government width = fill fit = shrink least = 14 lines = 1 codes = strip }
+			use = { template = stance_line icon = "land_stance_icon" text = "land_stance" tip = "OPENHOI_TH_LAND_TIP" }
+			use = { template = stance_line icon = "air_stance_icon" text = "air_stance" tip = "OPENHOI_TH_AIR_TIP" }
+			use = { template = stance_line icon = "naval_stance_icon" text = "naval_stance" tip = "OPENHOI_TH_NAVAL_TIP" }
+			button = { name = "goto_button" style = key_onward text = "OPENHOI_TH_GOTO" tooltip = "OPENHOI_TH_GOTO_TIP" width = 104 height = fill }
+		}
+	}
+	replace = { block = orders
+		row = { width = fill  height = fill  gap = 14
+			use = { template = order label = "objective_label" text = "objective" }
+			use = { template = order label = "current_operation_label" text = "current_operation" }
 		}
 	}
 }
@@ -258,12 +268,12 @@ window = {
 window = {
 	name = "openhoi_theatre_forces"
 	sample_width = 500
-	stack = { width = fill  height = fill  pad = { 12 8 8 12 }
-		list = { name = "forces_list" draw = own width = fill height = fill scroll = glide
-			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
-		label = { text = "OPENHOI_TH_NO_FORCES" as = @text.prose colour = @colour.dim margin = { 4 0 0 2 } hit = none
-			when = { of = "forces_list" rows_over = 0 opacity = 0 } }
-	}
+	column = { width = fill  height = fill  column = { block = types  width = fill  height = fill  use = { template = theatre_list list = "forces_list" none = "OPENHOI_TH_NO_FORCES" } } }
+}
+patch = {
+	window = "openhoi_theatre_forces"
+	when = { density = compact }
+	replace = { block = types  use = { template = theatre_list list = "forces_list" none = "OPENHOI_TH_NO_FORCES" across = 2 } }
 }
 
 # ---- the rows --------------------------------------------------------------------------------------------------------
@@ -273,17 +283,17 @@ window = {
 	sample_width = 290
 	height = @size.row_theatre
 	stack = {
-		width = fill  height = fill  pad = { 0 0 4 0 }
-		button = { name = "background_button" style = theatre_key width = fill height = fill }
-		row = { width = fill  height = fill  pad = { 0 12 0 10 }  gap = 12  align = centre  hit = none
+		width = fill  height = fill
+		button = { name = "background_button" style = row_card width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 @size.row_pad 0 "@size.row_pad + 2" }  gap = 12  align = centre  hit = none
 			stack = { style = flag_mount  width = @size.theatre_row_flag  height = "@size.theatre_row_flag * 2 / 3"  hit = none
 				picture = { flag_of = "country_icon" width = fill height = fill hit = none }
 				button = { name = "country_icon" style = over_flag width = fill height = fill over = yes hit = none } }
-			column = { width = fill  gap = 2  hit = none
-				text = { name = "title" draw = face style = nation_words states_of = "background_button" size = 18 width = fill fit = shrink least = 8 lines = 1 codes = strip hit = none }
-				row = { width = fill  gap = 6  align = centre  hit = none
+			column = { width = fill  gap = 0  hit = none
+				text = { name = "title" draw = face style = row_name states_of = "background_button" width = fill hit = none }
+				row = { width = fill  gap = 7  align = centre  hit = none
 					icon = { name = "theatre_plupp" draw = face style = odds_mark width = 18 height = 6 hit = none }
-					use = { template = odds_word of = "theatre_plupp" wide = fill size = 10 }
+					use = { template = odds_word of = "theatre_plupp" }
 				}
 			}
 		}
@@ -297,54 +307,28 @@ window = {
 	height = @size.card_front
 	omit = { theatres_front_bg odds_with_reinforcements needs_label }
 	column = {
-		width = fill  height = fill  pad = { 0 0 10 0 }
-		column = {
-			style = front_card  width = fill  height = fill
-			row = { width = fill  height = @size.front_head  pad = { 0 12 0 16 }  gap = 12  align = centre
-				text = { name = "title" draw = face as = @text.nation size = 19 colour = @colour.white width = fill fit = shrink least = 11 lines = 1 codes = strip }
-				button = { name = "goto_button" style = key width = "min(96, screen.right * 0.055)" height = "@size.front_head - 13" }
-			}
-			row = { width = fill  pad = { 0 12 }  rule = { style = faint_rule width = fill height = 1 } }
-			row = { width = fill  height = fill  pad = { 7 12 9 13 }  gap = 14
-				stack = { style = photo_well  width = "min(@size.front_photo, screen.right * 0.058)"  height = "min(@size.front_photo, screen.right * 0.058)"  pad = 2
-					icon = { name = "theatres_continent" draw = own fit = contain width = fill height = fill } }
-				column = { width = fill  height = fill  gap = 3
-					column = { block = stances  width = fill  gap = 3
-						label = { text = "OPENHOI_TH_STANCE" as = @text.kicker size = 10 leading = 11 lines = 1 }
-						row = { width = fill  gap = 12  align = centre
-							button = { name = "stance" style = key_onward size = 12 width = "min(@size.stance_key, screen.right * 0.105)" height = @size.stance_high }
-							use = { template = odds_chip }
-							use = { template = odds_words lines = 2 }
-						}
-					}
-					spacer = { height = fill width = 1 }
-					label = { text = "OPENHOI_TH_NEEDS" as = @text.kicker size = 10 leading = 11 lines = 1 }
-					row = { width = fill  gap = 10  align = centre
-						row = { style = recess  width = fill  height = @size.front_needs  pad = { 0 8 0 10 }  align = centre
-							text = { name = "forces_needs" draw = face as = @text.prose size = 16 leading = 20 width = fill fit = shrink least = 10 lines = 2 } }
-						use = { template = build_key wide = "min(104, screen.right * 0.055)" high = "@size.front_needs - 10" }
-					}
+		style = front_card  width = fill  height = fill  pad = { 8 10 10 14 }  gap = 8
+		row = { width = fill  height = @size.front_head  gap = 12  align = centre
+			text = { name = "title" draw = face as = @text.row width = fill fit = shrink least = 13 lines = 1 codes = strip }
+			button = { name = "goto_button" style = key_onward text = "OPENHOI_TH_GOTO" tooltip = "OPENHOI_TH_FRONT_GOTO_TIP" width = 104 height = fill }
+		}
+		row = { width = fill  height = fill  gap = 14  align = centre
+			row = { block = picture
+				stack = { style = photo_well  width = @size.front_photo  height = @size.front_photo  pad = 2
+					icon = { name = "theatres_continent" draw = own fit = contain width = fill height = fill } } }
+			column = { width = fill  gap = 8
+				row = { width = fill  height = 38  gap = 12  align = centre
+					button = { name = "stance" style = key_onward tooltip = "OPENHOI_TH_STANCE_TIP" width = @size.stance_key height = @size.stance_high }
+					use = { template = odds_chip }
+					use = { template = odds_words }
 				}
+				use = { template = needs_line text = "forces_needs" of = needs wide = @size.front_build high = @size.front_needs }
 			}
 		}
 	}
 }
-
-# Where the cards are narrow the odds are said over the key, not beside it.
-patch = {
-	window = "area_entry"
-	when = { screen_narrower = 1500 }
-	replace = { block = stances
-		row = { width = fill  gap = 10  align = centre
-			label = { text = "OPENHOI_TH_STANCE" as = @text.kicker size = 10 leading = 11 lines = 1 }
-			use = { template = odds_words lines = 1 align = right }
-		}
-		row = { width = fill  gap = 10  align = centre
-			button = { name = "stance" style = key_onward size = 12 width = fill height = @size.stance_high }
-			use = { template = odds_chip }
-		}
-	}
-}
+# Compact leaves the picture out, the same for every front of a continent, for the words.
+patch = { window = "area_entry" when = { density = compact } replace = { block = picture } }
 
 # A type of its forces: the game's counter, how many, its name.
 window = {
@@ -352,9 +336,28 @@ window = {
 	sample_width = 470
 	height = @size.row_force
 	omit = { bg }
-	row = { style = force_row  width = fill  height = fill  pad = { 0 12 }  gap = 14  align = centre
-		text = { name = "counter" draw = face as = @text.nation width = 36 lines = 1 fit = overflow }
-		text = { name = "count" draw = face as = @text.share size = 17 colour = "mix(@colour.lit, @colour.white, 0.35)" width = 46 align = right lines = 1 fit = shrink least = 10 }
-		text = { name = "name" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 11 lines = 1 codes = strip }
+	row = { style = row_still  width = fill  height = fill  pad = { 0 @size.row_pad }  gap = 10  align = centre
+		text = { name = "counter" draw = face as = @text.nation width = 38 lines = 1 fit = overflow when = { density = small size = 21 width = 42 } }
+		text = { name = "count" draw = face as = @text.share size = 16 width = 30 align = right lines = 1 fit = shrink least = 12 }
+		text = { name = "name" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 13 lines = 1 codes = strip }
+	}
+}
+
+# ---- the country's readiness, BlackICE's own page ----------------------------------------------------------------------------
+
+window = {
+	name = "openhoi_bice_readiness"
+	sample_width = 330
+	use = { template = section height = fill title = "OPENHOI_BICE_READINESS"
+		head_more = { label = { text = "OPENHOI_TH_WHOLE_COUNTRY" as = @text.kicker lines = 1 } }
+		body = { stack = { width = fill  height = fill  pad = @size.row_pad
+			use = { template = gathering of = rows }
+			column = { each = "data.rows" key = "item.label" samples = 6  width = fill  height = fill  gap = @size.row_gap
+				row = { style = row_still  width = fill  height = fill  most_height = 34  pad = { 0 @size.row_pad }  gap = 10  align = centre  tooltip = "[item.tip]"
+					label = { text = "[item.label]" as = @text.nation width = fill fit = shrink least = 13 lines = 1 }
+					label = { text = "[item.value]" as = @text.stock colour = "[item.feel|ramp:signed]" lines = 1 }
+				}
+			}
+		} }
 	}
 }
