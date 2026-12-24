@@ -332,8 +332,8 @@ template = {
 	}
 }
 
-# The room a wide screen has over, shared out between the groups, so that they fill the bar evenly up to the readouts.
-template = { name = "dense_seam" params = { } spacer = { width = fill least_width = 6 most_width = 120 } }
+# Between two groups: they stand together at the left; what a wide screen has over is the alerts'.
+template = { name = "dense_seam" params = { } spacer = { width = "clamp((screen.width - 1365) * 0.02 + 6, 6, 14)" } }
 
 # The clock with no word: a tile that says whether time stands - two bars, red and breathing - or runs, an arrow; the five blocks
 # of the speed; its two keys.
@@ -427,7 +427,8 @@ patch = {
 				use = { template = dense_stocks sign_1 = icon_diplomacy figure_1 = diplomacy_number sign_2 = icon_espionage figure_2 = espionage_number room = "clamp((screen.width - 1365) * 0.01 + 28, 28, 34)" }
 				use = { template = dense_seam }
 				use = { template = dense_stocks sign_1 = icon_dissent figure_1 = dissent_number sign_2 = icon_national_unity figure_2 = national_unity_number room = "clamp((screen.width - 1365) * 0.01 + 40, 40, 46)" }
-				spacer = { width = fill least_width = 6 }
+				# The alerts' row, where it is wide enough for all there are (the patch of alerticon_window).
+				spacer = { name = "alerts" width = fill least_width = 0 height = 40 margin = { 4 10 0 10 } }
 			}
 			window = { name = "openhoi_bice_hud" width = 205 height = 48 }
 			row = { style = keys_well height = 48 margin = { 0 0 0 6 } pad = { 5 5 0 5 } gap = 4
@@ -459,7 +460,7 @@ patch = {
 		}
 	}
 	replace = { block = offers
-		spacer = { name = "alerts" left = 8 top = 95 width = "screen.width - 60" height = 40 }
+		spacer = { name = "alerts_under" left = 8 top = 95 width = "screen.width - 60" height = 40 }
 	}
 }
 
@@ -489,6 +490,14 @@ window = {
 	omit = { alerticon_banner }
 	# So far along the row as the screen puts it, from where the bar keeps room for the row (alerts.gui begins it 16 in).
 	place = { left = "node:topbar/alerts.left + host.left - 16" top = "node:topbar/alerts.top" width = 40 height = 40 }
+	# In compact in the bar as well while the whole row fits there, `fact.row` being how long it is; else under the tabs, all of it.
+	when = { density = compact
+		place = {
+			left = "node:topbar/alerts.left + clamp(fact.row - node:topbar/alerts.width, 0, 1) * (node:topbar/alerts_under.left - node:topbar/alerts.left) + host.left - 16"
+			top = "node:topbar/alerts.top + clamp(fact.row - node:topbar/alerts.width, 0, 1) * (node:topbar/alerts_under.top - node:topbar/alerts.top)"
+			width = 40 height = 40
+		}
+	}
 	free = { width = fill height = fill
 		icon = { name = "alerticon" style = alert left = 0 top = 4 width = 34 height = 31
 			animate = { on = shown kind = fade layer = arrive from = 1 to = 0 time = 1.6 ease = out_quad } }
@@ -781,8 +790,8 @@ window = {
 	height = 23
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
-		row = { width = fill height = fill pad = { 0 6 0 24 } gap = 9 align = centre hit = none
-			text = { name = "occupied" draw = face style = outliner_figure width = 56 hit = none }
+		row = { width = fill height = fill pad = { 0 6 0 28 } gap = 9 align = centre hit = none
+			text = { name = "occupied" draw = face style = outliner_figure width = 62 hit = none }
 			text = { name = "entry_text" draw = face style = outliner_words states_of = "outliner_standard" width = fill hit = none }
 			icon = { name = "siege" draw = own fit = contain width = 14 height = 14 }
 		}
@@ -795,8 +804,8 @@ window = {
 	height = 23
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
-		row = { width = fill height = fill pad = { 0 6 0 24 } gap = 9 align = centre hit = none
-			text = { name = "info_text" draw = face style = outliner_figure width = 56 hit = none }
+		row = { width = fill height = fill pad = { 0 6 0 28 } gap = 9 align = centre hit = none
+			text = { name = "info_text" draw = face style = outliner_figure width = 62 hit = none }
 			text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
 		}
 	}
@@ -808,8 +817,8 @@ window = {
 	height = 23
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
-		row = { width = fill height = fill pad = { 0 6 0 24 } gap = 9 align = centre hit = none
-			text = { name = "info_text" draw = face style = outliner_figure width = 56 hit = none }
+		row = { width = fill height = fill pad = { 0 6 0 28 } gap = 9 align = centre hit = none
+			text = { name = "info_text" draw = face style = outliner_figure width = 62 hit = none }
 			text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
 		}
 	}
@@ -840,7 +849,7 @@ window = {
 	name = "outliner_top_unit_entry"
 	row = { width = "318 - fact.level * 10" height = 23 pad = { 0 6 0 7 } gap = 0 align = centre
 		button = { name = "expand_button" style = unfold width = 13 height = 13 hit = { grow = 4 } }
-		text = { name = "info_text" draw = face style = outliner_figure width = 56 margin = { 0 9 0 4 } hit = none }
+		text = { name = "info_text" draw = face style = outliner_figure width = 62 margin = { 0 9 0 8 } hit = none }
 		text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
 		icon = { name = "movment" draw = own fit = contain width = 14 height = 12 }
 	}
