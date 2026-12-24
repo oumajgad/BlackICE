@@ -301,23 +301,26 @@ template = {
 # In from the sides once the menu has faded and the camera is on its way down; out as the lightning dies away.
 animation = { name = lobby_haze_in kind = fade delay = 1.24 time = 0.62 ease = out_cubic }
 animation = { name = lobby_haze_out kind = fade from = 1 to = 0 delay = 0.18 time = 1.1 ease = in_quad stay = yes }
+# And quickly out of the way as Back is pressed and the main menu comes up over it - in again, should Single Player be pressed meanwhile.
+animation = { name = lobby_haze_back on = away back = yes kind = fade from = 1 to = 0 time = 0.34 ease = in_quad }
 
 window = {
 	name = "lobby"
-	facts = { start = "" save_loading = no save_name = "" leaving = no between_machines = no saves = some }
+	facts = { start = "" save_loading = no save_name = "" leaving = no away = no between_machines = no saves = some }
 	omit = { bi_lobby_rail_left bi_lobby_rail_right frontend_chat_bg frontend_tabs_bg frontend_selected_scenario_bg year_label scenario_tab cgm_tab scenarios_label cgm_label scenarios cgm_bookmarks }
 	free = { width = fill  height = fill
 		rule = { style = lobby_veil left = 0 right = 0 top = 0 bottom = 0 hit = none
-			animate = { on = shown use = lobby_haze_in } animate = { on = leaving use = lobby_haze_out } }
+			animate = { on = shown use = lobby_haze_in } animate = { on = leaving use = lobby_haze_out } animate = { use = lobby_haze_back } }
 		rule = { style = lobby_embers left = "@size.lobby_left - 30" bottom = 0 width = 180 height = 280 hit = none over = yes
-			animate = { on = shown use = lobby_haze_in } animate = { on = leaving use = lobby_haze_out } }
+			animate = { on = shown use = lobby_haze_in } animate = { on = leaving use = lobby_haze_out } animate = { use = lobby_haze_back } }
 		rule = { style = lobby_embers right = "@size.lobby_right - 30" bottom = 0 width = 180 height = 280 hit = none over = yes
-			animate = { on = shown use = lobby_haze_in } animate = { on = leaving use = lobby_haze_out } }
+			animate = { on = shown use = lobby_haze_in } animate = { on = leaving use = lobby_haze_out } animate = { use = lobby_haze_back } }
 
 		# the start's major nations, over the foot of the map
 		row = { left = 0 right = 0 bottom = @size.majors_foot height = @size.major_h justify = centre over = yes
 			animate = { on = shown delay = 1.55 together = { fade = { time = 0.62 ease = out_cubic } rise = { from = 220 time = 0.62 ease = out_cubic } } }
 			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 time = 1.1 ease = in_quad } rise = { from = 0 to = 170 time = 1.1 ease = in_quad } } }
+			animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.34 ease = in_quad } rise = { from = 0 to = 170 time = 0.34 ease = in_quad } } }
 			place = { name = "shield_position" as = row gap = 12 height = fill
 				item = { style = lobby_major text = "[element:self.country]" verbatim = yes width = @size.major_w height = @size.major_h } }
 		}
@@ -345,6 +348,7 @@ window = {
 		group = { effect = sway sway = 4 left = 0 right = 0 top = -20 height = @size.lobby_plate_h over = yes
 			animate = { on = shown delay = 1.33 together = { fade = { time = 0.62 ease = out_cubic } drop = { from = -110 time = 0.62 ease = out_cubic } } }
 			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 time = 1.1 ease = in_quad } drop = { from = 0 to = -150 time = 1.1 ease = in_quad } } }
+			animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.34 ease = in_quad } drop = { from = 0 to = -150 time = 0.34 ease = in_quad } } }
 			row = { width = fill  height = fill  justify = centre
 				column = { style = lobby_plate  height = fill  pad = { 32 "@size.lobby_plate_w * 0.12" 14 "@size.lobby_plate_w * 0.12" }  gap = 4  align = centre
 					least_width = "min(@size.lobby_plate_w, screen.right - @size.lobby_left - @size.lobby_right - 20)" most_width = "screen.right - @size.lobby_left - @size.lobby_right - 20"
@@ -359,6 +363,7 @@ window = {
 			left = -16 top = "0 - @size.lobby_over" bottom = "0 - @size.lobby_over" width = "@size.lobby_left + 16" over = yes
 			animate = { on = shown delay = 1.24 together = { fade = { time = 0.62 ease = out_cubic } slide = { from = -400 time = 0.62 ease = out_cubic } } }
 			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 time = 1.1 ease = in_quad } slide = { from = 0 to = -380 time = 1.1 ease = in_quad } lean = { from = 0 to = 66 time = 1.1 ease = in_quad } } }
+			animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.34 ease = in_quad } slide = { from = 0 to = -380 time = 0.34 ease = in_quad } } }
 			column = { style = lobby_slab_left  width = fill  height = fill  gap = @size.lobby_gap
 				pad = { "@size.lobby_over + @size.lobby_top" 18 "@size.lobby_over + @size.lobby_foot" 32 }
 				column = { width = fill  pad = { 8 0 2 4 }
@@ -411,6 +416,7 @@ window = {
 			right = -16 top = "0 - @size.lobby_over" bottom = "0 - @size.lobby_over" width = "@size.lobby_right + 16" over = yes
 			animate = { on = shown delay = 1.24 together = { fade = { time = 0.62 ease = out_cubic } slide = { from = 440 time = 0.62 ease = out_cubic } } }
 			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 time = 1.1 ease = in_quad } slide = { from = 0 to = 440 time = 1.1 ease = in_quad } lean = { from = 0 to = 66 time = 1.1 ease = in_quad } } }
+			animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.34 ease = in_quad } slide = { from = 0 to = 440 time = 0.34 ease = in_quad } } }
 			column = { style = lobby_slab_right  width = fill  height = fill  gap = @size.lobby_gap
 				pad = { "@size.lobby_over + @size.lobby_top" 36 "@size.lobby_over + @size.lobby_foot" 44 }
 				use = { template = lobby_part words = "OPENHOI_LOBBY_NATION" tall = fit
