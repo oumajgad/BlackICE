@@ -171,6 +171,16 @@ template = {
 	}
 }
 
+# The same over a few figures at the plate's side, too narrow for a band.
+template = {
+	name = "pv_small_head"
+	params = { title }
+	column = { width = fill  gap = 4
+		label = { style = group_head text = "$title$" as = @text.section width = fill fit = shrink least = 13 lines = 1 }
+		rule = { style = head_rule width = fill height = @size.line }
+	}
+}
+
 template = {
 	name = "pv_flag"
 	params = { flag look }
@@ -345,7 +355,7 @@ patch = {
 					list = { name = "buildings_right" draw = own width = fill scroll = none uneven = yes gap = @size.row_gap border = 0 }
 				} } }
 			column = { width = @size.pv_side  gap = 3
-				use = { template = pv_head title = "OPENHOI_PV_WEATHER" }
+				use = { template = pv_small_head title = "OPENHOI_PV_WEATHER" }
 				spacer = { height = 2 }
 				use = { template = pv_sky }
 				row = { width = fill  gap = 6  align = centre
@@ -353,14 +363,14 @@ patch = {
 					use = { template = pv_wind }
 				}
 				spacer = { height = 6 }
-				use = { template = pv_head title = "OPENHOI_PV_PEOPLE" }
+				use = { template = pv_small_head title = "OPENHOI_PV_PEOPLE" }
 				spacer = { height = 2 }
 				use = { template = pv_figure sign = "partisans_icon" value = "text_partisans" }
 				use = { template = pv_figure sign = "icon_manpower" value = "text_manpower" }
 				use = { template = pv_figure sign = "icon_leadership" value = "text_leadership" }
 				use = { template = pv_figure sign = "espionage" value = "text_espionage" }
 				spacer = { height = 6 }
-				use = { template = pv_head title = "OPENHOI_PV_RESOURCES" }
+				use = { template = pv_small_head title = "OPENHOI_PV_RESOURCES" }
 				spacer = { height = 2 }
 				use = { template = pv_figure sign = "energy" value = "text_energy" }
 				use = { template = pv_figure sign = "metal" value = "text_metal" }
