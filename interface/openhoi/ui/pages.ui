@@ -41,7 +41,7 @@ style = {
 style = {
 	name = "chip"
 	pad = { 0 @size.chip_pad }
-	text = { as = @text.chip align = centre fit = shrink least = 7 codes = strip }
+	text = { as = @text.chip align = centre fit = shrink least = 11 lines = 1 codes = strip }
 	layers = {
 		body = { kind = fill colour = @colour.chip }
 		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.25)" }
@@ -52,7 +52,7 @@ style = {
 }
 
 # The iron key in small words: a tab, a faction, what a press of a whole card does.
-style = { name = "key_small" parent = "key" pad = { 0 4 } text = { as = @text.chip align = centre fit = shrink least = 7 codes = strip } }
+style = { name = "key_small" parent = "key" pad = { 0 6 } text = { as = @text.chip align = centre fit = shrink least = 11 lines = 1 codes = strip } }
 
 # A row's name, lit as its key is; a flag that can be pressed, a thin light round it under the pointer.
 style = { name = "nation_words" text = { as = @text.nation } hover = { text = { colour = @colour.white } } chosen = { text = { colour = @colour.white } } transition = @motion.state }
@@ -67,26 +67,27 @@ style = {
 # The head of a column a list is sorted by.
 style = {
 	name = "sort_head"
-	text = { as = @text.kicker align = left codes = strip }
+	text = { as = @text.kicker align = left codes = strip lines = 1 fit = shrink least = 12 }
 	hover = { text = { colour = @colour.white } }
 }
+style = { name = "sort_head_mid" parent = "sort_head" text = { align = centre } }
 
-# A row of a list, lit as its button is.
+# A row of a list not taken to `row_card` yet (black_ice.ui): the same card, a dark line at its foot where its list leaves no gap.
 style = {
 	name = "row_strip"
 	layers = {
-		warm  = { kind = fill colour = @colour.clear }
-		under = { kind = line side = bottom width = 1 colour = @colour.faint }
+		warm  = { kind = fill colour = @colour.row }
+		under = { kind = line side = bottom width = 2 colour = @colour.slot }
 		mark  = { kind = bar side = left width = 2 inset = 2 colour = "alpha(@colour.lit, 0)" }
 	}
-	hover  = { warm = { colour = @colour.warm_row } mark = { colour = @colour.lit } }
-	chosen = { warm = { colour = @colour.warm_chosen } mark = { colour = @colour.lit width = 3 } }
+	hover  = { warm = { colour = @colour.row_lit } mark = { colour = @colour.lit } }
+	chosen = { warm = { colour = @colour.row_chosen } mark = { colour = @colour.lit width = 3 } }
 	transition = @motion.state
 }
 
 style = {
 	name = "row_plain"
-	layers = { under = { kind = line side = bottom width = 1 colour = @colour.faint } }
+	layers = { warm = { kind = fill colour = @colour.row } under = { kind = line side = bottom width = 2 colour = @colour.slot } }
 }
 
 style = {
@@ -98,18 +99,19 @@ style = {
 	}
 }
 
+# A part of a page: its title over a red line, its body. `index` is taken and not shown - no part is numbered.
 template = {
 	name = "section"
-	params = { index title }
+	params = { title }
+	defaults = { index = "" }
 	column = {
 		style = section
 		width = fill  gap = 0
 		row = { width = fill  height = @size.head  pad = { 0 12 }  gap = 10  align = centre
-			label = { text = "$index$" as = @text.index }
 			label = { text = "$title$" as = @text.section width = fill fit = shrink least = 13 lines = 1 }
 			block = { name = head_more }
 		}
-		rule = { style = head_rule sweep = yes }
+		rule = { style = head_rule sweep = yes height = @size.line }
 		block = { name = body }
 	}
 }
@@ -118,11 +120,8 @@ template = {
 template = {
 	name = "page_head"
 	params = { headline }
-	row = { block = header  width = fill  height = 54  gap = 12  align = centre
-		column = { width = fill  gap = 1
-			label = { text = "OPENHOI_LOBBY_BLACK_ICE" as = @text.kicker }
-			text = { name = "$headline$" draw = face as = @text.page width = fill fit = shrink least = 20 lines = 1 }
-		}
+	row = { block = header  width = fill  height = 44  gap = 12  align = centre
+		text = { name = "$headline$" draw = face as = @text.page width = fill fit = shrink least = 20 lines = 1 }
 		block = { name = automation
 			row = { gap = 12  align = centre
 				label = { text = "OPENHOI_DIP_AUTOMATION" as = @text.kicker }
@@ -260,7 +259,7 @@ template = {
 	params = { text colour }
 	row = { gap = 5  align = centre
 		rule = { style = legend_mark width = 3 height = 11 layers = { body = { colour = $colour$ } } }
-		label = { text = "$text$" as = @text.kicker size = 9 colour = @colour.rest lines = 1 }
+		label = { text = "$text$" as = @text.kicker colour = @colour.rest lines = 1 }
 	}
 }
 

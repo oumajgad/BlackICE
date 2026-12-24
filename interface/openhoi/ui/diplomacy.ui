@@ -5,21 +5,14 @@
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
-style = { name = "over_row" }
-
+# An action towards the nation: a row that is a key, a chevron at its end while it can be pressed.
 style = {
-	name = "key_row"
-	parent = "chip"
-	pad = { 0 12 }
-	text = { as = @text.act align = left fit = shrink least = 11 codes = strip }
-	layers = {
-		body = { colour = @colour.key }
-		foot = { colour = @colour.faint }
-		mark = { kind = bar side = left width = 2 colour = "alpha(@colour.lit, 0.5)" }
-		way  = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 0.98 0.5 } tint = @colour.dim }
-	}
-	hover = { mark = { colour = @colour.lit width = 3 } way = { tint = @colour.lit } }
-	disabled = { body = { colour = @colour.key_off } mark = { colour = @colour.faint } way = { tint = @colour.clear } text = { colour = @colour.off } }
+	name = "action_row"
+	parent = "row_key"
+	text = { as = @text.act }
+	layers = { way = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 0.98 0.5 } tint = @colour.dim } }
+	hover = { way = { tint = @colour.lit } text = { colour = @colour.white } }
+	disabled = { way = { tint = @colour.clear } text = { colour = @colour.dim } }
 }
 
 style = {
@@ -85,46 +78,79 @@ columns = {
 	name = "nations"
 	col = { name = flag width = @size.nation_flag }
 	col = { name = name width = fill }
-	col = { name = threat width = 56 align = right }
-	col = { name = stocks width = 106 align = right }
+	col = { name = threat width = @size.col_nation_threat align = centre }
+	col = { name = stocks width = 110 align = right }
 }
 
+# One of the nation's figures: what it is, in the mod's words with the whole of it in a tooltip, the figure, a bar of it.
 template = {
 	name = "figure"
-	params = { label value }
+	params = { of words tip }
+	defaults = { ink = "@colour.white" as = "text" }
 	column = {
-		style = tile  width = fill  height = @size.tile  pad = { 5 6 }  gap = 1
-		text = { name = "$label$" draw = face as = @text.chip width = fill fit = shrink least = 7 lines = 1 }
+		style = tile  width = fill  height = @size.tile  pad = { 5 8 6 8 }  gap = 1
+		text = { name = "$of$" draw = face text = "$words$" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 tooltip = "$tip$" }
 		row = { width = fill  height = fill  align = centre  gap = 6
-			text = { name = "$value$" draw = face as = @text.tile width = fill codes = strip lines = 1 }
+			text = { name = "$of$_value" draw = face text = "[element:$of$_value.$as$]" as = @text.tile colour = "$ink$" width = fill codes = theme lines = 1 tooltip = "$tip$" }
 			block = { name = beside }
 		}
 		block = { name = meter }
 	}
 }
 
+# The six of them; compact has shorter words and the nation's unity in place of our own neutrality, which our own page shows.
+template = {
+	name = "nation_figures"
+	params = { relation us them neutrality highest }
+	grid = { columns = 3  gap = 6  width = fill
+		use = { template = figure of = "label_relation" words = "$relation$" tip = "OPENHOI_DIP_RELATION_TIP"
+			as = "plain|signed" ink = "[element:label_relation_value.plain|ramp:signed]"
+			meter = { meter = { width = fill height = 3 value = "[element:label_relation_value.plain|range:-200:200]" colours = { @colour.good @colour.bad } } } }
+		use = { template = figure of = "label_threat_us" words = "$us$" tip = "OPENHOI_DIP_THREAT_US_TIP" ink = "[element:label_threat_us_value.plain|ramp:threat_figure]"
+			meter = { meter = { width = fill height = 3 value = "[element:label_threat_us_value.plain|range:0:100]" colours = { @colour.bad @colour.faint } } } }
+		use = { template = figure of = "label_threat_them" words = "$them$" tip = "OPENHOI_DIP_THREAT_THEM_TIP" ink = "[element:label_threat_them_value.plain|ramp:threat_figure]"
+			meter = { meter = { width = fill height = 3 value = "[element:label_threat_them_value.plain|range:0:100]" colours = { @colour.bad @colour.faint } } } }
+		use = { template = figure of = "label_neutrality" words = "$neutrality$" tip = "OPENHOI_DIP_NEUTRALITY_TIP"
+			meter = { meter = { width = fill height = 3 value = "[element:label_neutrality_value.plain|range:0:100]" colours = { @colour.warn @colour.faint } } } }
+		block = { name = fifth
+			use = { template = figure of = "label_our_neutrality" words = "OPENHOI_DIP_OUR_NEUTRALITY" tip = "OPENHOI_DIP_OUR_NEUTRALITY_TIP"
+				meter = { meter = { width = fill height = 3 value = "[element:label_our_neutrality_value.plain|range:0:100]" colours = { @colour.warn @colour.faint } } } }
+		}
+		use = { template = figure of = "label_highest_threat" words = "$highest$" tip = "OPENHOI_DIP_HIGHEST_TIP" ink = "[element:label_highest_threat_value.plain|ramp:threat_figure]"
+			beside = { icon = { name = "highest_threat_flag" as = flag width = 27 height = 18 } }
+			meter = { meter = { width = fill height = 3 value = "[element:label_highest_threat_value.plain|range:0:100]" colours = { @colour.bad @colour.faint } } } }
+	}
+}
+
 template = {
 	name = "dossier_tab"
-	params = { button label }
-	stack = {
-		width = fill  height = 24
-		button = { name = "$button$" style = chip width = fill height = fill }
-		row = { width = fill  height = fill  align = centre  hit = none
-			text = { name = "$label$" draw = face as = @text.chip width = fill align = centre fit = shrink least = 8 lines = 1 hit = none }
-		}
+	params = { button words tip }
+	button = { name = "$button$" style = chip text = "$words$" tooltip = "$tip$" width = fill height = @size.chip }
+}
+
+# The five kinds of nation the list is filled by, over the continents.
+template = {
+	name = "nation_filters"
+	params = { neighbours unaligned self }
+	row = { width = fill  height = @size.chip  gap = 4
+		button = { name = "all_button" style = chip text = "OPENHOI_DIP_ALL" tooltip = "OPENHOI_DIP_ALL_TIP" width = fill grow = 40 height = fill }
+		button = { name = "majors_button" style = chip text = "OPENHOI_DIP_MAJORS" tooltip = "OPENHOI_DIP_MAJORS_TIP" width = fill grow = 66 height = fill }
+		button = { name = "neighbours_button" style = chip text = "$neighbours$" tooltip = "OPENHOI_DIP_NEIGHBOURS_TIP" width = fill grow = 98 height = fill }
+		button = { name = "unaligned_button" style = chip text = "$unaligned$" tooltip = "OPENHOI_DIP_UNALIGNED_TIP" width = fill grow = 90 height = fill }
+		button = { name = "self_button" style = chip text = "$self$" tooltip = "OPENHOI_DIP_SELF_TIP" width = fill grow = 82 height = fill }
 	}
 }
 
 template = {
 	name = "stock_sorts"
-	row = { gap = 1  align = centre  height = fill
-		button = { name = "sortby_energy_button" draw = own fit = contain width = 14 height = 14 }
-		button = { name = "sortby_metal_button" draw = own fit = contain width = 14 height = 14 }
-		button = { name = "sortby_raremet_button" draw = own fit = contain width = 14 height = 14 }
-		button = { name = "sortby_oil_button" draw = own fit = contain width = 14 height = 14 }
-		button = { name = "sortby_supplies_button" draw = own fit = contain width = 14 height = 14 }
-		button = { name = "sortby_fuel_button" draw = own fit = contain width = 14 height = 14 }
-		button = { name = "sortby_money_button" draw = own fit = contain width = 14 height = 14 }
+	row = { gap = 2  align = centre  height = fill
+		button = { name = "sortby_energy_button" tooltip = "OPENHOI_DIP_SORT_ENERGY" draw = own fit = contain width = 14 height = 14 }
+		button = { name = "sortby_metal_button" tooltip = "OPENHOI_DIP_SORT_METAL" draw = own fit = contain width = 14 height = 14 }
+		button = { name = "sortby_raremet_button" tooltip = "OPENHOI_DIP_SORT_RAREMET" draw = own fit = contain width = 14 height = 14 }
+		button = { name = "sortby_oil_button" tooltip = "OPENHOI_DIP_SORT_OIL" draw = own fit = contain width = 14 height = 14 }
+		button = { name = "sortby_supplies_button" tooltip = "OPENHOI_DIP_SORT_SUPPLIES" draw = own fit = contain width = 14 height = 14 }
+		button = { name = "sortby_fuel_button" tooltip = "OPENHOI_DIP_SORT_FUEL" draw = own fit = contain width = 14 height = 14 }
+		button = { name = "sortby_money_button" tooltip = "OPENHOI_DIP_SORT_MONEY" draw = own fit = contain width = 14 height = 14 }
 	}
 }
 
@@ -146,26 +172,26 @@ window = {
 		stack = {
 			width = fill  height = fill
 			row = {
-				width = fill  height = fill  gap = @size.gap
-				use = { template = section index = "01" title = "OPENHOI_DIP_NATIONS" width = @size.col_nations height = fill
+				width = fill  height = fill  gap = @size.gap  justify = between
+				use = { template = section title = "OPENHOI_DIP_NATIONS" width = "clamp(@size.col_nations + (screen.right - 1920) * 0.12, @size.col_nations, @size.col_side_most)" height = fill
 					body = {
-						column = { width = fill  height = fill  pad = { 10 10 6 10 }  gap = 6
+						column = { width = fill  height = fill  pad = { 10 @size.row_pad }  gap = 6
 							spacer = { width = fill height = @size.chip }                # the filters stand here, in alignment's window
-							place = { name = "continent_offset" as = grid columns = 3 gap = 5 width = fill
-								item = { style = chip width = fill height = @size.chip } }
-							grid = { columns = nations width = fill height = 20 align = centre pad = { 0 18 0 8 }
-								button = { name = "sortby_name_button" col = name style = sort_head width = fill height = fill }
-								button = { name = "sortby_threat_button" col = threat style = sort_head align = right width = fill height = fill }
+							place = { name = "continent_offset" as = grid columns = 3 gap = 4 width = fill
+								item = { style = chip text = "[loc:OPENHOI_DIP_CONT_[element:self.plain]]" width = fill height = @size.chip } }
+							grid = { columns = nations width = fill height = 24 align = centre pad = { 0 "@size.row_pad + 10" 0 @size.row_pad }
+								button = { name = "sortby_name_button" col = name style = sort_head tooltip = "OPENHOI_DIP_SORT_NAME" width = fill height = fill }
+								button = { name = "sortby_threat_button" col = threat style = sort_head_mid text = "OPENHOI_DIP_THREAT" tooltip = "OPENHOI_DIP_SORT_THREAT" width = fill height = fill }
 								use = { template = stock_sorts col = stocks }
 							}
-							list = { name = "country_listbox" draw = own width = fill height = fill scroll = glide
+							list = { name = "country_listbox" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
 								rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
 						}
 					}
 				}
 				column = {
-					width = fill  height = fill  gap = @size.gap
-					use = { template = section index = "02" title = "OPENHOI_DIP_ALIGNMENT" height = @size.alignment
+					width = fill  most_width = @size.col_most  height = fill  gap = @size.gap
+					use = { template = section title = "OPENHOI_DIP_ALIGNMENT" height = @size.alignment
 						body = {
 							stack = { width = fill  height = fill  align = centre
 								free = { width = 536  height = fill
@@ -174,41 +200,44 @@ window = {
 							}
 						}
 					}
-					use = { template = section index = "03" title = "OPENHOI_DIP_DECISIONS" height = fill
+					use = { template = section title = "OPENHOI_DIP_DECISIONS" height = fill
 						body = {
-							column = { width = fill  height = fill  pad = { 6 10 }
-								list = { name = "decisions_listbox" draw = own width = fill height = fill scroll = glide
+							column = { width = fill  height = fill  pad = @size.row_pad
+								list = { name = "decisions_listbox" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
 									rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
 							}
 						}
 					}
 				}
 				column = {
-					width = @size.col_nation  height = fill  gap = @size.gap
-					use = { template = section index = "04" title = "OPENHOI_DIP_NATION"
+					width = "clamp(@size.col_nation + (screen.right - 1920) * 0.16, @size.col_nation, @size.col_dossier_most)"  height = fill  gap = @size.gap
+					use = { template = section title = "OPENHOI_DIP_NATION"
 						head_more = { window = { name = "openhoi_bice_puppet" width = 250 height = 26 } }
 						body = {
-							column = { width = fill  pad = { 10 12 }  gap = 8
+							column = { width = fill  pad = @size.row_pad  gap = 8
 								window = { name = "country_info" width = fill }
 								row = { width = fill  height = @size.influences  gap = 10
-									stack = { width = 96  height = fill
-										label = { text = "OPENHOI_DIP_INFLUENCES" as = @text.kicker }
-										text = { name = "drift_label" draw = face as = @text.kicker margin = { 14 0 0 0 } width = fill fit = shrink least = 8 lines = 1 }
+									column = { width = 92  height = fill
+										label = { text = "OPENHOI_DIP_INFLUENCES" as = @text.kicker margin = { 4 0 0 0 } lines = 1 }
+										text = { name = "drift_label" draw = face as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
 									}
-									list = { name = "drift_list" draw = own width = fill height = fill scroll = glide
-										rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+									stack = { width = fill  height = fill
+										label = { text = "OPENHOI_DIP_NONE" as = @text.body colour = @colour.dim margin = { 2 0 0 0 } lines = 1 when = { not = { of = "drift_list" state = empty } shown = no } }
+										list = { name = "drift_list" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
+											rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+									}
 								}
 							}
 						}
 					}
-					use = { template = section index = "05" title = "OPENHOI_DIP_ACTIONS" height = fill
+					use = { template = section title = "OPENHOI_DIP_ACTIONS" height = fill
 						head_more = {
-							text = { name = "trade_automate_checkbox_label" draw = face as = @text.kicker width = 150 align = right fit = shrink least = 8 lines = 1 }
-							checkbox = { name = "trade_automate_checkbox" style = switch width = 44 height = 20 }
+							text = { name = "trade_automate_checkbox_label" draw = face as = @text.kicker width = 150 align = right fit = shrink least = 12 lines = 1 }
+							checkbox = { name = "trade_automate_checkbox" style = switch tooltip = "OPENHOI_DIP_AUTOTRADE_TIP" width = 44 height = 20 }
 						}
 						body = {
-							column = { width = fill  height = fill  pad = { 6 10 }
-								list = { name = "diploaction_list" draw = own width = fill height = fill scroll = glide
+							column = { width = fill  height = fill  pad = @size.row_pad
+								list = { name = "diploaction_list" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
 									rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
 							}
 						}
@@ -226,78 +255,73 @@ window = {
 	name = "alignment"
 	sample_width = 1400
 	row = {
-		width = fill  height = fill  gap = @size.gap
-		column = { width = @size.col_nations  pad = { "@size.head + 11" 10 0 10 }
-			row = { width = fill  height = @size.chip  gap = 4
-				button = { name = "all_button" style = chip width = fill height = fill }
-				button = { name = "majors_button" style = chip width = fill height = fill }
-				button = { name = "neighbours_button" style = chip width = fill height = fill }
-				button = { name = "unaligned_button" style = chip width = fill height = fill }
-				button = { name = "self_button" style = chip width = fill height = fill }
+		width = fill  height = fill  gap = @size.gap  justify = between
+		column = { width = "clamp(@size.col_nations + (screen.right - 1920) * 0.12, @size.col_nations, @size.col_side_most)"  pad = { "@size.head + 11" @size.row_pad 0 @size.row_pad }
+			column = { block = filters  width = fill
+				use = { template = nation_filters neighbours = "OPENHOI_DIP_NEIGHBOURS" unaligned = "OPENHOI_DIP_UNALIGNED" self = "OPENHOI_DIP_SELF" }
 			}
 		}
 		column = {
-			width = fill  height = @size.alignment  pad = { "@size.head + @size.badge_room" 0 0 0 }  align = centre
+			width = fill  most_width = @size.col_most  height = @size.alignment  pad = { "@size.head + @size.badge_room" 0 0 0 }  align = centre
 			free = {
 				width = "@size.triangle_w + 24"  height = "@size.triangle_h + 24"
 				rule = { style = triangle left = 0 right = 0 top = 0 bottom = 0 height = fill hit = none }
-				label = { text = "OPENHOI_DIP_COMMUNISM" as = @text.kicker left = 12 bottom = -8 over = yes hit = none }
-				label = { text = "OPENHOI_DIP_FASCISM" as = @text.kicker right = 12 bottom = -8 over = yes hit = none }
 				place = { name = "alignment_origo" as = free over = yes left = 0 right = 0 top = 0 bottom = 0 item = { style = marker draw = both fit = contain width = @size.marker height = @size.marker }
 					origin = { @size.origo_x @size.origo_y } spread = @number.origo_spread }
 			}
 		}
-		spacer = { width = @size.col_nation height = 1 }
+		spacer = { width = "clamp(@size.col_nation + (screen.right - 1920) * 0.16, @size.col_nation, @size.col_dossier_most)" height = 1 }
 	}
 }
 
 # ---- the factions round the triangle ---------------------------------------------------------------------------------
 
 # A faction's badge, known by its symbol's frame: the Allies' lies over democracy's corner; the Comintern's and the Axis's
-# stand upright at the triangle's sides, their names down them; one the files add beyond those, at the upper left.
+# stand upright at the triangle's sides, their names down them; one the files add beyond those, at the upper left. Its members'
+# flags stand side by side, the wheel over them or the thin rail beside them bringing the rest.
 window = {
 	name = "faction_box_window"
 	sample_width = 210
 	from = upper_left
 	at = { 0 6 }
-	when = { of = "faction_symbol_button" frame = 3 from = centre_up at = { -105 6 } }
+	when = { of = "faction_symbol_button" frame = 3 from = centre_up at = { "0 - @size.badge_w / 2" 6 } }
 	when = { of = "faction_symbol_button" frame = 1 from = upper_left at = { 0 20 } }
 	when = { of = "faction_symbol_button" frame = 2 from = upper_right at = { -64 20 } }
 	free = {
-		style = badge  width = 210  height = 64
+		style = badge  width = @size.badge_w  height = 70
 		when = { of = "faction_symbol_button" frame = 1 width = 64 height = @size.spine }
 		when = { of = "faction_symbol_button" frame = 2 width = 64 height = @size.spine }
-		button = { name = "faction_symbol_button" draw = own fit = contain at = { 10 5 } size = { 40 40 }
+		button = { name = "faction_symbol_button" draw = own fit = contain at = { 10 8 } size = { 40 40 }
 			when = { of = "faction_symbol_button" frame = 1 at = { 12 10 } }
 			when = { of = "faction_symbol_button" frame = 2 at = { 12 10 } }
 		}
-		text = { name = "name" draw = face as = @text.badge at = { 58 6 } size = { 104 22 } fit = shrink least = 12 lines = 1 hit = none
+		text = { name = "name" draw = face as = @text.badge at = { 60 6 } size = { "@size.badge_w - 120" 22 } fit = shrink least = 13 lines = 1 hit = none
 			when = { of = "faction_symbol_button" frame = 1 opacity = 0 }
 			when = { of = "faction_symbol_button" frame = 2 opacity = 0 }
 		}
-		label = { text = "[element:name.plain|upper|letters]" as = @text.badge_down at = { 12 90 } size = { 40 "@size.spine - 184" } align = centre valign = top hit = none
+		label = { text = "[element:name.plain|upper|letters]" as = @text.badge_down at = { 12 88 } size = { 40 "@size.spine - @size.spine_flags - 100" } align = centre valign = top hit = none
 			over = yes fit = shrink least = 9 opacity = 0
 			when = { of = "faction_symbol_button" frame = 1 opacity = 1 }
 			when = { of = "faction_symbol_button" frame = 2 opacity = 1 }
 		}
-		label = { text = "[element:victory_progress.value|percent]" as = @text.share at = { 160 8 } size = { 40 18 } align = right hit = none
+		label = { text = "[element:victory_progress.value|percent]" as = @text.share at = { "@size.badge_w - 60" 8 } size = { 50 18 } align = right hit = none
 			when = { of = "faction_symbol_button" frame = 1 at = { 6 56 } size = { 52 18 } align = centre }
 			when = { of = "faction_symbol_button" frame = 2 at = { 6 56 } size = { 52 18 } align = centre }
 		}
-		icon = { name = "victory_progress" as = meter at = { 58 52 } size = { 142 4 } colours = { @colour.rest @colour.faint }
-			when = { of = "faction_symbol_button" frame = 1 at = { 12 78 } size = { 40 4 } }
-			when = { of = "faction_symbol_button" frame = 2 at = { 12 78 } size = { 40 4 } }
+		icon = { name = "victory_progress" as = meter at = { 10 62 } size = { "@size.badge_w - 20" 3 } colours = { @colour.rest @colour.faint }
+			when = { of = "faction_symbol_button" frame = 1 at = { 12 78 } size = { 40 3 } }
+			when = { of = "faction_symbol_button" frame = 2 at = { 12 78 } size = { 40 3 } }
 		}
-		box = { name = "faction_box" from = left at = { 58 27 } size = { 142 24 }
-			when = { of = "faction_symbol_button" frame = 1 axis = down at = { 20 "@size.spine - 90" } size = { 24 80 } }
-			when = { of = "faction_symbol_button" frame = 2 axis = down at = { 20 "@size.spine - 90" } size = { 24 80 } }
+		box = { name = "faction_box" from = left at = { 60 29 } size = { "@size.badge_w - 70" 29 } scroll = glide gap = 3 rail = { style = rail_thin thumb = rail_thin_thumb width = 2 gap = 3 }
+			when = { of = "faction_symbol_button" frame = 1 axis = down at = { 20 "@size.spine - @size.spine_flags - 10" } size = { 31 @size.spine_flags } }
+			when = { of = "faction_symbol_button" frame = 2 axis = down at = { 20 "@size.spine - @size.spine_flags - 10" } size = { 31 @size.spine_flags } }
 		}
 	}
 }
 
 window = {
 	name = "faction_member_entry"
-	sample_width = 24
+	width = 24
 	height = 24
 	button = { name = "faction_button" style = member draw = both fit = contain width = 24 height = 24 }
 }
@@ -310,35 +334,36 @@ window = {
 	height = @size.row_nation
 	stack = {
 		width = fill  height = fill
-		checkbox = { name = "country_button" style = row_strip width = fill height = fill }
-		grid = { columns = nations  width = fill  height = fill  align = centre  pad = { 0 8 }  hit = none
+		checkbox = { name = "country_button" style = row_card width = fill height = fill }
+		grid = { columns = nations  width = fill  height = fill  align = centre  pad = { 0 @size.row_pad }  hit = none
 			button = { name = "country_icon" col = flag draw = own fit = contain width = @size.flag_round height = @size.flag_round over = yes }
-			text = { name = "name" col = name draw = face as = @text.nation width = fill fit = shrink least = 11 lines = 1 codes = strip hit = none }
-			text = { name = "threat" col = threat draw = face as = @text.small_figure width = 48 align = right lines = 1 codes = strip hit = none
+			text = { name = "name" col = name draw = face style = row_name states_of = "country_button" width = fill hit = none }
+			text = { name = "threat" col = threat draw = face as = @text.small_figure width = fill align = centre lines = 1 codes = strip hit = none
 				colour = "[element:threat.plain|ramp:threat]" }
-			row = { col = stocks  gap = 1
-				icon = { name = "icon_energy" draw = own fit = contain width = 14 height = 14 over = yes }
-				icon = { name = "icon_metal" draw = own fit = contain width = 14 height = 14 over = yes }
-				icon = { name = "icon_raremet" draw = own fit = contain width = 14 height = 14 over = yes }
-				icon = { name = "icon_oil" draw = own fit = contain width = 14 height = 14 over = yes }
-				icon = { name = "icon_supplies" draw = own fit = contain width = 14 height = 14 over = yes }
-				icon = { name = "icon_fuel" draw = own fit = contain width = 14 height = 14 over = yes }
-				icon = { name = "icon_money" draw = own fit = contain width = 14 height = 14 over = yes }
+			row = { col = stocks  gap = 2
+				icon = { name = "icon_energy" tooltip = "OPENHOI_DIP_STOCK_ENERGY" draw = own fit = contain width = 14 height = 14 over = yes }
+				icon = { name = "icon_metal" tooltip = "OPENHOI_DIP_STOCK_METAL" draw = own fit = contain width = 14 height = 14 over = yes }
+				icon = { name = "icon_raremet" tooltip = "OPENHOI_DIP_STOCK_RAREMET" draw = own fit = contain width = 14 height = 14 over = yes }
+				icon = { name = "icon_oil" tooltip = "OPENHOI_DIP_STOCK_OIL" draw = own fit = contain width = 14 height = 14 over = yes }
+				icon = { name = "icon_supplies" tooltip = "OPENHOI_DIP_STOCK_SUPPLIES" draw = own fit = contain width = 14 height = 14 over = yes }
+				icon = { name = "icon_fuel" tooltip = "OPENHOI_DIP_STOCK_FUEL" draw = own fit = contain width = 14 height = 14 over = yes }
+				icon = { name = "icon_money" tooltip = "OPENHOI_DIP_STOCK_MONEY" draw = own fit = contain width = 14 height = 14 over = yes }
 			}
 		}
 	}
 }
 
+# A decision: its card dark and its words with it while it cannot be taken; the bell says whether the alert counts it.
 window = {
 	name = "diplomatic_decision_entry"
 	sample_width = 500
 	height = @size.row_decision
 	row = {
-		style = row_plain  width = fill  height = fill  gap = 8  align = centre  pad = { 0 4 }
+		style = row_card  states_of = "select_button"  width = fill  height = fill  gap = 10  align = centre  pad = { 0 5 0 @size.row_pad }
 		window = { name = "openhoi_decision_alert" width = 20 height = 20 }
-		text = { name = "name" draw = face as = @text.row width = fill fit = shrink least = 12 lines = 1 codes = strip }
+		text = { name = "name" draw = face style = row_name states_of = "select_button" width = fill }
 		icon = { name = "info_icon" style = about width = 24 height = 24 }
-		button = { name = "select_button" style = key least = 8 width = 72 height = 24 }
+		button = { name = "select_button" style = key_small width = 80 height = "@size.row_decision - 10" }
 	}
 }
 
@@ -352,17 +377,15 @@ window = {
 	name = "diploactionentry"
 	sample_width = 530
 	height = @size.row_action
-	column = { width = fill  height = fill  pad = { 0 0 2 0 }
-		button = { name = "button_diploaction" style = key_row width = fill height = fill }
-	}
+	button = { name = "button_diploaction" style = action_row width = fill height = fill }
 }
 
+# A line of what the nation is party to: as wide as its card, on as many lines as it needs.
 window = {
 	name = "diplo_status_entry"
 	sample_width = 520
-	height = @size.row_status
-	row = { width = fill  height = fill  align = centre
-		text = { name = "text" draw = face as = @text.body width = fill fit = shrink least = 11 lines = 1 codes = theme }
+	column = { style = row_still  width = fill  pad = { 4 @size.row_pad 5 "@size.row_pad + 2" }
+		text = { name = "text" draw = face as = @text.body width = fill fit = wrap codes = theme }
 	}
 }
 
@@ -370,21 +393,21 @@ window = {
 	name = "domesticpanel_relation_entry"
 	sample_width = 520
 	height = @size.row_status
-	row = { style = row_plain  width = fill  height = fill  align = centre  gap = 8  pad = { 0 8 }
-		text = { name = "name" draw = own width = fill }
-		text = { name = "value" draw = face as = @text.small_figure width = 120 align = right codes = theme fit = shrink least = 9 lines = 1 }
+	row = { style = row_still  width = fill  height = fill  align = centre  gap = 10  pad = { 0 @size.row_pad }
+		text = { name = "name" draw = face as = @text.nation width = fill fit = shrink least = 13 lines = 1 codes = theme }
+		text = { name = "value" draw = face text = "[element:value.plain|signed]" as = @text.share colour = "[element:value.plain|ramp:signed]" width = 90 align = right lines = 1 }
 	}
 }
 
 window = {
 	name = "drift_entry"
 	sample_width = 430
-	height = 22
+	height = @size.row_status
 	stack = { width = fill  height = fill
-		button = { name = "bg_button" style = row_strip width = fill height = fill }
-		row = { width = fill  height = fill  align = centre  gap = 8  pad = { 0 8 }  hit = none
-			text = { name = "name" draw = face as = @text.nation width = fill fit = shrink least = 11 lines = 1 codes = theme hit = none }
-			text = { name = "influence" draw = face as = @text.small_figure width = 80 align = right codes = theme lines = 1 hit = none }
+		button = { name = "bg_button" style = row_card width = fill height = fill }
+		row = { width = fill  height = fill  align = centre  gap = 10  pad = { 0 @size.row_pad }  hit = none
+			text = { name = "name" draw = face as = @text.nation width = fill fit = shrink least = 13 lines = 1 codes = theme hit = none }
+			text = { name = "influence" draw = face as = @text.share width = 90 align = right codes = theme lines = 1 hit = none }
 		}
 	}
 }
@@ -394,44 +417,31 @@ window = {
 window = {
 	name = "country_diplomacy/country_info"
 	sample_width = 536
-	omit = { ruler_label }
+	omit = { ruler_label info_label relation_label wargoals_label }
 	column = {
 		width = fill  gap = 8
 		row = { block = who  width = fill  height = @size.flag_h  gap = 14
 			icon = { name = "country_flag" as = flag draw = both style = flag_mount material = wave width = @size.flag_w height = @size.flag_h }
-			column = { width = fill  height = fill  gap = 4
+			column = { width = fill  height = fill  gap = 2  justify = centre
 				text = { name = "label_nation" draw = face as = @text.nation_title width = fill fit = shrink least = 20 lines = 1 codes = strip }
-				text = { name = "ruler_value" draw = face as = @text.label width = fill fit = shrink least = 9 lines = 1 codes = strip }
-				rule = { style = title_mark width = 56 height = 2 }
+				text = { name = "ruler_value" draw = face as = @text.label width = fill fit = shrink least = 13 lines = 1 codes = strip }
 			}
 			icon = { name = "faction_symbol_icon" draw = own fit = contain width = 40 height = 40 }
 		}
-		row = { width = fill  height = 12  gap = 10  align = centre
+		row = { width = fill  height = 16  gap = 10  align = centre
 			label = { text = "OPENHOI_DIP_SURRENDER" as = @text.kicker }
 			icon = { name = "surrender_progress" as = meter width = fill height = 5 colours = { @colour.good @colour.bad } }
 		}
-		grid = { block = figures  columns = 3  gap = 6  width = fill
-			use = { template = figure label = "label_relation" value = "label_relation_value"
-				meter = { meter = { width = fill height = 2 value = "[element:label_relation_value.plain|range:-200:200]" colours = { @colour.good @colour.bad } } } }
-			use = { template = figure label = "label_threat_us" value = "label_threat_us_value"
-				meter = { meter = { width = fill height = 2 value = "[element:label_threat_us_value.plain|range:0:100]" colours = { @colour.bad @colour.faint } } } }
-			use = { template = figure label = "label_threat_them" value = "label_threat_them_value"
-				meter = { meter = { width = fill height = 2 value = "[element:label_threat_them_value.plain|range:0:100]" colours = { @colour.bad @colour.faint } } } }
-			use = { template = figure label = "label_neutrality" value = "label_neutrality_value"
-				meter = { meter = { width = fill height = 2 value = "[element:label_neutrality_value.plain|range:0:100]" colours = { @colour.warn @colour.faint } } } }
-			use = { template = figure label = "label_our_neutrality" value = "label_our_neutrality_value"
-				meter = { meter = { width = fill height = 2 value = "[element:label_our_neutrality_value.plain|range:0:100]" colours = { @colour.warn @colour.faint } } } }
-			use = { template = figure label = "label_highest_threat" value = "label_highest_threat_value"
-				beside = { icon = { name = "highest_threat_flag" as = flag width = 24 height = 16 } }
-				meter = { meter = { width = fill height = 2 value = "[element:label_highest_threat_value.plain|range:0:100]" colours = { @colour.bad @colour.faint } } } }
+		column = { block = figures  width = fill
+			use = { template = nation_figures relation = "OPENHOI_DIP_RELATION" us = "OPENHOI_DIP_THREAT_US" them = "OPENHOI_DIP_THREAT_THEM" neutrality = "OPENHOI_DIP_NEUTRALITY" highest = "OPENHOI_DIP_HIGHEST" }
 		}
 		row = { width = fill  gap = 4
-			use = { template = dossier_tab button = "toggle_diploview_button_country" label = "info_label" }
-			use = { template = dossier_tab button = "toggle_diploview_button_relation" label = "relation_label" }
-			use = { template = dossier_tab button = "toggle_diploview_button_goals" label = "wargoals_label" }
+			use = { template = dossier_tab button = "toggle_diploview_button_country" words = "OPENHOI_DIP_TAB_INFO" tip = "OPENHOI_DIP_TAB_INFO_TIP" }
+			use = { template = dossier_tab button = "toggle_diploview_button_relation" words = "OPENHOI_DIP_TAB_RELATIONS" tip = "OPENHOI_DIP_TAB_RELATIONS_TIP" }
+			use = { template = dossier_tab button = "toggle_diploview_button_goals" words = "OPENHOI_DIP_TAB_GOALS" tip = "OPENHOI_DIP_TAB_GOALS_TIP" }
 		}
-		stack = { style = well  width = fill  height = @size.dossier
-			list = { name = "diplostatus_list" draw = own width = fill height = fill margin = { 4 8 } scroll = glide
+		stack = { width = fill  height = @size.dossier
+			list = { name = "diplostatus_list" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0
 				rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
 			window = { name = "relation_list_window" over = yes width = fill height = fill }
 			window = { name = "goal_list_window" over = yes width = fill height = fill }
@@ -442,13 +452,26 @@ window = {
 window = {
 	name = "relation_list_window"
 	sample_width = 536
-	column = { width = fill  height = fill  pad = { 4 8 }  gap = 4
-		row = { width = fill  height = 20  gap = 6
+	column = { width = fill  height = fill  gap = 6
+		row = { width = fill  height = @size.chip  gap = 4  pad = { 0 10 0 0 }
 			button = { name = "sortby_nation_button" style = chip width = fill height = fill }
-			button = { name = "sortby_relation_button" style = chip width = 110 height = fill }
+			button = { name = "sortby_relation_button" style = chip width = 120 height = fill }
 		}
-		list = { name = "domestictext_relationlist" draw = own width = fill height = fill scroll = glide
+		list = { name = "domestictext_relationlist" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
 			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+	}
+}
+
+# The wars' goals: the nation's own, and under them those it is the target of.
+template = {
+	name = "goal_box"
+	params = { label words box any }
+	column = { width = fill  height = fill  gap = 4
+		text = { name = "$label$" draw = face text = "$words$" as = @text.kicker width = fill lines = 1 }
+		stack = { width = fill  height = fill
+			label = { text = "OPENHOI_DIP_NONE" as = @text.body colour = @colour.dim lines = 1 when = { fact = { $any$ = yes } shown = no } }
+			box = { name = "$box$" axis = down width = fill height = fill scroll = glide gap = @size.row_gap rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+		}
 	}
 }
 
@@ -456,38 +479,54 @@ window = {
 	name = "goal_list_window"
 	sample_width = 536
 	omit = { label_bg1 label_bg2 }
-	column = { width = fill  height = fill  pad = { 6 8 }  gap = 4
-		text = { name = "our_label" draw = face as = @text.kicker width = fill lines = 1 }
-		box = { name = "goals_by_us" from = left width = fill height = 40 }
-		text = { name = "their_label" draw = face as = @text.kicker width = fill lines = 1 }
-		box = { name = "goals_at_us" from = left width = fill height = 40 }
+	column = { width = fill  height = fill  gap = 12
+		use = { template = goal_box label = "our_label" words = "OPENHOI_DIP_GOALS_OURS" box = "goals_by_us" any = goals_by }
+		use = { template = goal_box label = "their_label" words = "OPENHOI_DIP_GOALS_THEIRS" box = "goals_at_us" any = goals_at }
 	}
 }
 
-# ---- compact: a smaller canvas keeps three of the six figures, the rest told by their tooltips ---------------------------
+# ---- compact: shorter words, the tooltips say the rest -----------------------------------------------------------------
+
+patch = {
+	window = "alignment"
+	when = { density = compact }
+	replace = { block = filters
+		column = { width = fill
+			use = { template = nation_filters neighbours = "OPENHOI_DIP_NEIGHBOURS_S" unaligned = "OPENHOI_DIP_UNALIGNED_S" self = "OPENHOI_DIP_SELF_S" }
+		}
+	}
+}
 
 patch = {
 	window = "country_diplomacy/country_info"
 	when = { density = compact }
 	replace = { block = figures
-		grid = { columns = 3 gap = 6 width = fill
-			use = { template = figure label = "label_relation" value = "label_relation_value"
-				meter = { meter = { width = fill height = 2 value = "[element:label_relation_value.plain|range:-200:200]" colours = { @colour.good @colour.bad } } } }
-			use = { template = figure label = "label_threat_us" value = "label_threat_us_value"
-				meter = { meter = { width = fill height = 2 value = "[element:label_threat_us_value.plain|range:0:100]" colours = { @colour.bad @colour.faint } } } }
-			use = { template = figure label = "label_neutrality" value = "label_neutrality_value"
-				meter = { meter = { width = fill height = 2 value = "[element:label_neutrality_value.plain|range:0:100]" colours = { @colour.warn @colour.faint } } } }
+		column = { width = fill
+			use = { template = nation_figures relation = "OPENHOI_DIP_RELATION" us = "OPENHOI_DIP_THREAT_US_S" them = "OPENHOI_DIP_THREAT_THEM_S" neutrality = "OPENHOI_DIP_NEUTRALITY_S" highest = "OPENHOI_DIP_HIGHEST_S"
+				fifth = {
+					stack = { width = fill  height = @size.tile
+						key = { style = tile width = fill height = fill tooltip = "OPENHOI_DIP_UNITY_TIP" }
+						column = { width = fill  height = fill  pad = { 5 8 6 8 }  gap = 1  hit = none
+							label = { text = "OPENHOI_DIP_UNITY" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 hit = none }
+							label = { text = "[fact.unity]" as = @text.tile width = fill height = fill valign = centre lines = 1 hit = none }
+							meter = { width = fill height = 3 value = "[fact.unity|range:0:100]" colours = { @colour.good @colour.faint } hit = none }
+						}
+					}
+				}
+			}
 		}
 	}
 }
 
-# A war's goal: its picture, the flag of who set it or of whom it is against at its foot.
+# A war's goal: its picture, its name, whom it is against or who holds it.
 window = {
 	name = "goal_overview_entry"
-	width = 40
-	height = 38
-	free = { width = fill  height = fill
-		icon = { name = "wargoal_icon" draw = own fit = contain left = 2 top = 0 width = 32 height = 32 }
-		icon = { name = "wargoal_flag" as = flag draw = both style = flag_mount left = 0 bottom = 1 width = 18 height = 12 over = yes hit = none }
+	sample_width = 500
+	height = @size.row_goal
+	row = { style = row_still  width = fill  height = fill  align = centre  gap = 10  pad = { 0 @size.row_pad }
+		icon = { name = "wargoal_icon" draw = own fit = contain width = 26 height = 26 }
+		label = { text = "[fact.goal]" as = @text.nation width = fill fit = shrink least = 13 lines = 1 }
+		label = { text = "[fact.country]" as = @text.body width = fit most_width = 160 align = right fit = shrink least = 13 lines = 1 }
+		icon = { name = "wargoal_flag" as = flag draw = both style = flag_mount width = 27 height = 18 }
 	}
 }
