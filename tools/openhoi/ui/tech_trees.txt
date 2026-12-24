@@ -1,0 +1,1040 @@
+# The technology screen's trees as OpenHOI3 draws them: what stands in each folder, in which group and where. make_tech_trees.py
+# makes interface/openhoi/ui/technology_trees.ui, interface/openhoi/techtrees.gui and localisation/openhoi/techtrees.csv of it.
+# The original does not read any of this: its trees stand where interface/country_technology.gui puts them.
+#
+#   == folder [columns]             a folder, three columns wide where it does not say
+#   [name] column span "Heading"    a group of it: the column it begins at, how many it is wide
+#   a | b                           a row of it, a technology a column; `.` is an empty one, `^a` stands in the middle of the group
+#   a > b,  a < b,  a = b           the same with an arrow between them, to the right, to the left, both ways
+#   v .                             between two rows: an arrow down in the columns that say v, up in those that say A
+#   > one other                     an arrow from one group to another
+#   --                              what follows begins under all that stands above it, side by side
+# A technology no line names is put at the foot of its folder by the engine; `make_tech_trees.py --check` lists them.
+
+== nation
+[education] 0 1 "Education"
+basic_education
+v
+university
+[supply] 1 1 "Supply and repair"
+supply_transportation
+supply_organisation
+civil_defence
+logistical_warfare_focus
+home_front_focus
+[medicine] 2 1 "Medicine"
+civil_medicine
+v
+first_aid
+combat_medicine
+medical_evacuation
+pilot_rescue
+[architecture] 0 1 "Architecture"
+monumental_architecture
+gigant_infrastructure_projects
+[propaganda] 0 1 "Propaganda"
+secretary_of_public_information_and_education
+mass_events
+broadcasting
+
+== industry
+[production] 0 1 "Industrial production"
+industral_production
+industral_efficiency
+[resources] 0 1 "Resources"
+oil_refining
+steel_production
+raremetal_refinning_techniques
+coal_processing_technologies
+oil_to_coal_conversion
+supply_production
+ammo_production
+food_rations_production
+advanced_resource_substitution
+[steel] 1 1 "Advanced steel"
+steel_casting_capability
+steel_electro_welding_technology
+heavy_armor_forging
+[fuel] 1 1 "Fuel conservation"
+octane_conservation
+fuel_conservation
+[land] 1 1 "What a land factory gives"
+small_arms_manufacturing_info
+automotive_construction_industry_info
+artillery_production_industry_info
+tank_production_industry_info
+[naval] 2 1 "What a shipyard gives"
+Small_Ship_Building_Technologies_info
+Medium_Ship_Building_Technologies_info
+Capital_Ship_Building_Technologies_info
+submarine_construction_technolgies_info
+[air] 2 1 "What an aircraft factory gives"
+small_aircraft_production_info
+medium_aircraft_production_info
+large_aircraft_production_info
+
+== theory
+[electronic] 0 1 "Electronics"
+electronic_mechanical_egineering
+[tabulation] 1 1 "Tabulation"
+census_tabulation_machine
+[computing] 2 1 "Computing"
+mechnical_computing_machine
+v
+electronic_computing_machine
+[radio] 0 1 "Communication"
+radio_technology
+v
+radio_detection_equipment
+radio
+[cipher] 2 1 "Cryptography"
+decryption_machine
+encryption_machine
+[radar] 1 1 "Radar"
+radar
+--
+[radios] 0 1 "Radios"
+infantry_radios
+tank_radios
+air_radios
+[radars] 1 2 "Radar for land, air and sea"
+land_based_radar | small_ship_radar
+plane_airsearch_radar | medium_ship_radar
+plane_navigation_radar | big_ship_radar
+--
+[sonar] 0 3 "Sonar"
+active_sonar_ship < active_sonar > active_sonar_sub
+> electronic tabulation
+> tabulation computing
+> electronic radio
+> computing cipher
+> radio radar
+> radio radios
+> radar radars
+
+== construction
+[production] 0 1 "Production"
+construction_engineering
+v
+industry_tech
+heavy_industry_tech
+agriculture
+[infrastructure] 0 1 "Infrastructure"
+road_highway
+railway
+seaport
+airport
+[security] 0 1 "Facility security"
+installation_security
+[advanced] 1 2 "Construction"
+^advanced_construction_engineering
+[land] 1 2 "Land defences"
+land_defence_engineering > adv_land_defence_engineering
+[airfields] 1 2 "Airfields"
+airfield_construction > expand_airbases
+Hangar_Maintenance | hardended_airstrip
+control_tower | .
+[ports] 1 2 "Ports and coast"
+port_construction | drydock_construction
+coastal_defence_engineering > adv_coastal_defence_engineering
+basing | .
+> advanced land
+
+== secretweapon
+[rockets] 0 1 "Rocket science"
+rocket_tests
+v
+rocket_engine
+v
+strategic_rocket_development
+v
+flyingbomb_development
+v
+flyingrocket_development
+[rocket] 0 1 "Strategic rockets"
+strategicrocket_engine
+strategicrocket_warhead
+strategicrocket_structure
+[fission] 1 2 "Nuclear fission"
+^nuclear_fission_theory
+v v
+atom_bomb_proposal | plutonium_discovery
+[isotopes] 1 2 "Isotope separation"
+^isotope_seperation
+thermal_diffusion > gaseous_diffusion
+^calutron
+[reactors] 1 2 "Reactors"
+experimental_nuclear_reactor | heavy_water_production
+v .
+graphite_reactor | heavy_water_reactor
+[design] 1 2 "Weapon design"
+gun_type_fission_weapon_design_plutonium | gun_type_fission_weapon_design_uranium
+Implosion_type_weapon_design | fuses_development
+[bombs] 1 2 "Atom bombs"
+a_bomb_gun_type | a_bomb_implosion_type
+> rockets rocket
+> fission isotopes
+> design bombs
+
+== special
+[basic] 0 3 "Basic mixed support - given by its events, not researched by hand"
+mixed_support_artillery_upgrade | mixed_support_rocket_artillery_upgrade | mixed_support_pack_artillery_upgrade
+mixed_support_anti_tank_upgrade_I | mixed_support_anti_tank_upgrade_II | mixed_support_anti_air_upgrade_I
+mixed_support_anti_air_upgrade_II | mixed_support_engineers_upgrade | mixed_support_recon_cavalry_upgrade
+mixed_support_assault_gun_upgrade | mixed_support_infantry_tank_upgrade | mixed_support_amph_armour_upgrade
+[motorized] 0 3 "Motorized mixed support - given by its events"
+motorized_support_artillery_upgrade_I | motorized_support_artillery_upgrade_II | motorized_support_rocket_artillery_upgrade_I
+motorized_support_rocket_artillery_upgrade_II | motorized_support_anti_tank_upgrade_I | motorized_support_anti_tank_upgrade_II
+motorized_support_anti_tank_upgrade_III | motorized_support_anti_air_upgrade_I | motorized_support_anti_air_upgrade_II
+motorized_support_anti_air_upgrade_III | motorized_support_motorized_engineers_upgrade_I | motorized_support_motorized_engineers_upgrade_II
+motorized_support_motorcycle_recon_upgrade | motorized_support_ARM_upgrade_I | motorized_support_ARM_upgrade_II
+motorized_support_assaultgun_upgrade | . | .
+[armored] 0 3 "Armoured mixed support - given by its events"
+armored_support_artillery_upgrade_I | armored_support_artillery_upgrade_II | armored_support_rocket_artillery_upgrade_I
+armored_support_rocket_artillery_upgrade_II | armored_support_tank_destroyer_upgrade_I | armored_support_tank_destroyer_upgrade_II
+armored_support_tank_destroyer_upgrade_III | armored_support_assault_gun_upgrade | armored_support_armored_engineer_upgrade_I
+armored_support_armored_engineer_upgrade_II | armored_support_armored_car_upgrade | armored_mixed_support_armor_upgrade_I
+armored_mixed_support_armor_upgrade_II | armored_mixed_support_armor_upgrade_III | armored_support_anti_air_upgrade_I
+armored_support_anti_air_upgrade_II | . | .
+[airborne] 0 3 "Airborne mixed support - given by its events"
+airborne_support_artillery_upgrade | airborne_support_engineers_upgrade | motorized_airborne_support_motorcycle_recon_upgrade
+airborne_support_amph_armour_upgrade | . | .
+[upgrades] 0 3 "Artillery by doctrine - given by its events"
+Mixed_Support_Artillery_Tremendous_Firepower_Upgrade | Mixed_Support_Artillery_Deep_Battle_Upgrade | Mixed_Support_Artillery_GBP_Upgrade
+Mixed_Support_Artillery_SFP_Upgrade | . | .
+
+== infantry
+[weapons] 0 2 "Infantry weapons"
+smallarms_technology | infantry_support
+infantry_guns | infantry_at
+. | Panzerfaust_Bazooka_AT_Tech
+[engineers] 2 1 "Engineers"
+engineer_brigade_activation
+v
+engineer_bridging_equipment
+engineer_assault_equipment
+v
+armored_engineer_brigade_activation
+[regiments] 0 2 "Infantry regiments"
+infantry_activation | light_infantry_brigade_activation
+semi_motorization | mountain_infantry
+motorized_infantry | motorcycle_recon_brigade_activation
+mechanised_infantry | cavalry_motorization
+Luftwaffe_Infantry | .
+[deployment] 2 1 "Deployment"
+garrison_deployment
+--
+[more] 0 3 "Equipment and support"
+Vehicle_reliability | body_armour | defense_work_designs
+Support_battalions_motorization | camo_designs | officer_recruitment_program
+intergrated_AFV_battalions | improved_police_brigade | emergency_recruitment_legislation
+> weapons regiments
+
+== artillery
+[artillery] 0 2 "Artillery"
+range_finding | art_barrel_ammo
+Heavy_artillery_emplacement | gun_carriage
+light_artillery_transport | heavy_artillery_transport
+[rockets] 2 1 "Rocket artillery"
+rocket_art
+v
+rocket_art_ammo
+[advanced] 0 2 "Advanced artillery"
+Artillery_fire_control_technics_dev | tremendous_firepower_dev
+[brigades] 2 1 "Artillery brigades"
+artillery_activation
+heavy_artillery_activation
+Artillery_motorization
+sp_artillery_brigade_design
+sp_rct_art_brigade_design
+sp_anti_air_design
+airborne_artillery_brigade_activation
+pack_artillery_brigade_activation
+[antiair] 0 2 "Anti-air"
+aa_ammo | proximity_fuze
+AFV_AA_defense | heavy_aa_guns
+^air_defense_network
+
+== armour
+[chassis] 0 1 "Chassis"
+tank_chassis_design
+v
+advanced_tank_chassis_design
+[engines] 1 2 "Engines"
+gasoline_engine_design = diesel_engine_design
+[recon] 1 1 "Reconnaissance"
+light_armor_recon_activation
+--
+[designs] 0 3 "Armoured vehicles"
+infantry_tank_design < light_armor_brigade_design > tank_destroyer_brigade_activation
+. v .
+assault_gun_brigade_activation < armor_brigade_design > medium_tank_destroyer_brigade_activation
+. v .
+heavy_assault_gun_brigade_activation < heavy_armor_brigade_design > heavy_tank_destroyer_brigade_activation
+. v .
+amph_armour_brigade_activation | super_heavy_tank_design | armored_car_design
+> chassis designs
+> engines designs
+
+== special_forces
+[branch] 0 1 "Branch"
+special_forces_upgrade
+[elite] 1 1 "Elite units"
+commando_brigade_activation
+v
+air_commando_brigade_activation
+[tactics] 2 1 "Tactics"
+Tenacious_defense
+machine_gun_doctrine
+urban_Fighting_Equipment_and_Training
+asymmetric_warfare_dev
+amphibious_invasion_focus
+extreme_terrain_combat_tactics
+airbourne_warfare_research
+[units] 0 1 "Units"
+marine_infantry
+paratrooper_infantry
+airlanding_infantry_brigade_activation
+ski_brigade_activation
+[naval] 1 1 "Naval equipment"
+amphibious_warfare_equipment
+midget_submarine_activation
+[land] 0 1 "Land equipment"
+desert_warfare_equipment
+jungle_warfare_equipment
+mountain_warfare_equipment
+artic_warfare_equipment
+[air] 1 1 "Airborne equipment"
+airborne_warfare_equipment
+
+== antitank
+[guns] 0 3 "Anti-tank guns and ammunition"
+artillery_support_gun_design | . | .
+small_calibre_gun_design > basic_at_ammo | .
+v v .
+medium_velocity_gun > APC_ammo > heat_ammo
+v v .
+high_velocity_gun > APCBC_ammo | .
+. v .
+. | apds_ammo | .
+[research] 0 3 "Research"
+munroes_effect | high_density_alloys | AA_AT_Rotation
+
+== armourII
+[crew] 0 1 "Turret and crew"
+tank_optics
+turrent_size
+wet_ammo_stowage
+anti_personel
+[plating] 1 2 "Armour plating"
+riveted_armour | armor_thickness
+welded_armour | armor_alloy
+cast_armour | spaced_armour
+interlocked_armour | armor_sloped_design
+armor_plate_design | improvised_armour
+[type] 0 1 "Vehicle type"
+casemate_vehicles
+turreted_vehicles
+--
+[battle] 0 3 "Main battle tank"
+main_battle_tank_doctrinal_concept | main_battle_tank_prototype > main_battle_tank
+main_battle_tank_technical_concept | . | .
+
+== aircraft
+[basic] 0 1 "Basics"
+basic_aircraft_design
+[gliders] 2 1 "Gliders"
+glider_activation
+--
+[single] 0 1 "Single engine"
+single_engine_airframe
+small_fueltank
+single_engine_aircraft_armament
+[twin] 1 1 "Twin engine"
+twin_engine_airframe
+medium_fueltank
+twin_engine_aircraft_armament
+[four] 2 1 "Four engine"
+four_engine_airframe
+large_fueltank
+strategic_bomber_armament
+--
+[engines] 0 3 "Engines"
+. | aeroengine | .
+--
+[prototypes] 0 3 "Prototypes"
+recon_aircraft_design | light_bomber_design | four_engine_bomber_design
+single_engine_fighter_design | twin_engine_bomber_design | four_engine_transport_plane_design
+cas_design | twin_engine_transport_plane_design | air_refueling_plane_design
+multirole_fighter_design | twin_engine_fighter_design | .
+helicopters | naval_bomber_design | .
+cag_design | Flying_boat_activation | .
+> single engines
+> twin engines
+> four engines
+> engines prototypes
+
+== armament
+[basic] 0 1 "Basics"
+basic_aircraft_machinegun
+[turrets] 1 1 "Turrets"
+gun_turrets
+ammo_capacity
+[twin] 2 1 "Twin engine armament"
+twin_engine_bomber_crew_layout
+twin_engine_gunner_pos
+twin_engine_gun_strength
+[guns] 0 1 "Armament"
+sync_machinegun
+mg_focus
+wing_guns
+auto_cannons
+mg_cannon_combo
+[prototypes] 1 1 "Prototype evaluation"
+advanced_aircraft_development
+climb_rate_focus
+single_engine_man_focus
+[four] 2 1 "Four engine armament"
+four_engine_bomber_crew_layout
+four_engine_gunner_pos
+four_engine_gunner_strength
+> basic guns
+> basic turrets
+
+== payload
+[bombs] 0 2 "Bombs"
+basic_bomb > small_bomb
+medium_bomb > large_bomb
+[twin] 2 1 "Bomb bays"
+two_engine_bombbay
+four_engine_bombbay
+[special] 0 2 "Special bombs"
+incendiary_bomb | dam_bust_bomb
+aerial_mines | tallboy_bomb
+cluster_bomb | grandslam_bomb
+^bunker_bomb
+[ordnance] 2 1 "Cannons and rockets"
+at_ordnance
+AA_ordnance
+Rocket_ordnance
+[torpedo] 0 1 "Air launched torpedoes"
+air_launched_torpedoes
+[cargo] 1 1 "Cargo"
+cargo_hold
+[guided] 2 1 "Guided bombs"
+radar_guided_bomb
+> bombs special
+
+== aircraftsystems
+[basic] 0 2 "Basic aircraft"
+basic_single_engine_airframe | basic_small_fueltank
+v v
+basic_twin_engine_airframe | basic_medium_fueltank
+v .
+basic_four_engine_airframe | basic_aeroengine
+[airframe] 2 1 "Advanced airframes"
+retractable_undercarriage
+cockpit_armour
+drop_shaped_cockpit
+[fuel] 2 1 "Advanced fuel tanks"
+self_sealing_fueltanks
+drop_tanks
+in_air_refueling
+[aero] 0 2 "Aerodynamics"
+^aerodynamics
+v v
+aerodyn_fuselage | aerodyn_wings
+[engine] 2 1 "Advanced engines"
+contr_pitch_prop
+engine_boost
+air_cooling_sys
+[carrier] 0 2 "Carrier aircraft"
+tailhook | folding_wings
+[production] 0 2 "Aircraft production"
+light_weight_construction > heavy_planes_construction
+> basic aero
+
+== avionics
+[small] 0 1 "Small radar"
+small_airsearch_radar
+v
+small_navagation_radar
+[medium] 1 1 "Medium radar"
+medium_airsearch_radar
+v
+medium_navagation_radar
+[large] 2 1 "Large radar"
+large_airsearch_radar
+v
+large_navagation_radar
+[iff] 0 1 "Identification"
+iff_transponder
+[sights] 1 1 "Fighter sights"
+reflector_sight
+v
+gyro_sight
+v
+adv_gyroscopic_sight
+v
+headsup_display
+[bombing] 2 1 "Bombing sights"
+bombing_sight
+[night] 0 1 "Night vision"
+night_equipment
+> small iff
+
+== jet
+[fighter] 0 1 "Jet fighters"
+jet_fighters_activation
+[engine] 1 1 "Jet engines"
+jet_engine
+v
+jet_engine_large
+[advanced] 2 1 "Afterburner"
+engine_afterburner
+[bomber] 0 1 "Jet bombers"
+jet_bombers_activation
+[avionics] 2 1 "Avionics"
+avionics
+--
+[aero] 0 1 "Aerodynamics"
+jet_aerodynamics
+[airframe] 1 1 "Airframe"
+jet_airframe_speed
+jet_airframe_lift
+--
+[cockpit] 0 1 "Cockpit"
+pressurized_cockpit
+ejection_seat
+pressure_suits
+[speed] 1 2 "Speed"
+subsonic_dev | supersonic_dev
+transonic_dev | hypersonic_dev
+--
+[rocket] 0 1 "Rocket interceptor"
+rocket_interceptor_tech
+[theory] 1 2 "Jet engine research"
+theorical_jet_engine > jetengine_research
+> engine advanced
+> aero airframe
+
+== submarine
+[technology] 0 1 "Submarines"
+submarine_technology
+[systems] 1 1 "Advanced systems"
+submarine_large_battery_capacity
+submarine_torpedo_auto_loading_system
+submarine_thick_pressure_hull
+submarine_snorkel
+submarine_silent_running_drive
+submarine_air_conditioning
+submarine_electroboat
+streamlined_hull
+air_independent_propulsion
+[torpedo] 2 1 "Torpedoes"
+torpedo_upgrade
+v
+submarine_torpedo
+v
+torpedo_warhead
+torpedo_targeting
+torpedo_propulsion
+electric_powered_torpedo
+[classes] 0 1 "Submarine classes"
+coastal_submarine_class
+submarine_class
+long_range_submarine_class
+electro_submarine_class
+nuclear_submarine_design
+[radar] 2 1 "Radar"
+submarine_radar
+[support] 0 1 "Support submarines"
+milch_submarine
+--
+[boat] 0 2 "The boat"
+submarine_engine | submarine_periscope
+submarine_hull | submarine_torpedo_tubes
+submarine_crew_berthing | submarine_sonar
+submarine_battery | submarine_antiaircraft
+[control] 2 1 "Control systems"
+submarine_fire_control
+submarine_damage_control
+> technology classes
+
+== smallship
+[ships] 0 1 "Destroyers"
+destroyer_technology
+[asw] 1 2 "Hunting submarines"
+hdfd_radio_dev | depth_charge
+small_warship_surface_radar | smallwarship_asw
+small_warship_airsearch_radar | hydrophone_dev
+^asw_counter_measures
+[classes] 0 1 "Classes"
+destroyer_class
+frigate_class
+torpedo_boat_class
+motor_torpedo_boat_class
+[control] 2 1 "Command information centre"
+smallwarship_fire_control_computer
+smallwarship_AAA_control_computer
+smallwarship_damage_control
+[fittings] 0 2 "Guns and engines"
+light_naval_guns | .
+light_antiaircraft_light_ships | heavy_antiaircraft_light_ships
+light_warship_engine | light_warship_screws_rudder_optimisation
+> ships classes
+
+== transports
+[troops] 0 1 "Troop ships"
+transport_ship_activation
+[hull] 1 1 "Transport ships"
+transport_ship_hull
+transport_ship_engine
+[fleet] 2 1 "Supply at sea"
+fleet_oilers
+v
+naval_underway_replenishment
+--
+[landing] 0 3 "Landing craft"
+. | amphibious_invasion_craft | .
+LSI | LCT | LST
+. v .
+. | LCTR | .
+--
+[tactics] 0 1 "Invasion tactics"
+amphibious_invasion_tactics
+v
+davit_cargo_net_deployment
+direct_beaching
+piggyback_method
+[fittings] 1 2 "Fittings"
+amphibious_bow_ramps | amphibious_structural_improvements
+amphibious_twin_engines | amphibious_auxiliary_fuel_tanks
+amphibious_armor_plating | amphibious_ship_defenses
+> troops hull
+> hull fleet
+
+== cruiser
+[ships] 0 3 "Cruisers"
+lightcruiser_technology > lightcruiser_class > anti_air_cruiser_activation
+heavycruiser_technology > heavycruiser_class | .
+[guns] 0 3 "Guns"
+cruiser_light_anti_air_artillery | . | cruiser_heavy_anti_air_artillery
+light_cruiser_naval_guns | cruiser_naval_guns_HE_ammo | cruiser_anti_air_artillery_focus
+heavy_cruiser_naval_guns | cruiser_naval_guns_AP_ammo | cruiser_naval_guns_autoloader
+[propulsion] 0 3 "Propulsion"
+cruiser_engine_and_boilers | cruiser_screws_and_rudder_optimisation | cruiser_hull_shape_optimisation
+[armour] 0 3 "Armour"
+lightcruiser_armour_thickness | cruiser_horizontal_protection_layout | cruiser_bulkheads_thickness
+heavy_cruiser_armour_thickness | cruiser_vertical_protection_layout | cruiser_damage_control
+[control] 0 3 "Radar and fire control"
+mediumwarship_surface_radar > cruiser_fire_control_computer | .
+mediumwarship_airsearch_radar > cruiser_AAA_control_computer | .
+
+== capitalship
+[ships] 0 2 "Battleships"
+battlecruiser_technology > battlecruiser_class
+battleship_technology > battleship_class
+[special] 2 1 "Special designs"
+pocket_battleship_activation
+fast_battleship
+super_heavy_battleship_technology
+--
+[guns] 0 3 "Armament"
+capitalship_armament > capitalship_armament_AP_ammo | capital_ship_light_anti_air_artillery
+capitalship_secondary | capitalship_armament_HE_ammo | capital_ship_heavy_anti_air_artillery
+[armour] 0 3 "Armour"
+battlecruiser_armour_thickness | battleship_armour_thickness | super_heavy_battleship_armour_thickness
+capital_ship_vertical_protection | capital_ship_horizontal_protection | capital_ship_torpedo_protection
+capital_ship_bulkheads_thickness | . | .
+[propulsion] 0 3 "Propulsion"
+capital_ship_screws_optimisation | capital_ship_hull_shape_optimisation | capital_ship_rudder_optimisation
+
+== capitalship_II
+[engines] 0 3 "Engines"
+capital_ship_engine | capital_ship_boilers | capital_ship_turbines
+[steel] 0 2 "Armour steel"
+Cemented_armor | Vickers_steel
+Special_treatment_steel | .
+[guns] 2 1 "Dual purpose guns"
+dual_purpose_guns
+proximity_fuze_ships
+[turrets] 0 2 "Turret layouts"
+three_three | three_three_reverse
+four_two | four_two_reverse
+four_three | four_three_reverse
+three_four | three_four_reverse
+five_two | five_two_reverse
+[control] 2 1 "Radar and control"
+largewarship_surface_radar
+largewarship_air_detection_radar
+fire_control_computer
+AAA_control_computer
+capitalship_damage_control
+carrier_damage_control
+--
+[floatplanes] 0 3 "Floatplanes"
+floatplane_dev_scout | floatplane_dev_torpedo | floatplane_dev_fighter
+
+== carrier
+[ships] 0 3 "Carriers"
+carrier_technology | light_carrier_technology | escort_carrier_technology
+v . .
+carrier_class | . | seaplane_tender_technology
+[guns] 0 3 "Anti-air"
+carrier_light_anti_air_artillery | carrier_heavy_anti_air_artillery | .
+[armour] 0 3 "Armour"
+carrier_armour_thickness | light_carrier_armour_thickness | carrier_deck_armour_optimisation
+carrier_vertical_protection | carrier_torpedo_protection | .
+carrier_horizontal_protection | carrier_bulkheads_thickness | .
+[propulsion] 0 3 "Propulsion"
+carrier_screws_optimisation | carrier_rudder_optimisation | carrier_hull_shape_optimisation
+[deck] 0 3 "Hangar and flight deck"
+carrier_hanger | off_center_elevators | carrier_flight_deck_optimisation
+open_hangar | carrier_safety_procedures | carrier_catapults
+closed_hangar > double_hangar | deck_park
+[wing] 0 3 "Air group"
+cag_fighter | cag_bomber | cag_torpedo
+
+== blitzkrieg
+[doctrine] 1 1 "Blitzkrieg"
+blitzkrieg
+--
+[troops] 0 1 "Stormtroops"
+stormtrooper_tactics
+infiltration
+Auftragstaktik
+elastic_defense
+sturmpioniere
+[training] 1 1 "Training"
+advanced_training_tech
+[spearhead] 2 1 "Tank crews"
+tank_crews_training
+kampfgruppe
+[schwerpunkt] 1 1 "Schwerpunkt"
+schwerpunkt
+[encircle] 2 1 "Encirclement"
+kesselschlacht
+armored_spearhead
+--
+[command] 0 3 "Command"
+brigade_command_structure_BK | divisonal_command_structure_BK | Corps_command_structure_BK
+--
+[liaison] 0 1 "Liaison"
+air_liason
+[support] 1 1 "Air support"
+close_air_support
+tactical_air_support
+[focus] 2 1 "Attack focus"
+ground_attack_focus
+tactical_attack_focus
+--
+[front] 0 3 "Front and politics"
+pakfront | panzerkeil | political_integration
+> doctrine troops
+> doctrine training
+> training spearhead
+> training schwerpunkt
+> schwerpunkt encircle
+> liaison support
+> support focus
+
+== deep_battle
+[doctrine] 1 1 "Deep battle"
+deep_battle_doctrine
+--
+[first] 0 1 "First echelon"
+first_echelon
+initial_breakthrough
+human_wave
+artillery_support
+shock_troops
+division_HQ_DB
+[second] 1 1 "Second echelon"
+second_echelon
+mechanised_exploitation
+air_support
+paratrooper_support
+corps_HQ_DB
+army_HQ_DB
+defense_in_depth
+[third] 2 1 "Third echelon"
+third_echelon
+delay_and_diversion
+army_group_HQ_DB
+theater_HQ_DB
+supply_organisation_DB
+--
+[more] 0 2 "Tactics"
+cavalry_pursuit_tactics | sniper_tactics
+banzai | political_indoctrination
+> doctrine first
+> doctrine second
+> doctrine third
+
+== grand_battle_plan
+[doctrine] 1 1 "Grand battle plan"
+grand_battle_plan
+--
+[assault] 0 1 "Assault and defence"
+mass_assault
+strongpoint_tactics
+assault_concentration
+mg_mortar_support
+attrition_warfare
+artillery_flexiblity
+special_ops
+time_on_target
+[planning] 1 2 "Planning"
+^central_planning
+v v
+divisonal_command_structure_grand_battle | Corps_command_structure_grand_battle
+army_command_structure_grand_battle | armygroup_command_structure_grand_battle
+^supreme_command_coordination_grand_battle
+[logistics] 1 2 "Logistics"
+logistic_organisation | infrastructure_and_transport_development
+--
+[war] 0 3 "Experience of war"
+Befehlstaktik | ww1_warfare | artillery_barrage
+> doctrine assault
+> doctrine planning
+
+== superior_firepower
+[doctrine] 1 1 "Superior firepower"
+superior_firepower
+--
+[focus] 0 3 "Focus"
+infantry_firepower_focus | artillery_firepower_focus | air_support_focus
+--
+[command] 0 1 "Command"
+brigade_command_structure_SF
+division_HQ_SF
+corps_HQ_SF
+army_HQ_SF
+[operations] 1 1 "Operations"
+tactical_command
+integrated_support
+v
+rct
+[mobile] 2 1 "Mobile warfare"
+mobile_defense
+stand_off
+mechanised_offensive
+combined_arms_defence
+--
+[artillery] 0 3 "Artillery"
+pre_calculating_artillery < artillery_preparation_and_training > time_on_target_SF
+> doctrine focus
+
+== naval_doctrine
+[carriers] 0 1 "Carriers"
+fleet_auxiliary_carrier_doctrine
+v
+light_cruiser_escort_role
+carrier_group_doctrine
+light_cruiser_crew_training
+carrier_crew_training
+v
+carrier_task_force
+[defence] 1 1 "Sea lane defence"
+sea_lane_defence
+v
+destroyer_escort_role
+battlefleet_concentration_doctrine
+destroyer_crew_training
+battleship_crew_training
+v
+commerce_defence
+[raiding] 2 1 "Trade raiding"
+fleet_auxiliary_submarine_doctrine
+v
+trade_interdiction_submarine_doctrine
+cruiser_warfare
+submarine_crew_training
+cruiser_crew_training
+v
+unrestricted_submarine_warfare_doctrine
+--
+[training] 0 3 "Training"
+radar_training | commander_decision_making | capital_raiders
+spotting | fire_control_system_training | night_combat_training
+. | destroyer_escort_specialisation | .
+
+== air_doctrine
+[pilots] 0 1 "Pilot training"
+fighter_pilot_training
+cas_pilot_training
+tac_pilot_training
+heavy_bomber_pilot_training
+nav_pilot_training
+jet_pilot_training
+[crews] 1 1 "Ground crew training"
+fighter_groundcrew_training
+cas_groundcrew_training
+tac_groundcrew_training
+heavy_bomber_groundcrew_training
+nav_groundcrew_training
+jet_groundcrew_training
+[control] 2 1 "Ground and air control"
+fighter_ground_control
+forward_air_control
+tactical_air_command
+strategic_air_command
+[targets] 2 1 "Targeting"
+bomber_targerting_focus
+fighter_targerting_focus
+--
+[interceptor] 0 1 "Interceptors and ground attack"
+WWI_dogfights
+interception_tactics
+ground_attack_tactics
+airborne_assault_tactics
+Fighter_interceptor_role
+[bomber] 1 1 "Bomber tactics"
+battlefield_interdiction
+interdiction_tactics
+logistical_strike_tactics
+installation_strike_tactics
+airbase_strike_tactics
+strategic_bombardment_tactics
+[naval] 2 1 "Naval tactics"
+portstrike_tactics
+navalstrike_tactics
+naval_air_targeting
+naval_tactics
+
+== land_doctrine
+[infantry] 0 1 "Infantry"
+infantry_integration
+infantry_training
+infantry_command_and_control
+[mobile] 1 1 "Mobile troops"
+mobile_integration
+mobile_training
+mobile_command_and_control
+[armour] 2 1 "Armour"
+armor_integration
+armor_training
+armor_command_and_control
+--
+[artillery] 0 1 "Artillery"
+artillery_integration
+artillery_training
+artillery_command_and_control
+[direct] 1 1 "Direct fire"
+direct_fire_integration
+direct_fire_training
+direct_fire_command_and_control
+[recon] 2 1 "Reconnaissance"
+recon_units_integration
+recon_coordination
+recon_communication
+--
+[combined] 2 1 "Combined arms"
+combined_arms_integration
+v
+interservice_coordination
+interservice_communication
+[underground] 0 2 "Underground"
+partisan_suppression | resistance_support
+[security] 0 2 "National security"
+homefront_coordination | military_police
+--
+[special] 0 3 "Special forces"
+special_forces_integration | amphibious_training | airborne_training
+desert_training | mountain_training | jungle_training
+commando_training | . | .
+
+== unit_training
+[unique] 0 3 "Weapons of one nation"
+mosquito_tech | assault_rifles | T_34_tech
+RP_3_tech | tiger_tech | ppsh_pps_tech
+crocodile_tech | long_lance_tech | katyusha_tech
+charb1_tech | alpini_tech | sturmovik_tech
+QF17pdr_tech | nimrod_tech | hedgehog_dev
+motobomba_tech | CHC_light_units_tech | mustang_tech
+sp_heavy_anti_air_tech | whampoa_tech | Garand_tech
+kradschutzen_tech | Fletcher_class_tech | serie_5_fighter_tech
+Independence_class_tech | SAS_tech | sherman_tech
+steel_not_flesh_tech | . | .
+
+== command_structure
+[regular] 0 1 "Regular headquarters"
+mot_HQ_tech
+mech_HQ_tech
+armor_HQ_tech
+mtn_HQ_tech
+marine_HQ_tech
+para_HQ_tech
+[ss] 1 1 "SS headquarters"
+ss_HQ_tech
+ss_mot_HQ_tech
+ss_mech_HQ_tech
+ss_pz_HQ_tech
+[guards] 2 1 "Guards headquarters"
+guard_HQ_tech
+guard_mot_HQ_tech
+guard_mech_HQ_tech
+guard_armor_HQ_tech
+guard_para_HQ_tech
+guard_shock_HQ_tech
+--
+[structure] 0 2 "Command structures"
+^interservice_HQ_structure
+brigade_command_structure | army_command_structure
+divisonal_command_structure | armygroup_command_structure
+Corps_command_structure | supreme_command_coordination
+[other] 2 1 "Air, naval and battle commanders"
+air_HQ_tech
+naval_HQ_tech
+battlecommander_chance
+
+== division_increase 2
+[regular] 0 1 "Regular army"
+infantry_increase
+airborne_increase
+marine_increase
+mountain_increase
+mobile_increase
+armor_increase
+recon_increase
+artillery_increase
+armorsupport_increase
+aa_at_increase
+engineers_increase
+[elite] 1 1 "SS and Guards"
+SS_guards_infantry_increase
+SS_guards_airborne_increase
+SS_guards_mountain_increase
+SS_guards_mobile_increase
+SS_guards_armor_increase
+SS_guards_recon_increase
+SS_guards_artillery_increase
+SS_guards_armorsupport_increase
+SS_guards_aa_at_increase
+SS_guards_engineers_increase
+
+== division_decrease 2
+[regular] 0 1 "Regular army"
+infantry_decrease
+airborne_decrease
+marine_decrease
+mountain_decrease
+mobile_decrease
+armor_decrease
+recon_decrease
+artillery_decrease
+armorsupport_decrease
+aa_at_decrease
+engineers_decrease
+[elite] 1 1 "SS and Guards"
+SS_guards_infantry_decrease
+SS_guards_airborne_decrease
+SS_guards_mountain_decrease
+SS_guards_mobile_decrease
+SS_guards_armor_decrease
+SS_guards_recon_decrease
+SS_guards_artillery_decrease
+SS_guards_armorsupport_decrease
+SS_guards_aa_at_decrease
+SS_guards_engineers_decrease
