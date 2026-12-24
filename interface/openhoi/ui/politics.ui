@@ -87,13 +87,19 @@ columns = {
 }
 
 # A party's organisation as the game's own bar, laid over its line of the table for its tooltip: the line itself draws it, since
-# what a page draws lies under the rows of its lists.
+# what a page draws lies under the rows of its lists. Its party's name is laid out here too, unseen: a line is as high as its name needs.
 template = {
 	name = "party_bar"
-	params = { bar }
-	grid = {
-		columns = parties  rows = { fill }  width = fill  height = "@size.row_party + 4"  align = centre  pad = { 0 @size.row_pad }  gap = 8
-		icon = { name = "$bar$" col = organisation draw = face width = fill height = fill margin = { 4 0 } }
+	params = { party }
+	stack = { width = fill  least_height = "@size.row_party + 4"
+		grid = {
+			columns = parties  width = fill  pad = { 5 @size.row_pad }  gap = 8  hit = none
+			label = { col = party text = "[fact.party_$party$]" as = @text.nation leading = 18 width = fill fit = wrap margin = { 0 0 0 12 } opacity = 0 hit = none }
+		}
+		grid = {
+			columns = parties  rows = { fill }  width = fill  height = fill  align = centre  pad = { 0 @size.row_pad }  gap = 8
+			icon = { name = "$party$_org" col = organisation draw = face width = fill height = fill margin = { 4 0 } }
+		}
 	}
 }
 
@@ -174,9 +180,9 @@ window = {
 					body = {
 						column = { width = fill  height = fill  pad = "@size.row_pad + 1"
 							column = { width = fill  height = fill  gap = 2
-								row = { width = fill  height = 34  gap = 10  align = centre
+								row = { width = fill  height = 38  gap = 10  align = centre
 									text = { name = "government_type" draw = face as = @text.government width = fill fit = shrink least = 16 lines = 1 codes = strip }
-									icon = { name = "faction_symbol_icon" draw = own fit = contain width = 44 height = 44 }
+									icon = { name = "faction_symbol_icon" draw = own fit = contain width = 44 height = 38 }
 								}
 								text = { name = "government_desc" draw = face as = @text.prose width = fill lines = 2 codes = strip }
 							}
@@ -219,7 +225,7 @@ window = {
 						}
 					}
 				}
-				window = { name = "openhoi_bice_buildings" width = fill height = "@size.head + @size.line + @size.row_pad * 2 + @size.row_status * 7 + @size.row_gap * 6" }
+				window = { name = "openhoi_bice_buildings" width = fill }
 				use = { template = section title = "OPENHOI_POL_OCCUPATION" height = "@size.head + @size.line + @size.row_pad * 2 + @size.row_policy * 2 - 3"
 					head_more = {
 						button = { name = "liberate_country" style = key_head width = "min(@size.pol_key, screen.right * 0.122)" height = "@size.head - 6" }
@@ -266,14 +272,14 @@ window = {
 									}
 								}
 							}
-							spacer = { height = 14 }
+							spacer = { height = 8 }
 							column = { block = party_heads  width = fill
 								use = { template = party_heads popularity = "OPENHOI_POL_POPULARITY" organisation = "OPENHOI_POL_ORGANISATION" side = left }
 							}
 							spacer = { height = 4 }
 							scroll = { width = fill  height = fill
 								stack = { width = fill
-									list = { name = "political_legend" draw = own width = fill scroll = none gap = @size.row_gap border = 0 }
+									list = { name = "political_legend" draw = own width = fill scroll = none uneven = yes gap = @size.row_gap border = 0 }
 									window = { name = "org_chart" width = fill over = yes }
 								}
 							}
@@ -303,16 +309,16 @@ window = {
 	sample_width = 396
 	column = {
 		width = fill  gap = @size.row_gap
-		use = { template = party_bar bar = "national_socialist_org" }
-		use = { template = party_bar bar = "fascistic_org" }
-		use = { template = party_bar bar = "paternal_autocrat_org" }
-		use = { template = party_bar bar = "social_conservative_org" }
-		use = { template = party_bar bar = "market_liberal_org" }
-		use = { template = party_bar bar = "social_liberal_org" }
-		use = { template = party_bar bar = "social_democrat_org" }
-		use = { template = party_bar bar = "left_wing_radical_org" }
-		use = { template = party_bar bar = "leninist_org" }
-		use = { template = party_bar bar = "stalinist_org" }
+		use = { template = party_bar party = "national_socialist" }
+		use = { template = party_bar party = "fascistic" }
+		use = { template = party_bar party = "paternal_autocrat" }
+		use = { template = party_bar party = "social_conservative" }
+		use = { template = party_bar party = "market_liberal" }
+		use = { template = party_bar party = "social_liberal" }
+		use = { template = party_bar party = "social_democrat" }
+		use = { template = party_bar party = "left_wing_radical" }
+		use = { template = party_bar party = "leninist" }
+		use = { template = party_bar party = "stalinist" }
 	}
 }
 
@@ -357,7 +363,7 @@ template = {
 		text = { name = "title" draw = face as = @text.post spacing = 0.3 colour = @colour.lit width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none }
 		text = { name = "name" draw = face as = @text.minister width = fill fit = shrink least = 14 lines = 1 codes = strip hit = none
 			when = { not = { shows = "legend_color" } colour = @colour.off } }
-		text = { name = "personality" draw = face as = @text.trait width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none }
+		text = { name = "personality" draw = face as = @text.trait leading = 18 width = fill fit = wrap lines = 2 codes = strip hit = none }
 	}
 }
 
@@ -487,11 +493,11 @@ window = {
 # A party's line of the table: its name, how many stand behind it and how strong it is built up, a bar for each.
 template = {
 	name = "party_name"
-	row = { width = fill  height = fill  gap = 8  align = centre
-		icon = { name = "legend_color" style = party_colour width = 4 height = fill margin = { 5 0 }
+	stack = { width = fill  valign = centre
+		icon = { name = "legend_color" style = party_colour width = 4 height = fill
 			layers = { body = { colour = "[element:legend_color.colour|lift:unseen:0.16]" } } }
-		# A long name goes on a second line, in the same letters.
-		text = { name = "title" draw = face as = @text.nation leading = 16 width = fill fit = shrink least = 13 lines = 2 codes = strip hit = none
+		# A long name goes on a second line, in the same letters, and its line of the table is as much higher (party_bar lays it out alike).
+		text = { name = "title" draw = face as = @text.nation leading = 18 width = fill margin = { 0 0 0 12 } fit = wrap codes = strip hit = none
 			when = { fact = { party_pointed = yes } colour = @colour.white } }
 	}
 }
@@ -499,10 +505,10 @@ template = {
 window = {
 	name = "political_legend_item"
 	sample_width = 396
-	height = "@size.row_party + 4"
+	stack = { style = party_line  width = fill  least_height = "@size.row_party + 4"  valign = centre
 	grid = {
-		columns = parties  rows = { fill }  style = party_line  width = fill  height = fill  align = centre  pad = { 0 @size.row_pad }  gap = 8
-		row = { col = party  width = fill  height = fill  gap = 8  align = centre
+		columns = parties  width = fill  align = centre  pad = { 5 @size.row_pad }  gap = 8
+		row = { col = party  width = fill  align = centre
 			use = { template = party_name } }
 		row = { block = popularity  col = popularity  width = fill  gap = 6  align = centre
 			meter = { value = "[fact.party_share|range:0:100]" colours = { "[element:legend_color.colour|lift:unseen:0.16]" @colour.shade_lip } width = fill height = 8 }
@@ -512,6 +518,7 @@ window = {
 			meter = { value = "[fact.party_organisation|range:0:100]" colours = { "[element:legend_color.colour|lift:unseen:0.16|mix:rest:0.3]" @colour.shade_lip } width = fill height = 8 }
 			label = { text = "[fact.party_organisation]%" as = @text.small_figure width = 38 align = right lines = 1 hit = none }
 		}
+	}
 	}
 }
 

@@ -158,10 +158,10 @@ template = {
 template = {
 	name = "prod_list"
 	params = { list }
-	defaults = { none = "OPENHOI_PROD_NONE" }
+	defaults = { none = "OPENHOI_PROD_NONE" uneven = no }
 	stack = { width = fill  height = fill
 		label = { text = "$none$" as = @text.body colour = @colour.dim margin = { 4 6 } lines = 1 when = { not = { of = "$list$" state = empty } shown = no } }
-		list = { name = "$list$" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
+		list = { name = "$list$" draw = own width = fill height = fill scroll = glide uneven = $uneven$ gap = @size.row_gap border = 0
 			rail = { style = rail thumb = rail_thumb } }
 	}
 }
@@ -305,7 +305,7 @@ template = {
 	use = { template = section title = "OPENHOI_PROD_NEEDS"
 		body = {
 			column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
-				use = { template = prod_list list = "ai_need_queue" }
+				use = { template = prod_list list = "ai_need_queue" uneven = yes }
 				row = { width = fill  height = 30  gap = 10  align = centre
 					button = { name = "theatres_assign_button" style = key_small text = "OPENHOI_PROD_FORCES" width = "46%" height = 30 }
 					text = { name = "auto_deployment_label" draw = face style = lit_words text = "OPENHOI_PROD_DEPLOY" states_of = "auto_deployment_checkbox" width = fill align = right fit = shrink least = 12 lines = 1 tooltip = "OPENHOI_PROD_DEPLOY_TIP" }
@@ -484,11 +484,10 @@ window = {
 window = {
 	name = "ai_need_entry"
 	sample_width = 366
-	height = @size.row_need
 	omit = { theatre_need_entry build_text }
-	row = { style = row_still  width = fill  height = fill  pad = { 0 6 0 @size.row_pad }  gap = 8  align = centre
+	row = { style = row_still  width = fill  least_height = @size.row_need  pad = { 4 6 4 @size.row_pad }  gap = 8  align = centre
 		column = { width = fill  gap = 0  clip = yes
-			text = { name = "name" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 13 lines = 1 codes = strip }
+			text = { name = "name" draw = face as = @text.nation colour = @colour.white width = fill leading = 18 fit = wrap lines = 3 codes = strip }
 			text = { name = "needs" draw = face text = "[element:needs.text|trim:,]" as = @text.small width = fill fit = ellipsis lines = 1
 				when = { of = "build" state = disabled text = "OPENHOI_PROD_NO_NEEDS_S" colour = @colour.dim } }
 		}
@@ -684,8 +683,9 @@ patch = {
 				use = { template = industry_payback }
 			}
 			row = { each = "data.figures" key = "item.label" samples = 5  width = fill  gap = @size.row_gap
+				# None narrower than its words: the others give way to it.
 				column = { style = row_still  width = fill  height = 36  pad = { 1 6 }  gap = 0  justify = centre
-					label = { text = "[item.label]" as = @text.kicker size = 13 leading = 15 spacing = 0 width = fill fit = shrink least = 12 lines = 1 }
+					label = { text = "[item.label]" as = @text.kicker size = 13 leading = 15 spacing = 0 width = fill fit = overflow lines = 1 }
 					label = { text = "[item.value]" as = @text.small_figure colour = @colour.white width = fill fit = shrink least = 12 lines = 1 }
 				}
 			}
