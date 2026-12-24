@@ -857,6 +857,7 @@ window = {
 	height = @size.un_child
 	use = { template = row_under look = unit_row
 		named = { text = { name = "name" draw = face style = row_name states_of = "select" size = 17 leading = 22 colour = @colour.white codes = strip width = fill fit = ellipsis lines = 1 } }
+		who = { label = { text = "[fact.leader]" as = @text.small colour = @colour.caption fit = ellipsis lines = 1 hit = none when = { fact = { leader = none } text = "OPENHOI_UP_NO_LEADER" colour = @colour.dim } } }
 		men = {
 			label = { text = "OPENHOI_UP_WEIGHT" as = @text.kicker lines = 1 hit = none }
 			label = { text = "[fact.weight]" as = @text.small_figure size = 16 colour = @colour.white lines = 1 hit = none }
@@ -952,14 +953,16 @@ window = {
 template = {
 	name = "reorg_side"
 	params = { unit positioning ratio list }
-	column = { width = @size.un_reorg  height = fill  gap = 8
-		column = { style = tile  width = fill  height = 80  pad = { 8 12 }  gap = 2
+	column = { width = @size.un_reorg  gap = 8
+		# A fleet's says how well it stands together and what it is made of under its name; a division's is its name alone.
+		column = { style = tile  width = fill  least_height = 38  pad = { 6 12 }  gap = 1  justify = centre
 			text = { name = "$unit$" draw = face as = @text.row codes = strip width = fill fit = ellipsis lines = 1 }
-			text = { name = "$positioning$" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 }
-			text = { name = "$ratio$" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 }
+			text = { name = "$positioning$" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 when = { of = "$positioning$" state = empty shown = no } }
+			text = { name = "$ratio$" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 when = { of = "$ratio$" state = empty shown = no } }
 		}
-		column = { style = well  width = fill  height = fill  pad = 6
-			list = { name = "$list$" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 5 gap = 3 } }
+		column = { style = well  width = fill  pad = 6
+			scroll = { width = fill  most_height = "screen.bottom - @size.under_tabs - @size.un_low - 160"  rail = { style = rail thumb = rail_thumb width = 6 gap = 3 }
+				list = { name = "$list$" draw = own width = fill margin = { 0 9 0 0 } scroll = none gap = @size.row_gap border = 0 } }
 		}
 	}
 }
@@ -967,19 +970,18 @@ template = {
 window = {
 	name = "reorg_window"
 	tilt = with_hud
-	place = { left = "window:unit_panel.right + 10" top = @size.under_tabs width = "2 * @size.un_reorg + 80" bottom = "screen.bottom - @size.un_low" keep = { @size.under_tabs @size.beside @size.un_low 0 } }
+	place = { left = "window:unit_panel.right + 10" top = @size.under_tabs width = "2 * @size.un_reorg + 80" keep = { @size.under_tabs @size.beside @size.un_low 0 } }
 	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = -30 time = 0.24 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.18 ease = in_cubic } slide = { to = -30 time = 0.18 ease = in_cubic } } }
 	omit = { reorg_bg }
-	column = { style = panel  width = fill  height = fill  pad = { 12 16 16 16 }  gap = 10
+	column = { style = panel  width = fill  pad = { 12 16 16 16 }  gap = 10
 		row = { width = fill  height = 34  gap = 9  align = centre
-			rule = { style = title_mark width = 3 height = 24 }
-			text = { name = "reorg_label" draw = face as = @text.head codes = strip width = fill fit = shrink least = 15 lines = 1 }
+			text = { name = "reorg_label" text = "OPENHOI_RESTRUCTURE_TITLE" draw = face as = @text.head codes = strip width = fill fit = shrink least = 15 lines = 1 }
 			button = { name = "closebutton" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = 34 height = 32 }
 		}
-		row = { width = fill  height = fill
+		row = { width = fill  align = start
 			use = { template = reorg_side unit = "unitname_1" positioning = "positioning_left" ratio = "ships_ratio_left" list = "left_list" }
-			column = { width = fill  height = 80  align = centre  justify = centre
+			column = { width = fill  height = 38  align = centre  justify = centre
 				picture = { file = "gfx/openhoi/signs/unit/reorganise.png" fit = none tint = @colour.rest width = 26 height = 24 }
 			}
 			use = { template = reorg_side unit = "unitname_2" positioning = "positioning_right" ratio = "ships_ratio_right" list = "right_list" }
