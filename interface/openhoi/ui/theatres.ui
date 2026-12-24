@@ -79,6 +79,8 @@ template = {
 }
 
 style = { name = "stance_ground" parent = "sunk" }
+# What lies under an arm's sign, the original's own dark picture: nothing here, for a theme whose plates it is lost on.
+style = { name = "stance_sign" }
 
 # What one of the three arms is told to do: read, not pressed.
 template = {
@@ -86,7 +88,7 @@ template = {
 	params = { icon title text tip }
 	row = {
 		style = stance_ground  width = fill  most_width = 330  height = fill  pad = { 0 10 }  gap = 10  align = centre  tooltip = "$tip$"
-		icon = { name = "$icon$" draw = own fit = contain width = @size.stance_sign height = @size.stance_sign }
+		icon = { name = "$icon$" style = stance_sign draw = own fit = contain width = @size.stance_sign height = @size.stance_sign }
 		column = { width = fill  gap = 0
 			label = { text = "$title$" as = @text.kicker width = fill lines = 1 }
 			text = { name = "$text$" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 13 lines = 1 codes = strip }
@@ -99,7 +101,7 @@ template = {
 	params = { icon text tip }
 	row = {
 		style = stance_ground  width = fill  most_width = 230  height = fill  pad = { 0 10 }  gap = 9  align = centre  tooltip = "$tip$"
-		icon = { name = "$icon$" draw = own fit = contain width = 26 height = 26 }
+		icon = { name = "$icon$" style = stance_sign draw = own fit = contain width = 26 height = 26 }
 		text = { name = "$text$" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 13 lines = 1 codes = strip }
 	}
 }
