@@ -94,6 +94,7 @@ theme = {
 		size = { cut = 18 cut_key = 5 key_w = 190 key_h = 48 card_pad = 34 under_tabs = 104
 			# A country screen's page: how far it runs past the screen's edge, what it leaves the minimap, its margin and gaps.
 			line = 1     # a hairline: a whole pixel in a small window too
+			close = 32     # a window's X (a page's is 34)
 			row_gap = 4 row_pad = 10     # between two rows of a list, and inside one at its sides
 			edge = 16 right_room = 390 margin = 18 gap = 14 head = 34 chip = 28 chip_pad = 6 tile = 64 page_top = 97 page_head = 44 page_in = 12
 			origo_x = 196 origo_y = 142 marker = 32
@@ -459,7 +460,7 @@ template = {
 	name = "corner_close"
 	params = { press tip }
 	row = { width = fill  pad = { 11 8 }  justify = end  over = yes
-		key = { style = key_close width = 30 height = 30 press = { press = "$press$" } tooltip = "$tip$" }
+		key = { style = key_close width = @size.close height = @size.close press = { press = "$press$" } tooltip = "$tip$" }
 	}
 }
 
