@@ -22,3 +22,6 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, autumn mud keeps slowing armies through light night frosts until the ground freezes hard.
 - On OpenHOI3, deserts and dry lands such as the Sahara, Gobi and northern Mexico rain far less.
 - On OpenHOI3, mountains and cold lands stay frozen through winter instead of thawing every afternoon.
+- On OpenHOI3, the southern hemisphere has its own seasons, with summer in January.
+- On OpenHOI3, South America, southern Africa and Brazil get their own rainy and dry seasons.
+- On OpenHOI3, each year's weather differs: some winters are harder, some summers wetter, region by region.
