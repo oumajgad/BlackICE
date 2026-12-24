@@ -8,6 +8,8 @@ param float cut = 12.0;                    // its two cut corners, as its style 
 param color red = #B8170FFF;
 param color lamp = #F21F12FF;
 param color run_out = #DB261AFF;          // the hairline that runs out along its top
+param vec3 cut_dark  = vec3(0.0);                   // its machined edge, in the shadow above
+param vec3 cut_light = vec3(0.26, 0.212, 0.197);    // and catching the light below
 
 vec4 surface() {
 	float lit = max(hover, focus);
@@ -22,10 +24,10 @@ vec4 surface() {
 	float low = size.y - at.y;
 	float right = size.x - at.x;
 	if (at.y < 1.2 || at.x < 1.2 || at.x + at.y < cut + 1.7) {
-		c = vec3(0.0);
+		c = cut_dark;
 		a = 1.0;
 	} else if (low < 1.4 || right < 1.4 || right + low < cut + 1.7) {
-		c = vec3(0.26, 0.212, 0.197);
+		c = cut_light;
 		a = 1.0;
 	}
 	if (at.x >= 5.0 && at.x < 8.0 && at.y >= cut && at.y < cut + 26.0) {

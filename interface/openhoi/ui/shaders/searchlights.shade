@@ -10,6 +10,7 @@ param picture letters;                     // the name, a picture as high as the
 param float photo_high = 1.0 : 0.1..20;    // how many times as high as the screen the photograph is
 param color light = #CCD6F7FF;
 param float swing = 1.0 : 0..3;            // how far they swing, of their own
+param vec3 rim_light = vec3(0.75, 0.85, 1.0);   // along the letters
 
 float radians_of(float turn) {
 	return turn * 0.01745329;
@@ -56,7 +57,7 @@ vec4 surface() {
 		float down = letters_blurred(on + vec2(0.0, d.y), 8.0).a - letters_blurred(on - vec2(0.0, d.y), 8.0).a;
 		float rim = clamp(length(vec2(across, down)) * 1.2, 0.0, 1.0);
 		c *= 1.0 - 0.92 * letter;
-		c += vec3(0.75, 0.85, 1.0) * rim * strong * 1.5 * (1.0 - 0.5 * letter);
+		c += rim_light * rim * strong * 1.5 * (1.0 - 0.5 * letter);
 	}
 	return vec4(c, base.a);
 }

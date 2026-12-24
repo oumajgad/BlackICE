@@ -8,6 +8,7 @@ param float face = 5.0 : 0..20;            // the thickness showing on the edge
 param color line = #B8170FE6;              // the hairline
 param color fire = #FF5C1FFF;
 param float side = 0.0 : 0..1;             // one: it stands at the right, its left edge turned
+param vec3 thick = vec3(0.13, 0.125, 0.13);   // the iron of the thickness
 
 vec4 surface() {
 	float d = side > 0.5 ? at.x : size.x - at.x;
@@ -25,7 +26,7 @@ vec4 surface() {
 		iron = line.rgb * (0.75 + 0.25 * flicker);
 		solid = line.a;
 	} else if (d < face + 1.0) {
-		iron = vec3(0.13, 0.125, 0.13) * (0.85 + 0.15 * fine) + fire.rgb * 0.07 * flicker;
+		iron = thick * (0.85 + 0.15 * fine) + fire.rgb * 0.07 * flicker;
 		solid = 1.0;
 	} else if (d < face + 3.0) {
 		iron = iron * 0.45;

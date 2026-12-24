@@ -8,6 +8,8 @@ param color rest = #B3B5BDFF;
 param color red  = #ED291FFF;
 param color gear = #D93326FF;              // what the gear is lit towards
 param color dark = #0B0C0EFF;              // the plate, where a solid sign hides what is behind it
+param vec3 lit_ink = vec3(1.0);            // what its strokes are lit towards
+param vec3 cloth_ink = vec3(0.86, 0.86, 0.84);   // the flag
 
 // How much of a pixel a shape covers, by how far inside its edge it is.
 float cover(float inside, float soft) {
@@ -60,7 +62,7 @@ vec4 surface() {
 	float scale = size.y / 52.0;
 	vec2 p = (at - size * 0.5) / scale;
 	float soft = pixel / scale;
-	vec3 ink = mix(rest.rgb, vec3(1.0), max(lit, flash * 0.8));
+	vec3 ink = mix(rest.rgb, lit_ink, max(lit, flash * 0.8));
 	vec4 c = vec4(ink, 0.0);
 	if (which < 0.5) {
 		c = counter(c, p, ink, lit, abs(2.0 * lit - 1.0), true, false, soft);
@@ -82,7 +84,7 @@ vec4 surface() {
 		vec2 q = p - vec2(-22.0, -24.0);
 		float wave = sin(q.x * 0.16 - time * 4.0) * (1.5 + 3.5 * lit) * clamp(q.x / 44.0, 0.0, 1.0);
 		float cloth = min(min(q.x - 1.5, 45.5 - q.x), min(q.y - 2.0 - wave, 28.0 + wave - q.y));
-		c = over(c, mix(vec3(0.86, 0.86, 0.84), vec3(1.0), lit), cover(cloth, soft) * (0.55 + 0.4 * lit));
+		c = over(c, mix(cloth_ink, lit_ink, lit), cover(cloth, soft) * (0.55 + 0.4 * lit));
 		c = over(c, ink, cover(1.5 - abs(cloth), soft));
 		c = over(c, ink, cover(in_line(q, vec2(0.0), vec2(0.0, 50.0), 2.2), soft));
 	}
