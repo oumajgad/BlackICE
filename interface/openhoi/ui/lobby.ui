@@ -288,7 +288,8 @@ template = {
 template = {
 	name = "lobby_list"
 	params = { of }
-	list = { name = "$of$" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 3 } }
+	defaults = { each = no }
+	list = { name = "$of$" draw = own width = fill height = fill scroll = glide uneven = $each$ rail = { style = rail thumb = rail_thumb width = 5 gap = 3 } }
 }
 
 # ---- the lobby -------------------------------------------------------------------------------------------------------
@@ -385,7 +386,7 @@ window = {
 					body = { stack = { style = lobby_well  width = fill  height = fill  pad = 8  window = { name = "multiplayer" width = fill height = fill } } } }
 				use = { template = lobby_part index = "03" words = "OPENHOI_LOBBY_COMMS" tall = fill
 					body = {
-						stack = { style = lobby_well  width = fill  height = fill  pad = { 8 6 8 10 }  use = { template = lobby_list of = "chatlog" } }
+						stack = { style = lobby_well  width = fill  height = fill  pad = { 8 6 8 10 }  use = { template = lobby_list of = "chatlog" each = yes } }
 						row = { style = lobby_well  width = fill  height = 36  pad = { 0 8 0 12 }  gap = 8  align = centre  when = { not = { shows = "lobby_chat_edit" } shown = no }
 							label = { text = ">" as = @text.figure size = 16 colour = @colour.lit lines = 1 hit = none }
 							edit = { name = "lobby_chat_edit" style = typed draw = both width = fill height = 30 }
@@ -635,4 +636,4 @@ window = {
 }
 
 # A line of the chat.
-window = { name = "lobby_chat_text" sample_width = 320 height = 19 text = { name = "messagelogtext" draw = face as = @text.fine size = 12 codes = theme width = fill fit = clip lines = 1 } }
+window = { name = "lobby_chat_text" sample_width = 320 text = { name = "messagelogtext" draw = face as = @text.small codes = theme width = fill margin = { 2 0 } fit = wrap } }
