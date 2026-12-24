@@ -1,6 +1,6 @@
 # What stands on the map, drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 11.7): a battle on land the player has a part
 # in. An iron plate with the two sides' flags, the attacker's at the left, his share between them; under them the course of the
-# battle, the player's side in white and the other's in red; a light along its top and about it for how it goes for the player,
+# battle in the colours of its two sides, as the battle window has them; a light along its top and about it for how it goes for the player,
 # which swells while it goes badly; and outside the plate the way the attack goes. The engine keeps it on its place.
 
 masks = { "gfx/openhoi/signs/battle_way.png" }
@@ -62,7 +62,6 @@ marker = {
 		spacer = { style = battle_defender over = yes at = { 62 6 } size = { 24 16 } }
 		label = { text = "[data.percent]%" as = @text.small_figure colour = @colour.marker_words align = centre valign = centre over = yes at = { 22 3 } size = { 48 22 } lines = 1 fit = overflow sample = "100%"
 			animate = { on = shown kind = flash colour = @colour.gleam time = 0.9 } }
-		meter = { value = "[data.share]" over = yes at = { 6 26 } size = { 80 3 } tip = @colour.shade_mount tip_past = 1 colours = { @colour.marker_light @colour.marker_bad }
-			when = { data = "defends" colours = { @colour.marker_bad @colour.marker_light } } }
+		meter = { value = "[data.share]" over = yes at = { 6 26 } size = { 80 3 } tip = @colour.white tip_past = 1 colours = { @colour.attacker @colour.defender } }
 	}
 }
