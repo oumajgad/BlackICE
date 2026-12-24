@@ -28,3 +28,7 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, West Africa, Central America and South-East Asia have their rains in the right season again.
 - On OpenHOI3, Russia's spring and autumn are drier, and western Europe and the oceans cloudier and wetter, as they really were.
 - On OpenHOI3, winds in the tropics are calmer and the trade winds stronger, as they really were.
+- On OpenHOI3, Siberia's winters snow less, and the dry seasons of Mozambique and northern Australia are drier.
+- On OpenHOI3, the Amazon's rains last into April, and Russia's spring and autumn rain as rarely as they really did.
+- On OpenHOI3, the Cascades and the Oregon plateau stay snowbound through winter.
+- On OpenHOI3, cold northern seas stay overcast without raining as often, and the Caribbean's trade winds blow harder.
