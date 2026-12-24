@@ -20,3 +20,4 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, China, Korea, Japan and Indochina get monsoon weather: wet summers and drier winters.
 - On OpenHOI3, a mild, rainy winter no longer leaves the ground muddy for months.
 - On OpenHOI3, autumn mud keeps slowing armies through light night frosts until the ground freezes hard.
+- On OpenHOI3, deserts and dry lands such as the Sahara, Gobi and northern Mexico rain far less.

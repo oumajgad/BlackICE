@@ -439,6 +439,7 @@ weather = {
 	OPENHOI_MUD_RAIN_GAIN_CAP = 0.02, -- OpenHOI3: an hour of heavy rain makes at most 0.02 of mud, so a mild wet winter is not a muddy one
 	OPENHOI_MUD_DRYING_COOL = 0.002, -- OpenHOI3: mud dries 0.002 an hour faster between 0 and 15 degrees
 	OPENHOI_FROZEN_GROUND_AT = 0.5, -- OpenHOI3: mud slows armies until the ground is half frozen, not at the first frost
+	OPENHOI_FRONT_LAND_HUMIDITY = 0.8, -- OpenHOI3: a front hands each land province it crosses four fifths of its moisture, so the interiors of continents are drier
 	WEATHERMOVEMENTDELAY 				= 2,
 	LOWPRESSUREBASE 					= 100,
 	LOWPRESSUREOFFSET 					= 100,
