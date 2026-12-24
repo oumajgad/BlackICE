@@ -176,7 +176,7 @@ template = {
 # The card, and out of its side the tools and what they ask.
 window = {
 	name = "battleplans_window"
-	place = { left = "screen.right - 16 - @size.plans_w" top = "minimap.top - 20 - @size.plans_h" width = @size.plans_w height = @size.plans_h }
+	place = { left = "screen.right - 16 - @size.plans_w" top = "screen.bottom - 214 - @size.plans_h" width = @size.plans_w height = @size.plans_h }
 	grip = desk_head
 	enter = desk_up  leave = desk_away
 	facts = { plans = current naming = none }
@@ -314,7 +314,7 @@ window = {
 				label = { text = "OPENHOI_BP_TEXT_HINT" as = @text.prose colour = @colour.caption lines = 1 } }
 		}
 		row = { width = fill  height = @size.plan_act  gap = 8
-			key = { name = "text_cancel" style = key_small text = "BP_SAVE_PLAN_CANCEL" press = { press = "select" } width = fill height = fill }
+			key = { name = "text_cancel" style = key_small text = "BP_SAVE_PLAN_CANCEL" press = { press = "tools/select" } width = fill height = fill }
 			button = { name = "apply" style = key_small layers = { body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } } width = fill height = fill }
 		}
 	}
@@ -325,7 +325,7 @@ window = {
 # In the middle under the tabs, and in a small window clear of the map modes and the small map.
 window = {
 	name = "modifier_window"
-	place = { left = "max(12, min((screen.right - @size.effects_w) / 2, minimap.left - 12 - @size.effects_w))" top = "@size.under_tabs + 4" width = @size.effects_w height = "min(screen.bottom - @size.under_tabs - 28, 880)" }
+	place = { left = "max(12, min((screen.right - @size.effects_w) / 2, screen.right - 403 - @size.effects_w))" top = "@size.under_tabs + 4" width = @size.effects_w height = "min(screen.bottom - @size.under_tabs - 28, 880)" }
 	enter = desk_hung  leave = desk_drawn_up
 	omit = { modifier_bg modifier_label }
 	column = { style = desk_plate  width = fill  height = fill  pad = { 0 14 14 14 }
@@ -374,8 +374,10 @@ window = {
 				label = { text = "OPENHOI_SE_NOT_IN_FORCE" as = @text.label colour = @colour.caption lines = 1 when = { shows = "modifier_strip" of = "modifier_entry_bg" state = disabled } }
 				window = { name = "openhoi_modifier_expiry" width = fill }
 			}
-			text = { name = "modifier_effect" draw = face as = @text.prose codes = theme width = fill fit = wrap text_columns = 2 text_gap = 18 when = { of = "modifier_effect" state = empty shown = no } }
-			label = { text = "OPENHOI_SE_NO_EFFECT" as = @text.prose colour = @colour.caption width = fill lines = 1 when = { not = { of = "modifier_effect" state = empty } shown = no } }
+			stack = { width = fill
+				text = { name = "modifier_effect" draw = face as = @text.prose codes = theme width = fill fit = wrap }
+				label = { text = "OPENHOI_SE_NO_EFFECT" as = @text.prose colour = @colour.caption width = fill lines = 1 when = { not = { of = "modifier_effect" state = empty } shown = no } }
+			}
 			column = { width = @size.effect_side  gap = 8  tooltip = "OPENHOI_SE_CONDITIONS_TIP"  when = { shows = "modifier_strip" }
 				row = { width = fill  gap = 8  align = centre
 					text = { name = "modifier_status" draw = face as = @text.tile width = fill fit = shrink least = 12 lines = 1 }
@@ -394,8 +396,9 @@ window = {
 window = {
 	name = "openhoi_modifier_expiry"
 	sample_width = 196
-	row = { width = fill  gap = 6
-		text = { name = "modifier_expires_label" draw = face as = @text.small colour = @colour.caption lines = 1 }
+	row = { width = fill
+		stack = { pad = { 0 6 0 0 }  when = { not = { of = "modifier_expires_label" state = empty } }
+			text = { name = "modifier_expires_label" draw = face as = @text.small colour = @colour.caption lines = 1 } }
 		text = { name = "modifier_expires_date" draw = face style = effect_ends width = fill }
 	}
 }
@@ -405,7 +408,7 @@ window = {
 # Over the map's corner, a gap above it.
 window = {
 	name = "goto_box"
-	place = { left = "screen.right - 16 - @size.goto_w" top = "minimap.top - 20 - @size.goto_h" width = @size.goto_w height = @size.goto_h }
+	place = { left = "screen.right - 16 - @size.goto_w" top = "screen.bottom - 214 - @size.goto_h" width = @size.goto_w height = @size.goto_h }
 	grip = desk_head
 	enter = desk_up  leave = desk_away
 	facts = { found = none more = no }
@@ -444,8 +447,8 @@ window = {
 			stack = { width = 34  align = centre  label = { text = "[fact.owner]" as = @text.government codes = theme verbatim = yes lines = 1 fit = overflow hit = none when = { fact = { owner = none } shown = no } } }
 			column = { width = fill  clip = yes
 				label = { text = "[fact.province]" style = row_name states_of = "game" verbatim = yes width = fill hit = none }
-				row = { width = fill  gap = 5
-					label = { text = "[fact.country]" as = @text.small colour = @colour.caption verbatim = yes lines = 1 hit = none when = { fact = { country = none } shown = no } }
+				row = { width = fill  gap = 8
+					label = { text = "[fact.country]" as = @text.small colour = @colour.rest verbatim = yes lines = 1 hit = none when = { fact = { country = none } shown = no } }
 					label = { text = "[fact.region]" as = @text.small colour = @colour.caption verbatim = yes width = fill fit = ellipsis lines = 1 hit = none when = { fact = { region = none } shown = no } }
 				}
 			}

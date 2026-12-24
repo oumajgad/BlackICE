@@ -138,12 +138,12 @@ window = {
 # switch, a card of its own.
 template = {
 	name = "kind_switch"
-	params = { of }
+	params = { of words }
 	stack = { width = fill  height = 40
 		rule = { style = row_card states_of = "$of$_button" width = fill height = fill hit = none }
 		checkbox = { name = "$of$_button" style = switch_row width = fill height = fill }
 		row = { width = fill  height = fill  pad = { 0 12 0 62 }  align = centre  hit = none
-			text = { name = "$of$_text" draw = face text = "[element:$of$_text.plain|trim:.]" style = switch_words states_of = "$of$_button" codes = strip width = fill hit = none } }
+			text = { name = "$of$_text" draw = face text = "$words$" style = switch_words states_of = "$of$_button" codes = strip width = fill hit = none } }
 	}
 }
 
@@ -161,10 +161,10 @@ window = {
 			text = { name = "title_text" draw = face text = "[element:title_text.plain|trim:.]" width = fill as = @text.body colour = @colour.white align = centre codes = strip fit = wrap }
 			spacer = { height = 18 }
 			column = { width = fill  gap = @size.row_gap
-				use = { template = kind_switch of = log }
-				use = { template = kind_switch of = popup }
-				use = { template = kind_switch of = onmap }
-				use = { template = kind_switch of = pause }
+				use = { template = kind_switch of = log words = "OPENHOI_MSG_LOG" }
+				use = { template = kind_switch of = popup words = "OPENHOI_MSG_POPUP" }
+				use = { template = kind_switch of = onmap words = "OPENHOI_MSG_MAP" }
+				use = { template = kind_switch of = pause words = "OPENHOI_MSG_PAUSE" }
 			}
 			spacer = { height = 26 }
 			row = { width = fill  justify = centre  gap = 24

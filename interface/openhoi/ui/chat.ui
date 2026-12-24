@@ -36,7 +36,7 @@ window = {
 		row = { width = fill  height = 32  pad = { 0 16 0 0 }  gap = 9  align = centre
 			rule = { style = title_mark width = 3 height = 20 }
 			label = { text = "OPENHOI_CHAT_TITLE" as = @text.section lines = 1 }
-			box = { name = "channels" from = left width = fill height = 28 margin = { 0 0 0 6 } }
+			box = { name = "channels" from = left width = fill height = 34 margin = { 3 0 0 6 } scroll = glide gap = 4 rail = { style = rail_thin thumb = rail_thin_thumb width = 2 gap = 3 } }
 			button = { name = "close" style = key_close text = "" tooltip = "OPENHOI_CLOSE" width = 34 height = 30 }
 		}
 		row = { width = fill  height = fill  gap = 8
@@ -59,9 +59,9 @@ window = { name = "chat_item" sample_width = 330
 # A channel: the current one lit, one with a line not read in green, by the escapes its name comes with.
 window = {
 	name = "channel_window"
-	width = 116
+	width = 100
 	height = 28
-	stack = { width = fill  height = fill  pad = { 0 4 0 0 }
+	stack = { width = fill  height = fill
 		button = { name = "select" style = chip width = fill height = fill }
 		row = { width = fill  height = fill  pad = { 0 8 }  gap = 6  align = centre  hit = none
 			text = { name = "name" sample = "Comintern" draw = face as = @text.chip codes = theme width = fill align = centre fit = shrink least = 12 lines = 1 hit = none }
@@ -77,7 +77,10 @@ window = {
 	stack = { width = fill  height = fill
 		button = { name = "whisper" style = row_card width = fill height = fill tooltip = "OPENHOI_CHAT_WHISPER" }
 		row = { width = fill  height = fill  pad = { 0 6 0 10 }  gap = 9  align = centre  hit = none
-			button = { name = "country_icon" draw = own fit = contain width = 30 height = 22 hit = none }
+			stack = { style = flag_mount  width = 30  height = 20  hit = none  when = { shows = "country_icon" }
+				button = { name = "country_icon" style = typed width = fill height = fill hit = none }
+				picture = { flag_of = "country_icon" width = fill height = fill hit = none }
+			}
 			text = { name = "name" draw = face style = pick_name states_of = "whisper" codes = strip width = fill hit = none }
 			button = { name = "kick" style = queue_cancel width = 16 height = 16 over = yes }
 		}
