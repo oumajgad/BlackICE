@@ -94,10 +94,10 @@ template = {
 
 template = {
 	name = "focus_detail"
-	column = { width = fill  gap = 6
-		row = { width = fill  align = end  gap = 10
-			label = { text = "[item.name]" as = @text.act size = 18 colour = @colour.rest width = fill fit = shrink least = 12 lines = 1 when = { data = "item.active" colour = @colour.white } }
-			label = { text = "[item.progress]" as = @text.chip spacing = 1 colour = @colour.dim align = right lines = 1 }
+	column = { width = fill  gap = 5
+		row = { width = fill  align = centre  gap = 10
+			label = { text = "[item.name]" as = @text.act colour = @colour.rest width = fill fit = shrink least = 12 lines = 1 when = { data = "item.active" colour = @colour.white } }
+			label = { text = "[item.progress]" as = @text.kicker align = right lines = 1 }
 		}
 		free = { width = fill  height = 12
 			column = { style = slider_track  left = 0  right = 0  top = 3  height = 6
@@ -107,17 +107,17 @@ template = {
 			rule = { style = tier_mark left = "50%" top = 0 width = 1 height = 12 }
 			rule = { style = tier_mark left = "100% - 1" top = 0 width = 1 height = 12 }
 		}
+		label = { text = "[item.note]" as = @text.kicker colour = @colour.warn width = fill fit = shrink least = 12 lines = 1 }
 	}
 }
 
 window = {
 	name = "openhoi_bice_focus"
 	sample_width = 400
-	use = { template = section height = fill index = "07" title = "OPENHOI_BICE_FOCUS"
-		head_more = { label = { text = "[data.note]" as = @text.chip spacing = 1 colour = @colour.warn lines = 1 } }
-		body = { column = { width = fill  height = fill  pad = { 12 12 8 12 }  gap = 16
+	use = { template = section height = fill title = "OPENHOI_POL_FOCUS"
+		body = { column = { width = fill  height = fill  pad = @size.row_pad  gap = 10
 			use = { template = gathering of = rows }
-			row = { each = "data.rows" key = "item.key" samples = 7  width = fill  gap = 6
+			row = { each = "data.rows" key = "item.key" samples = 7  width = fill  gap = 5
 				stack = { width = fill  height = @size.focus_tile
 					key = { name = "tile" style = focus_tile width = fill height = fill press = { act = focus value = "[item.index]" } point = { shown = "[item.at]" } tooltip = "[item.tip]"
 						when = { data = "item.active" style = focus_tile_on } }
@@ -133,37 +133,37 @@ window = {
 					}
 				}
 			}
-			# The focus under the pointer, else the nation's: its name, and its way to the next tier.
+			# The focus under the pointer, else the nation's: its name, its way to the next tier, and under them its tier and its days.
 			stack = { each = "data.rows" key = "item.key" samples = 1  width = fill
 				use = { template = focus_detail when = { fact = { shown = "[item.at]" } } }
 				use = { template = focus_detail when = { data = "item.active" fact = { shown = none } } }
 			}
-			label = { text = "OPENHOI_BICE_NO_FOCUS" as = @text.kicker when = { data = "rows" not = { data = "any" } fact = { shown = none } } }
+			label = { text = "OPENHOI_BICE_NO_FOCUS" as = @text.body colour = @colour.dim when = { data = "rows" not = { data = "any" } fact = { shown = none } } }
 		} }
 	}
 }
 
 # ---- the politics screen: the ministers' buildings -------------------------------------------------------------------
 
+# A card a building: its name, how far it is, and the way it has come along the card's foot; doubled by the national focus says x2.
 window = {
 	name = "openhoi_bice_buildings"
 	sample_width = 620
-	use = { template = section height = fill index = "08" title = "OPENHOI_BICE_BUILDINGS"
-		body = { stack = { width = fill  height = fill  pad = { 8 12 8 12 }
+	use = { template = section height = fill title = "OPENHOI_BICE_BUILDINGS"
+		body = { stack = { width = fill  height = fill  pad = @size.row_pad
 			use = { template = gathering of = columns }
-			row = { each = "data.columns" samples = 3  width = fill  height = fill  gap = 14
-				column = { each = "item.rows" key = "item.key" samples = 7  width = fill  height = fill
-					stack = { width = fill  height = fill  most_height = 26
-						key = { name = "building" style = row_strip width = fill height = fill tooltip = "[item.tip]" }
-						column = { width = fill  height = fill  pad = { 1 4 3 6 }  gap = 1  hit = none
-							row = { width = fill  height = fill  gap = 6  align = centre
-								label = { text = "[item.name]" style = nation_words size = 14 states_of = "building" width = fill fit = ellipsis lines = 1 hit = none }
-								label = { text = "x2" as = @text.chip colour = @colour.lit lines = 1 when = { data = "item.doubled" } }
-								label = { text = "[item.figure]" as = @text.small_figure size = 11 lines = 1 when = { data = "item.near" colour = @colour.white } }
+			row = { each = "data.columns" samples = 3  width = fill  height = fill  gap = 8
+				column = { each = "item.rows" key = "item.key" samples = 7  width = fill  height = fill  gap = @size.row_gap
+					stack = { width = fill  height = @size.row_status
+						key = { name = "building" style = row_card width = fill height = fill tooltip = "[item.tip]" }
+						column = { width = fill  height = fill  pad = { 0 7 2 7 }  hit = none
+							row = { width = fill  height = fill  gap = 4  align = centre
+								label = { text = "[item.name]" style = nation_words size = 15 states_of = "building" width = fill fit = shrink least = 12 lines = 1 hit = none }
+								label = { text = "x2" as = @text.chip colour = @colour.good lines = 1 when = { data = "item.doubled" } }
+								label = { text = "[item.figure]" as = @text.small_figure lines = 1 when = { data = "item.near" colour = @colour.white } }
 							}
 							meter = { value = "[item.share]" colours = { @colour.warn @colour.shade_lip } width = fill height = 3
-								when = { data = "item.near" colours = { @colour.good @colour.shade_lip } }
-								when = { data = "item.doubled" colours = { @colour.lit @colour.shade_lip } } }
+								when = { data = "item.near" colours = { @colour.good @colour.shade_lip } } }
 						}
 					}
 				}
