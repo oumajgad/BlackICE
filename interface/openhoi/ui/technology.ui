@@ -22,46 +22,60 @@ masks = {
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
-# The screen's own two tabs: words, a bar of light under the one that is up.
+# The screen's own two pages: tabs standing on the red line over what they open, as BICE's own parts (bice_pages.ui).
 style = {
 	name = "page_tab"
-	pad = { 0 22 }
+	parent = "part_tab"
+	pad = { 0 24 }
 	when = { density = compact pad = { 0 12 } }
-	text = { as = @text.section size = @number.tech_page_text colour = @colour.caption align = centre fit = shrink least = 13 lines = 1 codes = strip }
-	layers = {
-		body = { kind = fill gradient = { from = "alpha(@colour.accent, 0)" to = "alpha(@colour.accent, 0)" angle = 180 } }
-		foot = { kind = bar side = bottom width = 3 inset = 0 colour = "alpha(@colour.lit, 0)" }
+	text = { size = @number.tech_page_text fit = shrink least = 13 codes = strip }
+	chosen = {
+		text = { colour = @colour.white }
+		body = { colour = @colour.key_lit }
+		warm = { gradient = { from = "alpha(@colour.accent, 0.55)" to = "alpha(@colour.accent, 0)" angle = 0 } }
+		top  = { width = 3 colour = @colour.lit }
 	}
-	hover = { text = { colour = @colour.white } foot = { colour = "alpha(@colour.lit, 0.45)" } }
-	chosen = { text = { colour = @colour.white } foot = { colour = @colour.lit }
-		body = { gradient = { from = "alpha(@colour.accent, 0)" to = "alpha(@colour.accent, 0.28)" angle = 180 } } }
-	transition = @motion.state
 }
 
-# A branch's key: iron with its sign; the one that is up stands higher than the others and is one with the panel under it.
+# A branch's tab, as the screens' own in the top bar: flat on one strip, a thin bar and a wash of its hue at its left, its words in that
+# hue; up, the whole of it lit in its hue, a bright line under it.
 style = {
-	name = "branch_key"
-	shape = { cut = { upper_right = 10 } }
+	name = "branch_strip"
 	layers = {
-		body = { kind = fill colour = @colour.key }
-		top  = { kind = line side = top width = 2 colour = @colour.gleam_edge }
-		foot = { kind = line side = bottom width = 1 colour = @colour.hairline }
+		body = { kind = fill colour = @colour.well }
+		top  = { kind = line side = top width = 1 colour = @colour.gleam_top }
+		foot = { kind = line side = bottom width = 1 colour = @colour.gleam_edge }
 	}
-	hover = { body = { colour = @colour.key_hover } top = { colour = @colour.gleam_full } }
-	chosen = { body = { colour = @colour.tech_ground } foot = { colour = @colour.clear } }
+}
+style = { name = "branch_key" layers = { body = { kind = fill colour = @colour.clear } } sound = { hover = @sound.lift volume = 0.16 } }
+style = {
+	name = "branch_hue"
+	layers = {
+		wash = { kind = fill alpha = 0.16 }
+		mark = { kind = bar side = left width = 2 ends = 5 alpha = 0.6 }
+	}
+	hover = { wash = { alpha = 0.32 } mark = { alpha = 1 } }
+	chosen = { wash = { alpha = 0.4 } mark = { alpha = 1 } }
 	transition = @motion.state
 }
-# The light of the branch that is up, in its hue, going out towards the panel.
 style = {
-	name = "branch_light"
-	shape = { cut = { upper_right = 10 } }
+	name = "branch_lamp"
 	layers = {
-		tint = { kind = fill colour = @colour.clear }
-		fade = { kind = fill gradient = { from = "alpha(@colour.tech_ground, 0.72)" to = "alpha(@colour.tech_ground, 0)" angle = 0 } }
-		top  = { kind = line side = top width = 3 colour = @colour.clear }
+		lamp = { kind = fill alpha = 0 }
+		foot = { kind = line side = bottom width = 3 alpha = 0 }
 	}
+	hover = { foot = { alpha = 0.5 } }
+	chosen = { lamp = { alpha = 1 } foot = { alpha = 1 } }
+	transition = @motion.state
 }
-style = { name = "branch_sign" layers = { sign = { kind = picture fit = contain tint = @colour.caption } } hover = { sign = { tint = @colour.white } } chosen = { sign = { tint = @colour.white } } transition = @motion.state }
+style = { name = "branch_sign" layers = { sign = { kind = picture fit = contain } } transition = @motion.state }
+style = {
+	name = "branch_word"
+	text = { as = @text.section size = @number.tech_group_text align = left lines = 1 fit = shrink least = 13 }
+	hover = { text = { colour = @colour.white } }
+	chosen = { text = { colour = @colour.white } }
+	transition = @motion.state
+}
 
 # What stands under the branches' keys: a well with the light of its branch falling into it from above.
 style = {
@@ -77,7 +91,7 @@ style = {
 	when = { fact = { tech_branch = naval } glow = { gradient = { from = "alpha(@colour.branch_naval, 0.15)" to = "alpha(@colour.branch_naval, 0)" angle = 180 } } }
 	when = { fact = { tech_branch = doctrines } glow = { gradient = { from = "alpha(@colour.branch_doctrines, 0.13)" to = "alpha(@colour.branch_doctrines, 0)" angle = 180 } } }
 	when = { fact = { tech_branch = command } glow = { gradient = { from = "alpha(@colour.branch_command, 0.13)" to = "alpha(@colour.branch_command, 0)" angle = 180 } } }
-	when = { fact = { tech_page = skills } glow = { gradient = { from = "alpha(@colour.accent, 0.10)" to = "alpha(@colour.accent, 0)" angle = 180 } } }
+	when = { fact = { tech_page = skills } glow = { gradient = { from = "alpha(@colour.accent, 0)" to = "alpha(@colour.accent, 0)" angle = 180 } } }
 	transition = @motion.state
 }
 
@@ -137,7 +151,7 @@ style = {
 	layers = {
 		body = { kind = fill colour = @colour.tech_group }
 		edge = { kind = line side = all width = 1 colour = @colour.gleam_top }
-		mark = { kind = bar side = top width = 2 inset = 0 colour = "alpha(@colour.lit, 0.55)" }
+		mark = { kind = bar side = top width = "@size.line * 2" inset = 0 colour = "alpha(@colour.lit, 0.55)" }
 	}
 }
 style = { name = "tree_line" layers = { body = { kind = fill colour = @colour.tree_line } } }
@@ -145,7 +159,7 @@ style = { name = "tree_down" layers = { sign = { kind = picture file = "gfx/open
 style = { name = "tree_right" layers = { sign = { kind = picture file = "gfx/openhoi/signs/tech/to_right.png" fit = contain tint = @colour.caption } } }
 style = { name = "tree_left" layers = { sign = { kind = picture file = "gfx/openhoi/signs/tech/to_left.png" fit = contain tint = @colour.caption } } }
 
-# A technology's card, its edge saying how it stands. The one looked at last keeps a light round it.
+# A technology's card, its edge saying how it stands. The one whose window is open has a light round it.
 style = {
 	name = "tech_card"
 	shape = { cut = { lower_right = 8 } }
@@ -237,21 +251,67 @@ style = {
 
 # A skill's card, and one of the queue's lines: its edge how the research reaches it - whole, in part, not at all.
 style = { name = "skill_card" parent = "row_still" layers = { mark = { width = 0 } edge = { kind = line side = all width = 1 colour = @colour.gleam_band } } hover = { body = { colour = @colour.row_lit } top = { colour = @colour.gleam_edge } } }
-style = { name = "research_line" parent = "row_card" layers = { mark = { colour = @colour.tech_queue } } hover = { mark = { colour = @colour.tech_queue } } }
-style = { name = "research_line_part" parent = "research_line" layers = { mark = { colour = "alpha(@colour.tech_queue, 0.4)" } } hover = { mark = { colour = "alpha(@colour.tech_queue, 0.6)" } } }
-style = { name = "research_line_none" parent = "research_line" layers = { mark = { colour = @colour.bad } } hover = { mark = { colour = @colour.bad } } }
+# What is worked on stands out, in the blue of the research with its light over the row; what gets a little is duller; what gets nothing has
+# sunk towards the black, its words dark, its edge a dimmed red.
+style = {
+	name = "research_line"
+	parent = "row_card"
+	layers = {
+		glow = { kind = fill gradient = { from = "alpha(@colour.tech_queue, 0.22)" to = "alpha(@colour.tech_queue, 0.02)" angle = 90 } }
+		mark = { width = 4 colour = @colour.tech_queue }
+	}
+	hover = { mark = { colour = @colour.tech_queue } }
+}
+style = {
+	name = "research_line_part"
+	parent = "research_line"
+	layers = { glow = { gradient = { from = "alpha(@colour.tech_queue, 0.08)" to = "alpha(@colour.tech_queue, 0)" angle = 90 } } mark = { colour = "alpha(@colour.tech_queue, 0.5)" } }
+	hover = { mark = { colour = "alpha(@colour.tech_queue, 0.7)" } }
+}
+style = {
+	name = "research_line_none"
+	parent = "research_line"
+	layers = { body = { colour = @colour.row_off } top = { colour = @colour.gleam_band } glow = { gradient = { from = @colour.gleam_off to = @colour.gleam_off angle = 90 } } mark = { colour = "alpha(@colour.bad, 0.45)" } }
+	hover = { mark = { colour = @colour.bad } }
+}
 
 # ---- what its parts share --------------------------------------------------------------------------------------------
 
 template = {
 	name = "branch_tab"
 	params = { branch sign }
-	stack = { width = fill  height = fill  pad = { 8 0 0 0 }
-		when = { of = "openhoi_tech_tab_$branch$" state = chosen pad = 0 }
-		button = { name = "openhoi_tech_tab_$branch$" style = branch_key text = "" tooltip = "OPENHOI_TECH_T_$branch$" width = fill height = fill }
-		rule = { style = branch_light layers = { tint = { colour = "alpha(@colour.branch_$branch$, 0.42)" } top = { colour = @colour.branch_$branch$ } } width = fill height = fill hit = none
-			when = { not = { of = "openhoi_tech_tab_$branch$" state = chosen } shown = no } }
-		rule = { style = branch_sign states_of = "openhoi_tech_tab_$branch$" layers = { sign = { file = "gfx/openhoi/signs/tech/$sign$.png" } } width = fill height = fill margin = "@size.tech_tab * 0.2" hit = none }
+	stack = { width = fill  height = fill
+		label = { style = branch_hue states_of = "openhoi_tech_tab_$branch$" width = 70% height = fill hit = none
+			layers = { wash = { gradient = { from = @colour.branch_$branch$ to = "alpha(@colour.branch_$branch$, 0)" angle = 90 } } mark = { colour = @colour.branch_$branch$ } } }
+		label = { style = branch_lamp states_of = "openhoi_tech_tab_$branch$" width = fill height = fill hit = none
+			layers = { lamp = { gradient = { from = "alpha(@colour.branch_$branch$, 0.34)" to = "alpha(@colour.branch_$branch$, 0.04)" angle = 0 } } foot = { colour = @colour.branch_$branch$ } } }
+		button = { name = "openhoi_tech_tab_$branch$" style = branch_key text = "" tooltip = "OPENHOI_TECH_T_$branch$" width = fill height = fill over = yes }
+		row = { width = fill  height = fill  pad = { 5 8 6 10 }  gap = 10  align = centre  hit = none
+			when = { density = compact justify = centre pad = { 6 8 7 8 } }
+			rule = { style = branch_sign states_of = "openhoi_tech_tab_$branch$" width = @size.tech_tab_sign height = fill hit = none
+				layers = { sign = { file = "gfx/openhoi/signs/tech/$sign$.png" tint = "mix(@colour.rest, @colour.branch_$branch$, 0.5)" } } }
+			label = { style = branch_word states_of = "openhoi_tech_tab_$branch$" text = "OPENHOI_TECH_G_$branch$" colour = "mix(@colour.rest, @colour.branch_$branch$, 0.5)" width = fill hit = none
+				when = { density = compact shown = no } }
+		}
+	}
+}
+template = { name = "branch_seam" params = { } rule = { style = well_seam width = 1 height = 26 hit = none } }
+
+# The six of them on their strip.
+template = {
+	name = "branch_tabs"
+	row = { style = branch_strip  width = fill  height = fill  gap = 0  align = centre
+		use = { template = branch_tab branch = "nation" sign = "nation" }
+		use = { template = branch_seam }
+		use = { template = branch_tab branch = "land" sign = "armour" }
+		use = { template = branch_seam }
+		use = { template = branch_tab branch = "air" sign = "armament" }
+		use = { template = branch_seam }
+		use = { template = branch_tab branch = "naval" sign = "cruiser" }
+		use = { template = branch_seam }
+		use = { template = branch_tab branch = "doctrines" sign = "grand_battle_plan" }
+		use = { template = branch_seam }
+		use = { template = branch_tab branch = "command" sign = "command_structure" }
 	}
 }
 
@@ -290,6 +350,10 @@ template = {
 						when = { fact = { $folder$_folder_open = 0 } shown = no } }
 					label = { style = folder_line states_of = "openhoi_techhome_$folder$_folder" text = "[fact.$folder$_folder_queued] [loc:OPENHOI_TECH_QUEUED]" colour = @colour.tech_queue hit = none
 						when = { fact = { $folder$_folder_queued = 0 } shown = no } }
+					# With nothing to research and nothing in research it says so, or that all of it is had.
+					label = { style = folder_line states_of = "openhoi_techhome_$folder$_folder" text = "OPENHOI_TECH_NOTHING" colour = @colour.caption hit = none
+						when = { not = { fact = { $folder$_folder_open = 0 $folder$_folder_queued = 0 } } shown = no }
+						when = { fact = { $folder$_folder_known = 1 } text = "OPENHOI_TECH_ALL_HAD" colour = @colour.tech_done } }
 				}
 				meter = { width = fill height = 4 value = "[fact.$folder$_folder_known]" colours = { @colour.tech_done @colour.gleam_edge } hit = none }
 			}
@@ -297,30 +361,50 @@ template = {
 	}
 }
 
-# A group of a folder's tree, and a technology's place in one: technology_trees.ui is made of these.
+# A group of a folder's tree, as high as its heading and its rows, and a technology's place in one: technology_trees.ui is made of these.
 template = {
 	name = "tree_group"
-	params = { title x y w h }
-	column = { style = tree_panel  left = "$x$"  top = "$y$"  width = "$w$"  height = "$h$"  pad = { 0 10 }  hit = none
-		label = { text = "$title$" as = @text.section size = @number.tech_group_text width = fill height = @size.tech_head valign = centre fit = shrink least = 13 lines = 1 hit = none }
+	params = { group title x y w }
+	column = { name = "$group$"  style = tree_panel  left = "$x$"  top = "$y$"  width = "$w$"  pad = { 0 @size.tech_foot @size.tech_foot @size.tech_foot }  hit = none
+		row = { width = fill  least_height = @size.tech_head  pad = { 6 2 }  align = centre
+			label = { text = "$title$" as = @text.section size = @number.tech_group_text width = fill fit = wrap hit = none } }
+		block = { name = rows }
+	}
+}
+# The place is as high as its technology's name needs under the card's own pads, laid out and not drawn, and no lower than those beside it:
+# the card of the technology fills it (tech_entry, whose name has the same width).
+template = {
+	name = "tree_place"
+	params = { of }
+	stack = { width = fill
+		column = { width = fill  pad = { @size.tech_card_pad 10 @size.tech_card_pad 13 }  gap = 4  hit = none
+			label = { text = "$of$" as = @text.row width = fill fit = wrap margin = { 0 25 0 0 } opacity = 0 hit = none }
+			spacer = { width = fill height = 18 }
+		}
+		place = { name = "$of$_position" as = stack width = fill height = fill over = yes item = { width = fill height = fill } }
+	}
+}
+
+# The skills: a kind of them under its heading on a ground of its own hue, each a card.
+style = {
+	name = "skill_ground"
+	shape = { cut = { lower_right = 12 } }
+	layers = {
+		body = { kind = fill colour = @colour.tech_group }
+		glow = { kind = fill }
+		top  = { kind = bar side = top width = "@size.line * 2" inset = 0 }
 	}
 }
 template = {
-	name = "tree_place"
-	params = { of x y w }
-	place = { name = "$of$_position" as = stack left = "$x$" top = "$y$" width = "$w$" height = @size.tech_row over = yes item = { width = fill height = fill } }
-}
-
-# The skills: a kind of them under its heading, each a card.
-template = {
 	name = "skill_group"
-	params = { title }
-	column = { width = fill  gap = 8
+	params = { title hue }
+	column = { style = skill_ground  width = fill  gap = 8  pad = { 8 10 10 10 }
+		layers = { glow = { gradient = { from = "alpha($hue$, 0.17)" to = "alpha($hue$, 0.03)" angle = 180 } } top = { colour = "alpha($hue$, 0.75)" } }
 		row = { width = fill  height = 26  gap = 14  align = centre
-			label = { text = "$title$" as = @text.section lines = 1 }
+			label = { text = "$title$" as = @text.section colour = "mix(@colour.white, $hue$, 0.35)" lines = 1 }
 			rule = { style = title_line_right width = fill height = 1 }
 		}
-		grid = { columns = 4  width = fill  gap = @size.row_gap
+		grid = { columns = 4  width = fill  gap = @size.row_gap  align = stretch
 			when = { density = compact columns = 3 }
 			when = { screen_wider = 2300 columns = 5 }
 			block = { name = skills }
@@ -330,7 +414,14 @@ template = {
 template = {
 	name = "skill_place"
 	params = { category }
-	place = { name = "$category$_position" as = stack width = fill height = @size.tech_skill item = { width = fill height = fill } }
+	# As high as its name needs beside the card's sign, as the tree's cards are (tree_place), the cards of a row all alike.
+	stack = { width = fill
+		column = { width = fill  least_height = @size.tech_skill  pad = { 9 12 9 "@size.tech_skill * 0.56 + 25" }  gap = 4  hit = none
+			label = { text = "$category$" as = @text.nation width = fill fit = wrap opacity = 0 hit = none }
+			spacer = { width = fill height = 20 }
+		}
+		place = { name = "$category$_position" as = stack width = fill height = fill over = yes item = { width = fill height = fill } }
+	}
 }
 
 # A figure of the technology chosen: what it is, the figure.
@@ -353,16 +444,18 @@ template = {
 				rule = { style = sign_locked width = 11 height = 13 when = { of = "actual_slider" state = disabled } }
 				stack = { width = @size.need_w  height = fill
 					when = { of = "need" state = empty shown = no }
-					button = { name = "ic_need_button" style = need_key tooltip = "OPENHOI_TECH_NEED_TIP" width = fill height = fill }
+					button = { name = "ic_need_button" style = need_key tooltip = "[element:need.plain] [loc:OPENHOI_TECH_NEED_TIP]" width = fill height = fill }
 					row = { width = fill  height = fill  pad = { 0 6 0 9 }  align = centre  hit = none
-						text = { name = "need" draw = face as = @text.chip states_of = "ic_need_button" width = fill align = left fit = shrink least = 12 lines = 1 codes = strip hit = none } }
+						text = { name = "need" draw = face as = @text.chip states_of = "ic_need_button" width = fill align = left fit = shrink least = 12 lines = 1 codes = strip hit = none
+							# In compact the key alone, how much in its tooltip.
+							when = { density = compact text = "OPENHOI_TECH_NEED" align = centre } } }
 				}
 			}
 			scrollbar = { name = "actual_slider" style = slider_track fill = slider_fill thick = 6 inset = 3 width = fill height = 18
 				less = { style = slider_less width = 14 } more = { style = slider_more width = 14 } thumb = { style = slider_thumb width = 10 } mark = { style = slider_mark width = 2 } }
 		}
 		row = { style = sunk  width = @size.share_value  height = "@size.share_slider - 18"  pad = { 0 6 }  align = centre
-			text = { name = "value" draw = face as = @text.figure width = fill align = right codes = theme fit = shrink least = 13 lines = 1 } }
+			text = { name = "value" draw = face as = @text.tile width = fill align = right codes = theme fit = shrink least = 13 lines = 1 } }
 	}
 }
 
@@ -483,7 +576,7 @@ window = {
 								stack = { width = fill  height = fill
 									label = { text = "OPENHOI_TECH_QUEUE_EMPTY" as = @text.body colour = @colour.dim width = fill margin = { 8 4 }
 										when = { not = { of = "current_research" state = empty } shown = no } }
-									list = { name = "current_research" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
+									list = { name = "current_research" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0
 										rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
 								}
 							}
@@ -505,19 +598,15 @@ window = {
 	name = "openhoi_tech_tabs"
 	sample_width = 1080
 	enter = { fade = { time = 0.15 } }
-	stack = { width = fill  height = fill  column = { block = tabs  width = fill  height = fill  gap = 10
-		row = { width = fill  height = @size.tech_bar  gap = 4
+	stack = { width = fill  height = fill  column = { block = tabs  width = fill  height = fill  gap = 0
+		row = { width = fill  height = "@size.tech_bar - 2"  gap = 4
 			button = { name = "openhoi_tech_page_tree" style = page_tab width = fit height = fill }
 			button = { name = "openhoi_tech_page_skills" style = page_tab width = fit height = fill }
 		}
-		row = { width = fill  height = @size.tech_tab  gap = 4
+		rule = { style = part_line width = fill height = 2 }
+		row = { width = fill  height = @size.tech_tab  margin = { 10 0 0 0 }
 			when = { fact = { tech_page = skills } shown = no }
-				use = { template = branch_tab branch = "nation" sign = "nation" }
-				use = { template = branch_tab branch = "land" sign = "armour" }
-				use = { template = branch_tab branch = "air" sign = "armament" }
-				use = { template = branch_tab branch = "naval" sign = "cruiser" }
-				use = { template = branch_tab branch = "doctrines" sign = "grand_battle_plan" }
-				use = { template = branch_tab branch = "command" sign = "command_structure" }
+			use = { template = branch_tabs }
 		}
 	} }
 }
@@ -528,18 +617,16 @@ patch = {
 	when = { density = compact }
 	replace = { block = tabs
 		row = { width = fill  height = fill  gap = 10  pad = { 0 "@size.tech_find + 10" 0 0 }
-			row = { height = fill  gap = 2  pad = { 0 0 6 0 }
-				button = { name = "openhoi_tech_page_tree" style = page_tab width = fit height = fill }
-				button = { name = "openhoi_tech_page_skills" style = page_tab width = fit height = fill }
+			column = { height = fill  gap = 0
+				row = { height = fill  gap = 2
+					button = { name = "openhoi_tech_page_tree" style = page_tab width = fit height = fill }
+					button = { name = "openhoi_tech_page_skills" style = page_tab width = fit height = fill }
+				}
+				rule = { style = part_line width = fill height = 2 }
 			}
-			row = { width = fill  height = fill  gap = 3
+			row = { width = fill  height = fill
 				when = { fact = { tech_page = skills } shown = no }
-				use = { template = branch_tab branch = "nation" sign = "nation" }
-				use = { template = branch_tab branch = "land" sign = "armour" }
-				use = { template = branch_tab branch = "air" sign = "armament" }
-				use = { template = branch_tab branch = "naval" sign = "cruiser" }
-				use = { template = branch_tab branch = "doctrines" sign = "grand_battle_plan" }
-				use = { template = branch_tab branch = "command" sign = "command_structure" }
+				use = { template = branch_tabs }
 			}
 		}
 	}
@@ -690,7 +777,7 @@ window = {
 	stack = { width = fill  height = fill  stack = { style = dialog_card  width = fill  height = fill  pad = { 12 10 12 12 }
 		when = { fact = { found = no } height = 62 }
 		label = { text = "OPENHOI_TECH_FOUND_NONE" as = @text.body colour = @colour.caption width = fill margin = 6 when = { fact = { found = yes } shown = no } }
-		list = { name = "lines" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 4 }
+		list = { name = "lines" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 4 }
 			when = { fact = { found = no } shown = no } }
 	} }
 }
@@ -698,17 +785,16 @@ window = {
 window = {
 	name = "openhoi_tech_found_entry"
 	sample_width = 480
-	height = 46
-	stack = { width = fill  height = fill
+	stack = { width = fill
 		button = { name = "open" style = row_card text = "" width = fill height = fill }
-		row = { width = fill  height = fill  pad = { 0 12 0 12 }  gap = 12  align = centre  hit = none
-			rule = { style = standing_mark width = 4 height = 26 }
-			column = { width = fill  gap = 0
-				label = { style = row_name states_of = "open" text = "[fact.technology]" width = fill lines = 1 hit = none }
+		row = { width = fill  pad = { 9 12 10 12 }  gap = 12  align = centre  hit = none
+			rule = { style = standing_mark width = 4 height = 30 }
+			column = { width = fill  gap = 2
+				label = { style = row_name states_of = "open" text = "[fact.technology]" width = fill lines = 4 fit = wrap hit = none }
 				label = { text = "[fact.folder]" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 hit = none }
 			}
 			label = { text = "[fact.level]" as = @text.small_figure lines = 1 hit = none }
-			label = { style = standing_words text = "[loc:OPENHOI_TECH_ST_[fact.standing]]" width = 150 align = right hit = none }
+			label = { style = standing_words text = "[loc:OPENHOI_TECH_ST_[fact.standing]]" width = 104 align = right hit = none }
 		}
 	}
 }
@@ -719,7 +805,7 @@ window = {
 	name = "tech_entry"
 	sample_width = 300
 	omit = { name }
-	stack = { width = fill  height = @size.tech_row
+	stack = { width = fill  height = fill  least_height = @size.tech_row
 		button = { name = "bg_oneshot" style = tech_card width = fill height = fill }
 		button = { name = "bg_endless" style = tech_card width = fill height = fill over = yes }
 		button = { name = "bg_cant" style = tech_card_locked width = fill height = fill over = yes }
@@ -727,27 +813,26 @@ window = {
 		rule = { style = queue_glow width = 7 height = fill hit = none when = { shows = "tech_status_researching" }
 			animate = { kind = pulse from = 0.1 to = 0.9 time = 1.6 } }
 		icon = { name = "tech_status_researching" draw = face width = 1 height = 1 hit = none }
-		column = { width = fill  height = fill  pad = { 4 10 6 13 }  hit = none
-			row = { width = fill  height = "@size.tech_row * 0.42"  gap = 8  align = centre
-				label = { text = "[fact.technology]" as = @text.row colour = @colour.white width = fill fit = shrink least = 13 lines = 1 hit = none
+		# Its name on as many lines as it needs, in one size: its place in the tree is made as high (tree_place).
+		column = { width = fill  height = fill  pad = { @size.tech_card_pad 10 @size.tech_card_pad 13 }  gap = 4  hit = none
+			row = { width = fill  height = fill  gap = 8  align = start
+				label = { text = "[fact.technology]" as = @text.row colour = @colour.white width = fill fit = wrap hit = none
 					when = { shows = "bg_finnished" colour = @colour.tech_known_words }
 					when = { shows = "bg_cant" colour = @colour.caption }
 					when = { fact = { complete = yes } colour = @colour.tech_known_words } }
-				# In a small window its level and its lock stand under it, so that a long name has the whole of its line.
-				label = { text = "[fact.level]" as = @text.small_figure colour = @colour.caption lines = 1 hit = none
-					when = { density = small shown = no } when = { fact = { complete = yes } shown = no } }
-				rule = { style = sign_lock width = 11 height = 12 when = { shows = "bg_cant" not = { density = small fact = { complete = yes } } } }
-				rule = { style = sign_done width = 16 height = 13 when = { fact = { complete = yes } } }
+				stack = { width = 16  height = 22  align = end  valign = centre
+					rule = { style = sign_lock width = 11 height = 12 when = { shows = "bg_cant" not = { fact = { complete = yes } } } }
+					rule = { style = sign_done width = 16 height = 13 when = { fact = { complete = yes } } }
+				}
 			}
-			row = { width = fill  height = fill  gap = 6  align = centre
+			row = { width = fill  height = 18  gap = 8  align = centre
 				icon = { name = "icon_finish_type" draw = own fit = contain width = 16 height = 16 hit = none }
 				box = { name = "input_box" from = left width = fill height = 16 hit = none }
-				rule = { style = sign_lock width = 11 height = 12 when = { density = small shows = "bg_cant" not = { fact = { complete = yes } } } }
-				label = { text = "[fact.level]" as = @text.small_figure colour = @colour.caption lines = 1 hit = none margin = { 0 3 0 0 }
-					when = { not = { density = small } shown = no } when = { fact = { complete = yes } shown = no } }
+				label = { text = "[fact.level]" as = @text.small_figure colour = @colour.caption lines = 1 hit = none margin = { 0 8 0 0 }
+					when = { fact = { complete = yes } shown = no } }
 				text = { name = "difficulty" draw = face as = @text.small_figure colour = @colour.caption codes = strip lines = 1 hit = none
 					when = { fact = { complete = yes } shown = no } }
-				text = { name = "year" draw = face as = @text.small_figure colour = @colour.white margin = { 0 0 0 4 } lines = 1 hit = none
+				text = { name = "year" draw = face as = @text.small_figure colour = @colour.white margin = { 0 0 0 5 } lines = 1 hit = none
 					when = { shows = "bg_cant" colour = @colour.caption }
 					when = { fact = { complete = yes } shown = no } }
 			}
@@ -781,8 +866,8 @@ window = {
 	omit = { label_land label_naval label_air label_doctrines label_industry label_secret }
 	scroll = { width = fill  height = fill  margin = { 14 @size.tech_pad @size.tech_pad @size.tech_pad }  fade = 14  fade_colour = @colour.tech_ground
 		rail = { style = rail thumb = rail_thumb width = 6 }
-		column = { width = fill  gap = 16  pad = { 0 14 4 0 }
-			use = { template = skill_group title = "OPENHOI_TECH_S_LAND" skills = {
+		column = { width = fill  gap = 14  pad = { 0 14 4 0 }
+			use = { template = skill_group title = "OPENHOI_TECH_S_LAND" hue = "@colour.branch_land" skills = {
 				use = { template = skill_place category = "infantry_theory" }
 				use = { template = skill_place category = "infantry_practical" }
 				use = { template = skill_place category = "militia_theory" }
@@ -794,7 +879,7 @@ window = {
 				use = { template = skill_place category = "automotive_theory" }
 				use = { template = skill_place category = "armour_practical" }
 			} }
-			use = { template = skill_group title = "OPENHOI_TECH_S_NAVAL" skills = {
+			use = { template = skill_group title = "OPENHOI_TECH_S_NAVAL" hue = "@colour.branch_naval" skills = {
 				use = { template = skill_place category = "naval_engineering" }
 				use = { template = skill_place category = "destroyer_practical" }
 				use = { template = skill_place category = "cruiser_practical" }
@@ -804,7 +889,7 @@ window = {
 				use = { template = skill_place category = "submarine_engineering" }
 				use = { template = skill_place category = "submarine_practical" }
 			} }
-			use = { template = skill_group title = "OPENHOI_TECH_S_AIR" skills = {
+			use = { template = skill_group title = "OPENHOI_TECH_S_AIR" hue = "@colour.branch_air" skills = {
 				use = { template = skill_place category = "aeronautic_engineering" }
 				use = { template = skill_place category = "single_engine_aircraft_practical" }
 				use = { template = skill_place category = "twin_engine_aircraft_practical" }
@@ -812,7 +897,7 @@ window = {
 				use = { template = skill_place category = "jetengine_theory" }
 				use = { template = skill_place category = "jetengine_practical" }
 			} }
-			use = { template = skill_group title = "OPENHOI_TECH_S_DOCTRINES" skills = {
+			use = { template = skill_group title = "OPENHOI_TECH_S_DOCTRINES" hue = "@colour.branch_doctrines" skills = {
 				use = { template = skill_place category = "land_doctrine_practical" }
 				use = { template = skill_place category = "naval_doctrine_practical" }
 				use = { template = skill_place category = "air_doctrine_practical" }
@@ -829,14 +914,14 @@ window = {
 				use = { template = skill_place category = "nav_focus" }
 				use = { template = skill_place category = "strategic_air_focus" }
 			} }
-			use = { template = skill_group title = "OPENHOI_TECH_S_INDUSTRY" skills = {
+			use = { template = skill_group title = "OPENHOI_TECH_S_INDUSTRY" hue = "@colour.branch_nation" skills = {
 				use = { template = skill_place category = "mechanicalengineering_theory" }
 				use = { template = skill_place category = "chemical_engineering" }
 				use = { template = skill_place category = "construction_practical" }
 				use = { template = skill_place category = "electronic_engineering_theory" }
 				use = { template = skill_place category = "electronic_engineering_practical" }
 			} }
-			use = { template = skill_group title = "OPENHOI_TECH_S_SECRET" skills = {
+			use = { template = skill_group title = "OPENHOI_TECH_S_SECRET" hue = "@colour.branch_command" skills = {
 				use = { template = skill_place category = "rocket_science" }
 				use = { template = skill_place category = "rocket_practical" }
 				use = { template = skill_place category = "nuclear_physics" }
@@ -850,11 +935,11 @@ window = {
 window = {
 	name = "tech_category_skill_entry"
 	sample_width = 250
-	row = { style = skill_card  width = fill  height = @size.tech_skill  gap = 12  align = centre  pad = { 0 12 0 12 }
+	row = { style = skill_card  width = fill  height = fill  least_height = @size.tech_skill  gap = 12  align = centre  pad = { 9 12 9 12 }
 		icon = { name = "tech_cat_icon" draw = own fit = contain width = "@size.tech_skill * 0.56" height = "@size.tech_skill * 0.56" }
-		column = { width = fill  gap = 2
-			label = { text = "[fact.skill_name]" as = @text.nation colour = @colour.white width = fill lines = 1 fit = shrink least = 13 }
-			row = { width = fill  gap = 10  align = centre
+		column = { width = fill  gap = 4
+			label = { text = "[fact.skill_name]" as = @text.nation colour = @colour.white width = fill fit = wrap }
+			row = { width = fill  height = 20  gap = 10  align = centre
 				icon = { name = "tech_skill_indicator" as = meter form = blocks count = 20 gap = 2 width = fill height = 7
 					value = "[element:tech_skill_indicator.frame|range:1:21]" colours = { @colour.tech_queue @colour.shade_lip } }
 				text = { name = "skill" draw = face as = @text.tile colour = @colour.white width = 40 align = right codes = theme lines = 1 }
@@ -878,7 +963,7 @@ window = {
 			row = { width = fill  gap = 16  align = centre  pad = { 0 36 0 0 }
 				icon = { name = "icon_finish_type" draw = own fit = contain width = 40 height = 40 }
 				column = { width = fill  gap = 2
-					text = { name = "name" draw = face as = @text.name width = fill fit = shrink least = 18 lines = 1 codes = strip }
+					text = { name = "name" draw = face as = @text.name width = fill fit = shrink least = 20 lines = 2 codes = strip }
 					row = { width = fill  gap = 14  align = centre
 						rule = { style = standing_mark width = 10 height = 10 }
 						label = { style = standing_words text = "[loc:OPENHOI_TECH_ST_[fact.standing]]" }
@@ -928,9 +1013,9 @@ window = {
 						when = { fact = { asks = no } shown = no }
 						label = { text = "OPENHOI_TECH_NEEDS" as = @text.kicker lines = 1 }
 						scroll = { width = fill  height = "@size.tech_need * 2 + 4"
-							when = { fact = { asks = few } height = @size.tech_need }  fade = 8  fade_colour = @colour.slot
+							when = { fact = { asks = few } height = @size.tech_need } when = { density = compact height = "@size.tech_need * 2 + 4" }  fade = 8  fade_colour = @colour.slot
 							rail = { style = rail thumb = rail_thumb width = 6 }
-							place = { name = "openhoi_tech_needs" as = grid columns = 2 gap = 4 width = fill margin = { 0 14 0 0 } item = { width = fill height = @size.tech_need } }
+							place = { name = "openhoi_tech_needs" as = grid columns = 2 gap = 4 when = { density = compact columns = 1 } width = fill margin = { 0 14 0 0 } item = { width = fill height = @size.tech_need } }
 						}
 					}
 				}
@@ -995,19 +1080,23 @@ window = {
 window = {
 	name = "current_research_entry"
 	sample_width = 366
-	height = @size.row_research
 	omit = { level }
-	stack = { width = fill  height = fill
+	stack = { width = fill
 		button = { name = "bg_current_green" style = research_line width = fill height = fill }
 		button = { name = "bg_current_orange" style = research_line_part width = fill height = fill over = yes }
 		button = { name = "bg_current_red" style = research_line_none width = fill height = fill over = yes }
-		column = { width = fill  height = fill  pad = { 6 10 7 14 }  hit = none
-			text = { name = "name" draw = face style = row_name width = fill lines = 1 hit = none }
-			spacer = { }
+		column = { width = fill  pad = { 7 10 8 14 }  gap = 3  hit = none
+			text = { name = "name" draw = face style = row_name colour = @colour.white width = fill fit = wrap lines = 4 hit = none
+				when = { shows = "bg_current_orange" colour = @colour.rest } when = { shows = "bg_current_red" colour = @colour.dim } }
 			row = { width = fill  gap = 3  align = end
-				column = { width = fill  gap = 4  margin = { 0 10 0 0 }
-					text = { name = "data" draw = face as = @text.small_figure colour = @colour.caption width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none }
-					icon = { name = "progress" as = meter width = fill height = 4 hit = none colours = { @colour.tech_queue @colour.shade_groove } }
+				column = { width = fill  gap = 5  margin = { 0 10 0 0 }
+					text = { name = "data" draw = face as = @text.small_figure colour = @colour.rest width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none
+						when = { fact = { dated = no } shown = no } }
+					# No day to give: why not, in place of the original's question mark.
+					label = { text = "OPENHOI_TECH_WAITS" as = @text.small colour = @colour.dim width = fill fit = shrink least = 12 lines = 1 hit = none
+						when = { not = { fact = { dated = no } } shown = no } when = { shows = "bg_current_orange" text = "OPENHOI_TECH_SLOW" colour = @colour.caption } }
+					icon = { name = "progress" as = meter width = fill height = 4 hit = none colours = { @colour.tech_queue @colour.shade_groove }
+						when = { shows = "bg_current_red" opacity = 0.45 } }
 				}
 				use = { template = queue_step button = "tech_prio_maxup" sign = "to_top" }
 				use = { template = queue_step button = "tech_prio_up" sign = "one_up" }
