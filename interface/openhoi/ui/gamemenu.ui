@@ -110,7 +110,7 @@ window = {
 			use = { template = menu_head words = "OPENHOI_GAME_MENU_SAVES" }
 			stack = { style = mp_well  width = fill  height = fill  margin = { 6 0 18 0 }  pad = @size.row_pad
 				label = { text = "OPENHOI_GAME_MENU_NO_SAVES" as = @text.body colour = @colour.caption width = fill height = fill align = centre valign = centre when = { of = "games" rows_over = 0 shown = no } }
-				list = { name = "games" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 5 gap = 5 } } }
+				list = { name = "games" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } } }
 			use = { template = menu_head words = "OPENHOI_GAME_MENU_NAME" }
 			stack = { style = option_field  width = fill  height = 42  margin = { 6 0 0 0 }
 				edit = { name = "game_name" style = typed typed_in = "bi_fx_m" draw = both width = fill height = fill margin = { 0 0 0 8 } } }
@@ -171,13 +171,13 @@ window = {
 				use = { template = message_tab kind = events words = EVENTS }
 				use = { template = message_tab kind = others words = OTHER }
 			}
-			row = { width = fill  height = 34  align = centre  justify = end  pad = { 0 "@size.row_pad + 11" 0 0 }
+			row = { width = fill  height = 34  align = centre  justify = end  pad = { 0 @size.row_pad 0 0 }  when = { of = "settings" state = scrolls pad = { 0 "@size.row_pad + @size.rail_width + @size.rail_gap" 0 0 } }
 				use = { template = message_column words = "OPENHOI_GAME_MENU_PAUSE" }
 				use = { template = message_column words = "OPENHOI_GAME_MENU_LOG" }
 				use = { template = message_column words = "OPENHOI_GAME_MENU_POPUP" }
 				use = { template = message_column words = "OPENHOI_GAME_MENU_MAP" }
 			}
-			list = { name = "settings" draw = own width = fill height = fill least_height = 160 scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 5 gap = 6 } }
+			list = { name = "settings" draw = own width = fill height = fill least_height = 160 scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
 		}
 		keys = {
 			button = { name = "reset" style = mp_key width = @size.gm_reset height = fill }

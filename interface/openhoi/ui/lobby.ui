@@ -273,7 +273,7 @@ template = {
 	name = "lobby_list"
 	params = { of }
 	defaults = { each = no }
-	list = { name = "$of$" draw = own width = fill height = fill scroll = glide uneven = $each$ gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 5 gap = 4 } }
+	list = { name = "$of$" draw = own width = fill height = fill scroll = glide uneven = $each$ gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
 }
 # Said where the list of saves holds nothing.
 template = {
@@ -331,7 +331,6 @@ window = {
 				column = { style = lobby_reading  width = fill  most_width = 560  pad = { 20 18 16 18 }  gap = 12
 					animate = { on = shown kind = rise from = 14 time = 0.25 ease = out_cubic }
 					row = { width = fill  gap = 13  align = centre
-						rule = { style = red_mark width = 3 height = 46 }
 						column = { width = fill  gap = 6
 							label = { text = "OPENHOI_LOBBY_READING" as = @text.label spacing = 1.5 lines = 1 }
 							label = { text = "[fact.save_name]" sample = "Italy1936_01_03_13" as = @text.row size = 22 width = fill height = 30 fit = shrink least = 14 lines = 1
@@ -383,7 +382,7 @@ window = {
 							window = { name = "bookmarks" width = fill height = fill }
 							# the saves: the folder's key and the search over the list, which has all the room that is left
 							column = { width = fill  height = fill  gap = @size.row_pad  over = yes  hit = none
-								window = { name = "openhoi_lobby_save_folder" width = fill height = 30 margin = { 0 9 0 0 } }
+								window = { name = "openhoi_lobby_save_folder" width = fill height = 30 }
 								stack = { width = fill  height = fill  hit = none
 									window = { name = "save_games" width = fill height = fill }
 									use = { template = lobby_no_saves is = none words = "OPENHOI_LOBBY_NO_SAVES" }
@@ -402,7 +401,7 @@ window = {
 						stack = { style = lobby_well  width = fill  height = fill  pad = { 8 6 8 10 }  use = { template = lobby_list of = "chatlog" each = yes } }
 						row = { style = lobby_well  width = fill  height = 36  pad = { 0 8 0 12 }  gap = 8  align = centre  when = { not = { shows = "lobby_chat_edit" } shown = no }
 							label = { text = ">" as = @text.figure size = 16 colour = @colour.lit lines = 1 hit = none }
-							edit = { name = "lobby_chat_edit" style = typed typed_in = "bi_fx_m" draw = both width = fill height = 30 }
+							edit = { name = "lobby_chat_edit" style = typed typed_in = "bi_fx_m" draw = both width = fill height = 30 margin = { 0 0 0 -16 } }     # its own border puts the line further in
 						}
 					} }
 			}
@@ -419,7 +418,7 @@ window = {
 					body = { stack = { style = lobby_well  width = fill  height = @size.lobby_nation
 						label = { text = "FE_NO_COUNTRY_SELECTED" as = @text.body colour = @colour.caption width = fill height = fill margin = { 0 24 } align = centre valign = centre fit = wrap hit = none when = { not = { shows = "singleplayer" } } }
 						window = { name = "singleplayer" width = fill height = fill } } } }
-				scroll = { width = fill  height = fill  rail = { style = rail thumb = rail_thumb width = 5 gap = 0 }
+				scroll = { width = fill  height = fill  rail = { style = rail thumb = rail_thumb }
 					column = { width = fill  gap = @size.lobby_gap
 						window = { name = "option_window" width = fill }
 						window = { name = "openhoi_lobby_rules" width = fill }
@@ -640,7 +639,7 @@ window = {
 				text = { name = "info" sample = "15 / 15" draw = face style = lobby_count width = fill hit = none }
 			}
 			stack = { style = desk_well  width = fill  height = fill  pad = @size.row_pad
-				list = { name = "conditions_list" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } } }
+				list = { name = "conditions_list" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } } }
 			row = { width = fill  height = 44  justify = between
 				button = { name = "cancel_button" style = lobby_key width = 190 height = fill }
 				button = { name = "accept_button" style = menu_apply width = 190 height = fill }

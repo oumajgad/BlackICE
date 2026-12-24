@@ -34,16 +34,15 @@ window = {
 	omit = { chatback }
 	column = { style = side_plate  width = fill  height = fill  pad = { 8 12 "@size.edge + 10" 12 }  gap = 8
 		row = { width = fill  height = 32  pad = { 0 16 0 0 }  gap = 9  align = centre
-			rule = { style = title_mark width = 3 height = 20 }
 			label = { text = "OPENHOI_CHAT_TITLE" as = @text.section lines = 1 }
 			box = { name = "channels" from = left width = fill height = 34 margin = { 3 0 0 6 } scroll = glide gap = 4 rail = { style = rail_thin thumb = rail_thin_thumb width = 2 gap = 3 } }
 			button = { name = "close" style = key_close text = "" tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
 		}
 		row = { width = fill  height = fill  gap = 8
 			column = { style = section  width = fill  height = fill  pad = { 8 6 8 10 }
-				list = { name = "chat" draw = own width = fill height = fill scroll = glide uneven = yes rail = { style = rail thumb = rail_thumb width = 5 gap = 4 } } }
+				list = { name = "chat" draw = own width = fill height = fill scroll = glide uneven = yes rail = { style = rail thumb = rail_thumb } } }
 			column = { style = section  width = @size.chat_users  height = fill  pad = 5
-				list = { name = "users" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 5 gap = 3 } } }
+				list = { name = "users" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } } }
 		}
 		stack = { style = slot  width = fill  height = 36
 			row = { width = fill  height = fill  align = centre  pad = { 0 12 }  hit = none
@@ -96,12 +95,11 @@ window = {
 	leave = { together = { fade = { time = 0.11 ease = in_cubic } drop = { to = -20 time = 0.11 ease = in_cubic } } }
 	column = { style = panel  width = fill  height = fill  pad = { 10 12 14 12 }  gap = 8
 		row = { width = fill  height = 32  gap = 9  align = centre
-			rule = { style = title_mark width = 3 height = 20 }
 			label = { text = "OPENHOI_CONSOLE_TITLE" as = @text.section width = fill lines = 1 }
 			key = { style = key_close press = { close = yes } tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
 		}
 		column = { style = section  width = fill  height = fill  pad = { 6 6 6 10 }
-			list = { name = "console_list" style = typed draw = face width = fill height = fill scroll = glide uneven = yes rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } } }
+			list = { name = "console_list" style = typed draw = face width = fill height = fill scroll = glide uneven = yes rail = { style = rail thumb = rail_thumb } } }
 		stack = { style = slot  width = fill  height = 36
 			row = { width = fill  height = fill  align = centre  pad = { 0 12 }  hit = none  label = { text = ">" as = @text.share colour = @colour.lit lines = 1 } }
 			edit = { name = "console_edit" style = typed draw = both width = fill height = fill margin = { 0 10 0 4 } over = yes }     # its own border puts the line 20 further in

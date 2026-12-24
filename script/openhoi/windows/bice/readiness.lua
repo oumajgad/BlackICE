@@ -5,8 +5,8 @@
 
 local Bice = require('openhoi/bicescenes')
 
--- What a figure is called in words, by its label; and what it is good or bad by: more is better, but for the delay, which is good
--- as far as technologies have brought it under the game's own.
+-- What a figure is called in words, by its label; and what it is good or bad by: more is better, but for the delay, which is shown as
+-- the hours it is shorter or longer than the game's own.
 local Tips = {
 	['Supply throughput'] = 'OPENHOI_TH_READY_SUPPLY',
 	['Repair efficiency'] = 'OPENHOI_TH_READY_REPAIR',
@@ -19,7 +19,9 @@ local Tips = {
 local function Shown(row)
 	local value, feel = row.value, row.raw
 	if row.label == 'Attack delay' then
-		value, feel = value .. ' h', defines.military.UNIT_ATTACK_DELAY - row.raw
+		-- As the others are: how far technologies have moved it from the game's own, shorter being better and none of it the end.
+		local change = math.max(row.raw, 0) - defines.military.UNIT_ATTACK_DELAY
+		value, feel = string.format('%+.0f h', change), -change
 	elseif row.raw > 0 then
 		value = '+' .. value
 	end

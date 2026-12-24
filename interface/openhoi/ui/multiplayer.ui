@@ -39,13 +39,12 @@ style = { name = "game_row" parent = "row_tick" pad = { 0 12 0 14 } text = { as 
 
 # ---- what they share -------------------------------------------------------------------------------------------------
 
-# A part's head: a red mark, its words, and what stands at its end.
+# A part's head: its words, and what stands at its end.
 template = {
 	name = "menu_head"
 	params = { words }
 	defaults = { index = "" }
 	row = { width = fill  height = 30  gap = 9  align = centre
-		rule = { style = red_mark width = 3 height = 16 }
 		label = { text = "$words$" as = @text.label spacing = 2 colour = @colour.white width = fill fit = ellipsis lines = 1 }
 		block = { name = head_more }
 	}
@@ -84,7 +83,7 @@ template = {
 	column = { width = fill  gap = 6
 		use = { template = menu_head words = "OPENHOI_MP_GAMES" head_more = { button = { name = "scan" style = key_small width = 118 height = 30 } } }
 		stack = { style = mp_well  width = fill  height = @size.fe_mp_list  pad = @size.row_pad
-			list = { name = "games" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 5 gap = 5 } } }
+			list = { name = "games" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } } }
 	}
 }
 template = {
@@ -141,7 +140,7 @@ window = {
 	use = { template = mp_slab back = "back" rest = {
 		use = { template = menu_head words = "OPENHOI_MP_LOG" }
 		stack = { style = mp_well  width = fill  height = fill  margin = { 6 0 0 0 }  pad = @size.row_pad
-			list = { name = "info_list" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 uneven = yes rail = { style = rail thumb = rail_thumb width = 5 gap = 5 } } }
+			list = { name = "info_list" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 uneven = yes rail = { style = rail thumb = rail_thumb } } }
 	} }
 }
 
