@@ -108,11 +108,12 @@ window = {
 }
 
 # A row, as far in as its unit stands deep in the command (the fact `level`), a branch drawn to it from its commander's. What is between
-# two rows is the row's own, so that the branch runs through it.
+# two rows is the row's own, so that the branch runs through it. Its height is a token by itself (oo_row and row_gap): a row out of view is not laid out,
+# and its list has to know how high it is as the density changes.
 window = {
 	name = "oob_unit_entry"
 	sample_width = 428
-	height = "@size.oo_row + @size.row_gap"
+	height = @size.oo_pitch
 	row = { width = fill  height = fill  pad = { 0 0 0 "fact.level * @size.oo_indent" }
 		window = { name = "oob_actual_entry" width = fill height = fill }
 	}

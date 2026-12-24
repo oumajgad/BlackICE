@@ -621,11 +621,11 @@ window = {
 
 template = {
 	name = "power_side"
-	params = { word words fact bar hue tip }
+	params = { word words fact bar hue tip none }
 	column = { width = fill  gap = 3  tooltip = "$tip$"
 		row = { width = fill  gap = 6  align = centre
 			text = { name = "$words$" draw = face text = "$word$" when = { density = small text = "[loc:$word$_SHORT]" } as = @text.kicker leading = 16 codes = strip width = fill fit = ellipsis lines = 1 }
-			label = { text = "[fact.$fact$]" as = @text.small_figure leading = 16 colour = @colour.white lines = 1 when = { fact = { $fact$ = 0 } text = "OPENHOI_UP_POWER_NONE" as = @text.kicker colour = @colour.caption } }
+			label = { text = "[fact.$fact$]" as = @text.small_figure leading = 16 colour = @colour.white lines = 1 when = { fact = { $fact$ = 0 } text = "$none$" as = @text.kicker colour = @colour.caption } }
 		}
 		icon = { name = "$bar$" as = meter width = fill height = 7 colours = { $hue$ @colour.shade_meter } }
 	}
@@ -637,8 +637,8 @@ window = {
 	enter = { fade = { time = 0.16 ease = out_cubic } }
 	column = { width = fill
 		row = { width = fill  pad = { 0 8 5 8 }  gap = 14
-			use = { template = power_side word = "OPENHOI_UP_POWER_OURS" words = "our_power_text" fact = our_power bar = "our_power_value" hue = @colour.good tip = "OPENHOI_UP_POWER_OURS_TIP" }
-			use = { template = power_side word = "OPENHOI_UP_POWER_THEIRS" words = "enemy_power_text" fact = their_power bar = "enemy_power_value" hue = @colour.bad tip = "OPENHOI_UP_POWER_THEIRS_TIP" }
+			use = { template = power_side word = "OPENHOI_UP_POWER_OURS" words = "our_power_text" fact = our_power bar = "our_power_value" hue = @colour.good tip = "OPENHOI_UP_POWER_OURS_TIP" none = "0" }
+			use = { template = power_side word = "OPENHOI_UP_POWER_THEIRS" words = "enemy_power_text" fact = their_power bar = "enemy_power_value" hue = @colour.bad tip = "OPENHOI_UP_POWER_THEIRS_TIP" none = "OPENHOI_UP_POWER_NONE" }
 		}
 	}
 }
