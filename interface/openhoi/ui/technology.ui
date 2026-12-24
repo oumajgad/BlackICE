@@ -319,9 +319,9 @@ template = {
 template = {
 	name = "branch"
 	scroll = { width = fill  height = fill  fade = 12  fade_colour = @colour.tech_ground
-		rail = { style = rail thumb = rail_thumb width = 6 }
+		rail = { style = rail thumb = rail_thumb }
 		row = { width = fill  justify = centre
-			grid = { columns = 3  width = fill  most_width = 1240  gap = @size.tech_tile_gap  pad = { 4 10 10 4 }
+			grid = { columns = 3  width = fill  most_width = 1240  gap = @size.tech_tile_gap  pad = { 4 4 10 4 }
 				block = { name = tiles }
 			}
 		}
@@ -519,8 +519,8 @@ window = {
 								stack = { width = fill  height = fill
 									view = {
 										name = "tree"  style = tree_view  width = fill  height = fill  pad = { 2 14 2 2 }  zoom = { 1 1 }
-										rail = { style = rail thumb = rail_thumb width = 6 }
-										rail_across = { style = rail thumb = rail_thumb width = 6 }
+										rail = { style = rail thumb = rail_thumb }
+										rail_across = { style = rail thumb = rail_thumb }
 										animate = { on = tree_folder  fade = { from = 0.25 time = 0.22 } }
 										window = { name = "tech_tree" at = { 0 0 } }
 									}
@@ -577,7 +577,7 @@ window = {
 									label = { text = "OPENHOI_TECH_QUEUE_EMPTY" as = @text.body colour = @colour.dim width = fill margin = { 8 4 }
 										when = { not = { of = "current_research" state = empty } shown = no } }
 									list = { name = "current_research" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0
-										rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+										rail = { style = rail thumb = rail_thumb } }
 								}
 							}
 						}
@@ -777,7 +777,7 @@ window = {
 	stack = { width = fill  height = fill  stack = { style = dialog_card  width = fill  height = fill  pad = { 12 10 12 12 }
 		when = { fact = { found = no } height = 62 }
 		label = { text = "OPENHOI_TECH_FOUND_NONE" as = @text.body colour = @colour.caption width = fill margin = 6 when = { fact = { found = yes } shown = no } }
-		list = { name = "lines" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 4 }
+		list = { name = "lines" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb }
 			when = { fact = { found = no } shown = no } }
 	} }
 }
@@ -865,8 +865,8 @@ window = {
 	enter = { fade = { time = 0.18 } }
 	omit = { label_land label_naval label_air label_doctrines label_industry label_secret }
 	scroll = { width = fill  height = fill  margin = { 14 @size.tech_pad @size.tech_pad @size.tech_pad }  fade = 14  fade_colour = @colour.tech_ground
-		rail = { style = rail thumb = rail_thumb width = 6 }
-		column = { width = fill  gap = 14  pad = { 0 14 4 0 }
+		rail = { style = rail thumb = rail_thumb }
+		column = { width = fill  gap = 14  pad = { 0 0 4 0 }
 			use = { template = skill_group title = "OPENHOI_TECH_S_LAND" hue = "@colour.branch_land" skills = {
 				use = { template = skill_place category = "infantry_theory" }
 				use = { template = skill_place category = "infantry_practical" }
@@ -997,8 +997,8 @@ window = {
 					column = { style = sunk  width = fill  height = fill  grow = 40  pad = { 10 8 8 14 }  gap = 6
 						label = { text = "OPENHOI_TECH_DESCRIPTION" as = @text.kicker lines = 1 }
 						scroll = { name = "words" width = fill  height = fill  fade = 14  fade_colour = @colour.slot
-							rail = { style = rail thumb = rail_thumb width = 6 }
-							text = { name = "desc" draw = face hit = none as = @text.body width = fill fit = wrap codes = strip margin = { 0 16 0 0 } }
+							rail = { style = rail thumb = rail_thumb }
+							text = { name = "desc" draw = face hit = none as = @text.body width = fill fit = wrap codes = strip }
 						}
 					}
 					column = { style = sunk  width = fill  height = fill  grow = 60  pad = { 10 8 8 14 }  gap = 6
@@ -1006,7 +1006,7 @@ window = {
 						stack = { width = fill  height = fill
 							label = { text = "OPENHOI_TECH_EFFECTS_NONE" as = @text.body colour = @colour.dim lines = 1 when = { fact = { does = yes } shown = no } }
 							list = { name = "effects" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0
-								rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+								rail = { style = rail thumb = rail_thumb } }
 						}
 					}
 					column = { style = sunk  width = fill  pad = { 10 8 8 14 }  gap = 6
@@ -1014,8 +1014,8 @@ window = {
 						label = { text = "OPENHOI_TECH_NEEDS" as = @text.kicker lines = 1 }
 						scroll = { width = fill  height = "@size.tech_need * 2 + 4"
 							when = { fact = { asks = few } height = @size.tech_need } when = { density = compact height = "@size.tech_need * 2 + 4" }  fade = 8  fade_colour = @colour.slot
-							rail = { style = rail thumb = rail_thumb width = 6 }
-							place = { name = "openhoi_tech_needs" as = grid columns = 2 gap = 4 when = { density = compact columns = 1 } width = fill margin = { 0 14 0 0 } item = { width = fill height = @size.tech_need } }
+							rail = { style = rail thumb = rail_thumb }
+							place = { name = "openhoi_tech_needs" as = grid columns = 2 gap = 4 when = { density = compact columns = 1 } width = fill item = { width = fill height = @size.tech_need } }
 						}
 					}
 				}

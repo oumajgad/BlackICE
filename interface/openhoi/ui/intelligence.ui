@@ -54,7 +54,8 @@ template = {
 template = {
 	name = "target_heads"
 	params = { threat covert spies prio }
-	grid = { columns = targets width = fill height = 22 align = centre pad = { 0 "@size.row_pad + 10" 0 @size.row_pad } gap = 6
+	grid = { columns = targets width = fill height = 22 align = centre pad = { 0 @size.row_pad } gap = 6
+		when = { of = "country_listbox" state = scrolls pad = { 0 "@size.row_pad + @size.rail_width + @size.rail_gap" 0 @size.row_pad } }
 		button = { name = "sortby_name_button" col = name style = sort_head tooltip = "OPENHOI_DIP_SORT_NAME" width = fill height = fill }
 		button = { name = "sortby_threat_button" col = threat style = sort_centred text = "$threat$" tooltip = "OPENHOI_INT_SORT_THREAT" width = fill height = fill }
 		button = { name = "sortby_covert_button" col = covert style = sort_centred text = "$covert$" tooltip = "OPENHOI_INT_SORT_COVERT" width = fill height = fill }
@@ -175,7 +176,7 @@ window = {
 				use = { template = section title = "OPENHOI_INT_LISTS" height = fill
 					body = {
 						scroll = { width = fill  height = fill  margin = @size.row_pad
-							rail = { style = rail thumb = rail_thumb width = 6 }
+							rail = { style = rail thumb = rail_thumb }
 							column = { width = fill  gap = 5
 								label = { text = "OPENHOI_INT_SHOW" as = @text.kicker lines = 1 }
 								grid = { columns = 2  gap = 5  width = fill
@@ -204,7 +205,7 @@ window = {
 						stack = { width = fill  height = fill
 							label = { text = "OPENHOI_DIP_NOT_FOUND" as = @text.body colour = @colour.dim margin = { 6 @size.row_pad } width = fill fit = wrap hit = none when = { of = "country_listbox" rows_over = 0 shown = no } }
 							list = { name = "country_listbox" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
-								rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+								rail = { style = rail thumb = rail_thumb } }
 						}
 					}
 				}
@@ -269,8 +270,8 @@ template = {
 template = {
 	name = "parties_lines"
 	scroll = { width = fill  height = fill
-		rail = { style = rail thumb = rail_thumb width = 6 }
-		column = { width = fill  gap = 3  pad = { 0 9 0 0 }
+		rail = { style = rail thumb = rail_thumb }
+		column = { width = fill  gap = 3
 			use = { template = share_line place = 1 }
 			use = { template = share_line place = 2 }
 			use = { template = share_line place = 3 }
@@ -368,10 +369,9 @@ window = {
 			# As high as what is known, up to three fifths of the room under the estimates; the rest is their state's.
 			use = { template = section title = "OPENHOI_INT_RESEARCH"
 				body = {
-					# Its rail in the margin: the cards stand as far from the right as from the left.
-					scroll = { width = fill  most_height = "(screen.bottom - @size.page_top - 380) * 0.6"  margin = { @size.row_pad 1 @size.row_pad @size.row_pad }
-						rail = { style = rail thumb = rail_thumb width = 5 }
-						column = { width = fill  gap = 8  pad = { 0 "@size.row_pad - 1" 0 0 }
+					scroll = { width = fill  most_height = "(screen.bottom - @size.page_top - 380) * 0.6"  margin = @size.row_pad
+						rail = { style = rail thumb = rail_thumb }
+						column = { width = fill  gap = 8
 							use = { template = research_list label = "current_research_label" list = "current_research" }
 							use = { template = research_list label = "top_tech_label" list = "top_tech" }
 							use = { template = research_list label = "weak_tech_label" list = "weak_tech" }
@@ -389,11 +389,11 @@ window = {
 								when = { of = "unit_queue" rows_over = 0 opacity = 0 }
 								when = { of = "minister_list1" rows_over = 0 opacity = 0 } }
 							list = { name = "unit_queue" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
-								rail = { style = rail thumb = rail_thumb width = 6 gap = 4 }
+								rail = { style = rail thumb = rail_thumb }
 								when = { not = { of = "minister_list1" rows_over = 0 } } }
 							scroll = { width = fill  height = fill  when = { of = "minister_list1" rows_over = 0 }
-								rail = { style = rail thumb = rail_thumb width = 6 }
-								column = { width = fill  gap = @size.row_gap  pad = { 0 10 0 0 }
+								rail = { style = rail thumb = rail_thumb }
+								column = { width = fill  gap = @size.row_gap
 									list = { name = "minister_list1" draw = own width = fill scroll = none gap = @size.row_gap border = 0 }
 									list = { name = "minister_list2" draw = own width = fill scroll = none gap = @size.row_gap border = 0 }
 								}

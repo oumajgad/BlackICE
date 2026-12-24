@@ -122,9 +122,8 @@ template = {
 				block = { name = above }
 				text = { name = "$title$" draw = face as = @text.title width = fill margin = { 0 30 0 0 } fit = shrink least = 18 lines = 1 }
 				block = { name = note }
-				# Its rail in the plate's margin, clear of the cards, which stand as far from the right as from the left.
-				scroll = { width = fill  most_height = "screen.bottom - @size.page_top - @size.choice_foot - 250"  margin = { 12 -10 16 0 }  rail = { style = rail thumb = rail_thumb width = 6 }
-					list = { name = "$list$" draw = own width = fill margin = { 0 10 0 0 } scroll = none gap = 6 border = 0 }
+				scroll = { width = fill  most_height = "screen.bottom - @size.page_top - @size.choice_foot - 250"  margin = { 12 0 16 0 }  rail = { style = rail thumb = rail_thumb }
+					list = { name = "$list$" draw = own width = fill scroll = none gap = 6 border = 0 }
 				}
 				row = { width = fill  justify = centre
 					button = { name = "$cancel$" style = key width = @size.key_w height = 42 } }
@@ -201,7 +200,7 @@ window = {
 					body = {
 						column = { width = fill  height = fill  pad = @size.row_pad
 							list = { name = "laws_listbox" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
-								rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+								rail = { style = rail thumb = rail_thumb } }
 						}
 					}
 				}
@@ -211,8 +210,8 @@ window = {
 				width = fill  most_width = "@size.col_most + 80"  height = fill  gap = @size.gap
 				use = { template = section title = "OPENHOI_POL_CABINET" height = fill
 					body = {
-						scroll = { width = fill  height = fill  margin = @size.row_pad  pad = { 0 10 0 0 }
-							rail = { style = rail thumb = rail_thumb width = 6 }
+						scroll = { width = fill  height = fill  margin = @size.row_pad
+							rail = { style = rail thumb = rail_thumb }
 							column = { block = cabinet  width = fill  gap = 8
 								use = { template = cabinet_list list = "minister_list1" }
 								use = { template = cabinet_list list = "minister_list2" }
@@ -229,7 +228,7 @@ window = {
 					body = {
 						stack = { width = fill  height = fill  pad = @size.row_pad
 							list = { name = "policies_listbox" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
-								rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+								rail = { style = rail thumb = rail_thumb } }
 							label = { text = "OPENHOI_POL_NONE_OCCUPIED" as = @text.body colour = @colour.dim width = fill hit = none
 								when = { of = "policies_listbox" rows_over = 0 opacity = 0 } }
 						}
