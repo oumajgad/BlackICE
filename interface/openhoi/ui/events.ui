@@ -231,7 +231,7 @@ template = {
 template = {
 	name = "event_text"
 	scroll = { style = event_well  width = fill  least_height = 90  fade = 24  fade_colour = @colour.slot
-		rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 4 }
+		rail = { style = rail_line thumb = rail_line_thumb }
 		text = { name = "Description" draw = face hit = none width = fill as = @text.event_body fit = wrap codes = theme }
 	}
 }
@@ -362,7 +362,7 @@ template = {
 		spacer = { height = 14 }
 		scroll = { style = event_well  width = fill  least_height = 60  fade = 24  fade_colour = @colour.slot
 			when = { not = { of = "Line2" state = empty } }
-			rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 4 }
+			rail = { style = rail_line thumb = rail_line_thumb }
 			text = { name = "Line2" draw = face hit = none width = fill as = @text.event_body fit = wrap codes = theme }
 			text = { name = "Line3" draw = face hit = none width = fill as = @text.event_body fit = wrap codes = theme }
 			text = { name = "Line4" draw = face hit = none width = fill as = @text.event_body fit = wrap codes = theme }
@@ -453,7 +453,7 @@ window = {
 	name = "openhoi_election_parties"
 	sample_width = 220
 	list = { name = "list" draw = own width = fill height = fill scroll = glide gap = 2 border = 0
-		rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 3 } }
+		rail = { style = rail_line thumb = rail_line_thumb } }
 }
 window = {
 	name = "openhoi_election_party"
@@ -474,11 +474,11 @@ window = {
 	enter = card_in
 	leave = popup_out
 	omit = { Background }
-	use = { template = card_strip kind = "BI_EV_ELECTION" title = "Title" }
+	use = { template = card_strip kind = "BI_EV_REPORT" title = "Title" }
 	stack = { width = fill
 		when = { not = { fact = { deck_place = under } } }
 		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
-			use = { template = card_head kind = "BI_EV_ELECTION" }
+			use = { template = card_head kind = "BI_EV_REPORT" }
 			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title fit = shrink least = 14 step = 2 lines = 1 codes = strip }
 			spacer = { height = 12 }
 			# As high as five posts, or as its room: the lists scroll.
@@ -499,8 +499,8 @@ window = {
 					}
 				}
 				# Both halves of the cabinet by one scroll.
-				scroll = { width = fill  height = fill  pad = { 0 12 0 0 }
-					rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 4 }
+				scroll = { width = fill  height = fill
+					rail = { style = rail_line thumb = rail_line_thumb }
 					row = { width = fill  gap = 8
 						list = { name = "minister_list1" draw = own width = fill scroll = none uneven = yes gap = 6 border = 0 }
 						list = { name = "minister_list2" draw = own width = fill scroll = none uneven = yes gap = 6 border = 0 }
