@@ -1,38 +1,17 @@
 # The statistics (interface/hoi3ledger.gui, F7) and the strategic warfare overview (interface/stratwarfaremanager.gui, F8): each a
-# sheet of iron over the whole screen, all under it blurred, dark and out of reach. The statistics: an index of the pages at the
-# left, by their groups; at the right the page - a table, its columns laid by what they hold, or four pies with their legends
-# (interface/openhoi/ledger.gui has the parts OpenHOI3 makes of them). The warfare: the three kinds and the three periods as keys,
-# the kind's two bands of charts, the enemies at the right. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
-
-# ---- the sheet -------------------------------------------------------------------------------------------------------
-
-style = {
-	name = "sheet"
-	parent = "side_plate"
-	shape = { cut = { upper_right = 30 } }
-	layers = { top = { kind = line side = top width = 3 colour = @colour.accent } }
-}
-
-# The head of a sheet: what it is, large, over a short red line; its keys at the right.
-template = {
-	name = "sheet_head"
-	params = { kicker }
-	row = { width = fill  height = @size.sheet_head  pad = { 0 0 0 10 }  gap = 10
-		column = { width = fill  height = fill  gap = 0
-			label = { text = "$kicker$" as = @text.kicker spacing = 3 colour = @colour.lit lines = 1 }
-			block = { name = title }
-			rule = { style = red_rule width = 60 height = 2 }
-		}
-		block = { name = keys }
-	}
-}
+# window over the whole screen, all under it blurred, dark and out of reach. The statistics: an index of the pages at the left, by their
+# groups; at the right the page - a table, its columns laid by what they hold, or four rings with their legends
+# (interface/openhoi/ledger.gui has the parts OpenHOI3 makes of them). Compact has the groups as tabs over it and the pages of the one
+# that is up in a line under them, so that the table has the whole width. The warfare: the three kinds and the three periods as keys, the
+# kind's two bands of charts, the enemies at the right. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
 
 animation = { name = sheet_in kind = together fade = { time = 0.3 ease = out_cubic } rise = { from = 28 time = 0.3 ease = out_cubic } }
 animation = { name = sheet_out kind = together fade = { time = 0.18 ease = in_cubic } rise = { to = 28 time = 0.18 ease = in_cubic } }
 
 # ---- the statistics --------------------------------------------------------------------------------------------------
 
-# A table's head, its row - every second lighter, the player's own marked -, a row that chooses a leader's unit, and their words.
+# A table's head: what it is sorted by has its arrow, any other is lit under the pointer. Its row, a card, the player's own marked; a row
+# that chooses a leader's unit; and their words.
 style = {
 	name = "table_head"
 	text = { as = @text.kicker spacing = 0 lines = 1 }
@@ -40,30 +19,32 @@ style = {
 		body = { kind = fill colour = @colour.shade_key }
 		way  = { kind = picture file = "gfx/openhoi/signs/sort_up.png" fit = none at = { 1 0.5 } tint = @colour.clear }
 		back = { kind = picture file = "gfx/openhoi/signs/sort_down.png" fit = none at = { 1 0.5 } tint = @colour.clear }
-		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.accent, 0.8)" }
+		foot = { kind = line side = bottom width = @size.line colour = "alpha(@colour.lit, 0.6)" }
 	}
-	hover = { body = { colour = @colour.warm_head } text = { colour = @colour.rest } }
+	hover = { body = { colour = @colour.key_hover } text = { colour = @colour.white } }
 	chosen = { way = { tint = @colour.lit } text = { colour = @colour.white } }
 	when = { state = chosen  fact = { sort_reversed = yes }  way = { kind = none }  back = { tint = @colour.lit } }
 }
 style = {
 	name = "table_row"
-	layers = {
-		body = { kind = fill colour = @colour.gleam_band }
-		mark = { kind = bar side = left width = 3 inset = 0 ends = 3 colour = @colour.clear }
-	}
-	odd = { body = { colour = @colour.gleam_off } }
-	chosen = { body = { colour = @colour.table_row_chosen } mark = { colour = @colour.accent } }
-	hover = { body = { colour = @colour.warm_line } mark = { width = 2 colour = @colour.lit } }
+	parent = "row_still"
+	chosen = { body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } }
+	hover = { body = { colour = @colour.row_lit } top = { colour = @colour.gleam_edge } }
 }
-style = { name = "table_row_press" parent = "table_row" layers = { sign = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 1 0.5 } tint = @colour.clear } } hover = { sign = { tint = @colour.lit } } }
+style = { name = "table_row_press" parent = "table_row" layers = { sign = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 1 0.5 } tint = @colour.dim } } hover = { mark = { colour = @colour.lit } sign = { tint = @colour.lit } } }
 style = { name = "table_names" text = { as = @text.nation colour = @colour.white codes = strip } }
-style = { name = "table_words" text = { as = @text.nation codes = strip } hover = { text = { colour = @colour.white } } chosen = { text = { colour = @colour.white } } }
+style = { name = "table_words" text = { as = @text.small codes = strip } hover = { text = { colour = @colour.white } } chosen = { text = { colour = @colour.white } } }
 style = { name = "table_figures" text = { as = @text.stock colour = @colour.rest codes = strip } hover = { text = { colour = @colour.white } } chosen = { text = { colour = @colour.white } } }
 
-style = { name = "page_row" parent = "row_strip" layers = { under = { kind = none } } when = { fact = { chosen = yes } warm = { colour = @colour.page_row_chosen } mark = { colour = @colour.lit width = 3 inset = 0 } } }
-style = { name = "page_number" text = { as = @text.index colour = @colour.dim size = 11 lines = 1 } when = { fact = { chosen = yes } text = { colour = @colour.lit } } }
-style = { name = "page_words" text = { as = @text.nation size = 15 fit = shrink least = 10 lines = 1 codes = strip } hover = { text = { colour = @colour.white } } when = { fact = { chosen = yes } text = { colour = @colour.white } } }
+style = { name = "page_row" parent = "row_card" when = { fact = { chosen = yes } body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } } }
+style = { name = "page_words" text = { as = @text.nation fit = shrink least = 13 lines = 1 codes = strip } hover = { text = { colour = @colour.white } } when = { fact = { chosen = yes } text = { colour = @colour.white } } }
+style = { name = "page_chip" parent = "chip" when = { fact = { chosen = yes } body = { colour = @colour.key_lit } foot = { colour = @colour.lit } } }
+style = { name = "page_chip_words" text = { as = @text.nation align = centre lines = 1 fit = overflow codes = strip } hover = { text = { colour = @colour.white } } when = { fact = { chosen = yes } text = { colour = @colour.white } } }
+style = {
+	name = "group_tab"
+	parent = "part_tab"
+	when = { fact = { chosen = yes } body = { colour = @colour.key_lit } top = { width = 3 colour = @colour.lit } text = { colour = @colour.white } }
+}
 
 style = {
 	name = "slice_swatch"
@@ -116,79 +97,130 @@ style = {
 	when = { fact = { slice = 47 } body = { colour = @colour.slice_15 } }
 	when = { fact = { slice = 48 } body = { colour = @colour.slice_16 } }
 }
-style = { name = "slice_row" layers = { warm = { kind = fill colour = @colour.clear } } hover = { warm = { colour = @colour.warm_line } } when = { fact = { pointed = yes } warm = { colour = @colour.warm_line } } transition = @motion.state }
-style = { name = "slice_words" text = { as = @text.nation size = 15 fit = ellipsis lines = 1 codes = strip } when = { fact = { pointed = yes } text = { colour = @colour.white } } }
-style = { name = "slice_share" text = { as = @text.stock size = 14 colour = @colour.rest lines = 1 } when = { fact = { pointed = yes } text = { colour = @colour.white } } }
+style = { name = "slice_row" parent = "row_still" hover = { body = { colour = @colour.row_lit } } when = { fact = { pointed = yes } body = { colour = @colour.row_lit } } }
+style = { name = "slice_words" text = { as = @text.small fit = shrink least = 12 lines = 1 } when = { fact = { pointed = yes } text = { colour = @colour.white } } }
+style = { name = "slice_share" text = { as = @text.small_figure colour = @colour.white lines = 1 } }
+
+template = {
+	name = "ledger_steps"
+	row = { gap = 4  align = centre
+		button = { name = "previous_button" style = key_left tooltip = "OPENHOI_LED_BEFORE" width = 40 height = @size.led_step }
+		button = { name = "next_button" style = key_right tooltip = "OPENHOI_LED_NEXT" width = 40 height = @size.led_step }
+	}
+}
+
+# The page itself: its table, or its rings.
+template = {
+	name = "ledger_content"
+	stack = { width = fill  height = fill  pad = @size.row_pad
+		table = { name = "openhoi_ledger_table" width = fill height = fill when = { fact = { page_kind = pies } shown = no }
+			row = @size.led_row  gap = @size.led_row_gap  head = 32  cell_pad = @size.led_cell  after = 14
+			across = yes  most_names = 330  most_words = 260  most_figures = 130  least_words = 110
+			head_style = table_head  row_style = table_row  press_style = table_row_press
+			names = table_names  words = table_words  figures = table_figures
+			rail = { style = rail thumb = rail_thumb width = 6 gap = 8 }
+			enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = 16 time = 0.24 ease = out_cubic } } }
+		}
+		place = { name = "openhoi_ledger_pies" as = grid columns = 2 rows = { fill fill } gap = 10 width = fill height = fill item = { width = fill height = fill } when = { fact = { page_kind = table } shown = no } }
+		label = { text = "OPENHOI_LED_NO_ROWS" as = @text.body colour = @colour.dim width = fill height = 120 align = centre valign = centre hit = none when = { not = { fact = { rows = 0 page_kind = table } } shown = no } }
+	}
+}
 
 window = {
 	name = "ledger"
 	prepare = at_load
-	place = { left = "(screen.right - min(@size.led_w, screen.right - 60)) / 2" width = "min(@size.led_w, screen.right - 60)" top = "@size.under_tabs + 4" bottom = "screen.bottom - 24" }
-	veil = { covers = screen dark = 0.6 blur = 14 press = "close_button" }
+	place = { left = "(screen.right - min(@size.led_w, screen.right - 40)) / 2" width = "min(@size.led_w, screen.right - 40)" top = "@size.led_top" bottom = "screen.bottom - 20" }
+	veil = { covers = screen dark = @number.veil blur = 14 press = "close_button" }
 	enter = sheet_in  leave = sheet_out
 	omit = { bi_led_veil bg_mainshadow bg_countryskin headline_statistics bg_statistics ledger_overlay header page_number checkbox_autosend textbox_autosend
 		ledger_overview ledger_economy ledger_misc ledger_military no_graph_data graph_background }
-	column = { style = sheet  width = fill  height = fill  pad = { 18 @size.sheet_pad @size.sheet_pad @size.sheet_pad }  gap = 10
-		use = { template = sheet_head kicker = "OPENHOI_LED_KICKER"
-			title = { label = { text = "OPENHOI_LED_TITLE" as = @text.page width = fill lines = 1 } }
-			keys = { row = { gap = 0  align = end
-				button = { name = "previous_button" style = key_left width = 46 height = 40 }
-				column = { width = 104  gap = 2
-					label = { text = "OPENHOI_LED_PAGE" as = @text.kicker size = 9 spacing = 2 width = fill align = centre lines = 1 }
-					row = { style = sunk  width = fill  height = 40  align = centre
-						label = { text = "[fact.page] / [fact.page_count]" as = @text.tile size = 18 width = fill align = centre lines = 1 } }
-				}
-				button = { name = "next_button" style = key_right width = 46 height = 40 }
-				spacer = { width = 28 height = 1 }
-				button = { name = "close_button" style = key_close width = 40 height = 40 }
-			} }
-		}
-		row = { width = fill  height = fill  gap = @size.gap  align = stretch
-			column = { width = @size.led_index  height = fill
-				use = { template = section height = fill index = "01" title = "OPENHOI_LED_INDEX"
-					body = { scroll = { width = fill  height = fill  pad = { 6 8 }  rail = { style = rail thumb = rail_thumb width = 4 gap = 1 }
-						place = { name = "openhoi_ledger_pages" as = column width = fill item = { width = fill } } } }
-				}
+	column = { style = dialog_card  width = fill  height = fill  pad = { 12 @size.sheet_pad @size.sheet_pad @size.sheet_pad }
+		column = { block = statistics  width = fill  height = fill  gap = 10
+			row = { width = fill  height = 46  gap = 10  align = centre
+				label = { text = "OPENHOI_LED_TITLE" as = @text.page width = fill lines = 1 }
+				button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 34 height = 34 }
 			}
-			column = { style = section  width = fill  height = fill
-				row = { width = fill  height = @size.head  pad = { 0 12 }  gap = 10  align = centre
-					label = { text = "[fact.page]" as = @text.index }
-					label = { text = "[fact.page_title]" as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 }
-					label = { text = "[fact.rows] [loc:OPENHOI_LED_ROWS]" as = @text.kicker lines = 1 when = { fact = { page_kind = pies } shown = no } }
+			row = { width = fill  height = fill  gap = @size.gap  align = stretch
+				column = { style = section  width = @size.led_index  height = fill
+					scroll = { width = fill  height = fill  pad = { 6 12 6 8 }  rail = { style = rail thumb = rail_thumb width = 4 gap = 2 }
+						place = { name = "openhoi_ledger_pages" as = column width = fill gap = 2 item = { width = fill } } }
+					place = { name = "openhoi_ledger_tabs" as = row when = { density = compact } }
 				}
-				rule = { style = head_rule sweep = yes }
-				stack = { width = fill  height = fill  pad = 10
-					table = { name = "openhoi_ledger_table" width = fill height = fill when = { fact = { page_kind = pies } shown = no }
-						row = @size.led_row  head = 34  cell_pad = @size.led_cell
-						head_style = table_head  row_style = table_row  press_style = table_row_press
-						names = table_names  words = table_words  figures = table_figures
-						rail = { style = rail thumb = rail_thumb width = 6 gap = 8 }
-						enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = 16 time = 0.24 ease = out_cubic } } }
+				column = { style = section  width = fill  height = fill
+					row = { width = fill  height = "@size.led_step + 12"  pad = { 0 8 0 12 }  gap = 10  align = centre
+						label = { text = "[fact.page_title]" as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 }
+						use = { template = ledger_steps }
 					}
-					place = { name = "openhoi_ledger_pies" as = grid columns = 2 rows = { fill fill } gap = 12 width = fill height = fill item = { width = fill height = fill } when = { fact = { page_kind = table } shown = no } }
-					label = { text = "OPENHOI_LED_NO_ROWS" as = @text.kicker size = 13 width = fill height = 120 align = centre hit = none when = { not = { fact = { rows = 0 page_kind = table } } shown = no } }
+					rule = { style = head_rule sweep = yes height = @size.line }
+					use = { template = ledger_content }
 				}
 			}
 		}
 	}
 }
 
+# Compact: the groups as tabs beside the title, the pages of the one that is up in a line under them, the table over the whole width.
+patch = {
+	window = "ledger"
+	when = { density = compact }
+	replace = { block = statistics
+		column = { width = fill  height = fill
+			row = { width = fill  height = 42  gap = 12  align = end
+				label = { text = "OPENHOI_LED_TITLE" as = @text.page height = fill valign = centre lines = 1 margin = { 0 14 0 0 } }
+				place = { name = "openhoi_ledger_tabs" as = row gap = 4 height = @size.bice_tab item = { width = @size.led_tab height = fill } }
+				spacer = { width = fill }
+				row = { gap = 14  margin = { 0 0 7 0 }  align = centre
+					use = { template = ledger_steps }
+					button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 32 height = 32 }
+				}
+			}
+			rule = { style = part_line sweep = yes width = fill height = 2 }
+			place = { name = "openhoi_ledger_pages" as = flow width = fill gap = 0 line_gap = 0 margin = { 6 0 6 0 } }
+			column = { style = section  width = fill  height = fill
+				use = { template = ledger_content }
+			}
+		}
+	}
+}
+
+window = {
+	name = "openhoi_ledger_tab"
+	sample_width = 130
+	stack = { height = fill
+		button = { name = "group" style = group_tab width = fill height = fill }
+		label = { text = "[loc:OPENHOI_LED_GROUP_[fact.group]]" style = group_tab states_of = "group" layers = { body = { kind = none } top = { kind = none } edge = { kind = none } warm = { kind = none } } height = fill valign = centre hit = none }
+	}
+}
 window = {
 	name = "openhoi_ledger_group"
 	sample_width = 300
-	row = { width = fill  height = @size.led_group  pad = { 6 6 0 6 }  gap = 10  align = centre
-		label = { text = "[loc:OPENHOI_LED_GROUP_[fact.group]]" as = @text.kicker spacing = 2.5 colour = "alpha(@colour.lit, 0.85)" lines = 1 }
-		rule = { style = faint_rule width = fill height = 1 }
+	stack = { width = fill  when = { density = compact width = fit }
+		row = { block = group  width = fill  height = @size.led_group  pad = { 6 4 0 4 }  align = centre
+			label = { text = "[loc:OPENHOI_LED_GROUP_[fact.group]]" as = @text.kicker colour = "alpha(@colour.lit, 0.95)" lines = 1 } }
 	}
 }
 window = {
 	name = "openhoi_ledger_page"
 	sample_width = 300
-	stack = { width = fill  height = @size.led_page
-		button = { name = "page" style = page_row width = fill height = fill }
-		row = { width = fill  height = fill  pad = { 0 6 0 12 }  gap = 10  align = centre  hit = none
-			label = { text = "[fact.number]" style = page_number width = 22 sample = "26" }
-			text = { name = "title" draw = face style = page_words states_of = "page" width = fill hit = none }
+	stack = { width = fill  when = { density = compact width = fit }
+		stack = { block = page  width = fill  height = @size.led_page
+			button = { name = "page" style = page_row width = fill height = fill }
+			text = { name = "title" draw = face style = page_words states_of = "page" width = fill height = fill valign = centre margin = { 0 6 0 12 } hit = none }
+		}
+	}
+}
+patch = {
+	window = "openhoi_ledger_group"
+	when = { density = compact }
+	replace = { block = group spacer = { width = 0 height = 0 } }
+}
+patch = {
+	window = "openhoi_ledger_page"
+	when = { density = compact }
+	replace = { block = page
+		stack = { height = @size.chip  margin = { 0 4 4 0 }  when = { fact = { open = no } shown = no }
+			button = { name = "page" style = page_chip width = fill height = fill }
+			text = { name = "title" draw = face style = page_chip_words states_of = "page" height = fill valign = centre margin = { 0 12 } hit = none }
 		}
 	}
 }
@@ -196,20 +228,17 @@ window = {
 	name = "openhoi_ledger_pie"
 	sample_width = 640
 	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = 16 time = 0.24 ease = out_cubic } } }
-	column = { style = tile  width = fill  height = fill  pad = { 10 12 10 16 }  gap = 8
-		column = { width = fill  gap = 4
-			text = { name = "heading" draw = face as = @text.section size = 18 codes = strip width = fill fit = shrink least = 11 lines = 1 }
-			rule = { style = red_rule width = 36 height = 1 }
-		}
-		row = { width = fill  height = fill  gap = 24  align = centre
+	column = { style = tile  width = fill  height = fill  pad = { 8 12 10 14 }  gap = 8
+		text = { name = "heading" draw = face as = @text.section text = "[loc:OPENHOI_LED_PIE_[fact.pie]]" width = fill fit = shrink least = 13 lines = 1 }
+		row = { width = fill  height = fill  gap = 20  align = centre
 			stack = { width = "42%"  height = fill  pad = 6
 				icon = { name = "pie" as = ring hole = 0.54 raise = 6 width = fill height = fill colours = { @colour.clear @colour.hairline }
 					palette = { @colour.slice_1 @colour.slice_2 @colour.slice_3 @colour.slice_4 @colour.slice_5 @colour.slice_6 @colour.slice_7 @colour.slice_8
 						@colour.slice_9 @colour.slice_10 @colour.slice_11 @colour.slice_12 @colour.slice_13 @colour.slice_14 @colour.slice_15 @colour.slice_16 } }
-				label = { text = "[fact.pointed]" as = @text.figure size = 22 width = fill height = fill align = centre valign = centre hit = none }
-				label = { text = "OPENHOI_LED_NO_DATA" as = @text.kicker size = 12 width = fill height = fill align = centre valign = centre hit = none when = { not = { fact = { slices = 0 } } shown = no } }
+				label = { text = "[fact.pointed]" as = @text.figure width = fill height = fill align = centre valign = centre hit = none }
+				label = { text = "OPENHOI_LED_NO_DATA" as = @text.body colour = @colour.dim width = fill height = fill align = centre valign = centre hit = none when = { not = { fact = { slices = 0 } } shown = no } }
 			}
-			list = { name = "legend" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 4 gap = 4 } }
+			list = { name = "legend" draw = own width = fill height = fill gap = 2 border = 0 scroll = glide rail = { style = rail thumb = rail_thumb width = 4 gap = 5 } }
 		}
 	}
 }
@@ -217,10 +246,12 @@ window = {
 	name = "openhoi_ledger_slice"
 	sample_width = 320
 	height = @size.row_slice
-	row = { style = slice_row  width = fill  height = fill  pad = { 0 6 }  gap = 10  align = centre
+	omit = { label }
+	row = { style = slice_row  width = fill  height = fill  pad = { 0 8 }  gap = 10  align = centre
 		rule = { style = slice_swatch width = 10 height = 10 hit = none }
-		text = { name = "label" draw = face style = slice_words width = fill hit = none }
-		text = { name = "share" draw = face style = slice_share hit = none }
+		label = { text = "[fact.name]" style = slice_words width = fill hit = none }
+		label = { text = "[fact.figure]" as = @text.small_figure width = 58 align = right lines = 1 hit = none }
+		text = { name = "share" draw = face style = slice_share width = 58 align = right hit = none }
 	}
 }
 
@@ -228,10 +259,9 @@ window = {
 
 style = { name = "kind_key" parent = "key_small" when = { frame = 2 body = { colour = @colour.key_lit } foot = { width = 3 colour = @colour.lit } } }
 style = { name = "period_key" parent = "key_small" when = { frame = 1 body = { colour = @colour.key_lit } foot = { width = 3 colour = @colour.lit } } }
-style = { name = "kind_words" text = { as = @text.act size = 18 align = centre fit = shrink least = 10 lines = 1 codes = strip } hover = { text = { colour = @colour.white } } }
-style = { name = "period_words" text = { as = @text.key size = 13 spacing = 1.5 align = centre fit = shrink least = 8 lines = 1 codes = strip } hover = { text = { colour = @colour.white } } }
-style = { name = "chart_well" shape = { cut = { lower_right = 4 } } layers = { body = { kind = fill colour = @colour.slot } top = { kind = line side = top width = 1 colour = @colour.shade_groove } } }
-style = { name = "chart_line" layers = { body = { kind = fill colour = @colour.gleam_line } } }
+style = { name = "warfare_words" text = { as = @text.key align = centre fit = shrink least = 12 lines = 1 codes = strip } hover = { text = { colour = @colour.white } } }
+style = { name = "chart_well" shape = { cut = { lower_right = 4 } } layers = { body = { kind = fill colour = @colour.slot } top = { kind = line side = top width = @size.line colour = @colour.shade_groove } } }
+style = { name = "chart_line" layers = { body = { kind = fill colour = @colour.gleam_ring } } }
 style = { name = "compared_ring" shape = { round = 22 } layers = { body = { kind = fill colour = @colour.recess } edge = { kind = line side = all width = 1.5 colour = "alpha(@colour.lit, 0.7)" } } }
 style = {
 	name = "compared_sign"
@@ -239,103 +269,164 @@ style = {
 	when = { frame = 2 sign = { file = "gfx/openhoi/signs/order/less.png" } }
 	when = { frame = 3 sign = { file = "gfx/openhoi/signs/order/same.png" } }
 }
-style = {
-	name = "enemy_row"
-	shape = { cut = { lower_right = 7 } }
-	layers = {
-		body = { kind = fill colour = @colour.tile }
-		top  = { kind = line side = top width = 1 colour = @colour.gleam_top }
-		mark = { kind = bar side = left width = 3 inset = 0 ends = 4 colour = "alpha(@colour.lit, 0)" }
-	}
-	hover = { body = { colour = @colour.key_hover } }
-	checked = { body = { colour = @colour.key_lit } mark = { colour = @colour.lit } }
-	transition = @motion.state
-}
-style = { name = "enemy_name" text = { as = @text.nation size = 18 fit = shrink least = 11 lines = 1 codes = strip } hover = { text = { colour = @colour.white } } checked = { text = { colour = @colour.white } } transition = @motion.state }
+style = { name = "enemy_name" text = { as = @text.row colour = @colour.rest fit = shrink least = 13 lines = 1 codes = strip } hover = { text = { colour = @colour.white } } checked = { text = { colour = @colour.white } } transition = @motion.state }
+style = { name = "enemy_date" text = { as = @text.small fit = shrink least = 12 lines = 1 codes = strip } }
 style = { name = "enemy_tick" layers = { body = { kind = fill colour = @colour.slot } edge = { kind = line side = all width = 1 colour = @colour.gleam_lit } mark = { kind = bar side = left width = 8 inset = 3 ends = 3 colour = "alpha(@colour.lit, 0)" } } hover = { edge = { colour = @colour.gleam_tick } } checked = { mark = { colour = @colour.lit } } transition = @motion.state }
+style = { name = "line_colour" layers = { glow = { kind = fill colour = "[element:color_icon.colour|mix:slot:0.75]" } body = { kind = bar side = top width = 2 inset = 2 ends = 0 colour = "[element:color_icon.colour]" } } }
 
 template = {
-	name = "chart"
-	params = { lines_of }
-	stack = { style = chart_well  width = fill  height = fill
-		column = { width = fill  height = fill  pad = { 0 4 }  hit = none
-			spacer = { } rule = { style = chart_line width = fill height = 1 } spacer = { } rule = { style = chart_line width = fill height = 1 } spacer = { } rule = { style = chart_line width = fill height = 1 } spacer = { } }
-		icon = { name = "$lines_of$" as = lines thick = 2 glow = 6 flat = @colour.quiet width = fill height = fill margin = 8 }
-	}
-}
-template = {
-	name = "compared"
-	params = { sign }
-	column = { width = 44  height = fill  justify = centre
-		stack = { style = compared_ring  width = 44  height = 44
-			icon = { name = "$sign$" style = compared_sign width = fill height = fill } }
-	}
-}
-template = {
-	name = "swm_key"
-	params = { key style_of words wide }
+	name = "warfare_key"
+	params = { key style_of }
+	defaults = { wide = fill }
 	stack = { width = $wide$  height = @size.swm_key
 		button = { name = "$key$" style = $style_of$ width = fill height = fill }
-		text = { name = "$key$_title" draw = face style = $words$ states_of = "$key$" width = fill height = fill valign = centre hit = none }
+		text = { name = "$key$_title" draw = face style = warfare_words states_of = "$key$" width = fill height = fill valign = centre margin = { 0 8 } hit = none }
+	}
+}
+template = {
+	name = "warfare_kinds"
+	row = { gap = 6
+		use = { template = warfare_key key = tab_naval style_of = kind_key wide = @size.swm_kind }
+		use = { template = warfare_key key = tab_air style_of = kind_key wide = @size.swm_kind }
+		use = { template = warfare_key key = tab_land style_of = kind_key wide = @size.swm_kind }
+	}
+}
+template = {
+	name = "warfare_periods"
+	row = { gap = 6
+		use = { template = warfare_key key = duration_1 style_of = period_key wide = @size.swm_period }
+		use = { template = warfare_key key = duration_2 style_of = period_key wide = @size.swm_period }
+		use = { template = warfare_key key = duration_3 style_of = period_key wide = @size.swm_period }
+	}
+}
+template = {
+	name = "warfare_enemies"
+	params = { deep }
+	column = { width = @size.swm_enemies  height = $deep$
+		use = { template = section height = fill title = "OPENHOI_SWM_ENEMIES"
+			body = { column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
+				stack = { width = fill  height = fill
+					list = { name = "listbox_countries" draw = own width = fill height = fill gap = @size.row_gap border = 0 scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 5 } }
+					label = { text = "OPENHOI_SWM_NO_WARS" as = @text.body colour = @colour.dim width = fill margin = 4 lines = 2 fit = wrap hit = none when = { of = "listbox_countries" rows_over = 0 shown = no } }
+				}
+				row = { width = fill  gap = 6
+					button = { name = "select_all" style = key_small tooltip = "OPENHOI_SWM_ALL_TIP" width = fill height = @size.bice_key }
+					button = { name = "select_present" style = key_small tooltip = "OPENHOI_SWM_PRESENT_TIP" width = fill height = @size.bice_key }
+					button = { name = "select_none" style = key_small tooltip = "OPENHOI_SWM_NONE_TIP" width = fill height = @size.bice_key }
+				}
+			} }
+		}
+	}
+}
+template = {
+	name = "warfare_charts"
+	stack = { width = fill  height = fill
+		window = { name = "sub_naval" width = fill height = fill }
+		window = { name = "sub_air" width = fill height = fill over = yes }
+		window = { name = "sub_land" width = fill height = fill over = yes }
 	}
 }
 
 window = {
 	name = "swm_window"
 	prepare = at_load
-	place = { left = "(screen.right - min(@size.swm_w, screen.right - 60)) / 2" width = "min(@size.swm_w, screen.right - 60)" top = "@size.under_tabs + 4" bottom = "screen.bottom - 24" }
-	veil = { covers = screen dark = 0.6 blur = 14 press = "close_button" }
+	place = { left = "(screen.right - min(@size.swm_w, screen.right - 40)) / 2" width = "min(@size.swm_w, screen.right - 40)" top = "@size.led_top" bottom = "screen.bottom - 20" }
+	veil = { covers = screen dark = @number.veil blur = 14 press = "close_button" }
 	enter = sheet_in  leave = sheet_out
 	omit = { bg }
-	column = { style = sheet  width = fill  height = fill  pad = { 18 @size.sheet_pad @size.sheet_pad @size.sheet_pad }  gap = 10
-		use = { template = sheet_head kicker = "OPENHOI_SWM_KICKER"
-			title = { text = { name = "window_title" draw = face as = @text.page codes = strip width = fill fit = shrink least = 20 lines = 1 } }
-			keys = { button = { name = "close_button" style = key_close width = 40 height = 40 } }
-		}
-		row = { width = fill  height = fill  gap = @size.gap  align = stretch
-			column = { width = fill  height = fill  gap = @size.gap
-				row = { width = fill  gap = 28
-					column = { gap = 5
-						label = { text = "OPENHOI_SWM_KIND" as = @text.kicker size = 10 lines = 1 }
-						row = { gap = 8
-							use = { template = swm_key key = tab_naval style_of = kind_key words = kind_words wide = @size.swm_kind }
-							use = { template = swm_key key = tab_air style_of = kind_key words = kind_words wide = @size.swm_kind }
-							use = { template = swm_key key = tab_land style_of = kind_key words = kind_words wide = @size.swm_kind }
-						}
-					}
-					column = { width = fill  gap = 5
-						label = { text = "OPENHOI_SWM_PERIOD" as = @text.kicker size = 10 lines = 1 }
-						row = { width = fill  gap = 8
-							use = { template = swm_key key = duration_1 style_of = period_key words = period_words wide = fill }
-							use = { template = swm_key key = duration_2 style_of = period_key words = period_words wide = fill }
-							use = { template = swm_key key = duration_3 style_of = period_key words = period_words wide = fill }
-						}
-					}
-				}
-				stack = { width = fill  height = fill
-					window = { name = "sub_naval" width = fill height = fill }
-					window = { name = "sub_air" width = fill height = fill over = yes }
-					window = { name = "sub_land" width = fill height = fill over = yes }
-				}
+	column = { style = dialog_card  width = fill  height = fill  pad = { 12 @size.sheet_pad @size.sheet_pad @size.sheet_pad }
+		column = { block = warfare  width = fill  height = fill  gap = 10
+			row = { width = fill  height = 46  gap = 10  align = centre
+				text = { name = "window_title" draw = face as = @text.page codes = strip width = fill fit = shrink least = 20 lines = 1 }
+				button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 34 height = 34 }
 			}
-			column = { width = @size.swm_enemies  height = fill
-				use = { template = section height = fill index = "03" title = "OPENHOI_SWM_ENEMIES"
-					body = { column = { width = fill  height = fill  pad = 10  gap = 10
-						stack = { width = fill  height = fill
-							list = { name = "listbox_countries" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 5 } }
-							label = { text = "OPENHOI_SWM_NO_WARS" as = @text.kicker width = fill height = 100 align = centre hit = none when = { of = "listbox_countries" rows_over = 0 shown = no } }
-						}
-						row = { width = fill  gap = 8
-							button = { name = "select_all" style = key_small width = fill height = 38 }
-							button = { name = "select_present" style = key_small width = fill height = 38 }
-							button = { name = "select_none" style = key_small width = fill height = 38 }
-						}
-					} }
+			row = { width = fill  height = fill  gap = @size.gap  align = stretch
+				column = { width = fill  height = fill  gap = @size.gap
+					row = { width = fill  justify = between
+						use = { template = warfare_kinds }
+						use = { template = warfare_periods }
+					}
+					use = { template = warfare_charts }
 				}
+				use = { template = warfare_enemies deep = fill }
 			}
 		}
 	}
 }
+
+# Compact: what is asked for stands beside the title, the charts have the rest of the height.
+patch = {
+	window = "swm_window"
+	when = { density = compact }
+	replace = { block = warfare
+		column = { width = fill  height = fill  gap = 8
+			row = { width = fill  height = 40  gap = 14  align = centre
+				text = { name = "window_title" draw = face as = @text.page text = "OPENHOI_SWM_TITLE" codes = strip width = fill fit = shrink least = 20 lines = 1 }
+				use = { template = warfare_kinds }
+				use = { template = warfare_periods }
+				button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 32 height = 32 }
+			}
+			rule = { style = part_line sweep = yes width = fill height = 2 }
+			row = { width = fill  height = fill  gap = @size.gap  align = stretch
+				use = { template = warfare_charts }
+				use = { template = warfare_enemies deep = fill }
+			}
+		}
+	}
+}
+
+# A chart: what it is of and its greatest figure over it, its lines on three faint ones, how far back it goes under it, and what it comes to.
+template = {
+	name = "war_chart"
+	params = { lines_of }
+	column = { style = tile  width = fill  height = fill  pad = { 7 12 7 12 }  gap = 4
+		row = { width = fill  height = 24  gap = 8  align = centre
+			block = { name = head }
+			block = { name = most }
+		}
+		stack = { style = chart_well  width = fill  height = fill
+			column = { width = fill  height = fill  pad = { 0 4 }  hit = none
+				spacer = { } rule = { style = chart_line width = fill height = @size.line } spacer = { } rule = { style = chart_line width = fill height = @size.line } spacer = { } rule = { style = chart_line width = fill height = @size.line } spacer = { } }
+			icon = { name = "$lines_of$" as = lines thick = 2 glow = 6 flat = @colour.quiet width = fill height = fill margin = 8 }
+		}
+		row = { width = fill  height = 18  align = centre
+			label = { text = "[loc:OPENHOI_SWM_SINCE_[fact.duration]]" as = @text.small lines = 1 width = fill }
+			label = { text = "OPENHOI_SWM_TODAY" as = @text.small lines = 1 }
+		}
+		block = { name = foot }
+	}
+}
+template = { name = "chart_head" params = { of } text = { name = "$of$" draw = face as = @text.row codes = strip width = fill fit = shrink least = 13 lines = 1 } }
+template = { name = "chart_said" params = { words } label = { text = "$words$" as = @text.row width = fill fit = shrink least = 13 lines = 1 } }
+template = { name = "chart_most" params = { of } text = { name = "$of$" draw = face as = @text.small codes = strip align = right lines = 1 width = @size.swm_most } }
+template = { name = "chart_most_too" params = { of } label = { text = "[element:$of$.plain]" as = @text.small align = right lines = 1 width = @size.swm_most } }
+template = { name = "chart_total" params = { of } text = { name = "$of$" draw = face as = @text.stock size = @number.swm_total codes = strip width = fill height = @size.swm_foot fit = shrink least = 12 lines = 1 } }
+template = { name = "chart_words" params = { of } text = { name = "$of$" draw = face as = @text.small codes = theme width = fill height = 38 fit = shrink least = 12 lines = 2 } }
+
+template = {
+	name = "compared"
+	params = { sign same }
+	column = { width = 44  height = fill  justify = centre
+		stack = { style = compared_ring  width = 44  height = 44
+			icon = { name = "$sign$" style = compared_sign width = fill height = fill when = { frame = 3 tooltip = "$same$" } } }
+	}
+}
+
+# A band of charts under what they are of.
+template = {
+	name = "war_band"
+	column = { style = section  width = fill  height = fill
+		row = { width = fill  height = @size.head  pad = { 0 12 }  align = centre
+			block = { name = band_head } }
+		rule = { style = head_rule sweep = yes height = @size.line }
+		row = { width = fill  height = fill  pad = @size.row_pad  gap = 10  align = stretch
+			block = { name = band }
+		}
+	}
+}
+template = { name = "band_title" params = { of } text = { name = "$of$" draw = face as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 } }
+template = { name = "band_worded" params = { of words } text = { name = "$of$" draw = face text = "$words$" as = @text.section width = fill fit = shrink least = 13 lines = 1 } }
+template = { name = "chart_worded" params = { of words } text = { name = "$of$" draw = face text = "$words$" as = @text.row width = fill fit = shrink least = 13 lines = 1 } }
 
 window = {
 	name = "swm_window/sub_naval"
@@ -343,135 +434,50 @@ window = {
 	enter = { fade = { time = 0.22 ease = out_cubic } }
 	omit = { bg }
 	column = { width = fill  height = fill  gap = @size.gap
-		column = { style = section  width = fill  height = fill
-			row = { width = fill  height = @size.head  pad = { 0 12 }  gap = 10  align = centre
-				label = { text = "01" as = @text.index }
-				text = { name = "header_our" draw = face as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 }
-			}
-			rule = { style = head_rule sweep = yes }
-			row = { width = fill  height = fill  pad = 10  gap = 12  align = stretch
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						text = { name = "our_header_convoy" draw = face as = @text.nation size = 18 colour = @colour.white codes = strip width = fill fit = shrink least = 11 lines = 1 }
-						text = { name = "our_graph_ic_max" draw = face as = @text.kicker spacing = 0 codes = strip width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_our_convoy_ic" }
-					text = { name = "our_defender_avg_ic" draw = face as = @text.stock size = 16 codes = strip width = fill height = @size.swm_foot fit = shrink least = 10 lines = 1 }
-				}
-				use = { template = compared sign = comparator_our }
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						text = { name = "our_header_attacker" draw = face as = @text.nation size = 18 colour = @colour.white codes = strip width = fill fit = shrink least = 11 lines = 1 }
-						label = { text = "[element:our_graph_ic_max.plain]" as = @text.kicker spacing = 0 width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_our_enemy_ic" }
-					text = { name = "our_attacker_avg_ic" draw = face as = @text.stock size = 16 codes = strip width = fill height = @size.swm_foot fit = shrink least = 10 lines = 1 }
-				}
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						label = { text = "OPENHOI_SWM_CARGO_LOST" as = @text.nation size = 18 colour = @colour.white width = fill fit = shrink least = 11 lines = 1 }
-						text = { name = "our_cargo_max" draw = face as = @text.kicker spacing = 0 codes = strip width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_our_convoy_cargo" }
-					text = { name = "cargo_desc_our" draw = face as = @text.prose codes = strip width = fill height = 40 fit = shrink least = 11 lines = 2 }
-				}
+		use = { template = war_band
+			band_head = { use = { template = band_title of = header_our } }
+			band = {
+				use = { template = war_chart lines_of = "linechart_our_convoy_ic" head = { use = { template = chart_head of = our_header_convoy } } most = { use = { template = chart_most of = our_graph_ic_max } } foot = { use = { template = chart_total of = our_defender_avg_ic } } }
+				use = { template = compared sign = comparator_our same = "OPENHOI_SWM_SAME_IC" }
+				use = { template = war_chart lines_of = "linechart_our_enemy_ic" head = { use = { template = chart_head of = our_header_attacker } } most = { use = { template = chart_most_too of = our_graph_ic_max } } foot = { use = { template = chart_total of = our_attacker_avg_ic } } }
+				use = { template = war_chart lines_of = "linechart_our_convoy_cargo" head = { use = { template = chart_said words = "OPENHOI_SWM_CARGO_LOST" } } most = { use = { template = chart_most of = our_cargo_max } } foot = { use = { template = chart_words of = cargo_desc_our } } }
 			}
 		}
-		column = { style = section  width = fill  height = fill
-			row = { width = fill  height = @size.head  pad = { 0 12 }  gap = 10  align = centre
-				label = { text = "02" as = @text.index }
-				text = { name = "header_their" draw = face as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 }
-			}
-			rule = { style = head_rule sweep = yes }
-			row = { width = fill  height = fill  pad = 10  gap = 12  align = stretch
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						text = { name = "their_header_attacker" draw = face as = @text.nation size = 18 colour = @colour.white codes = strip width = fill fit = shrink least = 11 lines = 1 }
-						text = { name = "their_graph_ic_max" draw = face as = @text.kicker spacing = 0 codes = strip width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_their_enemy_ic" }
-					text = { name = "their_attacker_avg_ic" draw = face as = @text.stock size = 16 codes = strip width = fill height = @size.swm_foot fit = shrink least = 10 lines = 1 }
-				}
-				use = { template = compared sign = comparator_their }
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						text = { name = "their_header_convoy" draw = face as = @text.nation size = 18 colour = @colour.white codes = strip width = fill fit = shrink least = 11 lines = 1 }
-						label = { text = "[element:their_graph_ic_max.plain]" as = @text.kicker spacing = 0 width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_their_convoy_ic" }
-					text = { name = "their_defender_avg_ic" draw = face as = @text.stock size = 16 codes = strip width = fill height = @size.swm_foot fit = shrink least = 10 lines = 1 }
-				}
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						label = { text = "OPENHOI_SWM_CARGO_SUNK" as = @text.nation size = 18 colour = @colour.white width = fill fit = shrink least = 11 lines = 1 }
-						text = { name = "their_cargo_max" draw = face as = @text.kicker spacing = 0 codes = strip width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_their_convoy_cargo" }
-					text = { name = "cargo_desc_their" draw = face as = @text.prose codes = strip width = fill height = 40 fit = shrink least = 11 lines = 2 }
-				}
+		use = { template = war_band
+			band_head = { use = { template = band_title of = header_their } }
+			band = {
+				use = { template = war_chart lines_of = "linechart_their_enemy_ic" head = { use = { template = chart_head of = their_header_attacker } } most = { use = { template = chart_most of = their_graph_ic_max } } foot = { use = { template = chart_total of = their_attacker_avg_ic } } }
+				use = { template = compared sign = comparator_their same = "OPENHOI_SWM_SAME_IC" }
+				use = { template = war_chart lines_of = "linechart_their_convoy_ic" head = { use = { template = chart_head of = their_header_convoy } } most = { use = { template = chart_most_too of = their_graph_ic_max } } foot = { use = { template = chart_total of = their_defender_avg_ic } } }
+				use = { template = war_chart lines_of = "linechart_their_convoy_cargo" head = { use = { template = chart_said words = "OPENHOI_SWM_CARGO_SUNK" } } most = { use = { template = chart_most of = their_cargo_max } } foot = { use = { template = chart_words of = cargo_desc_their } } }
 			}
 		}
 	}
 }
 
+# In the air the bands are the two sides' raids: the damage done on the ground and the bombers it cost, of one side each.
 window = {
 	name = "swm_window/sub_air"
 	sample_width = 1030
 	enter = { fade = { time = 0.22 ease = out_cubic } }
 	omit = { bg }
 	column = { width = fill  height = fill  gap = @size.gap
-		column = { style = section  width = fill  height = fill
-			row = { width = fill  height = @size.head  pad = { 0 12 }  gap = 10  align = centre
-				label = { text = "01" as = @text.index }
-				text = { name = "header_our" draw = face as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 }
-			}
-			rule = { style = head_rule sweep = yes }
-			row = { width = fill  height = fill  pad = 10  gap = 12  align = stretch
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						text = { name = "our_province_title" draw = face as = @text.nation size = 18 colour = @colour.white codes = strip width = fill fit = shrink least = 11 lines = 1 }
-						text = { name = "our_graph_ic_max" draw = face as = @text.kicker spacing = 0 codes = strip width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_our_province" }
-					text = { name = "our_province_total_dam" draw = face as = @text.stock size = 16 codes = strip width = fill height = @size.swm_foot fit = shrink least = 10 lines = 1 }
-					text = { name = "our_province_desc" draw = face as = @text.prose size = 14 codes = strip width = fill height = 34 fit = shrink least = 10 lines = 2 }
-				}
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						text = { name = "our_bombers_title" draw = face as = @text.nation size = 18 colour = @colour.white codes = strip width = fill fit = shrink least = 11 lines = 1 }
-						label = { text = "[element:our_graph_ic_max.plain]" as = @text.kicker spacing = 0 width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_our_bombers" }
-					text = { name = "our_bombers_total_dam" draw = face as = @text.stock size = 16 codes = strip width = fill height = @size.swm_foot fit = shrink least = 10 lines = 1 }
-					text = { name = "our_bombers_desc" draw = face as = @text.prose size = 14 codes = strip width = fill height = 34 fit = shrink least = 10 lines = 2 }
-				}
+		use = { template = war_band
+			band_head = { use = { template = band_worded of = header_our words = "OPENHOI_SWM_THEIR_RAIDS" } }
+			band = {
+				use = { template = war_chart lines_of = "linechart_our_province" head = { use = { template = chart_worded of = our_province_title words = "OPENHOI_SWM_OUR_PROVINCES" } } most = { use = { template = chart_most of = our_graph_ic_max } }
+					foot = { use = { template = chart_total of = our_province_total_dam } use = { template = chart_words of = our_province_desc } } }
+				use = { template = war_chart lines_of = "linechart_our_bombers" head = { use = { template = chart_worded of = our_bombers_title words = "OPENHOI_SWM_THEIR_BOMBERS" } } most = { use = { template = chart_most_too of = our_graph_ic_max } }
+					foot = { use = { template = chart_total of = our_bombers_total_dam } use = { template = chart_words of = our_bombers_desc } } }
 			}
 		}
-		column = { style = section  width = fill  height = fill
-			row = { width = fill  height = @size.head  pad = { 0 12 }  gap = 10  align = centre
-				label = { text = "02" as = @text.index }
-				text = { name = "header_their" draw = face as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 }
-			}
-			rule = { style = head_rule sweep = yes }
-			row = { width = fill  height = fill  pad = 10  gap = 12  align = stretch
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						text = { name = "their_bombers_title" draw = face as = @text.nation size = 18 colour = @colour.white codes = strip width = fill fit = shrink least = 11 lines = 1 }
-						text = { name = "their_graph_ic_max" draw = face as = @text.kicker spacing = 0 codes = strip width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_their_bombers" }
-					text = { name = "their_bombers_total_dam" draw = face as = @text.stock size = 16 codes = strip width = fill height = @size.swm_foot fit = shrink least = 10 lines = 1 }
-					text = { name = "their_bombers_desc" draw = face as = @text.prose size = 14 codes = strip width = fill height = 34 fit = shrink least = 10 lines = 2 }
-				}
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						text = { name = "their_province_title" draw = face as = @text.nation size = 18 colour = @colour.white codes = strip width = fill fit = shrink least = 11 lines = 1 }
-						label = { text = "[element:their_graph_ic_max.plain]" as = @text.kicker spacing = 0 width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_their_province" }
-					text = { name = "their_province_total_dam" draw = face as = @text.stock size = 16 codes = strip width = fill height = @size.swm_foot fit = shrink least = 10 lines = 1 }
-					text = { name = "their_province_desc" draw = face as = @text.prose size = 14 codes = strip width = fill height = 34 fit = shrink least = 10 lines = 2 }
-				}
+		use = { template = war_band
+			band_head = { use = { template = band_worded of = header_their words = "OPENHOI_SWM_OUR_RAIDS" } }
+			band = {
+				use = { template = war_chart lines_of = "linechart_their_province" head = { use = { template = chart_worded of = their_province_title words = "OPENHOI_SWM_THEIR_PROVINCES" } } most = { use = { template = chart_most of = their_graph_ic_max } }
+					foot = { use = { template = chart_total of = their_province_total_dam } use = { template = chart_words of = their_province_desc } } }
+				use = { template = war_chart lines_of = "linechart_their_bombers" head = { use = { template = chart_worded of = their_bombers_title words = "OPENHOI_SWM_OUR_BOMBERS" } } most = { use = { template = chart_most_too of = their_graph_ic_max } }
+					foot = { use = { template = chart_total of = their_bombers_total_dam } use = { template = chart_words of = their_bombers_desc } } }
 			}
 		}
 	}
@@ -483,56 +489,20 @@ window = {
 	enter = { fade = { time = 0.22 ease = out_cubic } }
 	omit = { bg ic_title_them man_title_them }
 	column = { width = fill  height = fill  gap = @size.gap
-		column = { style = section  width = fill  height = fill
-			row = { width = fill  height = @size.head  pad = { 0 12 }  gap = 10  align = centre
-				label = { text = "01" as = @text.index }
-				text = { name = "ic_title_us" draw = face as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 }
-			}
-			rule = { style = head_rule sweep = yes }
-			row = { width = fill  height = fill  pad = 10  gap = 12  align = stretch
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						text = { name = "header_our" draw = face as = @text.nation size = 18 colour = @colour.white codes = strip width = fill fit = shrink least = 11 lines = 1 }
-						text = { name = "ic_loss_max_val" draw = face as = @text.kicker spacing = 0 codes = strip width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_ic_loss_to_us" }
-					text = { name = "ic_loss_avg_us" draw = face as = @text.stock size = 16 codes = strip width = fill height = @size.swm_foot fit = shrink least = 10 lines = 1 }
-				}
-				use = { template = compared sign = comparator_ic }
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						text = { name = "header_their" draw = face as = @text.nation size = 18 colour = @colour.white codes = strip width = fill fit = shrink least = 11 lines = 1 }
-						label = { text = "[element:ic_loss_max_val.plain]" as = @text.kicker spacing = 0 width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_ic_loss_to_them" }
-					text = { name = "ic_loss_avg_them" draw = face as = @text.stock size = 16 codes = strip width = fill height = @size.swm_foot fit = shrink least = 10 lines = 1 }
-				}
+		use = { template = war_band
+			band_head = { use = { template = band_title of = ic_title_us } }
+			band = {
+				use = { template = war_chart lines_of = "linechart_ic_loss_to_us" head = { use = { template = chart_head of = header_our } } most = { use = { template = chart_most of = ic_loss_max_val } } foot = { use = { template = chart_total of = ic_loss_avg_us } } }
+				use = { template = compared sign = comparator_ic same = "OPENHOI_SWM_SAME_IC" }
+				use = { template = war_chart lines_of = "linechart_ic_loss_to_them" head = { use = { template = chart_head of = header_their } } most = { use = { template = chart_most_too of = ic_loss_max_val } } foot = { use = { template = chart_total of = ic_loss_avg_them } } }
 			}
 		}
-		column = { style = section  width = fill  height = fill
-			row = { width = fill  height = @size.head  pad = { 0 12 }  gap = 10  align = centre
-				label = { text = "02" as = @text.index }
-				text = { name = "man_title_us" draw = face as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 }
-			}
-			rule = { style = head_rule sweep = yes }
-			row = { width = fill  height = fill  pad = 10  gap = 12  align = stretch
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						label = { text = "[element:header_our.plain]" as = @text.nation size = 18 colour = @colour.white width = fill fit = shrink least = 11 lines = 1 }
-						text = { name = "man_loss_max_val" draw = face as = @text.kicker spacing = 0 codes = strip width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_man_loss_to_us" }
-					text = { name = "man_loss_avg_us" draw = face as = @text.stock size = 16 codes = strip width = fill height = @size.swm_foot fit = shrink least = 10 lines = 1 }
-				}
-				use = { template = compared sign = comparator_man }
-				column = { style = tile  width = fill  height = fill  pad = { 8 12 6 12 }  gap = 5
-					row = { width = fill  height = 24  gap = 8  align = centre
-						label = { text = "[element:header_their.plain]" as = @text.nation size = 18 colour = @colour.white width = fill fit = shrink least = 11 lines = 1 }
-						label = { text = "[element:man_loss_max_val.plain]" as = @text.kicker spacing = 0 width = 116 align = right fit = shrink least = 8 lines = 1 }
-					}
-					use = { template = chart lines_of = "linechart_man_loss_to_them" }
-					text = { name = "man_loss_avg_them" draw = face as = @text.stock size = 16 codes = strip width = fill height = @size.swm_foot fit = shrink least = 10 lines = 1 }
-				}
+		use = { template = war_band
+			band_head = { use = { template = band_title of = man_title_us } }
+			band = {
+				use = { template = war_chart lines_of = "linechart_man_loss_to_us" head = { use = { template = chart_said words = "[element:header_our.plain]" } } most = { use = { template = chart_most of = man_loss_max_val } } foot = { use = { template = chart_total of = man_loss_avg_us } } }
+				use = { template = compared sign = comparator_man same = "OPENHOI_SWM_SAME_MEN" }
+				use = { template = war_chart lines_of = "linechart_man_loss_to_them" head = { use = { template = chart_said words = "[element:header_their.plain]" } } most = { use = { template = chart_most_too of = man_loss_max_val } } foot = { use = { template = chart_total of = man_loss_avg_them } } }
 			}
 		}
 	}
@@ -542,25 +512,23 @@ window = {
 	name = "swm_list_entry"
 	sample_width = 322
 	height = @size.row_enemy
-	stack = { width = fill  height = fill  pad = { 0 0 4 0 }
+	stack = { width = fill  height = fill
 		# One of the two is there: an enemy of now, or one the war is over with.
-		checkbox = { name = "background_button_present" style = enemy_row width = fill height = fill }
-		checkbox = { name = "background_button_past" style = enemy_row width = fill height = fill over = yes }
-		row = { width = fill  height = fill  pad = { 0 12 0 14 }  gap = 12  align = centre  hit = none
-			stack = { style = flag_mount  width = 42  height = 28  hit = none
-				icon = { name = "country_flag" as = flag width = fill height = fill hit = none } }
-			column = { width = fill  gap = 2
-				text = { name = "country" draw = face style = enemy_name states_of = "background_button_present" width = fill hit = none when = { shows = "background_button_past" states_of = "background_button_past" colour = @colour.dim } }
-				row = { gap = 10
-					text = { name = "date_begin" draw = face as = @text.kicker size = 10 spacing = "min(@number.head_spacing, 0.5)" codes = strip fit = shrink least = 7 lines = 1 hit = none }
-					text = { name = "date_end" draw = face as = @text.kicker size = 10 spacing = "min(@number.head_spacing, 0.5)" codes = strip fit = shrink least = 7 lines = 1 hit = none }
+		checkbox = { name = "background_button_present" style = row_tick tooltip = "OPENHOI_SWM_TICK_TIP" width = fill height = fill }
+		checkbox = { name = "background_button_past" style = row_tick tooltip = "OPENHOI_SWM_TICK_TIP" width = fill height = fill over = yes }
+		row = { width = fill  height = fill  pad = { 0 @size.row_pad 0 12 }  gap = 11  align = centre  hit = none
+			rule = { style = enemy_tick states_of = "background_button_present" width = 14 height = 14 hit = none when = { shows = "background_button_past" states_of = "background_button_past" } }
+			icon = { name = "country_flag" as = flag width = 42 height = 28 hit = none }
+			column = { width = fill  gap = 1
+				row = { width = fill  gap = 8  align = centre
+					text = { name = "country" draw = face style = enemy_name states_of = "background_button_present" width = fill hit = none when = { shows = "background_button_past" states_of = "background_button_past" colour = @colour.dim } }
+					icon = { name = "color_icon" style = line_colour tooltip = "OPENHOI_SWM_LINE_TIP" width = 34 height = 6 hit = none }
 				}
-			}
-			column = { gap = 7  align = centre
-				icon = { name = "color_icon" style = line_colour width = 26 height = 6 hit = none }
-				rule = { style = enemy_tick states_of = "background_button_present" width = 14 height = 14 hit = none when = { shows = "background_button_past" states_of = "background_button_past" } }
+				row = { width = fill  gap = 10
+					text = { name = "date_begin" draw = face style = enemy_date hit = none }
+					text = { name = "date_end" draw = face style = enemy_date hit = none }
+				}
 			}
 		}
 	}
 }
-style = { name = "line_colour" layers = { glow = { kind = fill colour = "[element:color_icon.colour|mix:slot:0.75]" } body = { kind = bar side = top width = 2 inset = 2 ends = 0 colour = "[element:color_icon.colour]" } } }
