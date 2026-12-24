@@ -1,0 +1,68 @@
+# OpenHOI3 only: what the unit panel, the brigades' cards, the leaders' window and the list of headquarters have besides the original's.
+# openhoi_unit_stances is a row of the unit panel's list that holds the three stances of a headquarters under an AI
+# (sup_unit_stance, interface/single_unitpanel.gui) side by side, where without it each is a row of its own; they are put at its place
+# openhoi_stances. Laid out by interface/openhoi/ui/units.ui (OpenHOI3's docs/mechanics/unitpanel.md, section 9).
+# openhoi_card_search is put into a brigade's card (brigade_view): the figures whose names hold what is typed are kept alone
+# (docs/mechanics/brigadecard.md, section 7; ui/cards.ui). openhoi_attachment_search is put into the list of headquarters
+# (attachment_selection_panel): a box for a name or a province, and the keys that put the list in order (docs/mechanics/attaching.md,
+# section 2; ui/aims.ui). openhoi_trait_filter_keys is put into the leaders' filter of traits (leader_trait_filters): a key that ticks every
+# trait, one that unticks them all, and a box to find one in (docs/mechanics/leaders.md, section 12; ui/leaders.ui).
+guiTypes = {
+	positionType = { name = "openhoi_stances" position = { x = 0 y = 0 } }
+	windowType = {
+		name = "openhoi_unit_stances"
+		backGround = ""
+		position = { x = 0 y = 0 }
+		size = { x = 454 y = 48 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+	}
+	windowType = {
+		name = "openhoi_card_search"
+		backGround = ""
+		position = { x = 0 y = 0 }
+		size = { x = 400 y = 30 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+		editBoxType = { name = "search_text" position = { x = 0 y = 0 } font = "bi_fx_m" borderSize = { x = 4 y = 3 } size = { x = 400 y = 22 } text = "" orientation = "UPPER_LEFT" }
+	}
+	windowType = {
+		name = "openhoi_attachment_search"
+		backGround = ""
+		position = { x = 0 y = 0 }
+		size = { x = 400 y = 30 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+		editBoxType = { name = "search_text" position = { x = 0 y = 0 } font = "bi_fx_m" borderSize = { x = 4 y = 3 } size = { x = 400 y = 22 } text = "" orientation = "UPPER_LEFT" }
+		guiButtonType = { name = "by_distance" position = { x = 0 y = 0 } built_in = { style = button size = { x = 90 y = 24 } } buttonText = "OPENHOI_AIM_NEAREST" buttonFont = "Arial12_bold" }
+		guiButtonType = { name = "by_name" position = { x = 100 y = 0 } built_in = { style = button size = { x = 90 y = 24 } } buttonText = "OPENHOI_AIM_NAME" buttonFont = "Arial12_bold" }
+		guiButtonType = { name = "by_rank" position = { x = 200 y = 0 } built_in = { style = button size = { x = 90 y = 24 } } buttonText = "OPENHOI_AIM_RANK" buttonFont = "Arial12_bold" }
+	}
+	windowType = {
+		name = "openhoi_trait_filter_keys"
+		backGround = ""
+		position = { x = 0 y = 0 }
+		size = { x = 400 y = 30 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+		editBoxType = { name = "search_text" position = { x = 0 y = 0 } font = "bi_fx_m" borderSize = { x = 4 y = 3 } size = { x = 400 y = 22 } text = "" orientation = "UPPER_LEFT" }
+		guiButtonType = { name = "all_on" position = { x = 0 y = 0 } built_in = { style = button size = { x = 90 y = 24 } } buttonText = "OPENHOI_LD_ALL_ON" buttonFont = "Arial12_bold" }
+		guiButtonType = { name = "all_off" position = { x = 100 y = 0 } built_in = { style = button size = { x = 90 y = 24 } } buttonText = "OPENHOI_LD_ALL_OFF" buttonFont = "Arial12_bold" }
+	}
+}
