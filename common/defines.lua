@@ -432,6 +432,13 @@ weather = {
 	-- OpenHOI3's enhanced engine alone: the cloud land may hold away from a front before any of it rains. Without it
 	-- all of it rains at once, so land is only cloudy while it rains.
 	OPENHOI_LAND_RAIN_BAR 				= 0.9,
+	OPENHOI_LAND_LEAST_WARMTH = 3, -- OpenHOI3: frozen land gathers moisture as if at 3 degrees, so it clouds and snows
+	OPENHOI_CLIMATE_BLEND = 100, -- OpenHOI3: climates' temperatures blended over about 450 km, so they meet in a slope
+	OPENHOI_MUD_DRYING_PER_DEGREE = 0.002, -- OpenHOI3: mud dries 0.002 an hour faster for each degree over 15, so roadless land is not muddy all year
+	OPENHOI_THAW_MUD_ABOVE = 0, -- OpenHOI3: frozen ground turns to mud only as it thaws above 0, not from -5 as in the original
+	OPENHOI_MUD_RAIN_GAIN_CAP = 0.02, -- OpenHOI3: an hour of heavy rain makes at most 0.02 of mud, so a mild wet winter is not a muddy one
+	OPENHOI_MUD_DRYING_COOL = 0.002, -- OpenHOI3: mud dries 0.002 an hour faster between 0 and 15 degrees
+	OPENHOI_FROZEN_GROUND_AT = 0.5, -- OpenHOI3: mud slows armies until the ground is half frozen, not at the first frost
 	WEATHERMOVEMENTDELAY 				= 2,
 	LOWPRESSUREBASE 					= 100,
 	LOWPRESSUREOFFSET 					= 100,
