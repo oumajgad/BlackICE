@@ -25,6 +25,7 @@ theme = {
 			panel = "#38421FF9"  well = "#2C2112E6"  slot = "#1C140AF5"
 			away = "#B9DDF2"
 			# The factions, by their symbol's frame: the Comintern, the Axis, the Allies; any other.
+			faction_1 = "#E0533A"  faction_2 = "#D9B25E"  faction_3 = "#86AEE6"  faction_other = "#A9A98A"
 			event = "#E6DAB4"  event_under = "#D6C89CFC"  event_fog = "#E6DAB4"  text_well = "#F3EBCF"  option = "#46512C"
 			unseen = "#8A8B66"     # what a colour too dark for a well is lightened towards
 			tile = "#414B28F2"     # a card on a page's well
@@ -32,6 +33,8 @@ theme = {
 			row = "#414B28"  row_lit = "#4E4B19"  row_chosen = "#5D4D10"  row_off = "#343C20"
 			# A unit's kind, by the frame its pictures have: a division, a corps, an army, an army group, a theatre, a fleet, an air unit.
 			kind_1 = "#C2D270"  kind_2 = "#A9C0DA"  kind_3 = "#F0B95A"  kind_4 = "#F58F52"  kind_5 = "#C9A2EE"  kind_6 = "#8AB4F5"  kind_7 = "#74D8E8"
+			# A battle's two sides, orange and a green cooler than what is good, and their shares of its bar; how it goes for the player, on the map: grass, yellow, vermilion.
+			attacker = "#F0903C"  defender = "#74C06A"  combat_theirs = "#D86F28"  combat_ours = "#5C9C50"  battle_good = "#A8E05A"  battle_even = "#FFCF33"  battle_bad = "#FF5F3C"
 			# The slices of a pie of the statistics, in turn.
 			page = "#38421F"     # a whole page: nothing under it shows through
 			# The screens' tabs, each its own hue: olive, copper, rose, steel, violet, sand; a speed set while the clock stands.
@@ -67,18 +70,18 @@ theme = {
 			lobby_tab_open = "#271D10F2"  lobby_play = "#4E4619FC"  lobby_play_lit = "#5B5520FD"  lobby_play_off = "#3A4422FA"
 			lobby_play_set = "#6A5C18"  lobby_word_off = "#2A2011F7"  lobby_major = "#3C4624F7"  lobby_major_well = "#231A0DF2"  lobby_major_lit = "#544D1CFA"
 			lobby_major_chosen = "#524A1BFA"  staff = "#5E693E"  lobby_shade = "#231A0D80"  menu_iron = "#3F4A29"
-			menu_inset = "#33280F"  menu_corner = "#FFCF33"  menu_edge = "#33371B"  menu_lip = "#D9A827"  continue_words = "#FFFBE6"  marker_plate = "#404A27F0"  marker_edge = "#B8A86E"
-			marker_none = "#646E41"  marker_words = "#EFE8C8"  mp_well = "#231A0DD1"
+			menu_inset = "#33280F"  menu_corner = "#FFCF33"  menu_edge = "#33371B"  menu_lip = "#D9A827"  continue_words = "#FFFBE6"  marker_plate = "#1C140AF5"  marker_edge = "#D2BF7E"
+			marker_none = "#646E41"  marker_words = "#FFFBE6"  mp_well = "#231A0DD1"
 			oob_row_off = "#323319D9"  apply_foot = "#0E0A0459"
 			menu_apply_lit = "#8A721A"  apply_foot_lit = "#0E0A0466"  menu_apply_off = "#3A4226F7"
 			switch_row_lit = "#524A1BCC"  chip = "#434E2E"  lock = "#B7B48C"  slider_thumb_lit = "#EAD998"  cancel_lit = "#FF7A58"
 			row_words_lit = "#FFFBE6"  occupier_lit = "#FFB59A"
 			level_built = "#B9E760"  level_building = "#FFC24A"  level_damaged = "#A9A98A"  under_strip = "#4B4318F7"
 			tech_card = "#434D29FA"
-			tech_card_done = "#404A27F7"  tech_card_locked = "#2D2514F2"  tech_card_locked_mark = "#6E7848"  tech_known_words = "#F2EBCD"
+			tech_card_done = "#404A27F7"  tech_card_locked = "#2D2514F2"  tech_card_locked_mark = "#9A9C70"  tech_known_words = "#F2EBCD"
 			tech_done_bar = "#EBE4C399"  oob_tab_lit = "#59531FFA"
 			# Technology: the panel under its branches, a sign's plate, a group of the tree; what a card's colour says; the branches' hues.
-			tech_ground = "#323319"  tech_plate = "#5B663B"  tech_group = "#404A27"  tech_open = @colour.warn  tech_queue = "#8FCBF5"  tech_done = @colour.good
+			tech_ground = "#2C2112"  tree_line = "#9A9C70"  tech_plate = "#5B663B"  tech_group = "#404A27"  tech_open = @colour.warn  tech_queue = "#8FCBF5"  tech_done = @colour.good
 			# The colours of the shaders of interface/openhoi/ui/shaders/, given them where their materials are declared.
 			triangle_ground = "#2F2A16D9"  smoke_glow = "#7A5A14"  ember = "#FFEBBE"  ember_dying = "#C2A56C"  running_light = "#FFD75C"  searchlight = "#FFF0C8"
 			lamp = "#FFCF33"  lamp_line = "#D9A827"  gear_lit = "#FFCF33"  menu_sign = "#E6D8A2"  veil_warm = "#5A4210"
@@ -96,6 +99,7 @@ theme = {
 			tab = { size = 21 spacing = 0.2 }
 			event_title = { size = 27 spacing = 0.6 leading = 32 }
 		}
+		size = { band_in = 8 }     # a head's words stand in from their band's end
 		number = { opt_title = 58 }     # the stencil is wider than black_ice's: MULTI PLAYER whole on its slab
 		motion = { state = { approach = 16 } }     # a switch's snap, a little quicker than black_ice's glow
 	}
@@ -106,7 +110,7 @@ theme = {
 	ground = {
 		name = khaki
 		tokens = { colour = {
-			rest = "#262010" white = "#0F0B03" caption = "#3B3319" dim = "#463D20" off = "#2A2814" lit = "#8E1804" good = "#24500B" bad = "#8E1804" warn = "#694100"
+			rest = "#262010" white = "#0F0B03" caption = "#3B3319" dim = "#463D20" off = "#2A2814" lit = "#4A3206" away = "#1B4662" good = "#24500B" bad = "#8E1804" warn = "#694100"
 			key = @colour.khaki  key_hover = @colour.khaki_lit  key_lit = @colour.yellow  key_lit_hover = @colour.yellow_lit  key_off = @colour.khaki_off  key_dead = @colour.khaki_off  key_iron = @colour.khaki
 			hud_key = @colour.khaki  clock_key = @colour.khaki  clock_key_lit = @colour.khaki_lit  deck_lit = @colour.khaki_lit  option = @colour.khaki  option_lit = @colour.khaki_lit
 			order = @colour.yellow  order_lit = @colour.yellow_lit  order_given = @colour.yellow_given  key_order = @colour.yellow  key_order_lit = @colour.yellow_lit  accent = @colour.yellow
@@ -118,7 +122,7 @@ theme = {
 	ground = {
 		name = mustard
 		tokens = {
-			colour = { rest = "#241B06" white = "#140E02" caption = "#33280A" dim = "#3D310E" off = "#5A4917" lit = "#140E02" good = "#1C3D06" bad = "#6E1203" warn = "#462B00" }
+			colour = { rest = "#241B06" white = "#140E02" caption = "#33280A" dim = "#3D310E" off = "#5A4917" lit = "#140E02" away = "#123A54" good = "#1C3D06" bad = "#6E1203" warn = "#462B00" }
 			text = { section = { colour = @colour.rest } }
 		}
 	}
@@ -146,6 +150,8 @@ theme = {
 	# A part's head: a band of mustard paint, its title in dark stencil on it; no line under it.
 	style = { name = "section_head" parent = "section_head" ground = mustard layers = { body = { kind = fill material = mil_paint colour = @colour.head_paint } } }
 	style = { name = "head_rule" parent = "head_rule" layers = { body = { colour = @colour.clear } } }
+	# A small head within a part has no band: its words in yellow, or in the hue of what it heads.
+	style = { name = "switch" parent = "switch" ground = none }
 
 	# ---- rows and tiles ----------------------------------------------------------------------------------------------
 	style = { name = "row_still" parent = "row_still" ground = none layers = { body = { material = mil_steel tooth = 0.7 uneven = 0.6 lip = 1.2 } } }
@@ -191,6 +197,21 @@ theme = {
 		hover = { top = { colour = @colour.gleam_flag } foot = { colour = @colour.foot } }
 	}
 
+	style = { name = "key_order" parent = "key_order" layers = { body = { material = mil_steel lip = 2.2 fall = 0.28 uneven = 0.5 } foot = { colour = @colour.foot } light = { kind = none } } }
+	style = { name = "key_research" parent = "key_research" layers = { body = { colour = @colour.yellow } foot = { colour = @colour.foot } } hover = { body = { colour = @colour.yellow_lit } } }
+
+	# ---- the pages' own parts ----------------------------------------------------------------------------------------------
+	# Technology: its cards lie on canvas, the light of their branch on it; a group of a tree is a plate of steel under its band.
+	style = { name = "branch_panel" parent = "branch_panel" layers = { body = { material = mil_canvas } } }
+	style = { name = "tree_panel" parent = "tree_panel" layers = { body = { material = mil_steel tooth = 0.7 uneven = 0.6 lip = 1.6 } mark = { kind = none } edge = { kind = none } } }
+	style = { name = "skill_ground" parent = "skill_ground" layers = { body = { material = mil_steel tooth = 0.7 uneven = 0.6 lip = 1.2 } } }
+	style = { name = "folder_plate" parent = "folder_plate" layers = { body = { material = mil_steel tooth = 0.8 uneven = 0.5 lip = 1.6 fall = 0.22 } } }
+	style = { name = "folder_card" parent = "folder_card" layers = { shade = { gradient = { from = "alpha(@colour.night, 0.88)" to = "alpha(@colour.night, 0.10)" angle = 0 } } }
+		hover = { shade = { gradient = { from = "alpha(@colour.night, 0.80)" to = "alpha(@colour.night, 0)" angle = 0 } } } }
+	# Agents at work here, a law in force: words on brass or on yellow.
+	style = { name = "alarm" parent = "alarm" text = { colour = @colour.ink } }
+	style = { name = "in_force" parent = "in_force" ground = none }
+
 	# ---- a slider: a dark slot, yellow paint in it, a khaki thumb ----------------------------------------------------------
 	style = { name = "slider_thumb" parent = "slider_thumb" layers = { body = { colour = @colour.khaki } top = { colour = @colour.gleam_flag } mark = { colour = @colour.ink } } }
 
@@ -223,6 +244,26 @@ theme = {
 
 	# ---- a tooltip: a small plate of the same olive, a line of yellow paint over it -----------------------------------------
 	style = { name = "tooltip" parent = "tooltip" layers = { body = { material = mil_steel fall = 0.08 lip = 1.2 hairline = @colour.tooltip_line } tick = { width = 3 length = 100% } } }
+
+	# ==== THE WINDOWS OVER THE MAP (units, battles, a province, statistics, the desk, what is said) ============================================
+	# What a list lies on is canvas; its head, over the whole breadth of it, a band.
+	style = { name = "list_ground" parent = "list_ground" ground = none layers = { body = { kind = fill material = mil_canvas colour = @colour.well } } }
+	style = { name = "list_head" parent = "list_head" ground = mustard layers = { body = { material = mil_paint colour = @colour.head_paint } } hover = { body = { colour = @colour.yellow } } }
+	style = { name = "side_card" parent = "side_card" layers = { body = { material = mil_steel lip = 2.4 } top = { kind = none } } }
+	# Promote and demote, a pair on every row: olive with a coloured sign, or the list has a wall of khaki down its side.
+	style = { name = "key_up" parent = "key_up" ground = none layers = { body = { material = mil_steel colour = @colour.key lip = 1.2 fall = 0.2 } top = { colour = @colour.gleam_edge } }
+		hover = { body = { colour = @colour.key_hover } top = { colour = @colour.gleam_bright } } disabled = { body = { colour = @colour.key_off } } }
+	style = { name = "key_down" parent = "key_down" ground = none layers = { body = { material = mil_steel colour = @colour.key lip = 1.2 fall = 0.2 } top = { colour = @colour.gleam_edge } }
+		hover = { body = { colour = @colour.key_hover } top = { colour = @colour.gleam_bright } } disabled = { body = { colour = @colour.key_off } } }
+	# A battle on the map: a dark plate in a khaki frame, told from every colour a map can have; its light stronger than on black_ice's.
+	style = {
+		name = "battle_plate"
+		parent = "battle_plate"
+		layers = { glow = { reach = 13 colour = "alpha(@colour.battle_even, 0.5)" } edge = { width = 1.5 } }
+		when = { data = "good" glow = { colour = "alpha(@colour.battle_good, 0.5)" } light = { colour = @colour.battle_good } }
+		when = { data = "bad" glow = { colour = "alpha(@colour.battle_bad, 0.5)" } light = { colour = @colour.battle_bad } }
+	}
+	# ==== end of the windows over the map ====================================================================================================
 
 	# ==== THE FRONT END (the main menu, the options, the lobby, the loading and the end screen) ==============================================
 	# Its scene - the tank on its dusty hillside by day - and its loading pictures are the blocks `theme = military` of ../frontend.txt.
@@ -264,10 +305,17 @@ theme = {
 	material = {
 		name = "bi_war_smoke"
 		shader = "interface/openhoi/ui/shaders/mil_smoke.shade"
-		params = { photo = "gfx/loadingscreens/openhoi_military/load_02_column.jpg" glow = @colour.accent smoke = @colour.thumb }
+		params = { photo = "gfx/loadingscreens/openhoi_military/load_02_column.jpg" glow = @colour.accent smoke = @colour.thumb dark = 0.36 }
 		fallback = @colour.night
 	}
-	style = { name = "end_result" parent = "end_result" ground = paper pad = { 12 40 10 40 } layers = { paper = { kind = fill material = mil_paper colour = @colour.event } strike = { width = 3 colour = @colour.head_paint } } }
+	ground = {     # the citation: printed in ink from its heading to its last line, nothing of it in red
+		name = citation
+		tokens = {
+			colour = { rest = "#2E2714" white = "#1E180A" caption = "#4E4427" dim = "#5E5231" lit = "#241C0A" }
+			font = { stencil = { file = "gfx/fonts/mil_slab.ttf" } }
+		}
+	}
+	style = { name = "end_result" parent = "end_result" ground = citation pad = { 12 40 10 40 } layers = { paper = { kind = fill material = mil_paper colour = @colour.event } strike = { width = 3 colour = @colour.head_paint } } }
 	style = { name = "end_column" parent = "end_column" layers = { body = { material = mil_steel lamp = 0.7 worn = 0.5 lip = 3 } mark = { kind = none } top = { kind = none } } }
 	style = { name = "end_exit" parent = "end_exit" ground = khaki layers = { body = { material = mil_steel lip = 2.4 fall = 0.28 uneven = 0.6 worn = 0.35 } } }
 	# ==== end of the front end ===============================================================================================================
