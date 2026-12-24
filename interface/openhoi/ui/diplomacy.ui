@@ -341,13 +341,13 @@ window = {
 			text = { name = "threat" col = threat draw = face as = @text.small_figure width = fill align = centre lines = 1 codes = strip hit = none
 				colour = "[element:threat.plain|ramp:threat]" }
 			row = { col = stocks  gap = 2
-				icon = { name = "icon_energy" tooltip = "OPENHOI_DIP_STOCK_ENERGY" draw = own fit = contain width = 14 height = 14 over = yes }
-				icon = { name = "icon_metal" tooltip = "OPENHOI_DIP_STOCK_METAL" draw = own fit = contain width = 14 height = 14 over = yes }
-				icon = { name = "icon_raremet" tooltip = "OPENHOI_DIP_STOCK_RAREMET" draw = own fit = contain width = 14 height = 14 over = yes }
-				icon = { name = "icon_oil" tooltip = "OPENHOI_DIP_STOCK_OIL" draw = own fit = contain width = 14 height = 14 over = yes }
-				icon = { name = "icon_supplies" tooltip = "OPENHOI_DIP_STOCK_SUPPLIES" draw = own fit = contain width = 14 height = 14 over = yes }
-				icon = { name = "icon_fuel" tooltip = "OPENHOI_DIP_STOCK_FUEL" draw = own fit = contain width = 14 height = 14 over = yes }
-				icon = { name = "icon_money" tooltip = "OPENHOI_DIP_STOCK_MONEY" draw = own fit = contain width = 14 height = 14 over = yes }
+				icon = { name = "icon_energy" draw = own fit = contain width = 14 height = 14 over = yes }
+				icon = { name = "icon_metal" draw = own fit = contain width = 14 height = 14 over = yes }
+				icon = { name = "icon_raremet" draw = own fit = contain width = 14 height = 14 over = yes }
+				icon = { name = "icon_oil" draw = own fit = contain width = 14 height = 14 over = yes }
+				icon = { name = "icon_supplies" draw = own fit = contain width = 14 height = 14 over = yes }
+				icon = { name = "icon_fuel" draw = own fit = contain width = 14 height = 14 over = yes }
+				icon = { name = "icon_money" draw = own fit = contain width = 14 height = 14 over = yes }
 			}
 		}
 	}
@@ -441,6 +441,8 @@ window = {
 			use = { template = dossier_tab button = "toggle_diploview_button_goals" words = "OPENHOI_DIP_TAB_GOALS" tip = "OPENHOI_DIP_TAB_GOALS_TIP" }
 		}
 		stack = { width = fill  height = @size.dossier
+			label = { text = "OPENHOI_DIP_NONE" as = @text.body colour = @colour.dim lines = 1
+				when = { not = { of = "diplostatus_list" state = empty } shown = no } when = { not = { of = "toggle_diploview_button_country" state = chosen } shown = no } }
 			list = { name = "diplostatus_list" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0
 				rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
 			window = { name = "relation_list_window" over = yes width = fill height = fill }
@@ -505,11 +507,12 @@ patch = {
 			use = { template = nation_figures relation = "OPENHOI_DIP_RELATION" us = "OPENHOI_DIP_THREAT_US_S" them = "OPENHOI_DIP_THREAT_THEM_S" neutrality = "OPENHOI_DIP_NEUTRALITY_S" highest = "OPENHOI_DIP_HIGHEST_S"
 				fifth = {
 					stack = { style = tile  width = fill  height = @size.tile
-						text = { name = "label_our_neutrality" draw = face text = "OPENHOI_DIP_UNITY" as = @text.kicker width = fill height = fill margin = { 5 8 0 8 } valign = top fit = shrink least = 12 lines = 1 tooltip = "OPENHOI_DIP_UNITY_TIP" }
-						column = { width = fill  height = fill  pad = { 5 8 6 8 }  justify = end  gap = 1  hit = none
-							label = { text = "[fact.unity]" as = @text.tile width = fill lines = 1 hit = none }
+						column = { width = fill  height = fill  pad = { 5 8 6 8 }  gap = 1  hit = none
+							label = { text = "OPENHOI_DIP_UNITY" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 hit = none }
+							label = { text = "[fact.unity]" as = @text.tile width = fill height = fill valign = centre lines = 1 hit = none }
 							meter = { width = fill height = 3 value = "[fact.unity|range:0:100]" colours = { @colour.good @colour.faint } hit = none }
 						}
+						text = { name = "label_our_neutrality" draw = face text = "" as = @text.kicker width = fill height = fill over = yes tooltip = "OPENHOI_DIP_UNITY_TIP" }
 					}
 				}
 			}
