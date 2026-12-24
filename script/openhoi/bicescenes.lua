@@ -169,6 +169,48 @@ end
 -- The focuses in the order every page lists them.
 Bice.FocusOrder = { 'ground_forces', 'air_force', 'navy', 'economy', 'science', 'health_and_education', 'natural_resources' }
 
+-- A figure the mod's data has written, with its sign and no noughts at its end: "10.00%" as "+10%".
+function Bice.Gain(text)
+	local number, unit = string.match(tostring(text), '^%s*(%-?%d+%.?%d*)(.*)$')
+	if number == nil then
+		return tostring(text)
+	end
+	if string.find(number, '.', 1, true) ~= nil then
+		number = string.gsub(string.gsub(number, '0+$', ''), '%.$', '')
+	end
+	return ((tonumber(number) or 0) > 0 and '+' or '') .. number .. unit
+end
+
+-- The effects that are better the lower they are; of every other, more is better.
+local LESS_IS_BETTER = { 'build_speed$', '_consumption$', 'consumer_goods_demand$', 'dissent', 'revolt_risk', '^threat_impact$', 'reserves_penalty', 'recruitment_time$', '_cost$' }
+
+-- Whether an effect of a modifier is to the country's good (1), its harm (-1), or neither (0), by the modifier's own key.
+function Bice.Worth(key, value)
+	local number = tonumber((string.match(tostring(value), '%-?%d+%.?%d*')))
+	if number == nil or number == 0 then
+		return 0
+	end
+	for _, pattern in ipairs(LESS_IS_BETTER) do
+		if string.find(tostring(key), pattern) ~= nil then
+			return number < 0 and 1 or -1
+		end
+	end
+	return number > 0 and 1 or -1
+end
+
+-- What a focus gives at a tier: rows of { label, value, worth }, the figure with its sign. Nothing where the mod's data is not there.
+function Bice.FocusGives(key, tier)
+	if BiceData == nil or BiceData.NatFocus == nil or type(BiceData.NatFocus.EffectsAt) ~= 'function' then
+		return {}
+	end
+	local ok, effects = pcall(BiceData.NatFocus.EffectsAt, key, tier)
+	local rows = {}
+	for _, effect in ipairs(ok and type(effects) == 'table' and effects or {}) do
+		rows[#rows + 1] = { label = tostring(effect.label), value = Bice.Gain(effect.value), worth = Bice.Worth(effect.key, effect.value) }
+	end
+	return rows
+end
+
 -- A list of rows that have a key, put in the focuses' order.
 function Bice.InFocusOrder(rows)
 	local byKey, sorted = {}, {}

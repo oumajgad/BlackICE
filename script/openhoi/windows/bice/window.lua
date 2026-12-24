@@ -7,79 +7,144 @@ local Bice = require('openhoi/bicescenes')
 
 -- ---- the help ------------------------------------------------------------------------------------------------------------
 
--- The national focus table: each focus with what its three tiers give.
+-- The national focuses: what each does, a line an effect, with its figure at each of the three tiers.
 local function focusHelp()
-	local effects = Bice.Ask('NatFocus', 'Effects')
-	if effects == nil then
+	local focus = Bice.Focus()
+	if focus == nil or #focus.tiers == 0 then
 		return nil
 	end
-	local rows, byKey = {}, {}
-	for _, row in ipairs(effects.rows or {}) do
-		local key = tostring(row.key)
-		if byKey[key] == nil then
-			byKey[key] = { key = key, name = tostring(row.name), tiers = { { lines = {} }, { lines = {} }, { lines = {} } } }
-			rows[#rows + 1] = byKey[key]
-		end
-		local tier = byKey[key].tiers[tonumber(row.tier) or 0]
-		if tier ~= nil then
-			tier.lines[#tier.lines + 1] = { label = tostring(row.label), value = tostring(row.value) }
-		end
+	local shown = { rows = {}, tiers = {} }
+	for tier, days in ipairs(focus.tiers) do
+		shown.tiers[tier] = { days = days .. ' ' .. Bice.Words('OPENHOI_BICE_DAYS'),
+			tip = Bice.Words('OPENHOI_BICE_TIER_TIP', { TIER = Bice.Roman(tier), DAYS = days }) }
 	end
-	local tiers = {}
-	for tier = 1, 3 do
-		local label = (effects.tierLabels or {})[tier]
-		tiers[tier] = Bice.Words('OPENHOI_BICE_TIER') .. ' ' .. Bice.Roman(tier) .. (label ~= nil and '  -  ' .. tostring(label) or '')
+	for _, row in ipairs(Bice.InFocusOrder(focus.rows)) do
+		local lines, byLabel = {}, {}
+		for tier = 1, #focus.tiers do
+			for _, effect in ipairs(Bice.FocusGives(row.key, tier)) do
+				local line = byLabel[effect.label]
+				if line == nil then
+					line = { label = effect.label, tiers = {} }
+					for i = 1, #focus.tiers do
+						line.tiers[i] = { value = '' }
+					end
+					byLabel[effect.label] = line
+					lines[#lines + 1] = line
+				end
+				line.tiers[tier] = { value = effect.value, good = effect.worth > 0, bad = effect.worth < 0 }
+			end
+		end
+		table.sort(lines, function(a, b) return a.label < b.label end)
+		if #lines == 0 then
+			return nil                                     -- the mod's modifiers are not read yet
+		end
+		shown.rows[#shown.rows + 1] = { key = row.key, name = row.name, lines = lines }
 	end
-	return { rows = Bice.InFocusOrder(rows), tiers = tiers }
+	return shown
 end
 
 local function trimmed(text)
 	return (string.gsub(tostring(text or ''), '^%s*(.-)%s*$', '%1'))
 end
 
+-- A name with each of its words begun by a capital, the small ones left: the mod's help writes some so and some not.
+local SMALL = { ['and'] = true, ['of'] = true, ['the'] = true, ['only'] = true }
+
+local function named(text)
+	local first = true
+	return (string.gsub(trimmed(text), '%a[%w\']*', function(word)
+		local small = SMALL[word] and not first
+		first = false
+		return small and word or string.upper(string.sub(word, 1, 1)) .. string.sub(word, 2)
+	end))
+end
+
+-- What the help misspells in the names of buildings.
+local MISSPELT = { ['Smallarms Factory'] = 'Small Arms Factory', ['Rail Terminous'] = 'Rail Terminus' }
+
+-- The focus a card's second line names, by the national focuses' keys: said by the name it has on every page.
+local FOCUSES = {
+	{ 'Army', 'ground_forces' }, { 'Air', 'air_force' }, { 'Navy', 'navy' }, { 'Econom', 'economy' },
+	{ 'Science', 'science' }, { 'Health', 'health_and_education' }, { 'Resource', 'natural_resources' },
+}
+
+local function focusOf(subtitle)
+	for _, pair in ipairs(FOCUSES) do
+		if string.find(tostring(subtitle), pair[1], 1, true) ~= nil then
+			for _, row in ipairs((Bice.Focus() or {}).rows or {}) do
+				if row.key == pair[2] then
+					return Bice.Words('OPENHOI_BICE_FASTER_WITH', { NAME = row.name })
+				end
+			end
+		end
+	end
+	return ''
+end
+
 -- The ministers' buildings: what is said of them, and a card for each building.
 local function ministersHelp()
 	local answer = Bice.Ask('Help', 'Section', 'ministers')
-	if answer == nil then
+	if answer == nil or Bice.Focus() == nil then
 		return nil
 	end
 	local shown = { words = {}, cards = {} }
 	for _, entry in ipairs(answer.entries or {}) do
-		if entry.kind == 'heading' then
-			shown.words[#shown.words + 1] = { head = trimmed(entry.text) }
-		elseif entry.kind == 'text' then
-			shown.words[#shown.words + 1] = { text = trimmed(entry.text) }
-		elseif entry.kind == 'card' then
+		if entry.kind == 'card' then
 			local lines = {}
 			for _, line in ipairs(entry.lines or {}) do
 				local times, minister = string.match(tostring(line), '^(%dx) (.*)$')
-				lines[#lines + 1] = { times = times or '', minister = minister or tostring(line) }
+				lines[#lines + 1] = { times = times or '', minister = named(minister or line), more = times ~= nil and times ~= '1x' }
 			end
-			shown.cards[#shown.cards + 1] = { title = tostring(entry.title or ''), subtitle = tostring(entry.subtitle or ''), lines = lines }
+			local title = tostring(entry.title or '')
+			shown.cards[#shown.cards + 1] = { title = MISSPELT[title] or named(title), focus = focusOf(entry.subtitle), lines = lines }
+		else
+			for line in string.gmatch(tostring(entry.text or '') .. '\n', '(.-)\n') do
+				line = trimmed(line)
+				if line ~= '' then
+					shown.words[#shown.words + 1] = line
+				end
+			end
 		end
 	end
 	return shown
 end
 
--- The notes, by their headings; a heading with nothing under it is a remark of its own.
+-- The notes, in two columns that hold about as much. Their text is the mod's own help (BiceData.Help, section misc) put right and laid
+-- out for reading, OPENHOI_BICE_NOTES: a line begun '# ' heads a part, '- ' is an item of a list, '! ' a remark, any other a paragraph.
 local function notesHelp()
-	local answer = Bice.Ask('Help', 'Section', 'misc')
-	if answer == nil then
-		return nil
-	end
-	local blocks = {}
-	local block = nil
-	for _, entry in ipairs(answer.entries or {}) do
-		if entry.kind == 'heading' then
-			block = { title = trimmed(entry.text), texts = {}, items = {}, remark = true }
-			blocks[#blocks + 1] = block
-		elseif block ~= nil then
-			local list = entry.kind == 'item' and block.items or block.texts
-			list[#list + 1] = trimmed(entry.text)
-			block.remark = false
+	local blocks, all = {}, 0
+	local function add(line, size, list, more)
+		if list ~= nil then
+			blocks[#blocks + 1] = { texts = {}, items = {}, size = 0, [list] = line }
+		end
+		local block = blocks[#blocks]
+		if more ~= nil and block ~= nil then
+			block[more][#block[more] + 1] = line
+		end
+		if block ~= nil then
+			block.size, all = block.size + size, all + size
 		end
 	end
-	return blocks
+	for line in string.gmatch(string.gsub(Bice.Words('OPENHOI_BICE_NOTES'), '\\n', '\n') .. '\n', '(.-)\n') do
+		local kind, words = string.match(line, '^([#!%-]) (.*)$')
+		if kind == '#' then
+			add(words, 2.2, 'title')
+		elseif kind == '!' then
+			add(words, 1.4, 'remark')
+		elseif kind == '-' then
+			add(words, 0.55, nil, 'items')
+		elseif line ~= '' then
+			add(line, 0.4 + math.ceil(#line / 85), nil, 'texts')
+		end
+	end
+	local columns, filled = { { blocks = {} }, { blocks = {} } }, 0
+	for i, block in ipairs(blocks) do
+		-- In the first column while the most of it falls in the first half.
+		local at = i > 1 and filled + block.size / 2 > all / 2 and 2 or 1
+		columns[at].blocks[#columns[at].blocks + 1] = block
+		filled = filled + block.size
+	end
+	return columns
 end
 
 -- Read once, each part as soon as the mod's data answers.
@@ -94,6 +159,12 @@ end
 
 -- ---- the resources, the trades, the puppets --------------------------------------------------------------------------------
 
+-- A purchase or a sale about to end is said so.
+local SOON = 30
+
+-- The resources' names by their keys, as the resources were last gathered.
+local names = {}
+
 -- The resource the market is shown for, chosen in the window.
 local market = nil
 
@@ -107,8 +178,10 @@ local function resources(shown)
 		local key, balance = tostring(row.key), tonumber(row.balance) or 0
 		-- The mod's balance stands 1000 under nought until its monthly reckoning has run: nothing to show yet.
 		local known = balance > -1000
-		rows[#rows + 1] = { key = key, name = tostring(row.name), icon = Bice.Resource(key),
-			balance = known and ((balance >= 0 and '+' or '') .. Bice.Figure(balance, 0)) or '-',
+		names[key] = tostring(row.name)
+		shown.short = shown.short or (known and balance < 0)
+		rows[#rows + 1] = { key = key, name = names[key], icon = Bice.Resource(key),
+			balance = known and ((balance > 0 and '+' or '') .. Bice.Figure(balance, 0)) or '-',
 			more = known and balance > 0, less = known and balance < 0, unknown = not known,
 			sell = tostring(tonumber(row.sell) or 0), buy = tostring(tonumber(row.buy) or 0), selling = row.selling == true,
 			turned = key .. ':' .. (row.selling == true and '0' or '1') }
@@ -118,12 +191,17 @@ local function resources(shown)
 	end
 	for _, row in ipairs(rows) do
 		row.on_market = row.key == market
+		row.market_tip = Bice.Words('OPENHOI_BICE_GOOD_TIP', { NAME = row.name })
 	end
 	shown.resources = rows
+	-- The same in two columns, for a page that is wide and low.
+	local deep = math.ceil(#rows / 2)
+	shown.halves = { { rows = {} }, { rows = {} } }
+	for i, row in ipairs(rows) do
+		local half = shown.halves[i <= deep and 1 or 2].rows
+		half[#half + 1] = row
+	end
 end
-
--- A purchase or a sale about to end is said so.
-local SOON = 30
 
 local function trades(shown)
 	local answer = Bice.Trades()
@@ -136,8 +214,13 @@ local function trades(shown)
 			local buying = kind == 'buys'
 			local other = tostring((buying and trade.seller or trade.buyer) or '')
 			local days = math.floor(tonumber(trade.expires_in) or 0)
-			rows[#rows + 1] = { place = #rows, id = #rows, icon = Bice.Resource(tostring(trade.resource or '')), flag = Bice.Flag(other),
-				who = OpenHOI3.Localise(other), buying = buying, days = days .. ' ' .. Bice.Words('OPENHOI_BICE_DAYS'), ends = days, soon = days < SOON }
+			local resource = tostring(trade.resource or '')
+			-- What the BICE tab warns of: a purchase that ends within the month.
+			local ending = buying and days >= 0 and days <= SOON
+			shown.ending = shown.ending or ending
+			rows[#rows + 1] = { place = #rows, id = #rows, icon = Bice.Resource(resource), what = names[resource] or resource,
+				way = buying and 'OPENHOI_BICE_BOUGHT_FROM' or 'OPENHOI_BICE_SOLD_TO', ending = ending, flag = Bice.Flag(other),
+				who = OpenHOI3.Localise(other), days = days .. ' ' .. Bice.Words('OPENHOI_BICE_DAYS'), ends = days, soon = days < SOON }
 		end
 	end
 	table.sort(rows, function(a, b)
@@ -148,28 +231,49 @@ local function trades(shown)
 	end)
 	shown.trades = rows
 	if market ~= nil then
+		shown.market_key = market
 		local offered = Bice.Ask('Trades', 'Market', market)
 		local sellers = {}
 		for _, row in ipairs((offered or {}).rows or {}) do
 			local tag = tostring(row.tag)
-			sellers[#sellers + 1] = { tag = tag, flag = Bice.Flag(tag), who = OpenHOI3.Localise(tag), spare = Bice.Figure(tonumber(row.available) or 0, 0) }
+			local spare = tonumber(row.available) or 0
+			sellers[#sellers + 1] = { tag = tag, flag = Bice.Flag(tag), who = OpenHOI3.Localise(tag), spare = Bice.Figure(spare, 0), some = spare > 0, levels = spare, place = #sellers }
 		end
+		-- Who has the most first.
+		table.sort(sellers, function(a, b)
+			if a.levels ~= b.levels then
+				return a.levels > b.levels
+			end
+			return a.place < b.place
+		end)
 		shown.market = sellers
 	end
 end
+
+-- What a puppet may be told to make, in the order shown: none, the forces, the materials; each by the name the mod's data has for it.
+local CHOICES = { 'None', 'Army', 'Air', 'Navy', 'Energy', 'Metal', 'Rares', 'Oil' }
 
 local function puppets(shown)
 	local answer = Bice.Ask('Puppets', 'Collect')
 	if answer == nil then
 		return
 	end
+	-- The mod keeps a focus by its place in its own list.
+	local places = {}
+	for i, name in ipairs(answer.focus_names or {}) do
+		places[tostring(name)] = i
+	end
 	local rows = {}
 	for _, entry in ipairs(answer.puppets or {}) do
 		local tag = tostring(entry.tag)
 		local index = Bice.PuppetFocus(tag)
+		local set = index >= 1 and index <= #(answer.focus_names or {})      -- never told anything: none
 		local choices = {}
-		for i, name in ipairs(answer.focus_names or {}) do
-			choices[i] = { name = tostring(name), on = i == index, value = tag .. ':' .. i }
+		for _, name in ipairs(CHOICES) do
+			if places[name] ~= nil then
+				choices[#choices + 1] = { name = Bice.Words('OPENHOI_BICE_MAKES_' .. string.upper(name)), tip = Bice.Words('OPENHOI_BICE_MAKES_' .. string.upper(name) .. '_TIP'),
+					on = index == places[name] or (name == 'None' and not set), value = tag .. ':' .. places[name] }
+			end
 		end
 		rows[#rows + 1] = { tag = tag, flag = Bice.Flag(tag), who = OpenHOI3.Localise(tag), choices = choices }
 	end
@@ -183,15 +287,16 @@ end
 -- The conversion's figures as the player has stepped them, by what is converted, until Apply gives them to the mod.
 local edits = {}
 
+-- Their words are those of the Insert key's page (windows.csv): what a figure is of, and what it does.
 local CONVERSIONS = {
-	{ which = 'energy', setting = 'energy_conversion', title = 'OPENHOI_BICE_ENERGY' },
-	{ which = 'crude_oil', setting = 'crude_oil_conversion', title = 'OPENHOI_BICE_CRUDE' },
+	{ which = 'energy', setting = 'energy_conversion', title = 'OPENHOI_BICE_ENERGY', words = 'OPENHOI_WIN_CONV_ENERGY_' },
+	{ which = 'crude_oil', setting = 'crude_oil_conversion', title = 'OPENHOI_BICE_CRUDE', words = 'OPENHOI_WIN_CONV_CRUDE_' },
 }
 
 local FIELDS = {
-	{ key = 'per_day', label = 'OPENHOI_BICE_PER_DAY_LABEL', step = 1 },
-	{ key = 'keep', label = 'OPENHOI_BICE_KEEP', step = 100 },
-	{ key = 'target', label = 'OPENHOI_BICE_TARGET', step = 100 },
+	{ key = 'per_day', word = 'PER_DAY', step = 1 },
+	{ key = 'keep', word = 'KEEP', label = 'OPENHOI_WIN_CONV_KEEP', step = 100 },
+	{ key = 'target', word = 'TARGET', step = 100 },
 }
 
 -- What is converted as it stands: the player's figures where some wait for Apply, else the mod's.
@@ -220,10 +325,10 @@ local function conversions(shown, player)
 		if now ~= nil then
 			local fields = {}
 			for i, field in ipairs(FIELDS) do
-				fields[i] = { on = now.own, label = field.label, figure = Bice.Figure(now[field.key], 0),
+				fields[i] = { on = now.own, label = field.label or conversion.words .. field.word, tip = Bice.Words(conversion.words .. field.word .. '_TIP'), figure = Bice.Figure(now[field.key], 0),
 					less = conversion.which .. ':' .. field.key .. ':-' .. field.step, more = conversion.which .. ':' .. field.key .. ':' .. field.step }
 			end
-			rows[#rows + 1] = { which = conversion.which, title = conversion.title, own = now.own, fields = fields, changed = edits[conversion.which] ~= nil }
+			rows[#rows + 1] = { which = conversion.which, title = conversion.title, own = now.own, own_tip = Bice.Words(conversion.words .. 'OWN_TIP'), fields = fields, changed = edits[conversion.which] ~= nil }
 		end
 	end
 	shown.conversions = rows

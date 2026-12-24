@@ -9,18 +9,18 @@
 -- than by a key - and the English here stands where no table has the key.
 local TOPICS = {
 	{ id = 61001, title = 'Ministers and Economy', picture = 'minister_resign' },
-	{ id = 61006, title = 'Buildings each Minister type gives', picture = 'minister_resign' },
+	{ id = 61006, title = 'Buildings by Minister Type', picture = 'minister_resign' },
 	{ id = 61008, title = 'Science Minister', picture = 'commando-sabotage-research-facility' },
 	{ id = 61004, title = 'Buildings', picture = '4yearplan1939' },
-	{ id = 50922, title = 'Strategic Resources Trade', picture = 'strat_resources' },
+	{ id = 50922, title = 'Trade in Strategic Resources', picture = 'strat_resources' },
 	{ id = 61007, title = 'Energy to Oil Conversion', picture = 'commando-sabotage-oil-pipeline' },
 	{ id = 61000, title = 'Unit Training and Combat Experience', picture = 'battle_commander' },
 	{ id = 61005, title = 'Division Composition', picture = 'Mixed_Support_Event' },
-	{ id = 61012, title = 'Variable OOB Unit limit', picture = 'politics2' },
+	{ id = 61012, title = 'Units under a Headquarters', picture = 'politics2' },
 	{ id = 61003, title = 'Naval Invasions', picture = 'blockade-underway' },
 	{ id = 61011, title = 'Port Strike Mission', picture = 'port_attack' },
 	{ id = 61009, title = 'Air Droppable Units', picture = 'unitguide_paratroop_brigade' },
-	{ id = 61010, title = 'Change controller of provinces', picture = 'political_storm' },
+	{ id = 61010, title = 'Handing over Provinces', picture = 'political_storm' },
 }
 
 local Bice = require('openhoi/bicescenes')
@@ -69,8 +69,7 @@ return {
 			if title == '' or title == key then
 				title = topic.title
 			end
-			topics[i] = { nth = string.format('%02d', i), title = title, body = body(text), picture = 'gfx/pictures/events/' .. topic.picture .. '.tga',
-				place = Bice.Words('OPENHOI_BICE_TOPIC', { N = i, OF = #TOPICS }) }
+			topics[i] = { title = title, body = body(text), picture = 'gfx/pictures/events/' .. topic.picture .. '.tga' }
 		end
 		shown = { topics = topics }
 		return shown
