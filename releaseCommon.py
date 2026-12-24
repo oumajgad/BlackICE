@@ -9,6 +9,7 @@ checkIssCoverage in buildInstaller.py - so a new top level folder cannot be
 added to the mod and silently left out of what ships.
 """
 import os
+import re
 
 # The folders that make up the mod itself. Everything else in the repo is source
 # material, tooling or notes and must not reach the player.
@@ -75,6 +76,7 @@ REPO = os.path.dirname(os.path.abspath(__file__))
 
 _VERSION_CSV = os.path.join(REPO, "localisation", "bi_version.csv")
 _AUTOEXEC = os.path.join(REPO, "script", "autoexec.lua")
+_CHANGELOG = os.path.join(REPO, "docs", "changelog")
 _TEMPLATE_MOD = os.path.join(REPO, "Mod File", "BlackICE GitHub.mod")
 
 # What the two version lines hold while working in the repo, so a build can put
@@ -113,6 +115,19 @@ def resetLuaUtilityVersion():
     _replace_line(_AUTOEXEC, _LUA_LINE_INDEX, _DEV_LUA_LINE)
 
 
+def settingsVersions(version):
+    """The other versions a new one takes the player's settings over from, newest first.
+
+    Every version with a changelog of its own in docs/changelog, which a release
+    cannot be made without, so there is no list to keep. Unlike SAVE_COMPATIBLE
+    it holds whatever a version does to the saves.
+    """
+    names = [name[:-3] for name in os.listdir(_CHANGELOG)
+             if re.match(r"\d+(\.\d+)+\.md$", name)]
+    names.sort(key=lambda name: [int(part) for part in name.split(".")], reverse=True)
+    return [name for name in names if name != version]
+
+
 def modFileName(version):
     """The .mod file the game reads, e.g. 'BlackICE 15.2.mod'."""
     return "BlackICE %s.mod" % version
@@ -136,7 +151,10 @@ def writeModFile(version, destination, engine=True):
 
     A line 'openhoi_save_compat = "BlackICE <v>"' follows for each version of
     SAVE_COMPATIBLE: scalar lines, which the original passes over as it does
-    'engine', where a block would close the file early there.
+    'engine', where a block would close the file early there. Then a line
+    'openhoi_settings_from = "BlackICE <v>"' for each of settingsVersions: the
+    first start of this version on OpenHOI3 takes the player's settings over
+    from the one of them played last.
     """
     with open(_TEMPLATE_MOD, "r") as handle:
         lines = handle.readlines()
@@ -150,9 +168,9 @@ def writeModFile(version, destination, engine=True):
             out.append('path = "%s/BlackICE %s"\n' % (MOD_PARENT, version))
         elif key == "user_dir":
             out.append('user_dir = "BlackICE %s"\n' % version)
-        elif key in ("engine", "openhoi_save_compat"):
+        elif key in ("engine", "openhoi_save_compat", "openhoi_settings_from"):
             # Never the template's: a release names the engine it ships and
-            # the versions it loads the saves of.
+            # the versions it takes saves and settings from.
             continue
         else:
             out.append(line)
@@ -168,6 +186,11 @@ def writeModFile(version, destination, engine=True):
         if out and not out[-1].endswith("\n"):
             out[-1] += "\n"
         out.append('openhoi_save_compat = "BlackICE %s"\n' % earlier)
+
+    if out and not out[-1].endswith("\n"):
+        out[-1] += "\n"
+    for earlier in settingsVersions(version):
+        out.append('openhoi_settings_from = "BlackICE %s"\n' % earlier)
 
     path = os.path.join(destination, modFileName(version))
     with open(path, "w") as handle:

@@ -21,6 +21,7 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: Germany lines up for Weserubung, Fall Gelb, Yugoslavia and Barbarossa beforehand, France behind the Belgian border
 - OpenHOI3: the outliner groups fleets and air units under their theatres and headquarters, as it does the land units
 - In 1941 Germany calls its allies into its war once the Axis holds Belgrade, not from July on
+- OpenHOI3: a new version takes over your settings from the version you played last
 
 #### Models/Graphics/Sounds
 
