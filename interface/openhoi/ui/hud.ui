@@ -740,11 +740,11 @@ window = {
 	name = "outliner"
 	tilt = with_hud
 	omit = { outliner_top }
-	place = { left = "screen.right - @size.outliner_w" top = 124 width = "@size.outliner_w + @size.edge" }
+	place = { left = "screen.right - 346" top = 124 width = "346 + @size.edge" }
 	enter = { kind = slide from = { 380 0 } time = 0.26 ease = out_cubic fade = { from = 0 to = 1 time = 0.12 } }
 	leave = { kind = slide to = { 380 0 } time = 0.2 ease = in_cubic fade = { from = 1 to = 0 time = 0.12 delay = 0.08 } }
 	column = { style = outliner_drawer width = fill pad = { 7 0 14 10 } gap = 5
-		row = { height = 28 gap = @size.switch_gap align = centre
+		row = { height = 28 gap = 6 align = centre
 			use = { template = section_switch button = outliner_view_landunits sign = unit }
 			use = { template = section_switch button = outliner_view_airunits sign = wing }
 			use = { template = section_switch button = outliner_view_navalunits sign = fleet }
@@ -755,7 +755,7 @@ window = {
 			use = { template = section_switch button = outliner_view_bombonthem sign = bombthem }
 			use = { template = section_switch button = outliner_view_ao sign = province }
 		}
-		list = { name = "outliner_list" draw = own width = "@size.outliner_w - 18" most_height = "screen.bottom - 400" scroll = glide uneven = yes gap = 2 border = 0
+		list = { name = "outliner_list" draw = own width = 328 most_height = "screen.bottom - 400" scroll = glide uneven = yes gap = 2 border = 0
 			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
 	}
 }
@@ -837,7 +837,7 @@ window = {
 
 window = {
 	name = "outliner_top_unit_entry"
-	row = { width = "@size.outliner_w - 28 - fact.level * 10" height = 23 pad = { 0 6 0 7 } gap = 0 align = centre
+	row = { width = "318 - fact.level * 10" height = 23 pad = { 0 6 0 7 } gap = 0 align = centre
 		button = { name = "expand_button" style = unfold width = 13 height = 13 hit = { grow = 4 } }
 		text = { name = "info_text" draw = face style = outliner_figure width = 56 margin = { 0 9 0 4 } hit = none }
 		text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
