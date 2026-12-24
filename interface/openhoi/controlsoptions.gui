@@ -1,4 +1,4 @@
-# How the interface and the camera move: two rows OpenHOI3 adds to the game options' Controls tab, under the legacy
+# How the interface and the camera move: three rows OpenHOI3 adds to the game options' Controls tab, under the legacy
 # camera's box.
 #
 # Read by OpenHOI3 alone, and only in its enhanced mode: the original never opens interface/openhoi/. See
@@ -14,9 +14,11 @@
 #                                    to the whole; the engine gives it its range, 0 to 1
 #   openhoi_camera_lean_checkbox     ticked where the camera leans back as it comes down (maplook.txt's tilt_close)
 #   openhoi_camera_lean_label        its name; its text is a localisation key
+#   openhoi_unit_motion_checkbox     ticked where the unit counters travel on the map (maplook.txt's openhoi_counter_motion)
+#   openhoi_unit_motion_label        its name; its text is a localisation key
 #
-# The sway takes effect as the slider moves; Back puts the old one back. Apply keeps both as interface_sway and
-# camera_lean in openhoi_settings.txt.
+# The sway takes effect as the slider moves; Back puts the old one back. Apply keeps them as interface_sway,
+# camera_lean and unit_motion in openhoi_settings.txt.
 
 guiTypes = {
 	windowType = {
@@ -111,6 +113,27 @@ guiTypes = {
 			maxWidth = 320
 			maxHeight = 30
 			text = "OPENHOI_OPT_CAMERA_LEAN"
+			orientation = "UPPER_LEFT"
+			format = left
+		}
+		checkboxType = {
+			name = "openhoi_unit_motion_checkbox"
+			position = { x = 530 y = 206 }
+			quadTextureSprite ="GFX_bi_settings_switch"
+			tooltip = ""
+			tooltipText =""
+			delayedTooltipText = ""
+			buttonText = ""
+			buttonFont = "Main_14_black"
+		}
+		instantTextBoxType={
+			position = { x = 580 y = 203 }
+			name = "openhoi_unit_motion_label"
+			font = "bi_row"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 320
+			maxHeight = 30
+			text = "OPENHOI_OPT_UNIT_MOTION"
 			orientation = "UPPER_LEFT"
 			format = left
 		}
