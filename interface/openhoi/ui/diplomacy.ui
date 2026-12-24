@@ -218,7 +218,7 @@ window = {
 								window = { name = "country_info" width = fill }
 								row = { width = fill  height = @size.influences  gap = 10
 									column = { width = 92  height = fill
-										label = { text = "OPENHOI_DIP_INFLUENCES" as = @text.kicker margin = { 4 0 0 0 } lines = 1 }
+										label = { text = "OPENHOI_DIP_INFLUENCES" as = @text.kicker margin = { 4 0 0 0 } lines = 1 tooltip = "OPENHOI_DIP_INFLUENCES_TIP" }
 										text = { name = "drift_label" draw = face as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
 									}
 									stack = { width = fill  height = fill
@@ -506,13 +506,12 @@ patch = {
 		column = { width = fill
 			use = { template = nation_figures relation = "OPENHOI_DIP_RELATION" us = "OPENHOI_DIP_THREAT_US_S" them = "OPENHOI_DIP_THREAT_THEM_S" neutrality = "OPENHOI_DIP_NEUTRALITY_S" highest = "OPENHOI_DIP_HIGHEST_S"
 				fifth = {
-					stack = { style = tile  width = fill  height = @size.tile
-						column = { width = fill  height = fill  pad = { 5 8 6 8 }  gap = 1  hit = none
+					stack = { width = fill
+						column = { style = tile  width = fill  height = @size.tile  pad = { 5 8 6 8 }  gap = 1  tooltip = "OPENHOI_DIP_UNITY_TIP"
 							label = { text = "OPENHOI_DIP_UNITY" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 hit = none }
 							label = { text = "[fact.unity]" as = @text.tile width = fill height = fill valign = centre lines = 1 hit = none }
 							meter = { width = fill height = 3 value = "[fact.unity|range:0:100]" colours = { @colour.good @colour.faint } hit = none }
 						}
-						text = { name = "label_our_neutrality" draw = face text = "" as = @text.kicker width = fill height = fill over = yes tooltip = "OPENHOI_DIP_UNITY_TIP" }
 					}
 				}
 			}
