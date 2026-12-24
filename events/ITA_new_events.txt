@@ -923,3 +923,56 @@ country_event = {
 		set_country_flag = agip
 	}
 }
+
+#Picture: Bundesarchiv, Bild 137-055690 / Schwabik, Marian A. J. / CC-BY-SA 3.0
+country_event = {
+	id = 36015
+	fire_only_once = yes
+	trigger = {
+		tag = ITA
+		date = 1940.1.1
+		owns = 3428
+		owns = 3494
+		owns = 3493
+		exists = GER
+		GER = { owns = 3289 }
+		not = { war_with = GER }
+	}
+	title = "The South Tyrol Option"
+	desc = "EVTDESC36015"
+	picture = "ita_south_tyrol_option"
+	option = {
+		name = "Let them go"
+		3428 = { change_manpower = -0.16 }
+		3494 = { change_manpower = -0.09 }
+		3493 = { change_manpower = -0.06 }
+		3496 = { change_manpower = -0.01 }
+		3289 = { change_manpower = 0.1 }
+		3223 = { change_manpower = 0.04 }
+		3090 = { change_manpower = 0.04 }
+		3220 = { change_manpower = 0.03 }
+		3287 = { change_manpower = 0.03 }
+		3362 = { change_manpower = 0.03 }
+		3430 = { change_manpower = 0.03 }
+		2956 = { change_manpower = 0.02 }
+		relation = { who = GER value = 10 }
+		GER = { country_event = 36016 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "They stay in Italy"
+		relation = { who = GER value = -25 }
+		ai_chance = { factor = 0 }
+	}
+}
+
+country_event = {
+	id = 36016
+	is_triggered_only = yes
+	title = "South Tyroleans Arrive"
+	desc = "EVTDESC36016"
+	picture = "ita_south_tyrol_option"
+	option = {
+		name = "Welcome home"
+	}
+}
