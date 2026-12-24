@@ -440,6 +440,7 @@ weather = {
 	OPENHOI_MUD_DRYING_COOL = 0.002, -- OpenHOI3: mud dries 0.002 an hour faster between 0 and 15 degrees
 	OPENHOI_FROZEN_GROUND_AT = 0.5, -- OpenHOI3: mud slows armies until the ground is half frozen, not at the first frost
 	OPENHOI_FRONT_LAND_HUMIDITY = 0.8, -- OpenHOI3: a front hands each land province it crosses four fifths of its moisture, so the interiors of continents are drier
+	OPENHOI_FRONT_ARID_HUMIDITY = 0.3, -- OpenHOI3: over land whose climate is dry in that season a front hands on only three tenths of its moisture
 	WEATHERMOVEMENTDELAY 				= 2,
 	LOWPRESSUREBASE 					= 100,
 	LOWPRESSUREOFFSET 					= 100,
