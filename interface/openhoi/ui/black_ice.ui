@@ -11,7 +11,7 @@ theme = {
 			rest = "#CCCFD6"     white = "#F2EDE3"   dim = "#75787F"   off = "#4D4D54"
 			caption = "#A6AAB3"     # small words over a figure or a list: read at a glance, and quieter than what they name
 			good = "#85C775"     bad = "#F55C47"     warn = "#EDBD61"
-			card = "#15171A"   key = "#2B2E34"   key_lit = "#3D1713"   key_hover = "#3A2722"   key_off = "#191A1D"
+			card = "#151619"   key = "#2C2D32"   key_lit = "#3D1713"   key_hover = "#3A2722"   key_off = "#191A1D"
 			panel = "#101012F7"  well = "#0505069E"  slot = "#030304F2"  card_row = @colour.row  card_lit = @colour.row_lit
 			away = "#9ECCF2"
 			# The factions, by their symbol's frame: the Comintern, the Axis, the Allies; any other.
@@ -22,7 +22,7 @@ theme = {
 			battle_good = "#75CC66"  battle_even = "#F2B842"  battle_bad = "#F23321"     # how a battle on the map goes for the player
 			tile = "#121214EB"     # a card on a page's well
 			# A row of a list, a card of its own: brighter than the black it lies on; pointed at, chosen, off.
-			row = "#212329"  row_lit = "#38231EFC"  row_chosen = "#4A1712"  row_off = "#131418"
+			row = "#212226"  row_lit = "#38231EFC"  row_chosen = "#4A1712"  row_off = "#131418"
 			# A unit's kind, by the frame its pictures have: a division, a corps, an army, an army group, a theatre, a fleet, an air unit.
 			kind_1 = "#99A85C"  kind_2 = "#859EB8"  kind_3 = "#E0A342"  kind_4 = "#ED7833"  kind_5 = "#A875DB"  kind_6 = "#548CE6"  kind_7 = "#52C7DB"
 			# A brigade's combined arms group, by its number: the headquarters, the battle groups, infantry, armour, mobile troops, special
@@ -79,7 +79,7 @@ theme = {
 			marker_none = "#333338"  marker_words = "#C7CCD6"  mp_well = "#020203D1"  game_row = "#08080AD9"  game_row_lit = "#160A0AE0"  game_row_chosen = "#240D0BEB"
 			oob_row_lit = "#231A18F5"  oob_row_off = "#0B0B0DD9"  option_strip = "#05050680"  option_strip_lit = "#130B0A9E"  option_thumb_lit = "#423633"  apply_foot = "#FF80664D"
 			menu_apply_lit = "#A8160F"  apply_foot_lit = "#FF8066B3"  menu_apply_off = "#131316F7"  mission_row = @colour.row  mission_row_lit = @colour.row_lit  mission_row_off = @colour.row_off
-			switch_row_lit = "#1C1512CC"  moon = "#B8C7E6"  chip = "#1A1B1F"  warm_chosen = "#2B110EBF"  lock = "#8C8C99"  slider_thumb_lit = "#42332E"  cancel_lit = "#F2544C"
+			switch_row_lit = "#1C1512CC"  moon = "#B8C7E6"  chip = "#1B1C1F"  warm_chosen = "#2B110EBF"  lock = "#8C8C99"  slider_thumb_lit = "#42332E"  cancel_lit = "#F2544C"
 			row_words_lit = "#FFEBE0"  auto_line_lit = "#1C1A1AF2"  occupier_lit = "#FF8078"  build_key = "#33110EFA"  build_key_lit = "#571A14"  build_key_off = "#080809E6"
 			level_built = "#75CC5C"  level_building = "#F29938"  level_damaged = "#8C8F99"  under_strip = "#130B0BF7"  side_row_off = "#0A0A0BCC"  wind = "#99B8D9E6"
 			table_row_chosen = "#3D120D80"  page_row_chosen = "#330F0DBF"  folder_key = "#17181BF7"  folder_key_lit = "#2B1816FA"  folder_sign_lit = "#FFD9CC"  tech_card = "#1C1D20FA"
@@ -445,6 +445,16 @@ template = {
 	}
 }
 
+# The two countries' flags beside a window's title, its head where it is one country's word to another.
+template = {
+	name = "flags_title"
+	row = { width = fill  height = 48  align = centre  justify = centre  gap = 22  pad = { 0 40 }
+		shield = { name = "LeftShield" style = flag_mount draw = both as = flag width = 66 height = 44 }
+		text = { name = "Title" draw = face as = @text.title align = centre fit = shrink least = 18 lines = 1 }
+		shield = { name = "RightShield" style = flag_mount draw = both as = flag width = 66 height = 44 }
+	}
+}
+
 style = {
 	name = "key_search"
 	parent = "key"
@@ -654,7 +664,7 @@ density = {
 	below = 1900
 	tokens = {
 		# The right edge is the outliner's handle's; what stands under the tabs stands under the alerts' row too.
-		size = { right_room = 28 page_drop = 53 page_top = 150 under_tabs = 156 under_row = 102 col_nations = 350 col_nation = 408 dossier = 150 nation_flag = 28 col_nation_threat = 52 spine_flags = 52 nation_w = 208 line = 1.34 build_arm = 22 beside = 8
+		size = { right_room = 28 page_drop = 53 page_top = 150 under_tabs = 156 under_row = 102 col_nations = 350 col_nation = 408 dossier = 150 nation_flag = 28 col_nation_threat = 57 spine_flags = 52 nation_w = 208 line = 1.34 build_arm = 22 beside = 8
 			bar_wide = 1900 prod_right = 400 }
 		number = { least_text = 11 }
 		text = { target_head = { spacing = 0 } }

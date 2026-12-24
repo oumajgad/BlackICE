@@ -59,11 +59,7 @@ template = {
 	defaults = { send = "OPENHOI_REQ_SEND" close = "OPENHOI_REQ_CLOSE" }
 	stack = { width = fill
 		column = { style = dialog_card  width = fill  pad = @size.req_pad  gap = 0
-			row = { width = fill  height = 48  align = centre  justify = centre  gap = 22  pad = { 0 40 }
-				shield = { name = "LeftShield" style = flag_mount draw = both as = flag width = 66 height = 44 }
-				text = { name = "Title" draw = face as = @text.title align = centre fit = shrink least = 18 lines = 1 }
-				shield = { name = "RightShield" style = flag_mount draw = both as = flag width = 66 height = 44 }
-			}
+			use = { template = flags_title }
 			spacer = { height = @size.req_gap }
 			block = { name = body }
 			spacer = { height = "@size.req_gap + 6" }
@@ -116,7 +112,7 @@ window = {
 	omit = { bg_diplo_new bg_default_diplo diplo_popup_banner diplo_popup_chance_bg }
 	use = { template = request
 		body = { column = { width = fill  gap = 16
-			text = { name = "Description" draw = face width = fill as = @text.body align = centre fit = wrap codes = theme }
+			text = { name = "Description" draw = face text = "[element:Description.text|tidy]" width = fill as = @text.body align = centre fit = wrap codes = theme }
 			use = { template = likely_answer }
 		} }
 	}

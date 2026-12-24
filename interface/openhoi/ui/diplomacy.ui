@@ -504,11 +504,10 @@ patch = {
 		column = { width = fill
 			use = { template = nation_figures relation = "OPENHOI_DIP_RELATION" us = "OPENHOI_DIP_THREAT_US_S" them = "OPENHOI_DIP_THREAT_THEM_S" neutrality = "OPENHOI_DIP_NEUTRALITY_S" highest = "OPENHOI_DIP_HIGHEST_S"
 				fifth = {
-					stack = { width = fill  height = @size.tile
-						key = { style = tile width = fill height = fill tooltip = "OPENHOI_DIP_UNITY_TIP" }
-						column = { width = fill  height = fill  pad = { 5 8 6 8 }  gap = 1  hit = none
-							label = { text = "OPENHOI_DIP_UNITY" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 hit = none }
-							label = { text = "[fact.unity]" as = @text.tile width = fill height = fill valign = centre lines = 1 hit = none }
+					stack = { style = tile  width = fill  height = @size.tile
+						text = { name = "label_our_neutrality" draw = face text = "OPENHOI_DIP_UNITY" as = @text.kicker width = fill height = fill margin = { 5 8 0 8 } valign = top fit = shrink least = 12 lines = 1 tooltip = "OPENHOI_DIP_UNITY_TIP" }
+						column = { width = fill  height = fill  pad = { 5 8 6 8 }  justify = end  gap = 1  hit = none
+							label = { text = "[fact.unity]" as = @text.tile width = fill lines = 1 hit = none }
 							meter = { width = fill height = 3 value = "[fact.unity|range:0:100]" colours = { @colour.good @colour.faint } hit = none }
 						}
 					}
