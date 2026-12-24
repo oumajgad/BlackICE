@@ -59,8 +59,12 @@ local function named(text)
 	end))
 end
 
--- What the help misspells in the names of buildings.
-local MISSPELT = { ['Smallarms Factory'] = 'Small Arms Factory', ['Rail Terminous'] = 'Rail Terminus' }
+-- The buildings the mod's help (BiceData.Help) calls otherwise than the counters of the ministers' work do (BiceData.MinisterBuildings),
+-- which Politics shows: by one name on both pages, Politics'.
+local BUILDINGS = {
+	['Smallarms Factory'] = 'Small Arms Factory', ['Rail Terminous'] = 'Railway Terminus', ['Manufacturing Plant'] = 'Manufacturing (Supply)',
+	['Research Lab'] = 'Research Centers', ['Training Base'] = 'Training Centers', ['Resource buildings'] = 'Resource Mines',
+}
 
 -- The focus a card's second line names, by the national focuses' keys: said by the name it has on every page.
 local FOCUSES = {
@@ -96,7 +100,7 @@ local function ministersHelp()
 				lines[#lines + 1] = { times = times or '', minister = named(minister or line), more = times ~= nil and times ~= '1x' }
 			end
 			local title = tostring(entry.title or '')
-			shown.cards[#shown.cards + 1] = { title = MISSPELT[title] or named(title), focus = focusOf(entry.subtitle), lines = lines }
+			shown.cards[#shown.cards + 1] = { title = BUILDINGS[title] or named(title), focus = focusOf(entry.subtitle), lines = lines }
 		else
 			for line in string.gmatch(tostring(entry.text or '') .. '\n', '(.-)\n') do
 				line = trimmed(line)
@@ -191,7 +195,7 @@ local function resources(shown)
 	end
 	for _, row in ipairs(rows) do
 		row.on_market = row.key == market
-		row.market_tip = Bice.Words('OPENHOI_BICE_GOOD_TIP', { NAME = row.name })
+		row.market_tip = Bice.Words('OPENHOI_BICE_GOOD_TIP', { NAME = row.name }) .. '\n' .. Bice.Words('OPENHOI_BICE_GOOD_TIP_BALANCE', { BALANCE = row.balance })
 	end
 	shown.resources = rows
 	-- The same in two columns, for a page that is wide and low.
@@ -233,11 +237,17 @@ local function trades(shown)
 	if market ~= nil then
 		shown.market_key = market
 		local offered = Bice.Ask('Trades', 'Market', market)
+		-- Whom we can buy from: not ourselves, whom the mod's market lists too. What it says of us there is what our buildings make less
+		-- what our industry needs (<good>_building_balance), reckoned a day before the balance shown beside the goods (<good>_ActualBalance:
+		-- the same with our trades), so that on a game's first day the one said 3 and the other 0.
+		local own = tostring(BiceData ~= nil and BiceData.Players ~= nil and BiceData.Players.CurrentTag() or '')
 		local sellers = {}
 		for _, row in ipairs((offered or {}).rows or {}) do
 			local tag = tostring(row.tag)
 			local spare = tonumber(row.available) or 0
-			sellers[#sellers + 1] = { tag = tag, flag = Bice.Flag(tag), who = OpenHOI3.Localise(tag), spare = Bice.Figure(spare, 0), some = spare > 0, levels = spare, place = #sellers }
+			if tag ~= own then
+				sellers[#sellers + 1] = { tag = tag, flag = Bice.Flag(tag), who = OpenHOI3.Localise(tag), spare = Bice.Figure(spare, 0), some = spare > 0, levels = spare, place = #sellers }
+			end
 		end
 		-- Who has the most first.
 		table.sort(sellers, function(a, b)
