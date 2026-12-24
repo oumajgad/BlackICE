@@ -166,7 +166,7 @@ template = {
 	name = "pv_head"
 	params = { title }
 	column = { width = fill  gap = 4
-		label = { style = section_head text = "$title$" as = @text.section width = fill fit = shrink least = 13 lines = 1 }
+		label = { style = section_head text = "$title$" as = @text.section pad = { 0 @size.band_in } width = fill fit = shrink least = 13 lines = 1 }
 		rule = { style = head_rule width = fill height = @size.line }
 	}
 }
@@ -208,7 +208,7 @@ template = {
 # them in sight. Only in a window too low even for that do they scroll.
 template = {
 	name = "pv_buildings"
-	column = { width = fill  gap = 6
+	column = { style = list_ground  width = fill  gap = 6
 		use = { template = pv_head title = "OPENHOI_PV_BUILD" }
 		scroll = { width = fill  rail = { style = rail thumb = rail_thumb }  block = { name = lists } }
 		label = { text = "OPENHOI_PV_NO_BUILDINGS" as = @text.body colour = @colour.dim width = fill lines = 1 hit = none when = { fact = { standing = yes } shown = no } }
@@ -229,7 +229,7 @@ template = {
 	params = { title list shut none }
 	stack = { width = fill
 		column = { style = side_card  width = fill  pad = 12  gap = 10
-			row = { style = section_head hit = none width = fill  height = 24  pad = { 0 34 0 0 }  align = centre
+			row = { style = window_head hit = none width = fill  height = 24  pad = { 0 34 0 0 }  align = centre
 				text = { name = "$title$" draw = face as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 } }
 			stack = { width = fill
 				scroll = { width = fill  most_height = "screen.bottom - @size.under_tabs - @size.un_low - 120"  rail = { style = rail thumb = rail_thumb }
@@ -391,7 +391,7 @@ window = {
 	enter = { together = { fade = { as = @motion.come_quick } slide = { from = -40 as = @motion.come_quick } } }
 	stack = { width = fill  height = "min(620, screen.bottom - @size.under_tabs - @size.un_low - 20)"
 		column = { style = side_card  width = fill  height = fill  pad = 12  gap = 10
-			row = { style = section_head hit = none width = fill  height = 24  pad = { 0 34 0 0 }  align = centre
+			row = { style = window_head hit = none width = fill  height = 24  pad = { 0 34 0 0 }  align = centre
 				label = { text = "OPENHOI_PV_ADD_HEAD" as = @text.section width = fill fit = shrink least = 13 lines = 1 } }
 			list = { name = "list" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
 		}
