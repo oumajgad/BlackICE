@@ -468,7 +468,7 @@ window = {
 						}
 					}
 					use = { template = section title = "OPENHOI_TECH_RESEARCH" height = fill
-						head_more = { stack = { width = "min(180, screen.right * 0.12)" height = 26 tooltip = "OPENHOI_TECH_EFFICIENCY_TIP" window = { name = "openhoi_bice_research" width = fill height = 26 } } }
+						head_more = { stack = { width = "min(180, screen.right * 0.12)" height = 26 window = { name = "openhoi_bice_research" width = fill height = 26 } } }
 						body = {
 							column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
 								text = { name = "current_research_label" draw = face as = @text.body width = fill codes = theme fit = shrink least = 13 lines = 1 margin = { 0 2 } }
@@ -725,14 +725,18 @@ window = {
 					when = { shows = "bg_finnished" colour = @colour.tech_known_words }
 					when = { shows = "bg_cant" colour = @colour.caption }
 					when = { fact = { complete = yes } colour = @colour.tech_known_words } }
+				# In a small window its level and its lock stand under it, so that a long name has the whole of its line.
 				label = { text = "[fact.level]" as = @text.small_figure colour = @colour.caption lines = 1 hit = none
-					when = { fact = { complete = yes } shown = no } }
-				rule = { style = sign_lock width = 11 height = 12 when = { shows = "bg_cant" not = { fact = { complete = yes } } } }
+					when = { density = small shown = no } when = { fact = { complete = yes } shown = no } }
+				rule = { style = sign_lock width = 11 height = 12 when = { shows = "bg_cant" not = { density = small } not = { fact = { complete = yes } } } }
 				rule = { style = sign_done width = 16 height = 13 when = { fact = { complete = yes } } }
 			}
 			row = { width = fill  height = fill  gap = 6  align = centre
 				icon = { name = "icon_finish_type" draw = own fit = contain width = 16 height = 16 hit = none }
 				box = { name = "input_box" from = left width = fill height = 16 hit = none }
+				rule = { style = sign_lock width = 11 height = 12 when = { density = small shows = "bg_cant" not = { fact = { complete = yes } } } }
+				label = { text = "[fact.level]" as = @text.small_figure colour = @colour.caption lines = 1 hit = none margin = { 0 3 0 0 }
+					when = { not = { density = small } shown = no } when = { fact = { complete = yes } shown = no } }
 				text = { name = "difficulty" draw = face as = @text.small_figure colour = @colour.caption codes = strip lines = 1 hit = none
 					when = { fact = { complete = yes } shown = no } }
 				text = { name = "year" draw = face as = @text.small_figure colour = @colour.white margin = { 0 0 0 4 } lines = 1 hit = none
