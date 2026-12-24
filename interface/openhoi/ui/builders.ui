@@ -47,11 +47,14 @@ style = { name = "key_plus" parent = "key_minus" layers = { sign = { file = "gfx
 # The key that gives the order: a red plate, light coming up from its foot.
 style = {
 	name = "key_order"
-	parent = "key_research"
+	parent = "key"
 	shape = { cut = { lower_right = 10 } }
-	text = { as = @text.badge size = 24 spacing = 2 colour = @colour.white least = 13 }
+	pad = { 0 10 }
+	text = { as = @text.option size = 20 colour = @colour.white least = 13 lines = 1 }
 	layers = {
 		body  = { colour = @colour.key_order }
+		top   = { colour = @colour.gleam_clear }
+		foot  = { colour = @colour.lit }
 		light = { kind = fill gradient = { from = "alpha(@colour.fire, 0.2)" to = "alpha(@colour.fire, 0)" angle = 0 } }
 	}
 	hover = { lift = 2 body = { colour = @colour.key_order_lit } light = { gradient = { from = "alpha(@colour.fire, 0.4)" to = "alpha(@colour.fire, 0)" angle = 0 } } }
@@ -147,12 +150,12 @@ template = {
 template = {
 	name = "build_step"
 	params = { label value less more }
-	row = { width = fill  height = 28  gap = 2  align = centre
-		text = { name = "$label$" draw = face as = @text.label size = 12 spacing = 1.5 width = fill fit = shrink least = 8 lines = 1 }
-		button = { name = "$less$" style = key_minus width = 30 height = 28 }
-		row = { style = sunk  width = 60  height = 28  align = centre
-			text = { name = "$value$" draw = face as = @text.tile size = 16 width = fill align = centre lines = 1 } }
-		button = { name = "$more$" style = key_plus width = 30 height = 28 }
+	row = { width = fill  height = 30  gap = 4  align = centre
+		text = { name = "$label$" draw = face as = @text.label width = fill fit = shrink least = 12 lines = 1 }
+		button = { name = "$less$" style = key_minus off_tooltip = "OPENHOI_BUILD_FEWEST" width = 32 height = 30 }
+		row = { style = sunk  width = 62  height = 30  align = centre
+			text = { name = "$value$" draw = face as = @text.stock size = 18 width = fill align = centre lines = 1 } }
+		button = { name = "$more$" style = key_plus width = 32 height = 30 }
 	}
 }
 
@@ -160,9 +163,9 @@ template = {
 	name = "build_fact"
 	params = { label value }
 	stack = { width = fill  height = 50
-		column = { style = tile  width = fill  height = fill  pad = { 5 4 4 10 }  gap = 1  clip = yes
-			text = { name = "$label$" draw = face as = @text.kicker size = 9 spacing = "min(@number.head_spacing, 1)" width = fill fit = shrink least = 7 lines = 1 }
-			text = { name = "$value$" draw = face as = @text.tile size = 18 width = fill codes = theme fit = shrink least = 10 lines = 1 }
+		column = { style = row_still  width = fill  height = fill  pad = { 0 6 0 10 }  gap = 0  justify = centre  clip = yes
+			text = { name = "$label$" draw = face as = @text.kicker spacing = 0 width = fill fit = shrink least = 12 lines = 1 }
+			text = { name = "$value$" draw = face as = @text.stock size = 17 width = fill codes = theme fit = shrink least = 12 lines = 1 }
 		}
 		block = { name = mark }
 	}
@@ -172,7 +175,7 @@ template = {
 template = {
 	name = "bearing"
 	stack = { width = 3  height = 50  hit = none
-		rule = { style = cost_mark width = 3 height = 40 margin = { 5 0 } hit = none
+		rule = { style = cost_mark width = 3 height = 50 hit = none
 			when = { shows = "selected_brigade_green" layers = { body = { colour = @colour.good } } }
 			when = { shows = "selected_brigade_orange" layers = { body = { colour = @colour.warn } } }
 			when = { shows = "selected_brigade_red" layers = { body = { colour = @colour.bad } } } }
@@ -227,9 +230,9 @@ template = {
 # What the type picked teaches as it is built.
 template = {
 	name = "one_gain"
-	row = { gap = 10  height = fill  align = centre
-		icon = { name = "on_complete_icon" draw = own fit = contain width = 40 height = fill }
-		text = { name = "on_complete_impact" draw = face as = @text.tile size = 16 colour = @colour.good codes = theme lines = 1 }
+	row = { gap = 8  height = fill  align = centre
+		icon = { name = "on_complete_icon" draw = own fit = contain width = 28 height = 28 }
+		text = { name = "on_complete_impact" draw = face as = @text.stock colour = @colour.good codes = theme lines = 1 }
 	}
 }
 
@@ -476,7 +479,7 @@ window = {
 	sample_width = 700
 	height = 40
 	omit = { ship_column }
-	row = { style = row_faint  width = fill  height = fill  pad = { 0 4 0 8 }  gap = 10  align = centre
+	row = { style = row_still  width = fill  height = fill  pad = { 0 4 0 8 }  gap = 10  align = centre
 		column = { width = fill  clip = yes
 			text = { name = "title" draw = face as = @text.kicker size = 9 width = fill codes = strip fit = shrink least = 7 lines = 1 }
 			text = { name = "name" draw = face as = @text.row size = 15 colour = @colour.rest width = fill codes = strip fit = shrink least = 11 lines = 1 }
@@ -836,7 +839,7 @@ window = {
 	sample_width = 280
 	height = 30
 	omit = { selected_brigade_frame counter_size }
-	row = { style = row_faint  width = fill  height = fill  pad = { 0 4 0 10 }  gap = 10  align = centre
+	row = { style = row_still  width = fill  height = fill  pad = { 0 4 0 10 }  gap = 10  align = centre
 		icon = { name = "counter_type" draw = own fit = none width = 32 height = 24 }
 		text = { name = "name" draw = face as = @text.row size = 15 colour = @colour.rest width = fill codes = strip fit = shrink least = 10 lines = 1 }
 		button = { name = "cancel" style = queue_cancel width = 22 height = 22 }
