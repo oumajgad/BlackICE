@@ -186,7 +186,11 @@ window = {
 	stack = { width = fill  height = fill
 		button = { name = "continue_button" style = menu_press text = "" width = fill height = fill }
 		row = { width = fill  height = fill  pad = { "@size.menu_bar * 0.12" 10 0 14 }  gap = 10  align = centre  hit = none
-			icon = { name = "continue_flag" draw = both as = flag style = flag_mount width = "@size.menu_side * 0.23" height = "@size.menu_side * 0.155" over = yes hit = none when = { fact = { dimmed = yes } opacity = 0.45 } }
+			# the flag drawn by the window and not by its icon, so that it goes dark with the rest
+			stack = { style = flag_mount  width = "@size.menu_side * 0.23"  height = "@size.menu_side * 0.155"
+				icon = { name = "continue_flag" draw = face width = fill height = fill hit = none }
+				picture = { flag_of = "continue_flag" width = fill height = fill hit = none }
+			}
 			column = { width = fill  gap = 2  hit = none
 				label = { text = "OPENHOI_CONTINUE_LAST" as = @text.kicker width = fill fit = wrap leading = 16 lines = 2 }
 				text = { name = "continue_country" sample = "United Kingdom" draw = face as = @text.setting size = 25 colour = @colour.continue_words codes = strip width = fill fit = shrink least = 14 lines = 1 hit = none }
