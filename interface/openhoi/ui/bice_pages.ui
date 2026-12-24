@@ -51,6 +51,10 @@ style = { name = "press_key" parent = "key_small" pad = { 0 10 } sound = { press
 style = { name = "press_key_on" parent = "press_key" layers = { body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } } text = { colour = @colour.white } hover = { body = { colour = @colour.key_lit_hover } } }
 style = { name = "press_key_off" parent = "press_key" layers = { body = { colour = @colour.key_off } foot = { colour = @colour.gleam_line } } text = { colour = @colour.off } hover = { lift = 0 body = { colour = @colour.key_off } foot = { colour = @colour.gleam_line } text = { colour = @colour.off } } }
 
+# One of a set of more than three in every row of a list: what a puppet is told.
+style = { name = "set_key" parent = "press_key" }
+style = { name = "set_key_on" parent = "press_key_on" }
+
 style = { name = "help_key" parent = "press_key" pad = { 0 18 } }
 style = { name = "help_key_on" parent = "press_key_on" pad = { 0 18 } }
 style = { name = "step_key" parent = "press_key" pad = 0 text = { size = 16 } }
@@ -544,8 +548,8 @@ patch = {
 
 template = {
 	name = "puppet_choice"
-	key = { name = "choice" style = press_key text = "[item.name]" width = fill height = @size.bice_key press = { act = puppet value = "[item.value]" } tooltip = "[item.tip]"
-		when = { data = "item.on" style = press_key_on } }
+	key = { name = "choice" style = set_key text = "[item.name]" width = fill height = @size.bice_key press = { act = puppet value = "[item.value]" } tooltip = "[item.tip]"
+		when = { data = "item.on" style = set_key_on } }
 }
 
 template = {
