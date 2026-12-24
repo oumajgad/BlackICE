@@ -90,11 +90,11 @@ return {
 				pips = { row.tier > 0, row.tier > 1, row.tier > 2 },
 				progress = row.next > 0 and (row.days .. ' / ' .. row.next .. ' ' .. days) or Bice.Words('OPENHOI_BICE_TOP_TIER'),
 				share = math.min(1, row.days / most),
+				note = Bice.Words('OPENHOI_BICE_TIER') .. ' ' .. Bice.Roman(row.tier) .. '   ' .. row.days .. ' ' .. days,
 				tip = tip(row, all[row.key] or {}, active, focus.tiers),
 			}
 		end
-		local note = active ~= nil and (Bice.Words('OPENHOI_BICE_TIER') .. ' ' .. Bice.Roman(active.tier) .. '  ' .. active.days .. ' ' .. days) or ''
-		return { rows = rows, note = note, any = active ~= nil }
+		return { rows = rows, any = active ~= nil }
 	end,
 	Act = function(action, value, player)
 		if action == 'focus' then
