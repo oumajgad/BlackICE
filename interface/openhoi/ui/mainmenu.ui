@@ -20,6 +20,11 @@ material = {
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
+# The guns of the city's picture, for a theme with another picture to have otherwise, or with `rate = 0` not at all.
+effect = { name = menu_flashes kind = horizon_flashes rate = 0.625 reach = 120 opens = yes behind = "gfx/openhoi/frontend/logo.png" }
+effect = { name = menu_tracers kind = tracers rate = 0.5 opens = yes behind = "gfx/openhoi/frontend/logo.png" }
+effect = { name = menu_flak kind = flak rate = 0.32 opens = yes behind = "gfx/openhoi/frontend/logo.png" }
+
 style = { name = "menu_searchlights" layers = { light = { kind = fill material = bi_searchlights photo_high = "[fact.scene_high]" colour = @colour.gleam } } }
 style = { name = "menu_snow" layers = { snow = { kind = fill material = bi_snow colour = @colour.gleam } } }
 style = { name = "menu_embers" layers = { embers = { kind = fill material = bi_embers many = 60 colour = @colour.gleam } } }
@@ -126,9 +131,9 @@ window = {
 				free = { over = yes  width = "screen.bottom * 16 / 9"  height = "screen.bottom"
 					left = "(window:openhoi_menu_scene.right - window:openhoi_menu_scene.left - screen.bottom * 16 / 9) / 2"
 					top = "(window:openhoi_menu_scene.bottom - window:openhoi_menu_scene.top - screen.bottom) / 2"
-					effect = { kind = horizon_flashes rate = 0.625 reach = 120 opens = yes behind = "gfx/openhoi/frontend/logo.png" left = 4% right = 4% top = 94.5% height = 20 }
-					effect = { kind = tracers rate = 0.5 opens = yes behind = "gfx/openhoi/frontend/logo.png" left = 6% right = 6% top = 50% bottom = 5.5% over = yes }
-					effect = { kind = flak rate = 0.32 opens = yes behind = "gfx/openhoi/frontend/logo.png" left = 11% right = 11% top = 19% bottom = 48% over = yes }
+					effect = { use = menu_flashes left = 4% right = 4% top = 94.5% height = 20 }
+					effect = { use = menu_tracers left = 6% right = 6% top = 50% bottom = 5.5% over = yes }
+					effect = { use = menu_flak left = 11% right = 11% top = 19% bottom = 48% over = yes }
 				}
 			}
 		}
