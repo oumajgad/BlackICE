@@ -43,6 +43,17 @@ def bell(d, k):
     d.ellipse([6 * k, 14 * k, 10 * k, 17.5 * k], fill=255)
 
 
+def skull(d, k):
+    """A skull from the front: the crown, the jaw with its teeth apart, two sockets and a nose cut out."""
+    d.ellipse([3 * k, 2 * k, 23 * k, 19 * k], fill=255)
+    d.rounded_rectangle([7.5 * k, 14 * k, 18.5 * k, 24 * k], 2 * k, fill=255)
+    for x in (9.3, 16.7):
+        d.ellipse([(x - 2.7) * k, 8.6 * k, (x + 2.7) * k, 14.2 * k], fill=0)
+    d.polygon([(13 * k, 14 * k), (11.4 * k, 17.2 * k), (14.6 * k, 17.2 * k)], fill=0)
+    for x in (10.6, 13, 15.4):
+        d.rectangle([(x - 0.45) * k, 20 * k, (x + 0.45) * k, 24.2 * k], fill=0)
+
+
 def about(d, k):
     d.ellipse([1 * k, 1 * k, 17 * k, 17 * k], outline=255, width=int(1.2 * k))
     d.arc([6 * k, 4.5 * k, 12 * k, 10 * k], 180, 90, fill=255, width=int(1.8 * k))
@@ -203,7 +214,9 @@ UNIT = {
                                                   ([(9, 4), (-8, 4)], 2.2), ([(-5, -0.5), (-9, 4), (-5, 8.5)], 2)]),
     'unit/merge': centred((26, 24), strokes=[([(-9, -7), (0, 0), (-9, 7)], 2.2), ([(0, 0), (8, 0)], 2.2),
                                              ([(4, -5), (9, 0), (4, 5)], 2)]),
-    'unit/disband': centred((26, 24), strokes=[([(-8, -8), (8, 8)], 2.8), ([(-8, 8), (8, -8)], 2.8)]),
+    # what ends a unit is a skull and never a cross, which only shuts; how wide a brigade stands in a battle
+    'unit/disband': ((26, 26), skull),
+    'unit/width': centred((22, 12), strokes=[([(-8, 0), (8, 0)], 1.8), ([(-5, -4), (-9, 0), (-5, 4)], 1.8), ([(5, -4), (9, 0), (5, 4)], 1.8)]),
     'unit/new': centred((28, 28), strokes=[([(-9, 0), (-2, 0)], 2.2), ([(7, -7), (-2, 0), (7, 7)], 2.2),
                                            ([(4, -11), (8.5, -7), (4, -3)], 1.8), ([(4, 3), (8.5, 7), (4, 11)], 1.8)]),
     'unit/give': centred((24, 18), strokes=[([(-8, 0), (7, 0)], 2.2), ([(3, -5), (8, 0), (3, 5)], 2.2)]),
@@ -214,6 +227,7 @@ UNIT = {
     'unit/order_of_battle': centred((26, 24), strokes=[([(0, -6), (0, -2)], 2), ([(-8, 1), (-8, -2), (8, -2), (8, 1)], 2)],
                                     boxes=[(-5, -12, 10, 6), (-11, 1, 7, 5), (4, 1, 7, 5)]),
     'unit/open': centred((16, 14), strokes=[([(-6, -5.5), (-1, 0), (-6, 5.5)], 1.5), ([(0, -5.5), (5, 0), (0, 5.5)], 1.5)]),
+    'unit/shut': centred((16, 14), strokes=[([(6, -5.5), (1, 0), (6, 5.5)], 1.5), ([(0, -5.5), (-5, 0), (0, 5.5)], 1.5)]),
     # the order of battle's: one view or two, a branch open or shut
     'unit/one_view': centred((28, 20), strokes=[([(-11, -7), (-3, -7), (-3, 7), (-11, 7), (-11, -7)], 1.8)], boxes=[(2, -8, 10, 16)]),
     'unit/two_views': centred((28, 20), strokes=[([(-11, -7), (-3, -7), (-3, 7), (-11, 7), (-11, -7)], 1.8),
