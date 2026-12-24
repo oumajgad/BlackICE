@@ -251,6 +251,46 @@ diplomatic_decisions = {
 			factor = 1
 		}
 	}
+	# Hungary joins Germany against Yugoslavia, Romania and Bulgaria only where a person plays them
+	join_yugoslav_war = {
+		potential = {
+			or = {
+				tag = HUN
+				and = {
+					or = {
+						tag = ROM
+						tag = BUL
+					}
+					ai = no
+				}
+			}
+			GER = {
+				war_with = YUG
+			}
+			exists = YUG
+			YUG = {
+				government_in_exile = no
+				is_subject = no
+			}
+			not = {
+				exists = CRO
+				YUG = {
+					faction = axis
+				}
+				war_with = YUG
+				has_country_flag = join_germany_marita
+			}
+		}
+		allow = {
+			faction = axis
+		}
+		effect = {
+			country_event = 91006
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
 	Yugo_border_guards = {
 		potential = {
 			tag = GER

@@ -242,39 +242,11 @@ country_event = {
 #			ai_chance = { factor = 10 }
 #		}
 #	}
-# HUNGARY ROMANIA JOIN THE WAR AGAINST YUG #
+# HUNGARY ROMANIA BULGARIA JOIN THE WAR AGAINST YUG #
+# Fired by the decision join_yugoslav_war: an event with a trigger of its own is only looked for on the first of a month
 country_event = {
 	id = 91006
-	trigger = {
-		GER = {
-			war_with = YUG
-		}
-		faction = axis
-		or = {
-			tag = ROM
-			tag = HUN
-		}
-		YUG = {
-			government_in_exile = no
-		}
-		exists = YUG
-		not = {
-			exists = CRO
-			YUG = {
-				faction = axis
-			}
-		}
-		YUG = {
-			is_subject = no
-		}
-		not = {
-			war_with = YUG
-			has_country_flag = join_germany_marita
-		}
-	}
-	mean_time_to_happen = {
-		days = 1
-	}
+	is_triggered_only = yes
 	title = "EVTNAME91006"
 	desc = "EVTDESC91006"
 	picture = "yug_partition"
@@ -282,7 +254,7 @@ country_event = {
 		name = "EVTOPTA91006"
 		set_country_flag = join_germany_marita
 		ai_chance = {
-			factor = 0
+			factor = 100
 		}
 		GER = {
 			country_event = 91007
@@ -292,7 +264,7 @@ country_event = {
 		name = "EVTOPTB91003"
 		set_country_flag = join_germany_marita
 		ai_chance = {
-			factor = 100
+			factor = 0
 		}
 	}
 }
@@ -308,21 +280,10 @@ country_event = {
 		ai_chance = {
 			factor = 100
 		}
-		GER = {
-			war = {
-				target = YUG
-				attacker_goal = {
-					casus_belli = conquer
-				}
-			}
-		}
+		# Germany's AI then calls it into its own war (GER.lua, ForeignMinister_CallAlly). A "war" here would be a second
+		# war, of this country alone against all of the Allies
 		FROM = {
-			war = {
-				target = YUG
-				attacker_goal = {
-					casus_belli = conquer
-				}
-			}
+			set_country_flag = joins_yugoslav_war
 		}
 	}
 	option = {

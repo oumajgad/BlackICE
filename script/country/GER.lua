@@ -1201,10 +1201,12 @@ function P.ForeignMinister_CallAlly(voForeignMinisterData)
 	-- the Balkan countries that helped against it are then drawn into the war. War with the Soviets or the USA calls them anyway
 	local loYear = CCurrentGameState.GetCurrentDate():GetYear()
 	local loBelgradeFaction = CCurrentGameState.GetProvince(3912):GetController():GetCountry():GetFaction() -- Beograd
-	if loYear < 1941
+	local lbCallAll = loYear < 1941
 	or loBelgradeFaction == voForeignMinisterData.Faction
 	or voForeignMinisterData.ministerCountry:GetRelation(CCountryDataBase.GetTag("SOV")):HasWar()
-	or voForeignMinisterData.ministerCountry:GetRelation(CCountryDataBase.GetTag("USA")):HasWar() then
+	or voForeignMinisterData.ministerCountry:GetRelation(CCountryDataBase.GetTag("USA")):HasWar()
+	-- Who offered to join against Yugoslavia (event 91006, Hungary) is called at once
+	if lbCallAll or voForeignMinisterData.ministerCountry:GetRelation(CCountryDataBase.GetTag("YUG")):HasWar() then
 		-- Get a list of all your allies
 		local laAllies = {}
 		for loAllyTag in voForeignMinisterData.ministerCountry:GetAllies() do
@@ -1216,7 +1218,9 @@ function P.ForeignMinister_CallAlly(voForeignMinisterData)
 				Continent = tostring(loAllyCountry:GetActingCapitalLocation():GetContinent():GetTag()),
 			}
 
-			laAllies[tostring(loAllyTag)] = loAlly
+			if lbCallAll or loAllyCountry:GetFlags():IsFlagSet("joins_yugoslav_war") then
+				laAllies[tostring(loAllyTag)] = loAlly
+			end
 		end
 
 		local loSOVtag = CCountryDataBase.GetTag("SOV")
