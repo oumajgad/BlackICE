@@ -337,7 +337,8 @@ template = {
 # The air's hours, and its dates where it is not for good.
 template = {
 	name = "air_hours"
-	use = { template = section height = fill title = "OPENHOI_ORD_TIME"
+	# As high as the missions beside it leave it, and never lower than what stands in it: over the sea an air unit has four missions alone.
+	use = { template = section height = fill least_height = "@size.head + @size.or_hours + @size.or_switch * 2 + @size.or_date_key * 2 + @size.or_date_well + 72" title = "OPENHOI_ORD_TIME"
 		body = { column = { width = fill  height = fill  pad = { 8 @size.row_pad }  gap = 6
 			row = { width = fill  height = @size.or_hours  gap = 6
 				use = { template = hours_key what = day tip = "OPENHOI_ORD_BY_DAY" } use = { template = hours_key what = night tip = "OPENHOI_ORD_BY_NIGHT" } use = { template = hours_key what = both tip = "OPENHOI_ORD_BY_BOTH" } }
@@ -441,7 +442,7 @@ patch = {
 				use = { template = missions most = "screen.bottom - @size.under_tabs - @size.or_rest" }
 				use = { template = command }
 			}
-			column = { width = fill  height = fill  gap = 8
+			column = { width = fill  gap = 8
 				use = { template = air_area }
 				use = { template = air_hours }
 			}
