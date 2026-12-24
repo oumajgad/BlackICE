@@ -79,6 +79,7 @@ style = {
 	when = { fact = { dimmed = yes } dark = { colour = @colour.shade } }
 	transition = { time = 0.4 ease = out_cubic }
 }
+style = { name = "menu_credits_ground" layers = { dark = { kind = none } } }
 style = { name = "menu_corner" layers = { body = { kind = fill colour = @colour.menu_corner } } }
 
 # ---- what they share -------------------------------------------------------------------------------------------------
@@ -118,7 +119,7 @@ template = { name = "menu_gap" rule = { style = menu_bolts width = @size.menu_ga
 window = {
 	name = "mainmenu_panel"
 	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
-	facts = { entered = no dimmed = no leaving = no away = no continuable = no scene_high = 1 }
+	facts = { entered = no dimmed = no leaving = no away = no continuable = no credits = no scene_high = 1 }
 	omit = { bi_menu_bar nudge_button tutorial_button credits_button gg_micro_button homepage_button forum_button facebook_button twitter_button toggle_quick_normal }
 	free = { width = fill  height = fill
 		# what stays on the city's picture as the scene creeps in: its searchlights, the guns
@@ -146,6 +147,9 @@ window = {
 
 		rule = { style = menu_embers left = 0 right = 0 bottom = "@size.menu_bar * 0.72" height = 190 hit = none over = yes when = { fact = { entered = yes } }
 			animate = { on = shown delay = 0.31 kind = fade time = 0.6 ease = out_cubic } animate = { on = leaving use = menu_away } animate = { use = menu_fades } }
+
+		# under the credits while they roll, for a theme whose scene is bright; this one's is dark enough by itself
+		rule = { style = menu_credits_ground left = 0 right = 0 top = 0 bottom = 0 hit = none over = yes animate = { use = menu_fades } }
 
 		# the bar: lying back, up from the foot and into its lean as it comes
 		group = { effect = lean about = bottom angle = 41 distance = 6000 dim = 0.28 raise_by = 18 raise_turn = 0.55 raise_near = 0.07 raise_edge = @colour.menu_edge raise_lip = @colour.menu_lip
