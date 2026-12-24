@@ -37,18 +37,6 @@ style = {
 # A game found, a card, lit red while it is the one chosen; and the quiet word that there is none, which is nothing to choose.
 style = { name = "game_row" parent = "row_tick" pad = { 0 12 0 14 } text = { as = @text.row align = left fit = shrink least = 13 lines = 1 } hover = { text = { colour = @colour.white } } disabled = { text = { colour = @colour.dim } } }
 
-# The card that asks for a name: iron hung over the dimmed menu, a red line along its foot.
-style = {
-	name = "name_card"
-	shape = { cut = { upper_left = 16 lower_right = 16 } }
-	layers = {
-		under = { kind = shadow offset = { 0 6 } blur = 18 colour = @colour.shade_page }
-		body  = { kind = fill material = brushed colour = @colour.page foot = 0 }
-		top   = { kind = line side = top width = 1 colour = @colour.hairline }
-		foot  = { kind = line side = bottom width = 2 colour = @colour.lit }
-	}
-}
-
 # ---- what they share -------------------------------------------------------------------------------------------------
 
 # A part's head: a red mark, its words, and what stands at its end.
@@ -184,16 +172,8 @@ template = {
 	name = "name_words"
 	params = { asks title words }
 	column = { width = fill  gap = 14  when = { not = { fact = { asks = $asks$ } } shown = no }
-		row = { width = fill
-			column = { gap = 7
-				label = { text = "$title$" as = @text.title lines = 1 }
-				row = { width = fill  align = centre
-					rule = { style = red_rule width = 40 height = 3 }
-					rule = { style = head_rule opacity = 0.45 width = fill height = @size.line }
-				}
-			}
-		}
-		label = { text = "$words$" as = @text.body width = fill lines = 1 fit = ellipsis }
+		label = { text = "$title$" as = @text.title width = fill align = centre lines = 1 }
+		label = { text = "$words$" as = @text.body width = fill align = centre lines = 1 fit = ellipsis }
 	}
 }
 
@@ -206,14 +186,14 @@ window = {
 	omit = { Background Title }
 	facts = { asks = name }
 	stack = { width = fill
-		column = { style = name_card  width = fill  pad = { 26 32 28 32 }  gap = 10
+		column = { style = dialog_card  width = fill  pad = { 26 32 28 32 }  gap = 14
 			use = { template = name_words asks = name title = "OPENHOI_MP_HOST_TITLE" words = "OPENHOI_MP_HOST_ASKS" }
 			use = { template = name_words asks = address title = "OPENHOI_MP_JOIN_TITLE" words = "OPENHOI_MP_JOIN_ASKS" }
 			stack = { style = option_field  width = fill  height = 42
 				edit = { name = "edit" style = typed typed_in = "bi_fx_m" draw = both width = fill height = fill margin = { 0 0 0 6 } } }
-			row = { width = fill  height = 46  margin = { 20 0 0 0 }  justify = between  gap = 24
-				button = { name = "back_button" style = mp_key width = fill height = fill }
-				button = { name = "ok_host_button" style = menu_apply width = fill height = fill }
+			row = { width = fill  height = @size.key_h  margin = { 12 0 0 0 }  justify = centre  gap = 24
+				button = { name = "back_button" style = key width = @size.key_w height = fill }
+				button = { name = "ok_host_button" style = key_lit width = @size.key_w height = fill }
 			}
 		}
 		use = { template = corner_close press = "back_button" tip = "OPENHOI_CLOSE" }
