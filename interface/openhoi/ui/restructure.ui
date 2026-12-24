@@ -35,7 +35,7 @@ style = {
 template = {
 	name = "brigade_line"
 	params = { button }
-	stack = { width = fill  height = fill  pad = { 0 0 2 0 }
+	stack = { width = fill  height = fill
 		button = { name = "$button$" style = arms_row width = fill height = fill }
 		row = { width = fill  height = fill  pad = { 0 10 0 12 }  gap = 9  align = centre  hit = none
 			stack = { width = 40  height = 24
@@ -43,7 +43,7 @@ template = {
 				icon = { name = "counter_size" style = unit_counter width = fill height = fill over = yes }
 			}
 			text = { name = "name" draw = face style = pick_name states_of = "$button$" codes = strip width = fill hit = none }
-			text = { name = "count" sample = "12/36" draw = face as = @text.share size = 15 codes = theme align = right hit = none lines = 1 }
+			text = { name = "count" sample = "12/36" draw = face as = @text.share size = 16 codes = theme align = right hit = none lines = 1 }
 		}
 	}
 }
@@ -54,11 +54,12 @@ window = { name = "openhoi_restructure_template_entry" sample_width = 300 height
 template = {
 	name = "set_between"
 	params = { value less less_style more more_style }
+	defaults = { less_tip = "" more_tip = "" less_off = "" more_off = "" }
 	row = { width = fill  height = 34  gap = 4
-		button = { name = "$less$" style = $less_style$ width = 34 height = fill }
+		button = { name = "$less$" style = $less_style$ tooltip = "$less_tip$" off_tooltip = "$less_off$" width = 34 height = fill }
 		row = { style = sunk  width = fill  height = fill  pad = { 0 6 }  align = centre
-			text = { name = "$value$" draw = face as = @text.label size = 14 colour = @colour.white codes = strip width = fill align = centre fit = shrink least = 9 lines = 1 } }
-		button = { name = "$more$" style = $more_style$ width = 34 height = fill }
+			text = { name = "$value$" draw = face as = @text.label colour = @colour.white codes = strip width = fill align = centre fit = shrink least = 12 lines = 1 } }
+		button = { name = "$more$" style = $more_style$ tooltip = "$more_tip$" off_tooltip = "$more_off$" width = 34 height = fill }
 		block = { name = most }
 	}
 }
@@ -72,50 +73,50 @@ window = {
 	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = -30 time = 0.24 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.17 ease = in_cubic } slide = { to = -30 time = 0.17 ease = in_cubic } } }
 	omit = { background title_bar available_label template_label available_bg template_bg units_bg summary_bg destination_bg }
-	column = { style = side_plate  width = fill  height = fill  pad = { 10 16 16 16 }  gap = 12
+	column = { style = side_plate  width = fill  height = fill  pad = { 8 14 16 14 }  gap = 10
 		row = { name = "restructure_head"  width = fill  height = 34  pad = { 0 16 0 0 }  gap = 9  align = centre
-			rule = { style = title_mark width = 3 height = 26 hit = none }
 			text = { name = "title" draw = face as = @text.head size = 24 codes = strip width = fill fit = shrink least = 14 lines = 1 hit = none }
-			button = { name = "closebutton" style = key_close_mute width = 38 height = 32 }
+			button = { name = "closebutton" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = 34 height = 32 }
 		}
 		row = { width = fill  height = fill  gap = 14
-			use = { template = section height = fill index = "01" title = "OPENHOI_RESTRUCTURE_AVAILABLE" grow = 1.2
-				body = { column = { width = fill  height = fill  pad = { 6 5 8 5 }  gap = 6
+			use = { template = section height = fill title = "OPENHOI_RESTRUCTURE_AVAILABLE" grow = 1.2
+				body = { column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
 					stack = { width = fill  height = 32  when = { not = { shows = "group_headquarters" } shown = no }
 						checkbox = { name = "group_headquarters" style = switch_row width = fill height = fill }
 						row = { width = fill  height = fill  pad = { 0 8 0 60 }  align = centre  hit = none
-							text = { name = "group_headquarters_label" draw = face style = switch_words states_of = "group_headquarters" size = 14 leading = 15 least = 11 lines = 2 codes = strip width = fill hit = none } }
+							text = { name = "group_headquarters_label" draw = face style = switch_words states_of = "group_headquarters" as = @text.small least = 13 lines = 2 codes = strip width = fill hit = none } }
 					}
-					list = { name = "available_list" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 3 } }
+					list = { name = "available_list" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
 				} }
 			}
-			use = { template = section height = fill index = "02" title = "OPENHOI_RESTRUCTURE_TEMPLATE"
-				body = { column = { width = fill  height = fill  pad = { 6 5 8 5 }  gap = 6
-					column = { width = fill  height = 46  pad = { 0 8 }  gap = 2  justify = centre  when = { not = { shows = "size" } shown = no }
+			use = { template = section height = fill title = "OPENHOI_RESTRUCTURE_TEMPLATE"
+				body = { column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
+					column = { width = fill  height = 46  pad = { 0 @size.row_pad }  gap = 2  justify = centre  when = { not = { shows = "size" } shown = no }
 						row = { width = fill  gap = 8  align = centre
-							text = { name = "size_label" draw = face as = @text.kicker spacing = 1 codes = strip width = fill fit = shrink least = 8 lines = 1 }
+							text = { name = "size_label" draw = face as = @text.kicker codes = strip width = fill fit = shrink least = 12 lines = 1 }
 							text = { name = "size" sample = "5/6" draw = face as = @text.share codes = theme lines = 1 } }
 						row = { width = fill  gap = 8  align = centre
-							text = { name = "combined_arms_label" draw = face as = @text.kicker spacing = 1 codes = strip width = fill fit = shrink least = 8 lines = 1 }
+							text = { name = "combined_arms_label" draw = face as = @text.kicker codes = strip width = fill fit = shrink least = 12 lines = 1 }
 							text = { name = "combined_arms" sample = "20%" draw = face as = @text.share codes = theme lines = 1 } }
 					}
-					list = { name = "template_list" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 3 } }
+					list = { name = "template_list" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
 				} }
 			}
 			column = { width = @size.res_side  height = fill  gap = 8
 				text = { name = "units_label" draw = face as = @text.kicker codes = strip width = fill lines = 1 }
 				use = { template = set_between value = "units" less = "units_fewer" less_style = key_minus more = "units_more" more_style = key_plus
-					most = { button = { name = "units_most" style = key_small width = 58 height = fill } } }
-				column = { style = section  width = fill  height = fill  pad = { 10 12 }
-					scroll = { width = fill  height = fill  rail = { style = rail thumb = rail_thumb width = 5 gap = 3 }
-						text = { name = "summary" draw = face as = @text.prose codes = theme width = fill margin = 3 fit = wrap }
+					less_tip = "OPENHOI_RES_FEWER" more_tip = "OPENHOI_RES_MORE" less_off = "OPENHOI_RES_FEWEST" more_off = "OPENHOI_RES_NO_MORE"
+					most = { button = { name = "units_most" style = key_small off_tooltip = "OPENHOI_RES_NO_MORE" width = 58 height = fill } } }
+				column = { style = section  width = fill  height = fill  pad = { 10 8 10 12 }
+					scroll = { width = fill  height = fill  rail = { style = rail thumb = rail_thumb width = 6 gap = 4 }
+						text = { name = "summary" draw = face as = @text.small codes = theme width = fill margin = { 0 14 0 0 } fit = wrap }
 					}
 				}
 				column = { width = fill  gap = 8  when = { not = { shows = "destination" } shown = no }
-					text = { name = "destination_label" draw = face as = @text.kicker spacing = 1 codes = strip width = fill fit = shrink least = 8 lines = 2 }
+					text = { name = "destination_label" text = "OPENHOI_RES_WHERE" draw = face as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
 					use = { template = set_between value = "destination" less = "destination_previous" less_style = key_left more = "destination_next" more_style = key_right }
 				}
-				button = { name = "execute" style = key_order size = 20 spacing = 1.5 least = 11 width = fill height = 46 margin = { 4 0 0 0 } }
+				button = { name = "execute" style = key_order size = 18 least = 13 off_tooltip = "OPENHOI_RES_EMPTY" width = fill height = 44 margin = { 4 0 0 0 } }
 			}
 		}
 	}
