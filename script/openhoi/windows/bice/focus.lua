@@ -4,28 +4,23 @@
 
 local Bice = require('openhoi/bicescenes')
 
--- What each focus gives at each tier, read once from the mod's modifiers: key -> { tier -> { "label value", ... } }.
+-- What each focus gives at each tier, read once from the mod's modifiers: key -> { tier -> rows of { label, value, worth } }.
 local effects = nil
 
-local function readEffects()
+local function readEffects(rows, tiers)
 	if effects ~= nil then
 		return effects
 	end
-	local answer = Bice.Ask('NatFocus', 'Effects')
-	if answer == nil then
-		return {}
-	end
-	effects = {}
-	for _, row in ipairs(answer.rows or {}) do
-		local key = tostring(row.key)
-		effects[key] = effects[key] or { {}, {}, {} }
-		local tier = tonumber(row.tier) or 1
-		if tier >= 1 and tier <= 3 then
-			local lines = effects[key][tier]
-			lines[#lines + 1] = { label = tostring(row.label), value = tostring(row.value) }
+	local read, any = {}, false
+	for _, row in ipairs(rows) do
+		read[row.key] = {}
+		for tier = 1, #tiers do
+			read[row.key][tier] = Bice.FocusGives(row.key, tier)
+			any = any or #read[row.key][tier] > 0
 		end
 	end
-	return effects
+	effects = any and read or nil
+	return read
 end
 
 -- What a tile says under the pointer: where the focus stands, what each tier gives, and what switching to it does.
@@ -41,7 +36,7 @@ local function tip(row, gives, active, tiers)
 			lines[#lines + 1] = ''
 			lines[#lines + 1] = (tier <= row.tier and '\167G' or '\167Y') .. Bice.Words('OPENHOI_BICE_TIER') .. ' ' .. Bice.Roman(tier) .. '\167W'
 			for _, effect in ipairs(given) do
-				lines[#lines + 1] = '  ' .. effect.label .. ' ' .. effect.value
+				lines[#lines + 1] = '  ' .. effect.label .. ' ' .. (effect.worth > 0 and '\167G' or effect.worth < 0 and '\167R' or '') .. effect.value .. '\167W'
 			end
 		end
 	end
@@ -74,7 +69,7 @@ return {
 		if focus == nil then
 			return { missing = true }
 		end
-		local all = readEffects()
+		local all = readEffects(focus.rows, focus.tiers)
 		local days = Bice.Words('OPENHOI_BICE_DAYS')
 		local active = nil
 		for _, row in ipairs(focus.rows) do

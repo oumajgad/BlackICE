@@ -59,7 +59,7 @@ window = {
 					}
 				}
 			}
-			key = { style = key_tutorial layers = { sign = { file = "gfx/openhoi/signs/hud/cap.png" } } width = 38 height = 38 margin = { 6 0 0 0 }
+			key = { name = "tutorial" style = key_tutorial layers = { sign = { file = "gfx/openhoi/signs/hud/cap.png" } } width = 38 height = 38 margin = { 6 0 0 0 }
 				press = { toggle_page = "bice/tutorial" } tooltip = "OPENHOI_BICE_TUTORIAL_TIP" }
 		}
 	}
@@ -103,7 +103,7 @@ patch = {
 					label = { text = "[data.icdays.figure]" as = @text.readout colour = @colour.warn }
 				}
 			}
-			key = { style = key_tutorial layers = { sign = { file = "gfx/openhoi/signs/hud/cap.png" } } width = 34 height = 38 margin = { 5 0 0 4 }
+			key = { name = "tutorial" style = key_tutorial layers = { sign = { file = "gfx/openhoi/signs/hud/cap.png" } } width = 34 height = 38 margin = { 5 0 0 4 }
 				press = { toggle_page = "bice/tutorial" } tooltip = "OPENHOI_BICE_TUTORIAL_TIP" }
 		}
 	}
@@ -137,10 +137,10 @@ window = {
 		label = { style = well_seam left = -9 top = 7 width = 1 height = 20 hit = none }
 		label = { style = tab_hue layers = { wash = { gradient = { from = @colour.tab_bice to = "alpha(@colour.tab_bice, 0)" angle = 90 } } mark = { colour = @colour.tab_bice } }
 			left = 0 top = 0 width = 80 height = 32 hit = none }
-		key = { style = bice_tab text = "OPENHOI_BICE_KEY" left = 0 top = 0 width = 128 height = 32 press = { toggle_screen = bice } tooltip = "[data.tip]" }
+		key = { name = "bice" style = bice_tab text = "OPENHOI_BICE_KEY" left = 0 top = 0 width = 128 height = 32 press = { toggle_screen = bice } tooltip = "[data.tip]" }
 		picture = { file = "gfx/openhoi/signs/hud/emblem.png" tint = @colour.bice_sign tint2 = @colour.accent left = 2 top = 3 hit = none over = yes
 			when = { screen_open = bice tint = @colour.white tint2 = @colour.lit } }
-		label = { style = warning_lamp left = 115 top = 5 width = 8 height = 8 hit = none over = yes when = { data = "warns" } }
+		label = { style = warning_lamp left = 115 top = 5 width = 8 height = 8 hit = none over = yes when = { data = "warns" not = { screen_open = bice } } }
 	}
 	}
 }
@@ -152,10 +152,10 @@ patch = {
 		free = { width = 108 height = 30
 			label = { style = tab_hue layers = { wash = { gradient = { from = @colour.tab_bice to = "alpha(@colour.tab_bice, 0)" angle = 90 } } mark = { colour = @colour.tab_bice } }
 				left = 0 top = 0 width = 80 height = 30 hit = none }
-			key = { style = bice_tab text = "OPENHOI_BICE_KEY" left = 0 top = 0 width = 108 height = 30 press = { toggle_screen = bice } tooltip = "[data.tip]" }
+			key = { name = "bice" style = bice_tab text = "OPENHOI_BICE_KEY" left = 0 top = 0 width = 108 height = 30 press = { toggle_screen = bice } tooltip = "[data.tip]" }
 			picture = { file = "gfx/openhoi/signs/hud/emblem.png" tint = @colour.bice_sign tint2 = @colour.accent left = 3 top = 2 hit = none over = yes
 				when = { screen_open = bice tint = @colour.white tint2 = @colour.lit } }
-			label = { style = warning_lamp left = 97 top = 4 width = 8 height = 8 hit = none over = yes when = { data = "warns" } }
+			label = { style = warning_lamp left = 97 top = 4 width = 8 height = 8 hit = none over = yes when = { data = "warns" not = { screen_open = bice } } }
 		}
 	}
 }

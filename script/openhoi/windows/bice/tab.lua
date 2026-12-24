@@ -21,7 +21,8 @@ return {
 			for _, row in ipairs(res.rows or {}) do
 				names[tostring(row.key)] = tostring(row.name)
 				local balance = tonumber(row.balance) or 0
-				if balance < 0 then
+				-- 1000 under nought until the mod's monthly reckoning has run: not known yet, and nothing short.
+				if balance < 0 and balance > -1000 then
 					short[#short + 1] = { name = tostring(row.name), balance = balance }
 				end
 			end
