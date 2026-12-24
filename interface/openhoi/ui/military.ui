@@ -89,7 +89,7 @@ theme = {
 			# The colours of the shaders of interface/openhoi/ui/shaders/, given them where their materials are declared.
 			triangle_ground = "#2F2A16D9"  smoke_glow = "#7A5A14"  ember = "#FFEBBE"  ember_dying = "#C2A56C"  running_light = "#FFD75C"  searchlight = "#FFF0C8"
 			lamp = "#FFCF33"  lamp_line = "#D9A827"  gear_lit = "#FFCF33"  menu_sign = "#E6D8A2"  veil_warm = "#5A4210"
-			lightning = "#FFD9A0"     # over everything as Play or Continue is pressed: a battery's muzzle flash, with the thunder that is there
+			lightning = "#C99C64"     # over everything as Play or Continue is pressed: a battery's muzzle flash, with the thunder that is there
 		}
 		font = {
 			side = { file = "gfx/fonts/mil_stencil.ttf" }
@@ -108,7 +108,7 @@ theme = {
 		motion = { state = { approach = 16 } }     # a switch's snap, a little quicker than black_ice's glow
 	}
 
-	density = { name = "compact" tokens = { number = { opt_title = 42 } } }
+	density = { name = "compact" tokens = { size = { un_head = 44 } number = { opt_title = 42 } } }     # un_head: a list's head and the men under it, two lines clear of the band's chipped foot
 
 	# ---- the grounds: what is written on a light plate is in ink, whatever its window calls it --------------------------------
 	ground = {
@@ -127,7 +127,7 @@ theme = {
 		name = mustard
 		tokens = {
 			colour = { rest = "#241B06" white = "#140E02" caption = "#33280A" dim = "#3D310E" off = "#5A4917" lit = "#140E02" away = "#123A54" good = "#1C3D06" bad = "#6E1203" warn = "#462B00" }
-			text = { section = { colour = @colour.rest } }
+			text = { section = { colour = @colour.rest } figure = { size = 21 } }
 		}
 	}
 	ground = {
@@ -240,7 +240,6 @@ theme = {
 	style = { name = "desk_plate" parent = "desk_plate" layers = { body = { material = mil_steel lip = 2.4 } } }
 	style = { name = "tool_plate" parent = "tool_plate" layers = { body = { material = mil_steel lip = 2.4 } } }
 	style = { name = "bice_tab" parent = "bice_tab" when = { screen_open = bice lamp = { gradient = { from = "alpha(@colour.lit, 0.42)" to = "alpha(@colour.lit, 0.05)" angle = 0 } } } }
-	style = { name = "bice_tab" parent = "bice_tab" when = { screen_open = bice lamp = { gradient = { from = "alpha(@colour.lit, 0.42)" to = "alpha(@colour.lit, 0.05)" angle = 0 } } } }
 	style = { name = "tab" parent = "tab" chosen = { lamp = { gradient = { from = "alpha(@colour.lit, 0.42)" to = "alpha(@colour.lit, 0.05)" angle = 0 } } } }
 
 	# ---- paper: an event, a report ---------------------------------------------------------------------------------------
@@ -309,7 +308,7 @@ theme = {
 	effect = { name = menu_flak kind = flak rate = 0 opens = no }
 	style = { name = "menu_snow" parent = "menu_snow" layers = { snow = { kind = none } } }
 	material = { name = "bi_embers" shader = "interface/openhoi/ui/shaders/mil_motes.shade" params = { spark = @colour.ember dying = @colour.ember_dying } fallback = @colour.clear }
-	material = { name = "bi_menu_haze" params = { fire = @colour.fire smoke = "#CCA366" } }
+	material = { name = "bi_menu_haze" params = { fire = @colour.fire smoke = "#A5875A" } }
 	# The credits, light words, roll over a daylight picture: it goes down into the warm dark under them.
 	style = {
 		name = "menu_credits_ground"
