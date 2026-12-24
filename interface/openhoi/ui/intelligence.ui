@@ -192,7 +192,7 @@ window = {
 					}
 				}
 			}
-			use = { template = section title = "OPENHOI_INT_NATIONS" width = fill grow = 456 most_width = 580 height = fill
+			use = { template = section title = "OPENHOI_INT_NATIONS" width = fill grow = 444 most_width = 580 height = fill
 				body = {
 					column = { width = fill  height = fill  pad = { 8 @size.row_pad @size.row_pad @size.row_pad }  gap = 6
 						window = { name = "openhoi_espionage_search" width = fill height = "@size.chip + 4" }
@@ -206,7 +206,7 @@ window = {
 					}
 				}
 			}
-			window = { name = "country_info" width = fill grow = 714 most_width = 980 height = fill }
+			window = { name = "country_info" width = fill grow = 726 most_width = 980 height = fill }
 		}
 	}
 }
@@ -251,6 +251,35 @@ window = {
 
 # ---- the country watched ---------------------------------------------------------------------------------------------
 
+# The parties of the country watched: their ring, the share of the greatest in it; a line each.
+template = {
+	name = "parties_ring"
+	stack = { width = "min(@size.int_ring, screen.right * 0.4 - 462)"  height = "min(@size.int_ring, screen.right * 0.4 - 462)"  align = centre  valign = centre  margin = { 4 0 0 0 }
+		rule = { style = int_ring_ground width = fill height = fill }
+		icon = { name = "political_popularity_chart" as = ring hole = 0.6 raise = 5 sweep = yes lift = @colour.unseen width = fill height = fill }
+		label = { text = "[fact.party_share]" as = @text.figure colour = "[fact.party_colour|lift:unseen:0.16|mix:white:0.35]" lines = 1 hit = none when = { density = small size = 18 } }
+	}
+}
+
+template = {
+	name = "parties_lines"
+	scroll = { width = fill  height = fill
+		rail = { style = rail thumb = rail_thumb width = 6 }
+		column = { width = fill  gap = 3  pad = { 0 10 0 0 }
+			use = { template = share_line place = 1 }
+			use = { template = share_line place = 2 }
+			use = { template = share_line place = 3 }
+			use = { template = share_line place = 4 }
+			use = { template = share_line place = 5 }
+			use = { template = share_line place = 6 }
+			use = { template = share_line place = 7 }
+			use = { template = share_line place = 8 }
+			use = { template = share_line place = 9 }
+			use = { template = share_line place = 10 }
+		}
+	}
+}
+
 window = {
 	name = "country_espionage/country_info"
 	sample_width = 732
@@ -294,26 +323,11 @@ window = {
 			}
 			use = { template = section title = "OPENHOI_INT_PARTIES" height = fill
 				body = {
-					row = { width = fill  height = fill  pad = @size.row_pad  gap = "@size.row_pad + 2"
-						stack = { width = "min(@size.int_ring, screen.right * 0.4 - 462)"  height = "min(@size.int_ring, screen.right * 0.4 - 462)"  align = centre  valign = centre  margin = { 4 0 0 0 }
-							rule = { style = int_ring_ground width = fill height = fill }
-							icon = { name = "political_popularity_chart" as = ring hole = 0.6 raise = 5 sweep = yes lift = @colour.unseen width = fill height = fill }
-							label = { text = "[fact.party_share]" as = @text.figure colour = "[fact.party_colour|lift:unseen:0.16|mix:white:0.35]" lines = 1 hit = none when = { density = small size = 18 } }
-						}
-						scroll = { width = fill  height = fill
-							rail = { style = rail thumb = rail_thumb width = 6 }
-							column = { width = fill  gap = 3  pad = { 0 10 0 0 }
-								use = { template = share_line place = 1 }
-								use = { template = share_line place = 2 }
-								use = { template = share_line place = 3 }
-								use = { template = share_line place = 4 }
-								use = { template = share_line place = 5 }
-								use = { template = share_line place = 6 }
-								use = { template = share_line place = 7 }
-								use = { template = share_line place = 8 }
-								use = { template = share_line place = 9 }
-								use = { template = share_line place = 10 }
-							}
+					# In a small window the parties stand under their ring, their names whole.
+					column = { block = parties  width = fill  height = fill
+						row = { width = fill  height = fill  pad = @size.row_pad  gap = "@size.row_pad + 2"
+							use = { template = parties_ring }
+							use = { template = parties_lines }
 						}
 					}
 				}
@@ -507,5 +521,16 @@ patch = {
 	replace = { block = heads
 		column = { width = fill
 			use = { template = target_heads threat = "OPENHOI_INT_THREAT_S" covert = "OPENHOI_INT_COVERT_S" spies = "OPENHOI_INT_SPIES" prio = "OPENHOI_INT_PRIO_S" } }
+	}
+}
+
+patch = {
+	window = "country_espionage/country_info"
+	when = { density = small }
+	replace = { block = parties
+		column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
+			row = { width = fill  justify = centre  use = { template = parties_ring } }
+			use = { template = parties_lines }
+		}
 	}
 }
