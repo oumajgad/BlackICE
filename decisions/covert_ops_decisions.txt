@@ -1,112 +1,112 @@
 diplomatic_decisions = {
-    Invasion_Port_decision_OMG_timer = {
-        potential = {
-            tag = OMG
-            not = {
-                has_country_modifier = Invasion_Port_decision_OMG_timer
-            }
-        }
-        effect = {
-            add_country_modifier = {
-                name = Invasion_Port_decision_OMG_timer
-                duration = 7
-            }
-            OMG = {
-                any_country = {
-                    limit = {
-                        has_country_flag = invasion_port_built
-                        not = {
-                            has_country_modifier = invasion_port_timer
-                        }
-                    }
-                    country_event = 1549
-                }
-            }
-        }
-    }
+	Invasion_Port_decision_OMG_timer = {
+		potential = {
+			tag = OMG
+			not = {
+				has_country_modifier = Invasion_Port_decision_OMG_timer
+			}
+		}
+		effect = {
+			add_country_modifier = {
+				name = Invasion_Port_decision_OMG_timer
+				duration = 7
+			}
+			OMG = {
+				any_country = {
+					limit = {
+						has_country_flag = invasion_port_built
+						not = {
+							has_country_modifier = invasion_port_timer
+						}
+					}
+					country_event = 1549
+				}
+			}
+		}
+	}
 
-    Invasion_Port_decision = {
-        potential = {
-            has_country_flag = invasion_port_marked
-        }
-        allow = {
-            supplies = 30000
-        }
-        effect = {
-            OMG = {
-                any_country = {
-                    limit = {
-                        tag = this
-                        amphibious_invasion_craft = 2
-                        not = {
-                            amphibious_invasion_craft = 3
-                        }
-                    }
-                    country_event = 1550
-                }
-                any_country = {
-                    limit = {
-                        tag = this
-                        amphibious_invasion_craft = 3
-                        not = {
-                            LSI = 1
-                        }
-                    }
-                    country_event = 1551
-                }
-                any_country = {
-                    limit = {
-                        tag = this
-                        LSI = 1
-                    }
-                    country_event = 1552
-                }
-            }
-        }
-    }
-    Set_event_unit_ic_investment = {
-        potential = {
-            has_country_flag = activate_set_event_unit_ic_investment
-        }
-        allow = {}
-        effect = {
-            country_event = 444
-        }
-    }
-    nat_focus_choice = {
-        potential = {
-            not = {
-                tag = OMG
-            }
-            or = {
-                has_country_flag = activate_nat_focus_choice
-                and = {
-                    ai = yes
-                    not = {
-                        has_country_modifier = nat_focus_cooldown
-                    }
-                }
-            }
-        }
-        allow = {}
-        effect = {
-            country_event = 959595
-            clr_country_flag = activate_nat_focus_choice
-            OMG = {
-                any_country = {
-                    limit = {
-                        tag = this
-                        ai = yes
-                    }
-                    add_country_modifier = {
-                        name = nat_focus_cooldown
-                        duration = 720
-                    }
-                }
-            }
-        }
+	Invasion_Port_decision = {
+		potential = {
+			has_country_flag = invasion_port_marked
+		}
+		allow = {
+			supplies = 30000
+		}
+		effect = {
+			OMG = {
+				any_country = {
+					limit = {
+						tag = this
+						amphibious_invasion_craft = 2
+						not = {
+							amphibious_invasion_craft = 3
+						}
+					}
+					country_event = 1550
+				}
+				any_country = {
+					limit = {
+						tag = this
+						amphibious_invasion_craft = 3
+						not = {
+							LSI = 1
+						}
+					}
+					country_event = 1551
+				}
+				any_country = {
+					limit = {
+						tag = this
+						LSI = 1
+					}
+					country_event = 1552
+				}
+			}
+		}
+	}
+	Set_event_unit_ic_investment = {
+		potential = {
+			has_country_flag = activate_set_event_unit_ic_investment
+		}
+		allow = {}
+		effect = {
+			country_event = 444
+		}
+	}
+	nat_focus_choice = {
+		potential = {
+			not = {
+				tag = OMG
+			}
+			or = {
+				has_country_flag = activate_nat_focus_choice
+				and = {
+					ai = yes
+					not = {
+						has_country_modifier = nat_focus_cooldown
+					}
+				}
+			}
+		}
+		allow = {}
+		effect = {
+			country_event = 959595
+			clr_country_flag = activate_nat_focus_choice
+			OMG = {
+				any_country = {
+					limit = {
+						tag = this
+						ai = yes
+					}
+					add_country_modifier = {
+						name = nat_focus_cooldown
+						duration = 720
+					}
+				}
+			}
+		}
 		ai_will_do = {
 			factor = 1
 		}
-    }
+	}
 }
