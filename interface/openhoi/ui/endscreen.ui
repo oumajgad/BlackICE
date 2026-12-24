@@ -30,7 +30,8 @@ style = {
 style = { name = "end_winner" parent = "end_column" layers = { body = { colour = @colour.end_winner } mark = { colour = "alpha(@colour.lit, 0.9)" } } }
 # The winner's edge, which swells.
 style = { name = "end_ring" shape = { cut = { lower_right = 18 } } layers = { ring = { kind = line side = all width = 2 colour = @colour.lit } } }
-style = { name = "end_badge" layers = { body = { kind = fill colour = "alpha(@colour.lit, 0.9)" } } pad = { 0 12 } text = { as = @text.kicker size = 12 spacing = 3 case = upper colour = @colour.white align = centre valign = centre } }
+# The word beside the winner's name: words and a line, no plate that looks like a key.
+style = { name = "end_badge" layers = { foot = { kind = line side = bottom width = 2 colour = @colour.lit } } pad = { 0 2 } text = { as = @text.label spacing = 1.5 colour = @colour.lit align = centre valign = centre } }
 style = { name = "end_sign" shape = { cut = { lower_right = 6 } } layers = { body = { kind = fill colour = @colour.end_sign } top = { kind = line side = top width = 2 colour = @colour.shade_groove } } }
 
 style = {
@@ -48,17 +49,16 @@ style = {
 	transition = @motion.state
 }
 
+# A condition, a card: brighter where it is met.
 style = {
 	name = "end_row"
-	layers = {
-		body = { kind = fill colour = @colour.end_row }
-		foot = { kind = line side = bottom width = 1 colour = @colour.gleam_line }
-	}
-	when = { frame = 2 body = { colour = @colour.end_row_own } }
+	parent = "row_still"
+	layers = { body = { colour = @colour.row_off } }
+	when = { frame = 2 body = { colour = @colour.row } }
 }
 style = {
 	name = "end_condition"
-	text = { as = @text.nation size = 16 colour = "mix(@colour.rest, @colour.dim, 0.3)" codes = strip fit = shrink least = 11 lines = 1 }
+	text = { as = @text.nation colour = @colour.caption codes = strip fit = shrink least = 13 lines = 1 }
 	when = { of = "background" frame = 2 text = { colour = @colour.white } }
 }
 
@@ -83,18 +83,14 @@ template = {
 						text = { name = "$side$_label" draw = face as = @text.title size = @number.end_side spacing = 2.5 case = upper colour = @colour.white codes = strip width = fill fit = shrink least = 16 lines = 1 }
 						label = { text = "OPENHOI_END_WINNER" style = end_badge height = 26 margin = { 0 12 0 0 } lines = 1 when = { fact = { winner = $side$ } } }
 					}
-					box = { name = "$side$_members" from = left width = fill height = @size.end_member }
+					box = { name = "$side$_members" from = left width = fill height = "@size.end_member + 5" scroll = glide gap = 4 rail = { style = rail_thin thumb = rail_thin_thumb width = 2 gap = 3 } }
 				}
 			}
-			stack = { width = fill  height = 1  margin = { 10 0 0 0 }
-				rule = { style = faint_rule width = fill height = 1 }
-				rule = { style = title_mark width = 56 height = 1 }
-			}
-			text = { name = "$side$_vc" draw = face as = @text.kicker size = 13 spacing = 2 case = upper colour = @colour.rest codes = strip width = fill height = 34 margin = { 0 6 } valign = centre fit = shrink least = 9 lines = 1 hit = none }
-			stack = { style = desk_well  width = fill  height = fill  pad = 6
-				list = { name = "$side$_goals" draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } } }
-			row = { width = fill  height = @size.end_points  align = end  pad = { 0 6 }  gap = 12
-				label = { text = "OPENHOI_END_POINTS" as = @text.kicker size = 12 spacing = 3 case = upper colour = @colour.dim width = fill fit = shrink least = 9 lines = 1 margin = { 0 0 24 0 } }
+			text = { name = "$side$_vc" draw = face as = @text.label colour = @colour.rest codes = strip width = fill height = 38 margin = { 0 6 } valign = centre fit = shrink least = 12 lines = 1 hit = none }
+			stack = { style = desk_well  width = fill  height = fill  pad = @size.row_pad
+				list = { name = "$side$_goals" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } } }
+			row = { width = fill  height = @size.end_points  align = centre  pad = { 0 6 }  gap = 12
+				label = { text = "OPENHOI_END_POINTS" as = @text.label spacing = 1.5 colour = @colour.caption width = fill fit = shrink least = 12 lines = 1 }
 				label = { text = "[fact.$side$_points]" sample = "1234" as = @text.title size = @number.end_points spacing = 2 colour = @colour.rest align = right lines = 1
 					when = { fact = { winner = $side$ } colour = @colour.white }
 					animate = { on = shown kind = sweep delay = $points$ time = 1.3 ease = out_cubic } }
@@ -119,7 +115,7 @@ window = {
 			column = {
 				align = centre
 				animate = { on = shown delay = 0.15 together = { fade = { time = 0.45 ease = out_cubic } rise = { from = 10 time = 0.45 ease = out_cubic } } }
-				label = { text = "OPENHOI_END_KICK" as = @text.kicker size = 12 spacing = 5 case = upper colour = @colour.dim lines = 1 }
+				label = { text = "OPENHOI_END_KICK" as = @text.kicker spacing = 3 lines = 1 }
 				icon = { name = "player_shield" draw = own fit = contain width = @size.end_shield height = @size.end_shield margin = { 8 0 0 0 } hit = none }
 				text = { name = "country_value" draw = face as = @text.title size = @number.end_country spacing = 4 case = upper colour = @colour.white codes = strip most_width = "screen.right - 260" fit = shrink least = 24 lines = 1 align = centre }
 			}
@@ -144,25 +140,26 @@ window = {
 # A member's flag.
 window = {
 	name = "backend_faction_member_entry"
+	width = @size.end_member
 	stack = { width = @size.end_member  height = @size.end_member
 		icon = { name = "flag" draw = own fit = contain width = fill height = fill } }
 }
 
-# A condition: hollow until it is met, ticked and dated then. The rows come in one after another once their column has risen.
+# A condition: hollow until it is met, ticked and dated then. The rows come with their column: each coming by itself, one scrolled to
+# was still to come.
 window = {
 	name = "end_vc_entry"
 	sample_width = 480
-	height = @size.row_end
-	enter = { kind = fade time = 0.22 delay = 0.9 each_row = 0.045 }
-	stack = { width = fill  height = fill  pad = { 1 0 2 0 }
+	height = @size.fe_opt
+	stack = { width = fill  height = fill
 		icon = { name = "background" style = end_row width = fill height = fill }
-		row = { width = fill  height = fill  pad = { 0 10 0 6 }  gap = 8  align = centre
+		row = { width = fill  height = fill  pad = { 0 @size.row_pad }  gap = 9  align = centre
 			stack = { width = 20  height = 20  hit = none
 				picture = { file = "gfx/openhoi/signs/box.png" fit = none tint = @colour.off width = 20 height = 20 hit = none }
 				picture = { file = "gfx/openhoi/signs/tick_box.png" fit = none tint = @colour.good width = 20 height = 20 hit = none when = { of = "background" frame = 2 } }
 			}
 			text = { name = "name" draw = face style = end_condition width = fill }
-			text = { name = "date" draw = face as = @text.kicker size = 11 spacing = 1 case = upper colour = @colour.good codes = strip lines = 1 }
+			text = { name = "date" draw = face as = @text.small colour = @colour.good codes = strip lines = 1 }
 		}
 	}
 }
