@@ -495,7 +495,8 @@ window = {
 	row = { style = row_still  width = fill  height = fill  pad = { 0 6 0 @size.row_pad }  gap = 8  align = centre
 		column = { width = fill  gap = 0  clip = yes
 			text = { name = "name" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 13 lines = 1 codes = strip }
-			text = { name = "needs" draw = face text = "[element:needs.text|trim:,]" as = @text.small width = fill fit = ellipsis lines = 1 }
+			text = { name = "needs" draw = face text = "[element:needs.text|trim:,]" as = @text.small width = fill fit = ellipsis lines = 1
+				when = { of = "build" state = disabled text = "OPENHOI_PROD_NO_NEEDS_S" colour = @colour.dim } }
 		}
 		button = { name = "build" style = key_small text = "OPENHOI_PROD_VIEW" tooltip = "OPENHOI_PROD_VIEW_TIP" off_tooltip = "OPENHOI_PROD_NO_NEEDS" width = 66 height = "@size.row_need - 16" }
 	}
