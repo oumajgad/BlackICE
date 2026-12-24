@@ -1,0 +1,20 @@
+shade 1
+// Military's painted band, a part's head: a flat coat of mustard paint, a fine tooth in it, a light upper edge, a dark one at its foot, scuffed
+// through to the metal here and there along its edges.
+blend mix;
+
+param float rubbed = 1.0 : 0..3;             // how much it is scuffed
+param color metal  = #6E5A22FF;              // what shows where it is
+
+vec4 surface() {
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	float cloud = noise(at / vec2(120.0, 60.0) + vec2(size.x * 0.01, 3.0)) - 0.5;
+	vec3 coat = base.rgb * (1.0 + 0.045 * grain + 0.06 * cloud + 0.12 * (0.5 - uv.y));
+	float rim = min(min(at.y, size.y - at.y), min(at.x, size.x - at.x));
+	float worn = noise(at / 3.4 + vec2(size.x, 11.0)) * 0.55 + noise(at / vec2(21.0, 9.0) + vec2(size.x * 0.13, 5.0)) * 0.45;
+	float gone = rubbed * smoothstep(0.69, 0.74, worn) * (1.0 - smoothstep(1.0, 4.5, rim));
+	coat = mix(coat, metal.rgb * (0.9 + 0.4 * grain), 0.75 * clamp(gone, 0.0, 1.0));
+	coat += vec3(0.10, 0.09, 0.05) * (1.0 - smoothstep(0.8, 1.6, at.y));
+	coat *= 1.0 - 0.45 * smoothstep(size.y - 2.0, size.y - 1.0, at.y);
+	return vec4(coat, base.a);
+}

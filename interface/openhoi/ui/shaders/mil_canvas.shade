@@ -1,0 +1,19 @@
+shade 1
+// Military's part of a page: brown canvas stretched in a frame, a plain weave, a little lighter and darker as it sags, dark at its edge
+// where it goes under the frame.
+blend mix;
+
+param float thread = 2.6 : 1..8;             // a thread's width, in units
+param float weave  = 1.0 : 0..3;
+
+vec4 surface() {
+	vec2 cell = floor(at / thread);
+	vec2 within = fract(at / thread) - vec2(0.5);
+	float over = mod(cell.x + cell.y, 2.0);
+	float across = 1.0 - 2.4 * within.x * within.x;
+	float along = 1.0 - 2.4 * within.y * within.y;
+	float uneven = hash(vec2(mix(cell.x, cell.y, over), 5.0 + over)) - 0.5;
+	float broad = noise(at / 110.0) - 0.5;
+	vec3 cloth = base.rgb * (1.0 + weave * (0.13 * (mix(across, along, over) - 0.8) + 0.05 * uneven) + 0.12 * broad);
+	return vec4(cloth * (1.0 - 0.30 * exp(-edge / 5.0)), base.a);
+}
