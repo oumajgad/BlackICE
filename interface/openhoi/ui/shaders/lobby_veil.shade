@@ -6,6 +6,8 @@ blend mix;
 param float left  = 372.0 : 0..4000;       // how wide the slab at the left is
 param float right = 430.0 : 0..4000;       // and the one at the right
 param color warm  = #521F0DFF;             // the smoke's light at the foot
+param vec3 smoke_grey = vec3(0.09, 0.085, 0.085);
+param vec3 into = vec3(0.0);               // what the map is sunk into
 
 float smoke_at(vec2 p) {
 	return noise(p) * 0.55 + noise(p * 2.1 + 3.7) * 0.3 + noise(p * 4.3 + 9.1) * 0.15;
@@ -18,7 +20,7 @@ vec4 surface() {
 	dark = max(dark, 0.5 * smoothstep(size.y - 110.0, size.y, at.y));
 	float drift = smoke_at(vec2(at.x / 140.0, at.y / 190.0 + time * 0.06));
 	float smoke = smoothstep(0.45, 0.9, drift) * (1.0 - smoothstep(0.0, 190.0, near)) * 0.3;
-	vec3 lit = mix(vec3(0.09, 0.085, 0.085), warm.rgb, smoothstep(size.y * 0.4, size.y, at.y));
+	vec3 lit = mix(smoke_grey, warm.rgb, smoothstep(size.y * 0.4, size.y, at.y));
 	float solid = clamp(dark + smoke, 0.0, 0.8);
-	return vec4(lit * (smoke / max(solid, 0.001)), solid * base.a);
+	return vec4(lit * (smoke / max(solid, 0.001)) + into * (1.0 - min(smoke / max(solid, 0.001), 1.0)), solid * base.a);
 }

@@ -4,6 +4,8 @@ shade 1
 blend mix;
 
 param float speed = 1.0 : 0..4;
+param vec3 flake = vec3(0.82, 0.86, 0.95);
+param vec3 flake_lit = vec3(1.0);          // as the lightning strikes
 
 float flakes(vec2 p, float cell, float falls, float drifts, float least, float most, float own) {
 	vec2 moved = p - vec2(drifts, falls) * time * speed;
@@ -27,5 +29,5 @@ vec4 surface() {
 	float far = flakes(at, 108.0, 36.0, 5.0, 1.4, 2.9, 1.0) * 0.5;
 	float near = flakes(at, 290.0, 100.0, 18.0, 5.0, 10.0, 2.0) * 0.42;
 	float a = max(far, near) * (0.85 + 0.6 * flash);
-	return vec4(mix(vec3(0.82, 0.86, 0.95), vec3(1.0), 0.6 * flash), clamp(a, 0.0, 1.0) * base.a);
+	return vec4(mix(flake, flake_lit, 0.6 * flash), clamp(a, 0.0, 1.0) * base.a);
 }

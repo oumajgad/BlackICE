@@ -10,6 +10,8 @@ param color right  = #B89961FF;
 param color top    = #618AC7FF;
 param color corner = #ED291FFF;
 param float room   = 12.0 : 0..64;
+param vec3 thirds  = vec3(0.05);           // light laid on along the lines at the thirds
+param vec3 outline_ink = vec3(0.5);
 
 float side(vec2 p, vec2 a, vec2 b) {
 	vec2 along = normalize(b - a);
@@ -49,10 +51,10 @@ vec4 surface() {
 		lines = max(lines, 1.0 - smoothstep(0.0, pixel, abs(ab - share * reach)));
 		lines = max(lines, 1.0 - smoothstep(0.0, pixel, abs(ca - share * reach)));
 	}
-	colour += vec3(0.05) * lines;
+	colour += thirds * lines;
 	float outline = 1.0 - smoothstep(0.0, 1.5 * pixel, abs(inside));
 	float cover = ground.a * smoothstep(-pixel, 0.0, inside);
-	vec4 drawn = vec4(mix(colour, vec3(0.5), 0.3 * outline), max(cover, 0.4 * outline));
+	vec4 drawn = vec4(mix(colour, outline_ink, 0.3 * outline), max(cover, 0.4 * outline));
 	float mark = max(square(at, a), max(square(at, b), square(at, c)));
 	return vec4(mix(drawn.rgb, corner.rgb, mark), max(drawn.a, mark));
 }

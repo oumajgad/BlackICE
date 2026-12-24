@@ -5,6 +5,7 @@ blend mix;
 
 param color line = #B8170FFF;              // the hairline
 param color fire = #FF5C1FFF;              // the burning city's light
+param vec3 strike = vec3(0.8, 0.82, 0.9);  // the lightning's on it
 
 vec4 surface() {
 	float from = at.y;
@@ -22,7 +23,7 @@ vec4 surface() {
 	float sheen = flash * (0.5 + 0.5 * fine) * (1.0 - smoothstep(1.0, 91.0, from)) * 0.35;
 	// The plate rising out of the dark: the city's foreground sinks into its far edge.
 	float rise = smoothstep(2.0, 48.0, from);
-	vec3 iron = base.rgb * streak * foot * mix(0.35, 1.0, rise) + vec3(0.8, 0.82, 0.9) * sheen;
+	vec3 iron = base.rgb * streak * foot * mix(0.35, 1.0, rise) + strike * sheen;
 	float burning = 0.75 + 0.25 * noise(vec2(at.x / 380.0, time * 0.9));
 	iron += fire.rgb * 0.07 * burning * (1.0 - smoothstep(0.0, 14.0, from)) * (1.0 - 0.5 * flash);
 	return vec4(iron, 0.97 * mix(0.55, 1.0, rise) * base.a);
