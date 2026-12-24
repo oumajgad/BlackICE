@@ -285,13 +285,6 @@ template = {
 template = {
 	name = "prod_queue"
 	use = { template = section title = "OPENHOI_PROD_QUEUE" height = fill
-		head_more = {
-			row = { gap = 16  align = centre  when = { density = compact gap = 10 }
-				use = { template = legend text = "OPENHOI_PROD_ON_SCHEDULE" colour = @colour.good }
-				use = { template = legend text = "OPENHOI_PROD_SHORT" colour = @colour.warn }
-				use = { template = legend text = "OPENHOI_PROD_NOT_STARTED" colour = @colour.bad }
-			}
-		}
 		body = {
 			column = { width = fill  height = fill  pad = @size.row_pad  gap = 4
 				# The heads stand over the lines' own columns: a line is as wide as the list less its rail.
@@ -459,9 +452,9 @@ window = {
 					text = { name = "unit_target" draw = face as = @text.small colour = @colour.caption width = fill fit = ellipsis lines = 1 }
 				}
 			}
-			column = { width = @size.build_date  gap = 3  hit = none
-				# The year, the month's first letters, the day.
-				text = { name = "eta_date" draw = face text = "[element:eta_date.plain|word:1] [element:eta_date.plain|word:2|first:3] [element:eta_date.plain|word:3]" as = @text.small_figure case = upper colour = @colour.white width = fill fit = shrink least = 12 lines = 1 hit = none }
+			column = { width = @size.build_date  gap = 3  hit = none  when = { shows = "production_queue_red" tooltip = "OPENHOI_PROD_NO_DAY" }
+				# The day, the month's first letters, the year, as the top bar has them.
+				text = { name = "eta_date" draw = face text = "[element:eta_date.plain|word:3] [element:eta_date.plain|word:2|first:3] [element:eta_date.plain|word:1]" as = @text.small_figure case = upper colour = @colour.white width = fill fit = shrink least = 12 lines = 1 hit = none }
 				row = { width = fill  gap = 6  align = centre
 					icon = { name = "prodqueue_progress" as = meter width = fill height = 6 hit = none colours = { @colour.good @colour.shade_groove }
 						when = { shows = "production_queue_orange" colours = { @colour.warn @colour.shade_groove } }
