@@ -134,13 +134,27 @@ template = {
 	}
 }
 
+# One side of the deal: its flag and what it gives a day.
+template = {
+	name = "trade_side"
+	params = { flag words fact }
+	row = { style = row_still  width = fill  least_height = 62  gap = 12  pad = { 8 @size.row_pad }  align = centre
+		stack = { style = flag_mount  width = 45  height = 30
+			picture = { flag_of = "$flag$" width = fill height = fill } }
+		column = { width = fill  gap = 1
+			label = { text = "$words$" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
+			label = { text = "[fact.$fact$]" as = @text.body codes = theme width = fill fit = wrap lines = 6 }
+		}
+	}
+}
+
 window = {
 	name = "TradeDiplomacyDialog"
 	place = { left = "(screen.right - @size.right_room - @size.req_trade_w) / 2" centre = yes width = @size.req_trade_w }
 	veil = { covers = host dark = @number.veil press = "DeclineButton" }
 	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 30 time = 0.28 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.16 ease = in_cubic } rise = { to = 30 time = 0.16 ease = in_cubic } } }
-	omit = { bg_diplo_new trade_bg diplo_popup_banner diplo_popup_chance_bg }
+	omit = { bg_diplo_new trade_bg diplo_popup_banner diplo_popup_chance_bg Description }
 	use = { template = request
 		body = { column = { width = fill  gap = 12
 			column = { style = section  width = fill  pad = { 4 6 6 6 }  gap = @size.row_gap
@@ -160,13 +174,17 @@ window = {
 				use = { template = trade_line good = "energy" slider = "energy" }
 			}
 			use = { template = debt_note }
-			text = { name = "Description" draw = face text = "[element:Description.text|tidy]" width = fill least_height = 48 as = @text.body align = centre fit = wrap codes = theme }
+			# The game's sentence ("We offer France to sell ...") turned about with who pays: here each side has its flag and what it gives.
+			row = { width = fill  gap = @size.row_gap  align = stretch
+				use = { template = trade_side flag = "LeftShield" words = "OPENHOI_REQ_WE_GIVE" fact = "we_give" }
+				use = { template = trade_side flag = "RightShield" words = "OPENHOI_REQ_THEY_GIVE" fact = "they_give" }
+			}
 			use = { template = likely_answer }
 		} }
 	}
 }
 
-# ---- a licence -------------------------------------------------------------------------------------------------------
+# ---- a licence-------------------------------------------------------------------------------------------------------
 
 window = {
 	name = "LicenceDialog"

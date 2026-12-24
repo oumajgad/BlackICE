@@ -14,7 +14,8 @@ style = {
 	hover = { way = { tint = @colour.lit } text = { colour = @colour.white } }
 	disabled = { way = { tint = @colour.clear } text = { colour = @colour.dim } }
 	when = { density = compact pad = { 0 6 0 10 } text = { size = 14 spacing = 0 least = 12 } way = { kind = none } }     # two side by side
-	when = { density = small pad = { 0 2 0 6 } }
+	# In a small window one under another again: there is no room for two.
+	when = { density = small pad = { 0 @size.row_pad 0 "@size.row_pad + 4" } way = { kind = picture } }
 }
 
 # The key that opens the list's filters: what the list holds now, lit where that is not every nation.
@@ -215,6 +216,7 @@ template = {
 	params = { across }
 	column = { width = fill  height = fill  pad = @size.row_pad
 		list = { name = "diploaction_list" draw = own width = fill height = fill scroll = glide across = $across$ gap = @size.row_gap border = 0
+			when = { density = small across = 1 }
 			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
 	}
 }
@@ -448,7 +450,7 @@ window = {
 	stack = {
 		width = fill  height = fill
 		checkbox = { name = "country_button" style = row_card width = fill height = fill }
-		grid = { columns = nations  width = fill  height = fill  align = centre  pad = { 0 @size.row_pad }  hit = none
+		grid = { columns = nations  rows = { fill }  width = fill  height = fill  align = centre  pad = { 0 @size.row_pad }  hit = none
 			button = { name = "country_icon" col = flag draw = own fit = contain width = @size.flag_round height = @size.flag_round over = yes }
 			text = { name = "name" col = name draw = face style = row_name states_of = "country_button" width = fill hit = none }
 			text = { name = "threat" col = threat draw = face as = @text.small_figure width = fill align = centre lines = 1 codes = strip hit = none
