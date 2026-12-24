@@ -62,6 +62,9 @@ style = {
 	when = { of = "background" frame = 2 text = { colour = @colour.white } }
 }
 
+# How the plate under the result comes, where a theme gives it one: here there is none, and nothing to fade.
+animation = { name = end_result_in kind = fade from = 1 to = 1 time = 0.01 }
+
 # ---- a faction's column ----------------------------------------------------------------------------------------------
 
 template = {
@@ -120,10 +123,13 @@ window = {
 				text = { name = "country_value" draw = face as = @text.title size = @number.end_country spacing = 4 case = upper colour = @colour.white codes = strip most_width = "screen.right - 260" fit = shrink least = 24 lines = 1 align = centre }
 			}
 			stack = {
-				style = end_result
-				animate = { on = shown delay = 0.4 kind = sweep layer = strike time = 0.35 ease = out_cubic }
-				text = { name = "result" draw = face as = @text.title size = @number.end_result spacing = 3 case = upper colour = @colour.lit codes = strip most_width = "screen.right - 260" fit = shrink least = 14 lines = 1 align = centre
-					animate = { on = shown delay = 0.4 kind = fade time = 0.35 ease = out_cubic } }
+				animate = { on = shown use = end_result_in }
+				stack = {
+					style = end_result
+					animate = { on = shown delay = 0.4 kind = sweep layer = strike time = 0.35 ease = out_cubic }
+					text = { name = "result" draw = face as = @text.title size = @number.end_result spacing = 3 case = upper colour = @colour.lit codes = strip most_width = "screen.right - 260" fit = shrink least = 14 lines = 1 align = centre
+						animate = { on = shown delay = 0.4 kind = fade time = 0.35 ease = out_cubic } }
+				}
 			}
 			row = {
 				width = fill  height = fill  most_width = 1720  most_height = 716  gap = @size.end_gap  margin = { 20 0 0 0 }
