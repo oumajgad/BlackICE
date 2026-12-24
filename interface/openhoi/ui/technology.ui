@@ -233,6 +233,9 @@ style = {
 	}
 }
 
+# What is told of the technology chosen: a well each.
+style = { name = "detail_well" parent = "sunk" }
+
 # How a technology stands, a mark in its colour.
 style = {
 	name = "standing_mark"
@@ -998,14 +1001,14 @@ window = {
 					}
 				}
 				column = { width = fill  height = fill  gap = 12
-					column = { style = sunk  width = fill  height = fill  grow = 40  pad = { 10 8 8 14 }  gap = 6
+					column = { style = detail_well  width = fill  height = fill  grow = 40  pad = { 10 8 8 14 }  gap = 6
 						label = { text = "OPENHOI_TECH_DESCRIPTION" as = @text.kicker lines = 1 }
-						scroll = { name = "words" width = fill  height = fill  fade = 14  fade_colour = @colour.slot
+						scroll = { name = "words" width = fill  height = fill  fade = 14  fade_colour = @colour.tech_well
 							rail = { style = rail thumb = rail_thumb }
 							text = { name = "desc" draw = face hit = none as = @text.body width = fill fit = wrap codes = strip }
 						}
 					}
-					column = { style = sunk  width = fill  height = fill  grow = 60  pad = { 10 8 8 14 }  gap = 6
+					column = { style = detail_well  width = fill  height = fill  grow = 60  pad = { 10 8 8 14 }  gap = 6
 						label = { text = "OPENHOI_TECH_EFFECTS" as = @text.kicker lines = 1 }
 						stack = { width = fill  height = fill
 							label = { text = "OPENHOI_TECH_EFFECTS_NONE" as = @text.body colour = @colour.dim lines = 1 when = { fact = { does = yes } shown = no } }
@@ -1013,11 +1016,11 @@ window = {
 								rail = { style = rail thumb = rail_thumb } }
 						}
 					}
-					column = { style = sunk  width = fill  pad = { 10 8 8 14 }  gap = 6
+					column = { style = detail_well  width = fill  pad = { 10 8 8 14 }  gap = 6
 						when = { fact = { asks = no } shown = no }
 						label = { text = "OPENHOI_TECH_NEEDS" as = @text.kicker lines = 1 }
 						scroll = { width = fill  height = "@size.tech_need * 2 + 4"
-							when = { fact = { asks = few } height = @size.tech_need } when = { density = compact height = "@size.tech_need * 2 + 4" }  fade = 8  fade_colour = @colour.slot
+							when = { fact = { asks = few } height = @size.tech_need } when = { density = compact height = "@size.tech_need * 2 + 4" }  fade = 8  fade_colour = @colour.tech_well
 							rail = { style = rail thumb = rail_thumb }
 							place = { name = "openhoi_tech_needs" as = grid columns = 2 gap = 4 when = { density = compact columns = 1 } width = fill item = { width = fill height = @size.tech_need } }
 						}
