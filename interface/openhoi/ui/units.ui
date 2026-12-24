@@ -487,7 +487,7 @@ window = {
 				stack = { width = 50%  height = fill  when = { density = small fact = { land = no } width = 43% }     # the range whole beside it
 					button = { name = "unit_location_button" style = key_here width = fill height = fill }
 					row = { width = fill  height = fill  pad = { 0 8 0 30 }  align = centre  hit = none
-						text = { name = "unitlocation" draw = face style = key_words_row states_of = "unit_location_button" width = fill fit = ellipsis lines = 1 }
+						text = { name = "unitlocation" draw = face style = key_words_row states_of = "unit_location_button" leading = 15 width = fill fit = shrink least = 13 lines = 2 }     # a sea's long name on two lines
 					}
 				}
 				column = { width = fill  gap = 0
@@ -888,7 +888,7 @@ window = {
 	name = "multi_unitpanel"
 	known_as = "unit_panel"
 	tilt = with_hud
-	place = { left = 0 top = @size.under_tabs width = "@size.un_tab + @size.un_w" }
+	place = { left = 0 top = @size.under_tabs width = "@size.un_tab + @size.un_w + clamp((screen.width - 1365) * 0.1, 0, 52)" }     # two keys stand beside each name
 	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = -60 time = 0.24 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.18 ease = in_cubic } slide = { to = -60 time = 0.18 ease = in_cubic } } }
 	omit = { multiselect_bg multiselect_bg2 }
@@ -945,7 +945,7 @@ template = {
 		}
 		column = { style = well  width = fill  pad = 6
 			scroll = { width = fill  most_height = "screen.bottom - @size.under_tabs - @size.un_low - 160"  rail = { style = rail thumb = rail_thumb }
-				list = { name = "$list$" draw = own width = fill scroll = none gap = @size.row_gap border = 0 } }
+				list = { name = "$list$" draw = own width = fill scroll = none uneven = yes gap = @size.row_gap border = 0 } }
 		}
 	}
 }
@@ -974,21 +974,21 @@ window = {
 
 template = {
 	name = "reorg_row"
-	row = { style = row_card states_of = "transferbutton"  width = fill  height = fill  pad = { 0 7 }  gap = 8  align = centre
+	row = { style = row_card states_of = "transferbutton"  width = fill  least_height = @size.un_brigade  pad = { 3 7 }  gap = 8  align = centre
 		block = { name = before }
 		use = { template = row_counter }
 		column = { width = fill  gap = 1
-			text = { name = "subunit_name" draw = face as = @text.nation colour = @colour.white codes = strip width = fill fit = ellipsis lines = 1 }
+			text = { name = "subunit_name" draw = face as = @text.nation colour = @colour.white codes = strip width = fill leading = 18 fit = wrap lines = 2 }
 			row = { width = fill  gap = 7  align = centre
 				text = { name = "subunit_level" draw = face as = @text.small_figure colour = @colour.warn codes = strip lines = 1 }
 				text = { name = "subunit_type" draw = face as = @text.small codes = strip width = fill fit = shrink least = 12 lines = 1 }
 			}
 		}
 		text = { name = "subunit_strength" draw = face as = @text.small_figure size = 16 colour = @colour.white codes = strip lines = 1 }
-		row = { height = fill  pad = { 6 0 6 0 }  use = { template = row_bars } }
+		row = { height = fill  pad = { 3 0 3 0 }  use = { template = row_bars } }
 		block = { name = after }
 	}
 }
 template = { name = "transfer_key" params = { sign } button = { name = "transferbutton" style = unit_key layers = { sign = { file = "gfx/openhoi/signs/unit/$sign$.png" } } width = 34 height = 34 } }
-window = { name = "reorg_entry" sample_width = 360 height = @size.un_brigade omit = { band_reorg_regiment } use = { template = reorg_row after = { use = { template = transfer_key sign = "give" } } } }
-window = { name = "reorg_entry_right" sample_width = 360 height = @size.un_brigade omit = { band_reorg_regiment } use = { template = reorg_row before = { use = { template = transfer_key sign = "take" } } } }
+window = { name = "reorg_entry" sample_width = 360 omit = { band_reorg_regiment } use = { template = reorg_row after = { use = { template = transfer_key sign = "give" } } } }
+window = { name = "reorg_entry_right" sample_width = 360 omit = { band_reorg_regiment } use = { template = reorg_row before = { use = { template = transfer_key sign = "take" } } } }
