@@ -1,6 +1,7 @@
 """The technology screen's trees for OpenHOI3 (docs/mechanics/technologyscreen.md there, section 8), made of tech_trees.txt beside
 this script, which says how one is written: a window a folder, its groups as panels under a heading, a place in them for every
-technology, the arrows drawn as lines. The panels are as wide as the page leaves them; their rows are the theme's sizes.
+technology, the arrows drawn as lines. The panels are as wide as the page leaves them; a card is as high as its technology's name
+needs, the cards of a row all as high as the highest, a panel as high as its rows, and what stands under one is put by where that ends.
 
 Usage: python make_tech_trees.py <BlackICE checkout> [--check]
        --check says which technologies of technologies/*.txt stand nowhere, and which places name none; nothing is written.
@@ -12,8 +13,8 @@ import sys
 
 UI, GUI, CSV = 'interface/openhoi/ui/technology_trees.ui', 'interface/openhoi/techtrees.gui', 'localisation/openhoi/techtrees.csv'
 
-# The default density's sizes, for which group stands lower than which; the files hold the tokens' names.
-ROW, GAP, STEP, HEAD, FOOT, BAND = 50, 6, 20, 38, 8, 22
+# The default density's sizes, for which way an arrow goes; the files hold the tokens' names, and layout says how high all of it comes to.
+ROW, GAP, STEP, HEAD, FOOT, BAND = 60, 6, 20, 38, 8, 22
 
 
 class Down:
@@ -28,50 +29,40 @@ class Down:
     def units(self):
         return sum(a * b for a, b in zip(self.of, (ROW, GAP, STEP, HEAD, FOOT, BAND, ROW / 2)))
 
-    def __str__(self):
-        names = ('@size.tech_row', '@size.tech_gap', '@size.tech_step', '@size.tech_head', '@size.tech_foot', '@size.tech_band')
-        parts = ['%s * %d' % (n, a) if a != 1 else n for n, a in zip(names, self.of) if a]
-        if self.of[6]:
-            parts.append('@size.tech_row * %g' % (self.of[6] / 2))
-        return ' + '.join(parts) or '0'
-
-
-def less(a, b):
-    return Down(*(x - y for x, y in zip(a.of, b.of)))
-
 
 class Group:
     def __init__(self, name, column, span, title):
         self.name, self.column, self.span, self.title = name, column, span, title
-        self.cells, self.joins, self.arrows = [], [], []         # (tech, column, top), (column, top, way), (column, top, up)
+        self.lines = []                 # ('row', gap over it, cells, joins) or ('step', [(column, up)]); cells: (tech, column or None for the middle)
         self.height, self.rows = Down(head=1), 0
 
     def row(self, line):
         words = line.split()
         if set(words) <= {'v', 'A', '.'} and ('v' in words or 'A' in words):
             # Between two rows, their gap with it: an arrow in the columns that say so.
-            for i, word in enumerate(words):
-                if word != '.':
-                    self.arrows.append((i, self.height, word == 'A'))
+            self.lines.append(('step', [(i, word == 'A') for i, word in enumerate(words) if word != '.']))
             self.height += Down(step=1)
             self.stepped = True
             return
-        if self.rows and not getattr(self, 'stepped', False):
+        over = bool(self.rows) and not getattr(self, 'stepped', False)
+        if over:
             self.height += Down(gap=1)
         self.stepped = False
         self.rows += 1
-        parts = re.split(r'\s+([|<>=])\s+', line.strip())
-        column = 0
-        for i, part in enumerate(parts):
+        cells, joins, column = [], [], 0
+        for i, part in enumerate(re.split(r'\s+([|<>=])\s+', line.strip())):
             if i % 2:
-                if part != '|':
-                    self.joins.append((column, self.height, part))
                 column += 1
-            elif part.startswith('^'):
-                self.cells.append((part[1:], (self.span - 1) / 2, self.height))
-            elif part != '.':
-                self.cells.append((part, column, self.height))
+                if part != '|':
+                    joins.append((column, part))
+            else:
+                cells.append((part[1:], None) if part.startswith('^') else (None if part == '.' else part, column))
+        self.lines.append(('row', over, cells, joins))
         self.height += Down(row=1)
+
+    @property
+    def techs(self):
+        return [tech for line in self.lines if line[0] == 'row' for tech, _ in line[2] if tech]
 
 
 def read(path):
@@ -101,115 +92,129 @@ def read(path):
 
 
 def stand(folder):
-    """Every group under those over it, side by side after a `--`."""
-    foot = [Down()] * folder['columns']
+    """Every group under those over it, side by side after a `--`: which stand over which, and how high it all is about."""
+    foot, last = [Down()] * folder['columns'], [[] for _ in range(folder['columns'])]
     placed = []
     for group in folder['groups']:
         if group is None:
             lowest = max(foot, key=lambda d: d.units)
             foot = [lowest] * folder['columns']
+            last = [list(dict.fromkeys(name for names in last for name in names))] * folder['columns']
             continue
         over = max(foot[group.column:group.column + group.span], key=lambda d: d.units)
+        group.under = list(dict.fromkeys(name for names in last[group.column:group.column + group.span] for name in names))
         group.top = over + Down(band=1) if over.units else over
         group.tall = group.height + Down(foot=1)
         for c in range(group.column, group.column + group.span):
-            foot[c] = group.top + group.tall
+            foot[c], last[c] = group.top + group.tall, [group.name]
         placed.append(group)
-    folder['groups'], folder['height'] = placed, max(foot, key=lambda d: d.units)
+    folder['groups'] = placed
 
 
-def more(text, figure):
-    """An expression with so much more, or less."""
-    return text if not figure else '%s %s %g' % (text, '+' if figure > 0 else '-', abs(figure)) if text != '0' else '%g' % figure
-
-
-def across(columns, column, figure=0):
-    """A place across the tree: so many columns in, each with the gutter after it."""
+def across(columns, column, figure=0, gut=None):
+    """A place across the tree, or a group's rows: so many columns in, each with the gutter after it."""
     share = column / columns
-    figure = round(figure + share * GUT, 2)
+    figure = round(figure + share * (GUT if gut is None else gut), 2)
     return '%g%s' % (round(share * 100, 3), '%' if not figure else '%% %s %g' % ('+' if figure > 0 else '-', abs(figure))) if share else '%g' % figure
 
 
-def lines(points, columns):
-    """A line through points, each a column with a figure more and a height; a head at its end."""
-    out = []
-    for (x1, m1, y1, n1), (x2, m2, y2, n2) in zip(points, points[1:]):
-        if (x1, m1) == (x2, m2):
-            up = (y2.units + n2) < (y1.units + n1)
-            (ya, na), (yb, nb) = ((y2, n2), (y1, n1)) if up else ((y1, n1), (y2, n2))
-            high = more(str(less(yb, ya)), nb - na)
-            out.append('rule = { style = tree_line left = "%s" top = "%s" width = 2 height = "%s" hit = none }'
-                       % (across(columns, x1, m1 - 1), more(str(ya), na), high))
-        else:
-            (xa, ma), (xb, mb) = sorted([(x1, m1), (x2, m2)], key=lambda p: (p[0], p[1]))
-            wide = across(columns, xb - xa, mb - ma)
-            out.append('rule = { style = tree_line left = "%s" top = "%s" width = "%s" height = 2 hit = none }'
-                       % (across(columns, xa, ma), more(str(y1), n1 - 1), wide))
-    (x1, m1, y1, n1), (x2, m2, y2, n2) = points[-2:]
-    if (x1, m1) == (x2, m2):
-        up = (y2.units + n2) < (y1.units + n1)
-        out.append('rule = { style = %s left = "%s" top = "%s" width = 12 height = 8 hit = none }'
-                   % ('tree_up' if up else 'tree_down', across(columns, x2, m2 - 6), more(str(y2), n2 - (2 if up else 6))))
-    else:
-        right = (x2, m2) > (x1, m1)
-        out.append('rule = { style = %s left = "%s" top = "%s" width = 8 height = 12 hit = none }'
-                   % ('tree_right' if right else 'tree_left', across(columns, x2, m2 - (6 if right else 2)), more(str(y2), n2 - 6)))
-    return out
+def head(x, y, way):
+    """An arrow's head on a line's end: down, up, right or left onto a place."""
+    return ('rule = { style = tree_%s left = "%s" top = "%s" width = %d height = %d hit = none }'
+            % (way, x, y, *((12, 8) if way in ('down', 'up') else (8, 12))))
+
+
+def line(x, y, w, h):
+    return 'rule = { style = tree_line left = "%s" top = "%s" width = "%s" height = "%s" hit = none }' % (x, y, w, h)
+
+
+def edge(group, of):
+    return 'sibling:%s.%s' % (group.name, of)
 
 
 def between(folder, one, other):
     """The arrow from one group to another: straight down, straight across, or out at the side and down on it."""
-    n, half = folder['columns'], '@size.tech_gut'
+    n = folder['columns']
+    half = '%s + @size.tech_head + @size.tech_row / 2' % edge(one, 'top')          # the middle of its first card
     first = one.top + Down(head=1, half=1)
     low, high = max(one.column, other.column), min(one.column + one.span, other.column + other.span)
     if low < high and other.top.units >= (one.top + one.tall).units:
-        x = (low + high) / 2 if other.span <= one.span or one.span == 1 else (low + high) / 2
-        return lines([(x, -GUT / 2, one.top + one.tall, 0), (x, -GUT / 2, other.top, 0)], n)
+        x = (low + high) / 2
+        return [line(across(n, x, -GUT / 2 - 1), edge(one, 'bottom'), 2, '%s - %s' % (edge(other, 'top'), edge(one, 'bottom'))),
+                head(across(n, x, -GUT / 2 - 6), edge(other, 'top') + ' - 6', 'down')]
     right = other.column >= one.column + one.span
     if not right and other.column + other.span > one.column:
         raise SystemExit('%s: no way from %s to %s' % (folder['name'], one.name, other.name))
     if other.top.units <= first.units <= (other.top + other.tall).units:
-        a = (one.column + one.span, -GUT) if right else (one.column, 0)
-        b = (other.column, 0) if right else (other.column + other.span, -GUT)
-        return lines([(a[0], a[1], first, 0), (b[0], b[1], first, 0)], n)
+        gutter = one.column + one.span if right else other.column + other.span      # the columns begin right of it
+        ends = other.column if right else one.column
+        return [line(across(n, gutter, -GUT), half + ' - 1', across(n, ends - gutter, GUT), 2),
+                head(across(n, ends, -6) if right else across(n, gutter, -GUT - 2), half + ' - 6', 'right' if right else 'left')]
+    if other.top.units <= first.units:
+        raise SystemExit('%s: %s stands over %s' % (folder['name'], other.name, one.name))
     x = other.column + (0.5 if right else other.span - 0.5)
-    start = (one.column + one.span, -GUT) if right else (one.column, 0)
-    if other.top.units > first.units:
-        return lines([(start[0], start[1], first, 0), (x, -GUT / 2, first, 0), (x, -GUT / 2, other.top, 0)], n)
-    raise SystemExit('%s: %s stands over %s' % (folder['name'], other.name, one.name))
+    way = (line(across(n, one.column + one.span, -GUT), half + ' - 1', across(n, x - one.column - one.span, GUT / 2 + 1), 2) if right
+           else line(across(n, x, -GUT / 2 - 1), half + ' - 1', across(n, one.column - x, GUT / 2 + 1), 2))
+    return [way, line(across(n, x, -GUT / 2 - 1), half, 2, '%s - %s - @size.tech_head - @size.tech_row / 2' % (edge(other, 'top'), edge(one, 'top'))),
+            head(across(n, x, -GUT / 2 - 6), edge(other, 'top') + ' - 6', 'down')]
 
 
 GUT = 28        # @size.tech_gut, which every density has alike
 PAD = 8         # @size.tech_foot at a group's sides
+BETWEEN = GUT + 2 * PAD     # between two cards of a row
+
+
+def rows(g):
+    """A group's rows: its cards side by side, the arrows across between them, and the steps with an arrow down."""
+    out, middle = [], False
+    for kind, *of in g.lines:
+        if kind == 'step':
+            out.append('free = { width = fill  height = @size.tech_step  hit = none')
+            for column, up in of[0]:
+                # From one in the middle to the two under it: inside the edges of the one.
+                x, figure = column + 0.5, -BETWEEN / 2 + ((BETWEEN + 2) * (1 if column == 0 else -1) if middle else 0)
+                out += ['\t' + line(across(g.span, x, figure - 1, BETWEEN), 0, 2, '100%'),
+                        '\t' + head(across(g.span, x, figure - 6, BETWEEN), '0 - 2' if up else '100% - 6', 'up' if up else 'down')]
+            out.append('}')
+            continue
+        over, cells, joins = of
+        middle = cells[0][1] is None and g.span > 1
+        margin = 'margin = { @size.tech_gap 0 0 0 }  ' if over else ''
+        place = 'use = { template = tree_place of = "%s" }'
+        if middle:
+            out.append('row = { width = fill  %sjustify = centre  stack = { width = "%s" ' % (margin, across(g.span, 1, -BETWEEN, BETWEEN)) + place % cells[0][0] + ' } }')
+            continue
+        grid = 'grid = { width = fill  %scolumns = %d  gap = "@size.tech_gut + 2 * @size.tech_foot"  align = stretch' % ('' if joins else margin, g.span)
+        inner = [place % tech if tech else 'spacer = { height = 1 }' for tech, _ in cells]
+        if not joins:
+            out += [grid] + ['\t' + cell for cell in inner] + ['}']
+            continue
+        out += ['stack = { width = fill  ' + margin, '\t' + grid] + ['\t\t' + cell for cell in inner] + ['\t}', '\tfree = { width = fill  height = fill  over = yes  hit = none']
+        for column, way in joins:
+            out.append('\t\t' + line(across(g.span, column, -BETWEEN, BETWEEN), '50% - 1', BETWEEN, 2))
+            if way in '>=':
+                out.append('\t\t' + head(across(g.span, column, -6, BETWEEN), '50% - 6', 'right'))
+            if way in '<=':
+                out.append('\t\t' + head(across(g.span, column, -BETWEEN - 2, BETWEEN), '50% - 6', 'left'))
+        out += ['\t}', '}']
+    return out
 
 
 def window(folder):
     n = folder['columns']
     out = ['window = {', '\tname = "openhoi_techtree_%s_folder"' % folder['name'],
-           '\tsample_width = 1030', '\tcolumn = { width = "clamp(screen.right - @size.right_room - 2 * @size.margin - @size.gap - @size.tech_right - 2 * @size.tech_pad - 22, 700, @size.tech_tree_most)"  gap = @size.tech_band',
-           '\tfree = { width = fill  height = "%s"' % folder['height']]
+           '\tsample_width = 1030', '\tcolumn = { width = "clamp(screen.right - @size.right_room - 2 * @size.margin - @size.gap - @size.tech_right - 2 * @size.tech_pad - 22, 700, @size.tech_tree_most)"',
+           '\tfree = { width = fill']
     by = {g.name: g for g in folder['groups']}
     for g in folder['groups']:
-        out.append('\t\tuse = { template = tree_group title = "OPENHOI_TREE_%s_%s" x = "%s" y = "%s" w = "%s" h = "%s" }'
-                   % (folder['name'], g.name, across(n, g.column), g.top, across(n, g.span, -GUT), g.tall))
-        for tech, column, top in g.cells:
-            out.append('\t\tuse = { template = tree_place of = "%s" x = "%s" y = "%s" w = "%s" }'
-                       % (tech, across(n, g.column + column, PAD), g.top + top, across(n, 1, -GUT - 2 * PAD)))
-        for column, top, up in g.arrows:
-            # Out of the card above and onto the one below, or the other way.
-            # From one in the middle to the two under it: inside the edges of the one.
-            middle = [c for _, c, t in g.cells if t.units + ROW == top.units] == [0.5] and g.span == 2
-            x, more = g.column + column + 0.5, -GUT / 2 + ((GUT + PAD + 10) * (1 if column == 0 else -1) if middle else 0)
-            ends = [(x, more, g.top + top, 0), (x, more, g.top + top + Down(step=1), 0)]
-            out += ['\t\t' + line for line in lines(ends[::-1] if up else ends, n)]
-        for column, top, way in g.joins:
-            a, b = (g.column + column + 1, -GUT - PAD, g.top + top + Down(half=1), 0), (g.column + column + 1, PAD, g.top + top + Down(half=1), 0)
-            out += ['\t\t' + line for line in lines([b, a] if way == '<' else [a, b], n)]
-            if way == '=':
-                out.append('\t\t' + lines([b, a], n)[-1])
+        ends = [edge(by[name], 'bottom') for name in g.under]
+        top = '0' if not ends else '%s + @size.tech_band' % (ends[0] if len(ends) == 1 else 'max(%s)' % ', '.join(ends))
+        out.append('\t\tuse = { template = tree_group group = "%s" title = "OPENHOI_TREE_%s_%s" x = "%s" y = "%s" w = "%s" rows = {'
+                   % (g.name, folder['name'], g.name, across(n, g.column), top, across(n, g.span, -GUT)))
+        out += ['\t\t\t' + row for row in rows(g)] + ['\t\t} }']
     for one, other in folder['arrows']:
-        out += ['\t\t' + line for line in between(folder, by[one], by[other])]
-    out += ['\t}', '\tplace = { name = "openhoi_tech_others" as = grid columns = 3 gap = @size.tech_gut width = fill item = { width = fill height = @size.tech_row } }',
+        out += ['\t\t' + part for part in between(folder, by[one], by[other])]
+    out += ['\t}', '\tplace = { name = "openhoi_tech_others" as = grid columns = 3 gap = @size.tech_gut width = fill item = { width = fill height = "@size.tech_row * 1.5" } }',
             '\t}', '}', '']
     return out
 
@@ -217,9 +222,9 @@ def window(folder):
 def main(root, check):
     folders = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tech_trees.txt'))
     if check:
-        stands = {t.lower(): f['name'] for f in folders for g in f['groups'] for t, _, _ in g.cells}
-        twice = [t for t in stands if sum(1 for f in folders for g in f['groups'] for c in g.cells if c[0].lower() == t) > 1]
-        has = {}
+        stands = {t.lower(): f['name'] for f in folders for g in f['groups'] for t in g.techs}
+        twice = [t for t in stands if sum(1 for f in folders for g in f['groups'] for c in g.techs if c.lower() == t) > 1]
+        has, names = {}, set()
         for path in glob.glob(os.path.join(root, 'technologies', '*.txt')):
             text, depth, name = re.sub(r'#[^\n]*', '', open(path, encoding='cp1252', errors='replace').read()), 0, ''
             for m in re.finditer(r'([\w\-]+)\s*=\s*(\{|"?[\w\-.]+"?)|\}', text):
@@ -227,6 +232,7 @@ def main(root, check):
                     depth -= 1
                     continue
                 if depth == 1 and m[1].lower() == 'folder':
+                    names.add(name)
                     has[name.lower()] = m[2].strip('"').replace('_folder', '')
                 if m[2] == '{':
                     if depth == 0:
@@ -236,6 +242,7 @@ def main(root, check):
         print('in another folder:', sorted(t for t in has if t in stands and stands[t] != has[t]))
         print('no such technology:', sorted(t for t in stands if t not in has))
         print('named twice:', twice)
+        print('written otherwise:', sorted(t for f in folders for g in f['groups'] for t in g.techs if t.lower() in has and t not in names))
         return
     ui = ['# The technology screen\'s trees, a window a folder. MADE by tools/openhoi/ui/make_tech_trees.py of tech_trees.txt beside it:',
           '# change that and run it again. Its looks - tree_group, tree_line and their kind - are technology.ui\'s.', '']
