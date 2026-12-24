@@ -204,8 +204,8 @@ template = {
 	}
 }
 
-# The buildings there, two lists beside each other or one under the other, and what stands in for them where there are none. All of
-# them are in sight; were a province ever to have more than the screen is high, they scroll.
+# The buildings there, two lists beside each other or one under the other, and what stands in for them where there are none: all of
+# them in sight. Only in a window too low even for that do they scroll.
 template = {
 	name = "pv_buildings"
 	column = { width = fill  gap = 6
@@ -247,14 +247,16 @@ window = {
 	name = "province_view"
 	tilt = with_hud
 	prepare = at_load
-	place = { left = "screen.left - 120" top = "max(@size.under_tabs, screen.bottom - @size.pv_h) - 62" bottom = "screen.bottom + 140" width = "@size.pv_w + 120 + 10 + 64 + 330" }
+	place = { left = "screen.left - 120" top = "@size.under_tabs - 62" bottom = "screen.bottom + 140" width = "@size.pv_w + 120 + 10 + 64 + 330 + 250" }
 	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 90 time = 0.28 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.2 ease = in_cubic } drop = { to = 90 time = 0.2 ease = in_cubic } } }
 	omit = { background overlay2 cooperation_bg strat_ressource }
 	row = { width = fill  height = fill  gap = 10
+		# Compact: a province built full has its buildings in two columns, the plate the wider for it: nothing of a province is scrolled to.
 		column = { width = "@size.pv_w + 120"  height = fill  gap = 6  justify = end
+			when = { density = compact of = "buildings_left" rows_over = 6 width = "@size.pv_w + 120 + 250" }
 			window = { name = "underground" width = fill height = 56 margin = { 0 0 0 120 } }
-			column = { style = side_plate  width = fill  most_height = "min(@size.pv_h, screen.bottom - @size.under_tabs) + 140"  pad = { 4 12 152 134 }  gap = 8
+			column = { style = side_plate  width = fill  most_height = "screen.bottom - @size.under_tabs + 140"  pad = { 4 12 152 134 }  gap = 8
 				row = { width = fill  height = 40  pad = { 0 14 0 0 }  gap = 12  align = centre
 					text = { name = "text_title" draw = face as = @text.head size = 28 width = fill fit = shrink least = 14 lines = 1 }
 					button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
@@ -319,7 +321,7 @@ window = {
 		}
 		# The lists beside it stand on the foot of the screen, over the log where that is under them: what may be built right at the plate, the
 		# others past the key to it.
-		column = { width = fill  height = fill  justify = end  pad = { 0 0 "140 + @size.un_low" 0 }
+		column = { width = 394  height = fill  justify = end  pad = { 0 0 "140 + @size.un_low" 0 }
 			window = { name = "openhoi_province_add" width = 340 }
 			row = { width = fill  pad = { 0 0 0 64 }  when = { not = { shows = "cov_ops" } shown = no }  window = { name = "cov_ops" width = fill } }
 			column = { width = fill  pad = { 0 0 0 64 }  over = yes  when = { not = { shows = "coop_label" } shown = no }
@@ -337,7 +339,8 @@ patch = {
 		stack = { width = fill
 		row = { width = fill  gap = 10  align = start
 			use = { template = pv_buildings lists = {
-				column = { width = fill  gap = @size.row_gap
+				grid = { width = fill  columns = 1  gap = @size.row_gap  align = start
+					when = { of = "buildings_left" rows_over = 6 columns = 2 }
 					list = { name = "buildings_left" draw = own width = fill scroll = none uneven = yes gap = @size.row_gap border = 0 }
 					list = { name = "buildings_right" draw = own width = fill scroll = none uneven = yes gap = @size.row_gap border = 0 }
 				} } }
@@ -434,7 +437,10 @@ window = {
 		button = { name = "building_icon" style = build_sign width = 36 height = 24 hit = parent }
 		column = { width = fill  gap = 3
 			label = { text = "[fact.name]" style = build_name states_of = "building_icon" width = fill hit = none }
-			row = { width = fill  when = { fact = { to_add = yes } shown = no }  use = { template = pv_levels } }
+			# Of a foreign province it may be known only that a building stands there.
+			row = { width = fill  when = { fact = { to_add = yes } shown = no } when = { fact = { level = unknown } shown = no }  use = { template = pv_levels } }
+			label = { text = "OPENHOI_PV_LEVEL_UNKNOWN" as = @text.small size = 13 leading = 15 colour = @colour.dim width = fill lines = 1 hit = none
+				when = { not = { fact = { level = unknown } } shown = no } when = { fact = { to_add = yes } shown = no } }
 		}
 	}
 }
