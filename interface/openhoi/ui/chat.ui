@@ -22,7 +22,7 @@ style = {
 window = {
 	name = "chat_inbox_window"
 	place = { left = @size.chat_left bottom = "screen.bottom + 1" }
-	enter = { rise = { from = 34 time = 0.2 ease = out_cubic } }
+	enter = { rise = { from = 34 as = @motion.come_quick } }
 	button = { name = "open" style = chat_tab text = "OPENHOI_CHAT_TITLE" width = 110 height = 32 }
 }
 
@@ -91,7 +91,7 @@ window = {
 window = {
 	name = "console_wnd"
 	place = { left = 12 top = "@size.under_tabs + 6" width = @size.con_w height = "min(@size.con_h, screen.bottom - @size.under_tabs - 260)" }
-	enter = { together = { fade = { time = 0.16 ease = out_cubic } drop = { from = -20 time = 0.16 ease = out_cubic } } }
+	enter = { together = { fade = { as = @motion.come_flick } drop = { from = -20 as = @motion.come_flick } } }
 	leave = { together = { fade = { time = 0.11 ease = in_cubic } drop = { to = -20 time = 0.11 ease = in_cubic } } }
 	column = { style = panel  width = fill  height = fill  pad = { 10 12 14 12 }  gap = 8
 		row = { style = window_head hit = none width = fill  height = 32  gap = 9  align = centre

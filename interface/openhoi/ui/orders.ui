@@ -358,14 +358,14 @@ template = {
 
 # ---- the windows -----------------------------------------------------------------------------------------------------
 
-animation = { name = order_in kind = together fade = { time = 0.26 ease = out_cubic } rise = { from = 26 time = 0.26 ease = out_cubic } }
-animation = { name = order_dropped kind = together fade = { time = 0.16 ease = in_cubic } rise = { to = 26 time = 0.16 ease = in_cubic } }
+animation = { name = order_in kind = together fade = { as = @motion.come_card } rise = { from = 26 as = @motion.come_card } }
+animation = { name = order_dropped kind = together fade = { as = @motion.go_quick } rise = { to = 26 as = @motion.go_quick } }
 # Given: the card pressed down like a stamp, then lifted off.
 animation = {
 	name = order_given
 	kind = sequence
 	scale = { from = 1 to = 0.982 time = 0.07 ease = out_quad }
-	together = { fade = { time = 0.17 ease = in_cubic } rise = { to = -26 time = 0.17 ease = in_cubic } }
+	together = { fade = { as = @motion.go } rise = { to = -26 as = @motion.go } }
 }
 
 window = {

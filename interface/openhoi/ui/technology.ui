@@ -469,8 +469,8 @@ window = {
 	name = "country_technology"
 	style = page
 	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = host.top bottom = "screen.bottom + @size.edge" }
-	enter = { sequence = { drop = { from = top time = 0.34 ease = out_cubic } sweep = { time = 0.35 ease = out_cubic } } }
-	leave = { drop = { to = top time = 0.24 ease = in_cubic } }
+	enter = { sequence = { drop = { from = top as = @motion.come_slow } sweep = { time = 0.35 ease = out_cubic } } }
+	leave = { drop = { to = top as = @motion.go_sheet } }
 	tooltips = aside
 	prepare = at_load
 	# The original's folder buttons with their headings - the branches' cards open the folders - and its folders' pictures, whose
@@ -640,8 +640,8 @@ patch = {
 window = {
 	name = "openhoi_tech_home"
 	sample_width = 1050
-	enter = { together = { scale = { from = 1.08 to = 1 time = 0.26 ease = out_cubic } fade = { time = 0.26 ease = out_sine } } }
-	leave = { together = { scale = { from = 1 to = 1.08 time = 0.2 ease = out_cubic } fade = { time = 0.2 ease = out_sine } } }
+	enter = { together = { scale = { from = 1.08 to = 1 as = @motion.come_card } fade = { time = 0.26 ease = out_sine } } }
+	leave = { together = { scale = { from = 1 to = 1.08 as = @motion.come_quick } fade = { time = 0.2 ease = out_sine } } }
 	stack = { width = fill  height = fill
 		window = { name = "openhoi_tech_branch_nation" width = fill height = fill }
 		window = { name = "openhoi_tech_branch_land" width = fill height = fill over = yes }
@@ -655,7 +655,7 @@ window = {
 window = {
 	name = "openhoi_tech_branch_nation"
 	sample_width = 1040
-	enter = { together = { fade = { time = 0.2 } rise = { from = 14 time = 0.24 ease = out_cubic } } }
+	enter = { together = { fade = { time = 0.2 } rise = { from = 14 as = @motion.come } } }
 	use = { template = branch tiles = {
 		use = { template = folder_tile folder = "nation" photo = "university" cut_top = 66 cut_right = 30 cut_foot = 28 cut_left = 26 hue = "@colour.branch_nation" high = 1.25 }
 		use = { template = folder_tile folder = "industry" photo = "ammo_production" hue = "@colour.branch_nation" high = 1.25 }
@@ -669,7 +669,7 @@ window = {
 window = {
 	name = "openhoi_tech_branch_land"
 	sample_width = 1040
-	enter = { together = { fade = { time = 0.2 } rise = { from = 14 time = 0.24 ease = out_cubic } } }
+	enter = { together = { fade = { time = 0.2 } rise = { from = 14 as = @motion.come } } }
 	use = { template = branch tiles = {
 		use = { template = folder_tile folder = "infantry" photo = "smallarms_technology" cut_top = 66 cut_right = 30 cut_foot = 28 cut_left = 26 hue = "@colour.branch_land" high = 1.25 }
 		use = { template = folder_tile folder = "artillery" photo = "artillery_activation" cut_top = 66 cut_right = 30 cut_foot = 28 cut_left = 26 hue = "@colour.branch_land" high = 1.25 }
@@ -683,7 +683,7 @@ window = {
 window = {
 	name = "openhoi_tech_branch_air"
 	sample_width = 1040
-	enter = { together = { fade = { time = 0.2 } rise = { from = 14 time = 0.24 ease = out_cubic } } }
+	enter = { together = { fade = { time = 0.2 } rise = { from = 14 as = @motion.come } } }
 	use = { template = branch tiles = {
 		use = { template = folder_tile folder = "aircraft" photo = "cas_design" cut_top = 66 cut_right = 30 cut_foot = 28 cut_left = 26 hue = "@colour.branch_air" high = 1.25 }
 		use = { template = folder_tile folder = "armament" photo = "mg_focus" cut_top = 66 cut_right = 30 cut_foot = 28 cut_left = 26 hue = "@colour.branch_air" high = 1.25 }
@@ -697,7 +697,7 @@ window = {
 window = {
 	name = "openhoi_tech_branch_naval"
 	sample_width = 1040
-	enter = { together = { fade = { time = 0.2 } rise = { from = 14 time = 0.24 ease = out_cubic } } }
+	enter = { together = { fade = { time = 0.2 } rise = { from = 14 as = @motion.come } } }
 	use = { template = branch tiles = {
 		use = { template = folder_tile folder = "submarine" photo = "long_range_submarine_class" hue = "@colour.branch_naval" high = 1 }
 		use = { template = folder_tile folder = "smallship" photo = "motor_torpedo_boat_class" hue = "@colour.branch_naval" high = 1 }
@@ -712,7 +712,7 @@ window = {
 window = {
 	name = "openhoi_tech_branch_doctrines"
 	sample_width = 1040
-	enter = { together = { fade = { time = 0.2 } rise = { from = 14 time = 0.24 ease = out_cubic } } }
+	enter = { together = { fade = { time = 0.2 } rise = { from = 14 as = @motion.come } } }
 	use = { template = branch tiles = {
 		use = { template = folder_tile folder = "blitzkrieg" photo = "ground_attack_focus" hue = "@colour.branch_doctrines" high = 1 }
 		use = { template = folder_tile folder = "deep_battle" photo = "mechanised_exploitation" hue = "@colour.branch_doctrines" high = 1 }
@@ -728,7 +728,7 @@ window = {
 window = {
 	name = "openhoi_tech_branch_command"
 	sample_width = 1040
-	enter = { together = { fade = { time = 0.2 } rise = { from = 14 time = 0.24 ease = out_cubic } } }
+	enter = { together = { fade = { time = 0.2 } rise = { from = 14 as = @motion.come } } }
 	use = { template = branch tiles = {
 		use = { template = folder_tile folder = "command_structure" photo = "armygroup_command_structure" cut_top = 66 cut_right = 30 cut_foot = 28 cut_left = 26 hue = "@colour.branch_command" high = 1.25 }
 		use = { template = folder_tile folder = "division_increase" photo = "infantry_activation" cut_top = 66 cut_right = 30 cut_foot = 28 cut_left = 26 hue = "@colour.branch_command" high = 1.25 }
@@ -777,7 +777,7 @@ window = {
 window = {
 	name = "openhoi_tech_found"
 	sample_width = 520
-	enter = { together = { fade = { time = 0.12 } drop = { from = -10 time = 0.16 ease = out_cubic } } }
+	enter = { together = { fade = { time = 0.12 } drop = { from = -10 as = @motion.come_flick } } }
 	stack = { width = fill  height = fill  stack = { style = dialog_card  width = fill  height = fill  pad = { 12 10 12 12 }
 		when = { fact = { found = no } height = 62 }
 		label = { text = "OPENHOI_TECH_FOUND_NONE" as = @text.body colour = @colour.caption width = fill margin = 6 when = { fact = { found = yes } shown = no } }
@@ -959,7 +959,7 @@ window = {
 	layer = top
 	place = { left = "(screen.right - @size.right_room - @size.tech_modal) / 2" centre = yes width = @size.tech_modal height = @size.tech_modal_h keep = { 90 20 20 20 } }
 	veil = { covers = host dark = @number.veil press = "close" }
-	enter = { together = { fade = { time = 0.16 } scale = { from = 0.96 to = 1 time = 0.2 ease = out_cubic } } }
+	enter = { together = { fade = { time = 0.16 } scale = { from = 0.96 to = 1 as = @motion.come_quick } } }
 	leave = { fade = { time = 0.12 } }
 	omit = { bg_selected_tech tech_photo_overlay tech_status_not_researched name_expl }
 	stack = { width = fill  height = fill

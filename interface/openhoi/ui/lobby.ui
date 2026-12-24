@@ -299,8 +299,8 @@ template = {
 # ---- the lobby -------------------------------------------------------------------------------------------------------
 
 # In from the sides once the menu has faded and the camera is on its way down; out as the lightning dies away.
-animation = { name = lobby_haze_in kind = fade delay = 1.24 time = 0.62 ease = out_cubic }
-animation = { name = lobby_haze_out kind = fade from = 1 to = 0 delay = 0.18 time = 1.1 ease = in_quad stay = yes }
+animation = { name = lobby_haze_in kind = fade delay = 1.24 as = @motion.come_beat }
+animation = { name = lobby_haze_out kind = fade from = 1 to = 0 delay = 0.18 as = @motion.go_strike stay = yes }
 # And quickly out of the way as Back is pressed and the main menu comes up over it - in again, should Single Player be pressed meanwhile.
 animation = { name = lobby_haze_back on = away back = yes kind = fade from = 1 to = 0 time = 0.34 ease = in_quad }
 
@@ -318,8 +318,8 @@ window = {
 
 		# the start's major nations, over the foot of the map
 		row = { left = 0 right = 0 bottom = @size.majors_foot height = @size.major_h justify = centre over = yes
-			animate = { on = shown delay = 1.55 together = { fade = { time = 0.62 ease = out_cubic } rise = { from = 220 time = 0.62 ease = out_cubic } } }
-			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 time = 1.1 ease = in_quad } rise = { from = 0 to = 170 time = 1.1 ease = in_quad } } }
+			animate = { on = shown delay = 1.55 together = { fade = { as = @motion.come_beat } rise = { from = 220 as = @motion.come_beat } } }
+			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 as = @motion.go_strike } rise = { from = 0 to = 170 as = @motion.go_strike } } }
 			animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.2 ease = in_quad } rise = { from = 0 to = 40 time = 0.2 ease = in_quad } } }  # gone before the bar is up
 			place = { name = "shield_position" as = row gap = 12 height = fill
 				item = { style = lobby_major text = "[element:self.country]" verbatim = yes width = @size.major_w height = @size.major_h } }
@@ -346,8 +346,8 @@ window = {
 
 		# the plate hung from the top: the start's name
 		group = { effect = sway sway = 4 left = 0 right = 0 top = -20 height = @size.lobby_plate_h over = yes
-			animate = { on = shown delay = 1.33 together = { fade = { time = 0.62 ease = out_cubic } drop = { from = -110 time = 0.62 ease = out_cubic } } }
-			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 time = 1.1 ease = in_quad } drop = { from = 0 to = -150 time = 1.1 ease = in_quad } } }
+			animate = { on = shown delay = 1.33 together = { fade = { as = @motion.come_beat } drop = { from = -110 as = @motion.come_beat } } }
+			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 as = @motion.go_strike } drop = { from = 0 to = -150 as = @motion.go_strike } } }
 			animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.34 ease = in_quad } drop = { from = 0 to = -150 time = 0.34 ease = in_quad } } }
 			row = { width = fill  height = fill  justify = centre
 				column = { style = lobby_plate  height = fill  pad = { 32 "@size.lobby_plate_w * 0.12" 14 "@size.lobby_plate_w * 0.12" }  gap = 4  align = centre
@@ -361,8 +361,8 @@ window = {
 		# the left slab: the starts and the saved games, the players, the chat
 		group = { effect = lean about = left angle = 6.3 distance = 1600 sway_angle = 2 sway = 7 dim = 0.12
 			left = -16 top = "0 - @size.lobby_over" bottom = "0 - @size.lobby_over" width = "@size.lobby_left + 16" over = yes
-			animate = { on = shown delay = 1.24 together = { fade = { time = 0.62 ease = out_cubic } slide = { from = -400 time = 0.62 ease = out_cubic } } }
-			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 time = 1.1 ease = in_quad } slide = { from = 0 to = -380 time = 1.1 ease = in_quad } lean = { from = 0 to = 66 time = 1.1 ease = in_quad } } }
+			animate = { on = shown delay = 1.24 together = { fade = { as = @motion.come_beat } slide = { from = -400 as = @motion.come_beat } } }
+			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 as = @motion.go_strike } slide = { from = 0 to = -380 as = @motion.go_strike } lean = { from = 0 to = 66 time = 1.1 ease = in_quad } } }
 			animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.34 ease = in_quad } slide = { from = 0 to = -380 time = 0.34 ease = in_quad } } }
 			column = { style = lobby_slab_left  width = fill  height = fill  gap = @size.lobby_gap
 				pad = { "@size.lobby_over + @size.lobby_top" 18 "@size.lobby_over + @size.lobby_foot" 32 }
@@ -414,8 +414,8 @@ window = {
 		# the right slab: the nation, the options, the rules, the keys
 		group = { effect = lean about = right angle = 6.3 distance = 1600 sway_angle = -2 sway = 7 dim = 0.12
 			right = -16 top = "0 - @size.lobby_over" bottom = "0 - @size.lobby_over" width = "@size.lobby_right + 16" over = yes
-			animate = { on = shown delay = 1.24 together = { fade = { time = 0.62 ease = out_cubic } slide = { from = 440 time = 0.62 ease = out_cubic } } }
-			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 time = 1.1 ease = in_quad } slide = { from = 0 to = 440 time = 1.1 ease = in_quad } lean = { from = 0 to = 66 time = 1.1 ease = in_quad } } }
+			animate = { on = shown delay = 1.24 together = { fade = { as = @motion.come_beat } slide = { from = 440 as = @motion.come_beat } } }
+			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 as = @motion.go_strike } slide = { from = 0 to = 440 as = @motion.go_strike } lean = { from = 0 to = 66 time = 1.1 ease = in_quad } } }
 			animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.34 ease = in_quad } slide = { from = 0 to = 440 time = 0.34 ease = in_quad } } }
 			column = { style = lobby_slab_right  width = fill  height = fill  gap = @size.lobby_gap
 				pad = { "@size.lobby_over + @size.lobby_top" 36 "@size.lobby_over + @size.lobby_foot" 44 }
@@ -631,8 +631,8 @@ window = {
 	name = "victory_conditions_window"
 	place = { left = "screen.right - @size.lobby_right - min(@size.lobby_vc, screen.right - @size.lobby_right - 20) + 6" top = 110 width = "min(@size.lobby_vc, screen.right - @size.lobby_right - 20)" height = "min(800, screen.bottom - 110 - @size.majors_foot - @size.major_h - 18)" }
 	facts = { chosen = some }
-	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = 90 time = 0.32 ease = out_cubic } } }
-	leave = { together = { fade = { time = 0.2 ease = in_cubic } slide = { to = 90 time = 0.2 ease = in_cubic } } }
+	enter = { together = { fade = { as = @motion.come } slide = { from = 90 time = 0.32 ease = out_cubic } } }
+	leave = { together = { fade = { as = @motion.go_card } slide = { to = 90 as = @motion.go_card } } }
 	omit = { vclobby_bg }
 	stack = { width = fill  height = fill
 		column = { style = lobby_drawer  width = fill  height = fill  pad = { 14 22 18 22 }  gap = 10
