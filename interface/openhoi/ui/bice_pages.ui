@@ -421,7 +421,7 @@ template = {
 	use = { template = section height = fill title = "OPENHOI_BICE_OUR_TRADES"
 		body = { stack = { width = fill  height = fill
 			label = { text = "OPENHOI_BICE_NO_TRADES" as = @text.body colour = @colour.dim margin = 14 when = { not = { data = "trades" } } }
-			scroll = { width = fill  height = fill  pad = { @size.row_pad 18 @size.row_pad @size.row_pad }  rail = { style = rail thumb = rail_thumb width = 5 gap = 5 }
+			scroll = { width = fill  height = fill  pad = @size.row_pad  rail = { style = rail thumb = rail_thumb }
 				column = { each = "data.trades" key = "item.id" samples = 6  width = fill  gap = @size.row_gap
 					row = { style = row_still  width = fill  height = 50  pad = { 0 @size.row_pad }  gap = 12  align = centre  when = { data = "item.ending" style = row_short tooltip = "OPENHOI_BICE_ENDING_TIP" }
 						picture = { file = "[item.icon]" fit = contain width = 36 height = 36 }
@@ -483,13 +483,13 @@ template = {
 						}
 					}
 					column = { width = fill  height = fill
-						row = { width = fill  height = 24  pad = { 0 "@size.row_pad + 10" 0 @size.row_pad }  align = centre
+						row = { width = fill  height = 24  pad = { 0 @size.row_pad }  align = centre
 							label = { text = "OPENHOI_BICE_SELLER" as = @text.kicker width = fill lines = 1 }
 							label = { text = "OPENHOI_BICE_SPARE" as = @text.kicker lines = 1 tooltip = "OPENHOI_BICE_SPARE_TIP" }
 						}
 						stack = { width = fill  height = fill
 							label = { text = "OPENHOI_BICE_NO_SPARE" as = @text.body colour = @colour.dim margin = 10 when = { not = { data = "market" } } }
-							scroll = { width = fill  height = fill  restart = "[data.market_key]"  pad = { 0 12 0 0 }  rail = { style = rail thumb = rail_thumb width = 5 gap = 5 }
+							scroll = { width = fill  height = fill  restart = "[data.market_key]"  rail = { style = rail thumb = rail_thumb }
 								column = { each = "data.market" key = "item.tag" samples = 6  width = fill  gap = @size.row_gap
 									use = { template = market_seller }
 								}
@@ -520,7 +520,7 @@ patch = {
 						}
 						stack = { width = fill  height = fill
 							label = { text = "OPENHOI_BICE_NO_SPARE" as = @text.body colour = @colour.dim margin = 6 when = { not = { data = "market" } } }
-							scroll = { width = fill  height = fill  restart = "[data.market_key]"  pad = { 0 12 0 0 }  rail = { style = rail thumb = rail_thumb width = 5 gap = 5 }
+							scroll = { width = fill  height = fill  restart = "[data.market_key]"  rail = { style = rail thumb = rail_thumb }
 								column = { width = fill  gap = 4
 									grid = { columns = 2  gap = 4  width = fill  when = { data = "market" }
 										label = { text = "OPENHOI_BICE_SPARE" as = @text.kicker width = fill align = right lines = 1 margin = { 0 @size.row_pad 0 0 } tooltip = "OPENHOI_BICE_SPARE_TIP" }
@@ -549,7 +549,7 @@ template = {
 
 template = {
 	name = "puppets_head"
-	row = { width = fill  height = 32  gap = 16  align = centre  pad = { 0 "@size.row_pad + 10" 0 @size.row_pad }
+	row = { width = fill  height = 32  gap = 16  align = centre  pad = { 0 @size.row_pad }
 		label = { text = "OPENHOI_BICE_PUPPETS_SAY" as = @text.body width = fill fit = shrink least = 13 lines = 1 when = { data = "puppets" } }
 		label = { text = "OPENHOI_BICE_NO_PUPPETS" as = @text.body colour = @colour.dim width = fill lines = 1 when = { not = { data = "puppets" } } }
 		use = { template = data_switch on = "decision" act = puppet_decision value = "[data.decision_turned]" words_on = "OPENHOI_BICE_DECISION" words_off = "OPENHOI_BICE_DECISION" tip = "OPENHOI_BICE_DECISION_TIP" }
@@ -560,7 +560,7 @@ template = {
 	name = "bice_puppets"
 	column = { block = puppets  style = section  width = fill  most_width = 1500  height = fill  pad = @size.row_pad  gap = 8
 		use = { template = puppets_head }
-		scroll = { width = fill  height = fill  pad = { 0 12 0 0 }  rail = { style = rail thumb = rail_thumb width = 5 gap = 5 }
+		scroll = { width = fill  height = fill  rail = { style = rail thumb = rail_thumb }
 			column = { each = "data.puppets" key = "item.tag" samples = 4  width = fill  gap = @size.row_gap
 				row = { style = row_still  width = fill  height = 54  pad = { 0 @size.row_pad }  gap = 12  align = centre
 					picture = { file = "[item.flag]" fit = contain width = 46 height = 32 }
@@ -581,7 +581,7 @@ patch = {
 	replace = { block = puppets
 		column = { style = section  width = fill  height = fill  pad = @size.row_pad  gap = 6
 			use = { template = puppets_head }
-			scroll = { width = fill  height = fill  pad = { 0 12 0 0 }  rail = { style = rail thumb = rail_thumb width = 5 gap = 5 }
+			scroll = { width = fill  height = fill  rail = { style = rail thumb = rail_thumb }
 				grid = { each = "data.puppets" key = "item.tag" samples = 4  columns = 2  width = fill  gap = 8
 					column = { style = row_still  width = fill  pad = @size.row_pad  gap = 7
 						row = { width = fill  height = 28  gap = 10  align = centre
@@ -619,7 +619,7 @@ template = {
 	params = { of }
 	column = { style = section  width = fill  height = fill  pad = @size.row_pad
 		use = { template = gathering of = "$of$" }
-		scroll = { width = fill  height = fill  wheel = 110  pad = { 0 14 0 0 }  rail = { style = rail thumb = rail_thumb width = 5 gap = 7 }
+		scroll = { width = fill  height = fill  wheel = 110  rail = { style = rail thumb = rail_thumb }
 			block = { name = body }
 		}
 	}
@@ -742,7 +742,7 @@ window = {
 			use = { template = gathering of = topics }
 			row = { width = fill  height = fill  gap = 20  when = { data = "topics" }
 				use = { template = topic_list }
-				scroll = { width = fill  height = fill  wheel = 110  restart = "[fact.topic]"  pad = { 0 16 0 0 }  rail = { style = rail thumb = rail_thumb width = 5 gap = 9 }
+				scroll = { width = fill  height = fill  wheel = 110  restart = "[fact.topic]"  rail = { style = rail thumb = rail_thumb }
 					column = { width = fill  gap = 16  pad = { 0 0 24 0 }
 						use = { template = topic_photo }
 						use = { template = topic_text }
@@ -766,7 +766,7 @@ patch = {
 			use = { template = gathering of = topics }
 			row = { width = fill  height = fill  pad = { 10 14 14 12 }  gap = 16  when = { data = "topics" }
 				use = { template = topic_list }
-				scroll = { width = fill  height = fill  wheel = 110  restart = "[fact.topic]"  pad = { 0 16 0 0 }  rail = { style = rail thumb = rail_thumb width = 5 gap = 9 }
+				scroll = { width = fill  height = fill  wheel = 110  restart = "[fact.topic]"  rail = { style = rail thumb = rail_thumb }
 					column = { width = fill  pad = { 0 0 20 0 }
 						use = { template = topic_text }
 					}

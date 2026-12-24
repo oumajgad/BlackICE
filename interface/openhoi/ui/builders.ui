@@ -269,7 +269,7 @@ template = {
 							use = { template = table_heads heads = { block = { name = heads } } }
 							block = { name = pinned }
 							list = { name = "queue" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
-								rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+								rail = { style = rail thumb = rail_thumb } }
 						}
 					}
 				}
@@ -416,7 +416,7 @@ template = {
 	params = { list }
 	defaults = { most = 3 }
 	list = { name = "$list$" draw = own width = fill height = fill scroll = glide across = 2 gap = @size.row_gap border = 0
-		rail = { style = rail thumb = rail_thumb width = 6 gap = 4 }
+		rail = { style = rail thumb = rail_thumb }
 		when = { screen_wider = 2300 across = $most$ } }
 }
 
@@ -429,7 +429,7 @@ window = {
 			use = { template = builder_panel photo = "selected_ship_photo" label = "selected_ship_label"
 				told = { use = { template = told_list list = "models" } } }
 			spacer = { height = "@size.gap + @size.head + @size.line + @size.row_pad + 28 + 4" }
-			row = { width = fill  height = @size.row_type  pad = { 0 "@size.row_pad + 10" 0 @size.row_pad }
+			row = { width = fill  height = @size.row_type  pad = { 0 "@size.row_pad + @size.rail_width + @size.rail_gap" 0 @size.row_pad }
 				list = { name = "stats_pos" draw = own width = fill height = fill scroll = none border = 0 } }
 		}
 		row = { width = fill  height = @size.build_band  hit = none
@@ -747,7 +747,7 @@ template = {
 	stack = { width = fill  height = fill
 		label = { text = "OPENHOI_BUILD_PICK" as = @text.body colour = @colour.dim width = fill height = fill align = centre valign = centre fit = wrap lines = 3 when = { not = { of = "brigade_queue" state = empty } shown = no } }
 		list = { name = "brigade_queue" draw = own width = fill height = fill scroll = glide across = $beside$ gap = @size.row_gap border = 0
-			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 }
+			rail = { style = rail thumb = rail_thumb }
 			when = { screen_wider = 2300 across = $wide$ } }
 	}
 }
@@ -825,7 +825,7 @@ window = {
 				column = { width = fill  height = fill  pad = @size.row_pad  gap = 4
 					# The heads and the lines are the picker's, a window over this one.
 					spacer = { width = fill height = 28 }
-					row = { style = pinned_line  width = fill  height = @size.row_type  margin = { 0 10 0 0 }  align = centre
+					row = { style = pinned_line  width = fill  height = @size.row_type  margin = { 0 "@size.rail_width + @size.rail_gap" 0 0 }  align = centre
 						row = { width = @size.build_name  height = fill  pad = { 0 8 0 14 }  align = centre
 							text = { name = "Div stats" draw = face text = "OPENHOI_BUILD_TOTAL" as = @text.label colour = @colour.white width = fill lines = 1 } }
 						use = { template = total_fact fact = "total_str" }
@@ -889,7 +889,7 @@ window = {
 		} }
 		spacer = { width = fill height = @size.row_type }
 		list = { name = "queue" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
-			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+			rail = { style = rail thumb = rail_thumb } }
 	}
 }
 

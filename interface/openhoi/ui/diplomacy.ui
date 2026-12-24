@@ -166,7 +166,8 @@ template = {
 	name = "nations_list"
 	column = { width = fill  height = fill  pad = { 8 @size.row_pad }  gap = 6
 		window = { name = "openhoi_diplomacy_search" width = fill height = "@size.chip + 4" }
-		grid = { columns = nations width = fill height = 24 align = centre pad = { 0 "@size.row_pad + 10" 0 @size.row_pad }
+		grid = { columns = nations width = fill height = 24 align = centre pad = { 0 @size.row_pad }
+			when = { of = "country_listbox" state = scrolls pad = { 0 "@size.row_pad + @size.rail_width + @size.rail_gap" 0 @size.row_pad } }
 			button = { name = "sortby_name_button" col = name style = sort_head tooltip = "OPENHOI_DIP_SORT_NAME" width = fill height = fill }
 			button = { name = "sortby_threat_button" col = threat style = sort_head_mid text = "OPENHOI_DIP_THREAT" tooltip = "OPENHOI_DIP_SORT_THREAT" width = fill height = fill }
 			use = { template = stock_sorts col = stocks }
@@ -174,7 +175,7 @@ template = {
 		stack = { width = fill  height = fill
 			label = { text = "OPENHOI_DIP_NOT_FOUND" as = @text.body colour = @colour.dim margin = { 6 @size.row_pad } width = fill fit = wrap hit = none when = { of = "country_listbox" rows_over = 0 shown = no } }
 			list = { name = "country_listbox" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
-				rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+				rail = { style = rail thumb = rail_thumb } }
 		}
 	}
 }
@@ -198,7 +199,7 @@ template = {
 	stack = { width = fill  height = fill
 		label = { text = "OPENHOI_DIP_NONE" as = @text.body colour = @colour.dim margin = { 2 0 0 0 } lines = 1 when = { not = { of = "drift_list" state = empty } shown = no } }
 		list = { name = "drift_list" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
-			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+			rail = { style = rail thumb = rail_thumb } }
 	}
 }
 
@@ -217,7 +218,7 @@ template = {
 	column = { width = fill  height = fill  pad = @size.row_pad
 		list = { name = "diploaction_list" draw = own width = fill height = fill scroll = glide across = $across$ gap = @size.row_gap border = 0
 			when = { density = small across = 1 }
-			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+			rail = { style = rail thumb = rail_thumb } }
 	}
 }
 
@@ -238,7 +239,7 @@ template = {
 			label = { text = "OPENHOI_DIP_NONE" as = @text.body colour = @colour.dim lines = 1
 				when = { not = { of = "diplostatus_list" state = empty } shown = no } when = { not = { of = "toggle_diploview_button_country" state = chosen } shown = no } }
 			list = { name = "diplostatus_list" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0
-				rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+				rail = { style = rail thumb = rail_thumb } }
 			window = { name = "relation_list_window" over = yes width = fill height = fill }
 			window = { name = "goal_list_window" over = yes width = fill height = fill }
 		}
@@ -285,7 +286,7 @@ window = {
 						body = {
 							column = { width = fill  height = fill  pad = @size.row_pad
 								list = { name = "decisions_listbox" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
-									rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+									rail = { style = rail thumb = rail_thumb } }
 							}
 						}
 					}
@@ -569,7 +570,7 @@ window = {
 			button = { name = "sortby_relation_button" style = chip width = 120 height = fill }
 		}
 		list = { name = "domestictext_relationlist" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
-			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+			rail = { style = rail thumb = rail_thumb } }
 	}
 }
 
@@ -581,7 +582,7 @@ template = {
 		text = { name = "$label$" draw = face text = "$words$" as = @text.kicker width = fill lines = 1 }
 		stack = { width = fill  height = fill
 			label = { text = "OPENHOI_DIP_NONE" as = @text.body colour = @colour.dim lines = 1 when = { fact = { $any$ = yes } shown = no } }
-			box = { name = "$box$" axis = down width = fill height = fill scroll = glide gap = @size.row_gap rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+			box = { name = "$box$" axis = down width = fill height = fill scroll = glide gap = @size.row_gap rail = { style = rail thumb = rail_thumb } }
 		}
 	}
 }
