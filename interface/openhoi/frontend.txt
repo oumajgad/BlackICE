@@ -37,6 +37,15 @@ loading_slideshow = {
 	}
 }
 
+# Under the theme "Military" (interface/openhoi/ui/military.ui): colour photographs of 1941 to 1944, by daylight.
+loading_slideshow = {
+	theme = military
+	folder = "gfx/loadingscreens/openhoi_military"
+	hold = 3.10
+	fade = 1.24
+	order = shuffled
+}
+
 # Music by Karl Casey @ White Bat Audio, "The Evil Has Returned". The intro plays while the game loads and fades out with
 # the last picture as the loading ends; the menu comes in on the drop, its hit at 44.56 s. Then the whole song, round and
 # round. The song goes at about 97 beats a minute: a beat is 0.62 s, and the entrance below is counted in them.
@@ -128,6 +137,67 @@ main_menu = {
 			flash = 0.09
 			gap = 0.07
 			afterglow = 0.7
+		}
+	}
+
+	# Under the theme "Military": an M3 tank coming down its dusty hillside at Fort Knox, June 1942, by a low warm sun. The clouds go by behind the
+	# name and the tank for ever, the dust it throws up drifts on. The sun's shafts, the clouds' shadows and the bombers far off are laid over it by
+	# the menu's panel (interface/openhoi/ui/shaders/mil_day.shade). In place of the lightning the sun breaks through now and then.
+	scene = {
+		theme = military
+		darken = 0
+		grain = 0.035
+		vignette = 0.28
+		push = 1.05
+		push_time = 50
+		rise = 0.1
+
+		# the air, from its blue down to the haze over the horizon
+		layer = {
+			texture = "gfx/openhoi/frontend/military/air.jpg"
+			lit = 0.35
+			lit_tint = { 1 0.86 0.60 }
+		}
+		# the clouds, a band twice as wide as the screen that goes round once in half an hour
+		layer = {
+			texture = "gfx/openhoi/frontend/military/clouds.png"
+			drift = { -0.00055 0 }
+			lit = 0.30
+			lit_tint = { 1 0.90 0.68 }
+		}
+		# the name, stencilled on the sky
+		layer = {
+			texture = "gfx/openhoi/frontend/military/logo.png"
+			fit = height
+			alpha = 0.94
+		}
+		# the dust: thrown up at the tracks, where it stands, and drifting off behind
+		layer = {
+			texture = "gfx/openhoi/frontend/military/dust.png"
+			flow = { 0.0052 -0.0040 }
+			flow_cycle = 7
+			flow_turbulence = 0.8
+			warp_scale = 3
+			warp_speed = 0.06
+			mask = "gfx/openhoi/frontend/military/dust_mask.png"
+			lit = 0.30
+			lit_tint = { 1 0.88 0.62 }
+		}
+		# the tank, the ground, the woods
+		layer = {
+			texture = "gfx/openhoi/frontend/military/plate.jpg"
+			clip = "gfx/openhoi/frontend/military/plate_clip.png"
+			lit = 0.45
+			lit_tint = { 1 0.86 0.58 }
+		}
+
+		# the sun coming through: up in half a second, going over four
+		lightning = {
+			every = { 16 34 }
+			flashes = { 1 1 }
+			flash = 4.5
+			gap = 0
+			afterglow = 5
 		}
 	}
 

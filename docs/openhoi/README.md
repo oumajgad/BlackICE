@@ -107,6 +107,13 @@ it all, the name a dark silhouette that stands out against the lit sky. Over it,
 Epiphany, and the iron bar with the entries, which comes up on the drop; Tutorial, the store and Quick Start are left out there. In the original none of this is read: its own loading pictures, title theme and main menu stay, with the
 four buttons in one column.
 
+Under the theme "Military" (`interface/openhoi/ui/military.ui`; the options, Interface Theme) the same file gives it another scene and other loading pictures, its blocks with
+`theme = military`: an M3 tank coming down a dusty hillside by day, the clouds going by behind it, its dust drifting off, the sun's shafts and now and then a formation of bombers
+far off (`shaders/mil_day.shade`), the sun breaking through where the city has its lightning; and colour photographs of 1941 to 1944 while the game loads
+(`gfx/loadingscreens/openhoi_military/`). Both from photographs by Alfred T. Palmer, Mark Sherwood and Howard R. Hollem for the US Office of War Information (Library of Congress) and by
+the official photographers of the War Office and the Royal Air Force (Imperial War Museums), all in the public domain. Made by `make_military_menu.py`, `make_military_logo.py`
+and `make_military_loading.py` of the art scripts, whose README names each picture's title, author and tag.
+
 Pressing Play, or loading a save, sounds a hit made in code (`sound/openhoi/game_start.wav`, by
 `make_start_sound.py` in the art folder) and starts Karl Casey's "Wretched" under the loading screen at a third of the
 music's loudness; it comes up to the whole of it over three seconds as the game appears, and is the game's first song.
@@ -291,10 +298,11 @@ ordered from and its small dialogs are declared for OpenHOI3 in `interface/openh
 `production_dialogs.ui`; the Sliders AI, LS Sliders AI and Trade AI windows in `automatons.ui`. The country's own skin, which
 the engine lays behind the screen, lies under the page and does not show.
 
-The photographs are public domain (U.S. National Archives, Imperial War Museums, by way of Wikimedia Commons), graded to
+The photographs are public domain (U.S. National Archives, Library of Congress, Imperial War Museums, by way of Wikimedia Commons), graded to
 one look; the glow, the embers and the masks are made by script, and the lettering is set in Big Shoulders
 Display and Big Shoulders Stencil (SIL Open Font License; the stencil cut with its small letters drawn as capitals and
-its spacing widened, as `BI Stencil Caps`). The music - Karl Casey's two tracks, CC BY 4.0 and White Bat Audio's terms,
+its spacing widened, as `BI Stencil Caps`); the theme "Military" is set in Stardos Stencil (Vernon Adams, SIL Open Font License, renamed `Mil Stencil`
+as its licence asks, `gfx/fonts/OFL_StardosStencil.txt`) and Rokkitt (The Rokkit Project Authors, SIL Open Font License, `gfx/fonts/OFL_Rokkitt.txt`). The music - Karl Casey's two tracks, CC BY 4.0 and White Bat Audio's terms,
 included as part of the mod and not to be redistributed on their own - is credited in `interface/credits.txt` as its
 author asks; `music/openhoi/LICENSE-music.txt` gives the terms and their sources.
 
