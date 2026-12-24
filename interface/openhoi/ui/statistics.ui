@@ -527,9 +527,10 @@ window = {
 					text = { name = "country" draw = face style = enemy_name states_of = "background_button_present" width = fill hit = none when = { shows = "background_button_past" states_of = "background_button_past" colour = @colour.dim } }
 					icon = { name = "color_icon" style = line_colour tooltip = "OPENHOI_SWM_LINE_TIP" width = 34 height = 6 hit = none }
 				}
-				row = { width = fill  gap = 10
-					text = { name = "date_begin" draw = face style = enemy_date hit = none }
-					text = { name = "date_end" draw = face style = enemy_date hit = none }
+				# In a small window the days alone, a dash between them.
+				row = { width = fill  gap = 10  when = { density = small gap = 4 }
+					text = { name = "date_begin" draw = face style = enemy_date hit = none when = { density = small text = "[element:date_begin.plain|after::]" } }
+					text = { name = "date_end" draw = face style = enemy_date hit = none when = { density = small text = "- [element:date_end.plain|after::]" } }
 				}
 			}
 		}
