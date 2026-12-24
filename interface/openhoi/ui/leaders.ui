@@ -1,8 +1,9 @@
 # The window a leader is chosen in (interface/unitpanel.gui's leader_selection_panel), its rows, its trait filter and its
 # search (interface/openhoi/leadersearch.gui): beside the unit's panel, under the tabs. The unit's leader at its head; the
 # sort keys, the search's and the filter's; the search's strip while it is open; the list; at the foot No leader, Unassign
-# all and the country's own choosing. A row is one key: the whole of it chooses the leader. Drawn by OpenHOI3
-# (docs/mechanics/uilanguage.md).
+# all and the country's own choosing. A row is one key: the whole of it chooses the leader. In compact the rows are lower and say his
+# rank by its blocks alone. The filter's keys and its box are interface/openhoi/units.gui's; the sizes are the tokens ld_* of black_ice.ui.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
 
 # A tick with its words, the whole of it pressed.
 template = {
@@ -12,66 +13,83 @@ template = {
 		height = 24
 		checkbox = { name = "$box$" style = tick width = fill height = fill }
 		row = { height = fill  align = centre  hit = none
-			spacer = { width = 28 height = 1 }
+			spacer = { width = 26 height = 1 }
 			text = { name = "$label$" draw = face as = @text.label hit = none }
 		}
 	}
 }
 
+# A leader's card; the one in command of the unit lit, and named so.
+style = { name = "leader_row" parent = "row_card" when = { fact = { commands = yes } body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } } }
+style = { name = "leader_words" parent = "row_name" text = { colour = @colour.white } }
+# He is on the way to a trait: a ring with its question in it, which says to which and how far.
+style = { name = "gain_sign" layers = { sign = { kind = picture file = "gfx/openhoi/signs/about.png" fit = none tint = @colour.good } } hover = { sign = { tint = @colour.white } } transition = @motion.state }
+# A trait's name: white while it is ticked, quiet while leaders who have it alone are left out.
+style = { name = "trait_words" text = { as = @text.nation colour = @colour.dim codes = strip } hover = { text = { colour = @colour.white } } checked = { text = { colour = @colour.white } } transition = @motion.state }
+# A key that is ticked or not, its word on it.
+style = { name = "key_ticked" parent = "key_on" pad = { 0 12 } }
+
 window = {
 	name = "leader_selection_panel"
 	style = panel
-	place = { left = "window:unit_panel.right + 10" top = @size.under_tabs width = "min(700, max(600, screen.right - window:unit_panel.right - 330))" bottom = "screen.bottom - 24" keep = { @size.under_tabs @size.beside 24 0 } }
+	place = { left = "window:unit_panel.right + 10" top = @size.under_tabs width = @size.ld_w bottom = "screen.bottom - @size.un_low" keep = { @size.under_tabs @size.ld_edge @size.un_low 0 } }
 	move = { time = 0.26 ease = out_cubic }
 	enter = { together = { fade = { time = 0.26 ease = out_cubic } slide = { from = 34 time = 0.26 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.18 ease = in_cubic } slide = { to = 34 time = 0.18 ease = in_cubic } } }
 	omit = { select_leader_bg }
 	column = {
-		width = fill  height = fill  pad = { 18 16 }  gap = 12
-		# The unit's leader.
-		row = { width = fill  height = 98  gap = 14
-			icon = { name = "selected_photo" style = photo_well draw = both fit = contain width = 76 height = 98 }
-			column = { width = fill  gap = 6
-				label = { text = "OPENHOI_LD_COMMANDS" as = @text.kicker }
-				text = { name = "selected_leader_name" draw = face as = @text.name width = fill fit = shrink least = 20 lines = 1 }
-				box = { name = "selected_leader_traits" from = left width = fill height = 34 }
-			}
-			column = { width = 120  gap = 6
-				label = { text = "OPENHOI_LD_SKILL" as = @text.kicker }
-				text = { name = "selected_leader_skill" sample = "12 (20)" draw = face as = @text.figure width = fill codes = strip }
-				icon = { name = "selected_leader_rank" as = meter form = blocks count = 4 gap = 4 width = 72 height = 8
-					colours = { @colour.warn @colour.faint } }
-			}
-			column = { width = 104  gap = 10
-				row = { width = fill  height = 34  justify = end  gap = 8
-					icon = { name = "gaintrait_info" draw = own fit = contain width = 30 height = 30 }
-					button = { name = "back_button" style = key_close width = 36 height = 34 }
+		width = fill  height = fill  pad = { 12 14 14 14 }  gap = @size.un_gap
+		# The unit's leader: his name over the whole room beside the picture, under it his skill, his rank and his traits.
+		row = { width = fill  height = @size.ld_head  gap = 14
+			icon = { name = "selected_photo" style = leader_mount width = "@size.ld_head * 0.79" height = fill }
+			column = { width = fill  height = fill  gap = 3
+				row = { width = fill  height = 32  gap = 8  align = centre
+					column = { width = fill  gap = 0
+						text = { name = "selected_leader_name" draw = face as = @text.name size = @number.ld_name width = fill fit = shrink least = 18 lines = 1 when = { fact = { leader = no } text = "OPENHOI_LD_NONE" colour = @colour.dim } }
+					}
+					button = { name = "back_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 34 height = 32 }
 				}
-				row = { width = fill  justify = end  gap = 6
-					button = { name = "promote" style = key_up width = 48 height = 40 }
-					button = { name = "demote" style = key_down width = 48 height = 40 }
+				row = { width = fill  height = fill  gap = 20  align = centre  when = { fact = { leader = no } shown = no }
+					column = { gap = 0  tooltip = "OPENHOI_LD_SKILL_TIP"
+						label = { text = "OPENHOI_LD_SKILL" as = @text.kicker }
+						text = { name = "selected_leader_skill" sample = "12 (20)" draw = face as = @text.figure size = @number.ld_skill codes = strip lines = 1 }
+					}
+					column = { gap = 6  tooltip = "OPENHOI_LD_RANK_TIP"
+						label = { text = "[fact.rank_name]" as = @text.kicker colour = @colour.white lines = 1 }
+						icon = { name = "selected_leader_rank" as = meter form = blocks count = 4 gap = 4 width = 88 height = 8 colours = { @colour.warn @colour.gleam_edge } }
+					}
+					box = { name = "selected_leader_traits" from = left width = fill height = 26 scroll = glide gap = 4 rail = { style = rail_thin thumb = rail_thin_thumb width = 2 gap = 1 } }
+					icon = { name = "gaintrait_info" style = gain_sign draw = face width = 26 height = 26 when = { not = { fact = { gains = yes } } shown = no } }
+					row = { gap = 6
+						button = { name = "promote" style = key_up tooltip = "OPENHOI_LD_PROMOTE" width = 40 height = 34 }
+						button = { name = "demote" style = key_down tooltip = "OPENHOI_LD_DEMOTE" width = 40 height = 34 }
+					}
 				}
 			}
 		}
-		rule = { style = faint_rule }
-		row = { width = fill  height = 34  gap = 8
-			button = { name = "sort_name" style = key_sort width = fill height = fill }
-			button = { name = "sort_skill" style = key_sort height = fill }
-			button = { name = "sort_rank" style = key_sort height = fill }
-			button = { name = "sort_traits" style = key_sort height = fill }
-			window = { name = "openhoi_leader_search_button" width = 48 height = fill }
-			button = { name = "filter_traits" style = key height = fill }
+		row = { width = fill  height = 32  gap = 6
+			button = { name = "sort_name" style = key_sort as = @text.chip width = fill height = fill }
+			button = { name = "sort_skill" style = key_sort as = @text.chip width = fill height = fill }
+			button = { name = "sort_rank" style = key_sort as = @text.chip width = fill height = fill }
+			button = { name = "sort_traits" style = key_sort as = @text.chip width = fill height = fill }
+			window = { name = "openhoi_leader_search_button" width = 42 height = fill }
+			button = { name = "filter_traits" style = key_small text = "OPENHOI_LD_FILTER" width = 92 height = fill when = { fact = { filtering = yes } text = "OPENHOI_LD_FILTERING" layers = { foot = { colour = @colour.lit } } } }
 		}
 		window = { name = "openhoi_leader_search" width = fill }
-		list = { name = "leaderlist" style = well draw = own width = fill height = fill scroll = glide
-			rail = { style = rail thumb = rail_thumb width = 8 gap = 6 } }
-		rule = { style = faint_rule }
-		row = { width = fill  height = 36  gap = 8  align = centre
-			button = { name = "noleader_button" style = key least_width = 150 height = fill }
-			button = { name = "removeall_button" style = key_warn least_width = 150 height = fill }
-			spacer = { width = 14 height = 1 }
-			checkbox = { name = "auto_assign" style = switch width = 48 height = 24 }
-			text = { name = "assign_label" draw = face as = @text.label width = fill }
+		column = { style = section  width = fill  height = fill  pad = 6
+			list = { name = "leaderlist" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
+				rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+		}
+		row = { width = fill  height = 34  gap = 8  align = centre
+			button = { name = "noleader_button" style = key_small text = "OPENHOI_LD_NONE" tooltip = "OPENHOI_LD_NONE_TIP" width = fill height = fill }
+			button = { name = "removeall_button" style = key_small text = "OPENHOI_LD_UNASSIGN" tooltip = "OPENHOI_LD_UNASSIGN_TIP" width = fill height = fill }
+			stack = { width = fill  height = fill  tooltip = "OPENHOI_LD_AUTO_TIP"
+				checkbox = { name = "auto_assign" style = key_ticked width = fill height = fill }
+				row = { width = fill  height = fill  justify = centre  align = centre  gap = 8  hit = none
+					rule = { style = tick states_of = "auto_assign" width = 20 height = 20 hit = none }
+					text = { name = "assign_label" draw = face text = "OPENHOI_LD_AUTO" style = key_on_words states_of = "auto_assign" lines = 1 hit = none }
+				}
+			}
 		}
 	}
 }
@@ -79,37 +97,44 @@ window = {
 # What a row of the list holds, a general's, an admiral's or an air marshal's.
 template = {
 	name = "leader_row"
-	stack = {
-		width = fill  height = fill  pad = { 0 0 6 0 }
-		row = { width = fill  height = fill  gap = 8
-			stack = { width = fill  height = fill
-				button = { name = "leader_button" style = card_key width = fill height = fill }
-				row = { width = fill  height = fill  gap = 12  pad = { 6 10 }  align = centre  hit = none
-					icon = { name = "photo" style = photo_well draw = both fit = contain width = 50 height = 62 over = yes }
-					column = { width = fill  gap = 2
-						text = { name = "leader_name" draw = face as = @text.row width = fill fit = shrink least = 14 lines = 1 hit = none }
-						box = { name = "leader_traits" from = left width = fill height = 32 hit = none }
+	row = { width = fill  height = fill  gap = 5
+		stack = { width = fill  height = fill
+			button = { name = "leader_button" style = leader_row off_tooltip = "OPENHOI_LD_RANK_OFF" width = fill height = fill }
+			row = { width = fill  height = fill  gap = 11  pad = { 0 10 0 8 }  align = centre  hit = none
+				icon = { name = "photo" style = leader_mount width = "(@size.ld_row - 10) * 0.79" height = "@size.ld_row - 10" over = yes }
+				column = { width = fill  gap = 3  clip = yes
+					row = { width = fill  gap = 8  align = centre
+						text = { name = "leader_name" draw = face style = leader_words states_of = "leader_button" leading = 22 fit = ellipsis lines = 1 hit = none }
+						label = { text = "OPENHOI_LD_COMMANDS" as = @text.kicker colour = @colour.warn lines = 1 hit = none when = { not = { fact = { commands = yes } } shown = no } }
 					}
-					window = { name = "openhoi_leader_deployment" width = 170 }
-					text = { name = "leader_skill" sample = "12 (20)" draw = face as = @text.figure width = 88 codes = strip hit = none }
-					row = { width = 60  height = 8
-						icon = { name = "leader_rank" as = meter form = blocks count = 4 gap = 3 width = fill height = fill hit = none
-							colours = { @colour.warn @colour.faint } }
+					box = { name = "leader_traits" from = left width = fill height = 24 scroll = glide gap = 3 rail = { style = rail_thin thumb = rail_thin_thumb width = 2 gap = 0 } }
+				}
+				window = { name = "openhoi_leader_deployment" width = @size.ld_away }
+				icon = { name = "gaintrait_info" style = gain_sign draw = face width = 24 height = 24 over = yes when = { not = { fact = { gains = yes } } shown = no } }
+				stack = { width = @size.ld_rank_w  tooltip = "OPENHOI_LD_RANK_TIP"
+					column = { width = fill  gap = 6
+						label = { text = "[fact.rank_name]" as = @text.kicker size = 13 spacing = 0 width = fill fit = shrink least = 12 lines = 1 when = { density = compact shown = no } }
+						icon = { name = "leader_rank" as = meter form = blocks count = 4 gap = 3 width = fill height = 8 colours = { @colour.warn @colour.gleam_edge } when = { of = "leader_button" state = disabled colours = { @colour.bad @colour.gleam_edge } } }
 					}
-					icon = { name = "gaintrait_info" draw = own fit = contain width = 22 height = 22 over = yes }
+				}
+				stack = { width = @size.ld_skill_w  tooltip = "OPENHOI_LD_SKILL_TIP"
+					text = { name = "leader_skill" sample = "12 (20)" draw = face as = @text.figure size = @number.ld_row_skill align = right width = fill codes = strip lines = 1 fit = shrink least = 13 }
 				}
 			}
-			column = { width = 56  height = fill  gap = 4
-				button = { name = "promote" style = key_up width = fill height = fill }
-				button = { name = "demote" style = key_down width = fill height = fill }
-			}
+		}
+		column = { width = @size.ld_key  height = fill  gap = 3
+			button = { name = "promote" style = key_up tooltip = "OPENHOI_LD_PROMOTE" width = fill height = fill }
+			button = { name = "demote" style = key_down tooltip = "OPENHOI_LD_DEMOTE" width = fill height = fill }
 		}
 	}
 }
 
-window = { name = "leader_entry_land" sample_width = 650 height = @size.row_leader use = { template = leader_row } }
-window = { name = "leader_entry_naval" sample_width = 650 height = @size.row_leader use = { template = leader_row } }
-window = { name = "leader_entry_air" sample_width = 650 height = @size.row_leader use = { template = leader_row } }
+window = { name = "leader_entry_land" sample_width = 650 height = @size.ld_row use = { template = leader_row } }
+window = { name = "leader_entry_naval" sample_width = 650 height = @size.ld_row use = { template = leader_row } }
+window = { name = "leader_entry_air" sample_width = 650 height = @size.ld_row use = { template = leader_row } }
+
+# A trait in a leader's row: its sign, whole, which says its name and what it does.
+window = { name = "trait_entry" width = 24 height = 24 icon = { name = "trait_icon" draw = own fit = contain width = 24 height = 24 } }
 
 # Where a leader who commands another unit is, while the search lists such leaders.
 window = {
@@ -123,53 +148,66 @@ window = {
 
 window = {
 	name = "openhoi_leader_search_button"
-	sample_width = 48
-	button = { name = "search" style = key_search width = fill height = 34 }
+	sample_width = 42
+	button = { name = "search" style = key_search width = fill height = 32 }
 }
 
 window = {
 	name = "openhoi_leader_search"
 	sample_width = 664
 	omit = { background search_text_bg }
-	row = { style = strip  width = fill  height = 52  align = centre  gap = 16  pad = { 8 14 }
-		stack = { width = fill  height = 32  style = slot
-			edit = { name = "search_text" style = typed draw = both width = fill height = fill }
-			row = { width = fill  height = fill  align = centre  pad = { 0 12 }  hit = none
-				when = { of = "search_text" state = empty }
-				label = { text = "OPENHOI_LD_SEARCH_HINT" as = @text.kicker }
-			}
-		}
-		use = { template = tick box = "search_names" label = "search_names_label" width = 84 }
-		use = { template = tick box = "search_traits" label = "search_traits_label" width = 88 }
-		use = { template = tick box = "search_deployed" label = "search_deployed_label" width = 112 }
+	row = { width = fill  height = 32  align = centre  gap = 14
+		stack = { width = fill  height = fill  use = { template = find_box hint = "OPENHOI_LD_SEARCH_HINT" } }
+		use = { template = tick box = "search_names" label = "search_names_label" }
+		use = { template = tick box = "search_traits" label = "search_traits_label" }
+		use = { template = tick box = "search_deployed" label = "search_deployed_label" }
 	}
 }
 
-# The traits the list is narrowed by, beside the window.
+# The traits the list is narrowed by, beside the window: each its sign, ticked or not; the two keys tick or untick them all, the box
+# finds one by its name.
 window = {
 	name = "leader_trait_filters"
 	style = panel
 	omit = { trait_filter_bg }
-	place = { left = "window:leader_selection_panel.right + 10" top = @size.under_tabs width = 300 height = 620 keep = { @size.under_tabs @size.beside 0 0 } }
+	place = { left = "window:leader_selection_panel.right + 10" top = @size.under_tabs width = @size.ld_filter_w height = 680 keep = { @size.under_tabs @size.ld_edge @size.un_low 0 } }
 	enter = { together = { fade = { time = 0.26 ease = out_cubic } slide = { from = 34 time = 0.26 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.18 ease = in_cubic } slide = { to = 34 time = 0.18 ease = in_cubic } } }
-	column = { width = fill  height = fill  pad = { 18 14 }  gap = 12
-		label = { text = "OPENHOI_LD_FILTER_TITLE" as = @text.head }
-		rule = { style = title_mark width = 56 height = 2 }
-		list = { name = "filterslist" style = well draw = own width = fill height = fill scroll = glide
-			rail = { style = rail thumb = rail_thumb width = 8 gap = 6 } }
+	column = { width = fill  height = fill  pad = { 12 14 16 14 }  gap = 8
+		row = { width = fill  height = 32  gap = 9  align = centre
+			rule = { style = title_mark width = 3 height = 24 }
+			label = { text = "OPENHOI_LD_FILTER_TITLE" as = @text.head width = fill fit = shrink least = 15 lines = 1 }
+			key = { style = key_close width = 34 height = 32 press = { close = yes } tooltip = "OPENHOI_CLOSE" }
+		}
+		window = { name = "openhoi_trait_filter_keys" width = fill }
+		column = { style = section  width = fill  height = fill  pad = 6
+			list = { name = "filterslist" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
+				rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+		}
+	}
+}
+window = {
+	name = "openhoi_trait_filter_keys"
+	sample_width = 290
+	column = { width = fill  gap = 7
+		row = { width = fill  height = 30  gap = 6
+			button = { name = "all_on" style = key_small text = "OPENHOI_LD_ALL_ON" tooltip = "OPENHOI_LD_ALL_ON_TIP" width = fill height = fill }
+			button = { name = "all_off" style = key_small text = "OPENHOI_LD_ALL_OFF" tooltip = "OPENHOI_LD_ALL_OFF_TIP" width = fill height = fill }
+		}
+		stack = { width = fill  height = 32  use = { template = find_box hint = "OPENHOI_LD_TRAIT_HINT" } }
 	}
 }
 
 window = {
 	name = "leader_trait_filter_entry"
-	sample_width = 250
+	sample_width = 260
 	height = 34
-	stack = { width = fill  height = fill  pad = { 0 0 3 0 }
-		checkbox = { name = "background" style = tick_row width = fill height = fill }
-		row = { width = fill  height = fill  align = centre  hit = none
-			spacer = { width = 34 height = 1 }
-			text = { name = "trait_name" draw = face as = @text.body width = fill fit = shrink least = 13 lines = 1 hit = none }
+	stack = { width = fill  height = fill
+		checkbox = { name = "background" style = row_card width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 9 }  gap = 9  align = centre  hit = none
+			rule = { style = tick states_of = "background" width = 20 height = 20 hit = none }
+			stack = { width = 24  height = 24  picture = { sprite = "[fact.sign]" fit = contain width = 24 height = 24 when = { fact = { sign = none } shown = no } } }
+			text = { name = "trait_name" draw = face style = trait_words states_of = "background" width = fill fit = ellipsis lines = 1 hit = none }
 		}
 	}
 }

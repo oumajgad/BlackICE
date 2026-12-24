@@ -2,7 +2,8 @@
 # selected, its head, its status, its order, the AI's rows of a headquarters, its keys - which stay - and its brigades, the units
 # under it, what it carries and its battles, which scroll together; beside it the order of battle's key. Then the panel of several
 # units, whose rows are the same head by the fact `row`, and the window two units are reorganised in. The lists a brigade's
-# upgrade and an AI's stance are chosen from come up beside what asked for them. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+# upgrade and an AI's stance are chosen from come up beside what asked for them. Its sizes are the tokens un_* of black_ice.ui.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
 
 masks = {
 	"gfx/openhoi/signs/unit/attach.png" "gfx/openhoi/signs/unit/detach.png" "gfx/openhoi/signs/unit/create_corps.png"
@@ -13,17 +14,17 @@ masks = {
 	"gfx/openhoi/signs/unit/load_plane.png" "gfx/openhoi/signs/unit/unload_plane.png"
 	"gfx/openhoi/signs/unit/reorganise.png" "gfx/openhoi/signs/unit/merge.png" "gfx/openhoi/signs/unit/disband.png"
 	"gfx/openhoi/signs/unit/new.png" "gfx/openhoi/signs/unit/give.png" "gfx/openhoi/signs/unit/take.png"
-	"gfx/openhoi/signs/unit/here.png" "gfx/openhoi/signs/unit/order_of_battle.png" "gfx/openhoi/signs/unit/open.png"
+	"gfx/openhoi/signs/unit/here.png" "gfx/openhoi/signs/unit/order_of_battle.png" "gfx/openhoi/signs/unit/open.png" "gfx/openhoi/signs/unit/shut.png"
 	"gfx/openhoi/signs/unit/two_views.png" "gfx/openhoi/signs/unit/one_view.png" "gfx/openhoi/signs/unit/branch_open.png" "gfx/openhoi/signs/unit/branch_shut.png"
-	"gfx/openhoi/signs/unit/general.png" "gfx/openhoi/signs/unit/admiral.png" "gfx/openhoi/signs/unit/marshal.png"
+	"gfx/openhoi/signs/unit/general.png" "gfx/openhoi/signs/unit/admiral.png" "gfx/openhoi/signs/unit/marshal.png" "gfx/openhoi/signs/unit/width.png"
 }
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
-# A hairline cut into the iron between two parts, and under a row.
+# A line cut into the iron between two parts.
 style = { name = "seam" layers = { dark = { kind = fill colour = @colour.shade_lip } light = { kind = line side = bottom width = 1 colour = @colour.gleam_line } } }
 
-# A unit's kind: a mark, a band, a word, each by the frame of the picture that tells it.
+# A unit's kind: a mark, a word, each by the frame of the picture that tells it.
 style = {
 	name = "kind_of_head"
 	layers = { body = { kind = fill colour = @colour.kind_1 } }
@@ -36,7 +37,7 @@ style = {
 }
 style = {
 	name = "kind_word_head"
-	text = { as = @text.kicker size = 12 spacing = 2 colour = @colour.kind_1 fit = shrink least = 9 lines = 1 }
+	text = { as = @text.kicker spacing = 1.2 colour = @colour.kind_1 lines = 1 }
 	when = { of = "unitpanel_bg" frame = 2 text = { colour = @colour.kind_2 } }
 	when = { of = "unitpanel_bg" frame = 3 text = { colour = @colour.kind_3 } }
 	when = { of = "unitpanel_bg" frame = 4 text = { colour = @colour.kind_4 } }
@@ -46,7 +47,7 @@ style = {
 }
 style = {
 	name = "kind_word_above"
-	text = { as = @text.kicker size = 9 spacing = 2 colour = @colour.kind_1 align = right lines = 1 }
+	text = { as = @text.kicker spacing = 1 colour = @colour.kind_1 align = right lines = 1 }
 	when = { of = "unit" frame = 2 text = { colour = @colour.kind_2 } }
 	when = { of = "unit" frame = 3 text = { colour = @colour.kind_3 } }
 	when = { of = "unit" frame = 4 text = { colour = @colour.kind_4 } }
@@ -55,58 +56,42 @@ style = {
 	when = { of = "unit" frame = 7 text = { colour = @colour.kind_7 } }
 }
 
-# A row that is one key, a line under it: warmed, its left edge lit, under the pointer.
-style = {
-	name = "unit_row"
-	layers = {
-		warm  = { kind = fill colour = "alpha(@colour.warm, 0)" }
-		under = { kind = line side = bottom width = 1 colour = @colour.gleam_line }
-		edge  = { kind = bar side = left width = 2 inset = 0 ends = 3 colour = "alpha(@colour.lit, 0)" }
-	}
-	hover = { warm = { colour = @colour.warm_head } edge = { colour = @colour.lit } }
-	transition = @motion.state
-}
+# A row that is one key: the card of every list (black_ice.ui).
+style = { name = "unit_row" parent = "row_card" }
 
-# The same with its unit's kind at its left.
+# The same with its unit's kind at its left, which its light covers.
 style = {
 	name = "unit_row_kind"
-	parent = "unit_row"
-	layers = { kind = { kind = bar side = left width = 3 inset = 6 colour = @colour.kind_1 } }
-	when = { frame = 2 kind = { colour = @colour.kind_2 } }
-	when = { frame = 3 kind = { colour = @colour.kind_3 } }
-	when = { frame = 4 kind = { colour = @colour.kind_4 } }
-	when = { frame = 5 kind = { colour = @colour.kind_5 } }
-	when = { frame = 6 kind = { colour = @colour.kind_6 } }
-	when = { frame = 7 kind = { colour = @colour.kind_7 } }
+	parent = "row_card"
+	layers = { mark = { colour = @colour.kind_1 } }
+	when = { frame = 2 mark = { colour = @colour.kind_2 } }
+	when = { frame = 3 mark = { colour = @colour.kind_3 } }
+	when = { frame = 4 mark = { colour = @colour.kind_4 } }
+	when = { frame = 5 mark = { colour = @colour.kind_5 } }
+	when = { frame = 6 mark = { colour = @colour.kind_6 } }
+	when = { frame = 7 mark = { colour = @colour.kind_7 } }
 }
 
 # A unit over the one selected: its name, on its kind's mark.
 style = {
 	name = "unit_above"
-	parent = "unit_row"
-	pad = { 0 110 0 22 }
-	text = { as = @text.nation size = 16 codes = theme align = left fit = shrink least = 11 lines = 1 }
-	layers = { kind = { kind = bar side = left width = 3 inset = 10 ends = 7 colour = @colour.kind_1 } }
+	parent = "unit_row_kind"
+	pad = { 0 110 0 12 }
+	text = { as = @text.nation codes = theme align = left fit = ellipsis lines = 1 }
 	hover = { text = { colour = @colour.white } }
-	when = { frame = 2 kind = { colour = @colour.kind_2 } }
-	when = { frame = 3 kind = { colour = @colour.kind_3 } }
-	when = { frame = 4 kind = { colour = @colour.kind_4 } }
-	when = { frame = 5 kind = { colour = @colour.kind_5 } }
-	when = { frame = 6 kind = { colour = @colour.kind_6 } }
-	when = { frame = 7 kind = { colour = @colour.kind_7 } }
 }
 
 # The leader's picture in its black mount, and the key over it: a red frame, its word up under the pointer.
 style = {
 	name = "leader_mount"
-	layers = { body = { kind = fill colour = @colour.shade_frame } photo = { kind = picture source = own fit = contain pad = 3 } }
+	layers = { body = { kind = fill colour = @colour.shade_frame } photo = { kind = picture source = own fit = cover pad = 2 } }
 }
 style = {
 	name = "leader_key"
-	pad = { 0 3 6 3 }
-	text = { as = @text.kicker size = 9 spacing = 1.5 colour = "alpha(@colour.white, 0)" align = centre valign = bottom fit = shrink least = 7 lines = 1 }
+	pad = { 0 3 3 3 }
+	text = { as = @text.kicker spacing = 0.8 colour = "alpha(@colour.white, 0)" align = centre valign = bottom fit = shrink least = 12 lines = 1 }
 	layers = {
-		tag  = { kind = bar side = bottom width = 16 inset = 3 ends = 3 colour = "alpha(@colour.leader_tag, 0)" }
+		tag  = { kind = bar side = bottom width = 20 inset = 2 ends = 2 colour = "alpha(@colour.leader_tag, 0)" }
 		edge = { kind = line side = all width = 1 colour = "alpha(@colour.lit, 0.25)" }
 	}
 	hover = { tag = { colour = @colour.leader_tag } edge = { colour = @colour.lit } text = { colour = @colour.white } }
@@ -137,16 +122,15 @@ style = {
 	shape = { cut = { lower_right = 6 } }
 	layers = {
 		body  = { kind = fill colour = @colour.slot }
-		shade = { kind = line side = top width = 2 colour = @colour.shade_groove }
-		mark  = { kind = bar side = left width = 3 inset = 0 ends = 6 colour = @colour.accent }
+		mark  = { kind = bar side = left width = 3 inset = 0 ends = 0 colour = @colour.accent }
 	}
 }
 
 # A key that stays lit while what it stands for is on, its words or its sign over it.
 style = { name = "key_on" parent = "key" checked = { body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
-style = { name = "key_on_words" text = { as = @text.chip spacing = 1 align = centre fit = shrink least = 9 lines = 1 } hover = { text = { colour = @colour.white } } checked = { text = { colour = @colour.white } } disabled = { text = { colour = @colour.off } } transition = @motion.state }
+style = { name = "key_on_words" text = { as = @text.chip align = centre fit = shrink least = 12 lines = 1 } hover = { text = { colour = @colour.white } } checked = { text = { colour = @colour.white } } disabled = { text = { colour = @colour.off } } transition = @motion.state }
 
-# The unit's keys: a sign on iron, lit while it is on; what disbands red.
+# The unit's keys: a sign on iron, lit while it is on; what disbands a red skull, which nothing else is.
 style = {
 	name = "unit_key"
 	parent = "key_on"
@@ -167,15 +151,25 @@ style = {
 	when = { frame = 2 body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } }
 }
 
-style = { name = "stance_key" parent = "key" pad = { 0 30 0 12 } text = { as = @text.nation size = 16 align = left fit = shrink least = 11 lines = 1 } layers = { way = { kind = picture file = "gfx/openhoi/signs/one_down.png" fit = none at = { 0.97 0.5 } tint = "alpha(@colour.lit, 0.6)" } } hover = { way = { tint = @colour.lit } } disabled = { way = { tint = @colour.off } } }
-style = { name = "choice_row" parent = "key" pad = { 0 10 } text = { as = @text.nation size = 15 align = left fit = shrink least = 11 lines = 1 } }
+# A stance: which arm's over the stance in force, an arrow for the list it opens; a line of that list, the one in force lit.
+style = { name = "stance_key" parent = "key" layers = { way = { kind = picture file = "gfx/openhoi/signs/one_down.png" fit = none at = { 0.94 0.5 } tint = "alpha(@colour.lit, 0.7)" } } hover = { way = { tint = @colour.lit } } disabled = { way = { tint = @colour.off } } }
+style = { name = "choice_row" parent = "row_key" text = { as = @text.nation fit = shrink least = 13 lines = 1 } }
+
+# Where a headquarters' boldness is set.
+style = { name = "bold_grip" layers = { under = { kind = shadow spread = 1 colour = @colour.night } body = { kind = fill colour = @colour.white } } hover = { body = { colour = @colour.lit } } disabled = { body = { colour = @colour.dim } } transition = @motion.state }
+
+# A mark of what a brigade is, a letter in a frame: a reserve.
+style = { name = "row_tag" shape = { cut = { lower_right = 4 } } layers = { body = { kind = fill colour = @colour.slot } edge = { kind = line side = all width = 1 colour = "alpha(@colour.warn, 0.45)" } } }
+style = { name = "width_sign" layers = { sign = { kind = picture file = "gfx/openhoi/signs/unit/width.png" fit = scale_down tint = @colour.caption } } }
+# An element that is only asked for its tooltip: what it says is drawn over it.
+style = { name = "nothing_drawn" }
 
 # A list's head in the panel, which opens the whole unit's card where it has one.
 style = {
 	name = "list_head"
 	layers = {
 		body = { kind = fill colour = @colour.shade_head }
-		mark = { kind = bar side = left width = 3 inset = 12 ends = 6 colour = @colour.accent }
+		mark = { kind = bar side = left width = 3 inset = 8 ends = 8 colour = @colour.accent }
 	}
 	hover = { body = { colour = @colour.warm_head } }
 	transition = @motion.state
@@ -194,25 +188,22 @@ style = {
 	hover = { body = { colour = @colour.oob_tab_lit } edge = { colour = @colour.gleam_clear } mark = { colour = @colour.lit } }
 	transition = @motion.state
 }
-style = { name = "oob_letters" text = { as = @text.section size = 15 spacing = 0 leading = 17 colour = @colour.rest align = centre } hover = { text = { colour = @colour.white } } transition = @motion.state }
-style = { name = "oob_way" layers = { sign = { kind = picture file = "gfx/openhoi/signs/unit/open.png" fit = none tint = "alpha(@colour.lit, 0.55)" } } hover = { sign = { tint = @colour.lit } } transition = @motion.state }
+style = { name = "oob_letters" text = { as = @text.section size = 16 spacing = 0 leading = 18 colour = @colour.rest align = centre } hover = { text = { colour = @colour.white } } transition = @motion.state }
+style = { name = "oob_way" layers = { sign = { kind = picture file = "gfx/openhoi/signs/unit/open.png" fit = none tint = "alpha(@colour.lit, 0.7)" } } hover = { sign = { tint = @colour.lit } } transition = @motion.state }
+style = { name = "oob_way_back" layers = { sign = { kind = picture file = "gfx/openhoi/signs/unit/shut.png" fit = none tint = "alpha(@colour.lit, 0.7)" } } hover = { sign = { tint = @colour.lit } } transition = @motion.state }
 style = { name = "oob_sign" layers = { sign = { kind = picture file = "gfx/openhoi/signs/unit/order_of_battle.png" fit = none tint = @colour.rest } } hover = { sign = { tint = @colour.white } } transition = @motion.state }
 
-# A row of several selected units; its key marked with Shift stays lit.
+# A row of several selected units, its kind at its left.
 style = {
 	name = "unit_card_row"
-	shape = { cut = { lower_right = 6 } }
-	layers = {
-		body = { kind = fill colour = @colour.key_dead }
-		top  = { kind = line side = top width = 1 colour = @colour.faint }
-		kind = { kind = bar side = left width = 3 inset = 4 ends = 6 colour = @colour.kind_1 }
-	}
-	when = { of = "unitpanel_bg" frame = 2 kind = { colour = @colour.kind_2 } }
-	when = { of = "unitpanel_bg" frame = 3 kind = { colour = @colour.kind_3 } }
-	when = { of = "unitpanel_bg" frame = 4 kind = { colour = @colour.kind_4 } }
-	when = { of = "unitpanel_bg" frame = 5 kind = { colour = @colour.kind_5 } }
-	when = { of = "unitpanel_bg" frame = 6 kind = { colour = @colour.kind_6 } }
-	when = { of = "unitpanel_bg" frame = 7 kind = { colour = @colour.kind_7 } }
+	parent = "row_still"
+	layers = { mark = { colour = @colour.kind_1 } }
+	when = { of = "unitpanel_bg" frame = 2 mark = { colour = @colour.kind_2 } }
+	when = { of = "unitpanel_bg" frame = 3 mark = { colour = @colour.kind_3 } }
+	when = { of = "unitpanel_bg" frame = 4 mark = { colour = @colour.kind_4 } }
+	when = { of = "unitpanel_bg" frame = 5 mark = { colour = @colour.kind_5 } }
+	when = { of = "unitpanel_bg" frame = 6 mark = { colour = @colour.kind_6 } }
+	when = { of = "unitpanel_bg" frame = 7 mark = { colour = @colour.kind_7 } }
 }
 # A close key whose button has words of its own, which its sign stands for.
 style = { name = "key_close_mute" parent = "key_close" text = { colour = @colour.clear fit = clip } hover = { text = { colour = @colour.clear } } }
@@ -227,8 +218,8 @@ template = {
 	name = "bar_words"
 	params = { bar word }
 	row = { width = fill  gap = 4  align = centre
-		label = { text = "$word$" as = @text.kicker spacing = 0.8 leading = 14 colour = "mix(@colour.dim, @colour.rest, 0.35)" width = fill fit = shrink least = 8 lines = 1 }
-		label = { text = "[element:$bar$.value|percent]" as = @text.small_figure leading = 14 colour = @colour.white lines = 1 }
+		label = { text = "$word$" when = { density = small text = "[loc:$word$_SHORT]" } as = @text.kicker leading = 15 width = fill fit = ellipsis lines = 1 }
+		label = { text = "[element:$bar$.value|percent]" as = @text.small_figure leading = 15 colour = @colour.white lines = 1 }
 	}
 }
 
@@ -262,31 +253,38 @@ template = {
 # A row's counter in its well, a pride's star at the corner.
 template = {
 	name = "row_counter"
-	stack = { style = unit_counter_well  width = "@size.up_counter_w"  height = "@size.up_counter_h"
+	stack = { style = unit_counter_well  width = "@size.un_count_w"  height = "@size.un_count_h"
 		use = { template = marked_counter }
 		block = { name = star }
 	}
 }
 
+# A figure of the unit's, what it is over it.
 template = {
 	name = "status_tile"
-	params = { word value }
-	column = { style = tile  width = fill  height = 40  pad = { 3 8 1 8 }
-		label = { text = "$word$" as = @text.kicker colour = "mix(@colour.dim, @colour.rest, 0.35)" width = fill fit = shrink least = 8 lines = 1 }
-		text = { name = "$value$" draw = face as = @text.figure size = 17 codes = theme width = fill fit = shrink least = 11 lines = 1 }
+	params = { word }
+	column = { style = tile  width = fill  height = @size.un_tile  pad = { 4 6 0 8 }  gap = 1
+		label = { text = "$word$" as = @text.kicker leading = 16 width = fill fit = ellipsis lines = 1 }
+		block = { name = figure }
 	}
+}
+template = {
+	name = "status_figure"
+	params = { value }
+	text = { name = "$value$" draw = face as = @text.small_figure size = 16 leading = 19 colour = @colour.white codes = theme width = fill fit = shrink least = 13 lines = 1 }
 }
 
 template = {
 	name = "status_sign"
 	params = { sign }
-	icon = { name = "$sign$" draw = own fit = contain width = 26 height = 26 }
+	icon = { name = "$sign$" draw = own fit = contain width = 24 height = 24 }
 }
 
 template = {
 	name = "sign_key"
 	params = { key sign }
-	button = { name = "$key$" style = unit_key layers = { sign = { file = "gfx/openhoi/signs/unit/$sign$.png" } } width = fill height = fill over = yes }
+	defaults = { off = "" }
+	button = { name = "$key$" style = unit_key layers = { sign = { file = "gfx/openhoi/signs/unit/$sign$.png" } } width = fill height = fill over = yes off_tooltip = "$off$" }
 }
 template = {
 	name = "sign_switch"
@@ -294,33 +292,49 @@ template = {
 	checkbox = { name = "$key$" style = unit_key layers = { sign = { file = "gfx/openhoi/signs/unit/$sign$.png" } } width = fill height = fill }
 }
 
-# The head of a list: how many, in stencil on its mark.
+# A box to type what is looked for in: the sign, and the words in it until something is typed.
+template = {
+	name = "find_box"
+	params = { hint }
+	stack = { style = slot  width = fill  height = fill
+		row = { width = fill  height = fill  pad = { 0 6 0 30 }  align = centre
+			edit = { name = "search_text" style = typed draw = both width = fill height = 26 } }
+		row = { width = fill  height = fill  pad = { 0 8 0 9 }  gap = 10  align = centre  hit = none
+			picture = { file = "gfx/openhoi/signs/search.png" fit = none tint = @colour.caption width = 18 height = 20 }
+			label = { text = "$hint$" as = @text.prose colour = @colour.caption width = fill fit = ellipsis lines = 1 when = { not = { of = "search_text" state = empty } shown = no } }
+		}
+	}
+}
+
+# The head of a list: how many of what, in stencil on its mark.
 template = {
 	name = "head_words"
-	text = { name = "header" draw = face as = @text.section size = 19 spacing = 1.2 codes = strip width = fill fit = shrink least = 11 lines = 1 }
+	text = { name = "header" draw = face text = "[element:header.plain|trim:.]" as = @text.section size = 18 spacing = 1 codes = strip width = fill fit = shrink least = 14 lines = 1 }
 }
 
 # ---- the panel -------------------------------------------------------------------------------------------------------
 
+# It is as high as what it holds, down to the screen's foot: and where the screen is small and the order of battle has pushed it over
+# the log and the map modes (the fact `pushed`), down to these.
 window = {
 	name = "single_unitpanel"
 	known_as = "unit_panel"
 	tilt = with_hud
-	place = { left = host.left top = @size.under_tabs width = "@size.up_tab + @size.up_w" }
+	place = { left = host.left top = @size.under_tabs width = "@size.un_tab + @size.un_w" }
 	move = { time = 0.26 ease = out_cubic }
 	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = -60 time = 0.24 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.18 ease = in_cubic } slide = { to = -60 time = 0.18 ease = in_cubic } } }
 	stack = { width = fill
-		column = { style = side_plate  width = fill  margin = { 0 0 0 @size.up_tab }  pad = { 0 0 8 0 }
-			list = { name = "list" draw = own width = fill most_height = "screen.bottom - @size.under_tabs - 30"
-				scroll = glide pin = "sup_subunits" rail = { style = rail thumb = rail_thumb width = 5 gap = 1 } }
+		column = { style = side_plate  width = fill  margin = { 0 0 0 @size.un_tab }  pad = { 8 0 8 0 }
+			list = { name = "list" draw = own width = fill most_height = "screen.bottom - @size.under_tabs - 34 - min(fact.pushed, 1) * @size.un_by_log"
+				scroll = glide border = 0 pin = "sup_subunits" rail = { style = rail thumb = rail_thumb width = 5 gap = 1 } }
 		}
 		# The key runs on past the screen's left edge: leant with the bar as the map scrolls by that edge, the panel moves off
 		# it, and the key must still be under a pointer held against it.
 		free = { width = fill  height = 284
-			button = { name = "oob_button" style = oob_tab left = -120 top = 60 width = "@size.up_tab + 116" height = 220 }
-			column = { left = 0 top = 60 width = "@size.up_tab - 4" height = 220 pad = { 12 0 } align = centre hit = none
-				rule = { style = oob_way states_of = "oob_button" width = 16 height = 14 hit = none }
+			button = { name = "oob_button" style = oob_tab left = -120 top = 60 width = "@size.un_tab + 116" height = 220 tooltip = "OPENHOI_UP_OOB_TIP" }
+			column = { left = 0 top = 60 width = "@size.un_tab - 4" height = 220 pad = { 12 0 } align = centre hit = none
+				rule = { style = oob_way states_of = "oob_button" width = 16 height = 14 hit = none when = { fact = { browser = yes } style = oob_way_back } }
 				label = { text = "[loc:OPENHOI_UP_OOB|letters]" style = oob_letters states_of = "oob_button" width = fill margin = { 8 0 0 0 } hit = none }
 				spacer = { }
 				rule = { style = oob_sign states_of = "oob_button" width = 26 height = 24 hit = none }
@@ -331,49 +345,73 @@ window = {
 	}
 }
 
-# What comes up beside a row: the types a brigade may become, the stances an AI may be given.
-window = {
-	name = "single_unitpanel/select_upgrade_window"
-	tilt = with_hud
-	place = { left = "window:unit_panel.right + 10" top = "beside.top - 2" width = 256 keep = { @size.under_tabs 8 8 0 } }
-	enter = { together = { fade = { time = 0.16 ease = out_cubic } drop = { from = -10 time = 0.16 ease = out_cubic } } }
-	column = { style = side_card  width = fill  pad = 8
-		list = { name = "list" draw = own width = fill scroll = none }
+# What comes up beside a row: the types a brigade may become, each on a card, which scrolls where they are many; its X, or the key that
+# opened it, takes it away.
+template = {
+	name = "upgrade_list"
+	params = { title }
+	stack = { width = fill
+		column = { style = panel  width = fill  pad = { 12 12 14 14 }  gap = 8
+			column = { width = fill  gap = 1  pad = { 0 34 0 0 }
+				label = { text = "$title$" as = @text.section width = fill fit = shrink least = 15 lines = 1 }
+				block = { name = about }
+			}
+			list = { name = "list" draw = own width = fill most_height = "min(@size.un_list_h, screen.bottom - @size.under_tabs - @size.un_low - 110)"
+				scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+		}
+		row = { width = fill  pad = { 11 8 }  justify = end  over = yes
+			key = { style = key_close width = 30 height = 30 press = { close = yes } tooltip = "OPENHOI_CLOSE" }
+		}
 	}
 }
 window = {
-	name = "single_unitpanel/sup_stance_change_window"
+	name = "single_unitpanel/select_upgrade_window"
 	tilt = with_hud
-	place = { left = "beside.left + 4" top = "beside.bottom" width = "@size.up_w - 16" keep = { @size.under_tabs 8 8 0 } }
+	place = { left = "window:unit_panel.right + 10" top = "beside.top - 70" width = @size.un_list_w keep = { @size.under_tabs 8 @size.un_low 0 } }
 	enter = { together = { fade = { time = 0.16 ease = out_cubic } drop = { from = -10 time = 0.16 ease = out_cubic } } }
-	column = { style = side_card  width = fill  pad = 8
-		list = { name = "list" draw = own width = fill scroll = none }
+	use = { template = upgrade_list title = "OPENHOI_UP_UPGRADE"
+		about = {
+			label = { text = "[fact.brigade]" as = @text.nation colour = @colour.white width = fill fit = ellipsis lines = 1 }
+			label = { text = "[fact.type]" as = @text.small width = fill fit = ellipsis lines = 1 }
+		}
 	}
 }
 window = {
 	name = "multi_unitpanel/upgrades_window"
 	tilt = with_hud
-	place = { left = "window:unit_panel.right + 10" top = "beside.top" width = 256 keep = { @size.under_tabs 8 8 0 } }
+	place = { left = "window:unit_panel.right + 10" top = "beside.top" width = "@size.un_list_w + 40" keep = { @size.under_tabs 8 @size.un_low 0 } }
 	enter = { together = { fade = { time = 0.16 ease = out_cubic } drop = { from = -10 time = 0.16 ease = out_cubic } } }
-	column = { style = side_card  width = fill  pad = 8
-		list = { name = "list" draw = own width = fill scroll = none }
+	use = { template = upgrade_list title = "OPENHOI_UP_UPGRADE_ALL"
+		about = { label = { text = "OPENHOI_UP_UPGRADE_ALL_TIP" as = @text.small width = fill fit = wrap } }
 	}
 }
 window = {
 	name = "select_upgrade_entry"
-	sample_width = 240
-	height = 34
-	stack = { width = fill  height = fill  pad = { 2 0 }
-		button = { name = "target" style = choice_row width = fill height = fill }
+	sample_width = 260
+	stack = { width = fill
+		button = { name = "target" style = row_card text = "" width = fill height = fill }
+		column = { width = fill  pad = { 7 @size.row_pad 7 14 }  gap = 1  hit = none
+			label = { text = "[element:target.plain]" as = @text.nation colour = @colour.white width = fill fit = wrap }
+			label = { text = "[fact.from]" as = @text.small colour = @colour.caption width = fill fit = wrap when = { fact = { from = none } shown = no } }
+		}
+	}
+}
+
+# The stances an AI may be given, under the key that asked, the one in force lit.
+window = {
+	name = "single_unitpanel/sup_stance_change_window"
+	tilt = with_hud
+	place = { left = "beside.left" top = "beside.bottom" width = @size.un_stance_w keep = { @size.under_tabs 8 @size.un_low 0 } }
+	enter = { together = { fade = { time = 0.16 ease = out_cubic } drop = { from = -10 time = 0.16 ease = out_cubic } } }
+	column = { style = panel  width = fill  pad = { 8 8 12 8 }
+		list = { name = "list" draw = own width = fill scroll = none gap = @size.row_gap border = 0 }
 	}
 }
 window = {
 	name = "sup_stance_change"
-	sample_width = 428
-	height = 30
-	stack = { width = fill  height = fill  pad = { 1 0 3 0 }
-		button = { name = "stance" style = choice_row width = fill height = fill }
-	}
+	sample_width = 220
+	height = @size.un_choice
+	button = { name = "stance" style = choice_row width = fill height = fill }
 }
 
 # ---- the entries that stay -------------------------------------------------------------------------------------------
@@ -381,11 +419,14 @@ window = {
 window = {
 	name = "sup_parent_unit_entry"
 	sample_width = 454
-	height = @size.row_parent
+	height = "@size.un_parent + 3"
 	enter = { fade = { time = 0.16 ease = out_cubic } }
-	stack = { width = fill  height = fill
+	stack = { width = fill  height = fill  pad = { 0 8 3 8 }  when = { fact = { first = yes } pad = { 0 22 3 8 } }
 		button = { name = "unit" style = unit_above width = fill height = fill }
-		label = { text = "[loc:OPENHOI_UP_KIND_[element:unit.frame]]" style = kind_word_above width = fill height = fill margin = { 0 24 0 0 } valign = centre hit = none }
+		row = { width = fill  height = fill  pad = { 0 8 0 0 }  gap = 8  justify = end  align = centre  hit = none
+			label = { text = "OPENHOI_UP_AI" as = @text.kicker colour = @colour.good lines = 1 tooltip = "OPENHOI_UP_AI_ABOVE_TIP" when = { not = { fact = { ai = yes } } shown = no } }
+			label = { text = "[loc:OPENHOI_UP_KIND_[element:unit.frame]]" style = kind_word_above hit = none }
+		}
 	}
 }
 
@@ -394,83 +435,90 @@ window = {
 	sample_width = 454
 	enter = { fade = { time = 0.16 ease = out_cubic } }
 	# Everything stands where it says, for the head and for the row: the screen says which of the two the window is by the fact `row`.
-	free = { width = fill  height = "@size.up_photo_h + 36"  when = { fact = { row = yes } height = @size.row_unit }
+	free = { width = fill  height = "@size.un_photo_h + 16"  when = { fact = { row = yes } height = @size.un_row }
 		icon = { name = "unitpanel_bg" draw = face left = 0 top = 0 width = 1 height = 1 }
-		rule = { style = kind_of_head left = 0 right = 0 top = 2 height = 3 when = { fact = { row = yes } shown = no } }
-		rule = { style = unit_card_row left = 0 right = 0 top = 0 bottom = 2 when = { not = { fact = { row = yes } } shown = no } }
-		stack = { left = 9 top = 9 width = @size.up_photo_w height = @size.up_photo_h  when = { fact = { row = yes } shown = no }
+		rule = { style = unit_card_row left = 0 right = 0 top = 0 bottom = @size.row_gap when = { not = { fact = { row = yes } } shown = no } }
+		rule = { style = kind_of_head left = 8 top = 8 width = 3 height = @size.un_photo_h when = { fact = { row = yes } shown = no } }
+		stack = { left = 13 top = 8 width = @size.un_photo_w height = @size.un_photo_h  when = { fact = { row = yes } shown = no }
 			icon = { name = "leader_photo" style = leader_mount width = fill height = fill }
-			button = { name = "leader_button" style = leader_key text = "OPENHOI_UP_LEADER" width = fill height = fill over = yes }
+			button = { name = "leader_button" style = leader_key text = "OPENHOI_UP_LEADER" off_tooltip = "OPENHOI_UP_LEADER_OFF" width = fill height = fill over = yes }
 		}
-		edit = { name = "unitname" style = typed draw = both left = "@size.up_photo_w + 18" top = 6 width = "100% - (@size.up_photo_w + 18) - 66" height = 30
-			when = { fact = { row = yes } left = "@size.row_unit * 1.15 + 42" top = 4 width = "100% - @size.row_unit * 1.15 - 42 - 212" height = 28 } }
-		button = { name = "remove_unit_from_selection_button" style = key_close left = "100% - 58" top = 8 width = 34 height = 28
-			when = { fact = { row = yes } left = "100% - 40" top = "(@size.row_unit - 30) / 2" width = 30 } }
-		button = { name = "only_unit_from_selection_button" style = key_small text = "OPENHOI_UP_SELECT" left = "100% - 106" top = "(@size.row_unit - 30) / 2" width = 58 height = 28 }
-		label = { text = "[loc:OPENHOI_UP_KIND_[element:unitpanel_bg.frame]]" style = kind_word_head left = "@size.up_photo_w + 18" top = 42 width = 150 when = { fact = { row = yes } shown = no } }
-		row = { left = "@size.up_photo_w + 18" top = 61 width = "100% - (@size.up_photo_w + 18) - 104" height = 22  gap = 5  align = centre  when = { fact = { row = yes } shown = no }
-			icon = { name = "leader_types" style = leader_sign width = 24 height = 22 }
-			text = { name = "unitleader" draw = face as = @text.nation size = 16 codes = strip width = fill fit = shrink least = 11 lines = 1 }
+		# A field's words begin a margin in, by its file.
+		edit = { name = "unitname" style = typed draw = both left = "@size.un_photo_w + 7" top = 5 width = "100% - (@size.un_photo_w + 7) - 44" height = 28
+			when = { fact = { row = yes } left = "@size.un_count_w + 1" top = 1 width = "100% - (@size.un_count_w + 1) - 104" height = 24 } }
+		button = { name = "remove_unit_from_selection_button" style = key_close left = "100% - 40" top = 6 width = 32 height = "@size.un_kind_top - 4"
+			when = { fact = { row = yes } left = "100% - 38" top = "(@size.un_row - @size.row_gap - 30) / 2" width = 30 } }
+		button = { name = "only_unit_from_selection_button" style = key_small text = "OPENHOI_UP_SELECT" left = "100% - 98" top = "(@size.un_row - @size.row_gap - 30) / 2" width = 56 height = 30 }
+		# What it is, and what it does at the moment in a word beside its sign.
+		row = { left = "@size.un_photo_w + 24" top = @size.un_kind_top width = "100% - (@size.un_photo_w + 24) - @size.un_mark_w - 24" height = 20 gap = 10 align = centre when = { fact = { row = yes } shown = no }
+			label = { text = "[loc:OPENHOI_UP_KIND_[element:unitpanel_bg.frame]]" style = kind_word_head }
+			row = { gap = 3  align = centre  when = { of = "unit_activity" frame = 1 shown = no }
+				icon = { name = "unit_activity" draw = own fit = contain width = 20 height = 18 }
+				label = { text = "[loc:OPENHOI_UP_DOES_[element:unit_activity.frame]]" as = @text.kicker colour = @colour.white lines = 1 }
+			}
 		}
-		icon = { name = "unit_activity" draw = own fit = contain left = "@size.up_photo_w + 18" top = 88 width = 140 height = 20 when = { fact = { row = yes } shown = no } }
-		icon = { name = "exp_force" draw = own fit = contain left = "100% - 106" top = 54 width = 24 height = 30 when = { fact = { row = yes } shown = no } }
-		stack = { left = "100% - @size.up_mark_w - 12" top = @size.up_mark_top width = @size.up_mark_w height = @size.up_mark_h  use = { template = marked_counter }
-			when = { fact = { row = yes } left = 12 top = 1 width = "@size.row_unit * 1.15" height = "@size.row_unit - 6" } }
-		text = { name = "unitstrength" draw = face as = @text.figure left = "100% - 132" top = @size.up_men_top width = 120 height = 26 align = right valign = centre codes = strip fit = shrink least = 12 lines = 1
-			when = { fact = { row = yes } left = "100% - 190" top = 0 width = 76 height = "@size.row_unit - 2" size = 15 least = 10 } }
-		row = { left = "@size.up_photo_w + 18" top = "@size.up_photo_h + 5" width = "100% - (@size.up_photo_w + 18) - 12" height = 26  gap = 16
-			when = { fact = { row = yes } left = "@size.row_unit * 1.15 + 20" top = 5 width = 17 height = "@size.row_unit - 12" gap = 3 }
+		row = { left = "@size.un_photo_w + 24" top = @size.un_leader_top width = "100% - (@size.un_photo_w + 24) - @size.un_mark_w - @size.un_men_w - 24" height = 22  gap = 5  align = centre  when = { fact = { row = yes } shown = no }
+			icon = { name = "leader_types" style = leader_sign width = 22 height = 22 tooltip = "OPENHOI_UP_LEADER_SIGN_TIP" when = { fact = { leader = no } shown = no } }
+			text = { name = "unitleader" draw = face as = @text.nation codes = theme width = fill fit = ellipsis lines = 1 when = { fact = { leader = no } text = "OPENHOI_UP_NO_LEADER" colour = @colour.dim } }
+		}
+		icon = { name = "exp_force" draw = own fit = contain left = "100% - @size.un_mark_w - 44" top = @size.un_mark_top width = 24 height = 30 when = { fact = { row = yes } shown = no } }
+		stack = { left = "100% - @size.un_mark_w - 10" top = @size.un_mark_top width = @size.un_mark_w height = @size.un_mark_h  use = { template = marked_counter }
+			when = { fact = { row = yes } left = 9 top = 2 width = @size.un_count_w height = "@size.un_row - @size.row_gap - 5" } }
+		text = { name = "unitstrength" draw = face as = @text.figure left = "100% - @size.un_mark_w - 18 - @size.un_men_w" top = @size.un_men_top width = @size.un_men_w height = 26 align = right valign = centre codes = theme fit = shrink least = 14 lines = 1
+			when = { fact = { row = yes } left = "@size.un_count_w + 18" top = 24 width = 64 height = 18 size = 15 align = left } }
+		row = { left = "@size.un_photo_w + 24" top = "@size.un_photo_h - 20" width = "100% - (@size.un_photo_w + 24) - 10" height = 28  gap = 14
+			when = { fact = { row = yes } left = "@size.un_count_w + 86" top = 30 width = "100% - (@size.un_count_w + 86) - 112" height = 8 gap = 8 }
 			column = { width = fill  height = fill  gap = 2
 				row = { width = fill  gap = 4  align = centre  when = { fact = { row = yes } shown = no }  use = { template = bar_words bar = "str_bar" word = "OPENHOI_UP_STRENGTH" } }
-				icon = { name = "str_bar" as = meter width = fill height = 7 colours = { @colour.good @colour.shade_meter } when = { fact = { row = yes } axis = up height = fill } }
+				icon = { name = "str_bar" as = meter width = fill height = 7 colours = { @colour.good @colour.shade_meter } }
 			}
 			column = { width = fill  height = fill  gap = 2
 				row = { width = fill  gap = 4  align = centre  when = { fact = { row = yes } shown = no }  use = { template = bar_words bar = "org_bar" word = "OPENHOI_UP_ORG" } }
-				icon = { name = "org_bar" as = meter width = fill height = 7 colours = { @colour.warn @colour.shade_meter } when = { fact = { row = yes } axis = up height = fill } }
+				icon = { name = "org_bar" as = meter width = fill height = 7 colours = { @colour.warn @colour.shade_meter } }
 			}
 		}
 	}
 }
 
+# Where it is and is supplied from; what wears it, how fast it is, how wide and how heavy - a fleet and an air unit have no width and
+# no weight -; its supplies and fuel, and the marks of what holds for it now.
 window = {
 	name = "sup_unit_status"
 	sample_width = 454
-	omit = { status_bg icon_supplies_small icon_fuel_small bg_weight }
+	omit = { status_bg icon_supplies_small icon_fuel_small bg_weight unitstatus_moving }
 	enter = { fade = { time = 0.16 ease = out_cubic } }
 	column = { width = fill
 		use = { template = part_seam }
-		row = { width = fill  pad = { 6 12 6 12 }  gap = 14
-			column = { width = @size.up_left  gap = 7
-				stack = { width = fill  height = 34
+		column = { width = fill  pad = { 6 8 7 8 }  gap = @size.un_gap
+			row = { width = fill  height = @size.un_place  gap = 8  align = centre
+				stack = { width = 50%  height = fill
 					button = { name = "unit_location_button" style = key_here width = fill height = fill }
-					row = { width = fill  height = fill  pad = { 0 8 0 32 }  align = centre  hit = none
-						text = { name = "unitlocation" draw = face style = key_words_row states_of = "unit_location_button" width = fill fit = shrink least = 11 lines = 1 }
+					row = { width = fill  height = fill  pad = { 0 8 0 30 }  align = centre  hit = none
+						text = { name = "unitlocation" draw = face style = key_words_row states_of = "unit_location_button" width = fill fit = ellipsis lines = 1 }
 					}
 				}
-				row = { width = fill  gap = 10
-					use = { template = long_bar bar = "supply_status" word = "OPENHOI_UP_SUPPLIES" hue = @colour.good }
-					use = { template = long_bar bar = "fuel_status" word = "OPENHOI_UP_FUEL" hue = @colour.warn }
-				}
-				row = { width = fill  height = 32  gap = 10
-					column = { width = fill  gap = 3  when = { not = { shows = "unit_cw_strip" } shown = no }
-						label = { text = "OPENHOI_UP_WIDTH" as = @text.kicker spacing = 0.8 colour = "mix(@colour.dim, @colour.rest, 0.35)" lines = 1 }
-						icon = { name = "unit_cw_strip" draw = own fit = contain width = fill height = 14 }
-					}
-					column = { width = fill  when = { of = "unit_weight" state = empty shown = no }
-						label = { text = "OPENHOI_UP_WEIGHT" as = @text.kicker spacing = 0.8 colour = "mix(@colour.dim, @colour.rest, 0.35)" lines = 1 }
-						text = { name = "unit_weight" draw = face as = @text.figure size = 15 codes = strip width = fill fit = shrink least = 10 lines = 1 }
-					}
+				column = { width = fill  gap = 0
+					label = { text = "OPENHOI_UP_FROM" as = @text.kicker leading = 15 lines = 1 when = { fact = { land = no } text = "OPENHOI_UP_BASE" } }
+					text = { name = "unitbase" draw = face text = "[fact.supplied_from]" as = @text.small leading = 18 colour = @colour.white codes = strip width = fill fit = ellipsis lines = 1
+						when = { fact = { land = no } text = "[fact.supplied_from], [loc:OPENHOI_UP_RANGE] [fact.range] km" } }
 				}
 			}
-			column = { width = fill  gap = 5
-				row = { width = fill  gap = 6
-					use = { template = status_tile word = "OPENHOI_UP_ATTRITION" value = "unitattrition" }
-					use = { template = status_tile word = "OPENHOI_UP_SPEED" value = "speed" }
+			row = { width = fill  gap = 5
+				use = { template = status_tile word = "OPENHOI_UP_ATTRITION" figure = { use = { template = status_figure value = "unitattrition" } } }
+				use = { template = status_tile word = "OPENHOI_UP_SPEED" figure = { use = { template = status_figure value = "speed" } } }
+				stack = { width = fill  when = { fact = { land = no } shown = no }
+					use = { template = status_tile word = "OPENHOI_UP_WIDTH" figure = { label = { text = "[fact.width]" as = @text.small_figure size = 16 leading = 19 colour = @colour.white lines = 1 } } }
+					icon = { name = "unit_cw_strip" style = nothing_drawn draw = face width = fill height = fill over = yes }
 				}
-				text = { name = "unitbase" draw = face as = @text.prose codes = strip width = fill height = 36 valign = top fit = shrink least = 11 lines = 2 }
-				row = { width = fill  height = 26  gap = 6
+				stack = { width = fill  when = { fact = { land = no } shown = no }
+					use = { template = status_tile word = "OPENHOI_UP_WEIGHT" figure = { use = { template = status_figure value = "unit_weight" } } }
+				}
+			}
+			row = { width = fill  height = 26  gap = 12  align = centre
+				use = { template = long_bar bar = "supply_status" word = "OPENHOI_UP_SUPPLIES" hue = @colour.good }
+				use = { template = long_bar bar = "fuel_status" word = "OPENHOI_UP_FUEL" hue = @colour.warn }
+				row = { gap = 4  align = centre
 					use = { template = status_sign sign = "unitstatus_combinedarms" }
-					use = { template = status_sign sign = "unitstatus_moving" }
 					use = { template = status_sign sign = "unitstatus_delay" }
 					use = { template = status_sign sign = "unitstatus_nuke" }
 					use = { template = status_sign sign = "unitstatus_dugin" }
@@ -481,6 +529,7 @@ window = {
 	}
 }
 
+# Its order, and where it has one the key that calls it off, in words: the cross is the panel's alone.
 window = {
 	name = "sup_current_orders"
 	sample_width = 454
@@ -488,17 +537,25 @@ window = {
 	enter = { fade = { time = 0.16 ease = out_cubic } }
 	column = { width = fill
 		use = { template = part_seam }
-		row = { width = fill  pad = { 6 12 8 12 }  gap = 8
-			column = { style = order_well  width = fill  height = 38  pad = { 3 12 1 12 }
-				label = { text = "OPENHOI_UP_ORDER" as = @text.kicker colour = "mix(@colour.dim, @colour.rest, 0.35)" lines = 1 }
-				text = { name = "orders" draw = face as = @text.nation colour = @colour.white codes = theme width = fill fit = shrink least = 11 lines = 1 }
+		column = { width = fill  pad = { 5 8 6 8 }
+			row = { style = order_well  width = fill  height = @size.un_order  pad = { 3 3 3 12 }  gap = 12  align = centre
+				label = { text = "OPENHOI_UP_ORDER" as = @text.kicker lines = 1 }
+				text = { name = "orders" draw = face as = @text.nation colour = @colour.white codes = theme width = fill fit = ellipsis lines = 1 when = { fact = { order = no } colour = @colour.dim } }
+				button = { name = "cancel_order_button" style = key_small text = "OPENHOI_UP_CANCEL" width = 84 height = fill when = { fact = { order = no } shown = no } }
 			}
-			button = { name = "cancel_order_button" style = key_close width = 40 height = 38 }
 		}
 	}
 }
 
-# A headquarters and the AI: the hand that commands it in the middle; under an AI what it has been told to take, and whether it may reorganise.
+# A word under the slider, lit while the slider stands there.
+template = {
+	name = "aggression_word"
+	params = { word at side }
+	label = { text = "$word$" as = @text.kicker size = 13 spacing = 0 colour = @colour.dim align = $side$ width = fill lines = 1 fit = shrink least = 12 when = { fact = { aggression = $at$ } colour = @colour.white } }
+}
+
+# A headquarters and the AI: the hand that commands it; under the player's how bold its divisions fight, under an AI what it has been told
+# to take, and whether it may reorganise.
 window = {
 	name = "sup_objectives"
 	sample_width = 454
@@ -506,22 +563,29 @@ window = {
 	enter = { fade = { time = 0.16 ease = out_cubic } }
 	column = { width = fill
 		use = { template = part_seam }
-		row = { width = fill  pad = { 4 12 6 12 }  gap = 8  justify = centre  align = centre
-			stack = { width = 44  height = 30
+		row = { width = fill  pad = { 5 8 6 8 }  gap = 8  align = centre
+			stack = { width = 44  height = @size.un_order
 				checkbox = { name = "automate_checkbox" style = key_on width = fill height = fill }
 				label = { text = "OPENHOI_UP_AI" style = key_on_words states_of = "automate_checkbox" width = fill height = fill valign = centre hit = none }
 			}
-			stack = { width = 108  height = 30  when = { not = { shows = "aggression_checkbox" } shown = no }
+			stack = { width = @size.un_bold_w  height = @size.un_order  when = { fact = { under_ai = yes } shown = no }
 				checkbox = { name = "aggression_checkbox" style = key_on width = fill height = fill }
 				label = { text = "OPENHOI_UP_AGGRESSION" style = key_on_words states_of = "aggression_checkbox" width = fill height = fill valign = centre hit = none }
 			}
-			stack = { width = 206  height = 26  when = { not = { shows = "aggression_slider" } shown = no }
-				icon = { name = "tac_aggro_bg" draw = own fit = stretch width = fill height = fill }
-				icon = { name = "tac_aggro_slider_bg" draw = own fit = stretch width = 190 height = 18 margin = { 4 8 } over = yes }
-				scrollbar = { name = "aggression_slider" draw = own width = 206 height = 16 margin = { 4 0 } over = yes }
+			column = { width = fill  gap = 0  when = { fact = { under_ai = yes } shown = no }
+				stack = { width = fill  height = 20
+					icon = { name = "tac_aggro_bg" draw = own fit = stretch width = fill height = fill }
+					icon = { name = "tac_aggro_slider_bg" draw = own fit = stretch width = fill height = 14 margin = { 3 6 } over = yes }
+					scrollbar = { name = "aggression_slider" style = nothing_drawn thumb = { style = bold_grip width = 8 } thick = 20 inset = 0 width = fill height = 20 margin = { 0 6 } over = yes }
+				}
+				row = { width = fill  gap = 4
+					use = { template = aggression_word word = "OPENHOI_UP_CAUTIOUS" at = defensive side = left }
+					use = { template = aggression_word word = "OPENHOI_UP_BALANCED" at = neutral side = centre }
+					use = { template = aggression_word word = "OPENHOI_UP_BOLD" at = aggressive side = right }
+				}
 			}
-			text = { name = "objectives" draw = face as = @text.nation size = 16 codes = theme width = fill fit = shrink least = 11 lines = 1 }
-			stack = { width = 90  height = 30  when = { not = { shows = "reorg_hq_checkbox" } shown = no }
+			text = { name = "objectives" draw = face as = @text.nation codes = theme width = fill fit = ellipsis lines = 1 }
+			stack = { width = 118  height = @size.un_order  when = { not = { fact = { under_ai = yes } } shown = no }
 				checkbox = { name = "reorg_hq_checkbox" style = key_on width = fill height = fill }
 				label = { text = "OPENHOI_UP_REORG" style = key_on_words states_of = "reorg_hq_checkbox" width = fill height = fill valign = centre hit = none }
 			}
@@ -529,25 +593,38 @@ window = {
 	}
 }
 
+# An AI's three stances side by side.
+window = {
+	name = "openhoi_unit_stances"
+	sample_width = 454
+	enter = { fade = { time = 0.16 ease = out_cubic } }
+	column = { width = fill  pad = { 0 8 6 8 }
+		place = { name = "openhoi_stances" as = row width = fill gap = 5 item = { width = fill height = @size.un_stance } }
+	}
+}
 window = {
 	name = "sup_unit_stance"
-	sample_width = 454
+	sample_width = 140
+	height = @size.un_stance
 	omit = { stance_bg }
-	enter = { fade = { time = 0.16 ease = out_cubic } }
-	column = { width = fill
-		use = { template = part_seam }
-		row = { width = fill  pad = { 2 12 4 12 }
-			button = { name = "stance" style = stance_key width = fill height = 30 }
+	stack = { width = fill  height = fill
+		button = { name = "stance" style = stance_key text = "" off_tooltip = "OPENHOI_UP_STANCE_OFF" width = fill height = fill }
+		column = { width = fill  height = fill  pad = { 0 24 0 10 }  justify = centre  gap = 0  hit = none
+			label = { text = "[loc:OPENHOI_UP_ARM_[fact.arm]]" as = @text.kicker leading = 15 lines = 1 }
+			label = { text = "[loc:OPENHOI_[fact.stance]]" style = key_words_row states_of = "stance" leading = 18 width = fill fit = shrink least = 13 lines = 1 }
 		}
 	}
 }
 
 template = {
 	name = "power_side"
-	params = { word bar hue }
-	column = { width = fill  gap = 4
-		text = { name = "$word$" draw = face as = @text.kicker codes = strip width = fill fit = shrink least = 8 lines = 1 }
-		icon = { name = "$bar$" as = meter width = fill height = 8 colours = { $hue$ @colour.shade_meter } }
+	params = { word words fact bar hue tip }
+	column = { width = fill  gap = 3  tooltip = "$tip$"
+		row = { width = fill  gap = 6  align = centre
+			text = { name = "$words$" draw = face text = "$word$" when = { density = small text = "[loc:$word$_SHORT]" } as = @text.kicker leading = 16 codes = strip width = fill fit = ellipsis lines = 1 }
+			label = { text = "[fact.$fact$]" as = @text.small_figure leading = 16 colour = @colour.white lines = 1 when = { fact = { $fact$ = 0 } text = "OPENHOI_UP_POWER_NONE" as = @text.kicker colour = @colour.caption } }
+		}
+		icon = { name = "$bar$" as = meter width = fill height = 7 colours = { $hue$ @colour.shade_meter } }
 	}
 }
 window = {
@@ -556,10 +633,9 @@ window = {
 	omit = { power_bg }
 	enter = { fade = { time = 0.16 ease = out_cubic } }
 	column = { width = fill
-		use = { template = part_seam }
-		row = { width = fill  pad = { 7 12 9 12 }  gap = 20
-			use = { template = power_side word = "our_power_text" bar = "our_power_value" hue = @colour.good }
-			use = { template = power_side word = "enemy_power_text" bar = "enemy_power_value" hue = @colour.bad }
+		row = { width = fill  pad = { 0 8 5 8 }  gap = 14
+			use = { template = power_side word = "OPENHOI_UP_POWER_OURS" words = "our_power_text" fact = our_power bar = "our_power_value" hue = @colour.good tip = "OPENHOI_UP_POWER_OURS_TIP" }
+			use = { template = power_side word = "OPENHOI_UP_POWER_THEIRS" words = "enemy_power_text" fact = their_power bar = "enemy_power_value" hue = @colour.bad tip = "OPENHOI_UP_POWER_THEIRS_TIP" }
 		}
 	}
 }
@@ -568,15 +644,13 @@ window = {
 	sample_width = 454
 	omit = { assets_bg }
 	enter = { fade = { time = 0.16 ease = out_cubic } }
-	column = { width = fill
-		use = { template = part_seam }
-		row = { width = fill  pad = { 4 12 6 12 }
-			text = { name = "desired" draw = face as = @text.prose codes = strip width = fill height = 56 fit = shrink least = 11 lines = 3 }
-		}
+	row = { width = fill  pad = { 0 8 5 8 }
+		text = { name = "desired" draw = face as = @text.small codes = strip width = fill fit = wrap lines = 3 }
 	}
 }
 
-# The unit's keys: one of a pair up at a time, each where it always is.
+# The unit's keys in groups: where it stands in the command, what it is given first, what carries it, a new unit; and apart from all of
+# them, at the far end, the skull that disbands it.
 window = {
 	name = "sup_buttons_window"
 	sample_width = 454
@@ -584,41 +658,37 @@ window = {
 	enter = { fade = { time = 0.16 ease = out_cubic } }
 	column = { width = fill
 		use = { template = part_seam }
-		row = { width = fill  height = "@size.up_key + 18"  pad = { 8 10 10 12 }  gap = 4  justify = between
+		row = { width = fill  height = "@size.un_key + 13"  pad = { 6 8 7 8 }  gap = 4  justify = between
 			row = { height = fill  gap = 4
-				stack = { width = @size.up_key  height = fill
+				stack = { width = @size.un_key  height = fill
 					use = { template = sign_key key = "attach_button" sign = "attach" }
 					use = { template = sign_key key = "detach_button" sign = "detach" }
 				}
-				stack = { width = @size.up_key  height = fill
-					use = { template = sign_key key = "create_corps" sign = "create_corps" }
-					use = { template = sign_key key = "create_army" sign = "create_army" }
-					use = { template = sign_key key = "create_armygroup" sign = "create_armygroup" }
-					use = { template = sign_key key = "create_theatre" sign = "create_theatre" }
-				}
-				stack = { width = @size.up_key  height = fill
-					button = { name = "edit_theatre" style = unit_key_edit width = fill height = fill }
+				stack = { width = @size.un_key  height = fill
+					use = { template = sign_key key = "create_corps" sign = "create_corps" off = "OPENHOI_UP_CREATE_OFF" }
+					use = { template = sign_key key = "create_army" sign = "create_army" off = "OPENHOI_UP_CREATE_OFF" }
+					use = { template = sign_key key = "create_armygroup" sign = "create_armygroup" off = "OPENHOI_UP_CREATE_OFF" }
+					use = { template = sign_key key = "create_theatre" sign = "create_theatre" off = "OPENHOI_UP_CREATE_OFF" }
+					button = { name = "edit_theatre" style = unit_key_edit width = fill height = fill over = yes }
 				}
 			}
 			row = { height = fill  gap = 4
-				stack = { width = @size.up_key  height = fill  use = { template = sign_switch key = "prio_checkbox" sign = "priority" } }
-				stack = { width = @size.up_key  height = fill  use = { template = sign_switch key = "reinf_checkbox" sign = "reinforce" } }
-				stack = { width = @size.up_key  height = fill  use = { template = sign_switch key = "upgrade_checkbox" sign = "upgrade" } }
+				stack = { width = @size.un_key  height = fill  use = { template = sign_switch key = "prio_checkbox" sign = "priority" } }
+				stack = { width = @size.un_key  height = fill  use = { template = sign_switch key = "reinf_checkbox" sign = "reinforce" } }
+				stack = { width = @size.un_key  height = fill  use = { template = sign_switch key = "upgrade_checkbox" sign = "upgrade" } }
 			}
 			row = { height = fill  gap = 4
-				stack = { width = @size.up_key  height = fill
+				stack = { width = @size.un_key  height = fill
 					use = { template = sign_key key = "load_button" sign = "load_ship" }
 					use = { template = sign_key key = "unload_button" sign = "unload_ship" }
 				}
-				stack = { width = @size.up_key  height = fill
+				stack = { width = @size.un_key  height = fill
 					use = { template = sign_key key = "load_plane_button" sign = "load_plane" }
 					use = { template = sign_key key = "unload_plane_button" sign = "unload_plane" }
 				}
+				stack = { width = @size.un_key  height = fill  use = { template = sign_key key = "newunitbutton" sign = "new" off = "OPENHOI_UP_NEW_OFF" } }
 			}
-			row = { height = fill  gap = 4
-				button = { name = "disbandbutton" style = unit_key_disband width = @size.up_key height = fill }
-				stack = { width = @size.up_key  height = fill  use = { template = sign_key key = "newunitbutton" sign = "new" } }
-			}
+			button = { name = "disbandbutton" style = unit_key_disband width = @size.un_key height = fill off_tooltip = "OPENHOI_UP_DISBAND_OFF" }
 		}
 	}
 }
@@ -633,41 +703,75 @@ window = {
 		use = { template = part_seam }
 		stack = { width = fill  height = 34
 			icon = { name = "bg_label_brigade" style = list_head width = fill height = fill }
-			row = { width = fill  height = fill  pad = { 0 12 0 22 }  gap = 10  align = centre  hit = none
+			row = { width = fill  height = fill  pad = { 0 12 0 20 }  gap = 10  align = centre  hit = none
 				use = { template = head_words }
 				text = { name = "positioning" draw = face as = @text.share colour = @colour.rest codes = strip lines = 1 }
 			}
 		}
-		list = { name = "list" draw = own width = fill scroll = none }
+		column = { width = fill  pad = { 2 8 6 8 }
+			list = { name = "list" draw = own width = fill scroll = none gap = @size.row_gap border = 0 }
+		}
 	}
 }
 
+# A brigade, a ship or a wing: its name over what it is, lit while its card is up; its signs in one column whether it may be upgraded or not.
 window = {
 	name = "subunit_entry"
-	sample_width = 454
-	height = @size.row_brigade
+	sample_width = 438
+	height = @size.un_brigade
 	stack = { width = fill  height = fill
 		button = { name = "select" style = unit_row width = fill height = fill }
-		row = { width = fill  height = fill  pad = { 0 8 1 12 }  gap = 12  align = centre
+		row = { width = fill  height = fill  pad = { 0 8 0 8 }  gap = "@size.un_gap + 2"  align = centre
 			use = { template = row_counter
-				star = { icon = { name = "unit_pride_star" draw = own fit = contain width = 15 height = 15 over = yes } } }
-			column = { width = fill  gap = 3
-				text = { name = "subunit_name" draw = face as = @text.nation size = 18 colour = @colour.white codes = strip width = fill fit = shrink least = 11 lines = 1 }
-				row = { width = fill  height = 18  gap = 7  align = centre
+				star = {
+					icon = { name = "unit_pride_star" draw = own fit = contain width = 15 height = 15 over = yes }
+					stack = { width = 17  height = 17  align = end  valign = bottom  over = yes  when = { not = { shows = "unitstatus_reserve" } shown = no }
+						icon = { name = "unitstatus_reserve" style = row_tag draw = face width = fill height = fill }
+						label = { text = "OPENHOI_UP_RESERVE" as = @text.kicker size = 13 spacing = 0 colour = @colour.warn width = fill align = centre lines = 1 hit = none }
+					} } }
+			column = { block = said  width = fill  gap = 1  clip = yes
+				text = { name = "subunit_name" draw = face style = row_name states_of = "select" size = 17 leading = 22 colour = @colour.white width = fill fit = ellipsis lines = 1 }
+				row = { width = fill  height = 20  gap = 6  align = centre
 					text = { name = "subunit_level" draw = face as = @text.small_figure colour = @colour.warn codes = strip lines = 1 }
-					text = { name = "subunit_type" draw = face as = @text.prose colour = "mix(@colour.rest, @colour.dim, 0.35)" codes = strip width = fill fit = shrink least = 11 lines = 1 }
-					icon = { name = "unitstatus_reserve" draw = own fit = contain width = 18 height = 18 }
-					icon = { name = "unit_cw_strip" draw = own fit = contain width = 50 height = 12 }
+					text = { name = "subunit_type" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 }
+					icon = { name = "unit_experience" draw = own fit = contain width = 44 height = 16 when = { of = "unit_experience" frame = 1 shown = no } }
 				}
 			}
-			button = { name = "upgrade_button" style = key_better width = 32 height = 32 over = yes }
-			column = { width = @size.up_men  gap = 3  align = end
-				text = { name = "subunit_amount" draw = face as = @text.figure size = 18 codes = theme width = fill align = right fit = shrink least = 11 lines = 1 }
-				icon = { name = "unit_experience" draw = own fit = contain width = fill height = 18 }
+			button = { name = "upgrade_button" style = key_better width = 30 height = 30 keeps_room = yes over = yes }
+			column = { block = men  width = @size.un_men  gap = 1  align = end  when = { fact = { ship = yes } tooltip = "OPENHOI_UP_SHIP_STRENGTH_TIP" }
+				text = { name = "subunit_amount" draw = face as = @text.small_figure size = 17 leading = 21 colour = @colour.white codes = theme width = fill align = right fit = shrink least = 13 lines = 1 }
+				row = { width = fill  height = 20  gap = 3  align = centre  justify = end  when = { not = { shows = "unit_cw_strip" } shown = no }
+					icon = { name = "unit_cw_strip" style = width_sign draw = face width = 20 height = 12 }
+					label = { text = "[fact.width]" as = @text.small_figure lines = 1 hit = none }
+				}
 			}
-			row = { height = fill  pad = { 8 0 7 0 }  use = { template = row_bars } }
+			row = { height = fill  pad = { 6 0 6 0 }  use = { template = row_bars } }
 		}
 	}
+}
+
+# Where there is less room its name has the whole breadth, and its men stand in the line under it.
+patch = {
+	window = "subunit_entry"
+	when = { density = compact }
+	replace = { block = said
+		column = { width = fill  gap = 0  clip = yes
+			text = { name = "subunit_name" draw = face style = row_name states_of = "select" size = 17 leading = 21 colour = @colour.white width = fill fit = ellipsis lines = 1 }
+			row = { width = fill  height = 20  gap = 6  align = centre
+				text = { name = "subunit_level" draw = face as = @text.small_figure colour = @colour.warn codes = strip lines = 1 }
+				text = { name = "subunit_type" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 }
+				icon = { name = "unit_experience" draw = own fit = contain width = 38 height = 15 when = { of = "unit_experience" frame = 1 shown = no } }
+				row = { gap = 3  align = centre  when = { not = { shows = "unit_cw_strip" } shown = no }
+					icon = { name = "unit_cw_strip" style = width_sign draw = face width = 18 height = 11 }
+					label = { text = "[fact.width]" as = @text.small_figure lines = 1 hit = none }
+				}
+				stack = { width = 50  when = { fact = { ship = yes } tooltip = "OPENHOI_UP_SHIP_STRENGTH_TIP" }
+					text = { name = "subunit_amount" draw = face as = @text.small_figure size = 16 leading = 19 colour = @colour.white codes = theme width = fill align = right fit = shrink least = 13 lines = 1 }
+				}
+			}
+		}
+	}
+	replace = { block = men }
 }
 
 window = {
@@ -676,69 +780,88 @@ window = {
 	enter = { fade = { time = 0.16 ease = out_cubic } }
 	column = { width = fill
 		use = { template = part_seam }
-		stack = { width = fill  height = 34
+		stack = { width = fill  height = @size.un_head
 			icon = { name = "children_label_bg" style = list_head width = fill height = fill }
-			row = { width = fill  height = fill  pad = { 0 12 0 22 }  gap = 10  align = centre
-				use = { template = head_words }
-				text = { name = "str" draw = face as = @text.share colour = @colour.rest codes = strip lines = 1 }
-				button = { name = "select_all_childunits" style = key_small text = "OPENHOI_UP_SELECT_ALL" width = 108 height = 28 over = yes }
+			row = { width = fill  height = fill  pad = { 0 8 0 20 }  gap = 10  align = centre
+				column = { width = fill  gap = 0
+					use = { template = head_words }
+					text = { name = "str" draw = face text = "[element:str.plain] [loc:OPENHOI_UP_MEN]" as = @text.small codes = strip lines = 1 when = { of = "str" state = empty shown = no } }
+				}
+				button = { name = "select_all_childunits" style = key_small text = "OPENHOI_UP_SELECT_ALL" width = 104 height = 30 over = yes }
 			}
 		}
-		list = { name = "list" draw = own width = fill scroll = none }
+		column = { width = fill  pad = { 2 8 6 8 }
+			list = { name = "list" draw = own width = fill scroll = none gap = @size.row_gap border = 0 }
+		}
 	}
 }
 
+# A unit under the one selected: its name and its men, its leader and what it is about; one aboard: its name and what it weighs.
 template = {
 	name = "row_under"
 	params = { look }
 	stack = { width = fill  height = fill
 		button = { name = "select" style = $look$ width = fill height = fill }
-		row = { width = fill  height = fill  pad = { 0 8 1 14 }  gap = 10  align = centre
+		row = { width = fill  height = fill  pad = { 0 8 0 10 }  gap = 9  align = centre
 			use = { template = row_counter star = { block = { name = pride } } }
 			column = { width = fill  gap = 1
 				row = { width = fill  gap = 8  align = centre
-					text = { name = "name" draw = face as = @text.nation colour = @colour.white codes = theme width = fill fit = shrink least = 11 lines = 1 }
+					block = { name = named }
 					block = { name = men }
 				}
-				text = { name = "order" draw = face as = @text.small codes = theme width = fill fit = shrink least = 11 lines = 1 }
-				text = { name = "objective" draw = face as = @text.small size = 13 colour = @colour.dim codes = strip width = fill fit = shrink least = 11 lines = 1 }
+				row = { width = fill  height = 19  gap = 10  align = centre
+					block = { name = who }
+					text = { name = "objective" draw = face as = @text.small colour = @colour.caption codes = strip align = right width = fill fit = ellipsis lines = 1 when = { fact = { order = yes } shown = no } }
+					text = { name = "order" draw = face as = @text.small codes = theme align = right width = fill fit = ellipsis lines = 1 when = { fact = { order = no } shown = no } }
+				}
 			}
-			row = { height = fill  pad = { 8 0 7 0 }  use = { template = row_bars } }
+			row = { height = fill  pad = { 6 0 6 0 }  use = { template = row_bars } }
 		}
 	}
 }
 window = {
 	name = "childunit_entry"
-	sample_width = 454
-	height = @size.row_child
+	sample_width = 438
+	height = @size.un_child
 	use = { template = row_under look = unit_row_kind
 		pride = { icon = { name = "unit_pride_star" draw = own fit = contain width = 14 height = 14 over = yes } }
-		men = { text = { name = "str" draw = face as = @text.figure size = 16 codes = strip lines = 1 } }
+		named = { text = { name = "name" draw = face text = "[fact.unit]" style = row_name states_of = "select" size = 17 leading = 22 colour = @colour.white codes = strip width = fill fit = ellipsis lines = 1 } }
+		men = { text = { name = "str" draw = face as = @text.small_figure size = 16 colour = @colour.white codes = strip lines = 1 } }
+		who = { label = { text = "[fact.leader]" as = @text.small colour = @colour.caption fit = ellipsis lines = 1 hit = none when = { fact = { leader = none } text = "OPENHOI_UP_NO_LEADER" colour = @colour.dim } } }
 	}
 }
 
+# What a fleet or an air unit has aboard, and what more it may take; nothing of it for one that can carry nothing.
 window = {
 	name = "sup_loaded"
 	sample_width = 454
 	enter = { fade = { time = 0.16 ease = out_cubic } }
-	column = { width = fill
+	column = { width = fill  when = { fact = { carries = no } shown = no }
 		use = { template = part_seam }
-		stack = { width = fill  height = 34
+		stack = { width = fill  height = 38
 			icon = { name = "bg_loadedunits" style = list_head width = fill height = fill }
-			row = { width = fill  height = fill  pad = { 0 12 0 22 }  gap = 4  align = centre
-				use = { template = head_words }
-				button = { name = "select_land" style = key_small text = "OPENHOI_UP_LAND" width = 82 height = 28 over = yes }
-				button = { name = "select_air" style = key_small text = "OPENHOI_UP_AIR" width = 82 height = 28 over = yes }
+			row = { width = fill  height = fill  pad = { 0 8 0 20 }  gap = 4  align = centre
+				text = { name = "header" draw = face text = "[loc:OPENHOI_UP_CARRY] [fact.capacity]" as = @text.act colour = @colour.white codes = strip width = fill fit = shrink least = 13 lines = 1 tooltip = "OPENHOI_UP_CARRY_TIP" }
+				button = { name = "select_land" style = key_small text = "OPENHOI_UP_LAND" off_tooltip = "OPENHOI_UP_ABOARD_NONE" width = 70 height = 28 over = yes }
+				button = { name = "select_air" style = key_small text = "OPENHOI_UP_AIR" off_tooltip = "OPENHOI_UP_ABOARD_NONE" width = 60 height = 28 over = yes }
 			}
 		}
-		list = { name = "list" draw = own width = fill scroll = none }
+		column = { width = fill  pad = { 2 8 4 8 }
+			list = { name = "list" draw = own width = fill scroll = none gap = @size.row_gap border = 0 }
+		}
 	}
 }
 window = {
 	name = "loadedunit_entry"
-	sample_width = 454
-	height = @size.row_loaded
-	use = { template = row_under look = unit_row }
+	sample_width = 438
+	height = @size.un_child
+	use = { template = row_under look = unit_row
+		named = { text = { name = "name" draw = face style = row_name states_of = "select" size = 17 leading = 22 colour = @colour.white codes = strip width = fill fit = ellipsis lines = 1 } }
+		men = {
+			label = { text = "OPENHOI_UP_WEIGHT" as = @text.kicker lines = 1 hit = none }
+			label = { text = "[fact.weight]" as = @text.small_figure size = 16 colour = @colour.white lines = 1 hit = none }
+		}
+	}
 }
 
 window = {
@@ -747,13 +870,13 @@ window = {
 	enter = { fade = { time = 0.16 ease = out_cubic } }
 	column = { width = fill
 		use = { template = part_seam }
-		stack = { width = fill  height = 44
+		stack = { width = fill  height = 50  pad = { 3 8 3 8 }
 			button = { name = "select" style = unit_row width = fill height = fill }
-			row = { width = fill  height = fill  pad = { 0 12 }  gap = 12  align = centre  hit = none
+			row = { width = fill  height = fill  pad = { 0 10 }  gap = 12  align = centre  hit = none
 				icon = { name = "attacker_flag" as = flag draw = both style = flag_mount width = 42 height = 28 }
-				column = { width = fill  gap = 5
-					text = { name = "desc" draw = face as = @text.nation size = 15 codes = strip width = fill align = centre fit = shrink least = 10 lines = 1 }
-					icon = { name = "progress" as = meter width = fill height = 6 colours = { @colour.attacker @colour.defender } }
+				column = { width = fill  gap = 4
+					text = { name = "desc" draw = face as = @text.nation codes = strip width = fill align = centre fit = ellipsis lines = 1 }
+					icon = { name = "progress" as = meter width = fill height = 7 colours = { @colour.attacker @colour.defender } }
 				}
 				icon = { name = "defender_flag" as = flag draw = both style = flag_mount width = 42 height = 28 }
 			}
@@ -766,27 +889,34 @@ window = {
 template = {
 	name = "multi_key"
 	params = { key sign }
-	stack = { width = @size.up_multi_key  height = fill  use = { template = sign_key key = "$key$" sign = "$sign$" } }
+	defaults = { off = "" }
+	stack = { width = @size.un_multi_key  height = fill  use = { template = sign_key key = "$key$" sign = "$sign$" off = "$off$" } }
 }
 template = {
 	name = "multi_switch"
 	params = { key sign }
-	stack = { width = @size.up_multi_key  height = fill  use = { template = sign_switch key = "$key$" sign = "$sign$" } }
+	stack = { width = @size.un_multi_key  height = fill  use = { template = sign_switch key = "$key$" sign = "$sign$" } }
 }
 
+# How many units over what they may be told together, their X in the corner; then a card for each. What disbands them all stands by itself.
 window = {
 	name = "multi_unitpanel"
 	known_as = "unit_panel"
 	tilt = with_hud
-	place = { left = 0 top = @size.under_tabs width = "@size.up_tab + @size.up_w" }
+	place = { left = 0 top = @size.under_tabs width = "@size.un_tab + @size.un_w" }
 	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = -60 time = 0.24 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.18 ease = in_cubic } slide = { to = -60 time = 0.18 ease = in_cubic } } }
 	omit = { multiselect_bg multiselect_bg2 }
 	stack = { width = fill
-		column = { style = side_plate  width = fill
-			row = { width = fill  height = 40  pad = { 3 30 5 12 }  gap = 3  justify = between
+		column = { style = side_plate  width = fill  pad = { 8 0 8 0 }
+			row = { width = fill  height = 34  pad = { 0 26 0 12 }  gap = 8  align = centre
+				rule = { style = title_mark width = 3 height = 20 }
+				text = { name = "desc" draw = face as = @text.section codes = strip width = fill fit = shrink least = 14 lines = 1 }
+				button = { name = "close_multiunit" style = key_close tooltip = "OPENHOI_CLOSE" width = 32 height = 30 }
+			}
+			row = { width = fill  height = 46  pad = { 6 8 6 8 }  gap = 3  justify = between
 				row = { height = fill  gap = 3
-					button = { name = "upgrade_all" style = key_better layers = { sign = { file = "gfx/openhoi/signs/unit/upgrade.png" } } width = @size.up_multi_key height = fill }
+					button = { name = "upgrade_all" style = key_better layers = { sign = { file = "gfx/openhoi/signs/unit/small_upgrade.png" } } width = @size.un_multi_key height = fill }
 					use = { template = multi_switch key = "prio_checkbox" sign = "priority" }
 					use = { template = multi_switch key = "reinf_checkbox" sign = "reinforce" }
 					use = { template = multi_switch key = "upgrade_checkbox" sign = "upgrade" }
@@ -794,26 +924,21 @@ window = {
 				row = { height = fill  gap = 3
 					use = { template = multi_key key = "detach_multiunit" sign = "detach" }
 					use = { template = multi_key key = "highercomm_multiunit" sign = "create_corps" }
+				}
+				row = { height = fill  gap = 3
 					use = { template = multi_key key = "unmount_multiunit" sign = "unload_ship" }
 					use = { template = multi_key key = "load_on_air_multiunit" sign = "load_plane" }
 					use = { template = multi_key key = "load_multiunit" sign = "load_ship" }
 				}
 				row = { height = fill  gap = 3
 					use = { template = multi_key key = "reorganizebutton" sign = "reorganise" }
-					use = { template = multi_key key = "mergebutton" sign = "merge" }
+					use = { template = multi_key key = "mergebutton" sign = "merge" off = "OPENHOI_UP_MERGE_OFF" }
 				}
-				button = { name = "disband_multiunit" style = unit_key_disband width = @size.up_multi_key height = fill }
+				button = { name = "disband_multiunit" style = unit_key_disband width = @size.un_multi_key height = fill }
 			}
-			rule = { style = head_rule width = fill height = 1 margin = { 0 10 2 10 } }
-			row = { width = fill
-				scrollbar = { name = "multiunit_slider" style = slider_plain thick = 5 inset = 0 thumb = { style = slider_grip width = 44 } width = 16 height = fill margin = { 0 0 0 2 } }
+			row = { width = fill  pad = { 2 4 0 8 }  gap = 2
 				place = { name = "unitlist_start" as = column width = fill item = { width = fill } }
-			}
-			rule = { style = faint_rule width = fill height = 1 margin = { 0 10 } }
-			row = { width = fill  height = 38  pad = { 0 12 }  gap = 7  align = centre
-				rule = { style = title_mark width = 3 height = 20 }
-				text = { name = "desc" draw = face as = @text.section size = 17 spacing = 1.2 codes = strip width = fill fit = shrink least = 11 lines = 1 }
-				button = { name = "close_multiunit" style = key_close width = 32 height = 28 }
+				scrollbar = { name = "multiunit_slider" style = slider_plain thick = 5 inset = 0 thumb = { style = slider_grip width = 44 } width = 14 height = fill margin = { 0 0 4 0 } }
 			}
 		}
 		free = { width = fill  height = 1
@@ -827,28 +952,30 @@ window = {
 template = {
 	name = "reorg_side"
 	params = { unit positioning ratio list }
-	column = { width = @size.reorg_col  height = fill  gap = 8
+	column = { width = @size.un_reorg  height = fill  gap = 8
 		column = { style = tile  width = fill  height = 80  pad = { 8 12 }  gap = 2
-			text = { name = "$unit$" draw = face as = @text.nation size = 19 colour = @colour.white codes = strip width = fill fit = shrink least = 12 lines = 1 }
-			text = { name = "$positioning$" draw = face as = @text.small colour = @colour.dim codes = strip width = fill fit = shrink least = 11 lines = 1 }
-			text = { name = "$ratio$" draw = face as = @text.small colour = @colour.dim codes = strip width = fill fit = shrink least = 11 lines = 1 }
+			text = { name = "$unit$" draw = face as = @text.row codes = strip width = fill fit = ellipsis lines = 1 }
+			text = { name = "$positioning$" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 }
+			text = { name = "$ratio$" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 }
 		}
-		list = { name = "$list$" style = well draw = own width = fill height = fill scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 3 } }
+		column = { style = well  width = fill  height = fill  pad = 6
+			list = { name = "$list$" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 5 gap = 3 } }
+		}
 	}
 }
 
 window = {
 	name = "reorg_window"
 	tilt = with_hud
-	place = { left = "window:unit_panel.right + 10" top = @size.under_tabs width = "2 * @size.reorg_col + 88" bottom = "screen.bottom - 24" keep = { @size.under_tabs @size.beside 24 0 } }
+	place = { left = "window:unit_panel.right + 10" top = @size.under_tabs width = "2 * @size.un_reorg + 80" bottom = "screen.bottom - @size.un_low" keep = { @size.under_tabs @size.beside @size.un_low 0 } }
 	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = -30 time = 0.24 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.18 ease = in_cubic } slide = { to = -30 time = 0.18 ease = in_cubic } } }
 	omit = { reorg_bg }
-	column = { style = side_plate  width = fill  height = fill  pad = { 12 16 14 16 }  gap = 10
-		row = { width = fill  height = 32  pad = { 0 14 0 0 }  gap = 9  align = centre
-			rule = { style = title_mark width = 3 height = 26 }
-			text = { name = "reorg_label" draw = face as = @text.head size = 24 codes = strip width = fill fit = shrink least = 14 lines = 1 }
-			button = { name = "closebutton" style = key_close_mute width = 38 height = 32 }
+	column = { style = panel  width = fill  height = fill  pad = { 12 16 16 16 }  gap = 10
+		row = { width = fill  height = 34  gap = 9  align = centre
+			rule = { style = title_mark width = 3 height = 24 }
+			text = { name = "reorg_label" draw = face as = @text.head codes = strip width = fill fit = shrink least = 15 lines = 1 }
+			button = { name = "closebutton" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = 34 height = 32 }
 		}
 		row = { width = fill  height = fill
 			use = { template = reorg_side unit = "unitname_1" positioning = "positioning_left" ratio = "ships_ratio_left" list = "left_list" }
@@ -862,21 +989,21 @@ window = {
 
 template = {
 	name = "reorg_row"
-	row = { style = unit_row states_of = "transferbutton"  width = fill  height = fill  pad = { 0 6 1 6 }  gap = 8  align = centre
+	row = { style = row_card states_of = "transferbutton"  width = fill  height = fill  pad = { 0 7 }  gap = 8  align = centre
 		block = { name = before }
 		use = { template = row_counter }
-		column = { width = fill  gap = 2
-			text = { name = "subunit_name" draw = face as = @text.nation size = 16 colour = @colour.white codes = strip width = fill fit = shrink least = 11 lines = 1 }
+		column = { width = fill  gap = 1
+			text = { name = "subunit_name" draw = face as = @text.nation colour = @colour.white codes = strip width = fill fit = ellipsis lines = 1 }
 			row = { width = fill  gap = 7  align = centre
-				text = { name = "subunit_level" draw = face as = @text.small_figure size = 12 colour = @colour.warn codes = strip lines = 1 }
-				text = { name = "subunit_type" draw = face as = @text.small colour = @colour.dim codes = strip width = fill fit = shrink least = 11 lines = 1 }
+				text = { name = "subunit_level" draw = face as = @text.small_figure colour = @colour.warn codes = strip lines = 1 }
+				text = { name = "subunit_type" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 }
 			}
 		}
-		text = { name = "subunit_strength" draw = face as = @text.figure size = 15 codes = strip lines = 1 }
-		row = { height = fill  pad = { 7 0 6 0 }  use = { template = row_bars } }
+		text = { name = "subunit_strength" draw = face as = @text.small_figure size = 16 colour = @colour.white codes = strip lines = 1 }
+		row = { height = fill  pad = { 6 0 6 0 }  use = { template = row_bars } }
 		block = { name = after }
 	}
 }
-template = { name = "transfer_key" params = { sign } button = { name = "transferbutton" style = unit_key layers = { sign = { file = "gfx/openhoi/signs/unit/$sign$.png" } } width = 36 height = 34 } }
-window = { name = "reorg_entry" sample_width = 370 height = 50 omit = { band_reorg_regiment } use = { template = reorg_row after = { use = { template = transfer_key sign = "give" } } } }
-window = { name = "reorg_entry_right" sample_width = 370 height = 50 omit = { band_reorg_regiment } use = { template = reorg_row before = { use = { template = transfer_key sign = "take" } } } }
+template = { name = "transfer_key" params = { sign } button = { name = "transferbutton" style = unit_key layers = { sign = { file = "gfx/openhoi/signs/unit/$sign$.png" } } width = 34 height = 34 } }
+window = { name = "reorg_entry" sample_width = 360 height = @size.un_brigade omit = { band_reorg_regiment } use = { template = reorg_row after = { use = { template = transfer_key sign = "give" } } } }
+window = { name = "reorg_entry_right" sample_width = 360 height = @size.un_brigade omit = { band_reorg_regiment } use = { template = reorg_row before = { use = { template = transfer_key sign = "take" } } } }
