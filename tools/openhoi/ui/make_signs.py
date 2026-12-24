@@ -302,9 +302,15 @@ SIGHT = mission(strokes=[ring(9, 2)] + [([(x * 5, y * 5), (x * 13, y * 13)], 2) 
 SHIELD = mission(strokes=[([(0, -11), (10, -6), (8, 5), (0, 11), (-8, 5), (-10, -6), (0, -11)], 2)])
 RAID = mission(strokes=[([(-9, -10), (9, 0)], 2), ([(9, -10), (-9, 0)], 2)], boxes=[(-12 + i * 9, 2, 6, 5) for i in range(3)])
 CARGO = mission(strokes=[box(-9, -6, 18, 14, 2), ([(-9, -1), (9, -1)], 1.5)])
-# A bomb falling on its target, which the mission's name says.
-STRIKE = mission(rings=[(0, -3, 4.5, 0)], strokes=[([(-12, 10), (12, 10)], 2), ([(-3, -9), (0, -13), (3, -9)], 2),
-                                                   ([(-4, 5), (-7, 7)], 1.5), ([(4, 5), (7, 7)], 1.5)])
+# A bombing mission's target: a factory, a lorry of supplies, a runway, a radar's dish, a tank, a column on the move held up, a ship, a port's anchor.
+FACTORY = mission(polygons=[[(-12, 10), (-12, 0), (-6, -5), (-6, 0), (0, -5), (0, 0), (5, -4), (5, -12), (9, -12), (9, 0), (12, 0), (12, 10)]])
+LORRY = mission(polygons=[[(-13, -7), (2, -7), (2, 5), (-13, 5)], [(4, -3), (9, -3), (13, 1), (13, 5), (4, 5)]], rings=[(-7, 8, 3, 0), (8, 8, 3, 0)])
+RUNWAY = mission(strokes=[([(-4, -12), (-9, 12)], 2), ([(4, -12), (9, 12)], 2), ([(0, -11), (0, -7)], 2), ([(0, -3), (0, 2)], 2), ([(0, 6), (0, 11)], 2)])
+RADAR = mission(strokes=[(arc(3, -4, 11, math.pi * 0.42, math.pi * 1.08, 24), 2.5), ([(0, -1), (7, -8)], 1.8), ([(-3, 6), (-7, 12), (3, 12), (-1, 5)], 2)], rings=[(8, -9, 2, 0)])
+TANK = mission(polygons=[[(-13, 2), (13, 2), (9, 9), (-9, 9)], [(-6, -5), (4, -5), (6, 1), (-8, 1)]], strokes=[([(4, -2), (14, -4)], 2)])
+HELD_UP = mission(strokes=[([(-12, -7), (-5, 0), (-12, 7)], 2.5), ([(-4, -7), (3, 0), (-4, 7)], 2.5), ([(10, -11), (10, 11)], 3)])
+SHIP = mission(polygons=[[(-13, 3), (13, 3), (9, 10), (-9, 10)], [(-6, -3), (5, -3), (5, 2), (-6, 2)]], strokes=[([(0, -11), (0, -3)], 2), ([(5, 0), (10, -2)], 1.8)])
+ANCHOR = mission(rings=[(0, -10, 3, 1.2)], strokes=[([(0, -7), (0, 10)], 2.2), ([(-5, -3), (5, -3)], 2.2), (arc(0, 0, 10, math.pi * 0.08, math.pi * 0.92, 24), 2.2)])
 ORDER = {
     'MOVE_ORDER': mission(strokes=ARROW),
     'SUPPORT_ATTACK': mission(strokes=[([(-12, 0), (4, 0)], 2.5), ([(-2, -6), (5, 0), (-2, 6)], 2.5), ([(10, -10), (10, 10)], 3)]),
@@ -326,8 +332,10 @@ ORDER = {
     'NUKE_MISSION': mission(rings=[(0, 0, 3, 0)], polygons=[[(math.cos(-math.pi / 2 + i * 2 * math.pi / 3 + t) * r,
                                                               math.sin(-math.pi / 2 + i * 2 * math.pi / 3 + t) * r)
                                                              for t, r in ((-0.5, 5), (-0.5, 12), (0.5, 12), (0.5, 5))] for i in range(3)]),
-    'STRAT_BOMB': STRIKE, 'LOG_BOMB': STRIKE, 'AIRFIELD_BOMB': STRIKE, 'INSTALLATION_BOMB': STRIKE, 'GROUNDATTACK_BOMB': STRIKE,
-    'INTERDICT_BOMB': STRIKE, 'PORTSTRIKE_BOMB': STRIKE, 'NAVALSTRIKE_BOMB': STRIKE,
+    'STRAT_BOMB': FACTORY, 'LOG_BOMB': LORRY, 'AIRFIELD_BOMB': RUNWAY, 'INSTALLATION_BOMB': RADAR, 'GROUNDATTACK_BOMB': TANK,
+    'INTERDICT_BOMB': HELD_UP, 'PORTSTRIKE_BOMB': ANCHOR, 'NAVALSTRIKE_BOMB': SHIP,
+    # the one of a list that is chosen: the ring each has, the dot in it
+    'choice': mission(strokes=[ring(8, 1.6)]), 'chosen': mission(rings=[(0, 0, 4.5, 0)]),
     'area_point': mission(rings=[(0, 0, 3, 0)], strokes=[ring(10, 2)]),
     'area_region': centred((34, 28), rings=[(0, 0, 2.5, 0)],
                            strokes=[([(math.cos(i * math.pi / 3) * 15, math.sin(i * math.pi / 3) * 11) for i in range(7)], 2)]),
