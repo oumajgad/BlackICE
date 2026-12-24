@@ -35,7 +35,10 @@ theme = {
 			kind_1 = "#C2D270"  kind_2 = "#A9C0DA"  kind_3 = "#F0B95A"  kind_4 = "#F58F52"  kind_5 = "#C9A2EE"  kind_6 = "#8AB4F5"  kind_7 = "#74D8E8"
 			# A battle's two sides, orange and a green cooler than what is good, and their shares of its bar; how it goes for the player, on the map: grass, yellow, vermilion.
 			attacker = "#F0903C"  defender = "#74C06A"  combat_theirs = "#D86F28"  combat_ours = "#5C9C50"  battle_good = "#A8E05A"  battle_even = "#FFCF33"  battle_bad = "#FF5F3C"
-			# The slices of a pie of the statistics, in turn.
+			# A brigade's combined arms group, black_ice's hues brought up to be told apart as a bar on an olive row.
+			arms_1 = "#5FA3AE"  arms_2 = "#5FA3AE"  arms_3 = "#5FA3AE"  arms_4 = "#8C99B5"  arms_5 = "#B5835E"  arms_6 = "#B25ABC"  arms_7 = "#C27A48"  arms_8 = "#CE3B45"  arms_9 = "#B8606A"  arms_10 = "#B01008"  arms_11 = "#8C99B5"  arms_12 = "#3FAE2A"  arms_13 = "#E0620F"  arms_14 = "#C9B98A"  arms_15 = "#9DB377"  arms_16 = "#3E6EE0"  arms_17 = "#C9961A"  arms_18 = "#EFC400"  arms_19 = "#A38C7D"
+			# The slices of a pie of the statistics, in turn: mustard, steel, orange, grass, blue, cream, leather, teal... each told from its neighbours and from the olive under it.
+			slice_1 = "#E0B23A"  slice_2 = "#9DB4C8"  slice_3 = "#D9743A"  slice_4 = "#B5CF5E"  slice_5 = "#5F8FC4"  slice_6 = "#EFE3BE"  slice_7 = "#A9673C"  slice_8 = "#4FB0A4"  slice_9 = "#B08AC4"  slice_10 = "#F0937A"  slice_11 = "#A9A58C"  slice_12 = "#F5D96B"  slice_13 = "#4A78A8"  slice_14 = "#D0A58C"  slice_15 = "#6FC486"  slice_16 = "#B8473E"
 			page = "#38421F"     # a whole page: nothing under it shows through
 			# The screens' tabs, each its own hue: olive, copper, rose, steel, violet, sand; a speed set while the clock stands.
 			tab_1 = "#BCD468"  tab_2 = "#EDA457"  tab_3 = "#E59483"  tab_4 = "#A5C4DE"  tab_5 = "#CBB4E0"  tab_6 = "#F0DC78"  tab_bice = "#CFE6F0"
@@ -211,6 +214,12 @@ theme = {
 	# The builders: the figures' signs of the original's are black, so their heads are a strip of enamel; a choice laid over a part is canvas.
 	style = { name = "stat_head" parent = "stat_head" layers = { plate = { kind = fill material = mil_steel colour = @colour.khaki_off lip = 0 fall = 0.2 } } }
 	style = { name = "choice_plate" parent = "choice_plate" layers = { body = { material = mil_canvas colour = @colour.canvas } top = { colour = @colour.head_paint width = 3 } } }
+	# A law, a minister to choose: cards of steel, a khaki key on each. What the arms are told: on steel, the original's signs being dark.
+	style = { name = "choice_card" parent = "choice_card" layers = { body = { material = mil_steel tooth = 0.7 uneven = 0.6 lip = 1.2 } } }
+	style = { name = "key_choice" parent = "key_choice" layers = { body = { colour = @colour.key } } hover = { body = { colour = @colour.key_hover } } }
+	style = { name = "front_card" parent = "front_card" layers = { body = { material = mil_steel tooth = 0.7 uneven = 0.6 lip = 1.2 } } }
+	style = { name = "stance_ground" parent = "stance_ground" layers = { body = { material = mil_steel colour = @colour.iron_block tooth = 0.7 uneven = 0.6 lip = 1.2 } top = { kind = none } } }
+	style = { name = "int_ring_ground" parent = "int_ring_ground" layers = { body = { kind = none } } }
 	# A box to tick, empty: seen on a row's steel.
 	style = { name = "mission_tick" parent = "mission_tick" layers = { edge = { colour = "alpha(@colour.caption, 0.55)" } } checked = { sign = { tint = @colour.ink } } }
 	# Agents at work here, a law in force: words on brass or on yellow.
@@ -279,7 +288,7 @@ theme = {
 		name = ballot
 		tokens = { colour = { rest = "#2E2714" white = "#1E180A" caption = "#4E4427" dim = "#5E5231" off = "#8C8062" lit = "#5C4208" good = "#24500B" bad = "#8E1804" warn = "#694100" away = "#1F4A66" } }
 	}
-	style = { name = "elected_card" parent = "elected_card" ground = ballot layers = { body = { material = mil_paper colour = @colour.text_well age = 0.3 } top = { colour = @colour.paper_line } } }
+	style = { name = "elected_card" parent = "elected_card" ground = ballot layers = { body = { kind = none } top = { kind = none } sheet = { kind = fill material = mil_paper colour = @colour.text_well age = 0.3 } line = { kind = line side = all width = 1 colour = @colour.paper_line } } }
 	# ==== end of the windows over the map ====================================================================================================
 
 	# ==== THE FRONT END (the main menu, the options, the lobby, the loading and the end screen) ==============================================
@@ -297,6 +306,14 @@ theme = {
 	style = { name = "menu_snow" parent = "menu_snow" layers = { snow = { kind = none } } }
 	material = { name = "bi_embers" shader = "interface/openhoi/ui/shaders/mil_motes.shade" params = { spark = @colour.ember dying = @colour.ember_dying } fallback = @colour.clear }
 	material = { name = "bi_menu_haze" params = { fire = @colour.fire smoke = "#CCA366" } }
+	# The credits, light words, roll over a daylight picture: it goes down into the warm dark under them.
+	style = {
+		name = "menu_credits_ground"
+		parent = "menu_credits_ground"
+		layers = { dark = { kind = fill colour = @colour.clear } }
+		when = { fact = { credits = yes } dark = { colour = "alpha(@colour.veil, 0.80)" } }
+		transition = { time = 0.5 ease = out_cubic }
+	}
 	# Its bar: painted steel, brown canvas let into it, the bolts painted over with it.
 	material = { name = "bi_menu_iron" shader = "interface/openhoi/ui/shaders/mil_steel.shade" params = { lip = 4 worn = 0.65 lamp = 0.9 fall = 0.30 } fallback = @colour.panel }
 	material = { name = "bi_menu_inset" shader = "interface/openhoi/ui/shaders/mil_inset.shade" params = { red = @colour.accent lamp = @colour.lamp run_out = @colour.lit } fallback = @colour.menu_inset }
