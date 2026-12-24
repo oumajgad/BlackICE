@@ -411,7 +411,7 @@ patch = {
 			stack = { style = flag_recess width = 62 height = 44 margin = { 2 10 0 0 } pad = 3
 				icon = { name = "player_flag" as = flag material = wave width = fill height = fill }
 			}
-			column = { width = "clamp((screen.width - 1365) * 0.09 + 172, 172, 214)" height = 52 margin = { -3 0 0 0 } gap = -2
+			column = { width = "clamp((screen.width - 1365) * 0.09 + min(screen.width - 1365, 0) + 172, 130, 214)" height = 52 margin = { -3 0 0 0 } gap = -2
 				text = { name = "CountryName" draw = face as = @text.nation_name width = fill height = 34 fit = shrink least = 16 lines = 1 codes = strip }
 				text = { name = "DateText" draw = face as = @text.label text = "[element:DateText.plain|word:1]  [element:DateText.plain|word:2|before:,] [element:DateText.plain|word:3] [element:DateText.plain|word:4]" width = fill height = 18 fit = shrink least = 11 lines = 1 codes = strip }
 			}
@@ -428,8 +428,9 @@ patch = {
 				use = { template = dense_stocks sign_1 = icon_diplomacy figure_1 = diplomacy_number sign_2 = icon_espionage figure_2 = espionage_number room = "clamp((screen.width - 1365) * 0.01 + 28, 28, 34)" }
 				use = { template = dense_seam }
 				use = { template = dense_stocks sign_1 = icon_dissent figure_1 = dissent_number sign_2 = icon_national_unity figure_2 = national_unity_number room = "clamp((screen.width - 1365) * 0.01 + 40, 40, 46)" }
-				# The alerts' row, where it is wide enough for all there are (alerticon_window).
-				spacer = { name = "alerts" width = fill least_width = 0 height = 40 margin = { 4 10 0 10 } }
+				# The alerts' row, where it is wide enough for all there are (alerticon_window). A canvas of 1365 has not a unit over: a margin
+				# here pushes the bar, and the outliner's key with it, past the screen's edge.
+				spacer = { name = "alerts" width = fill least_width = 0 height = 40 margin = { 4 "clamp((screen.width - 1365) * 0.1, 0, 10)" 0 "clamp((screen.width - 1365) * 0.1, 0, 10)" } }
 			}
 			window = { name = "openhoi_bice_hud" width = 205 height = 48 }
 			row = { style = keys_well height = 48 margin = { 0 0 0 6 } pad = { 5 5 0 5 } gap = 4
@@ -748,7 +749,7 @@ window = {
 	name = "outliner"
 	tilt = with_hud
 	omit = { outliner_top }
-	place = { left = "screen.right - 346" top = 124 width = "346 + @size.edge" }
+	place = { left = "screen.right - 366" top = 124 width = "366 + @size.edge" }
 	enter = { kind = slide from = { 380 0 } time = 0.26 ease = out_cubic fade = { from = 0 to = 1 time = 0.12 } }
 	leave = { kind = slide to = { 380 0 } time = 0.2 ease = in_cubic fade = { from = 1 to = 0 time = 0.12 delay = 0.08 } }
 	column = { style = outliner_drawer width = fill pad = { 7 0 14 10 } gap = 5
@@ -763,7 +764,7 @@ window = {
 			use = { template = section_switch button = outliner_view_bombonthem sign = bombthem }
 			use = { template = section_switch button = outliner_view_ao sign = province }
 		}
-		list = { name = "outliner_list" draw = own width = 328 most_height = "screen.bottom - 400" scroll = glide uneven = yes gap = 2 border = 0
+		list = { name = "outliner_list" draw = own width = 348 most_height = "screen.bottom - 400" scroll = glide uneven = yes gap = 2 border = 0
 			rail = { style = rail thumb = rail_thumb } }
 	}
 }
@@ -771,7 +772,7 @@ window = {
 # A section's name, with the same room over it as under it.
 window = {
 	name = "outliner_header_entry"
-	sample_width = 324
+	sample_width = 344
 	height = 26
 	omit = { outliner_header }
 	row = { width = fill height = fill align = centre gap = 8 pad = { 0 0 0 2 }
@@ -784,7 +785,7 @@ style = { name = "pick_mark" layers = { body = { kind = fill colour = @colour.li
 
 window = {
 	name = "outliner_province_entry"
-	sample_width = 324
+	sample_width = 344
 	height = 23
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
@@ -798,7 +799,7 @@ window = {
 
 window = {
 	name = "outliner_combat_entry"
-	sample_width = 324
+	sample_width = 344
 	height = 23
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
@@ -811,7 +812,7 @@ window = {
 
 window = {
 	name = "outliner_standard_entry"
-	sample_width = 324
+	sample_width = 344
 	height = 23
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
@@ -824,7 +825,7 @@ window = {
 
 window = {
 	name = "outliner_allied_objective_entry"
-	sample_width = 324
+	sample_width = 344
 	height = 23
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
@@ -838,14 +839,14 @@ window = {
 # ten a level) and which ends with the row all the same.
 window = {
 	name = "outliner_unit_entry_bg"
-	sample_width = 324
+	sample_width = 344
 	height = 23
 	button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
 }
 
 window = {
 	name = "outliner_top_unit_entry"
-	row = { width = "318 - fact.level * 10" height = 23 pad = { 0 6 0 7 } gap = 0 align = centre
+	row = { width = "338 - fact.level * 10" height = 23 pad = { 0 6 0 7 } gap = 0 align = centre
 		button = { name = "expand_button" style = unfold width = 13 height = 13 hit = { grow = 4 } }
 		text = { name = "info_text" draw = face style = outliner_figure width = 62 margin = { 0 9 0 8 } hit = none }
 		text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
