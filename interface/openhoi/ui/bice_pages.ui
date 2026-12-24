@@ -265,8 +265,8 @@ window = {
 	style = page
 	facts = { tab = resources help = focus }
 	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
-	enter = { sequence = { drop = { from = top time = 0.34 ease = out_cubic } sweep = { time = 0.45 ease = out_cubic } } }
-	leave = { drop = { to = top time = 0.24 ease = in_cubic } }
+	enter = { sequence = { drop = { from = top as = @motion.come_slow } sweep = { time = 0.45 ease = out_cubic } } }
+	leave = { drop = { to = top as = @motion.go_sheet } }
 	tooltips = aside
 	column = {
 		width = fill  height = fill
@@ -733,8 +733,8 @@ window = {
 	facts = { topic = 1 }
 	place = { centre = yes width = "min(@size.tut_w, screen.right - 60)" height = "min(@size.tut_h, screen.bottom - 130)" keep = { 96 20 20 20 } }
 	veil = { covers = screen dark = @number.veil blur = 14 press = "close" }
-	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 36 time = 0.28 ease = out_cubic } } }
-	leave = { together = { fade = { time = 0.24 ease = in_cubic } rise = { to = 36 time = 0.24 ease = in_cubic } } }
+	enter = { together = { fade = { as = @motion.come_panel } rise = { from = 36 as = @motion.come_panel } } }
+	leave = { together = { fade = { as = @motion.go_sheet } rise = { to = 36 as = @motion.go_sheet } } }
 	tooltips = aside
 	stack = { width = fill  height = fill
 		column = { block = tutorial  width = fill  height = fill  pad = { 16 24 22 24 }  gap = 12

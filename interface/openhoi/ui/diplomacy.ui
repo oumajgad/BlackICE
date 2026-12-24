@@ -252,8 +252,8 @@ window = {
 	name = "country_diplomacy"
 	style = page
 	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = host.top bottom = "screen.bottom + @size.edge" }
-	enter = { sequence = { drop = { from = top time = 0.34 ease = out_cubic } sweep = { time = 0.35 ease = out_cubic } } }
-	leave = { drop = { to = top time = 0.24 ease = in_cubic } }
+	enter = { sequence = { drop = { from = top as = @motion.come_slow } sweep = { time = 0.35 ease = out_cubic } } }
+	leave = { drop = { to = top as = @motion.go_sheet } }
 	tooltips = aside
 	prepare = at_load
 	omit = { bg_mainshadow bg_countryskin bg_diplomacy cgm_diplo_bg }
@@ -335,7 +335,7 @@ window = {
 	name = "openhoi_diplomacy_filters"
 	sample_width = 1500
 	veil = { covers = host dark = @number.veil press = "close" }
-	enter = { together = { fade = { time = 0.2 ease = out_cubic } rise = { from = -16 time = 0.2 ease = out_cubic } } }
+	enter = { together = { fade = { as = @motion.come_quick } rise = { from = -16 as = @motion.come_quick } } }
 	leave = { together = { fade = { time = 0.14 ease = in_cubic } rise = { to = -16 time = 0.14 ease = in_cubic } } }
 	tooltips = aside
 	column = { width = fill  height = fill  pad = { "@size.head + @size.gap + @size.chip + 76" 0 0 "@size.margin + @size.edge + @size.row_pad" }

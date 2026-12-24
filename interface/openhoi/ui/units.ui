@@ -311,8 +311,8 @@ window = {
 	tilt = with_hud
 	place = { left = host.left top = @size.under_tabs width = "@size.un_tab + @size.un_w" }
 	move = { time = 0.26 ease = out_cubic }
-	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = -60 time = 0.24 ease = out_cubic } } }
-	leave = { together = { fade = { time = 0.18 ease = in_cubic } slide = { to = -60 time = 0.18 ease = in_cubic } } }
+	enter = { together = { fade = { as = @motion.come } slide = { from = -60 as = @motion.come } } }
+	leave = { together = { fade = { as = @motion.go_panel } slide = { to = -60 as = @motion.go_panel } } }
 	stack = { width = fill
 		column = { style = side_plate  width = fill  margin = { 0 0 0 @size.un_tab }  pad = { 8 0 8 0 }
 			list = { name = "list" draw = own width = fill most_height = "screen.bottom - @size.under_tabs - 34 - min(fact.pushed, 1) * @size.un_by_log"
@@ -357,7 +357,7 @@ window = {
 	name = "single_unitpanel/select_upgrade_window"
 	tilt = with_hud
 	place = { left = "window:unit_panel.right + 10" top = "beside.top - 70" width = @size.un_list_w keep = { @size.under_tabs 8 @size.un_low 0 } }
-	enter = { together = { fade = { time = 0.16 ease = out_cubic } drop = { from = -10 time = 0.16 ease = out_cubic } } }
+	enter = { together = { fade = { as = @motion.come_flick } drop = { from = -10 as = @motion.come_flick } } }
 	use = { template = upgrade_list title = "OPENHOI_UP_UPGRADE"
 		about = {
 			label = { text = "[fact.brigade]" as = @text.nation colour = @colour.white width = fill fit = ellipsis lines = 1 }
@@ -369,7 +369,7 @@ window = {
 	name = "multi_unitpanel/upgrades_window"
 	tilt = with_hud
 	place = { left = "window:unit_panel.right + 10" top = "beside.top" width = "@size.un_list_w + 40" keep = { @size.under_tabs 8 @size.un_low 0 } }
-	enter = { together = { fade = { time = 0.16 ease = out_cubic } drop = { from = -10 time = 0.16 ease = out_cubic } } }
+	enter = { together = { fade = { as = @motion.come_flick } drop = { from = -10 as = @motion.come_flick } } }
 	use = { template = upgrade_list title = "OPENHOI_UP_UPGRADE_ALL"
 		about = { label = { text = "OPENHOI_UP_UPGRADE_ALL_TIP" as = @text.small width = fill fit = wrap } }
 	}
@@ -392,7 +392,7 @@ window = {
 	name = "single_unitpanel/sup_stance_change_window"
 	tilt = with_hud
 	place = { left = "beside.left - 8" top = "beside.bottom" width = "@size.un_stance_w + 16" keep = { @size.under_tabs 8 @size.un_low 0 } }
-	enter = { together = { fade = { time = 0.16 ease = out_cubic } drop = { from = -10 time = 0.16 ease = out_cubic } } }
+	enter = { together = { fade = { as = @motion.come_flick } drop = { from = -10 as = @motion.come_flick } } }
 	column = { style = panel  width = fill  pad = { 8 8 12 8 }
 		list = { name = "list" draw = own width = fill scroll = none gap = @size.row_gap border = 0 }
 	}
@@ -410,7 +410,7 @@ window = {
 	name = "sup_parent_unit_entry"
 	sample_width = 454
 	height = @size.un_above
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	stack = { width = fill  height = fill  pad = { 0 8 3 8 }  when = { fact = { first = yes } pad = { 0 22 3 8 } }
 		button = { name = "unit" style = unit_above width = fill height = fill }
 		row = { width = fill  height = fill  pad = { 0 8 0 0 }  gap = 8  justify = end  align = centre  hit = none
@@ -423,7 +423,7 @@ window = {
 window = {
 	name = "unitpanel"
 	sample_width = 454
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	# Everything stands where it says, for the head and for the row: the screen says which of the two the window is by the fact `row`.
 	free = { width = fill  height = "@size.un_photo_h + 16"  when = { fact = { row = yes } height = @size.un_row }
 		icon = { name = "unitpanel_bg" draw = face left = 0 top = 0 width = 1 height = 1 }
@@ -479,7 +479,7 @@ window = {
 	name = "sup_unit_status"
 	sample_width = 454
 	omit = { status_bg icon_supplies_small icon_fuel_small bg_weight unitstatus_moving }
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	column = { width = fill
 		use = { template = part_seam }
 		column = { width = fill  pad = { 6 8 7 8 }  gap = @size.un_gap
@@ -527,7 +527,7 @@ window = {
 	name = "sup_current_orders"
 	sample_width = 454
 	omit = { orders_bg }
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	column = { width = fill
 		use = { template = part_seam }
 		column = { width = fill  pad = { 5 8 6 8 }
@@ -553,7 +553,7 @@ window = {
 	name = "sup_objectives"
 	sample_width = 454
 	omit = { obj_bg }
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	column = { width = fill
 		use = { template = part_seam }
 		row = { width = fill  pad = { 5 8 6 8 }  gap = 8  align = centre  when = { density = small gap = 4 }
@@ -593,7 +593,7 @@ window = {
 window = {
 	name = "openhoi_unit_stances"
 	sample_width = 454
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	column = { width = fill  pad = { 0 8 6 8 }
 		place = { name = "openhoi_stances" as = row width = fill gap = 5 item = { width = fill height = @size.un_stance } }
 	}
@@ -627,7 +627,7 @@ window = {
 	name = "sup_power_ratios"
 	sample_width = 454
 	omit = { power_bg }
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	column = { width = fill
 		row = { width = fill  pad = { 0 8 5 8 }  gap = 14
 			use = { template = power_side word = "OPENHOI_UP_POWER_OURS" words = "our_power_text" fact = our_power bar = "our_power_value" hue = @colour.good tip = "OPENHOI_UP_POWER_OURS_TIP" none = "0" }
@@ -639,7 +639,7 @@ window = {
 	name = "sup_desired_assets"
 	sample_width = 454
 	omit = { assets_bg }
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	row = { width = fill  pad = { 0 8 5 8 }
 		text = { name = "desired" text = "[element:desired.text|sentence]" draw = face as = @text.small codes = strip width = fill fit = wrap lines = 3 }
 	}
@@ -651,7 +651,7 @@ window = {
 	name = "sup_buttons_window"
 	sample_width = 454
 	omit = { bg_buttons }
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	column = { width = fill
 		use = { template = part_seam }
 		row = { width = fill  height = "@size.un_key + 13"  pad = { 6 8 7 8 }  gap = 4  justify = between
@@ -694,7 +694,7 @@ window = {
 window = {
 	name = "sup_subunits"
 	sample_width = 454
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	column = { width = fill
 		use = { template = part_seam }
 		# Higher where a large fleet's words take two lines.
@@ -761,7 +761,7 @@ window = {
 window = {
 	name = "sup_children"
 	sample_width = 454
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	column = { width = fill
 		use = { template = part_seam }
 		stack = { width = fill  height = @size.un_head
@@ -819,7 +819,7 @@ window = {
 window = {
 	name = "sup_loaded"
 	sample_width = 454
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	column = { width = fill  when = { fact = { carries = no } shown = no }
 		use = { template = part_seam }
 		stack = { width = fill  height = 38
@@ -852,7 +852,7 @@ window = {
 window = {
 	name = "combat_entry"
 	sample_width = 454
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	column = { width = fill
 		use = { template = part_seam }
 		stack = { width = fill  height = 50  pad = { 3 8 3 8 }
@@ -889,8 +889,8 @@ window = {
 	known_as = "unit_panel"
 	tilt = with_hud
 	place = { left = 0 top = @size.under_tabs width = "@size.un_tab + @size.un_w + clamp((screen.width - 1365) * 0.1, 0, 52)" }     # two keys stand beside each name
-	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = -60 time = 0.24 ease = out_cubic } } }
-	leave = { together = { fade = { time = 0.18 ease = in_cubic } slide = { to = -60 time = 0.18 ease = in_cubic } } }
+	enter = { together = { fade = { as = @motion.come } slide = { from = -60 as = @motion.come } } }
+	leave = { together = { fade = { as = @motion.go_panel } slide = { to = -60 as = @motion.go_panel } } }
 	omit = { multiselect_bg multiselect_bg2 }
 	stack = { width = fill
 		column = { style = side_plate  width = fill  pad = { 8 0 8 0 }
@@ -954,8 +954,8 @@ window = {
 	name = "reorg_window"
 	tilt = with_hud
 	place = { left = "window:unit_panel.right + 10" top = @size.under_tabs width = "2 * @size.un_reorg + 80" keep = { @size.under_tabs @size.beside @size.un_low 0 } }
-	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = -30 time = 0.24 ease = out_cubic } } }
-	leave = { together = { fade = { time = 0.18 ease = in_cubic } slide = { to = -30 time = 0.18 ease = in_cubic } } }
+	enter = { together = { fade = { as = @motion.come } slide = { from = -30 as = @motion.come } } }
+	leave = { together = { fade = { as = @motion.go_panel } slide = { to = -30 as = @motion.go_panel } } }
 	omit = { reorg_bg }
 	column = { style = panel  width = fill  pad = { 12 16 16 16 }  gap = 10
 		row = { style = window_head hit = none width = fill  height = 34  gap = 9  align = centre

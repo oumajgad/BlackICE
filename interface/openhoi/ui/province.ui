@@ -248,8 +248,8 @@ window = {
 	tilt = with_hud
 	prepare = at_load
 	place = { left = "screen.left - 120" top = "@size.under_tabs - 62" bottom = "screen.bottom + 140" width = "@size.pv_w + 120 + 10 + 64 + 330 + 250" }
-	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 90 time = 0.28 ease = out_cubic } } }
-	leave = { together = { fade = { time = 0.2 ease = in_cubic } drop = { to = 90 time = 0.2 ease = in_cubic } } }
+	enter = { together = { fade = { as = @motion.come_panel } rise = { from = 90 as = @motion.come_panel } } }
+	leave = { together = { fade = { as = @motion.go_card } drop = { to = 90 as = @motion.go_card } } }
 	omit = { background overlay2 cooperation_bg strat_ressource }
 	row = { width = fill  height = fill  gap = 10
 		# Compact: a province built full has its buildings in two columns, the plate the wider for it: nothing of a province is scrolled to.
@@ -378,7 +378,7 @@ patch = {
 # tooltip.
 window = {
 	name = "openhoi_province_add_key"
-	enter = { fade = { time = 0.16 ease = out_cubic } }
+	enter = { fade = { as = @motion.come_flick } }
 	stack = { width = 64  height = 64
 		button = { name = "open" style = add_key text = " " tooltip = "OPENHOI_PV_ADD_TIP" off_tooltip = "OPENHOI_PV_ADD_OFF" width = fill height = fill }
 		column = { width = fill  height = fill  pad = { 0 3 7 3 }  justify = end  hit = none
@@ -388,7 +388,7 @@ window = {
 window = {
 	name = "openhoi_province_add"
 	sample_width = 340
-	enter = { together = { fade = { time = 0.2 ease = out_cubic } slide = { from = -40 time = 0.2 ease = out_cubic } } }
+	enter = { together = { fade = { as = @motion.come_quick } slide = { from = -40 as = @motion.come_quick } } }
 	stack = { width = fill  height = "min(620, screen.bottom - @size.under_tabs - @size.un_low - 20)"
 		column = { style = side_card  width = fill  height = fill  pad = 12  gap = 10
 			row = { style = section_head hit = none width = fill  height = 24  pad = { 0 34 0 0 }  align = centre

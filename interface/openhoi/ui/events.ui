@@ -9,9 +9,9 @@
 animation = {
 	name = card_in
 	kind = together
-	fade = { time = 0.26 ease = out_cubic }
-	scale = { from = 0.97 time = 0.26 ease = out_cubic }
-	rise = { from = 22 time = 0.26 ease = out_cubic }
+	fade = { as = @motion.come_card }
+	scale = { from = 0.97 as = @motion.come_card }
+	rise = { from = 22 as = @motion.come_card }
 }
 
 # Shut under a hot light into a glowing line through what was pressed, the line gone as it closes: one movement, begun and ended softly. As
@@ -34,13 +34,13 @@ animation = {
 }
 
 # Opened out of the strip it was as it comes to the top; sunk and darkened before it goes to the back.
-animation = { name = card_raised kind = reveal from = strip time = 0.34 ease = out_cubic colour = @colour.event_fog }
+animation = { name = card_raised kind = reveal from = strip as = @motion.come_slow colour = @colour.event_fog }
 animation = {
 	name = card_back
 	kind = together
 	sound = "sound/openhoi/ev_shuffle.wav"  volume = 0.56
-	slide = { from = { 0 0 } to = { 0 34 } time = 0.16 ease = in_cubic }
-	shade = { to = 0.4 time = 0.16 ease = in_cubic }
+	slide = { from = { 0 0 } to = { 0 34 } as = @motion.go_quick }
+	shade = { to = 0.4 as = @motion.go_quick }
 }
 
 # ---- the looks -----------------------------------------------------------------------------------------------------
