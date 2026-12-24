@@ -41,16 +41,16 @@ template = {
 	stack = { width = fill
 		column = { style = dialog_card  width = fill  pad = { 14 20 22 20 }  gap = @size.ai_gap
 			column = { name = "plate_grip"  width = fill  gap = 0
-				row = { width = fill  height = 38  pad = { 0 44 0 0 }  gap = 10  align = centre
+				row = { width = fill  height = 38  pad = { 0 82 0 0 }  gap = 10  align = centre
 					text = { name = "title" draw = face text = "$words$" as = @text.head width = fill fit = shrink least = 15 lines = 1 }
-					button = { name = "help" style = key_small width = 30 height = 30 }
 				}
 				rule = { style = head_rule sweep = yes height = @size.line }
 			}
 			use = { template = ai_top }
 			block = { name = body }
 		}
-		row = { width = fill  pad = { 11 8 }  justify = end  over = yes
+		row = { width = fill  pad = { 11 8 }  gap = 6  justify = end  over = yes
+			button = { name = "help" style = key_small width = @size.close height = @size.close }
 			button = { name = "close" style = key_close tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close } }
 	}
 }
@@ -145,15 +145,26 @@ window = {
 
 # ---- the leadership's ------------------------------------------------------------------------------------------------
 
+# One of the two amounts between which the leadership goes to something, and what it is counted in.
+template = {
+	name = "ai_limit"
+	params = { box ground unit }
+	row = { width = @size.ai_limit  height = @size.ai_box  gap = 6  align = centre
+		use = { template = ai_figure box = "$box$" ground = "$ground$" wide = @size.ai_limit_box }
+		label = { text = "$unit$" as = @text.prose colour = @colour.caption width = fill fit = shrink least = 12 lines = 1 hit = none }
+	}
+}
+
 template = {
 	name = "ai_between"
-	params = { n }
+	params = { n words sprite unit }
 	stack = { width = fill  height = @size.ai_row  when = { not = { shows = "row_$n$" } shown = no }
 		icon = { name = "row_$n$" style = row_still draw = face width = fill height = fill }
 		row = { width = fill  height = fill  pad = { 0 10 0 12 }  gap = @size.ai_gap_across  align = centre  hit = none
-			text = { name = "name_$n$" sample = "Officers" draw = face as = @text.row width = fill fit = shrink least = 13 lines = 1 hit = none }
-			use = { template = ai_figure box = "lower_$n$" ground = "lower_bg_$n$" wide = @size.ai_wide }
-			use = { template = ai_figure box = "upper_$n$" ground = "upper_bg_$n$" wide = @size.ai_wide }
+			picture = { sprite = "$sprite$" fit = contain width = 24 height = 24 }
+			text = { name = "name_$n$" text = "$words$" draw = face as = @text.row width = fill fit = shrink least = 13 lines = 1 hit = none }
+			use = { template = ai_limit box = "lower_$n$" ground = "lower_bg_$n$" unit = "$unit$" }
+			use = { template = ai_limit box = "upper_$n$" ground = "upper_bg_$n$" unit = "$unit$" }
 		}
 	}
 }
@@ -171,13 +182,13 @@ window = {
 		body = { column = { width = fill  gap = @size.ai_gap
 		row = { width = fill  align = end  pad = { 4 10 0 12 }  gap = @size.ai_gap_across
 			spacer = { }
-			text = { name = "lower_header" sample = "Lower" draw = face as = @text.kicker width = @size.ai_wide fit = wrap lines = 2 }
-			text = { name = "upper_header" sample = "Upper" draw = face as = @text.kicker width = @size.ai_wide fit = wrap lines = 2 }
+			text = { name = "lower_header" sample = "Lower" draw = face as = @text.kicker width = @size.ai_limit fit = wrap lines = 2 }
+			text = { name = "upper_header" sample = "Upper" draw = face as = @text.kicker width = @size.ai_limit fit = wrap lines = 2 }
 		}
 		column = { width = fill  gap = @size.row_gap
-			use = { template = ai_between n = 1 }
-			use = { template = ai_between n = 2 }
-			use = { template = ai_between n = 3 }
+			use = { template = ai_between n = 1 words = "OPENHOI_AI_OFFICERS" sprite = "GFX_icon_leadership" unit = "%" }
+			use = { template = ai_between n = 2 words = "OPENHOI_AI_SPIES" sprite = "GFX_icon_espionage" unit = "OPENHOI_AI_UNIT_SPIES" }
+			use = { template = ai_between n = 3 words = "OPENHOI_AI_DIPLOMACY" sprite = "GFX_icon_diplomacy" unit = "OPENHOI_AI_UNIT_POINTS" }
 		}
 		row = { width = fill  height = @size.ai_box  pad = { 0 12 }  gap = 12  align = centre
 			checkbox = { name = "buffer" style = switch width = 42 height = 18 hit = { grow = 7 } }
