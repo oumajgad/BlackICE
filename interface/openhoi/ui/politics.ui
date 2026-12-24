@@ -93,7 +93,7 @@ template = {
 	params = { party }
 	stack = { width = fill  least_height = "@size.row_party + 4"
 		grid = {
-			columns = parties  width = fill  pad = { 5 @size.row_pad }  gap = 8  hit = none
+			columns = parties  width = fill  pad = { 4 @size.row_pad }  gap = 8  hit = none
 			label = { col = party text = "[fact.party_$party$]" as = @text.nation leading = 18 width = fill fit = wrap margin = { 0 0 0 12 } opacity = 0 hit = none }
 		}
 		grid = {
@@ -109,7 +109,7 @@ template = {
 	column = {
 		style = tile  width = fill  height = @size.warfare  pad = { 8 8 }
 		row = { width = fill  height = fill  gap = 4  align = centre
-			icon = { name = "$sign$" draw = own fit = contain width = 36 height = 36 when = { density = compact width = 26 height = 26 } }
+			icon = { name = "$sign$" draw = own fit = contain width = 31 height = 36 when = { density = compact width = 26 height = 26 } }
 			text = { name = "$figure$" draw = face as = @text.warfare width = fill align = right codes = theme fit = shrink least = 12 lines = 1 }
 		}
 		label = { text = "$title$" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
@@ -272,12 +272,12 @@ window = {
 									}
 								}
 							}
-							spacer = { height = 8 }
+							spacer = { height = 6 }
 							column = { block = party_heads  width = fill
 								use = { template = party_heads popularity = "OPENHOI_POL_POPULARITY" organisation = "OPENHOI_POL_ORGANISATION" side = left }
 							}
 							spacer = { height = 4 }
-							scroll = { width = fill  height = fill
+							scroll = { width = fill  height = fill  rail = { style = rail thumb = rail_thumb }
 								stack = { width = fill
 									list = { name = "political_legend" draw = own width = fill scroll = none uneven = yes gap = @size.row_gap border = 0 }
 									window = { name = "org_chart" width = fill over = yes }
@@ -507,7 +507,7 @@ window = {
 	sample_width = 396
 	stack = { style = party_line  width = fill  least_height = "@size.row_party + 4"  valign = centre
 	grid = {
-		columns = parties  width = fill  align = centre  pad = { 5 @size.row_pad }  gap = 8
+		columns = parties  width = fill  align = centre  pad = { 4 @size.row_pad }  gap = 8
 		row = { col = party  width = fill  align = centre
 			use = { template = party_name } }
 		row = { block = popularity  col = popularity  width = fill  gap = 6  align = centre
