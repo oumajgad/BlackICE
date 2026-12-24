@@ -56,13 +56,6 @@ style = {
 	transition = { approach = 11 }
 }
 style = {
-	name = "menu_caption"
-	text = { as = @text.kicker spacing = 2 align = centre valign = centre fit = shrink least = 12 lines = 1 }
-	hover = { text = { colour = @colour.rest } }
-	focus = { text = { colour = @colour.rest } }
-	transition = { approach = 11 }
-}
-style = {
 	name = "menu_sign"
 	layers = { sign = { kind = fill material = bi_menu_sign which = 0 colour = @colour.gleam } }
 	hover = { opacity = 1 }
@@ -99,13 +92,12 @@ template = {
 
 template = {
 	name = "menu_key"
-	params = { key sign note }
+	params = { key sign }
 	use = { template = menu_section plate = "$key$_plate" wide = "min(@size.menu_key, (screen.right - 2 * (@size.menu_side + 20) - 5 * @size.menu_gap) / 4)" says = {
 		button = { name = "$key$_button" style = menu_press text = "" width = fill height = fill }
-		column = { width = fill  height = fill  pad = { "@size.menu_bar * 0.27" 14 "@size.menu_bar * 0.08" 14 }  align = centre  hit = none
+		column = { width = fill  height = fill  pad = { "@size.menu_bar * 0.27" 14 "@size.menu_bar * 0.08" 14 }  align = centre  justify = centre  gap = "@size.menu_bar * 0.06"  hit = none
 			rule = { style = $sign$ states_of = "$key$_plate" width = 130 height = "@size.menu_bar * 0.225" hit = none }
-			label = { text = "[element:$key$_button.plain]" style = menu_name states_of = "$key$_plate" width = fill height = fill hit = none }
-			label = { text = "$note$" style = menu_caption states_of = "$key$_plate" width = fill height = 20 hit = none when = { screen_narrower = 1500 shown = no } }
+			label = { text = "[element:$key$_button.plain]" style = menu_name states_of = "$key$_plate" width = fill hit = none }
 		}
 	} }
 }
@@ -158,13 +150,13 @@ window = {
 					stack = { width = @size.menu_side  height = fill
 						use = { template = menu_section plate = "continue_plate" wide = fill when = { fact = { continuable = yes } } says = { window = { name = "openhoi_menu_continue" width = fill height = fill } } } }
 					stack = { width = fill  least_width = @size.menu_gap  height = fill  align = centre  use = { template = menu_gap } }
-					use = { template = menu_key key = single_player sign = menu_sign note = "OPENHOI_MENU_NOTE_SP" }
+					use = { template = menu_key key = single_player sign = menu_sign }
 					use = { template = menu_gap }
-					use = { template = menu_key key = multi_player sign = menu_sign_stack note = "OPENHOI_MENU_NOTE_MP" }
+					use = { template = menu_key key = multi_player sign = menu_sign_stack }
 					use = { template = menu_gap }
-					use = { template = menu_key key = settings sign = menu_sign_gear note = "OPENHOI_MENU_NOTE_OPTIONS" }
+					use = { template = menu_key key = settings sign = menu_sign_gear }
 					use = { template = menu_gap }
-					use = { template = menu_key key = exit sign = menu_sign_flag note = "OPENHOI_MENU_NOTE_EXIT" }
+					use = { template = menu_key key = exit sign = menu_sign_flag }
 					stack = { width = fill  least_width = @size.menu_gap  height = fill  align = centre  use = { template = menu_gap } }
 					use = { template = menu_section plate = "credits_plate" wide = @size.menu_side says = { window = { name = "openhoi_menu_credits" width = fill height = fill } } }
 				}
