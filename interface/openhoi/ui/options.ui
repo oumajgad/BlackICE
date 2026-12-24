@@ -206,7 +206,7 @@ template = {
 	params = { row label }
 	stack = { width = fill  height = @size.fe_row  when = { not = { shows = "$label$" } shown = no }
 		row = { name = "strip_$row$"  style = row_card  width = fill  height = fill  pad = { 0 @size.fe_pad }  gap = 14  align = centre
-			block = { name = words  text = { name = "$label$" draw = face style = option_words states_of = "strip_$row$" width = fill hit = none } }
+			block = { name = words  text = { name = "$label$" text = "[element:$label$.plain|sentence]" draw = face style = option_words states_of = "strip_$row$" width = fill hit = none } }
 			block = { name = set }
 		}
 		block = { name = over }
@@ -261,7 +261,7 @@ template = {
 	name = "option_slider"
 	params = { key label }
 	use = { template = option_row row = "$key$" label = "$label$"
-		words = { block = { name = words  text = { name = "$label$" draw = face style = option_words states_of = "strip_$key$" width = fill hit = none } } }
+		words = { block = { name = words  text = { name = "$label$" text = "[element:$label$.plain|sentence]" draw = face style = option_words states_of = "strip_$key$" width = fill hit = none } } }
 		set = {
 			use = { template = option_slide key = "$key$" }
 			block = { name = figure  label = { text = "[element:$key$_slider.value|percent]" sample = "100%" style = option_figure width = @size.fe_figure hit = none } }
@@ -275,7 +275,7 @@ template = {
 	params = { box label }
 	stack = { width = fill  height = @size.fe_row
 		row = { name = "strip_$box$"  style = row_card  width = fill  height = fill  pad = { 0 @size.fe_pad }  gap = 14  align = centre
-			text = { name = "$label$" draw = face style = option_words states_of = "strip_$box$" width = fill hit = none }
+			text = { name = "$label$" text = "[element:$label$.plain|sentence]" draw = face style = option_words states_of = "strip_$box$" width = fill hit = none }
 			rule = { style = option_box states_of = "$box$" width = 20 height = 20 hit = none }
 		}
 		block = { name = press  checkbox = { name = "$box$" style = option_press width = fill height = fill over = yes } }
@@ -338,7 +338,7 @@ window = {
 # A tab's rows, scrolled where the screen is too low for them all. A tab of a few rows takes half of compact's width.
 template = {
 	name = "option_rows"
-	scroll = { width = fill  height = fill  wheel = 72  pad = { 0 12 0 0 }  rail = { style = rail thumb = rail_thumb width = 5 gap = 0 }  block = { name = rows } }
+	scroll = { width = fill  height = fill  wheel = 72  rail = { style = rail thumb = rail_thumb }  block = { name = rows } }
 }
 template = {
 	name = "option_few"
