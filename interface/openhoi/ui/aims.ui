@@ -40,22 +40,17 @@ style = {
 style = { name = "side_tally_own" parent = "side_tally" layers = { body = { colour = @colour.side_tally_own } edge = { colour = @colour.gleam_strong } } }
 style = { name = "win_mark" layers = { body = { kind = fill colour = @colour.white } } }
 
-# A condition: hollow until it is met, then green at its side.
+# A condition, a card: plain until it is met, then green at its side.
 style = {
 	name = "aim_row"
-	shape = { cut = { lower_right = 6 } }
-	layers = {
-		body = { kind = fill colour = @colour.plate_row }
-		edge = { kind = line side = all width = 1 colour = @colour.gleam_top }
-		mark = { kind = bar side = left width = 3 inset = 0 ends = 5 colour = @colour.gleam_edge }
-	}
-	when = { frame = 2 body = { colour = @colour.aim_row_met } mark = { colour = @colour.good } }
-	hover = { edge = { colour = @colour.gleam_lift } }
-	transition = @motion.state
+	parent = "row_still"
+	layers = { mark = { colour = @colour.gleam_edge } }
+	when = { frame = 2 body = { colour = "mix(@colour.row, @colour.good, 0.1)" } mark = { colour = @colour.good } }
+	hover = { top = { colour = @colour.gleam_edge } }
 }
 style = {
 	name = "aim_name"
-	text = { as = @text.nation codes = strip fit = shrink least = 12 lines = 1 }
+	text = { as = @text.row colour = @colour.rest codes = strip fit = shrink least = 13 lines = 1 }
 	when = { of = "vc_entry_bg" frame = 2 text = { colour = @colour.white } }
 }
 style = {
@@ -143,8 +138,8 @@ template = {
 			rule = { style = title_mark layers = { body = { colour = $hue$ } } width = fill height = 3 }
 			column = { width = fill  height = fill  pad = { 6 14 12 14 }  gap = 4
 				row = { width = fill  height = fill  gap = 10  align = centre
-					text = { name = "$word$" draw = face as = @text.head colour = "mix($hue$, @colour.white, 0.4)" codes = strip width = fill fit = shrink least = 10 lines = 1 hit = none }
-					text = { name = "$met$" sample = "15 / 15" draw = face as = @text.figure size = @number.aim_figure align = right codes = strip width = @size.aim_met fit = shrink least = 12 lines = 1 hit = none }
+					text = { name = "$word$" draw = face as = @text.head size = @number.aim_name spacing = 1 colour = "mix($hue$, @colour.white, 0.4)" codes = strip lines = 1 hit = none }
+					text = { name = "$met$" sample = "15 / 15" draw = face as = @text.figure size = @number.aim_figure align = right codes = strip width = fill fit = shrink least = 12 lines = 1 hit = none }
 				}
 				stack = { width = fill  height = 14
 					icon = { name = "$bar$" as = meter form = blocks count = 15 gap = 3 width = fill height = 8 margin = { 6 0 0 0 } colours = { $hue$ @colour.hairline } hit = none }
@@ -158,7 +153,8 @@ template = {
 
 window = {
 	name = "vc_window"
-	place = { left = "(screen.right - min(@size.aim_w, screen.right - 40)) / 2" top = @size.under_tabs width = "min(@size.aim_w, screen.right - 40)" keep = { @size.under_tabs 20 24 20 } }
+	# In the middle under the tabs, and in a small window clear of the map modes and the small map.
+	place = { left = "max(12, min((screen.right - @size.aim_w) / 2, minimap.left - 12 - @size.aim_w))" top = "@size.under_tabs + 4" width = @size.aim_w keep = { @size.under_tabs 12 24 12 } }
 	enter = desk_hung  leave = desk_drawn_up
 	facts = { vc_faction = axis vc_to_win = 12 }
 	omit = { vc_bg vc_bg_allies vc_bg_axis vc_bg_com }
@@ -166,9 +162,11 @@ window = {
 		use = { template = desk_head
 			title = { text = { name = "vc_label" draw = face as = @text.head size = @number.desk_title codes = strip width = fill fit = shrink least = 14 lines = 1 hit = none } }
 			keys = {
-				label = { text = "OPENHOI_AIM_TO_WIN" as = @text.kicker lines = 1 hit = none }
-				label = { text = "[fact.vc_to_win]" as = @text.figure lines = 1 margin = { 0 14 0 0 } hit = none }
-				button = { name = "close_button" style = key_close text = "" width = 36 height = 34 }
+				row = { gap = 9  align = centre  margin = { 0 14 0 0 }  tooltip = "OPENHOI_AIM_TO_WIN_TIP"
+					label = { text = "OPENHOI_AIM_TO_WIN" as = @text.kicker lines = 1 hit = none }
+					label = { text = "[fact.vc_to_win]" as = @text.figure lines = 1 hit = none }
+				}
+				use = { template = desk_close of = "close_button" }
 			}
 		}
 		row = { width = fill  gap = 10
@@ -176,12 +174,12 @@ window = {
 			use = { template = side_tally side = axis word = "vc_axis_text" met = "vc_axis_progress_text" bar = "vc_axis_progress" hue = @colour.faction_2 }
 			use = { template = side_tally side = comintern word = "vc_com_text" met = "vc_comintern_progress_text" bar = "vc_comintern_progress" hue = @colour.faction_1 }
 		}
-		stack = { style = desk_well  width = fill  pad = { 8 2 6 8 }  when = { shows = "vc_list" }
-			list = { name = "vc_list" draw = own width = fill most_height = "screen.bottom - @size.under_tabs - @size.desk_head - @size.aim_side - 80"
-				scroll = glide uneven = yes rail = { style = rail thumb = rail_thumb width = 6 gap = 6 } }
+		stack = { style = desk_well  width = fill  pad = 6  when = { shows = "vc_list" }
+			list = { name = "vc_list" draw = own width = fill most_height = "screen.bottom - @size.under_tabs - @size.desk_head - @size.aim_side - 84"
+				scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 6 } }
 		}
 		stack = { style = desk_well  width = fill  height = 96  when = { not = { shows = "vc_list" } }
-			text = { name = "vc_nofaction_label" draw = face as = @text.row colour = @colour.rest codes = strip align = centre valign = centre width = fill height = fill fit = shrink least = 12 lines = 1 hit = none }
+			text = { name = "vc_nofaction_label" draw = face as = @text.body colour = @colour.rest codes = strip align = centre valign = centre width = fill height = fill fit = shrink least = 12 lines = 1 hit = none }
 		}
 	}
 }
@@ -189,7 +187,7 @@ window = {
 	name = "vc_entry"
 	sample_width = 700
 	height = @size.row_aim
-	stack = { width = fill  height = fill  pad = { 0 0 3 0 }
+	stack = { width = fill  height = fill
 		icon = { name = "vc_entry_bg" style = aim_row width = fill height = fill }
 		row = { width = fill  height = fill  pad = { 0 12 0 16 }  gap = 12  align = centre
 			stack = { width = 20  height = 20  hit = none
@@ -197,7 +195,7 @@ window = {
 				picture = { file = "gfx/openhoi/signs/tick_box.png" fit = none tint = @colour.good width = 20 height = 20 hit = none when = { of = "vc_entry_bg" frame = 2 } }
 			}
 			text = { name = "vc_name" draw = face style = aim_name width = fill hit = none }
-			label = { text = "[fact.met_on]" as = @text.small_figure colour = @colour.good lines = 1 hit = none when = { of = "vc_entry_bg" frame = 2 } }
+			label = { text = "[fact.met_on]" as = @text.nation colour = @colour.good lines = 1 hit = none when = { of = "vc_entry_bg" frame = 2 } }
 			icon = { name = "vc_info" style = aim_about width = 22 height = 22 over = yes }
 		}
 	}
