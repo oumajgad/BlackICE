@@ -216,11 +216,12 @@ theme = {
 	# The builders: the figures' signs of the original's are black, so their heads are a strip of enamel; a choice laid over a part is canvas.
 	style = { name = "stat_head" parent = "stat_head" layers = { plate = { kind = fill material = mil_steel colour = @colour.khaki_off lip = 0 fall = 0.2 } } }
 	style = { name = "choice_plate" parent = "choice_plate" layers = { body = { material = mil_canvas colour = @colour.canvas } top = { colour = @colour.head_paint width = 3 } } }
-	# A law, a minister to choose: cards of steel, a khaki key on each. What the arms are told: on steel, the original's signs being dark.
+	# A law, a minister to choose: cards of steel, a khaki key on each. What the arms are told: a slip of paper, the original's signs being dark.
 	style = { name = "choice_card" parent = "choice_card" layers = { body = { material = mil_steel tooth = 0.7 uneven = 0.6 lip = 1.2 } } }
 	style = { name = "key_choice" parent = "key_choice" layers = { body = { colour = @colour.key } } hover = { body = { colour = @colour.key_hover } } }
 	style = { name = "front_card" parent = "front_card" layers = { body = { material = mil_steel tooth = 0.7 uneven = 0.6 lip = 1.2 } } }
-	style = { name = "stance_ground" parent = "stance_ground" layers = { body = { material = mil_steel colour = @colour.iron_block tooth = 0.7 uneven = 0.6 lip = 1.2 } top = { kind = none } } }
+	style = { name = "stance_ground" parent = "stance_ground" ground = paper layers = { body = { material = mil_paper colour = @colour.event } top = { kind = none } } }
+	style = { name = "set_key" parent = "set_key" ground = none }
 	style = { name = "int_ring_ground" parent = "int_ring_ground" layers = { body = { kind = none } } }
 	# A box to tick, empty: seen on a row's steel.
 	style = { name = "mission_tick" parent = "mission_tick" layers = { edge = { colour = "alpha(@colour.caption, 0.55)" } } checked = { sign = { tint = @colour.ink } } }
@@ -281,10 +282,13 @@ theme = {
 		when = { data = "bad" glow = { colour = "alpha(@colour.battle_bad, 0.5)" } light = { colour = @colour.battle_bad } }
 	}
 	style = { name = "desk_well" parent = "desk_well" ground = none layers = { body = { material = mil_canvas colour = @colour.well } } }
-	# A page of the statistics in a small window, a channel of the chat: chips, so the chosen one is yellow and its words, a text of their own, ink.
+	# A page of the statistics in a small window: a chip, so the chosen one is yellow and its words, a text of their own, ink. A channel of the chat has its name coloured by the
+	# original's escapes, yellow for the current one: that one is of dark brass, with a yellow foot.
 	style = { name = "page_chip" parent = "page_chip" when = { fact = { chosen = yes } body = { colour = @colour.yellow } foot = { colour = @colour.foot } } }
 	style = { name = "page_chip_words" parent = "page_chip_words" chosen = { text = { colour = @colour.ink } } when = { fact = { chosen = yes } text = { colour = @colour.ink } } }
-	style = { name = "channel_words" parent = "channel_words" chosen = { text = { colour = @colour.ink } } }
+	style = { name = "channel_key" parent = "channel_key" chosen = { body = { colour = @colour.key_lit } foot = { width = 2 colour = @colour.lit } text = { colour = @colour.white } } }
+	# A message's switch, off: its knob quiet, so that a column of them is told from those that are on at a glance.
+	style = { name = "message_switch" parent = "message_switch" checked = { edge = { colour = "alpha(@colour.dim, 0.5)" } knob = { colour = @colour.off } } }
 	style = { name = "under_strip" parent = "under_strip" layers = { body = { material = mil_steel lip = 2.4 } top = { kind = none } } }
 	# An election's report: the cabinet on sheets of the same paper, a post's name in a brown ink, since red among good and bad figures would be one.
 	ground = {
