@@ -17,13 +17,16 @@ style = {
 	text = { as = @text.kicker spacing = 0 lines = 1 }
 	layers = {
 		body = { kind = fill colour = @colour.shade_key }
-		way  = { kind = picture file = "gfx/openhoi/signs/sort_up.png" fit = none at = { 1 0.5 } tint = @colour.clear }
-		back = { kind = picture file = "gfx/openhoi/signs/sort_down.png" fit = none at = { 1 0.5 } tint = @colour.clear }
 		foot = { kind = line side = bottom width = @size.line colour = "alpha(@colour.lit, 0.6)" }
 	}
 	hover = { body = { colour = @colour.key_hover } text = { colour = @colour.white } }
-	chosen = { way = { tint = @colour.lit } text = { colour = @colour.white } }
-	when = { state = chosen  fact = { sort_reversed = yes }  way = { kind = none }  back = { tint = @colour.lit } }
+	chosen = { text = { colour = @colour.white } }
+}
+# Which way it is sorted, right behind the words of the head it is sorted by.
+style = {
+	name = "table_way"
+	layers = { way = { kind = picture file = "gfx/openhoi/signs/sort_up.png" fit = none tint = @colour.lit } }
+	when = { fact = { sort_reversed = yes }  way = { file = "gfx/openhoi/signs/sort_down.png" } }
 }
 style = {
 	name = "table_row"
@@ -115,10 +118,10 @@ template = {
 	stack = { width = fill  height = fill  pad = @size.row_pad
 		table = { name = "openhoi_ledger_table" width = fill height = fill when = { fact = { page_kind = pies } shown = no }
 			row = @size.led_row  gap = @size.led_row_gap  head = 32  cell_pad = @size.led_cell  after = 14
-			across = yes  most_names = 330  most_words = 260  most_figures = 130  least_words = 110
-			head_style = table_head  row_style = table_row  press_style = table_row_press
+			across = yes  most_names = 330  most_words = 260  most_figures = 130  least_words = 110  justify = between
+			head_style = table_head  sort_style = table_way  row_style = table_row  press_style = table_row_press
 			names = table_names  words = table_words  figures = table_figures
-			rail = { style = rail thumb = rail_thumb width = 6 gap = 8 }
+			rail = { style = rail thumb = rail_thumb }
 			enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = 16 time = 0.24 ease = out_cubic } } }
 		}
 		place = { name = "openhoi_ledger_pies" as = grid columns = 2 rows = { fill fill } gap = 10 width = fill height = fill item = { width = fill height = fill } when = { fact = { page_kind = table } shown = no } }
@@ -142,7 +145,7 @@ window = {
 			}
 			row = { width = fill  height = fill  gap = @size.gap  align = stretch
 				column = { style = section  width = @size.led_index  height = fill
-					scroll = { width = fill  height = fill  pad = { 6 12 6 8 }  rail = { style = rail thumb = rail_thumb width = 4 gap = 2 }
+					scroll = { width = fill  height = fill  pad = { 6 8 }  rail = { style = rail thumb = rail_thumb }
 						place = { name = "openhoi_ledger_pages" as = column width = fill gap = 2 item = { width = fill } } }
 					place = { name = "openhoi_ledger_tabs" as = row when = { density = compact } }
 				}
@@ -238,7 +241,7 @@ window = {
 				label = { text = "[fact.pointed]" as = @text.figure width = fill height = fill align = centre valign = centre hit = none }
 				label = { text = "OPENHOI_LED_NO_DATA" as = @text.body colour = @colour.dim width = fill height = fill align = centre valign = centre hit = none when = { not = { fact = { slices = 0 } } shown = no } }
 			}
-			list = { name = "legend" draw = own width = fill height = fill gap = 2 border = 0 scroll = glide rail = { style = rail thumb = rail_thumb width = 4 gap = 5 } }
+			list = { name = "legend" draw = own width = fill height = fill gap = 2 border = 0 scroll = glide rail = { style = rail thumb = rail_thumb } }
 		}
 	}
 }
@@ -306,7 +309,7 @@ template = {
 		use = { template = section height = fill title = "OPENHOI_SWM_ENEMIES"
 			body = { column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
 				stack = { width = fill  height = fill
-					list = { name = "listbox_countries" draw = own width = fill height = fill gap = @size.row_gap border = 0 scroll = glide rail = { style = rail thumb = rail_thumb width = 5 gap = 5 } }
+					list = { name = "listbox_countries" draw = own width = fill height = fill gap = @size.row_gap border = 0 scroll = glide rail = { style = rail thumb = rail_thumb } }
 					label = { text = "OPENHOI_SWM_NO_WARS" as = @text.body colour = @colour.dim width = fill margin = 4 lines = 2 fit = wrap hit = none when = { of = "listbox_countries" rows_over = 0 shown = no } }
 				}
 				row = { width = fill  gap = 6

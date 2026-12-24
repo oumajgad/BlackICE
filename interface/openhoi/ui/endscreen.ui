@@ -88,7 +88,7 @@ template = {
 			}
 			text = { name = "$side$_vc" draw = face as = @text.label colour = @colour.rest codes = strip width = fill height = 38 margin = { 0 6 } valign = centre fit = shrink least = 12 lines = 1 hit = none }
 			stack = { style = desk_well  width = fill  height = fill  pad = @size.row_pad
-				list = { name = "$side$_goals" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } } }
+				list = { name = "$side$_goals" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } } }
 			row = { width = fill  height = @size.end_points  align = centre  pad = { 0 6 }  gap = 12
 				label = { text = "OPENHOI_END_POINTS" as = @text.label spacing = 1.5 colour = @colour.caption width = fill fit = shrink least = 12 lines = 1 }
 				label = { text = "[fact.$side$_points]" sample = "1234" as = @text.title size = @number.end_points spacing = 2 colour = @colour.rest align = right lines = 1
@@ -150,15 +150,15 @@ window = {
 window = {
 	name = "end_vc_entry"
 	sample_width = 480
-	height = @size.fe_opt
-	stack = { width = fill  height = fill
+	# As high as the condition is long.
+	stack = { width = fill  least_height = @size.fe_opt
 		icon = { name = "background" style = end_row width = fill height = fill }
-		row = { width = fill  height = fill  pad = { 0 @size.row_pad }  gap = 9  align = centre
+		row = { width = fill  least_height = @size.fe_opt  pad = { 4 @size.row_pad }  gap = 9  align = centre
 			stack = { width = 20  height = 20  hit = none
 				picture = { file = "gfx/openhoi/signs/box.png" fit = none tint = @colour.off width = 20 height = 20 hit = none }
 				picture = { file = "gfx/openhoi/signs/tick_box.png" fit = none tint = @colour.good width = 20 height = 20 hit = none when = { of = "background" frame = 2 } }
 			}
-			text = { name = "name" draw = face style = end_condition width = fill }
+			text = { name = "name" draw = face style = end_condition width = fill fit = wrap lines = 3 }
 			text = { name = "date" draw = face as = @text.small colour = @colour.good codes = strip lines = 1 }
 		}
 	}

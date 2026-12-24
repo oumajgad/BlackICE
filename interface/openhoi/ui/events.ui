@@ -14,28 +14,23 @@ animation = {
 	rise = { from = 22 time = 0.26 ease = out_cubic }
 }
 
-# Thrown at the player for a moment under a hot light, then shut into a glowing line through what was pressed.
+# Shut under a hot light into a glowing line through what was pressed, the line gone as it closes: one movement, begun and ended softly. As
+# three one after another - thrown forward, stopped, shut from standing, the line held - it was seen as stuttering.
 animation = {
 	name = event_out
 	kind = together
 	sound = "sound/openhoi/ev_seal.wav"  volume = 0.7
-	flash = { colour = @colour.order_flash time = 0.27 ease = in_quad }
-	sequence = {
-		scale = { from = 1 to = 1.035 time = 0.07 ease = out_quad }
-		shut = { about = chosen time = 0.2 ease = in_cubic width = 3 colour = @colour.order_shut glow = 16 light = "alpha(@colour.lit, 0.22)" }
-		fade = { time = 0.16 ease = out_quad }
-	}
+	flash = { colour = @colour.order_flash time = 0.3 ease = in_out_sine }
+	shut = { about = chosen time = 0.3 ease = in_out_cubic width = 3 colour = @colour.order_shut glow = 16 light = "alpha(@colour.lit, 0.22)" }
+	fade = { delay = 0.22 time = 0.16 ease = in_out_sine }
 }
 animation = {
 	name = popup_out
 	kind = together
 	sound = "sound/openhoi/ev_seal.wav"  volume = 0.7
-	flash = { colour = @colour.order_flash time = 0.27 ease = in_quad }
-	sequence = {
-		scale = { from = 1 to = 1.035 time = 0.07 ease = out_quad }
-		shut = { about = keys time = 0.2 ease = in_cubic width = 3 colour = @colour.order_shut glow = 16 light = "alpha(@colour.lit, 0.22)" }
-		fade = { time = 0.16 ease = out_quad }
-	}
+	flash = { colour = @colour.order_flash time = 0.3 ease = in_out_sine }
+	shut = { about = keys time = 0.3 ease = in_out_cubic width = 3 colour = @colour.order_shut glow = 16 light = "alpha(@colour.lit, 0.22)" }
+	fade = { delay = 0.22 time = 0.16 ease = in_out_sine }
 }
 
 # Opened out of the strip it was as it comes to the top; sunk and darkened before it goes to the back.
@@ -200,7 +195,6 @@ template = {
 		when = { fact = { deck_place = under } }
 		key = { name = "to_front" style = event_strip width = fill height = fill tooltip = "BI_EV_FRONT" press = { sound = "click" deck = front } }
 		row = { width = fill  height = @size.strip  pad = { 0 @size.event_pad }  gap = 9  align = centre
-			rule = { style = strip_mark width = 3 height = 14 }
 			label = { text = "$kind$" as = @text.strip_kind colour = "mix(@colour.lit, @colour.white, 0.45)" fit = overflow }
 			label = { text = "[element:$title$.plain]" as = @text.strip_title width = fill fit = ellipsis }
 		}
@@ -212,7 +206,6 @@ template = {
 	name = "card_head"
 	params = { kind }
 	row = { width = fill  height = @size.event_head  align = centre  gap = 9
-		rule = { style = title_mark width = 3 height = 16 }
 		label = { text = "$kind$" as = @text.event_kind width = fill }
 		# Out of the pile, to stand beside it by itself; once there, back on top of it.
 		key = { name = "take_out" style = deck_out width = 34 height = 28 tooltip = "BI_EV_OUT" press = { deck = out }
@@ -492,7 +485,7 @@ window = {
 			row = { width = fill gap = 14 align = stretch clip = yes least_height = 300
 				spacer = { width = 0 height = @size.election_list margin = { 0 -14 0 0 } }
 				column = { style = event_well width = @size.election_side pad = 12 align = centre
-					icon = { name = "result_chart" as = ring style = pie_ring width = @size.election_ring height = @size.election_ring }
+					icon = { name = "result_chart" as = ring style = pie_ring lift = @colour.unseen width = @size.election_ring height = @size.election_ring }
 					spacer = { height = 14 }
 					text = { name = "Description" draw = face hit = none width = fill as = @text.event_title align = centre fit = shrink least = 14 step = 2 lines = 2 codes = strip }
 					label = { text = "ELECTIONRESULTS_2" width = fill as = @text.event_line align = centre fit = shrink }
