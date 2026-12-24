@@ -92,7 +92,7 @@ template = {
 	name = "party_bar"
 	params = { bar }
 	grid = {
-		columns = parties  rows = { fill }  width = fill  height = @size.row_party  align = centre  pad = { 0 @size.row_pad }  gap = 8
+		columns = parties  rows = { fill }  width = fill  height = "@size.row_party + 4"  align = centre  pad = { 0 @size.row_pad }  gap = 8
 		icon = { name = "$bar$" col = organisation draw = face width = fill height = fill margin = { 4 0 } }
 	}
 }
@@ -102,8 +102,8 @@ template = {
 	params = { sign figure title }
 	column = {
 		style = tile  width = fill  height = @size.warfare  pad = { 8 8 }
-		row = { width = fill  height = fill  gap = 6  align = centre
-			icon = { name = "$sign$" draw = own fit = contain width = @size.warfare_sign height = @size.warfare_sign }
+		row = { width = fill  height = fill  gap = 4  align = centre
+			icon = { name = "$sign$" draw = own fit = contain width = 36 height = 36 when = { density = compact width = 26 height = 26 } }
 			text = { name = "$figure$" draw = face as = @text.warfare width = fill align = right codes = theme fit = shrink least = 12 lines = 1 }
 		}
 		label = { text = "$title$" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
@@ -122,7 +122,8 @@ template = {
 				block = { name = above }
 				text = { name = "$title$" draw = face as = @text.title width = fill margin = { 0 30 0 0 } fit = shrink least = 18 lines = 1 }
 				block = { name = note }
-				scroll = { width = fill  most_height = "screen.bottom - @size.page_top - @size.choice_foot - 250"  margin = { 12 0 16 0 }  rail = { style = rail thumb = rail_thumb width = 6 gap = 4 }
+				# Its rail in the plate's margin, clear of the cards, which stand as far from the right as from the left.
+				scroll = { width = fill  most_height = "screen.bottom - @size.page_top - @size.choice_foot - 250"  margin = { 12 -10 16 0 }  rail = { style = rail thumb = rail_thumb width = 6 }
 					list = { name = "$list$" draw = own width = fill margin = { 0 10 0 0 } scroll = none gap = 6 border = 0 }
 				}
 				row = { width = fill  justify = centre
@@ -222,8 +223,8 @@ window = {
 				window = { name = "openhoi_bice_buildings" width = fill height = "@size.head + @size.line + @size.row_pad * 2 + @size.row_status * 7 + @size.row_gap * 6" }
 				use = { template = section title = "OPENHOI_POL_OCCUPATION" height = "@size.head + @size.line + @size.row_pad * 2 + @size.row_policy * 2 - 3"
 					head_more = {
-						button = { name = "liberate_country" style = key_head width = "min(@size.pol_key, screen.right * 0.105)" height = "@size.head - 6" }
-						button = { name = "create_puppet" style = key_head width = "min(@size.pol_key, screen.right * 0.105)" height = "@size.head - 6" }
+						button = { name = "liberate_country" style = key_head width = "min(@size.pol_key, screen.right * 0.122)" height = "@size.head - 6" }
+						button = { name = "create_puppet" style = key_head width = "min(@size.pol_key, screen.right * 0.122)" height = "@size.head - 6" }
 					}
 					body = {
 						stack = { width = fill  height = fill  pad = @size.row_pad
@@ -364,16 +365,18 @@ template = {
 window = {
 	name = "minister_entry"
 	sample_width = 600
-	height = "@size.card_minister - 6"
+	# As high as five effects need.
+	height = "@size.card_minister + 4"
 	when = { density = compact not = { density = small } height = 180 }
+	when = { density = small height = 128 }
 	stack = {
 		width = fill  height = fill
 		button = { name = "replace_minister" style = minister_card tooltip = "[fact.minister_note]" width = fill height = fill }
 		row = { block = card  width = fill  height = fill  hit = none
 			use = { template = minister_portrait }
-			column = { width = fill  height = fill  grow = 46  pad = { 10 10 8 12 }  gap = 3
+			column = { width = fill  height = fill  grow = 42  pad = { 10 4 8 12 }  gap = 3
 				use = { template = minister_words } }
-			column = { width = fill  height = fill  grow = 54  pad = { 11 10 4 12 }  gap = 3
+			column = { width = fill  height = fill  grow = 58  pad = { 11 8 4 10 }  gap = 3
 				label = { text = "OPENHOI_POL_EFFECTS" as = @text.kicker hit = none }
 				text = { name = "ability" draw = face as = @text.effect width = fill height = fill valign = top lines = @number.minister_effects codes = theme hit = none }
 			}
@@ -488,7 +491,8 @@ template = {
 	row = { width = fill  height = fill  gap = 8  align = centre
 		icon = { name = "legend_color" style = party_colour width = 4 height = fill margin = { 5 0 }
 			layers = { body = { colour = "[element:legend_color.colour|lift:unseen:0.16]" } } }
-		text = { name = "title" draw = face as = @text.nation width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none
+		# A long name goes on a second line, in the same letters.
+		text = { name = "title" draw = face as = @text.nation leading = 16 width = fill fit = shrink least = 13 lines = 2 codes = strip hit = none
 			when = { fact = { party_pointed = yes } colour = @colour.white } }
 	}
 }
@@ -496,7 +500,7 @@ template = {
 window = {
 	name = "political_legend_item"
 	sample_width = 396
-	height = @size.row_party
+	height = "@size.row_party + 4"
 	grid = {
 		columns = parties  rows = { fill }  style = party_line  width = fill  height = fill  align = centre  pad = { 0 @size.row_pad }  gap = 8
 		row = { col = party  width = fill  height = fill  gap = 8  align = centre
@@ -553,7 +557,7 @@ window = {
 window = {
 	name = "minister_select_win"
 	sample_width = 1530
-	veil = { covers = host dark = @number.veil press = "cancel" }
+	veil = { covers = view dark = @number.veil press = "cancel" }
 	enter = { together = { fade = { time = 0.3 ease = out_cubic } rise = { from = 36 time = 0.3 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.18 ease = in_cubic } rise = { to = 36 time = 0.18 ease = in_cubic } } }
 	tooltips = aside
@@ -564,7 +568,7 @@ window = {
 window = {
 	name = "law_selection_window"
 	sample_width = 1530
-	veil = { covers = host dark = @number.veil press = "cancel" }
+	veil = { covers = view dark = @number.veil press = "cancel" }
 	enter = { together = { fade = { time = 0.3 ease = out_cubic } rise = { from = 36 time = 0.3 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.18 ease = in_cubic } rise = { to = 36 time = 0.18 ease = in_cubic } } }
 	tooltips = aside
@@ -575,7 +579,7 @@ window = {
 window = {
 	name = "policy_selection_window"
 	sample_width = 1530
-	veil = { covers = host dark = @number.veil press = "cancel" }
+	veil = { covers = view dark = @number.veil press = "cancel" }
 	enter = { together = { fade = { time = 0.3 ease = out_cubic } rise = { from = 36 time = 0.3 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.18 ease = in_cubic } rise = { to = 36 time = 0.18 ease = in_cubic } } }
 	tooltips = aside
@@ -586,7 +590,7 @@ window = {
 window = {
 	name = "puppet_select"
 	sample_width = 1530
-	veil = { covers = host dark = @number.veil press = "back_button" }
+	veil = { covers = view dark = @number.veil press = "back_button" }
 	enter = { together = { fade = { time = 0.3 ease = out_cubic } rise = { from = 36 time = 0.3 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.18 ease = in_cubic } rise = { to = 36 time = 0.18 ease = in_cubic } } }
 	tooltips = aside
@@ -598,7 +602,7 @@ window = {
 window = {
 	name = "liberate_select"
 	sample_width = 1530
-	veil = { covers = host dark = @number.veil press = "back_button" }
+	veil = { covers = view dark = @number.veil press = "back_button" }
 	enter = { together = { fade = { time = 0.3 ease = out_cubic } rise = { from = 36 time = 0.3 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.18 ease = in_cubic } rise = { to = 36 time = 0.18 ease = in_cubic } } }
 	tooltips = aside
