@@ -419,7 +419,7 @@ window = {
 window = {
 	name = "sup_parent_unit_entry"
 	sample_width = 454
-	height = "@size.un_parent + 3"
+	height = @size.un_above
 	enter = { fade = { time = 0.16 ease = out_cubic } }
 	stack = { width = fill  height = fill  pad = { 0 8 3 8 }  when = { fact = { first = yes } pad = { 0 22 3 8 } }
 		button = { name = "unit" style = unit_above width = fill height = fill }
@@ -458,7 +458,10 @@ window = {
 			}
 		}
 		row = { left = "@size.un_photo_w + 24" top = @size.un_leader_top width = "100% - (@size.un_photo_w + 24) - @size.un_mark_w - @size.un_men_w - 24" height = 22  gap = 5  align = centre  when = { fact = { row = yes } shown = no }
-			stack = { width = 22  height = 22  tooltip = "OPENHOI_UP_LEADER_SIGN_TIP"  when = { fact = { leader = no } shown = no }  icon = { name = "leader_types" style = leader_sign width = fill height = fill } }
+			stack = { width = 22  height = 22  when = { fact = { leader = no } shown = no }
+				icon = { name = "leader_types" style = leader_sign width = fill height = fill }
+				rule = { style = nothing_drawn width = fill height = fill tooltip = "OPENHOI_UP_LEADER_SIGN_TIP" }
+			}
 			text = { name = "unitleader" draw = face as = @text.nation codes = theme width = fill fit = ellipsis lines = 1 when = { fact = { leader = no } text = "OPENHOI_UP_NO_LEADER" colour = @colour.dim } }
 		}
 		icon = { name = "exp_force" draw = own fit = contain left = "100% - @size.un_mark_w - 44" top = @size.un_mark_top width = 24 height = 30 when = { fact = { row = yes } shown = no } }
@@ -725,9 +728,9 @@ window = {
 			use = { template = row_counter
 				star = {
 					icon = { name = "unit_pride_star" draw = own fit = contain width = 15 height = 15 over = yes }
-					stack = { width = 17  height = 17  align = end  valign = bottom  over = yes  tooltip = "OPENHOI_UP_RESERVE_TIP"  when = { not = { shows = "unitstatus_reserve" } shown = no }
+					stack = { width = 17  height = 17  align = end  valign = bottom  over = yes  when = { not = { shows = "unitstatus_reserve" } shown = no }
 						icon = { name = "unitstatus_reserve" style = row_tag draw = face width = fill height = fill }
-						label = { text = "OPENHOI_UP_RESERVE" as = @text.kicker size = 13 spacing = 0 colour = @colour.warn width = fill align = centre lines = 1 hit = none }
+						label = { text = "OPENHOI_UP_RESERVE" as = @text.kicker size = 13 spacing = 0 colour = @colour.warn width = fill align = centre lines = 1 hit = none tooltip = "OPENHOI_UP_RESERVE_TIP" }
 					} } }
 			column = { block = said  width = fill  gap = 1  clip = yes
 				text = { name = "subunit_name" draw = face style = row_name states_of = "select" size = 17 leading = 22 colour = @colour.white width = fill fit = ellipsis lines = 1 }
@@ -998,7 +1001,7 @@ template = {
 			text = { name = "subunit_name" draw = face as = @text.nation colour = @colour.white codes = strip width = fill fit = ellipsis lines = 1 }
 			row = { width = fill  gap = 7  align = centre
 				text = { name = "subunit_level" draw = face as = @text.small_figure colour = @colour.warn codes = strip lines = 1 }
-				text = { name = "subunit_type" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 }
+				text = { name = "subunit_type" draw = face as = @text.small codes = strip width = fill fit = shrink least = 12 lines = 1 }
 			}
 		}
 		text = { name = "subunit_strength" draw = face as = @text.small_figure size = 16 colour = @colour.white codes = strip lines = 1 }
