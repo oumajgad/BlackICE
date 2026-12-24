@@ -11,7 +11,7 @@ window = {
 	column = { style = panel  width = fill  pad = { 8 10 16 10 }  gap = 8
 		row = { width = fill  height = 32  pad = { 0 0 0 4 }  gap = 9  align = centre
 			label = { text = "OPENHOI_MAPMODE_SHADE_BY" as = @text.section width = fill fit = shrink least = 13 lines = 1 }
-			button = { name = "close" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = 34 height = 28 }
+			button = { name = "close" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
 		}
 		scroll = { width = fill  most_height = "min(@size.row_menu * 14, screen.bottom * 0.5)"  rail = { style = rail thumb = rail_thumb width = 6 gap = 4 }
 			list = { name = "list" draw = own width = fill margin = { 0 10 0 0 } scroll = none gap = @size.row_gap border = 0 } }
@@ -41,15 +41,14 @@ window = {
 	remember = legend
 	enter = { together = { fade = { time = 0.24 ease = out_cubic } drop = { from = -16 time = 0.24 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.15 ease = in_cubic } drop = { to = -16 time = 0.15 ease = in_cubic } } }
-	omit = { title_bar swatch_frame }
-	stack = { width = fill
-		icon = { name = "background" draw = face style = panel width = fill height = fill }
+	omit = { background title_bar swatch_frame }
+	stack = { style = panel width = fill
 		column = { width = fill  pad = { 8 12 12 14 }  gap = 8  over = yes  hit = none
 			row = { name = "legend_head"  width = fill  height = 32  gap = 9  align = centre
 				text = { name = "title" draw = face as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 hit = none }
 				button = { name = "palette" style = key_small tooltip = "OPENHOI_MAPMODE_PALETTE_TIP" width = 210 height = 28 }
 				button = { name = "display" style = key_small tooltip = "OPENHOI_MAPMODE_DISPLAY_TIP" width = 250 height = 28 }
-				button = { name = "close" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = 34 height = 28 }
+				button = { name = "close" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
 			}
 			row = { width = fill  gap = 2
 				use = { template = shade_step n = 1 }
