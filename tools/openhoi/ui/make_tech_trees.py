@@ -146,6 +146,8 @@ def between(folder, one, other):
     if not right and other.column + other.span > one.column:
         raise SystemExit('%s: no way from %s to %s' % (folder['name'], one.name, other.name))
     if other.top.units <= first.units <= (other.top + other.tall).units:
+        # The middle of the first card of whichever stands lower, no lower than the one it leaves ends.
+        half = 'min(max(%s, %s) + @size.tech_head + @size.tech_row / 2, %s - @size.tech_foot - 12)' % (edge(one, 'top'), edge(other, 'top'), edge(one, 'bottom'))
         gutter = one.column + one.span if right else other.column + other.span      # the columns begin right of it
         ends = other.column if right else one.column
         return [line(across(n, gutter, -GUT), half + ' - 1', across(n, ends - gutter, GUT), 2),
