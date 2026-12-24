@@ -19,7 +19,7 @@ material = {
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
-style = { name = "menu_searchlights" layers = { light = { kind = fill material = bi_searchlights colour = @colour.gleam } } }
+style = { name = "menu_searchlights" layers = { light = { kind = fill material = bi_searchlights photo_high = "[fact.scene_high]" colour = @colour.gleam } } }
 style = { name = "menu_snow" layers = { snow = { kind = fill material = bi_snow colour = @colour.gleam } } }
 style = { name = "menu_embers" layers = { embers = { kind = fill material = bi_embers many = 60 colour = @colour.gleam } } }
 style = { name = "menu_haze" layers = { haze = { kind = fill material = bi_menu_haze colour = @colour.gleam } } }
@@ -57,7 +57,7 @@ style = {
 }
 style = {
 	name = "menu_caption"
-	text = { as = @text.kicker size = 13 spacing = 3 align = centre valign = centre fit = shrink least = 9 lines = 1 }
+	text = { as = @text.kicker spacing = 2 align = centre valign = centre fit = shrink least = 12 lines = 1 }
 	hover = { text = { colour = @colour.rest } }
 	focus = { text = { colour = @colour.rest } }
 	transition = { approach = 11 }
@@ -117,7 +117,7 @@ template = { name = "menu_gap" rule = { style = menu_bolts width = @size.menu_ga
 window = {
 	name = "mainmenu_panel"
 	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
-	facts = { entered = no dimmed = no leaving = no continuable = no }
+	facts = { entered = no dimmed = no leaving = no continuable = no scene_high = 1 }
 	omit = { bi_menu_bar nudge_button tutorial_button credits_button gg_micro_button homepage_button forum_button facebook_button twitter_button toggle_quick_normal }
 	free = { width = fill  height = fill
 		# what stays on the city's picture as the scene creeps in: its searchlights, the guns
@@ -126,9 +126,14 @@ window = {
 			animate = { on = leaving use = menu_away }
 			free = { width = fill  height = fill
 				rule = { style = menu_searchlights left = 0 right = 0 top = 0 bottom = 0 hit = none }
-				effect = { kind = horizon_flashes rate = 0.625 reach = 120 opens = yes behind = "gfx/openhoi/frontend/logo.png" left = 4% right = 4% top = 94.5% height = 20 }
-				effect = { kind = tracers rate = 0.5 opens = yes behind = "gfx/openhoi/frontend/logo.png" left = 6% right = 6% top = 50% bottom = 5.5% over = yes }
-				effect = { kind = flak rate = 0.32 opens = yes behind = "gfx/openhoi/frontend/logo.png" left = 11% right = 11% top = 19% bottom = 48% over = yes }
+				# the guns behind the name, which is as high as the screen on any width, in the middle of the photograph
+				free = { over = yes  width = "screen.bottom * 16 / 9"  height = "screen.bottom"
+					left = "(window:openhoi_menu_scene.right - window:openhoi_menu_scene.left - screen.bottom * 16 / 9) / 2"
+					top = "(window:openhoi_menu_scene.bottom - window:openhoi_menu_scene.top - screen.bottom) / 2"
+					effect = { kind = horizon_flashes rate = 0.625 reach = 120 opens = yes behind = "gfx/openhoi/frontend/logo.png" left = 4% right = 4% top = 94.5% height = 20 }
+					effect = { kind = tracers rate = 0.5 opens = yes behind = "gfx/openhoi/frontend/logo.png" left = 6% right = 6% top = 50% bottom = 5.5% over = yes }
+					effect = { kind = flak rate = 0.32 opens = yes behind = "gfx/openhoi/frontend/logo.png" left = 11% right = 11% top = 19% bottom = 48% over = yes }
+				}
 			}
 		}
 		rule = { style = menu_snow left = 0 right = 0 top = 0 bottom = 0 hit = none over = yes when = { season = { from = { 12 1 } to = { 1 6 } } fact = { entered = yes } }
@@ -181,15 +186,20 @@ window = {
 	stack = { width = fill  height = fill
 		button = { name = "continue_button" style = menu_press text = "" width = fill height = fill }
 		row = { width = fill  height = fill  pad = { "@size.menu_bar * 0.12" 10 0 14 }  gap = 10  align = centre  hit = none
-			icon = { name = "continue_flag" draw = both as = flag style = flag_mount width = "@size.menu_side * 0.23" height = "@size.menu_side * 0.155" over = yes hit = none }
+			icon = { name = "continue_flag" draw = both as = flag style = flag_mount width = "@size.menu_side * 0.23" height = "@size.menu_side * 0.155" over = yes hit = none when = { fact = { dimmed = yes } opacity = 0.45 } }
 			column = { width = fill  gap = 2  hit = none
-				label = { text = "OPENHOI_CONTINUE_LAST" as = @text.setting size = 13 colour = @colour.dim width = fill fit = shrink least = 9 lines = 1 }
-				text = { name = "continue_country" sample = "United Kingdom" draw = face as = @text.setting size = 26 colour = @colour.continue_words codes = strip width = fill fit = shrink least = 13 lines = 1 hit = none }
-				text = { name = "continue_date" sample = "8:00 1 January, 1936" draw = face as = @text.setting size = 15 colour = @colour.dim codes = strip width = fill fit = shrink least = 9 lines = 1 hit = none }
+				label = { text = "OPENHOI_CONTINUE_LAST" as = @text.kicker width = fill fit = wrap leading = 16 lines = 2 }
+				text = { name = "continue_country" sample = "United Kingdom" draw = face as = @text.setting size = 25 colour = @colour.continue_words codes = strip width = fill fit = shrink least = 14 lines = 1 hit = none }
+				text = { name = "continue_date" sample = "8:00 1 January, 1936" draw = face as = @text.small codes = strip width = fill fit = shrink least = 12 lines = 1 hit = none }
 			}
 		}
+		use = { template = menu_side_dim }
 	}
 }
+
+# A side section in the dark with the rest of the bar: it is a window of its own, over what the bar draws.
+template = { name = "menu_side_dim" rule = { style = menu_side_dim width = fill height = fill hit = none over = yes } }
+style = { name = "menu_side_dim" parent = "menu_dim" shape = { cut = { upper_left = 16 upper_right = 16 } } }
 
 window = {
 	name = "openhoi_menu_credits"
@@ -197,5 +207,6 @@ window = {
 	stack = { width = fill  height = fill
 		button = { name = "credits_key" style = menu_press text = "" width = fill height = fill }
 		label = { text = "[element:credits_key.plain]" style = menu_name states_of = "credits_key" size = @number.menu_credits width = fill height = fill margin = { "@size.menu_bar * 0.12" 12 0 12 } hit = none }
+		use = { template = menu_side_dim }
 	}
 }

@@ -1,8 +1,8 @@
-# The loading screen, over its pictures and under the black it fades to: a window of OpenHOI3's own, which tells it the step's number,
-# its line, the share of the load passed and how many pictures have come (OpenHOI3's docs/mechanics/uilanguage.md, section 11.9). A plate
-# of brushed iron flush to the lower left corner, its upper right corner cut and a red hairline along its top, which flares as each new
-# picture comes: the step's number, the line typed in, the share in figures and a well of blocks lit as the load goes; embers rising
-# along the foot; the pictures darkened at their corners and grained. Read before anything of the install is, so its typefaces and
+# The loading screen, over its pictures and under the black it fades to: a window of OpenHOI3's own, which tells it the step's line, the
+# share of the load passed and how many pictures have come (OpenHOI3's docs/mechanics/uilanguage.md, section 11.9). A plate of brushed
+# iron flush to the lower left corner, its upper right corner cut and a red hairline along its top, which flares as each new picture
+# comes: the line typed in, the share in figures and a well of blocks lit as the load goes; embers rising along the foot; the pictures
+# darkened at their corners and grained. Read before anything of the install is, so its typefaces and
 # pictures are the mod's own files.
 
 material = { name = "bi_loading_grade" shader = "interface/openhoi/ui/shaders/loading_grade.shade" fallback = @colour.clear }
@@ -39,26 +39,18 @@ window = {
 		rule = { style = load_grade left = 0 right = 0 top = 0 bottom = 0 }
 		rule = { style = load_embers over = yes left = 0 right = 0 bottom = 0 height = 240 }
 		stack = {
-			left = 0 bottom = 0 width = 700 height = 138 over = yes
+			left = 0 bottom = 0 width = 700 height = 126 over = yes
 			animate = { on = shown kind = slide from = left delay = 0.15 time = 0.75 ease = out_cubic }
 			rule = { style = load_plate width = fill height = fill }
 			rule = { style = load_flare width = fill height = fill animate = { on = picture kind = fade layer = flare from = 1 to = 0 time = 0.9 ease = out_quad } }
 			column = {
-				width = fill  height = fill  pad = { 21 52 24 22 }  gap = 9
+				width = fill  height = fill  pad = { 26 52 26 26 }  gap = 14
 				animate = { on = shown kind = fade delay = 0.45 time = 0.4 }
-				row = { width = fill  height = 58  align = centre
-					rule = { style = title_mark width = 3 height = 52 }
-					label = { text = "[fact.number]" sample = "08" as = @text.title size = 48 spacing = 0 colour = @colour.white width = 78 height = 58 margin = { 0 0 0 11 } valign = centre lines = 1 fit = overflow
-						change = { kind = slide from = bottom by = 0.4 fading = yes time = 0.28 ease = out_cubic calm = 0 } }
-					rule = { style = load_seam width = 1 height = 50 margin = { 0 17 0 2 } }
-					column = { width = fill  gap = 6
-						row = { width = fill
-							label = { text = "BLACK ICE  //  LOADING" as = @text.kicker size = 11 spacing = 1.6 lines = 1 width = fill }
-							label = { text = "[fact.percent]%" sample = "100%" as = @text.small_figure size = 16 colour = @colour.lit lines = 1 align = right change = { kind = count time = 0.7 ease = out_cubic calm = 0 } }
-						}
-						label = { text = "[fact.line]" sample = "CREATING THE WORLD" as = @text.kicker size = 18 spacing = 1.4 colour = @colour.white width = fill height = 24 valign = centre lines = 1 fit = overflow
-							change = { kind = type rate = 80 cursor = "alpha(@colour.lit, 0.9)" wait = "..." wait_rate = 2.6 calm = 0 first = yes } }
-					}
+				row = { width = fill  height = 34  gap = 13  align = centre
+					rule = { style = title_mark width = 3 height = 30 }
+					label = { text = "[fact.line]" sample = "CREATING THE WORLD" as = @text.kicker size = 21 spacing = 1 colour = @colour.white width = fill height = 30 valign = centre lines = 1 fit = overflow
+						change = { kind = type rate = 80 cursor = "alpha(@colour.lit, 0.9)" wait = "..." wait_rate = 2.6 calm = 0 first = yes } }
+					label = { text = "[fact.percent]%" sample = "100%" as = @text.figure size = 26 lines = 1 align = right change = { kind = count time = 0.7 ease = out_cubic calm = 0 } }
 				}
 				stack = { style = load_well  width = fill  height = 26  pad = { 8 6 }
 					meter = { value = "[fact.share]" form = blocks count = 32 gap = 4 width = fill height = 10
@@ -69,4 +61,3 @@ window = {
 		}
 	}
 }
-style = { name = "load_seam" layers = { body = { kind = fill colour = "alpha(@colour.dim, 0.55)" } } }

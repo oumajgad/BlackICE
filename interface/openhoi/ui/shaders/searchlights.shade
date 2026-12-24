@@ -6,7 +6,8 @@ shade 1
 blend add;
 
 param picture photo;                       // the city
-param picture letters;                     // the name, a picture as large as the photograph
+param picture letters;                     // the name, a picture as high as the screen in the photograph's middle, of the same shape
+param float photo_high = 1.0 : 0.1..20;    // how many times as high as the screen the photograph is
 param color light = #CCD6F7FF;
 param float swing = 1.0 : 0..3;            // how far they swing, of their own
 
@@ -48,10 +49,11 @@ vec4 surface() {
 		+ beam(vec2(0.818, 1.013), 4.4, 22.0, burning(3.0), roofs)) * smoke;
 	vec3 c = light.rgb * strong;
 	if (strong > 0.0005) {
-		float letter = letters(uv).a;
-		vec2 d = vec2(6.0) / size;
-		float across = letters_blurred(uv + vec2(d.x, 0.0), 8.0).a - letters_blurred(uv - vec2(d.x, 0.0), 8.0).a;
-		float down = letters_blurred(uv + vec2(0.0, d.y), 8.0).a - letters_blurred(uv - vec2(0.0, d.y), 8.0).a;
+		vec2 on = (uv - 0.5) * photo_high + 0.5;
+		float letter = letters(on).a;
+		vec2 d = vec2(6.0) / size * photo_high;
+		float across = letters_blurred(on + vec2(d.x, 0.0), 8.0).a - letters_blurred(on - vec2(d.x, 0.0), 8.0).a;
+		float down = letters_blurred(on + vec2(0.0, d.y), 8.0).a - letters_blurred(on - vec2(0.0, d.y), 8.0).a;
 		float rim = clamp(length(vec2(across, down)) * 1.2, 0.0, 1.0);
 		c *= 1.0 - 0.92 * letter;
 		c += vec3(0.75, 0.85, 1.0) * rim * strong * 1.5 * (1.0 - 0.5 * letter);
