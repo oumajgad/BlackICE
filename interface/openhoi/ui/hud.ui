@@ -312,13 +312,13 @@ window = {
 # out for a canvas of 1365 (1024 by 768); what a wider one has over goes to the figures' room and between the groups.
 
 # A stock's figure, larger where there is the room.
-style = { name = "stock_figure_dense" parent = "stock_figure" text = { size = 15 least = 12 } when = { screen_wider = 1899 text = { size = 16 } } }
+style = { name = "stock_figure_dense" parent = "stock_figure" text = { size = 15 least = 12 } when = { screen_wider = 1899 text = { size = 17 } } }
 
 template = {
 	name = "dense_stock"
 	params = { sign figure room }
-	row = { gap = 3 align = centre height = 21
-		icon = { name = "$sign$" draw = own fit = contain width = 19 height = 19 }
+	row = { gap = "clamp((screen.width - 1365) * 0.004 + 3, 3, 5)" align = centre height = 21
+		icon = { name = "$sign$" draw = own fit = contain width = "clamp((screen.width - 1365) * 0.004 + 19, 19, 21)" height = "clamp((screen.width - 1365) * 0.004 + 19, 19, 21)" }
 		text = { name = "$figure$" style = stock_figure_dense width = $room$ height = 21 }
 	}
 }
@@ -332,7 +332,8 @@ template = {
 	}
 }
 
-template = { name = "dense_seam" params = { } spacer = { width = "clamp((screen.width - 1365) * 0.06 + 6, 6, 40)" } }
+# The room a wide screen has over, shared out between the groups, so that they fill the bar evenly up to the readouts.
+template = { name = "dense_seam" params = { } spacer = { width = fill least_width = 6 most_width = 120 } }
 
 # The clock with no word: a tile that says whether time stands - two bars, red and breathing - or runs, an arrow; the five blocks
 # of the speed; its two keys.
@@ -414,20 +415,20 @@ patch = {
 				text = { name = "DateText" draw = face as = @text.label text = "[element:DateText.plain|word:1]  [element:DateText.plain|word:2|before:,] [element:DateText.plain|word:3] [element:DateText.plain|word:4]" width = fill height = 18 fit = shrink least = 11 lines = 1 codes = strip }
 			}
 			use = { template = dense_clock }
-			use = { template = dense_seam }
-			row = { height = 48
-				use = { template = dense_stocks sign_1 = icon_energy_small figure_1 = energy_number sign_2 = icon_metal_small figure_2 = metal_number room = "clamp((screen.width - 1365) * 0.01 + 47, 47, 52)" }
-				use = { template = dense_stocks sign_1 = icon_raremat_small figure_1 = raremat_number sign_2 = icon_oil_small figure_2 = oil_number room = "clamp((screen.width - 1365) * 0.01 + 47, 47, 52)" }
+			row = { width = fill height = 48
+				use = { template = dense_seam }
+				use = { template = dense_stocks sign_1 = icon_energy_small figure_1 = energy_number sign_2 = icon_metal_small figure_2 = metal_number room = "clamp((screen.width - 1365) * 0.017 + 47, 47, 56)" }
+				use = { template = dense_stocks sign_1 = icon_raremat_small figure_1 = raremat_number sign_2 = icon_oil_small figure_2 = oil_number room = "clamp((screen.width - 1365) * 0.017 + 47, 47, 56)" }
 				use = { template = dense_seam }
 				use = { template = dense_stocks sign_1 = icon_ic_small figure_1 = ic_number sign_2 = icon_money_small figure_2 = money_number room = "clamp((screen.width - 1365) * 0.02 + 118, 118, 126)" }
-				use = { template = dense_stocks sign_1 = icon_supplies_small figure_1 = supplies_number sign_2 = icon_fuel_small figure_2 = fuel_number room = "clamp((screen.width - 1365) * 0.01 + 47, 47, 52)" }
+				use = { template = dense_stocks sign_1 = icon_supplies_small figure_1 = supplies_number sign_2 = icon_fuel_small figure_2 = fuel_number room = "clamp((screen.width - 1365) * 0.017 + 47, 47, 56)" }
 				use = { template = dense_seam }
-				use = { template = dense_stocks sign_1 = icon_manpower figure_1 = manpower_number sign_2 = icon_leadership figure_2 = leadership_number room = "clamp((screen.width - 1365) * 0.01 + 47, 47, 52)" }
+				use = { template = dense_stocks sign_1 = icon_manpower figure_1 = manpower_number sign_2 = icon_leadership figure_2 = leadership_number room = "clamp((screen.width - 1365) * 0.017 + 47, 47, 56)" }
 				use = { template = dense_stocks sign_1 = icon_diplomacy figure_1 = diplomacy_number sign_2 = icon_espionage figure_2 = espionage_number room = "clamp((screen.width - 1365) * 0.01 + 28, 28, 34)" }
 				use = { template = dense_seam }
 				use = { template = dense_stocks sign_1 = icon_dissent figure_1 = dissent_number sign_2 = icon_national_unity figure_2 = national_unity_number room = "clamp((screen.width - 1365) * 0.01 + 40, 40, 46)" }
+				spacer = { width = fill least_width = 6 }
 			}
-			spacer = { width = fill }
 			window = { name = "openhoi_bice_hud" width = 205 height = 48 }
 			row = { style = keys_well height = 48 margin = { 0 0 0 6 } pad = { 5 5 0 5 } gap = 4
 				use = { template = dense_key button = swm_open sign = swm tip = OPENHOI_HUD_SWM_TIP }

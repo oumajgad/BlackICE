@@ -76,7 +76,7 @@ style = { name = "build_line_none" parent = "build_line" layers = { mark = { col
 style = { name = "line_up" parent = "queue_key" layers = { sign = { tint = @colour.good } } }
 style = { name = "line_down" parent = "queue_key" layers = { sign = { tint = @colour.bad } } }
 
-style = { name = "ai_opener" parent = "sliders_key" pad = { 0 8 0 30 } text = { as = @text.chip align = left lines = 1 least = 12 } }
+style = { name = "ai_opener" parent = "sliders_key" pad = { 0 8 0 30 } text = { lines = 1 least = 12 } }
 style = { name = "key_manage" parent = "key_lit" pad = { 0 6 } text = { least = 12 } }
 
 style = {
@@ -365,7 +365,7 @@ template = {
 window = {
 	name = "country_production"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = "host.top + @size.page_drop" bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = host.top bottom = "screen.bottom + @size.edge" }
 	enter = { sequence = { drop = { from = top time = 0.34 ease = out_cubic } sweep = { time = 0.35 ease = out_cubic } } }
 	leave = { drop = { to = top time = 0.24 ease = in_cubic } }
 	tooltips = aside
@@ -373,7 +373,7 @@ window = {
 	omit = { bg_mainshadow bg_countryskin bg_prod production_topitem theatres_calc_button icon_ic_small available_label convoys_label create_convoy IC_title }
 	column = {
 		width = fill  height = fill  gap = @size.gap
-		pad = { 12 @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
+		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		use = { template = page_head headline = "headline_prod" }
 		row = { block = columns
 			width = fill  height = fill  gap = @size.gap  justify = between

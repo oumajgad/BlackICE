@@ -116,24 +116,27 @@ template = {
 	}
 }
 
-# The top of a page: its name, the automation's steps - `automation = { }` where the screen has none - its close key.
+# The top of a page: its name, the automation's steps - `automation = { }` where the screen has none - its close key. In compact the
+# name stands in the middle: the alerts lie at the head's left (hud.ui).
 template = {
 	name = "page_head"
 	params = { headline }
-	row = { block = header  width = fill  height = 44  gap = 12  align = centre
-		text = { name = "$headline$" draw = face as = @text.page width = fill fit = shrink least = 20 lines = 1 }
-		block = { name = automation
-			row = { gap = 12  align = centre
-				label = { text = "OPENHOI_DIP_AUTOMATION" as = @text.kicker }
-				row = { style = slot  height = 32  pad = { 0 3 }  align = centre
-					button = { name = "mode_arrow_left" style = key_left tooltip = "OPENHOI_AUTOMATION_TIP" width = 26 height = 26 }
-					text = { name = "automation_setting" draw = face as = @text.label width = 140 align = centre lines = 1 }
-					button = { name = "mode_arrow_right" style = key_right tooltip = "OPENHOI_AUTOMATION_TIP" width = 26 height = 26 }
+	stack = { width = fill  height = @size.page_head
+		text = { name = "$headline$" draw = face as = @text.page width = fill height = fill valign = centre fit = shrink least = 20 lines = 1 when = { density = compact align = centre } }
+		row = { width = fill  height = fill  gap = 12  align = centre  justify = end
+			block = { name = automation
+				row = { gap = 12  align = centre
+					label = { text = "OPENHOI_DIP_AUTOMATION" as = @text.kicker }
+					row = { style = slot  height = 32  pad = { 0 3 }  align = centre
+						button = { name = "mode_arrow_left" style = key_left tooltip = "OPENHOI_AUTOMATION_TIP" width = 26 height = 26 }
+						text = { name = "automation_setting" draw = face as = @text.label width = 140 align = centre lines = 1 }
+						button = { name = "mode_arrow_right" style = key_right tooltip = "OPENHOI_AUTOMATION_TIP" width = 26 height = 26 }
+					}
+					spacer = { width = 2 height = 1 }
 				}
-				spacer = { width = 2 height = 1 }
 			}
+			button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 34 height = 34 }
 		}
-		button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 34 height = 34 }
 	}
 }
 
@@ -242,8 +245,8 @@ style = { name = "slider_mark" layers = { body = { kind = bar side = left width 
 style = {
 	name = "sliders_key"
 	parent = "key"
-	pad = { 0 12 0 32 }
-	text = { size = 12 align = left }
+	pad = { 0 32 }
+	text = { as = @text.chip align = centre }
 	layers = { sign = { kind = picture file = "gfx/openhoi/signs/hud/ic_days.png" fit = none at = { 0.02 0.5 } tint = @colour.warn } }
 	hover = { sign = { tint = @colour.white } }
 }
