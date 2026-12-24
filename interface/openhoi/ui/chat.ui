@@ -55,6 +55,7 @@ window = {
 window = { name = "chat_item" sample_width = 330
 	text = { name = "text" sample = "12:00 A player: a line" draw = face as = @text.prose codes = theme width = fill margin = { 2 0 } fit = wrap } }
 
+style = { name = "channel_words" text = { as = @text.chip } }
 # A channel: the current one lit, one with a line not read in green, by the escapes its name comes with.
 window = {
 	name = "channel_window"
@@ -63,7 +64,7 @@ window = {
 	stack = { width = fill  height = fill
 		button = { name = "select" style = chip width = fill height = fill }
 		row = { width = fill  height = fill  pad = { 0 8 }  gap = 6  align = centre  hit = none
-			text = { name = "name" sample = "Comintern" draw = face as = @text.chip codes = theme width = fill align = centre fit = shrink least = 12 lines = 1 hit = none }
+			text = { name = "name" sample = "Comintern" draw = face style = channel_words states_of = "select" codes = theme width = fill align = centre fit = shrink least = 12 lines = 1 hit = none }
 			button = { name = "close" style = queue_cancel width = 16 height = 16 over = yes }
 		}
 	}
