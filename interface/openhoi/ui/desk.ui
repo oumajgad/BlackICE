@@ -127,7 +127,6 @@ animation = { name = tool_back kind = together fade = { time = 0.14 ease = in_cu
 template = {
 	name = "desk_head"
 	row = { name = "desk_head"  style = desk_head  width = fill  height = @size.desk_head  gap = 9  align = centre  pad = { 6 0 0 0 }
-		rule = { style = red_rule width = 3 height = "@size.desk_head * 0.52" margin = { 0 0 0 4 } hit = none }
 		column = { width = fill  hit = none  block = { name = title } }
 		block = { name = keys }
 	}
@@ -182,7 +181,7 @@ window = {
 				button = { name = "tab_saved" style = desk_tab text = "OPENHOI_BP_SAVED" width = fill height = fill }
 			}
 			stack = { style = desk_well  width = fill  height = fill  pad = 6
-				list = { name = "listbox_plans" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 5 gap = 5 } }
+				list = { name = "listbox_plans" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
 				use = { template = no_plans list = current words = "OPENHOI_BP_NO_CURRENT" }
 				use = { template = no_plans list = historical words = "OPENHOI_BP_NO_HISTORICAL" }
 				use = { template = no_plans list = saved words = "OPENHOI_BP_NO_SAVED" }
@@ -323,11 +322,12 @@ window = {
 			title = { label = { text = "OPENHOI_SE_TITLE" as = @text.head size = @number.desk_title fit = shrink least = 14 lines = 1 hit = none } }
 			keys = {
 				window = { name = "openhoi_modifier_tabs" width = "@size.effects_tab * 2 + 6" height = 34 }
-				window = { name = "openhoi_modifier_search" width = @size.effects_search height = 34 margin = { 0 6 0 8 } }
+				spacer = { width = 6 height = 1 }
 				use = { template = desk_close of = "close_button" }
 			} }
+		window = { name = "openhoi_modifier_search" width = fill margin = { 10 0 0 0 } }
 		stack = { style = desk_well  width = fill  height = fill  pad = 6  margin = { 10 0 0 0 }
-			list = { name = "modifier_list" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 6 } }
+			list = { name = "modifier_list" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
 			label = { text = "OPENHOI_SE_NONE" as = @text.body colour = @colour.caption width = fill align = centre margin = { 14 10 } hit = none when = { of = "modifier_list" state = empty } }
 		}
 	}
@@ -343,9 +343,13 @@ window = {
 }
 window = {
 	name = "openhoi_modifier_search"
-	sample_width = 260
+	sample_width = 840
 	omit = { search_text_bg search_hint }
-	stack = { width = @size.effects_search  height = 34  use = { template = find_box hint = "OPENHOI_MODIFIER_SEARCH_HINT" } }
+	row = { width = fill  gap = 6
+		stack = { width = fill  height = 34  use = { template = find_box hint = "OPENHOI_MODIFIER_SEARCH_HINT" } }
+		button = { name = "only_active" style = key_small tooltip = "OPENHOI_SE_ONLY_ACTIVE_TIP" off_tooltip = "OPENHOI_SE_ONLY_OFF" width = @size.effects_tab height = 34 }
+		button = { name = "only_inactive" style = key_small tooltip = "OPENHOI_SE_ONLY_INACTIVE_TIP" off_tooltip = "OPENHOI_SE_ONLY_OFF" width = @size.effects_tab height = 34 }
+	}
 }
 
 # An effect: its picture, its name and whether it is in force - or when it ends -, all it changes, and what it needs. As high as
@@ -415,7 +419,7 @@ window = {
 			}
 		}
 		stack = { style = desk_well  width = fill  height = fill  pad = 6
-			list = { name = "provinces" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 5 gap = 5 } }
+			list = { name = "provinces" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
 			label = { text = "OPENHOI_GT_NONE" as = @text.body colour = @colour.caption width = fill align = centre margin = { 14 10 } hit = none when = { not = { fact = { found = no } } shown = no } }
 			label = { text = "OPENHOI_GT_TYPE" as = @text.body colour = @colour.caption width = fill align = centre fit = wrap margin = { 14 10 } hit = none when = { not = { fact = { found = none } } shown = no } }
 		}

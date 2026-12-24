@@ -13,8 +13,9 @@
 #
 # openhoi_modifier_search is put into modifier_window as the tabs are: a box to type in, right of the event tab. While
 # something is typed in search_text, either view keeps only the rows whose name or one of whose values holds it,
-# capitals and accents aside. search_hint, OPENHOI_MODIFIER_SEARCH_HINT, is shown while the box is empty. Without the
-# window there is no search. See section 9.
+# capitals and accents aside. search_hint, OPENHOI_MODIFIER_SEARCH_HINT, is shown while the box is empty. Its two keys,
+# only_active and only_inactive, list the effects in force alone or those that are not, and all again as the one that is
+# lit is pressed. Without the window there is no search. See section 9.
 guiTypes = {
 	windowType = {
 		name = "openhoi_modifier_tabs"
@@ -82,6 +83,8 @@ guiTypes = {
 			format = left
 		}
 		editBoxType = { name = "search_text" position = { x = 0 y = -1 } font = "bi_btl_b" borderSize = { x = 4 y = 3 } size = { x = 248 y = 22 } text = "" orientation = "UPPER_LEFT" }
+		guiButtonType = { name = "only_active" position = { x = 0 y = 24 } built_in = { style = button size = { x = 120 y = 22 } } buttonText = "OPENHOI_SE_IN_FORCE" buttonFont = "Arial12_bold" }
+		guiButtonType = { name = "only_inactive" position = { x = 124 y = 24 } built_in = { style = button size = { x = 120 y = 22 } } buttonText = "OPENHOI_SE_NOT_IN_FORCE" buttonFont = "Arial12_bold" }
 	}
 	windowType = {
 		name = "openhoi_modifier_expiry"

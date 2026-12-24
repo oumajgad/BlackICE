@@ -28,7 +28,8 @@ template = {
 		}
 	}
 }
-style = { name = "subject_counter" layers = { sign = { kind = picture fit = contain crop = { 4 13 32 13 } } } }
+# With no sign of its size over it, as a line of the queue's has none, the patch alone, or it hangs low.
+style = { name = "subject_counter" layers = { sign = { kind = picture fit = contain crop = { 4 13 32 13 } } } when = { fact = { subject_size = 0 } sign = { crop = { 14 13 31 13 } } } }
 
 # What every one of them ends with: the question, what it is asked of, and the two keys under it.
 template = {
@@ -59,7 +60,14 @@ window = {
 	stack = { width = fill
 		column = {
 			style = dialog_card  width = fill  pad = @size.card_pad  gap = 0
-			use = { template = flags_title }
+			# As flags_title has it; the game's own Resign and Quit are asked, as all else is.
+			row = { width = fill  height = 48  align = centre  justify = centre  gap = 22  pad = { 0 40 }
+				shield = { name = "LeftShield" style = flag_mount draw = both as = flag width = 66 height = 44 }
+				text = { name = "Title" draw = face as = @text.title align = centre fit = shrink least = 18 lines = 1
+					when = { fact = { asks = RESIGN } text = "OPENHOI_ASK_HEAD_RESIGN" }
+					when = { fact = { asks = QUIT } text = "OPENHOI_ASK_HEAD_QUIT" } }
+				shield = { name = "RightShield" style = flag_mount draw = both as = flag width = 66 height = 44 }
+			}
 			# The title is the country alone: what is to become of it.
 			label = { text = "OPENHOI_ASK_SAY_PUPPET" as = @text.body colour = @colour.white width = fill align = centre margin = { 14 0 0 0 } when = { fact = { asks = PUPPET } } }
 			label = { text = "OPENHOI_ASK_SAY_LIBERATE" as = @text.body colour = @colour.white width = fill align = centre margin = { 14 0 0 0 } when = { fact = { asks = LIBERATE } } }
@@ -125,7 +133,7 @@ window = {
 	stack = { width = fill
 		column = {
 			style = dialog_card  width = fill  pad = @size.card_pad  gap = 0
-			text = { name = "Title" draw = face width = fill as = @text.page align = centre fit = shrink least = 18 lines = 1 margin = { 0 40 } }
+			text = { name = "Title" draw = face width = fill as = @text.title align = centre fit = shrink least = 18 lines = 1 margin = { 0 40 } }
 			use = { template = dialog_rest }
 		}
 		use = { template = corner_close press = "DeclineButton" tip = "[element:DeclineButton.plain]" }
