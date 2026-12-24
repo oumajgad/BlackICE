@@ -8,10 +8,11 @@ theme = {
 	tokens = {
 		colour = {
 			accent = "#B81712"   lit = "#ED291F"
-			rest = "#BEC2C9"     white = "#F2EDE3"   dim = "#75787F"   off = "#4D4D54"
+			rest = "#CCCFD6"     white = "#F2EDE3"   dim = "#75787F"   off = "#4D4D54"
+			caption = "#A6AAB3"     # small words over a figure or a list: read at a glance, and quieter than what they name
 			good = "#85C775"     bad = "#F55C47"     warn = "#EDBD61"
-			card = "#0D0E0FFB"   key = "#18191BF7"   key_lit = "#2B1311FA"   key_hover = "#261A17FA"   key_off = "#0F0F11E6"
-			panel = "#101012F7"  well = "#0505069E"  slot = "#030304F2"  card_row = "#1D1D21FA"  card_lit = "#2E1B17FC"
+			card = "#15171A"   key = "#2B2E34"   key_lit = "#3D1713"   key_hover = "#3A2722"   key_off = "#191A1D"
+			panel = "#101012F7"  well = "#0505069E"  slot = "#030304F2"  card_row = @colour.row  card_lit = @colour.row_lit
 			away = "#9ECCF2"
 			# The factions, by their symbol's frame: the Comintern, the Axis, the Allies; any other.
 			faction_1 = "#C7291A"  faction_2 = "#B89961"  faction_3 = "#618AC7"  faction_other = "#8A8F99"
@@ -20,7 +21,8 @@ theme = {
 			attacker = "#ED6B29"  defender = "#70B361"     # a battle's two sides
 			battle_good = "#75CC66"  battle_even = "#F2B842"  battle_bad = "#F23321"     # how a battle on the map goes for the player
 			tile = "#121214EB"     # a card on a page's well
-			row_chosen = "#310F0DF7"     # a line to choose, chosen
+			# A row of a list, a card of its own: brighter than the black it lies on; pointed at, chosen, off.
+			row = "#212329"  row_lit = "#38231EFC"  row_chosen = "#4A1712"  row_off = "#131418"
 			# A unit's kind, by the frame its pictures have: a division, a corps, an army, an army group, a theatre, a fleet, an air unit.
 			kind_1 = "#99A85C"  kind_2 = "#859EB8"  kind_3 = "#E0A342"  kind_4 = "#ED7833"  kind_5 = "#A875DB"  kind_6 = "#548CE6"  kind_7 = "#52C7DB"
 			# A brigade's combined arms group, by its number: the headquarters, the battle groups, infantry, armour, mobile troops, special
@@ -49,8 +51,8 @@ theme = {
 			shade_photo = "alpha(@colour.night, 0.902)"
 			# The accent's warmth on what is pointed at or chosen: a row, a head, a tab. A theme of another accent changes these with it.
 			warm = "#29120F"  warm_faint = "alpha(@colour.warm, 0.2275)"  warm_row = "alpha(@colour.warm, 0.451)"  warm_head = "alpha(@colour.warm, 0.502)"
-			warm_line = "alpha(@colour.warm, 0.549)"  warm_sort = "alpha(@colour.warm, 0.6)"  warm_tab = "#26140F8C"  row_lit = "#291412FA"  key_row_lit = "#241613F5"
-			row_key_chosen = "#2B1311F2"  key_lit_hover = "#3A1814FA"  switch_on = "#330D0AF2"  iron_lit = "#211714FA"  lobby_lit = "#1A1211FA"  option_lit = "#291816FA"
+			warm_line = "alpha(@colour.warm, 0.549)"  warm_sort = "alpha(@colour.warm, 0.6)"  warm_tab = "#26140F8C"  key_row_lit = "#241613F5"
+			row_key_chosen = "#2B1311F2"  key_lit_hover = "#5A201A"  switch_on = "#330D0AF2"  iron_lit = "#211714FA"  lobby_lit = "#1A1211FA"  option_lit = "#291816FA"
 			deck_lit = "#291816F2"  recess_lit = "#0D0909F2"
 			# The key that gives an order, red iron: at rest, pointed at, pressed home; the light along its top; the fire under it.
 			order = "#700D0AFA"  order_lit = "#AD1710"  order_given = "#D12015"  order_top = "#FF8C734D"  order_top_lit = "#FF8C73B3"  fire = "#FF5C1F"  order_flash = "#FF9E8552"
@@ -64,7 +66,7 @@ theme = {
 			# Grounds and colours of one window or part alone, by the name of its style.
 			side_tally = "#111113F5"  side_tally_own = "#1E1E22FA"  aim_row_met = "#141C13F7"  attacker_plate = "#2F1508F2"  defender_plate = "#162413F2"  width_ring = "#08080AF7"
 			combat_theirs = "#CA5B22"  combat_ours = "#497440"  bice_sign = "#E0E0E6"  tooltip_line = "#404047FF"  focus_tile = "#131416F2"  focus_tile_on_lit = "#33191AFA"
-			topic_row_chosen = "#2B13118C"  card_key_off = "#121214FA"  tick_row = "#17171ACC"  key_order = "#6B0F0BFA"  key_order_lit = "#9E170FFC"  choice_plate = "#0F1012FC"
+			topic_row_chosen = "#2B13118C"  card_key_off = @colour.row_off  tick_row = "#17171ACC"  key_order = "#6B0F0BFA"  key_order_lit = "#9E170FFC"  choice_plate = "#0F1012FC"
 			current_choice = "#2B110F99"  desk_well = "#0303048C"  tool_plate = "#0E0E10F7"  effect_row_off = "#0C0C0EF0"  effect_well = "#03030499"  end_column = "#0D0E10F5"
 			end_winner = "#150C0CF7"  end_sign = "#030304D9"  end_row = "#0A0B0C80"  end_row_own = "#121214B3"  event_strip_lit = "#1A1514FC"  photo_foot = "#0D0D0FBF"
 			hud_well_lit = "#0F0908D9"  flag_recess = "#030303E6"  stock_light = "#FFF7E68C"  clock_key = "#1A1A1D"  clock_key_lit = "#291A17"  alert_lit = "#2B1C12FA"
@@ -76,8 +78,8 @@ theme = {
 			menu_inset = "#090A0B"  menu_corner = "#D9241A"  menu_edge = "#0B0C0E"  menu_lip = "#BF1A12"  continue_words = "#DBDEE6"  marker_plate = "#131417F0"  marker_edge = "#5C5E69"
 			marker_none = "#333338"  marker_words = "#C7CCD6"  mp_well = "#020203D1"  game_row = "#08080AD9"  game_row_lit = "#160A0AE0"  game_row_chosen = "#240D0BEB"
 			oob_row_lit = "#231A18F5"  oob_row_off = "#0B0B0DD9"  option_strip = "#05050680"  option_strip_lit = "#130B0A9E"  option_thumb_lit = "#423633"  apply_foot = "#FF80664D"
-			menu_apply_lit = "#A8160F"  apply_foot_lit = "#FF8066B3"  menu_apply_off = "#131316F7"  mission_row = "#0F1012E6"  mission_row_lit = "#261715F5"  mission_row_off = "#0B0B0DE6"
-			switch_row_lit = "#1C1512CC"  moon = "#B8C7E6"  chip = "#0B0B0ED9"  warm_chosen = "#2B110EBF"  lock = "#8C8C99"  slider_thumb_lit = "#42332E"  cancel_lit = "#F2544C"
+			menu_apply_lit = "#A8160F"  apply_foot_lit = "#FF8066B3"  menu_apply_off = "#131316F7"  mission_row = @colour.row  mission_row_lit = @colour.row_lit  mission_row_off = @colour.row_off
+			switch_row_lit = "#1C1512CC"  moon = "#B8C7E6"  chip = "#1A1B1F"  warm_chosen = "#2B110EBF"  lock = "#8C8C99"  slider_thumb_lit = "#42332E"  cancel_lit = "#F2544C"
 			row_words_lit = "#FFEBE0"  auto_line_lit = "#1C1A1AF2"  occupier_lit = "#FF8078"  build_key = "#33110EFA"  build_key_lit = "#571A14"  build_key_off = "#080809E6"
 			level_built = "#75CC5C"  level_building = "#F29938"  level_damaged = "#8C8F99"  under_strip = "#130B0BF7"  side_row_off = "#0A0A0BCC"  wind = "#99B8D9E6"
 			table_row_chosen = "#3D120D80"  page_row_chosen = "#330F0DBF"  folder_key = "#17181BF7"  folder_key_lit = "#2B1816FA"  folder_sign_lit = "#FFD9CC"  tech_card = "#1C1D20FA"
@@ -89,11 +91,16 @@ theme = {
 		}
 		size = { cut = 18 cut_key = 5 key_w = 190 key_h = 48 card_pad = 34 under_tabs = 104 row_leader = 80
 			# A country screen's page: how far it runs past the screen's edge, what it leaves the minimap, its margin and gaps.
-			edge = 16 right_room = 390 page_drop = 0 margin = 18 gap = 14 head = 34 chip = 22 chip_pad = 4 tile = 62 page_top = 97
+			line = 1     # a hairline: a whole pixel in a small window too
+			row_gap = 4 row_pad = 10     # between two rows of a list, and inside one at its sides
+			edge = 16 right_room = 390 page_drop = 0 margin = 18 gap = 14 head = 34 chip = 28 chip_pad = 6 tile = 62 page_top = 97
 			origo_x = 196 origo_y = 142 marker = 32
-			col_nations = 360 col_nation = 560 alignment = 474 badge_room = 68 triangle_w = 400 triangle_h = 346 spine = 380
-			nation_flag = 38 flag_round = 30 row_nation = 30 row_decision = 30 row_action = 28 row_status = 24
-			flag_w = 138 flag_h = 92 influences = 46 dossier = 240
+			# A column of rows is no wider than `col_most`, one at a page's side than `col_side_most`: on a wide screen the room left over stands
+			# between the columns (`justify = between`).
+			col_most = 760 col_side_most = 470 col_dossier_most = 620
+			col_nations = 396 col_nation = 520 alignment = 474 badge_room = 74 badge_w = 300 triangle_w = 400 triangle_h = 346 spine = 380 spine_flags = 96
+			nation_flag = 36 col_nation_threat = 62 flag_round = 26 row_nation = 32 row_decision = 38 row_action = 32 row_status = 28 row_goal = 34
+			flag_w = 126 flag_h = 84 influences = 60 dossier = 176
 			# An event's or a message's card, and how much of each card under it shows over the one before it.
 			event_w = 600 event_pad = 20 photo = 250 event_head = 40 strip = 28 strip_in = 9 popup_flag_w = 69 popup_flag_h = 46
 			election_w = 1040 election_h = 820 election_side = 250 election_ring = 190 election_list = 680 row_minister = 136
@@ -160,7 +167,7 @@ theme = {
 			# Unit deployment, its line; a short menu's line; the map's legend, a playback's bar; the chat, its players; the console; the
 			# restructure window and its right column.
 			dep_w = 340 row_deploy = 46 row_menu = 32 legend_w = 620 replay_w = 600 chat_w = 520 chat_h = 400 chat_users = 150 con_w = 760 con_h = 620 res_w = 1060 res_h = 640 res_side = 270
-			req_w = 680 req_trade_w = 760 req_wide = 940 req_pad = 30 req_gap = 16 req_side = 330 req_goals = 340 req_trade = 38 row_pick = 38 row_lend = 48 req_rest = 420
+			req_w = 680 req_trade_w = 760 req_wide = 940 req_pad = 30 req_gap = 16 req_side = 330 req_goals = 340 req_trade = 38 row_pick = 38 row_lend = 52 req_rest = 420
 			# The end of the game: the country's shield, a member's flag, the points' line, the way out, between the columns.
 			end_shield = 84 end_member = 42 end_points = 62 end_exit = 54 end_gap = 38 row_end = 30
 			# The lobby: its two slabs, how far they run past the screen's ends, their margins; its parts of a set height, a start, a save, a player, an
@@ -169,79 +176,87 @@ theme = {
 			lobby_campaign = 244 lobby_players = 164 lobby_nation = 202 row_start = 56 row_save = 42 row_player = 32 row_option = 33 option_step = 146
 			nation_flag_w = 54 nation_flag_h = 38 nation_photo_w = 36 nation_photo_h = 48 lobby_key = 38 lobby_play = 90 major_w = 58 major_h = 68 majors_foot = 214 lobby_vc = 560 lobby_plate_h = 122 lobby_plate_w = 620 row_choice = 30 }
 		# origo: where the triangle's own point stands in it, half a marker taken off; origo_spread a file's pixel there, in units.
-		number = { menu_name = 44 menu_credits = 32 gm_entry = 34 origo_spread = 1 minister_effects = 5 head_spacing = 1.5 tab_columns = 2 continent_columns = 2 build_figure = 12 ic_figure = 45 ai_figure = 19 pv_figure = 19 order_title = 32 aim_figure = 24 desk_title = 24 desk_tab = 12 effect_name = 19 effect_name_line = 22 order_accept = 24 opt_title = 72 opt_tab = 24 opt_apply = 26 help_line = 18 help_value = 16 help_minister = 19 help_cards = 4 tut_title = 30 tut_leading = 38 end_country = 56 end_result = 28 end_side = 34 end_points = 48 lobby_title = 46 lobby_head = 28 lobby_start = 40 lobby_play = 66 lobby_nation = 50 lobby_spacing = 2 }
+		number = { least_text = 13 veil = 0.72 menu_name = 44 menu_credits = 32 gm_entry = 34 origo_spread = 1 minister_effects = 5 head_spacing = 1.5 tab_columns = 2 continent_columns = 2 build_figure = 12 ic_figure = 45 ai_figure = 19 pv_figure = 19 order_title = 32 aim_figure = 24 desk_title = 24 desk_tab = 12 effect_name = 19 effect_name_line = 22 order_accept = 24 opt_title = 72 opt_tab = 24 opt_apply = 26 help_line = 18 help_value = 16 help_minister = 19 help_cards = 4 tut_title = 30 tut_leading = 38 end_country = 56 end_result = 28 end_side = 34 end_points = 48 lobby_title = 46 lobby_head = 28 lobby_start = 40 lobby_play = 66 lobby_nation = 50 lobby_spacing = 2 }
 		font = {
 			stencil = { file = "gfx/fonts/bi_menu_foot.ttf" }
 			mono = { file = "gfx/fonts/bi_mono.ttf" }
 			side = { file = "gfx/fonts/bi_side_name.ttf" }
-			text = { file = "gfx/fonts/bi_text.ttf" }
+			text = { file = "gfx/fonts/bi_fx.ttf" }               # IBM Plex Sans Condensed: sentences
+			strong = { file = "gfx/fonts/bi_fx_m.ttf" }           # its medium weight: a row's name, a label, a key
 			mono_small = { file = "gfx/fonts/bi_mono_s.ttf" }     # with small letters, which mono has not
 		}
 		text = {
+			# Headings alone are in stencil. What is read is in `text`, names and labels in `strong`, figures in `mono`.
 			title = { font = stencil size = 36 spacing = 1.5 case = upper colour = @colour.white }
 			head  = { font = stencil size = 22 spacing = 1.4 case = upper colour = @colour.white }
 			name  = { font = stencil size = 30 spacing = 1.2 case = upper colour = @colour.white }
-			body  = { font = text size = 18 colour = @colour.rest }
-			row   = { font = text size = 20 colour = @colour.white }
-			away  = { font = text size = 14 colour = @colour.away }
+			body  = { font = text size = 18 leading = 25 colour = @colour.rest }
+			row   = { font = strong size = 18 colour = @colour.white }
+			away  = { font = text size = 15 colour = @colour.away }
 			figure = { font = mono size = 24 colour = @colour.white }
-			label = { font = mono size = 12 spacing = 1 case = upper colour = @colour.rest }
-			kicker = { font = mono size = 11 spacing = 1.5 case = upper colour = @colour.dim }
-			target_head = { font = mono size = 11 spacing = 0.5 case = upper colour = @colour.dim }
+			label = { font = strong size = 15 spacing = 0.5 case = upper colour = @colour.rest }
+			kicker = { font = strong size = 14 spacing = 0.6 case = upper colour = @colour.caption }
+			target_head = { font = strong size = 14 case = upper colour = @colour.caption }
 			page  = { font = stencil size = 40 spacing = 1.5 case = upper colour = @colour.white }
 			section = { font = stencil size = 20 spacing = 1.4 case = upper colour = @colour.white }
-			index = { font = mono size = 12 spacing = 1 colour = @colour.lit }
-			chip  = { font = mono size = 11 spacing = 0.5 case = upper colour = @colour.rest }
-			nation = { font = text size = 17 colour = @colour.rest }
+			index = { font = mono size = 13 spacing = 1 colour = @colour.lit }
+			chip  = { font = strong size = 14 spacing = 0.3 case = upper colour = @colour.rest }
+			nation = { font = strong size = 17 colour = @colour.rest }
 			nation_title = { font = stencil size = 40 spacing = 1.2 case = upper colour = @colour.white }
-			small_figure = { font = mono size = 13 colour = @colour.rest }
+			small_figure = { font = mono size = 14 colour = @colour.rest }
 			fine = { font = mono_small size = 13 colour = @colour.rest }
 			tile  = { font = mono size = 20 colour = @colour.white }
-			act   = { font = stencil size = 17 spacing = 1 case = upper colour = @colour.rest }
-			option = { font = stencil size = 19 spacing = 1.2 case = upper colour = @colour.rest }
+			act   = { font = strong size = 16 spacing = 0.6 case = upper colour = @colour.rest }
+			option = { font = strong size = 18 spacing = 0.8 case = upper colour = @colour.rest }
 			setting = { font = side size = 18 case = upper colour = @colour.rest }
 			badge = { font = stencil size = 19 spacing = 1.2 case = upper colour = @colour.white }
 			badge_down = { font = stencil size = 16 case = upper colour = @colour.white }
 			share = { font = mono size = 14 colour = @colour.white }
 			event_title = { font = stencil size = 30 spacing = 1.5 leading = 36 case = upper colour = @colour.white }
-			event_body = { font = text size = 18 leading = 25 colour = @colour.rest }
-			event_option = { font = text size = 17 leading = 22 colour = @colour.rest }
-			event_kind = { font = mono size = 12 spacing = 2 case = upper colour = @colour.lit }
-			event_line = { font = mono size = 13 spacing = 1.5 case = upper colour = @colour.rest }
+			event_body = { font = text size = 18 leading = 26 colour = @colour.rest }
+			event_option = { font = strong size = 17 leading = 23 colour = @colour.rest }
+			event_kind = { font = strong size = 14 spacing = 1.2 case = upper colour = @colour.lit }
+			event_line = { font = strong size = 15 spacing = 0.8 case = upper colour = @colour.rest }
 			deck_count = { font = mono size = 14 colour = @colour.white }
-			post = { font = mono size = 11 spacing = 1.5 case = upper colour = @colour.warn }
-			small = { font = text size = 14 leading = 15 colour = @colour.rest }
-			strip_kind = { font = mono size = 11 spacing = 2 case = upper colour = "alpha(@colour.lit, 0.8)" }
-			strip_title = { font = mono size = 13 case = upper colour = @colour.rest }
+			post = { font = strong size = 14 spacing = 0.8 case = upper colour = @colour.warn }
+			small = { font = text size = 15 leading = 19 colour = @colour.rest }
+			strip_kind = { font = strong size = 13 spacing = 1.2 case = upper colour = "alpha(@colour.lit, 0.8)" }
+			strip_title = { font = strong size = 15 case = upper colour = @colour.rest }
 			stock = { font = mono size = 15 colour = @colour.white }
-			readout = { font = mono size = 12 spacing = 0.5 colour = @colour.rest }
-			clock = { font = mono size = 12 case = upper colour = @colour.rest }
+			readout = { font = mono size = 13 colour = @colour.rest }
+			clock = { font = mono size = 13 case = upper colour = @colour.rest }
 			nation_name = { font = stencil size = 34 case = upper colour = @colour.white }
 			date  = { font = mono size = 13 case = upper colour = @colour.rest }
 			tab   = { font = stencil size = 22 case = upper colour = @colour.rest }
 			tab_key = { font = mono size = 10 colour = @colour.dim }
-			government = { font = text size = 26 colour = @colour.white }
-			prose = { font = text size = 15 leading = 19 colour = @colour.rest }
-			minister = { font = text size = 23 colour = @colour.white }
-			trait = { font = text size = 17 colour = @colour.warn }
+			government = { font = strong size = 23 colour = @colour.white }
+			prose = { font = text size = 17 leading = 23 colour = @colour.rest }
+			minister = { font = strong size = 20 colour = @colour.white }
+			trait = { font = text size = 16 colour = @colour.warn }
 			warfare = { font = mono size = 22 colour = @colour.white }
 			estimate = { font = mono size = 14 colour = @colour.white }
 			free_spies = { font = mono size = 40 colour = @colour.white }
 			spies = { font = mono size = 30 colour = @colour.white }
-			law   = { font = text size = 20 colour = @colour.white }
-			party = { font = text size = 15 leading = 15 colour = @colour.rest }
-			reading = { font = text size = 20 leading = 28 colour = @colour.rest }     # what is read at length: the help, the tutorial
-			effect = { font = text size = 15 leading = 18 colour = @colour.rest }
-			effect_small = { font = text size = 14 leading = 17 colour = @colour.rest }
-			key   = { font = mono size = 14 spacing = 1 case = upper colour = @colour.rest }
+			law   = { font = strong size = 18 colour = @colour.white }
+			party = { font = text size = 15 leading = 18 colour = @colour.rest }
+			reading = { font = text size = 19 leading = 28 colour = @colour.rest }     # what is read at length: the help, the tutorial
+			effect = { font = text size = 15 leading = 20 colour = @colour.rest }
+			effect_small = { font = text size = 15 leading = 19 colour = @colour.rest }
+			key   = { font = strong size = 16 spacing = 0.8 case = upper colour = @colour.rest }
 		}
 		motion = { state = { approach = 12 } pip = { approach = 9 } figure = { time = 0.28 ease = out_cubic } }
 		sound = { lift = "sound/openhoi/menu_lift.wav" }
 	}
 	# A threat, from none to one worth a war.
 	# A tally of what an effect needs, met or not yet.
+	# How likely an answer is, from nought, impossible, to five, very likely; and a figure that is good above nought and bad under it,
+	# or the other way round.
+	ramp = { name = answer at = { 0 @colour.bad } at = { 1 @colour.bad } at = { 3 @colour.warn } at = { 4 @colour.good } at = { 5 @colour.good } }
+	ramp = { name = signed at = { -0.001 @colour.bad } at = { 0 @colour.rest } at = { 0.001 @colour.good } }
+	ramp = { name = signed_bad at = { -0.001 @colour.good } at = { 0 @colour.rest } at = { 0.001 @colour.bad } }
 	ramp = { name = tally at = { 0 @colour.warn } at = { 0.98 @colour.warn } at = { 1 @colour.good } }
-	ramp = { name = threat at = { 0 @colour.dim } at = { 1 @colour.warn } at = { 60 @colour.bad } }
+	ramp = { name = threat_figure at = { 0 @colour.white } at = { 5 @colour.warn } at = { 60 @colour.bad } }
+	ramp = { name = threat at = { 0 @colour.caption } at = { 1 @colour.warn } at = { 60 @colour.bad } }
 }
 
 # A small window: the interface is shrunk to fit it down to this, and below it has less room instead.
@@ -253,10 +268,11 @@ density = {
 	title = "OPENHOI_DENSITY_COMPACT"
 	tokens = {
 		size = {
-			margin = 12 gap = 8 head = 28 chip = 20 tile = 54 origo_x = 148 origo_y = 107.5 marker = 28
-			col_nations = 336 chip_pad = 1 col_nation = 452 alignment = 380 badge_room = 66 triangle_w = 300 triangle_h = 260 spine = 322
-			nation_flag = 32 flag_round = 24 row_nation = 24 row_decision = 26 row_action = 24 row_status = 20
-			flag_w = 108 flag_h = 72 influences = 44 dossier = 262
+			row_gap = 3 row_pad = 8
+			margin = 12 gap = 8 head = 30 chip = 26 tile = 57 origo_x = 148 origo_y = 107.5 marker = 28
+			col_nations = 348 chip_pad = 3 col_nation = 452 alignment = 384 badge_room = 72 badge_w = 270 triangle_w = 300 triangle_h = 260 spine = 326 spine_flags = 78
+			nation_flag = 32 flag_round = 22 row_nation = 28 row_decision = 34 row_action = 28 row_status = 26 row_goal = 30
+			flag_w = 102 flag_h = 68 influences = 55 dossier = 236
 			event_w = 480 event_pad = 14 photo = 180 event_head = 34 strip = 26 popup_flag_w = 54 popup_flag_h = 36
 			nation_w = 190 stock_sign = 20 stock_gap = 2 stock_w = 52 ic_w = 132 stock_seam = 8 tab = 164 offers_left = 1190 bar_wide = 1590 outliner_w = 306 switch_gap = 3
 			election_w = 920 election_h = 770 election_side = 212 election_ring = 150 election_list = 650 row_minister = 130
@@ -293,7 +309,7 @@ density = {
 			lobby_campaign = 166 lobby_players = 112 lobby_nation = 168 row_start = 50 row_save = 38 row_player = 28 row_option = 27 option_step = 136
 			nation_flag_w = 46 nation_flag_h = 32 nation_photo_w = 30 nation_photo_h = 40 lobby_key = 34 lobby_play = 64 major_w = 50 major_h = 60 majors_foot = 120 lobby_vc = 480 lobby_plate_h = 104 lobby_plate_w = 440 row_choice = 27
 			dep_w = 300 row_deploy = 40 row_menu = 28 legend_w = 540 replay_w = 540 chat_w = 450 chat_h = 320 chat_users = 130 con_w = 660 con_h = 500 res_w = 880 res_h = 520 res_side = 230
-			req_w = 580 req_trade_w = 640 req_wide = 800 req_pad = 22 req_gap = 12 req_side = 290 req_goals = 290 req_trade = 32 row_pick = 32 row_lend = 42 req_rest = 380
+			req_w = 580 req_trade_w = 640 req_wide = 800 req_pad = 22 req_gap = 12 req_side = 290 req_goals = 290 req_trade = 34 row_pick = 34 row_lend = 48 req_rest = 380
 			end_shield = 56 end_member = 32 end_points = 46 end_exit = 44 end_gap = 18 row_end = 25
 			opt_slab = 800 opt_left = 90 opt_right = 66 opt_top = 52 opt_foot = 36 opt_gap = 14 opt_tabs = 20 opt_tab = 134 opt_row = 40 opt_set = 220 opt_apply = 180
 			gm_panel = 600 gm_save = 680 gm_messages = 1060 gm_right = 60 gm_entry = 52 gm_save_row = 36 gm_row = 34 gm_col = 66 gm_tab_gap = 26 gm_reset = 210
@@ -302,13 +318,13 @@ density = {
 			focus_tile = 54 bice_figure = 60 bice_puppet = 170 help_names = 206 help_line = 23 tut_w = 1160 tut_topics = 270 tut_picture_w = 330 tut_picture_h = 176
 		}
 		number = { menu_name = 32 menu_credits = 24 gm_entry = 26 origo_spread = 0.75 minister_effects = 5 head_spacing = 0.3 tab_columns = 2 continent_columns = 3 build_figure = 11 ic_figure = 38 ai_figure = 17 pv_figure = 16 order_title = 24 aim_figure = 18 desk_title = 20 desk_tab = 11 effect_name = 17 effect_name_line = 20 order_accept = 20 opt_title = 52 opt_tab = 21 opt_apply = 22 help_line = 16 help_value = 14 help_minister = 17 help_cards = 3 tut_title = 24 tut_leading = 30 end_country = 38 end_result = 22 end_side = 25 end_points = 34 lobby_title = 38 lobby_head = 22 lobby_start = 30 lobby_play = 46 lobby_nation = 38 lobby_spacing = 0 }
-		text = { page = { size = 32 } section = { size = 17 } nation = { size = 15 } nation_title = { size = 32 } row = { size = 17 }
-			body = { size = 16 } act = { size = 15 } tile = { size = 17 } badge = { size = 16 } badge_down = { size = 11 } chip = { spacing = 0 }
-			stock = { size = 13 } nation_name = { size = 28 } date = { size = 12 } tab = { size = 19 }
-			government = { size = 21 } prose = { size = 14 leading = 17 } minister = { size = 18 } trait = { size = 15 } law = { size = 18 } warfare = { size = 17 }
-			estimate = { size = 12 } free_spies = { size = 24 } spies = { size = 22 }
-			effect = { size = 13 leading = 16 } party = { size = 13 leading = 13 }
-			reading = { size = 18 leading = 25 } post = { spacing = 0 } event_title = { size = 24 leading = 28 } event_body = { size = 16 leading = 21 } event_option = { size = 15 leading = 19 } }
+		text = { page = { size = 32 } section = { size = 17 } nation = { size = 16 } nation_title = { size = 32 } row = { size = 16 }
+			body = { size = 17 leading = 23 } act = { size = 15 } key = { size = 15 } tile = { size = 17 } badge = { size = 16 } badge_down = { size = 11 } chip = { spacing = 0 } label = { size = 14 }
+			stock = { size = 13 } nation_name = { size = 28 } date = { size = 13 } tab = { size = 19 }
+			government = { size = 19 } prose = { size = 16 leading = 21 } minister = { size = 18 } trait = { size = 15 } law = { size = 17 } warfare = { size = 17 }
+			estimate = { size = 13 } free_spies = { size = 24 } spies = { size = 22 }
+			effect = { size = 14 leading = 18 } party = { size = 14 leading = 16 }
+			reading = { size = 18 leading = 25 } post = { spacing = 0 } event_title = { size = 24 leading = 28 } event_body = { size = 17 leading = 23 } event_option = { size = 16 leading = 21 } }
 	}
 }
 
@@ -379,13 +395,15 @@ style = {
 	hover = { body = { colour = @colour.key_lit_hover } foot = { colour = @colour.lit } }
 }
 
-# The card in the middle of the veiled screen: a dark plate, its lower right corner cut, a red line along its top.
+# A window over a page or over the whole screen: a solid plate, its lower right corner cut, a red line along its top. What it lies
+# over is dimmed by its veil, `veil = { covers = host dark = @number.veil press = "<its cancel key>" }`.
 style = {
 	name = "dialog_card"
 	shape = { cut = { lower_right = @size.cut } }
 	layers = {
 		under = { kind = shadow offset = { 10 12 } blur = 18 colour = @colour.shade }
 		body  = { kind = fill colour = @colour.card }
+		edge  = { kind = line side = all width = 1 colour = @colour.gleam_edge }
 		top   = { kind = line side = top width = 3 colour = @colour.accent }
 		shine = { kind = line side = top width = 1 inset = 3 colour = @colour.hairline }
 	}
@@ -416,6 +434,15 @@ style = {
 	parent = "key"
 	layers = { sign = { kind = picture file = "gfx/openhoi/signs/close.png" fit = none tint = @colour.rest } }
 	hover = { sign = { tint = @colour.white } }
+}
+
+# The X in a window's upper right corner: put after the window's plate in a `stack`, it presses the key that shuts it.
+template = {
+	name = "corner_close"
+	params = { press tip }
+	row = { width = fill  pad = { 11 8 }  justify = end  over = yes
+		key = { style = key_close width = 30 height = 30 press = { press = "$press$" } tooltip = "$tip$" }
+	}
 }
 
 style = {
@@ -508,7 +535,45 @@ style = {
 	}
 }
 
-# A row that is one key: a card lifted off the list's well, lit warm under the pointer, dim where it cannot be pressed.
+# THE ROW OF A LIST: a card of its own, brighter than the black it lies on, a gap to the next one (the list's `gap = @size.row_gap
+# border = 0`). `row_card` is one that is pressed, or lit as its key is (`states_of`); `row_tick` one ticked or not; `row_still` one that is only read; `row_key` a
+# button with its words in it. Off, it sinks towards the black and its words go dark (`row_name`).
+style = {
+	name = "row_still"
+	shape = { cut = { lower_right = 6 } }
+	layers = {
+		body  = { kind = fill colour = @colour.row }
+		top   = { kind = line side = top width = 1 colour = @colour.gleam_top }
+		mark  = { kind = bar side = left width = 3 inset = 0 colour = "alpha(@colour.lit, 0)" }
+	}
+	disabled = { body = { colour = @colour.row_off } top = { colour = @colour.gleam_band } }
+	transition = @motion.state
+}
+style = {
+	name = "row_card"
+	parent = "row_still"
+	hover = { body = { colour = @colour.row_lit } top = { colour = @colour.gleam_edge } mark = { colour = @colour.lit } }
+	chosen = { body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } }
+}
+style = { name = "row_tick" parent = "row_card" checked = { body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } } }
+style = {
+	name = "row_key"
+	parent = "row_card"
+	pad = { 0 @size.row_pad 0 "@size.row_pad + 4" }
+	text = { as = @text.row align = left fit = shrink least = 13 lines = 1 codes = strip }
+	disabled = { text = { colour = @colour.off } }
+}
+# A row's words: white as the row is lit or chosen, dark as it is off.
+style = {
+	name = "row_name"
+	text = { as = @text.row colour = @colour.rest fit = shrink least = 13 lines = 1 codes = strip }
+	hover = { text = { colour = @colour.white } }
+	chosen = { text = { colour = @colour.white } }
+	disabled = { text = { colour = @colour.dim } }
+	transition = @motion.state
+}
+
+# A row that is one key, standing by itself: the same card, with a shadow.
 style = {
 	name = "card_key"
 	shape = { cut = { lower_right = 7 } }
@@ -537,6 +602,10 @@ style = {
 	hover = { body = { colour = @colour.thumb_lit } }
 	transition = @motion.state
 }
+
+# The same for a small box of pictures: a hairline and its thumb.
+style = { name = "rail_thin" layers = { body = { kind = fill colour = @colour.shade_groove } } }
+style = { name = "rail_thin_thumb" layers = { body = { kind = fill colour = @colour.thumb } } hover = { body = { colour = @colour.thumb_lit } } transition = @motion.state }
 
 # A tick box at the left of what it stands for.
 style = {
@@ -585,9 +654,9 @@ density = {
 	below = 1900
 	tokens = {
 		# The right edge is the outliner's handle's; what stands under the tabs stands under the alerts' row too.
-		size = { right_room = 28 page_drop = 53 page_top = 150 under_tabs = 156 under_row = 102 col_nations = 336 col_nation = 408 build_arm = 22 beside = 8
+		size = { right_room = 28 page_drop = 53 page_top = 150 under_tabs = 156 under_row = 102 col_nations = 350 col_nation = 408 dossier = 150 nation_flag = 28 col_nation_threat = 52 spine_flags = 52 nation_w = 208 line = 1.34 build_arm = 22 beside = 8
 			bar_wide = 1900 prod_right = 400 }
-		number = { least_text = 9 }
-		text = { target_head = { font = text size = 14 spacing = 0 } }
+		number = { least_text = 11 }
+		text = { target_head = { spacing = 0 } }
 	}
 }
