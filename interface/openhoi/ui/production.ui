@@ -454,7 +454,8 @@ window = {
 			}
 			column = { width = @size.build_date  gap = 3  hit = none  when = { shows = "production_queue_red" tooltip = "OPENHOI_PROD_NO_DAY" }
 				# The day, the month's first letters, the year, as the top bar has them.
-				text = { name = "eta_date" draw = face text = "[element:eta_date.plain|word:3] [element:eta_date.plain|word:2|first:3] [element:eta_date.plain|word:1]" as = @text.small_figure case = upper colour = @colour.white width = fill fit = shrink least = 12 lines = 1 hit = none }
+				text = { name = "eta_date" draw = face text = "[element:eta_date.plain|word:3] [element:eta_date.plain|word:2|first:3] [element:eta_date.plain|word:1]" as = @text.small_figure case = upper colour = @colour.white width = fill fit = shrink least = 12 lines = 1 hit = none
+					when = { shows = "production_queue_red" text = "OPENHOI_PROD_NO_IC" colour = @colour.bad } }
 				row = { width = fill  gap = 6  align = centre
 					icon = { name = "prodqueue_progress" as = meter width = fill height = 6 hit = none colours = { @colour.good @colour.shade_groove }
 						when = { shows = "production_queue_orange" colours = { @colour.warn @colour.shade_groove } }
