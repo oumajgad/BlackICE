@@ -976,3 +976,87 @@ country_event = {
 		name = "Welcome home"
 	}
 }
+
+country_event = {
+	id = 36017
+	fire_only_once = yes
+	trigger = {
+		tag = ITA
+		date = 1936.2.1
+		controls = 3904
+		not = { has_country_flag = ita_brioni }
+	}
+	title = "The Brioni Islands"
+	desc = "EVTDESC36017"
+	picture = "ita_brioni"
+	option = {
+		name = "Buy the islands"
+		money = -500
+		set_country_flag = ita_brioni
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Leave them to the receivers"
+		ai_chance = { factor = 0 }
+	}
+}
+
+country_event = {
+	id = 36018
+	fire_only_once = yes
+	trigger = {
+		tag = ITA
+		date = 1939.1.1
+		has_country_flag = ita_brioni
+		controls = 3904
+	}
+	title = "The Defences of Pola"
+	desc = "EVTDESC36018"
+	picture = "ita_pola_forts"
+	option = {
+		name = "Rearm the forts"
+		any_country = {
+			limit = { controls = 3904 ai = no }
+			money = -1000
+			supplies = -6000
+		}
+		3904 = {
+			coastal_fort = 2
+			beach_defence = 4
+			anti_air = 2
+		}
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
+
+country_event = {
+	id = 36019
+	fire_only_once = yes
+	trigger = {
+		tag = ITA
+		date = 1940.4.1
+		has_country_flag = ita_brioni
+		controls = 3904
+	}
+	title = "The Regia Scuola Sommergibili"
+	desc = "EVTDESC36019"
+	picture = "ita_pola_submarine_school"
+	option = {
+		name = "Train the crews"
+		any_country = {
+			limit = { controls = 3904 ai = no }
+			money = -1000
+			supplies = -6000
+		}
+		3904 = { military_college = 1 }
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = "Not now"
+		ai_chance = { factor = 0 }
+	}
+}
