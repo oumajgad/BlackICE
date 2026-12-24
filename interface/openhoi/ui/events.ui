@@ -83,17 +83,20 @@ style = {
 	layers = { body = { kind = fill colour = "alpha(@colour.accent, 0.8)" } }
 }
 
-# The deck's count and its key: a pile of cards, the front one lifted off it under the pointer.
+# The deck's count and its key: a pile of cards, the front one lifted off it under the pointer. A key like any other, or it would
+# not be known for one.
 style = {
 	name = "deck_key"
 	shape = { cut = { lower_right = 5 } }
 	pad = { 0 8 }
 	text = { as = @text.deck_count align = right }
 	layers = {
-		body   = { kind = fill colour = "alpha(@colour.deck_lit, 0)" }
+		under  = { kind = shadow offset = { 0 2 } blur = 2 colour = @colour.shade_key }
+		body   = { kind = fill colour = @colour.key }
+		top    = { kind = line side = top width = 1 colour = @colour.gleam_top }
 		behind = { kind = picture file = "gfx/openhoi/signs/cards_behind.png" fit = none at = { 0.3 0.5 } tint = @colour.rest }
 		front  = { kind = picture file = "gfx/openhoi/signs/cards_front.png" fit = none at = { 0.3 0.5 } tint = @colour.rest }
-		foot   = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0)" }
+		foot   = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.18)" }
 	}
 	hover = { body = { colour = @colour.deck_lit } front = { at = { 0.36 0.2 } tint = @colour.white } behind = { tint = @colour.white } foot = { colour = @colour.lit } }
 	held = { front = { at = { 0.3 0.5 } } }
@@ -105,9 +108,11 @@ style = {
 	name = "deck_out"
 	shape = { cut = { lower_right = 5 } }
 	layers = {
-		body = { kind = fill colour = "alpha(@colour.deck_lit, 0)" }
+		under = { kind = shadow offset = { 0 2 } blur = 2 colour = @colour.shade_key }
+		body = { kind = fill colour = @colour.key }
+		top  = { kind = line side = top width = 1 colour = @colour.gleam_top }
 		sign = { kind = picture file = "gfx/openhoi/signs/card_out.png" fit = none tint = @colour.rest }
-		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0)" }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.18)" }
 	}
 	hover = { body = { colour = @colour.deck_lit } sign = { tint = @colour.white } foot = { colour = @colour.lit } }
 	held = { lift = -1 }
@@ -193,10 +198,10 @@ template = {
 	stack = {
 		width = fill  height = fill
 		when = { fact = { deck_place = under } }
-		key = { style = event_strip width = fill height = fill press = { sound = "click" deck = front } }
+		key = { style = event_strip width = fill height = fill tooltip = "BI_EV_FRONT" press = { sound = "click" deck = front } }
 		row = { width = fill  height = @size.strip  pad = { 0 @size.event_pad }  gap = 9  align = centre
 			rule = { style = strip_mark width = 3 height = 14 }
-			label = { text = "$kind$" as = @text.strip_kind fit = overflow }
+			label = { text = "$kind$" as = @text.strip_kind colour = "mix(@colour.lit, @colour.white, 0.45)" fit = overflow }
 			label = { text = "[element:$title$.plain]" as = @text.strip_title width = fill fit = ellipsis }
 		}
 	}
@@ -221,8 +226,8 @@ template = {
 
 template = {
 	name = "event_photo"
-	# As high as its room where the options are many and the text is down to a few lines: cut, never squeezed.
-	stack = { width = fill  clip = yes  least_height = 70  valign = bottom
+	# Where the options are many it gives way before the text does: cut, never squeezed.
+	stack = { width = fill  clip = yes  least_height = 90  yields = yes  valign = bottom
 		spacer = { width = 1 height = @size.photo }
 		icon = { name = "event_images" style = event_photo width = fill height = fill hit = none }
 		rule = { style = photo_foot height = 90 }
@@ -237,6 +242,35 @@ template = {
 		text = { name = "Description" draw = face hit = none width = fill as = @text.event_body fit = wrap codes = theme }
 	}
 }
+# Its choices, one under another; many short ones two side by side, so that the text is read whole.
+template = {
+	name = "event_options"
+	params = { at }
+	place = { name = "$at$" as = grid gap = 8 width = fill
+		columns = "1 + clamp(fact.options - @number.event_alone, 0, 1) * clamp(@number.event_letters - fact.option_letters, 0, 1)"
+		item = { style = event_option width = fill fit = wrap animate = { on = shown kind = sweep layer = wait time = 1 } } }
+}
+
+# Compact's card lies across: the photograph at its left, the title and the text beside it.
+template = {
+	name = "event_across"
+	row = { width = fill  gap = 14  align = stretch
+		stack = { width = @size.event_photo_w  clip = yes  least_height = @size.photo  valign = bottom
+			icon = { name = "event_images" style = event_photo width = fill height = fill hit = none }
+			rule = { style = photo_foot height = 60 }
+			rule = { style = photo_edge height = fill }
+		}
+		column = { width = fill
+			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title fit = shrink least = 14 step = 2 lines = 2 codes = strip }
+			block = { name = under }
+			spacer = { height = 7 }
+			rule = { style = title_mark width = 56 height = 2 }
+			spacer = { height = 9 }
+			use = { template = event_text }
+		}
+	}
+}
+
 style = { name = "rail_line" layers = { track = { kind = bar side = left width = 3 inset = 1 colour = @colour.shade_groove } } }
 style = {
 	name = "rail_line_thumb"
@@ -252,7 +286,8 @@ style = {
 
 window = {
 	name = "EventWindow"
-	place = { left = "host.left + host.width / 2 - @size.event_w / 2" top = host.top width = @size.event_w keep = { @size.under_tabs 12 12 12 } }
+	# In the middle of the screen, or at its left where the player has events there (`at_left`).
+	place = { left = "(1 - fact.at_left) * (screen.width - @size.event_w) / 2" top = host.top width = @size.event_w keep = { "@size.under_tabs + 8" 12 12 12 } }
 	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
 	grip = "card"
 	enter = card_in
@@ -263,16 +298,17 @@ window = {
 		when = { not = { fact = { deck_place = under } } }
 		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
 			use = { template = card_head kind = "BI_EV_EVENT" }
-			use = { template = event_photo }
-			spacer = { height = 20 }
-			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title fit = shrink least = 14 step = 2 lines = 2 codes = strip }
-			spacer = { height = 12 }
-			rule = { style = title_mark width = 56 height = 2 }
-			spacer = { height = 12 }
-			use = { template = event_text }
-			spacer = { height = 18 }
-			place = { name = "event_option_offset" as = column gap = 8 width = fill
-				item = { style = event_option width = fill fit = wrap animate = { on = shown kind = sweep layer = wait time = 1 } } }
+			column = { block = body  width = fill
+				use = { template = event_photo }
+				spacer = { height = 18 }
+				text = { name = "Title" draw = face hit = none width = fill as = @text.event_title fit = shrink least = 14 step = 2 lines = 2 codes = strip }
+				spacer = { height = 10 }
+				rule = { style = title_mark width = 56 height = 2 }
+				spacer = { height = 12 }
+				use = { template = event_text }
+			}
+			spacer = { height = 16 }
+			use = { template = event_options at = "event_option_offset" }
 		}
 		rule = { style = event_light height = 140 }
 	}
@@ -280,7 +316,7 @@ window = {
 
 window = {
 	name = "Event_Province_Window"
-	place = { left = "host.left + host.width / 2 - @size.event_w / 2" top = host.top width = @size.event_w keep = { @size.under_tabs 12 12 12 } }
+	place = { left = "(screen.width - @size.event_w) / 2" top = host.top width = @size.event_w keep = { "@size.under_tabs + 8" 12 12 12 } }
 	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
 	grip = "card"
 	enter = card_in
@@ -291,21 +327,28 @@ window = {
 		when = { not = { fact = { deck_place = under } } }
 		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
 			use = { template = card_head kind = "BI_EV_EVENT" }
-			use = { template = event_photo }
-			spacer = { height = 20 }
-			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title fit = shrink least = 14 step = 2 lines = 2 codes = strip }
-			text = { name = "Subtitle" draw = face hit = none width = fill as = @text.event_line colour = @colour.warn fit = shrink codes = strip }
-			spacer = { height = 12 }
-			rule = { style = title_mark width = 56 height = 2 }
-			spacer = { height = 12 }
-			use = { template = event_text }
-			spacer = { height = 18 }
-			place = { name = "event_province_option_offset" as = column gap = 8 width = fill
-				item = { style = event_option width = fill fit = wrap animate = { on = shown kind = sweep layer = wait time = 1 } } }
+			column = { block = body  width = fill
+				use = { template = event_photo }
+				spacer = { height = 18 }
+				text = { name = "Title" draw = face hit = none width = fill as = @text.event_title fit = shrink least = 14 step = 2 lines = 2 codes = strip }
+				text = { name = "Subtitle" draw = face hit = none width = fill as = @text.event_line colour = @colour.warn fit = shrink codes = strip }
+				spacer = { height = 10 }
+				rule = { style = title_mark width = 56 height = 2 }
+				spacer = { height = 12 }
+				use = { template = event_text }
+			}
+			spacer = { height = 16 }
+			use = { template = event_options at = "event_province_option_offset" }
 		}
 		rule = { style = event_light height = 140 }
 	}
 }
+
+patch = { window = "EventWindow" when = { density = compact } replace = { block = body
+	use = { template = event_across } } }
+patch = { window = "Event_Province_Window" when = { density = compact } replace = { block = body
+	use = { template = event_across
+		under = { text = { name = "Subtitle" draw = face hit = none width = fill as = @text.event_line colour = @colour.warn fit = shrink codes = strip } } } } }
 
 # ---- the messages ----------------------------------------------------------------------------------------------------
 
@@ -338,20 +381,18 @@ template = {
 template = {
 	name = "message_keys"
 	column = { width = fill
-		spacer = { height = 18 }
-		rule = { style = faint_rule }
-		spacer = { height = 14 }
-		row = { name = "keys" width = fill justify = centre gap = 24
-			button = { name = "CenterOK" style = key_lit width = fill most_width = 210 height = @size.key_h }
-			button = { name = "AgreeButton" style = key_lit width = fill most_width = 210 height = @size.key_h }
-			button = { name = "DeclineButton" style = key width = fill most_width = 210 height = @size.key_h }
+		spacer = { height = 16 }
+		row = { name = "keys" width = fill gap = 14
+			button = { name = "CenterOK" style = key_lit width = fill height = @size.key_h }
+			button = { name = "AgreeButton" style = key_lit width = fill height = @size.key_h }
+			button = { name = "DeclineButton" style = key width = fill height = @size.key_h }
 		}
 	}
 }
 
 window = {
 	name = "DefaultPopup"
-	place = { left = "host.left + host.width / 2 - @size.event_w / 2" top = "host.top + 50" width = @size.event_w keep = { @size.under_tabs 12 12 12 } }
+	place = { left = "(screen.width - @size.popup_w) / 2" top = "host.top + 50" width = @size.popup_w keep = { "@size.under_tabs + 8" 12 12 12 } }
 	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
 	grip = "card"
 	enter = card_in
@@ -372,7 +413,7 @@ window = {
 # A battle begun: the two sides under it, each its commander and what it brings, in the engine's own words with their flags.
 window = {
 	name = "CombatStartPopup"
-	place = { left = "host.left + host.width / 2 - @size.event_w / 2" top = "host.top + 50" width = @size.event_w keep = { @size.under_tabs 12 12 12 } }
+	place = { left = "(screen.width - @size.popup_w) / 2" top = "host.top + 50" width = @size.popup_w keep = { "@size.under_tabs + 8" 12 12 12 } }
 	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
 	grip = "card"
 	enter = card_in
@@ -405,14 +446,6 @@ window = {
 
 # The parties' shares as a ring, who won, and the cabinet that comes in, five posts a side.
 style = {
-	name = "minister_row"
-	shape = { cut = { lower_right = 7 } }
-	layers = {
-		body = { kind = fill colour = @colour.card_row }
-		edge = { kind = line side = all width = 1 colour = @colour.hairline }
-	}
-}
-style = {
 	name = "minister_photo"
 	layers = {
 		mount = { kind = shadow spread = 2 colour = @colour.shade_mount }
@@ -420,10 +453,29 @@ style = {
 	}
 }
 style = { name = "pie_ring" }
+style = { name = "party_swatch" shape = { cut = { lower_right = 3 } } layers = { body = { kind = fill colour = "[element:legend_color.colour|lift:unseen:0.16]" } edge = { kind = line side = all width = 1 colour = @colour.gleam_edge } } }
+
+# What the ring's colours are: the parties with votes, the strongest first (interface/openhoi/election.gui).
+window = {
+	name = "openhoi_election_parties"
+	sample_width = 220
+	list = { name = "list" draw = own width = fill height = fill scroll = glide gap = 2 border = 0
+		rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 3 } }
+}
+window = {
+	name = "openhoi_election_party"
+	sample_width = 210
+	height = @size.row_votes
+	row = { width = fill  height = fill  gap = 8  align = centre  pad = { 0 4 0 2 }
+		icon = { name = "legend_color" style = party_swatch width = 12 height = 12 hit = none }
+		text = { name = "title" draw = face as = @text.small width = fill fit = ellipsis lines = 1 codes = strip hit = none }
+		label = { text = "[fact.party_share]%" as = @text.small_figure lines = 1 hit = none }
+	}
+}
 
 window = {
 	name = "ElectionResultPopup"
-	place = { left = "screen.width / 2 - @size.election_w / 2" top = "screen.height / 2 - @size.election_h / 2" width = @size.election_w keep = { @size.under_tabs 12 12 12 } }
+	place = { left = "screen.width / 2 - @size.election_w / 2" top = "screen.height / 2 - @size.election_h / 2" width = @size.election_w keep = { "@size.under_tabs + 8" 12 @size.un_low 12 } }
 	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
 	grip = "card"
 	enter = card_in
@@ -435,31 +487,32 @@ window = {
 		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
 			use = { template = card_head kind = "BI_EV_ELECTION" }
 			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title fit = shrink least = 14 step = 2 lines = 1 codes = strip }
-			spacer = { height = 10 }
-			rule = { style = title_mark width = 56 height = 2 }
-			spacer = { height = 14 }
+			spacer = { height = 12 }
 			# As high as five posts, or as its room: the lists scroll.
 			row = { width = fill gap = 14 align = stretch clip = yes least_height = 300
 				spacer = { width = 0 height = @size.election_list margin = { 0 -14 0 0 } }
-				column = { style = event_well width = @size.election_side align = centre
-					spacer = { height = 18 }
+				column = { style = event_well width = @size.election_side pad = 12 align = centre
 					icon = { name = "result_chart" as = ring style = pie_ring width = @size.election_ring height = @size.election_ring }
-					spacer = { height = 26 }
-					text = { name = "Description" draw = face hit = none width = fill as = @text.event_title align = centre fit = shrink least = 14 step = 2 lines = 3 codes = strip }
-					spacer = { height = 6 }
+					spacer = { height = 14 }
+					text = { name = "Description" draw = face hit = none width = fill as = @text.event_title align = centre fit = shrink least = 14 step = 2 lines = 2 codes = strip }
 					label = { text = "ELECTIONRESULTS_2" width = fill as = @text.event_line align = centre fit = shrink }
-					# Its key here, under who won, clear of the message log at the foot of the screen.
-					spacer = { height = fill }
+					spacer = { height = 12 }
+					window = { name = "openhoi_election_parties" width = fill height = fill }
+					spacer = { height = 12 }
 					column = { name = "keys" width = fill gap = 8
 						button = { name = "CenterOK" style = key_lit width = fill height = @size.key_h }
 						button = { name = "AgreeButton" style = key_lit width = fill height = @size.key_h }
 						button = { name = "DeclineButton" style = key width = fill height = @size.key_h }
 					}
 				}
-				list = { name = "minister_list1" draw = own width = fill height = fill scroll = glide
-					rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 4 } }
-				list = { name = "minister_list2" draw = own width = fill height = fill scroll = glide
-					rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 4 } }
+				# Both halves of the cabinet by one scroll.
+				scroll = { width = fill  height = fill  pad = { 0 12 0 0 }
+					rail = { style = rail_line thumb = rail_line_thumb width = 5 gap = 4 }
+					row = { width = fill  gap = 8
+						list = { name = "minister_list1" draw = own width = fill scroll = none uneven = yes gap = 6 border = 0 }
+						list = { name = "minister_list2" draw = own width = fill scroll = none uneven = yes gap = 6 border = 0 }
+					}
+				}
 			}
 		}
 		rule = { style = event_light height = 140 }
@@ -468,21 +521,19 @@ window = {
 
 window = {
 	name = "minister_entry2"
-	height = @size.row_minister
 	sample_width = 340
-	column = { width = fill height = fill pad = { 0 0 6 0 }
-		row = { style = minister_row width = fill height = fill gap = 12 pad = { 6 10 }
-			icon = { name = "photo" style = minister_photo width = 46 height = 62 hit = none }
-			column = { width = fill
-				row = { width = fill gap = 6 align = centre
-					icon = { name = "legend_color" draw = own fit = contain width = 12 height = 12 }
-					text = { name = "title" draw = face hit = none width = fill as = @text.post fit = shrink codes = strip }
-				}
-				text = { name = "name" draw = face hit = none width = fill as = @text.nation colour = @colour.white fit = shrink codes = strip }
-				text = { name = "personality" draw = face hit = none width = fill as = @text.small colour = @colour.dim fit = shrink codes = strip }
-				spacer = { height = 2 }
-				text = { name = "ability" draw = face hit = none width = fill as = @text.small fit = wrap codes = theme }
+	# As high as what he does: the next card begins under it.
+	row = { style = row_still width = fill gap = 12 pad = { 9 10 10 12 }
+		icon = { name = "photo" style = minister_photo width = 50 height = 68 hit = none }
+		column = { width = fill
+			text = { name = "title" draw = face hit = none width = fill as = @text.post fit = shrink least = 12 lines = 1 codes = strip }
+			row = { width = fill gap = 7 align = centre
+				text = { name = "name" draw = face hit = none width = fill as = @text.nation colour = @colour.white fit = shrink least = 13 lines = 1 codes = strip }
+				icon = { name = "legend_color" style = party_swatch width = 12 height = 12 tooltip = "BI_EV_PARTY" }
 			}
+			text = { name = "personality" draw = face hit = none width = fill as = @text.small colour = @colour.caption fit = shrink least = 12 lines = 1 codes = strip }
+			spacer = { height = 5 }
+			text = { name = "ability" draw = face hit = none width = fill as = @text.effect leading = 21 fit = wrap codes = theme }
 		}
 	}
 }

@@ -1,19 +1,49 @@
 # The game's yes-or-no dialogs (interface/eu3dialog.gui's DefaultDialog and DefaultConfirm) - changing a law, making a
 # puppet, the game menu's Resign and Quit, a country's offer to the player, disbanding a unit, cancelling a trade - as a
-# card in the middle of the veiled screen: the two countries' flags beside the title, the question in its colours,
-# Cancel and a red Ok. It rises into place and sinks as it goes. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+# card in the middle of the veiled screen: the two countries' flags beside the title, the question in its colours, what it is asked of
+# under it, and two keys that say what they do. It rises into place and sinks as it goes. What is asked is the fact `asks`, a part of the
+# keys' names in localisation/openhoi/dialogs.csv: OPENHOI_ASK_HEAD_, _NO_ and _YES_; what it is asked of `subject`, `subject_about`,
+# `subject_sign` and `subject_size`. An offer tells none of them: its keys are Accept and Decline already. Drawn by OpenHOI3
+# (docs/mechanics/uilanguage.md).
 
-# What every one of them ends with: the question, and the two keys under it.
+# What it is asked of: a unit by its counter and where it stands, a line of the queue, a plan; of several units their names.
+template = {
+	name = "dialog_subject"
+	column = {
+		width = fill
+		stack = { width = fill  align = centre  margin = { 16 0 0 0 }  when = { not = { fact = { subject = none } } }
+			row = { style = row_still  gap = 14  align = centre  pad = { 9 20 9 20 }  most_width = 560
+				stack = { width = 52  height = 40  when = { not = { fact = { subject_sign = none } } }
+					rule = { style = subject_counter layers = { sign = { sprite = "[fact.subject_sign]" } } width = fill height = fill }
+					rule = { style = subject_counter layers = { sign = { sprite = "GFX_counter_size" frame = "[fact.subject_size]" } } width = fill height = fill when = { fact = { subject_size = 0 } shown = no } }
+				}
+				column = { gap = 2
+					label = { text = "[fact.subject]" as = @text.row verbatim = yes fit = wrap lines = 2 }
+					label = { text = "[fact.subject_about]" as = @text.small colour = @colour.caption verbatim = yes lines = 1 fit = ellipsis when = { fact = { subject_about = none } shown = no } }
+				}
+			}
+		}
+		stack = { style = row_still  width = fill  pad = { 10 16 }  margin = { 16 0 0 0 }  when = { fact = { subject = none } not = { fact = { subject_about = none } } }
+			label = { text = "[fact.subject_about]" as = @text.body verbatim = yes width = fill align = centre fit = wrap lines = 5 }
+		}
+	}
+}
+style = { name = "subject_counter" layers = { sign = { kind = picture fit = contain crop = { 4 13 32 13 } } } }
+
+# What every one of them ends with: the question, what it is asked of, and the two keys under it.
 template = {
 	name = "dialog_rest"
 	column = {
 		width = fill  gap = 0
-		spacer = { height = 20 }
+		spacer = { height = 18 }
 		text = { name = "Description" draw = face text = "[element:Description.text|tidy]" width = fill as = @text.body align = centre fit = wrap codes = theme }
+		use = { template = dialog_subject }
 		spacer = { height = 26 }
 		row = { width = fill  justify = centre  gap = 24
-			button = { name = "DeclineButton" style = key width = @size.key_w height = @size.key_h }
-			button = { name = "AgreeButton" style = key_lit width = @size.key_w height = @size.key_h }
+			button = { name = "DeclineButton" style = key width = @size.key_w height = @size.key_h
+				when = { not = { fact = { asks = none } } text = "[loc:OPENHOI_ASK_NO_[fact.asks]]" } }
+			button = { name = "AgreeButton" style = key_lit width = @size.key_w height = @size.key_h
+				when = { not = { fact = { asks = none } } text = "[loc:OPENHOI_ASK_YES_[fact.asks]]" } }
 		}
 	}
 }
@@ -30,13 +60,16 @@ window = {
 		column = {
 			style = dialog_card  width = fill  pad = @size.card_pad  gap = 0
 			use = { template = flags_title }
+			# The title is the country alone: what is to become of it.
+			label = { text = "OPENHOI_ASK_SAY_PUPPET" as = @text.body colour = @colour.white width = fill align = centre margin = { 14 0 0 0 } when = { fact = { asks = PUPPET } } }
+			label = { text = "OPENHOI_ASK_SAY_LIBERATE" as = @text.body colour = @colour.white width = fill align = centre margin = { 14 0 0 0 } when = { fact = { asks = LIBERATE } } }
 			use = { template = dialog_rest }
 		}
 		use = { template = corner_close press = "DeclineButton" tip = "[element:DeclineButton.plain]" }
 	}
 }
 
-# The same without the flags; where its opener gives it no title, no title.
+# The same without the flags, its head the mod's own: the files' is a sentence, or missing.
 window = {
 	name = "DefaultConfirm"
 	place = { centre = yes width = 680 }
@@ -48,19 +81,20 @@ window = {
 		column = {
 			style = dialog_card  width = fill  pad = @size.card_pad  gap = 0
 			column = { width = fill  gap = 0
-				when = { not = { of = "Title" state = empty } }
+				when = { fact = { asks = none } not = { of = "Title" state = empty } }
 				text = { name = "Title" draw = face width = fill as = @text.title align = centre fit = shrink least = 18 lines = 1 margin = { 0 40 } }
 			}
+			label = { text = "[loc:OPENHOI_ASK_HEAD_[fact.asks]]" width = fill as = @text.title align = centre fit = shrink least = 18 lines = 1 margin = { 0 40 } when = { not = { fact = { asks = none } } } }
 			use = { template = dialog_rest }
 		}
-		use = { template = corner_close press = "DeclineButton" tip = "[element:DeclineButton.plain]" }
+		use = { template = corner_close press = "DeclineButton" tip = "OPENHOI_CLOSE" }
 	}
 }
 
 # A notice, with the one key: a plan or a game not saved, the options that want the game started again.
 window = {
 	name = "DefaultInfoDialog"
-	place = { centre = yes width = @size.req_w }
+	place = { centre = yes width = 680 }
 	veil = { covers = screen dark = @number.veil blur = 6 }
 	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 30 time = 0.28 ease = out_cubic } } }
 	leave = { together = { fade = { time = 0.16 ease = in_cubic } rise = { to = 30 time = 0.16 ease = in_cubic } } }
@@ -68,13 +102,15 @@ window = {
 	stack = { width = fill
 		column = {
 			style = dialog_card  width = fill  pad = @size.card_pad  gap = 0
-			text = { name = "Title" draw = face width = fill as = @text.title align = centre fit = shrink least = 18 lines = 1 margin = { 0 40 } }
-			spacer = { height = 20 }
+			text = { name = "Title" draw = face text = "[element:Title.plain|trim:.]" width = fill as = @text.title align = centre fit = shrink least = 18 lines = 1 margin = { 0 40 }
+				when = { not = { fact = { asks = none } } text = "[loc:OPENHOI_ASK_HEAD_[fact.asks]]" } }
+			spacer = { height = 18 }
 			text = { name = "Description" draw = face text = "[element:Description.text|tidy]" width = fill as = @text.body align = centre fit = wrap codes = theme }
+			use = { template = dialog_subject }
 			spacer = { height = 26 }
 			row = { width = fill  justify = centre  button = { name = "AgreeButton" style = key_lit width = @size.key_w height = @size.key_h } }
 		}
-		use = { template = corner_close press = "AgreeButton" tip = "[element:AgreeButton.plain]" }
+		use = { template = corner_close press = "AgreeButton" tip = "OPENHOI_CLOSE" }
 	}
 }
 
@@ -98,37 +134,44 @@ window = {
 
 # ---- one kind of message ---------------------------------------------------------------------------------------------
 
-# What a right click on a message or on a line of the log opens, by the pointer: where that kind of message is told of. The whole
-# of a line is its switch.
+# What a right click on a message or on a line of the log opens: where that kind of message is told of. The whole of a line is its
+# switch, a card of its own.
 template = {
 	name = "kind_switch"
 	params = { of }
-	stack = { width = fill  height = 38
+	stack = { width = fill  height = 40
+		rule = { style = row_card states_of = "$of$_button" width = fill height = fill hit = none }
 		checkbox = { name = "$of$_button" style = switch_row width = fill height = fill }
 		row = { width = fill  height = fill  pad = { 0 12 0 62 }  align = centre  hit = none
-			text = { name = "$of$_text" draw = face style = switch_words states_of = "$of$_button" codes = strip width = fill hit = none } }
+			text = { name = "$of$_text" draw = face text = "[element:$of$_text.plain|trim:.]" style = switch_words states_of = "$of$_button" codes = strip width = fill hit = none } }
 	}
 }
 
 window = {
 	name = "MessageSettingWindow"
-	place = { left = "fact.pointer_x" top = "fact.pointer_y - 150" width = 400 keep = { @size.under_tabs 12 12 12 } }
-	enter = { together = { fade = { time = 0.2 ease = out_cubic } rise = { from = 12 time = 0.2 ease = out_cubic } } }
-	leave = { fade = { time = 0.13 ease = in_cubic } }
+	place = { centre = yes width = 560 }
+	veil = { covers = screen dark = @number.veil blur = 6 }
+	enter = { together = { fade = { time = 0.28 ease = out_cubic } rise = { from = 30 time = 0.28 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.16 ease = in_cubic } rise = { to = 30 time = 0.16 ease = in_cubic } } }
 	omit = { Background }
-	column = { style = panel  width = fill  pad = { 14 18 18 18 }  gap = 8
-		label = { text = "OPENHOI_MSG_KIND" as = @text.kicker lines = 1 }
-		text = { name = "title_text" draw = face width = fill as = @text.head size = 21 codes = strip fit = shrink least = 13 lines = 2 }
-		rule = { style = title_mark width = 56 height = 2 margin = { 0 0 4 0 } }
-		column = { style = section  width = fill  pad = 6  gap = 2
-			use = { template = kind_switch of = log }
-			use = { template = kind_switch of = popup }
-			use = { template = kind_switch of = onmap }
-			use = { template = kind_switch of = pause }
+	stack = { width = fill
+		column = { style = dialog_card  width = fill  pad = @size.card_pad  gap = 0
+			label = { text = "OPENHOI_MSG_KIND" as = @text.title size = 28 width = fill align = centre lines = 1 fit = shrink least = 18 }
+			spacer = { height = 12 }
+			text = { name = "title_text" draw = face text = "[element:title_text.plain|trim:.]" width = fill as = @text.body colour = @colour.white align = centre codes = strip fit = wrap }
+			spacer = { height = 18 }
+			column = { width = fill  gap = @size.row_gap
+				use = { template = kind_switch of = log }
+				use = { template = kind_switch of = popup }
+				use = { template = kind_switch of = onmap }
+				use = { template = kind_switch of = pause }
+			}
+			spacer = { height = 26 }
+			row = { width = fill  justify = centre  gap = 24
+				button = { name = "cancel_button" style = key width = @size.key_w height = @size.key_h }
+				button = { name = "ok_button" style = key_lit width = @size.key_w height = @size.key_h }
+			}
 		}
-		row = { width = fill  gap = 12  margin = { 8 0 0 0 }
-			button = { name = "cancel_button" style = key width = fill height = 40 }
-			button = { name = "ok_button" style = key_lit width = fill height = 40 }
-		}
+		use = { template = corner_close press = "cancel_button" tip = "OPENHOI_CLOSE" }
 	}
 }
