@@ -249,8 +249,9 @@ window = {
 				use = { template = stocks sign_1 = icon_dissent figure_1 = dissent_number sign_2 = icon_national_unity figure_2 = national_unity_number room = 46 }
 			}
 			spacer = { width = 20 }
-			# The alerts' row begins here (alerts.gui; their windows measure from it).
+			# The alerts' row begins here (alerts.gui; their windows measure from it), however long it is: under the tabs is the page's head.
 			row = { width = fill height = 50 margin = { 8 0 0 0 }
+				spacer = { name = "alerts_under" width = 0 height = 40 }
 				spacer = { name = "alerts" width = fill height = 40 }
 			}
 			row = {
@@ -427,7 +428,7 @@ patch = {
 				use = { template = dense_stocks sign_1 = icon_diplomacy figure_1 = diplomacy_number sign_2 = icon_espionage figure_2 = espionage_number room = "clamp((screen.width - 1365) * 0.01 + 28, 28, 34)" }
 				use = { template = dense_seam }
 				use = { template = dense_stocks sign_1 = icon_dissent figure_1 = dissent_number sign_2 = icon_national_unity figure_2 = national_unity_number room = "clamp((screen.width - 1365) * 0.01 + 40, 40, 46)" }
-				# The alerts' row, where it is wide enough for all there are (the patch of alerticon_window).
+				# The alerts' row, where it is wide enough for all there are (alerticon_window).
 				spacer = { name = "alerts" width = fill least_width = 0 height = 40 margin = { 4 10 0 10 } }
 			}
 			window = { name = "openhoi_bice_hud" width = 205 height = 48 }
@@ -488,15 +489,12 @@ window = {
 	name = "alerticon_window"
 	tilt = with_hud
 	omit = { alerticon_banner }
-	# So far along the row as the screen puts it, from where the bar keeps room for the row (alerts.gui begins it 16 in).
-	place = { left = "node:topbar/alerts.left + host.left - 16" top = "node:topbar/alerts.top" width = 40 height = 40 }
-	# In compact in the bar as well while the whole row fits there, `fact.row` being how long it is; else under the tabs, all of it.
-	when = { density = compact
-		place = {
-			left = "node:topbar/alerts.left + clamp(fact.row - node:topbar/alerts.width, 0, 1) * (node:topbar/alerts_under.left - node:topbar/alerts.left) + host.left - 16"
-			top = "node:topbar/alerts.top + clamp(fact.row - node:topbar/alerts.width, 0, 1) * (node:topbar/alerts_under.top - node:topbar/alerts.top)"
-			width = 40 height = 40
-		}
+	# So far along the row as the screen puts it (alerts.gui begins it 16 in), from where the bar keeps room for the row; the whole of it
+	# from `alerts_under` where it is longer than that room, `fact.row` being how long it is.
+	place = {
+		left = "node:topbar/alerts.left + clamp(fact.row - node:topbar/alerts.width, 0, 1) * (node:topbar/alerts_under.left - node:topbar/alerts.left) + host.left - 16"
+		top = "node:topbar/alerts.top + clamp(fact.row - node:topbar/alerts.width, 0, 1) * (node:topbar/alerts_under.top - node:topbar/alerts.top)"
+		width = 40 height = 40
 	}
 	free = { width = fill height = fill
 		icon = { name = "alerticon" style = alert left = 0 top = 4 width = 34 height = 31
