@@ -86,11 +86,6 @@ style = {
 }
 
 style = {
-	name = "row_plain"
-	layers = { warm = { kind = fill colour = @colour.row } under = { kind = line side = bottom width = 2 colour = @colour.slot } }
-}
-
-style = {
 	name = "tile"
 	shape = { cut = { lower_right = 6 } }
 	layers = {
@@ -214,21 +209,6 @@ style = {
 
 style = { name = "lit_words" text = { as = @text.label } hover = { text = { colour = @colour.white } } transition = @motion.state }
 
-# A line of the queue, its edge how the research reaches it: in full, in part, not at all.
-style = {
-	name = "queue_line"
-	parent = "row_strip"
-	layers = {
-		glow = { kind = fill gradient = { from = "alpha(@colour.good, 0.06)" to = "alpha(@colour.good, 0)" angle = 90 } }
-		mark = { width = 3 colour = @colour.good }
-	}
-	hover = { mark = { colour = @colour.good } }
-}
-style = { name = "queue_line_part" parent = "queue_line" layers = { glow = { gradient = { from = "alpha(@colour.warn, 0.06)" to = "alpha(@colour.warn, 0)" angle = 90 } } mark = { colour = @colour.warn } }
-	hover = { mark = { colour = @colour.warn } } }
-style = { name = "queue_line_none" parent = "queue_line" layers = { glow = { gradient = { from = "alpha(@colour.bad, 0.06)" to = "alpha(@colour.bad, 0)" angle = 90 } } mark = { colour = @colour.bad } }
-	hover = { mark = { colour = @colour.bad } } }
-
 style = {
 	name = "queue_key"
 	parent = "key"
@@ -263,36 +243,6 @@ template = {
 	row = { gap = 5  align = centre
 		rule = { style = legend_mark width = 3 height = 11 layers = { body = { colour = $colour$ } } }
 		label = { text = "$text$" as = @text.kicker colour = @colour.rest lines = 1 }
-	}
-}
-
-# A share the player sets by a slider: its name, a padlock while it is locked, what it wants as a key, the bar, what it is.
-template = {
-	name = "share_slider"
-	row = { width = fill  height = fill  gap = "min(14, @size.gap)"  align = centre
-		column = { width = fill  gap = 4  clip = yes
-			row = { width = fill  height = 22  gap = 6  align = centre
-				text = { name = "title" draw = face style = lit_words states_of = "actual_slider" width = fill fit = shrink least = 8 lines = 1 when = { density = compact spacing = 0 } }
-				rule = { style = sign_locked width = 11 height = 13 when = { of = "actual_slider" state = disabled } }
-				stack = { width = @size.need_w  height = fill
-					button = { name = "ic_need_button" style = need_key width = fill height = fill }
-					row = { width = fill  height = fill  pad = { 0 3 0 8 }  align = centre  hit = none
-						text = { name = "need" draw = face as = @text.chip spacing = 0 states_of = "ic_need_button" width = fill align = left fit = shrink least = 8 lines = 1 codes = strip hit = none } }
-				}
-			}
-			column = { width = fill
-				scrollbar = { name = "actual_slider" style = slider_track fill = slider_fill thick = 6 inset = 3 width = fill height = 18
-					less = { style = slider_less width = 14 } more = { style = slider_more width = 14 } thumb = { style = slider_thumb width = 10 } mark = { style = slider_mark width = 2 } }
-				row = { width = fill  height = 3  pad = { 0 17 }
-					spacer = { } rule = { style = faint_rule width = 1 height = 3 }
-					spacer = { } rule = { style = faint_rule width = 1 height = 3 }
-					spacer = { } rule = { style = faint_rule width = 1 height = 3 }
-					spacer = { }
-				}
-			}
-		}
-		row = { style = sunk  width = @size.share_value  height = "min(@size.share_slider, screen.bottom * 0.058) - 16"  pad = { 0 6 }  align = centre
-			text = { name = "value" draw = face as = @text.figure width = fill align = right codes = theme fit = shrink least = 13 lines = 1 } }
 	}
 }
 
