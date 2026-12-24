@@ -469,7 +469,7 @@ window = {
 	stack = { width = fill  height = fill
 		checkbox = { name = "save_game" style = lobby_row width = fill height = fill }
 		row = { width = fill  height = fill  gap = 11  align = centre  pad = { 0 10 0 12 }  hit = none
-			button = { name = "shield" draw = own fit = contain width = 26 height = 26 over = yes }
+			button = { name = "shield" draw = own fit = contain tooltip = "[loc:[element:shield.country]]" width = 26 height = 26 over = yes }
 			column = { width = fill  hit = none
 				text = { name = "title" draw = face style = lobby_row_name states_of = "save_game" width = fill hit = none }
 				text = { name = "date" text = "[element:date.plain|tidy]" draw = face style = lobby_row_date states_of = "save_game" width = fill margin = { 0 0 0 -4 } hit = none }
@@ -545,7 +545,7 @@ window = {
 				text = { name = "head_of_state_label" draw = face as = @text.kicker codes = strip width = fill fit = shrink least = 12 lines = 1 hit = none }
 				text = { name = "head_of_state" draw = face as = @text.row size = 20 codes = strip width = fill fit = shrink least = 13 lines = 1 hit = none }
 			}
-			icon = { name = "icon_factions" draw = own fit = contain width = 32 height = 36 }
+			icon = { name = "icon_factions" draw = own fit = contain tooltip = "allies" width = 32 height = 36 when = { frame = 1 tooltip = "comintern" } when = { frame = 2 tooltip = "axis" } }
 		}
 	}
 }
@@ -574,7 +574,7 @@ window = {
 		use = { template = lobby_head title = { text = { name = "title" draw = face as = @text.title size = @number.lobby_head colour = @colour.rest codes = strip width = fill fit = shrink least = 14 lines = 1 hit = none } } }
 		column = { style = lobby_well  width = fill  pad = @size.row_pad  gap = @size.row_gap
 			row = { name = "strip_wiki"  style = row_card  width = fill  height = @size.fe_opt  gap = 6  align = centre  pad = { 0 5 0 @size.row_pad }
-				text = { name = "wiki_behavior_label" draw = face style = lobby_words states_of = "strip_wiki" width = fill hit = none }
+				text = { name = "wiki_behavior_label" draw = face style = lobby_words states_of = "strip_wiki" tooltip = "OPENHOI_RULE_WIKI_BEHAVIOR_TIP" width = fill }
 				button = { name = "wiki_behavior_help" style = lobby_about text = "" width = 22 height = 22 }
 				row = { style = option_slot  width = "@size.fe_opt_step - 24"  height = "@size.fe_opt - 7"  align = centre
 					button = { name = "wiki_behavior_prev" style = option_prev width = 28 height = fill }
