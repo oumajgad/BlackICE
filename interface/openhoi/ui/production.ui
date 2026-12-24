@@ -592,7 +592,7 @@ window = {
 	}
 }
 
-# ---- BlackICE's industry, a page of its own set into this one --------------------------------------------------------
+# ---- BlackICE's industry, a page of its own set into this one (its window: bice_pages.ui) --------------------------------------------------------
 
 template = {
 	name = "industry_debt"
@@ -621,21 +621,6 @@ template = {
 	row = { style = row_still  width = fill  height = @size.row_figure  pad = { 0 8 }  gap = 6  align = centre
 		label = { text = "[item.label]" as = @text.small width = fill fit = shrink least = 12 lines = 1 }
 		label = { text = "[item.value]" as = @text.small_figure colour = @colour.white lines = 1 }
-	}
-}
-
-patch = {
-	window = "openhoi_bice_industry"
-	when = { not = { density = compact } }
-	replace = { block = body
-		column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
-			row = { width = fill  gap = 12  align = centre
-				use = { template = industry_debt }
-				use = { template = industry_payback }
-			}
-			grid = { each = "data.figures" key = "item.label" samples = 5  columns = 2  width = fill  gap = @size.row_gap
-				use = { template = industry_figure } }
-		}
 	}
 }
 
@@ -706,7 +691,7 @@ patch = {
 			}
 			row = { each = "data.figures" key = "item.label" samples = 5  width = fill  gap = @size.row_gap
 				column = { style = row_still  width = fill  height = 36  pad = { 1 6 }  gap = 0  justify = centre
-					label = { text = "[item.label]" as = @text.small size = 13 leading = 15 colour = @colour.caption width = fill fit = shrink least = 12 lines = 1 }
+					label = { text = "[item.label]" as = @text.kicker size = 13 leading = 15 spacing = 0 width = fill fit = shrink least = 12 lines = 1 }
 					label = { text = "[item.value]" as = @text.small_figure colour = @colour.white width = fill fit = shrink least = 12 lines = 1 }
 				}
 			}

@@ -204,31 +204,14 @@ window = {
 window = {
 	name = "openhoi_bice_industry"
 	sample_width = 400
-	use = { template = section height = fill index = "08" title = "OPENHOI_BICE_INDUSTRY"
-		body = { column = { width = fill  height = fill  pad = { 7 14 8 14 }  gap = 6
-			row = { width = fill  gap = 14  align = centre
-				column = { style = sunk  width = "31%"  height = 46  pad = { 6 10 }  gap = 1  justify = centre
-					label = { text = "OPENHOI_BICE_ICDAYS" as = @text.kicker size = 9 width = fill lines = 1 }
-					label = { text = "[data.icdays.left]" as = @text.figure size = 20 colour = @colour.warn width = fill fit = shrink least = 12 lines = 1 when = { data = "icdays.owes" } }
-					label = { text = "OPENHOI_BICE_NO_DEBT" as = @text.label size = 11 colour = @colour.good width = fill fit = shrink least = 9 lines = 1 when = { not = { data = "icdays.owes" } } }
-				}
-				column = { width = fill  when = { data = "icdays" }
-					row = { width = fill  align = end
-						label = { text = "OPENHOI_BICE_PAYBACK" as = @text.kicker size = 9 width = fill fit = shrink least = 7 lines = 1 }
-						label = { text = "[fact.payback]%" as = @text.stock size = 13 lines = 1 }
-					}
-					slider = { name = payback style = slider_track fill = slider_fill thick = 6 inset = 0 width = fill height = 20 thumb = { style = slider_thumb width = 12 }
-						value = "[data.icdays.investment]" least = "[data.icdays.least]" most = "[data.icdays.most]" step = 1
-						press = { act = investment value = "[fact.payback]" sound = "click" } tooltip = "OPENHOI_BICE_PAYBACK_TIP" }
-					label = { text = "[data.icdays.daily.[fact.payback]]" as = @text.chip spacing = 1 colour = @colour.dim width = fill fit = shrink least = 8 lines = 1 }
-				}
+	use = { template = section height = fill title = "OPENHOI_BICE_INDUSTRY"
+		body = { column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
+			row = { width = fill  gap = 12  align = centre
+				use = { template = industry_debt }
+				use = { template = industry_payback }
 			}
-			row = { each = "data.figures" key = "item.label" samples = 5  width = fill  height = fill  gap = 6
-				column = { style = tile  width = fill  height = fill  pad = { 2 5 1 6 }  justify = between
-					label = { text = "[item.label]" as = @text.chip size = 10 leading = 11 spacing = 0 colour = @colour.dim width = fill fit = shrink least = 7 lines = 2 }
-					label = { text = "[item.value]" as = @text.stock size = 14 width = fill fit = shrink least = 9 lines = 1 }
-				}
-			}
+			grid = { each = "data.figures" key = "item.label" samples = 5  columns = 2  width = fill  gap = @size.row_gap
+				use = { template = industry_figure } }
 		} }
 	}
 }
@@ -239,7 +222,7 @@ window = {
 	name = "openhoi_bice_research"
 	sample_width = 190
 	row = { tooltip = "OPENHOI_TECH_EFFICIENCY_TIP"  style = sunk  width = fill  height = 26  pad = { 0 10 }  align = centre  gap = 8
-		label = { text = "OPENHOI_BICE_EFFICIENCY" as = @text.kicker size = 10 width = fill fit = shrink least = 8 lines = 1 }
+		label = { text = "OPENHOI_BICE_EFFICIENCY" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
 		label = { text = "[data.text]" as = @text.stock lines = 1 when = { data = "good" colour = @colour.good } when = { data = "less" colour = @colour.warn } }
 	}
 }
@@ -252,8 +235,8 @@ window = {
 	stack = { width = fill  height = 26  when = { data = "puppets.[fact.chosen_country]" }
 		key = { name = "chip" style = chip_ice width = fill height = fill press = { toggle_screen = bice } tooltip = "OPENHOI_BICE_PUPPET_TIP" }
 		row = { width = fill  height = fill  pad = { 0 10 }  gap = 8  align = centre  hit = none
-			label = { text = "OPENHOI_BICE_PUPPET_FOCUS" as = @text.kicker size = 9 states_of = "chip" lines = 1 hit = none }
-			label = { text = "[data.puppets.[fact.chosen_country].name]" as = @text.act size = 16 width = fill fit = shrink least = 10 lines = 1 hit = none
+			label = { text = "OPENHOI_BICE_PUPPET_FOCUS" as = @text.kicker states_of = "chip" lines = 1 hit = none }
+			label = { text = "[data.puppets.[fact.chosen_country].name]" as = @text.act width = fill fit = shrink least = 12 lines = 1 hit = none
 				when = { data = "puppets.[fact.chosen_country].set" colour = @colour.white } }
 		}
 	}
@@ -651,7 +634,7 @@ template = {
 				picture = { file = "gfx/openhoi/signs/hud/focus_[item.key]_big.png" tint = @colour.rest width = 28 height = 28 }
 				label = { text = "[item.name]" as = @text.section width = fill fit = shrink least = 13 lines = 1 }
 				row = { each = "data.help.focus.tiers" samples = 3
-					label = { text = "[item.days]" as = @text.kicker width = @size.bice_tier align = right fit = shrink least = 12 lines = 1 tooltip = "[item.tip]" }
+					label = { text = "[item.days]" as = @text.kicker spacing = 0 width = @size.bice_tier align = right fit = shrink least = 12 lines = 1 tooltip = "[item.tip]" }
 				}
 			}
 			column = { each = "item.lines" samples = 8  width = fill

@@ -454,7 +454,8 @@ window = {
 			label = { text = "[loc:OPENHOI_UP_KIND_[element:unitpanel_bg.frame]]" style = kind_word_head }
 			row = { gap = 3  align = centre  when = { of = "unit_activity" frame = 1 shown = no }
 				icon = { name = "unit_activity" draw = own fit = contain width = 20 height = 18 }
-				label = { text = "[loc:OPENHOI_UP_DOES_[element:unit_activity.frame]]" as = @text.kicker colour = @colour.white lines = 1 }
+				# In a small window the men stand there: the sign alone.
+				label = { text = "[loc:OPENHOI_UP_DOES_[element:unit_activity.frame]]" as = @text.kicker colour = @colour.white lines = 1 when = { density = small shown = no } }
 			}
 		}
 		row = { left = "@size.un_photo_w + 24" top = @size.un_leader_top width = "100% - (@size.un_photo_w + 24) - @size.un_mark_w - @size.un_men_w - 24" height = 22  gap = 5  align = centre  when = { fact = { row = yes } shown = no }
@@ -554,7 +555,7 @@ window = {
 template = {
 	name = "aggression_word"
 	params = { word at side }
-	label = { text = "$word$" as = @text.kicker size = 13 spacing = 0 colour = @colour.dim align = $side$ width = fill lines = 1 fit = shrink least = 12 when = { fact = { aggression = $at$ } colour = @colour.white } }
+	label = { text = "$word$" as = @text.kicker size = 13 spacing = 0 colour = @colour.dim align = $side$ width = fill lines = 1 fit = shrink least = 12 when = { density = small size = 12 least = 11 } when = { fact = { aggression = $at$ } colour = @colour.white } }
 }
 
 # A headquarters and the AI: the hand that commands it; under the player's how bold its divisions fight, under an AI what it has been told
