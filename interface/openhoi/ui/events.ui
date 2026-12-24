@@ -198,7 +198,7 @@ template = {
 	stack = {
 		width = fill  height = fill
 		when = { fact = { deck_place = under } }
-		key = { style = event_strip width = fill height = fill tooltip = "BI_EV_FRONT" press = { sound = "click" deck = front } }
+		key = { name = "to_front" style = event_strip width = fill height = fill tooltip = "BI_EV_FRONT" press = { sound = "click" deck = front } }
 		row = { width = fill  height = @size.strip  pad = { 0 @size.event_pad }  gap = 9  align = centre
 			rule = { style = strip_mark width = 3 height = 14 }
 			label = { text = "$kind$" as = @text.strip_kind colour = "mix(@colour.lit, @colour.white, 0.45)" fit = overflow }
@@ -215,11 +215,11 @@ template = {
 		rule = { style = title_mark width = 3 height = 16 }
 		label = { text = "$kind$" as = @text.event_kind width = fill }
 		# Out of the pile, to stand beside it by itself; once there, back on top of it.
-		key = { style = deck_out width = 34 height = 28 tooltip = "BI_EV_OUT" press = { deck = out }
+		key = { name = "take_out" style = deck_out width = 34 height = 28 tooltip = "BI_EV_OUT" press = { deck = out }
 			when = { fact = { deck_many = yes deck_place = top } } }
-		key = { style = deck_in width = 34 height = 28 tooltip = "BI_EV_IN" press = { deck = in }
+		key = { name = "put_in" style = deck_in width = 34 height = 28 tooltip = "BI_EV_IN" press = { deck = in }
 			when = { fact = { deck_many = yes deck_place = out } } }
-		key = { style = deck_key width = 64 height = 28 text = "[fact.deck_count]" tooltip = "BI_EV_SHUFFLE" press = { deck = back }
+		key = { name = "shuffle" style = deck_key width = 64 height = 28 text = "[fact.deck_count]" tooltip = "BI_EV_SHUFFLE" press = { deck = back }
 			when = { fact = { deck_many = yes deck_place = top } } }
 	}
 }
@@ -246,7 +246,7 @@ template = {
 template = {
 	name = "event_options"
 	params = { at }
-	place = { name = "$at$" as = grid gap = 8 width = fill
+	place = { name = "$at$" as = grid gap = 8 width = fill align = stretch
 		columns = "1 + clamp(fact.options - @number.event_alone, 0, 1) * clamp(@number.event_letters - fact.option_letters, 0, 1)"
 		item = { style = event_option width = fill fit = wrap animate = { on = shown kind = sweep layer = wait time = 1 } } }
 }
