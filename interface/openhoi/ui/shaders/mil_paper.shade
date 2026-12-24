@@ -1,0 +1,16 @@
+shade 1
+// Military's paper: buff stock with short fibres and a faint cloudiness, browner towards its edges, where it was handled.
+blend mix;
+
+param float fibre = 1.0 : 0..3;
+param float age   = 1.0 : 0..3;              // how brown its edges are
+param color stain = #8A6A34FF;
+
+vec4 surface() {
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	float threads = noise(vec2(at.x / 2.1, at.y / 13.0)) * noise(vec2(at.x / 11.0, at.y / 1.9)) - 0.25;
+	float cloud = noise(at / 70.0) * 0.6 + noise(at / 23.0) * 0.4 - 0.5;
+	vec3 sheet = base.rgb * (1.0 + 0.022 * fibre * grain + 0.06 * fibre * threads + 0.045 * age * cloud);
+	float brown = age * (0.30 * exp(-edge / 9.0) + 0.14 * exp(-edge / 60.0)) * (0.55 + 0.9 * noise(at / 38.0 + vec2(12.0)));
+	return vec4(mix(sheet, sheet * stain.rgb * 1.55, clamp(brown, 0.0, 0.7)), base.a);
+}
