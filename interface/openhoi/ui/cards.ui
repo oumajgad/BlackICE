@@ -45,7 +45,7 @@ window = {
 				button = { name = "make_pride" style = key_two_lines text = "OPENHOI_BC_PRIDE" tooltip = "OPENHOI_BC_PRIDE_TIP" off_tooltip = "OPENHOI_BC_PRIDE_OFF" width = fill height = fill }
 				button = { name = "sunk" style = key_two_lines text = "OPENHOI_BC_SUNK" tooltip = "OPENHOI_BC_SUNK_TIP" off_tooltip = "OPENHOI_BC_SUNK_OFF" width = fill height = fill }
 				stack = { width = fill  height = fill  when = { fact = { ship = yes } shown = no }  use = { template = card_tile word = "OPENHOI_UP_STRENGTH" fact = strength } }
-				stack = { width = fill  height = fill  when = { fact = { ship = yes } shown = no }  use = { template = card_tile word = "OPENHOI_BC_ORG" fact = organisation } }
+				stack = { width = fill  height = fill  tooltip = "OPENHOI_BC_ORG_TIP"  when = { fact = { ship = yes } shown = no }  use = { template = card_tile word = "OPENHOI_BC_ORG" fact = organisation } }
 				stack = { width = fill  height = fill  tooltip = "OPENHOI_BC_EXPERIENCE_TIP"
 					use = { template = card_tile word = "OPENHOI_BC_EXPERIENCE" fact = experience }
 					row = { width = fill  height = fill  pad = { 0 6 5 0 }  justify = end  align = end  hit = none
@@ -61,22 +61,25 @@ window = {
 		window = { name = "openhoi_card_search" width = fill height = 32 }
 		column = { style = section  width = fill  pad = 6
 			list = { name = "list" draw = own width = fill height = "min((@size.ca_row + @size.row_gap) * 14, screen.bottom - @size.under_tabs - @size.un_low - @size.ca_photo_h - 182)"
-				scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 5 gap = 3 } }
+				scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
 			label = { text = "OPENHOI_BC_NONE" as = @text.body colour = @colour.dim margin = { 6 8 } hit = none when = { fact = { found = yes } shown = no } }
 		}
 	}
 }
 window = { name = "openhoi_card_search" sample_width = 400 height = 32 use = { template = find_box hint = "OPENHOI_BC_SEARCH" } }
 
-# A figure, its name and its value on a card; over the figures of a part its name alone.
+# A figure, its name and its value on a card; over the figures of a part its name alone. A bonus is green, what holds the brigade back red.
+# The organisation in the list is the brigade's own, by its type and its technologies; beside the picture stands what it has now of the most
+# it may have with our officers, our laws and its commander: the two are told apart by their names.
 window = {
 	name = "brigade_detail"
 	sample_width = 405
 	height = @size.ca_row
 	omit = { brigade_detail_entry }
-	row = { style = row_still  width = fill  height = fill  pad = { 0 10 }  gap = 10  align = centre  when = { fact = { head = yes } style = nothing_drawn }
-		text = { name = "label" draw = face as = @text.prose codes = strip width = fill fit = ellipsis lines = 1 when = { fact = { head = yes } as = @text.act colour = @colour.white } }
-		text = { name = "value" draw = face as = @text.share size = 15 codes = theme align = right width = 44% fit = shrink least = 13 lines = 1 when = { of = "value" state = empty shown = no } }
+	row = { style = row_still  width = fill  height = fill  pad = { 0 10 }  gap = 10  align = centre  when = { fact = { head = yes } style = nothing_drawn }  when = { fact = { own_organisation = yes } tooltip = "OPENHOI_BC_OWN_ORG_TIP" }
+		text = { name = "label" draw = face as = @text.prose codes = strip width = fill fit = ellipsis lines = 1 when = { fact = { head = yes } as = @text.act colour = @colour.white } when = { fact = { own_organisation = yes } text = "OPENHOI_BC_OWN_ORG" } }
+		text = { name = "value" draw = face as = @text.share size = 15 codes = theme align = right width = 44% fit = shrink least = 13 lines = 1 when = { of = "value" state = empty shown = no }
+			when = { fact = { worth = good } colour = @colour.good } when = { fact = { worth = bad } colour = @colour.bad } }
 	}
 }
 
@@ -90,12 +93,11 @@ window = {
 	omit = { background }
 	column = { style = panel_over  width = fill  height = fill  pad = { 10 12 16 12 }  gap = 10
 		row = { width = fill  height = 32  pad = { 0 0 0 4 }  gap = 9  align = centre
-			rule = { style = title_mark width = 3 height = 24 }
 			text = { name = "label" draw = face text = "[element:label.plain|trim::.]" as = @text.section codes = strip width = fill fit = shrink least = 14 lines = 1 }
 			button = { name = "close" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
 		}
 		column = { style = section  width = fill  height = fill  pad = 6
-			list = { name = "list" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 5 gap = 3 } }
+			list = { name = "list" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
 		}
 	}
 }

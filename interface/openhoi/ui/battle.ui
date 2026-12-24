@@ -71,7 +71,7 @@ template = {
 			rule = { style = side_mark width = 3 height = 16 }
 			text = { name = "$label$" text = "$words$" draw = face as = @text.small colour = @colour.white codes = strip width = fill fit = shrink least = 12 lines = 1 }
 		}
-		list = { name = "$list$" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 5 gap = 3 } }
+		list = { name = "$list$" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
 	}
 }
 
@@ -207,13 +207,17 @@ window = {
 	height = @size.bt_row
 	omit = { combat_unit_bg }
 	row = { style = row_still  width = fill  height = fill  pad = { 3 5 3 6 }  gap = 5  align = centre
-		icon = { name = "counter_type" style = unit_counter width = @size.bt_counter height = 26 }
+		# Its counter, and under it how much of the ground's width it takes, so that the place has the line to itself.
+		column = { width = @size.bt_counter  gap = 3  align = centre
+			icon = { name = "counter_type" style = unit_counter width = fill height = 24 }
+			row = { gap = 3  align = centre  tooltip = "OPENHOI_BT_UNIT_WIDTH"
+				icon = { name = "unit_cw_strip" style = width_sign draw = face width = 14 height = 10 when = { density = compact shown = no } }
+				label = { text = "[fact.width]" as = @text.small_figure size = 13 leading = 14 colour = @colour.white lines = 1 hit = none }
+			}
+		}
 		column = { width = fill  gap = 0
 			text = { name = "name" draw = face as = @text.nation size = 15 leading = 17 colour = @colour.white width = fill fit = wrap lines = 2 }
-			row = { width = fill  gap = 4  align = centre
-				text = { name = "location" draw = face as = @text.small colour = @colour.caption size = 14 leading = 16 width = fill fit = ellipsis lines = 1 }
-				icon = { name = "unit_cw_strip" draw = own fit = contain width = 24 height = 11 tooltip = "OPENHOI_BT_UNIT_WIDTH" }
-			}
+			text = { name = "location" draw = face as = @text.small colour = @colour.caption size = 14 leading = 16 width = fill fit = ellipsis lines = 1 }
 		}
 		use = { template = unit_bars }
 	}
