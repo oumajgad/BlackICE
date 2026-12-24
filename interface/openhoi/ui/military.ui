@@ -66,8 +66,8 @@ theme = {
 			loading_grade = "#2A2011"  loading_foot = "#5E693ECC"  lobby_head = "#261C0FCC"  lobby_well = "#271D10E6"  lobby_tab_lit = "#424C29FA"
 			lobby_tab_open = "#271D10F2"  lobby_play = "#4E4619FC"  lobby_play_lit = "#5B5520FD"  lobby_play_off = "#3A4422FA"
 			lobby_play_set = "#6A5C18"  lobby_word_off = "#2A2011F7"  lobby_major = "#3C4624F7"  lobby_major_well = "#231A0DF2"  lobby_major_lit = "#544D1CFA"
-			lobby_major_chosen = "#524A1BFA"  staff = "#5E693E"  lobby_shade = "#231A0D80"  menu_iron = "#3A4422"
-			menu_inset = "#2F2A16"  menu_corner = "#FFCF33"  menu_edge = "#33371B"  menu_lip = "#D9A827"  continue_words = "#FFFBE6"  marker_plate = "#404A27F0"  marker_edge = "#B8A86E"
+			lobby_major_chosen = "#524A1BFA"  staff = "#5E693E"  lobby_shade = "#231A0D80"  menu_iron = "#3F4A29"
+			menu_inset = "#33280F"  menu_corner = "#FFCF33"  menu_edge = "#33371B"  menu_lip = "#D9A827"  continue_words = "#FFFBE6"  marker_plate = "#404A27F0"  marker_edge = "#B8A86E"
 			marker_none = "#646E41"  marker_words = "#EFE8C8"  mp_well = "#231A0DD1"
 			oob_row_off = "#323319D9"  apply_foot = "#0E0A0459"
 			menu_apply_lit = "#8A721A"  apply_foot_lit = "#0E0A0466"  menu_apply_off = "#3A4226F7"
@@ -80,10 +80,12 @@ theme = {
 			# Technology: the panel under its branches, a sign's plate, a group of the tree; what a card's colour says; the branches' hues.
 			tech_ground = "#323319"  tech_plate = "#5B663B"  tech_group = "#404A27"  tech_open = @colour.warn  tech_queue = "#8FCBF5"  tech_done = @colour.good
 			# The colours of the shaders of interface/openhoi/ui/shaders/, given them where their materials are declared.
-			triangle_ground = "#2F2A16D9"  smoke_glow = "#7A5A14"  ember = "#FFC24A"  ember_dying = "#8F7214"  running_light = "#FFD75C"  searchlight = "#FFF0C8"
+			triangle_ground = "#2F2A16D9"  smoke_glow = "#7A5A14"  ember = "#FFEBBE"  ember_dying = "#C2A56C"  running_light = "#FFD75C"  searchlight = "#FFF0C8"
 			lamp = "#FFCF33"  lamp_line = "#D9A827"  gear_lit = "#FFCF33"  menu_sign = "#E6D8A2"  veil_warm = "#5A4210"
+			lightning = "#FFD9A0"     # over everything as Play or Continue is pressed: a battery's muzzle flash, with the thunder that is there
 		}
 		font = {
+			side = { file = "gfx/fonts/mil_stencil.ttf" }
 			stencil = { file = "gfx/fonts/mil_stencil.ttf" }     # Stardos Stencil: the crates'; on paper another, see its ground
 		}
 		text = {
@@ -94,8 +96,11 @@ theme = {
 			tab = { size = 21 spacing = 0.2 }
 			event_title = { size = 27 spacing = 0.6 leading = 32 }
 		}
+		number = { opt_title = 58 }     # the stencil is wider than black_ice's: MULTI PLAYER whole on its slab
 		motion = { state = { approach = 16 } }     # a switch's snap, a little quicker than black_ice's glow
 	}
+
+	density = { name = "compact" tokens = { number = { opt_title = 42 } } }
 
 	# ---- the grounds: what is written on a light plate is in ink, whatever its window calls it --------------------------------
 	ground = {
@@ -106,6 +111,8 @@ theme = {
 			hud_key = @colour.khaki  clock_key = @colour.khaki  clock_key_lit = @colour.khaki_lit  deck_lit = @colour.khaki_lit  option = @colour.khaki  option_lit = @colour.khaki_lit
 			order = @colour.yellow  order_lit = @colour.yellow_lit  order_given = @colour.yellow_given  key_order = @colour.yellow  key_order_lit = @colour.yellow_lit  accent = @colour.yellow
 			focus_tile = @colour.khaki  focus_tile_on_lit = @colour.yellow_lit
+			menu_apply_lit = @colour.yellow_lit  menu_apply_off = @colour.khaki_off
+			lobby_play = @colour.yellow  lobby_play_lit = @colour.yellow_lit  lobby_play_set = @colour.yellow_given  lobby_play_off = @colour.khaki_off  lobby_word_off = "#2A2814"
 		} }
 	}
 	ground = {
@@ -216,6 +223,54 @@ theme = {
 
 	# ---- a tooltip: a small plate of the same olive, a line of yellow paint over it -----------------------------------------
 	style = { name = "tooltip" parent = "tooltip" layers = { body = { material = mil_steel fall = 0.08 lip = 1.2 hairline = @colour.tooltip_line } tick = { width = 3 length = 100% } } }
+
+	# ==== THE FRONT END (the main menu, the options, the lobby, the loading and the end screen) ==============================================
+	# Its scene - the tank on its dusty hillside by day - and its loading pictures are the blocks `theme = military` of ../frontend.txt.
+	# What lay on the burning city: daylight in place of its searchlights, dust in place of its embers and its smoke, no guns, no snow.
+	material = {
+		name = "bi_searchlights"
+		shader = "interface/openhoi/ui/shaders/mil_day.shade"
+		params = { solid = "gfx/openhoi/frontend/military/plate_clip.png" bombers = "gfx/openhoi/frontend/military/planes.png" letters = "gfx/openhoi/frontend/military/logo.png" }
+		fallback = @colour.clear
+	}
+	effect = { name = menu_flashes kind = horizon_flashes rate = 0 opens = no }
+	effect = { name = menu_tracers kind = tracers rate = 0 opens = no }
+	effect = { name = menu_flak kind = flak rate = 0 opens = no }
+	style = { name = "menu_snow" parent = "menu_snow" layers = { snow = { kind = none } } }
+	material = { name = "bi_embers" shader = "interface/openhoi/ui/shaders/mil_motes.shade" params = { spark = @colour.ember dying = @colour.ember_dying } fallback = @colour.clear }
+	material = { name = "bi_menu_haze" params = { fire = @colour.fire smoke = "#CCA366" } }
+	# Its bar: painted steel, brown canvas let into it, the bolts painted over with it.
+	material = { name = "bi_menu_iron" shader = "interface/openhoi/ui/shaders/mil_steel.shade" params = { lip = 4 worn = 0.65 lamp = 0.9 fall = 0.30 } fallback = @colour.panel }
+	material = { name = "bi_menu_inset" shader = "interface/openhoi/ui/shaders/mil_inset.shade" params = { red = @colour.accent lamp = @colour.lamp run_out = @colour.lit } fallback = @colour.menu_inset }
+	material = { name = "bi_menu_bolts" params = { iron = "#30361C" dome = "#5E693B" glint = "#F2E6AD" } }
+	material = { name = "bi_menu_sign" params = { rest = @colour.menu_sign red = @colour.accent gear = @colour.gear_lit dark = @colour.menu_inset lit_ink = "#FFFAE0" cloth_ink = "#E6D9AD" } }
+
+	# The options, the multiplayer menu and the game menu: APPLY and HOST give the order.
+	style = { name = "menu_apply" parent = "menu_apply" ground = khaki layers = { body = { material = mil_steel lip = 2.2 fall = 0.28 uneven = 0.5 worn = 0.35 } } }
+
+	# The lobby: its heads bands, its wells canvas, PLAY the largest yellow key there is.
+	style = { name = "lobby_plate" parent = "lobby_plate" layers = { body = { material = mil_steel lip = 3.4 lamp = 0.9 worn = 0.55 falloff = 0 } } }
+	style = { name = "lobby_head" parent = "lobby_head" ground = mustard layers = { body = { material = mil_paint colour = @colour.head_paint } foot = { colour = @colour.clear } } }
+	style = { name = "lobby_well" parent = "lobby_well" ground = none layers = { body = { material = mil_canvas } } }
+	style = { name = "lobby_play" parent = "lobby_play" ground = khaki layers = { body = { material = mil_steel lip = 3 fall = 0.30 uneven = 0.6 worn = 0.5 } foot = { colour = @colour.foot } } }
+	style = { name = "lobby_drawer" parent = "lobby_drawer" layers = { body = { material = mil_steel lamp = 0.8 worn = 0.5 lip = 3 } } }
+	material = { name = "bi_lobby_veil" params = { smoke_grey = "#4C3D24" into = "#0E0A04" } }
+
+	# The loading screen: the plate of the same steel under the lamp, the pictures left their daylight.
+	material = { name = "bi_corner_plate" shader = "interface/openhoi/ui/shaders/mil_steel.shade" params = { lip = 3.4 worn = 0.6 lamp = 1 hairline = @colour.accent } fallback = @colour.panel }
+	material = { name = "bi_loading_grade" params = { vignette = 0.30 grain = 0.035 } }
+
+	# The end of the game: a column of tanks gone brown behind it, the result on paper, the factions' columns of steel.
+	material = {
+		name = "bi_war_smoke"
+		shader = "interface/openhoi/ui/shaders/mil_smoke.shade"
+		params = { photo = "gfx/loadingscreens/openhoi_military/load_02_column.jpg" glow = @colour.accent smoke = @colour.thumb }
+		fallback = @colour.night
+	}
+	style = { name = "end_result" parent = "end_result" ground = paper pad = { 12 40 10 40 } layers = { paper = { kind = fill material = mil_paper colour = @colour.event } strike = { width = 3 colour = @colour.head_paint } } }
+	style = { name = "end_column" parent = "end_column" layers = { body = { material = mil_steel lamp = 0.7 worn = 0.5 lip = 3 } mark = { kind = none } top = { kind = none } } }
+	style = { name = "end_exit" parent = "end_exit" ground = khaki layers = { body = { material = mil_steel lip = 2.4 fall = 0.28 uneven = 0.6 worn = 0.35 } } }
+	# ==== end of the front end ===============================================================================================================
 }
 
 material = { name = "mil_steel" shader = "interface/openhoi/ui/shaders/mil_steel.shade" fallback = @colour.page }

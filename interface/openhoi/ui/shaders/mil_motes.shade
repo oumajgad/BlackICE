@@ -1,0 +1,35 @@
+shade 1
+// Dust in the light: up to sixty motes hanging over the foot of the rectangle, each some seconds long, drifting with a light wind and turning in
+// the sun, which now and then catches one. It has the parameters of the embers it stands for.
+blend mix;
+
+param color spark = #FFE9B8FF;               // one the sun catches
+param color dying = #B79A63FF;               // one it does not
+param float life  = 11.0 : 1..30;
+param float many  = 60.0 : 0..60;            // how many of them
+
+vec4 surface() {
+	vec3 light = vec3(0.0);
+	float solid = 0.0;
+	for (int i = 0; i < 60; i++) {
+		float own = float(i) + 1.0;
+		float turn = time / life + hash(own * 3.1);
+		float age = fract(turn);
+		vec2 dice = vec2(own, floor(turn));
+		float seconds = age * life;
+		float wind = 9.0 + 16.0 * hash(dice + vec2(3.0, 29.0));
+		vec2 where = vec2(hash(dice) * (size.x + 200.0) - 200.0 + wind * seconds, size.y * (0.12 + 0.94 * hash(dice + vec2(11.0, 5.0))) - 4.0 * seconds);
+		where += vec2(sin(seconds * 0.7 + own), cos(seconds * 0.9 + own * 2.0)) * 7.0;
+		float breadth = 1.0 + 2.2 * hash(dice + vec2(17.0, 2.0)) * hash(dice + vec2(23.0, 7.0));
+		float d = length(at - where);
+		if (own <= many && d < breadth + 1.0) {
+			float glint = 0.5 + 0.5 * sin(seconds * (0.8 + 1.4 * hash(dice + vec2(41.0, 3.0))) + own);
+			float shown = smoothstep(0.0, 0.2, age) * (1.0 - smoothstep(0.7, 1.0, age)) * (0.22 + 0.55 * glint * glint) * (1.0 - smoothstep(breadth * 0.35, breadth + 0.6, d));
+			if (shown > solid) {
+				light = mix(dying.rgb, spark.rgb, glint);
+				solid = shown;
+			}
+		}
+	}
+	return vec4(light, solid * base.a);
+}
