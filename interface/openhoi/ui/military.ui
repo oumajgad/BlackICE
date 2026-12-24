@@ -26,7 +26,7 @@ theme = {
 			away = "#B9DDF2"
 			# The factions, by their symbol's frame: the Comintern, the Axis, the Allies; any other.
 			faction_1 = "#E0533A"  faction_2 = "#D9B25E"  faction_3 = "#86AEE6"  faction_other = "#A9A98A"
-			event = "#E6DAB4"  event_under = "#D6C89CFC"  event_fog = "#E6DAB4"  text_well = "#F3EBCF"  option = "#46512C"
+			event = "#E6DAB4"  event_under = "#D6C89CFC"  event_fog = "#E6DAB4"  text_well = "#F3EBCF"  event_fade = @colour.clear  option = "#46512C"
 			unseen = "#8A8B66"     # what a colour too dark for a well is lightened towards
 			tile = "#414B28F2"     # a card on a page's well
 			# A row of a list, a card of its own: brighter than the black it lies on; pointed at, chosen, off.
@@ -221,6 +221,7 @@ theme = {
 	style = { name = "key_choice" parent = "key_choice" layers = { body = { colour = @colour.key } } hover = { body = { colour = @colour.key_hover } } }
 	style = { name = "front_card" parent = "front_card" layers = { body = { material = mil_steel tooth = 0.7 uneven = 0.6 lip = 1.2 } } }
 	style = { name = "stance_ground" parent = "stance_ground" layers = { body = { material = mil_steel colour = @colour.iron_block tooth = 0.7 uneven = 0.6 lip = 1.2 } top = { kind = none } } }
+	style = { name = "stance_sign" parent = "stance_sign" layers = { rim = { kind = shadow colour = @colour.khaki blur = 0 spread = 3 } body = { kind = fill colour = @colour.khaki } } }
 	style = { name = "set_key" parent = "set_key" ground = none }
 	style = { name = "int_ring_ground" parent = "int_ring_ground" layers = { body = { kind = none } } }
 	# A box to tick, empty: seen on a row's steel.
@@ -245,6 +246,9 @@ theme = {
 
 	# ---- paper: an event, a report ---------------------------------------------------------------------------------------
 	style = { name = "event_card" parent = "event_card" ground = paper layers = { body = { material = mil_paper } top = { colour = @colour.head_paint width = 4 } shine = { kind = none } } }
+	# The rail beside a paper's text: a brown thumb on a faint line, not a light one on a dark.
+	style = { name = "rail_line" parent = "rail_line" layers = { track = { colour = "alpha(@colour.paper_line, 0.35)" } } }
+	style = { name = "rail_line_thumb" parent = "rail_line_thumb" layers = { body = { colour = "#7A5F2E" } } hover = { body = { colour = "#53401C" } } }
 	style = { name = "event_strip" parent = "event_strip" ground = paper layers = { body = { material = mil_paper } top = { colour = @colour.head_paint } shine = { kind = none } } hover = { top = { colour = @colour.head_paint } } }
 	style = { name = "event_photo" parent = "event_photo" layers = { photo = { material = print } } }
 	style = { name = "event_light" parent = "event_light" layers = { body = { kind = none } } }
@@ -327,6 +331,9 @@ theme = {
 	material = { name = "bi_menu_iron" shader = "interface/openhoi/ui/shaders/mil_steel.shade" params = { lip = 4 worn = 0.65 lamp = 0.9 fall = 0.30 } fallback = @colour.panel }
 	material = { name = "bi_menu_inset" shader = "interface/openhoi/ui/shaders/mil_inset.shade" params = { red = @colour.accent lamp = @colour.lamp run_out = @colour.lit } fallback = @colour.menu_inset }
 	material = { name = "bi_menu_bolts" params = { iron = "#30361C" dome = "#5E693B" glint = "#F2E6AD" } }
+	# A section stood up off the bar comes nearer the lamp: its steel toned back towards the bar's, or it is a fresh green frame.
+	style = { name = "menu_plate" parent = "menu_plate" layers = { tone = { kind = fill colour = "alpha(@colour.ink, 0)" } }
+		hover = { tone = { colour = "alpha(@colour.ink, 0.30)" } } focus = { tone = { colour = "alpha(@colour.ink, 0.30)" } } }
 	material = { name = "bi_menu_sign" params = { rest = @colour.menu_sign red = @colour.accent gear = @colour.gear_lit dark = @colour.menu_inset lit_ink = "#FFFAE0" cloth_ink = "#E6D9AD" } }
 
 	# The options, the multiplayer menu and the game menu: APPLY and HOST give the order.
