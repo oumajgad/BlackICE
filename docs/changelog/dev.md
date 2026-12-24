@@ -25,3 +25,6 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, the southern hemisphere has its own seasons, with summer in January.
 - On OpenHOI3, South America, southern Africa and Brazil get their own rainy and dry seasons.
 - On OpenHOI3, each year's weather differs: some winters are harder, some summers wetter, region by region.
+- On OpenHOI3, West Africa, Central America and South-East Asia have their rains in the right season again.
+- On OpenHOI3, Russia's spring and autumn are drier, and western Europe and the oceans cloudier and wetter, as they really were.
+- On OpenHOI3, winds in the tropics are calmer and the trade winds stronger, as they really were.
