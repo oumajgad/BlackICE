@@ -139,9 +139,11 @@ template = {
 template = {
 	name = "build_head"
 	params = { title }
-	row = { width = fill  height = @size.build_head  pad = { 0 0 0 @size.build_name_left }  gap = 12  align = centre
-		label = { text = "$title$" as = @text.page width = fill fit = shrink least = 20 lines = 1 }
-		button = { name = "cancel" style = builder_back text = "OPENHOI_BUILD_PRODUCTION" tooltip = "OPENHOI_BUILD_BACK_TIP" width = 176 height = 34 }
+	stack = { width = fill  height = @size.page_head
+		label = { text = "$title$" as = @text.page width = fill height = fill valign = centre fit = shrink least = 20 lines = 1 when = { density = compact align = centre } }
+		row = { width = fill  height = fill  align = centre  justify = end
+			button = { name = "cancel" style = builder_back text = "OPENHOI_BUILD_PRODUCTION" tooltip = "OPENHOI_BUILD_BACK_TIP" width = 176 height = 34 }
+		}
 	}
 }
 
@@ -249,7 +251,7 @@ template = {
 	params = { title table panel }
 	column = {
 		width = fill  height = fill  gap = @size.gap
-		pad = { @size.build_over @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
+		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		use = { template = build_head title = "$title$" }
 		stack = { width = fill  height = fill
 			column = { width = fill  height = fill  gap = @size.gap
@@ -302,7 +304,7 @@ template = {
 window = {
 	name = "ship_builder_window"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.build_top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
 	enter = { sequence = { drop = { from = top time = 0.3 ease = out_cubic } sweep = { time = 0.3 ease = out_cubic } } }
 	leave = { drop = { to = top time = 0.22 ease = in_cubic } }
 	tooltips = aside
@@ -343,7 +345,7 @@ window = {
 window = {
 	name = "air_builder_window"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.build_top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
 	enter = { sequence = { drop = { from = top time = 0.3 ease = out_cubic } sweep = { time = 0.3 ease = out_cubic } } }
 	leave = { drop = { to = top time = 0.22 ease = in_cubic } }
 	tooltips = aside
@@ -376,7 +378,7 @@ window = {
 window = {
 	name = "brigade_builder_window"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.build_top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
 	enter = { sequence = { drop = { from = top time = 0.3 ease = out_cubic } sweep = { time = 0.3 ease = out_cubic } } }
 	leave = { drop = { to = top time = 0.22 ease = in_cubic } }
 	tooltips = aside
@@ -752,7 +754,7 @@ template = {
 window = {
 	name = "division_designer"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.build_top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
 	enter = { sequence = { drop = { from = top time = 0.3 ease = out_cubic } sweep = { time = 0.3 ease = out_cubic } } }
 	leave = { drop = { to = top time = 0.22 ease = in_cubic } }
 	tooltips = aside
@@ -760,7 +762,7 @@ window = {
 		total_tou total_ad total_sof total_speed total_sup total_sc total_oc practicals size_label allowed_label combined_arms }
 	column = {
 		width = fill  height = fill  gap = @size.gap
-		pad = { @size.build_over @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
+		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		use = { template = build_head title = "OPENHOI_BUILD_DIVISION" }
 		row = { width = fill  height = @size.build_band  gap = @size.gap
 			row = { block = band  width = fill  height = fill  gap = @size.gap
@@ -855,13 +857,13 @@ window = {
 # The designer's table, a window of the original's own over the page: the columns' heads and the lines, in the rooms the page keeps.
 window = {
 	name = "brigade_picker"
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.build_top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
 	enter = { drop = { from = top time = 0.3 ease = out_cubic } }
 	leave = { drop = { to = top time = 0.22 ease = in_cubic } }
 	tooltips = aside
 	column = {
 		width = fill  height = fill  gap = 4  hit = none
-		pad = { "@size.build_over + @size.build_head + @size.gap + @size.build_band + @size.gap + @size.head + @size.line + @size.row_pad" "@size.margin + @size.row_pad" "@size.margin + @size.edge + @size.row_pad" "@size.margin + @size.edge + @size.row_pad" }
+		pad = { "@size.page_in + @size.page_head + @size.gap + @size.build_band + @size.gap + @size.head + @size.line + @size.row_pad" "@size.margin + @size.row_pad" "@size.margin + @size.edge + @size.row_pad" "@size.margin + @size.edge + @size.row_pad" }
 		use = { template = table_heads heads = {
 			use = { template = sort_key stat = "str" count = 20 }
 			use = { template = sort_key stat = "org" count = 20 }

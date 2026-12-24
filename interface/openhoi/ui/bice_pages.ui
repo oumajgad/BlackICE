@@ -287,8 +287,10 @@ window = {
 	tooltips = aside
 	column = {
 		width = fill  height = fill
-		pad = { 12 @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
-		row = { width = fill  height = 46  gap = 5  align = end
+		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
+		# In compact in the middle, as the other pages' names: the alerts lie at the left.
+		row = { width = fill  height = "@size.bice_tab + 6"  gap = 5  align = end
+			spacer = { width = fill when = { density = compact } }
 			label = { text = "OPENHOI_BICE_KEY" as = @text.page lines = 1 height = fill valign = centre margin = { 0 "@size.margin + 12" 0 0 } }
 			row = { height = @size.bice_tab  gap = 5
 				use = { template = bice_part part = resources words = "OPENHOI_BICE_TAB_RESOURCES" lamp = short tip = "OPENHOI_BICE_SHORT_LAMP" }

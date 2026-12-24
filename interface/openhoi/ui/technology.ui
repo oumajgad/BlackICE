@@ -372,7 +372,7 @@ template = {
 window = {
 	name = "country_technology"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = "host.top + @size.page_drop" bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = host.top bottom = "screen.bottom + @size.edge" }
 	enter = { sequence = { drop = { from = top time = 0.34 ease = out_cubic } sweep = { time = 0.35 ease = out_cubic } } }
 	leave = { drop = { to = top time = 0.24 ease = in_cubic } }
 	tooltips = aside
@@ -402,7 +402,7 @@ window = {
 		bg_tech_theory_folder bg_tech_transports_folder bg_tech_unit_training_folder }
 	column = {
 		width = fill  height = fill  gap = @size.gap
-		pad = { 12 @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
+		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		use = { template = page_head headline = "headline_tech" }
 		stack = { width = fill  height = fill
 			row = {
@@ -453,15 +453,24 @@ window = {
 							}
 						}
 						body = {
-							column = { width = fill  pad = { 6 12 10 12 }  gap = 4
-								row = { width = fill  gap = 10
-									column = { width = @size.tech_sign
-										icon = { name = "icon_research" tooltip = "OPENHOI_TECH_RESEARCH_TIP" draw = own fit = contain width = fill height = @size.share_slider }
-										icon = { name = "icon_espionage" tooltip = "OPENHOI_TECH_ESPIONAGE_TIP" draw = own fit = contain width = fill height = @size.share_slider }
-										icon = { name = "icon_diplomacy" tooltip = "OPENHOI_TECH_DIPLOMACY_TIP" draw = own fit = contain width = fill height = @size.share_slider }
-										icon = { name = "icon_leadership" tooltip = "OPENHOI_TECH_OFFICERS_TIP" draw = own fit = contain width = fill height = @size.share_slider }
+							column = { width = fill  pad = @size.row_pad  gap = 8
+								# A card a share, as Production's.
+								stack = { width = fill
+									column = { width = fill  gap = @size.row_gap  hit = none
+										rule = { style = row_still width = fill height = @size.share_slider hit = none }
+										rule = { style = row_still width = fill height = @size.share_slider hit = none }
+										rule = { style = row_still width = fill height = @size.share_slider hit = none }
+										rule = { style = row_still width = fill height = @size.share_slider hit = none }
 									}
-									place = { name = "leadership_slider_start" as = column width = fill item = { width = fill height = @size.share_slider } }
+									row = { width = fill  pad = { 0 @size.row_pad }  gap = @size.row_pad
+										column = { width = @size.tech_sign  gap = @size.row_gap
+											icon = { name = "icon_research" tooltip = "OPENHOI_TECH_RESEARCH_TIP" draw = own fit = contain width = fill height = @size.share_slider }
+											icon = { name = "icon_espionage" tooltip = "OPENHOI_TECH_ESPIONAGE_TIP" draw = own fit = contain width = fill height = @size.share_slider }
+											icon = { name = "icon_diplomacy" tooltip = "OPENHOI_TECH_DIPLOMACY_TIP" draw = own fit = contain width = fill height = @size.share_slider }
+											icon = { name = "icon_leadership" tooltip = "OPENHOI_TECH_OFFICERS_TIP" draw = own fit = contain width = fill height = @size.share_slider }
+										}
+										place = { name = "leadership_slider_start" as = column width = fill gap = @size.row_gap item = { width = fill height = @size.share_slider } }
+									}
 								}
 								window = { name = "openhoi_blackice_lssliders_opener" width = fill height = @size.sliders_key }
 							}
@@ -664,10 +673,10 @@ window = {
 	sample_width = 300
 	stack = { style = slot  width = fill  height = fill
 		row = { width = fill  height = fill  pad = { 0 34 0 36 }  align = centre
-			edit = { name = "search_text" style = typed draw = both width = fill height = 28 } }
-		row = { width = fill  height = fill  pad = { 0 8 0 10 }  gap = 9  align = centre  hit = none
-			picture = { file = "gfx/openhoi/signs/search.png" fit = none tint = @colour.dim width = 18 height = 20 }
-			label = { text = "OPENHOI_TECH_SEARCH" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 when = { not = { of = "search_text" state = empty } shown = no } }
+			edit = { name = "search_text" style = typed typed_in = "bi_fx_m" draw = both width = fill height = 28 } }
+		row = { width = fill  height = fill  pad = { 0 8 0 9 }  gap = 10  align = centre  hit = none
+			picture = { file = "gfx/openhoi/signs/search.png" fit = none tint = @colour.caption width = 18 height = 20 }
+			label = { text = "OPENHOI_TECH_SEARCH" as = @text.prose colour = @colour.caption width = fill fit = shrink least = 12 lines = 1 when = { not = { of = "search_text" state = empty } shown = no } }
 		}
 		row = { width = fill  height = fill  justify = end  align = centre  pad = { 0 4 }
 			when = { of = "search_text" state = empty shown = no }
@@ -728,7 +737,7 @@ window = {
 				# In a small window its level and its lock stand under it, so that a long name has the whole of its line.
 				label = { text = "[fact.level]" as = @text.small_figure colour = @colour.caption lines = 1 hit = none
 					when = { density = small shown = no } when = { fact = { complete = yes } shown = no } }
-				rule = { style = sign_lock width = 11 height = 12 when = { shows = "bg_cant" not = { density = small } not = { fact = { complete = yes } } } }
+				rule = { style = sign_lock width = 11 height = 12 when = { shows = "bg_cant" not = { density = small fact = { complete = yes } } } }
 				rule = { style = sign_done width = 16 height = 13 when = { fact = { complete = yes } } }
 			}
 			row = { width = fill  height = fill  gap = 6  align = centre
