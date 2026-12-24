@@ -1,8 +1,9 @@
 # The main menu (interface/temp_frontend.gui's mainmenu_panel, and the two sections of interface/openhoi/mainmenu.gui): over the
 # burning city - a scene of layers, frontend.txt's - the searchlights and the guns that stay on its picture, snow about Christmas, and
 # along the foot of the screen a bar of iron lying back from the player, its six sections let into it: Continue, the four entries,
-# Credits. The section pointed at, or chosen with the arrows, stands up off the bar. It comes on with the scene's first strike and
-# goes under the lightning as Continue is pressed. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+# Credits. The section pointed at, or chosen with the arrows, stands up off the bar. It comes on with the scene's first strike,
+# goes under the lightning as Continue is pressed, and slides down out of the screen, solid, while the rest of the menu fades into the
+# lobby - and up again as that is left. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
 
 material = { name = "bi_menu_iron" shader = "interface/openhoi/ui/shaders/menu_iron.shade" params = { line = @colour.accent fire = @colour.fire } fallback = @colour.panel }
 material = { name = "bi_menu_inset" shader = "interface/openhoi/ui/shaders/menu_inset.shade" params = { red = @colour.accent lamp = @colour.lamp run_out = @colour.lamp_line } fallback = "alpha(@colour.menu_inset, 0.949)" }
@@ -80,6 +81,9 @@ style = { name = "menu_corner" layers = { body = { kind = fill colour = @colour.
 # How far everything goes into the dark as Continue is pressed: with the scene behind it.
 animation = { name = menu_away kind = fade from = 1 to = 0 time = 1.4 ease = in_quad stay = yes }
 
+# The way to the lobby and back: what lies on the scene fades with it, as long as frontend.txt's lobby has the menu fade.
+animation = { name = menu_fades on = away back = yes kind = fade from = 1 to = 0 time = 0.62 ease = in_out_sine }
+
 # A section: its plate as deep as the bar, the part let into it, what it says and what is pressed.
 template = {
 	name = "menu_section"
@@ -109,13 +113,13 @@ template = { name = "menu_gap" rule = { style = menu_bolts width = @size.menu_ga
 window = {
 	name = "mainmenu_panel"
 	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
-	facts = { entered = no dimmed = no leaving = no continuable = no scene_high = 1 }
+	facts = { entered = no dimmed = no leaving = no away = no continuable = no scene_high = 1 }
 	omit = { bi_menu_bar nudge_button tutorial_button credits_button gg_micro_button homepage_button forum_button facebook_button twitter_button toggle_quick_normal }
 	free = { width = fill  height = fill
 		# what stays on the city's picture as the scene creeps in: its searchlights, the guns
 		group = { effect = with_scene  when = { fact = { entered = yes } }
 			left = "window:openhoi_menu_scene.left" top = "window:openhoi_menu_scene.top" right = "screen.right - window:openhoi_menu_scene.right" bottom = "screen.bottom - window:openhoi_menu_scene.bottom"
-			animate = { on = leaving use = menu_away }
+			animate = { on = leaving use = menu_away } animate = { use = menu_fades }
 			free = { width = fill  height = fill
 				rule = { style = menu_searchlights left = 0 right = 0 top = 0 bottom = 0 hit = none }
 				# the guns behind the name, which is as high as the screen on any width, in the middle of the photograph
@@ -129,14 +133,14 @@ window = {
 			}
 		}
 		rule = { style = menu_snow left = 0 right = 0 top = 0 bottom = 0 hit = none over = yes when = { season = { from = { 12 1 } to = { 1 6 } } fact = { entered = yes } }
-			animate = { on = leaving use = menu_away } }
+			animate = { on = leaving use = menu_away } animate = { use = menu_fades } }
 
 		# the red marks beside the two corner labels
-		rule = { style = menu_corner left = 11 top = 13 width = 3 height = 12 hit = none over = yes }
-		rule = { style = menu_corner right = 11 top = 13 width = 3 height = 12 hit = none over = yes }
+		rule = { style = menu_corner left = 11 top = 13 width = 3 height = 12 hit = none over = yes animate = { use = menu_fades } }
+		rule = { style = menu_corner right = 11 top = 13 width = 3 height = 12 hit = none over = yes animate = { use = menu_fades } }
 
 		rule = { style = menu_embers left = 0 right = 0 bottom = "@size.menu_bar * 0.72" height = 190 hit = none over = yes when = { fact = { entered = yes } }
-			animate = { on = shown delay = 0.31 kind = fade time = 0.6 ease = out_cubic } animate = { on = leaving use = menu_away } }
+			animate = { on = shown delay = 0.31 kind = fade time = 0.6 ease = out_cubic } animate = { on = leaving use = menu_away } animate = { use = menu_fades } }
 
 		# the bar: lying back, up from the foot and into its lean as it comes
 		group = { effect = lean about = bottom angle = 41 distance = 6000 dim = 0.28 raise_by = 18 raise_turn = 0.55 raise_near = 0.07 raise_edge = @colour.menu_edge raise_lip = @colour.menu_lip
@@ -144,6 +148,8 @@ window = {
 			left = -140 right = -140 bottom = 0 height = @size.menu_bar over = yes
 			animate = { on = shown delay = 0.31 together = { fade = { time = 0.35 ease = out_cubic } rise = { from = 160 time = 0.5 ease = out_cubic } lean = { from = 33 to = 0 time = 0.6 ease = out_back } } }
 			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 delay = 0.22 time = 0.7 } rise = { from = 0 to = 300 time = 0.9 ease = in_quad } lean = { from = 0 to = 33 time = 0.9 ease = in_quad } } }
+			# to the lobby: down out of the screen with whatever stands up off it, a breath taken before; and back the same way
+			animate = { on = away back = yes together = { rise = { from = 0 to = "@size.menu_bar * 1.25" time = 0.45 ease = in_quad } lean = { from = 0 to = 33 time = 0.45 ease = in_back } } }
 			stack = { width = fill  height = fill
 				rule = { style = menu_iron width = fill height = fill hit = none }
 				row = { width = fill  height = fill  pad = { 0 160 }  walk = yes
@@ -164,7 +170,7 @@ window = {
 			}
 		}
 		rule = { style = menu_haze left = 0 right = 0 bottom = "@size.menu_bar * 0.69" height = 80 hit = none over = yes when = { fact = { entered = yes } }
-			animate = { on = shown delay = 0.31 kind = fade time = 0.6 ease = out_cubic } animate = { on = leaving use = menu_away } }
+			animate = { on = shown delay = 0.31 kind = fade time = 0.6 ease = out_cubic } animate = { on = leaving use = menu_away } animate = { use = menu_fades } }
 
 		# Continue pressed: the lobby's strike and its thunder
 		use = { template = lightning_strike }
