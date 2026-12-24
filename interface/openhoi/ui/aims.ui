@@ -73,7 +73,6 @@ window = {
 	omit = { attach_bg }
 	column = { style = panel  width = fill  pad = { 10 14 16 14 }  gap = 8
 		row = { width = fill  height = 46  gap = 9  align = centre
-			rule = { style = title_mark width = 3 height = 38 }
 			column = { width = fill  gap = 1
 				text = { name = "label" draw = face as = @text.head codes = strip width = fill fit = shrink least = 15 lines = 1 }
 				label = { text = "[fact.unit]" as = @text.small width = fill fit = ellipsis lines = 1 }
@@ -83,7 +82,7 @@ window = {
 		window = { name = "openhoi_attachment_search" width = fill }
 		column = { style = section  width = fill  pad = 6
 			list = { name = "list" draw = own width = fill most_height = "screen.bottom - @size.under_tabs - @size.un_low - 176"
-				scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+				scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
 			label = { text = "OPENHOI_AIM_NOT_FOUND" as = @text.body colour = @colour.dim margin = { 6 8 } hit = none when = { not = { fact = { found = no } } shown = no } }
 		}
 	}
@@ -103,17 +102,17 @@ window = {
 window = {
 	name = "unit_assignment_entry"
 	sample_width = 420
-	height = @size.un_brigade
 	omit = { location }
-	stack = { width = fill  height = fill
+	# A long name on two lines, its card the higher for it.
+	stack = { width = fill  least_height = @size.un_brigade
 		button = { name = "assign" style = hq_row text = "" width = fill height = fill }
-		row = { width = fill  height = fill  pad = { 0 10 0 11 }  gap = 10  align = centre  hit = none
+		row = { width = fill  least_height = @size.un_brigade  pad = { 5 10 5 11 }  gap = 10  align = centre  hit = none
 			stack = { style = unit_counter_well  width = @size.un_count_w  height = @size.un_count_h
 				use = { template = marked_counter }
 				icon = { name = "unit_pride_star" draw = own fit = contain width = 14 height = 14 over = yes hit = none }
 			}
 			column = { width = fill  gap = 1  clip = yes
-				text = { name = "name" draw = face style = hq_name states_of = "assign" width = fill hit = none }
+				text = { name = "name" draw = face style = hq_name states_of = "assign" fit = wrap lines = 2 leading = 20 width = fill hit = none }
 				label = { text = "[fact.province]" as = @text.small width = fill fit = ellipsis lines = 1 hit = none }
 			}
 			column = { width = 92  gap = 1
@@ -176,7 +175,7 @@ window = {
 		}
 		stack = { style = desk_well  width = fill  pad = 6  when = { shows = "vc_list" }
 			list = { name = "vc_list" draw = own width = fill most_height = "screen.bottom - @size.under_tabs - @size.desk_head - @size.aim_side - 84"
-				scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 6 } }
+				scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
 		}
 		stack = { style = desk_well  width = fill  height = 96  when = { not = { shows = "vc_list" } }
 			text = { name = "vc_nofaction_label" draw = face as = @text.body colour = @colour.rest codes = strip align = centre valign = centre width = fill height = fill fit = shrink least = 12 lines = 1 hit = none }
@@ -186,15 +185,14 @@ window = {
 window = {
 	name = "vc_entry"
 	sample_width = 700
-	height = @size.row_aim
-	stack = { width = fill  height = fill
+	stack = { width = fill  least_height = @size.row_aim
 		icon = { name = "vc_entry_bg" style = aim_row width = fill height = fill }
-		row = { width = fill  height = fill  pad = { 0 12 0 16 }  gap = 12  align = centre
+		row = { width = fill  least_height = @size.row_aim  pad = { 5 12 5 16 }  gap = 12  align = centre
 			stack = { width = 20  height = 20  hit = none
 				picture = { file = "gfx/openhoi/signs/box.png" fit = none tint = @colour.off width = 20 height = 20 hit = none }
 				picture = { file = "gfx/openhoi/signs/tick_box.png" fit = none tint = @colour.good width = 20 height = 20 hit = none when = { of = "vc_entry_bg" frame = 2 } }
 			}
-			text = { name = "vc_name" draw = face style = aim_name width = fill hit = none }
+			text = { name = "vc_name" draw = face style = aim_name fit = wrap lines = 3 width = fill hit = none }
 			label = { text = "[fact.met_on]" as = @text.nation colour = @colour.good lines = 1 hit = none when = { of = "vc_entry_bg" frame = 2 } }
 			icon = { name = "vc_info" style = aim_about width = 22 height = 22 over = yes }
 		}
