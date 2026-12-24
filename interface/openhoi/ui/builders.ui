@@ -740,14 +740,15 @@ template = {
 	}
 }
 
-# The division's brigades; while it has none, how to begin.
+# The division's brigades, one more of them side by side on a wide screen; while it has none, how to begin.
 template = {
 	name = "design_list"
-	defaults = { beside = 1 }
+	defaults = { beside = 1 wide = 2 }
 	stack = { width = fill  height = fill
 		label = { text = "OPENHOI_BUILD_PICK" as = @text.body colour = @colour.dim width = fill height = fill align = centre valign = centre fit = wrap lines = 3 when = { not = { of = "brigade_queue" state = empty } shown = no } }
 		list = { name = "brigade_queue" draw = own width = fill height = fill scroll = glide across = $beside$ gap = @size.row_gap border = 0
-			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 } }
+			rail = { style = rail thumb = rail_thumb width = 6 gap = 4 }
+			when = { screen_wider = 2300 across = $wide$ } }
 	}
 }
 
@@ -901,7 +902,7 @@ patch = {
 			row = { width = fill  height = fill  gap = @size.gap
 				use = { template = section title = "OPENHOI_BUILD_DESIGN" height = fill
 					head_more = { use = { template = design_facts } }
-					body = { row = { width = fill  height = fill  pad = @size.row_pad  use = { template = design_list beside = 2 } } }
+					body = { row = { width = fill  height = fill  pad = @size.row_pad  use = { template = design_list beside = 2 wide = 3 } } }
 				}
 				column = { width = @size.build_arms  height = fill
 					use = { template = section title = "OPENHOI_BUILD_COMBINED" height = fill
