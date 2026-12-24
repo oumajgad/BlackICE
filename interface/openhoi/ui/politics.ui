@@ -171,9 +171,9 @@ window = {
 				width = "clamp(@size.pol_left + (screen.right - 1920) * 0.12, min(@size.pol_left, screen.right * 0.21), @size.col_side_most)"  height = fill  gap = @size.gap
 				use = { template = section title = "OPENHOI_POL_GOVERNMENT" height = @size.government
 					body = {
-						column = { width = fill  height = fill  pad = { 12 14 14 14 }
+						column = { width = fill  height = fill  pad = "@size.row_pad + 1"
 							column = { width = fill  height = fill  gap = 2
-								row = { width = fill  height = 38  gap = 10  align = centre
+								row = { width = fill  height = 34  gap = 10  align = centre
 									text = { name = "government_type" draw = face as = @text.government width = fill fit = shrink least = 16 lines = 1 codes = strip }
 									icon = { name = "faction_symbol_icon" draw = own fit = contain width = 44 height = 44 }
 								}
@@ -186,8 +186,8 @@ window = {
 								text = { name = "ruling_ideology" draw = face as = @text.nation width = fill fit = shrink least = 11 lines = 1 codes = strip
 									colour = "[element:ruling_ideology_icon.colour|lift:unseen:0.16|mix:white:0.45]" }
 							}
-							spacer = { height = 10 }
-							stack = { width = fill  height = 38
+							spacer = { height = 6 }
+								stack = { width = fill  height = "@size.head + 3"
 								button = { name = "mobilize" style = key_lit width = fill height = fill }
 								button = { name = "demobilize" style = key width = fill height = fill over = yes }
 								button = { name = "revolt" style = key_lit width = fill height = fill over = yes }
