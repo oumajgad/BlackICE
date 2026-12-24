@@ -6,8 +6,20 @@ blend mix;
 param float low  = 0.72 : 0..1;      // how light is none of the sign
 param float high = 0.88 : 0..1;      // how light is wholly the sign
 
+// How much of the sign is at a point of the picture.
+float sign_at(vec2 point) {
+	vec4 shown = picture(point);
+	return smoothstep(low, high, dot(shown.rgb, vec3(0.3, 0.59, 0.11))) * shown.a;
+}
+
+// A pixel of the screen takes the mean of sixteen points in it, so that a line thinner than a pixel is thin and not gone.
 vec4 surface() {
-	vec4 shown = picture(uv);
-	float sign_part = smoothstep(low, high, dot(shown.rgb, vec3(0.3, 0.59, 0.11)));
-	return vec4(tint.rgb, sign_part * shown.a * tint.a);
+	vec2 reach = vec2(pixel, pixel) / size;
+	float found = 0.0;
+	for (int row = 0; row < 4; row++) {
+		for (int column = 0; column < 4; column++) {
+			found += sign_at(uv + reach * (vec2(float(column), float(row)) / 4.0 - 0.375));
+		}
+	}
+	return vec4(tint.rgb, min(found / 13.0, 1.0) * tint.a);
 }
