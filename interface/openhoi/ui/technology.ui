@@ -338,7 +338,7 @@ template = {
 template = {
 	name = "fact_tile"
 	params = { title }
-	column = { style = tile  width = fill  height = @size.tile  pad = { 6 10 }  gap = 2
+	column = { style = tile  width = fill  height = @size.tile  pad = { 6 6 6 9 }  gap = 2
 		label = { text = "$title$" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
 		block = { name = figure }
 	}
@@ -438,7 +438,7 @@ window = {
 							window = { name = "tech_categories" width = fill height = fill over = yes }
 						}
 					}
-					row = { width = fill  height = @size.tech_bar  justify = end  over = yes
+					row = { width = fill  height = @size.tech_bar  justify = end  align = centre  over = yes
 						when = { density = compact height = @size.tech_tab }
 						window = { name = "openhoi_tech_search" width = @size.tech_find height = "@size.tech_bar - 8" } }
 				}
@@ -463,8 +463,7 @@ window = {
 									}
 									place = { name = "leadership_slider_start" as = column width = fill item = { width = fill height = @size.share_slider } }
 								}
-								# BlackICE's Sliders AI key stands here, in a window of its own.
-								stack = { block = sliders_key  width = fill  height = @size.sliders_key }
+								window = { name = "openhoi_blackice_lssliders_opener" width = fill height = @size.sliders_key }
 							}
 						}
 					}
@@ -680,11 +679,12 @@ window = {
 	name = "openhoi_tech_found"
 	sample_width = 520
 	enter = { together = { fade = { time = 0.12 } drop = { from = -10 time = 0.16 ease = out_cubic } } }
-	stack = { style = dialog_card  width = fill  height = fill  pad = { 12 10 12 12 }
+	stack = { width = fill  height = fill  stack = { style = dialog_card  width = fill  height = fill  pad = { 12 10 12 12 }
+		when = { fact = { found = no } height = 62 }
 		label = { text = "OPENHOI_TECH_FOUND_NONE" as = @text.body colour = @colour.caption width = fill margin = 6 when = { fact = { found = yes } shown = no } }
 		list = { name = "lines" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb width = 6 gap = 4 }
 			when = { fact = { found = no } shown = no } }
-	}
+	} }
 }
 
 window = {
@@ -700,7 +700,7 @@ window = {
 				label = { text = "[fact.folder]" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 hit = none }
 			}
 			label = { text = "[fact.level]" as = @text.small_figure lines = 1 hit = none }
-			label = { style = standing_words text = "[loc:OPENHOI_TECH_ST_[fact.standing]]" width = 116 align = right hit = none }
+			label = { style = standing_words text = "[loc:OPENHOI_TECH_ST_[fact.standing]]" width = 150 align = right hit = none }
 		}
 	}
 }
@@ -925,7 +925,7 @@ window = {
 			}
 			row = { width = fill  gap = 24  justify = centre
 				key = { style = key text = "OPENHOI_CLOSE" press = { press = "close" } width = @size.key_w height = @size.key_h }
-				button = { name = "start" style = key_research off_tooltip = "" width = "@size.key_w * 1.35" height = @size.key_h }
+				button = { name = "start" style = key_research text = "[loc:OPENHOI_TECH_KEY_[fact.standing]]" width = "@size.key_w * 1.35" height = @size.key_h }
 			}
 		}
 		row = { width = fill  pad = { 11 8 }  justify = end  over = yes
@@ -976,10 +976,7 @@ window = {
 
 window = {
 	name = "openhoi_blackice_lssliders_opener"
-	place = { left = "node:country_technology/sliders_key.left" top = "node:country_technology/sliders_key.top"
-		width = "node:country_technology/sliders_key.width" height = @size.sliders_key }
-	enter = { fade = { time = 0.17 delay = 0.3 } }
-	leave = { fade = { time = 0.1 } }
+	sample_width = 366
 	button = { name = "open" style = sliders_key tooltip = "OPENHOI_TECH_SLIDERS_TIP" width = fill height = fill }
 }
 
