@@ -139,7 +139,7 @@ window = {
 		ledger_overview ledger_economy ledger_misc ledger_military no_graph_data graph_background }
 	column = { style = dialog_card  width = fill  height = fill  pad = { 12 @size.sheet_pad @size.sheet_pad @size.sheet_pad }
 		column = { block = statistics  width = fill  height = fill  gap = 10
-			row = { width = fill  height = 46  gap = 10  align = centre
+			row = { style = window_head hit = none width = fill  height = 46  gap = 10  align = centre
 				label = { text = "OPENHOI_LED_TITLE" as = @text.page width = fill lines = 1 }
 				button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 34 height = 34 }
 			}
@@ -150,7 +150,7 @@ window = {
 					place = { name = "openhoi_ledger_tabs" as = row when = { density = compact } }
 				}
 				column = { style = section  width = fill  height = fill
-					row = { width = fill  height = "@size.led_step + 12"  pad = { 0 8 0 12 }  gap = 10  align = centre
+					row = { style = section_head hit = none width = fill  height = "@size.led_step + 12"  pad = { 0 8 0 12 }  gap = 10  align = centre
 						label = { text = "[fact.page_title]" as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 }
 						use = { template = ledger_steps }
 					}
@@ -168,7 +168,7 @@ patch = {
 	when = { density = compact }
 	replace = { block = statistics
 		column = { width = fill  height = fill
-			row = { width = fill  height = 42  gap = 12  align = end
+			row = { style = window_head hit = none width = fill  height = 42  gap = 12  align = end
 				label = { text = "OPENHOI_LED_TITLE" as = @text.page height = fill valign = centre lines = 1 margin = { 0 14 0 0 } }
 				place = { name = "openhoi_ledger_tabs" as = row gap = 4 height = @size.bice_tab item = { width = @size.led_tab height = fill } }
 				spacer = { width = fill }
@@ -232,7 +232,7 @@ window = {
 	sample_width = 640
 	enter = { together = { fade = { time = 0.24 ease = out_cubic } slide = { from = 16 time = 0.24 ease = out_cubic } } }
 	column = { style = tile  width = fill  height = fill  pad = { 8 12 10 14 }  gap = 8
-		text = { name = "heading" draw = face as = @text.section text = "[loc:OPENHOI_LED_PIE_[fact.pie]]" width = fill fit = shrink least = 13 lines = 1 }
+		text = { style = section_head name = "heading" draw = face as = @text.section text = "[loc:OPENHOI_LED_PIE_[fact.pie]]" width = fill fit = shrink least = 13 lines = 1 }
 		row = { width = fill  height = fill  gap = 20  align = centre
 			stack = { width = "42%"  height = fill  pad = 6
 				icon = { name = "pie" as = ring hole = 0.54 raise = 6 width = fill height = fill colours = { @colour.clear @colour.hairline }
@@ -339,7 +339,7 @@ window = {
 	omit = { bg }
 	column = { style = dialog_card  width = fill  height = fill  pad = { 12 @size.sheet_pad @size.sheet_pad @size.sheet_pad }
 		column = { block = warfare  width = fill  height = fill  gap = 10
-			row = { width = fill  height = 46  gap = 10  align = centre
+			row = { style = window_head hit = none width = fill  height = 46  gap = 10  align = centre
 				text = { name = "window_title" draw = face as = @text.page text = "OPENHOI_SWM_TITLE" codes = strip width = fill fit = shrink least = 20 lines = 1 }
 				button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 34 height = 34 }
 			}
@@ -363,7 +363,7 @@ patch = {
 	when = { density = compact }
 	replace = { block = warfare
 		column = { width = fill  height = fill  gap = 8
-			row = { width = fill  height = 40  gap = 14  align = centre
+			row = { style = window_head hit = none width = fill  height = 40  gap = 14  align = centre
 				text = { name = "window_title" draw = face as = @text.page text = "OPENHOI_SWM_TITLE" codes = strip width = fill fit = shrink least = 20 lines = 1 }
 				use = { template = warfare_kinds }
 				use = { template = warfare_periods }
@@ -419,7 +419,7 @@ template = {
 template = {
 	name = "war_band"
 	column = { style = section  width = fill  height = fill
-		row = { width = fill  height = @size.head  pad = { 0 12 }  align = centre
+		row = { style = section_head hit = none width = fill  height = @size.head  pad = { 0 12 }  align = centre
 			block = { name = band_head } }
 		rule = { style = head_rule sweep = yes height = @size.line }
 		row = { width = fill  height = fill  pad = @size.row_pad  gap = 10  align = stretch

@@ -21,6 +21,14 @@ style = {
 	}
 }
 
+# The heads' own rows, for a theme to paint a band under them (and to say what ink stands on it): of a page, of a part of one, of a window,
+# of a part of the menus, of an event's card. This theme draws nothing there.
+style = { name = "page_head" }
+style = { name = "section_head" }
+style = { name = "window_head" }
+style = { name = "menu_head" }
+style = { name = "card_head" }
+
 style = { name = "head_rule" layers = { body = { kind = fill colour = "alpha(@colour.lit, 0.55)" } } }
 
 style = {
@@ -89,7 +97,7 @@ template = {
 	column = {
 		style = section
 		width = fill  gap = 0
-		row = { width = fill  height = @size.head  pad = { 0 12 }  gap = 10  align = centre
+		row = { style = section_head hit = none width = fill  height = @size.head  pad = { 0 12 }  gap = 10  align = centre
 			label = { text = "$title$" as = @text.section width = fill fit = shrink least = 13 lines = 1 }
 			block = { name = head_more }
 		}
@@ -103,7 +111,7 @@ template = {
 template = {
 	name = "page_head"
 	params = { headline }
-	stack = { width = fill  height = @size.page_head
+	stack = { style = page_head hit = none width = fill  height = @size.page_head
 		text = { name = "$headline$" draw = face as = @text.page width = fill height = fill valign = centre fit = shrink least = 20 lines = 1 when = { density = compact align = centre } }
 		row = { width = fill  height = fill  gap = 12  align = centre  justify = end
 			block = { name = automation

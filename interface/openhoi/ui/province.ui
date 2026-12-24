@@ -166,7 +166,7 @@ template = {
 	name = "pv_head"
 	params = { title }
 	column = { width = fill  gap = 4
-		label = { text = "$title$" as = @text.section width = fill fit = shrink least = 13 lines = 1 }
+		label = { style = section_head text = "$title$" as = @text.section width = fill fit = shrink least = 13 lines = 1 }
 		rule = { style = head_rule width = fill height = @size.line }
 	}
 }
@@ -229,7 +229,7 @@ template = {
 	params = { title list shut none }
 	stack = { width = fill
 		column = { style = side_card  width = fill  pad = 12  gap = 10
-			row = { width = fill  height = 24  pad = { 0 34 0 0 }  align = centre
+			row = { style = section_head hit = none width = fill  height = 24  pad = { 0 34 0 0 }  align = centre
 				text = { name = "$title$" draw = face as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 } }
 			stack = { width = fill
 				scroll = { width = fill  most_height = "screen.bottom - @size.under_tabs - @size.un_low - 120"  rail = { style = rail thumb = rail_thumb }
@@ -257,7 +257,7 @@ window = {
 			when = { density = compact of = "buildings_left" rows_over = 6 width = "@size.pv_w + 120 + 250" }
 			window = { name = "underground" width = fill height = 56 margin = { 0 0 0 120 } }
 			column = { style = side_plate  width = fill  most_height = "screen.bottom - @size.under_tabs + 140"  pad = { 4 12 152 134 }  gap = 8
-				row = { width = fill  height = 40  pad = { 0 14 0 0 }  gap = 12  align = centre
+				row = { style = window_head hit = none width = fill  height = 40  pad = { 0 14 0 0 }  gap = 12  align = centre
 					text = { name = "text_title" draw = face as = @text.head size = 28 width = fill fit = shrink least = 14 lines = 1 }
 					button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
 				}
@@ -391,7 +391,7 @@ window = {
 	enter = { together = { fade = { time = 0.2 ease = out_cubic } slide = { from = -40 time = 0.2 ease = out_cubic } } }
 	stack = { width = fill  height = "min(620, screen.bottom - @size.under_tabs - @size.un_low - 20)"
 		column = { style = side_card  width = fill  height = fill  pad = 12  gap = 10
-			row = { width = fill  height = 24  pad = { 0 34 0 0 }  align = centre
+			row = { style = section_head hit = none width = fill  height = 24  pad = { 0 34 0 0 }  align = centre
 				label = { text = "OPENHOI_PV_ADD_HEAD" as = @text.section width = fill fit = shrink least = 13 lines = 1 } }
 			list = { name = "list" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
 		}
@@ -406,7 +406,7 @@ window = {
 	sample_width = 460
 	omit = { background_topbar_resistance text_title close_button }
 	column = { style = under_strip  width = fill  height = fill  pad = { 6 12 6 14 }  gap = 4
-		row = { width = fill  gap = 8  align = centre
+		row = { style = section_head hit = none width = fill  gap = 8  align = centre
 			label = { text = "OPENHOI_PV_UNDERGROUND" as = @text.section width = fill fit = shrink least = 13 lines = 1 }
 			row = { gap = 8  align = centre  tooltip = "OPENHOI_PV_SUPPRESSION"
 				icon = { name = "supression_icon" draw = own fit = contain width = 22 height = 22 }
