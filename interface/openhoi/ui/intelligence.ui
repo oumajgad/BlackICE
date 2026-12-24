@@ -95,11 +95,12 @@ template = {
 template = {
 	name = "estimate"
 	params = { sign figure title }
+	defaults = { words = "text" }
 	row = {
-		style = row_still  width = fill  height = @size.row_estimate  pad = { 0 8 0 6 }  gap = 6  align = centre
+		style = row_still  width = fill  height = @size.row_estimate  pad = { 0 6 0 5 }  gap = 5  align = centre  when = { density = small pad = { 0 5 0 4 } gap = 4 }
 		icon = { name = "$sign$" draw = own fit = contain width = @size.estimate_sign height = @size.estimate_sign hit = none }
-		label = { text = "$title$" as = @text.small width = fill lines = 1 hit = none }
-		text = { name = "$figure$" draw = face as = @text.estimate align = right codes = theme lines = 1 hit = parent }
+		label = { text = "$title$" as = @text.small width = fill fit = shrink least = 12 lines = 1 hit = none }
+		text = { name = "$figure$" draw = face text = "[element:$figure$.$words$]" as = @text.estimate align = right codes = theme lines = 1 hit = parent }
 	}
 }
 
@@ -109,22 +110,24 @@ template = {
 	params = { label list }
 	column = {
 		width = fill  gap = 4
-		text = { name = "$label$" draw = face as = @text.kicker width = fill lines = 1 codes = strip }
-		label = { text = "OPENHOI_INT_NONE_KNOWN" as = @text.body colour = @colour.dim lines = 1 hit = none when = { of = "$list$" rows_over = 0 shown = no } }
+		# In line with the words on the cards.
+		text = { name = "$label$" draw = face as = @text.kicker width = fill margin = { 0 @size.row_pad } lines = 1 codes = strip }
+		label = { text = "OPENHOI_INT_NONE_KNOWN" as = @text.body colour = @colour.dim margin = { 0 @size.row_pad } lines = 1 hit = none when = { of = "$list$" rows_over = 0 shown = no } }
 		list = { name = "$list$" draw = own width = fill scroll = none gap = 3 border = 0 }
 	}
 }
 
-# A party: its colour, its name, its share, the largest first; nothing where there are fewer. The one under the pointer in the ring is lit.
+# A party: its colour, its name, its share, the largest first; nothing where there are fewer. A long name goes on a second line. The one
+# under the pointer in the ring is lit.
 template = {
 	name = "share_line"
 	params = { place }
 	row = {
-		style = row_still  width = fill  height = @size.row_share  gap = 7  align = centre  pad = { 0 8 0 6 }  tooltip = "[fact.party_$place$_name]: [fact.party_$place$_share]"
+		style = row_still  width = fill  least_height = "@size.row_share + 2"  gap = 7  align = centre  pad = { 2 8 2 6 }  tooltip = "[fact.party_$place$_name]: [fact.party_$place$_share]"
 		when = { fact = { party_$place$_share = "" } shown = no }
 		when = { fact = { party_pointed = "place_$place$" } layers = { body = { colour = @colour.row_lit } mark = { colour = @colour.lit } } }
 		rule = { style = party_colour width = 5 height = 14 layers = { body = { colour = "[fact.party_$place$_colour|lift:unseen:0.16]" } } hit = none }
-		label = { text = "[fact.party_$place$_name]" as = @text.party width = fill fit = shrink least = 12 lines = 1 hit = none }
+		label = { text = "[fact.party_$place$_name]" as = @text.party leading = 16 width = fill fit = shrink least = 13 lines = 3 hit = none }
 		label = { text = "[fact.party_$place$_share]" as = @text.share lines = 1 hit = none }
 	}
 }
@@ -166,7 +169,7 @@ window = {
 		row = {
 			width = fill  height = fill  gap = @size.gap  justify = between
 			column = {
-				width = fill  grow = 284  least_width = 280  most_width = 400  height = fill  gap = @size.gap
+				width = fill  grow = 284  least_width = 280  most_width = 400  height = fill  gap = @size.gap  when = { density = small least_width = 298 }
 				use = { template = section title = "OPENHOI_INT_HOME"
 					body = { window = { name = "own_country_info" width = fill } } }
 				use = { template = section title = "OPENHOI_INT_LISTS" height = fill
@@ -254,10 +257,12 @@ window = {
 # The parties of the country watched: their ring, the share of the greatest in it; a line each.
 template = {
 	name = "parties_ring"
-	stack = { width = "min(@size.int_ring, screen.right * 0.4 - 462)"  height = "min(@size.int_ring, screen.right * 0.4 - 462)"  align = centre  valign = centre  margin = { 4 0 0 0 }
+	# Smaller in default, where the names beside it want the room.
+	stack = { width = 94  height = 94  align = centre  valign = centre  margin = { 4 0 0 0 }
+		when = { density = compact width = "min(@size.int_ring, screen.right * 0.4 - 462)" height = "min(@size.int_ring, screen.right * 0.4 - 462)" }
 		rule = { style = int_ring_ground width = fill height = fill }
 		icon = { name = "political_popularity_chart" as = ring hole = 0.6 raise = 5 sweep = yes lift = @colour.unseen width = fill height = fill }
-		label = { text = "[fact.party_share]" as = @text.figure colour = "[fact.party_colour|lift:unseen:0.16|mix:white:0.35]" lines = 1 hit = none when = { density = small size = 18 } }
+		label = { text = "[fact.party_share]" as = @text.figure colour = "[fact.party_colour|lift:unseen:0.16|mix:white:0.35]" lines = 1 hit = none size = 20 when = { density = compact size = 24 } when = { density = small size = 18 } }
 	}
 }
 
@@ -265,7 +270,7 @@ template = {
 	name = "parties_lines"
 	scroll = { width = fill  height = fill
 		rail = { style = rail thumb = rail_thumb width = 6 }
-		column = { width = fill  gap = 3  pad = { 0 10 0 0 }
+		column = { width = fill  gap = 3  pad = { 0 9 0 0 }
 			use = { template = share_line place = 1 }
 			use = { template = share_line place = 2 }
 			use = { template = share_line place = 3 }
@@ -284,10 +289,11 @@ window = {
 	name = "country_espionage/country_info"
 	sample_width = 732
 	omit = { label_external counter_intel covert_ops_icon intel_label popularity_label bi_int_ring_hole }
+	# Two halves, whatever a country's figures and names need; the figures' the wider in a small window.
 	row = {
 		width = fill  height = fill  gap = @size.gap
 		column = {
-			width = fill  height = fill  gap = @size.gap
+			width = "50% - @size.gap / 2"  height = fill  gap = @size.gap  when = { density = small width = "47% - @size.gap / 2" }
 			use = { template = section title = "OPENHOI_INT_TARGET"
 				body = {
 					column = { width = fill  pad = @size.row_pad  gap = @size.target_gap_y
@@ -334,7 +340,7 @@ window = {
 			}
 		}
 		column = {
-			width = fill  height = fill  gap = @size.gap
+			width = "50% - @size.gap / 2"  height = fill  gap = @size.gap  when = { density = small width = "53% - @size.gap / 2" }
 			use = { template = section title = "OPENHOI_INT_ESTIMATES"
 				body = {
 					row = { width = fill  pad = @size.row_pad  gap = 6
@@ -348,7 +354,7 @@ window = {
 							use = { template = estimate sign = "icon_money_small" figure = "money_number" title = "OPENHOI_INT_E_MONEY" }
 						}
 						column = { width = fill  gap = 3
-							use = { template = estimate sign = "icon_leadership" figure = "leadership_number" title = "OPENHOI_INT_E_LEADERSHIP" }
+							use = { template = estimate sign = "icon_leadership" figure = "leadership_number" words = "plain|places:2" title = "OPENHOI_INT_E_LEADERSHIP" }
 							use = { template = estimate sign = "icon_diplomacy" figure = "diplomacy_number" title = "OPENHOI_INT_E_DIPLOMACY" }
 							use = { template = estimate sign = "icon_espionage" figure = "espionage_number" title = "OPENHOI_INT_E_ESPIONAGE" }
 							use = { template = estimate sign = "icon_energy_small" figure = "energy_number" title = "OPENHOI_INT_E_ENERGY" }
@@ -359,11 +365,13 @@ window = {
 					}
 				}
 			}
-			use = { template = section title = "OPENHOI_INT_RESEARCH" height = fill grow = 52
+			# As high as what is known, up to somewhat more than half the room under the estimates; the rest is their state's.
+			use = { template = section title = "OPENHOI_INT_RESEARCH"
 				body = {
-					scroll = { width = fill  height = fill  margin = @size.row_pad
-						rail = { style = rail thumb = rail_thumb width = 6 }
-						column = { width = fill  gap = 8  pad = { 0 10 0 0 }
+					# Its rail in the margin: the cards stand as far from the right as from the left.
+					scroll = { width = fill  most_height = "(screen.bottom - @size.page_top - 380) * 0.57"  margin = { @size.row_pad 1 @size.row_pad @size.row_pad }
+						rail = { style = rail thumb = rail_thumb width = 5 }
+						column = { width = fill  gap = 8  pad = { 0 "@size.row_pad - 1" 0 0 }
 							use = { template = research_list label = "current_research_label" list = "current_research" }
 							use = { template = research_list label = "top_tech_label" list = "top_tech" }
 							use = { template = research_list label = "weak_tech_label" list = "weak_tech" }
@@ -371,13 +379,13 @@ window = {
 					}
 				}
 			}
-			use = { template = section title = "OPENHOI_INT_STATE" height = fill grow = 48
+			use = { template = section title = "OPENHOI_INT_STATE" height = fill
 				body = {
 					column = { width = fill  height = fill  pad = @size.row_pad  gap = 6
 						window = { name = "country_info_sections" width = fill }
-						text = { name = "units_label" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 12 lines = 1 codes = strip }
+						text = { name = "units_label" draw = face as = @text.nation colour = @colour.white width = fill margin = { 0 @size.row_pad } fit = shrink least = 12 lines = 1 codes = strip }
 						stack = { width = fill  height = fill
-							label = { text = "OPENHOI_INT_NONE_SEEN" as = @text.body colour = @colour.dim lines = 1 hit = none
+							label = { text = "OPENHOI_INT_NONE_SEEN" as = @text.body colour = @colour.dim margin = { 0 @size.row_pad } lines = 1 hit = none
 								when = { of = "unit_queue" rows_over = 0 opacity = 0 }
 								when = { of = "minister_list1" rows_over = 0 opacity = 0 } }
 							list = { name = "unit_queue" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
@@ -426,7 +434,7 @@ window = {
 window = {
 	name = "espionage_country_entry"
 	sample_width = 390
-	height = "@size.row_nation + 2"
+	height = "@size.row_nation + 4"
 	stack = {
 		width = fill  height = fill
 		checkbox = { name = "country_button" style = row_card width = fill height = fill }
@@ -434,7 +442,7 @@ window = {
 			stack = { col = flag  style = flag_mount  width = @size.target_flag  height = "@size.target_flag * 2 / 3"
 				picture = { flag_of = "country_icon" width = fill height = fill hit = none }
 				button = { name = "country_icon" style = over_flag width = fill height = fill over = yes } }
-			text = { name = "name" col = name draw = face style = row_name states_of = "country_button" width = fill hit = none }
+			text = { name = "name" col = name draw = face style = row_name states_of = "country_button" leading = 16 lines = 2 width = fill hit = none }
 			text = { name = "threat" col = threat draw = face as = @text.share colour = @colour.rest width = fill align = centre lines = 1 codes = theme hit = none }
 			text = { name = "covert" col = covert draw = face as = @text.share colour = @colour.rest width = fill align = centre lines = 1 codes = theme hit = none }
 			text = { name = "spy_level" col = spies draw = face as = @text.share colour = @colour.rest width = fill align = centre fit = shrink least = 12 lines = 1 codes = theme hit = none }
@@ -468,7 +476,7 @@ window = {
 window = {
 	name = "spy_production_queue_entry"
 	sample_width = 330
-	height = "@size.row_seen + 6"
+	height = "max(@size.row_seen + 8, 56)"     # its two lines and what is round them
 	omit = { intel_prod_entry_bg production_queue_naval production_queue_division production_queue_air production_queue_buildings unit_target }
 	row = { style = row_still  width = fill  height = fill  pad = { 5 @size.row_pad 6 8 }  gap = 8  align = centre
 		icon = { name = "counter_type" draw = own fit = contain width = 64 height = 64 margin = { -18 -8 } hit = none }    # its art stands in a wide clear edge
@@ -480,7 +488,8 @@ window = {
 			row = { width = fill  gap = 8  align = centre
 				icon = { name = "prodqueue_progress" as = meter width = fill height = 6 colours = { @colour.spies_made @colour.shade_groove } }
 				label = { text = "[fact.progress]%" as = @text.small_figure width = 32 align = right lines = 1 }
-				label = { text = "[fact.done|word:3] [fact.done|word:2|first:3] [fact.done|word:1]" as = @text.small_figure case = upper width = 112 align = right lines = 1 tooltip = "OPENHOI_INT_DONE_TIP" }
+				label = { text = "[fact.done|word:3] [fact.done|word:2|first:3] [fact.done|word:1]" as = @text.small_figure case = upper width = 112 align = right lines = 1 tooltip = "OPENHOI_INT_DONE_TIP"
+					when = { fact = { done = "---" } text = "OPENHOI_INT_NO_IC" colour = @colour.bad tooltip = "OPENHOI_INT_NO_DAY" } }
 			}
 		}
 	}
