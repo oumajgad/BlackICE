@@ -1,0 +1,7942 @@
+# Japan #
+diplomatic_decisions = {
+	# Japan Historical units and upgrades #
+    JAP_Historical_upgrades_decision = {
+		potential = {
+			tag = JAP
+			year = 1936
+			not = {
+				has_country_flag = JAP_historical_OOB
+				has_country_flag = JAP_historical_OOB_no
+			}
+		}
+		allow = {
+			date = 1936.1.2
+		}
+		effect = {
+			country_event = 33500
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	# ALLOW formation of HQ, Divisions and Brigades for JAP Southern Seas Campaign #
+	Southern_Seas_Campaign_decision = {
+		potential = {
+			tag = JAP
+			year = 1941
+			not = {
+				has_country_flag = JAP_Southern_Seas_Expansion
+				has_country_flag = JAP_Southern_Seas_Expansion_no
+			}
+		}
+		allow = {
+			date = 1941.6.1
+		}
+		effect = {
+			country_event = 33502
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	# ALLOW historical JAP Desperate measures Events (HQ, division) JAP is loosing war #
+	#USA is theatening Japan mainland
+	JAP_US_threat_decision = {
+		potential = {
+			tag = JAP
+			year = 1942
+			war_with = USA
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_desperate_measures_OOB
+				has_country_flag = JAP_desperate_measures_OOB_no
+			}
+			10642 = { #Allies control Iwo Jima
+			controller = {
+				faction = allies
+				}
+			}
+			5759 = { #Allies control Okinawa
+			controller = {
+				faction = allies
+				}
+			}
+			5966 = { #Allies control Saipan
+			controller = {
+				faction = allies
+				}
+			}
+		}
+		effect = {
+			country_event = 33503
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#SOV is theatening Japan mainland
+	JAP_SOV_threat_decision = {
+		potential = {
+			tag = JAP
+			year = 1942
+			war_with = SOV
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_desperate_measures_OOB
+				has_country_flag = JAP_desperate_measures_OOB_no
+			}
+			4522 = {#Soviet Union controls Chongjin
+			controller = {
+				faction = comintern
+				}
+			}
+			7009 = {#Soviet Union controls Toyohara - South Sakhalin Island	
+			controller = {
+				faction = comintern
+				}
+			}
+		}
+		effect = {
+			country_event = 33504
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	# Japan Historical units and upgrades #
+    JAP_Army_Organization = {
+		potential = {
+			tag = JAP
+			year = 1936
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Organization
+			}
+		}
+		allow = {
+			date = 1936.1.2
+		}
+		effect = {
+			country_event = 33507
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#33508 - Divisional organization
+	#33509 - Independent Mixed Brigades
+	#Punish 1 'Jade' Hohei Shidan
+	Punish_1st_Division_decision = {
+		potential = {
+			tag = JAP
+			year = 1936
+			has_country_flag = JAP_historical_OOB
+				
+			brigade_exist = "Dai-1 Shidan 'Jade' Shireibu"
+			brigade_exist = "1/49/57 Hohei Rentai"
+			brigade_exist = "Dai-1 Konsei Ryodan"
+			brigade_exist = "Dai-1 Kohei Rentai"
+			brigade_exist = "Dai-1 Shichoheitai"
+
+			or = {
+				4385 = {
+				controlled_by = JAP
+				}
+				4385 = {
+				controlled_by = MAN
+				}	
+			}
+		}
+
+		allow = {
+			date = 1936.5.1
+		}
+		
+		effect = {
+			country_event = 33510
+		}
+
+		ai_will_do = {
+				factor = 1
+		}
+	}
+	#Form the East Hebei Army
+	East_Hebei_Army_decision = {
+		potential = {
+			tag = JAP
+			year = 1936
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = East_Hebei_Army
+				has_country_flag = East_Hebei_Army_no
+			}
+			controls = 5019 #Tianjin
+		}
+		allow = {
+			date = 1936.6.1
+		}
+		
+		effect = {
+			country_event = 33511
+		}
+
+		ai_will_do = {
+				factor = 1
+		}
+	}
+	#33512 Tensions with China - Informative event
+	#IMB raised from the Manchuria invasion of 1931-1932
+	JAP_IMB_1936_Manchuria_decision = {
+		potential = {
+			tag = JAP
+			year = 1936
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1936_Manchuria
+				has_country_flag = JAP_IMB_1936_Manchuria_no
+			}
+			controls = 5020 #Dalian
+			controls = 5116 #Seoul
+			controls = 4522 #Chongjin
+			supplies = 7500
+		}
+		allow = {
+			date = 1936.5.1
+		}
+		
+		effect = {
+			country_event = 33513
+		}
+
+		ai_will_do = {
+				factor = 1
+		}
+	}
+	#IMB raised in China, Shanghai incident 1932, Battle of Rehe 1933
+	JAP_IMB_1936_China_decision = {
+		potential = {
+			tag = JAP
+			year = 1936
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1936_China
+				has_country_flag = JAP_IMB_1936_China_no
+			}
+			controls = 5019 #Tangshan
+			supplies = 3000
+		}
+		allow = {
+			date = 1936.6.1
+		}
+		
+		effect = {
+			country_event = 33514
+		}
+
+		ai_will_do = {
+				factor = 1
+		}
+	}
+	#33515 Battle of Shanghai (CHI cede Shanghai to JAP)
+	#33516 Battle of Shanghai starts - August 1937
+	#Battle of Shanghai - 24th Independent Mixed Brigade stayed in Shanghai
+	24th_Brigade_decision = {	
+		potential = {
+			tag = JAP
+			year = 1937
+			war_with = CHI
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IMB_1936_China
+			not = {
+				has_country_flag = JAP_24th_Brigade
+			}
+			controls = 5542 #Shanghai
+
+			#24th IMB exists
+			brigade_exist = "Dai-24 Dokuritsu Konsei Ryodan Shireibu (1932)"
+			brigade_exist = "Dai-24 Konsei Ryodan Hohei Rentai (1932)"
+			brigade_exist = "Dai-24 Konsei Ryodan (1932)"
+			brigade_exist = "Dai-24 Dokuritsu Konsei Shichoheitai (1932)"
+		}
+		allow = {
+			date = 1937.8.12
+		}
+		
+		effect = {
+			country_event = 33517
+		}
+
+		ai_will_do = {
+				factor = 1
+		}
+	}
+	#Form the Shanghai Expeditionary Force - August 18th, 1937
+	Shanghai_Exp_Force_decision = {	
+		potential = {
+			tag = JAP
+			year = 1937
+			war_with = CHI
+			has_country_flag = JAP_historical_OOB
+			controls = 5542 #Shanghai
+			manpower = 10
+			energy = 7500
+			metal = 3750
+			rare_materials = 1875
+
+			#3rd and 11th Divisions existing
+			brigade_exist = "Dai-3 Shidan 'Lucky' Shireibu"
+			brigade_exist = "5/29 Hohei Rentai"
+			brigade_exist = "Dai-3 Yahohei Rentai"
+			brigade_exist = "Dai-3 Konsei Ryodan"
+			brigade_exist = "Dai-3 Kohei Rentai"
+			brigade_exist = "Dai-1 Koshaho Rentai"
+			brigade_exist = "Dai-3 Shichoheitai"
+
+			brigade_exist = "Dai-11 Shidan 'Brocade' Shireibu"
+			brigade_exist = "119/128/151 Hohei Rentai"
+			brigade_exist = "Dai-11 Konsei Ryodan"
+			brigade_exist = "Dai-53 Yahohei Rentai"
+			brigade_exist = "Dai-11 Kihei Rentai"
+			brigade_exist = "Dai-11 Kohei Rentai"
+			brigade_exist = "Dai-11 Shichoheitai"
+		}
+		allow = {
+			date = 1937.8.16
+		}
+		
+		effect = {
+			country_event = 33518
+		}
+		ai_will_do = {
+				factor = 1
+		}
+	}
+	#Rush More Reinforcements to Shanghai - September 1937
+	Shanghai_Reinforcements_decision = {	
+		potential = {
+			tag = JAP
+			year = 1937
+			war_with = CHI
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_13th_Div
+			has_country_flag = JAP_101st_Div
+			controls = 5542 #Shanghai
+			supplies = 3000
+
+			#9th, 13th and 101st Divisions existing
+				brigade_exist = "Dai-9 Shidan 'Warrior' Shireibu"
+				brigade_exist = "7/19/35 Hohei Rentai"
+				brigade_exist = "Dai-9 Konsei Ryodan"
+				brigade_exist = "Dai-9 Sampohei Rentai"
+				brigade_exist = "Dai-9 Kihei Rentai"
+				brigade_exist = "Dai-9 Kohei Rentai"
+				brigade_exist = "Dai-9 Sichoheitai"
+
+				brigade_exist = "Dai-13 Shidan 'Mirror' Shireibu"
+				brigade_exist = "65/104/116 Hoheirentai"
+				brigade_exist = "Dai-13 Konsei Ryodan"
+				brigade_exist = "Dai-13 Yahohei Rentai"
+				brigade_exist = "Dai-13 Kohei Rentai"
+				brigade_exist = "Dai-13 Kihei Rentai"
+				brigade_exist = "Dai-13 Shichoheitai"
+
+				brigade_exist = "Dai-101 Shidan Shireibu"
+				brigade_exist = "101/103/149 Hohei Rentai"
+				brigade_exist = "Dai-101 Konsei Ryodan"
+				brigade_exist = "Dai-101 Kihei Rentai"
+				brigade_exist = "Dai-101 Kohei Rentai"
+				brigade_exist = "Dai-101 Yahohei Rentai"
+				brigade_exist = "Dai-101 Sichoheitai"
+		}
+		allow = {
+			date = 1937.9.11
+		}
+		
+		effect = {
+			country_event = 33519
+		}
+		ai_will_do = {
+				factor = 1
+		}
+	}
+	#Formation of 108th Division
+	JAP_108th_Div_decision = {
+		potential = {
+			tag = JAP
+			controls = 4847 #Hirosaki
+			year = 1937
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_108th_Div
+				has_country_flag = JAP_108th_Div_no
+			}
+		}
+		allow = {
+			or = {
+                and = {
+                    date = 1937.8.24
+                    has_country_flag = OOB_spawn
+                    energy = 1200
+                    metal = 600
+                    rare_materials = 300
+                }
+                and = {
+                    date = 1937.6.24
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1937.8.24
+                    ai = yes
+                }
+            }	
+        }
+		effect = {
+			country_event = 33520
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 109th Division
+	JAP_109th_Div_decision = {
+		potential = {
+			tag = JAP
+			controls = 5218 #Kanazawa
+			year = 1937
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_109th_Div
+				has_country_flag = JAP_109th_Div_no
+			}
+		}
+		allow = {
+			or = {
+                and = {
+                    date = 1937.8.24
+                    has_country_flag = OOB_spawn
+                    energy = 1200
+                    metal = 600
+                    rare_materials = 300
+                }
+                and = {
+                    date = 1937.6.24
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1937.8.24
+                    ai = yes
+                }
+            }
+        }
+		effect = {
+			country_event = 33521
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 101st Division
+	JAP_101st_Div_decision = {
+		potential = {
+			tag = JAP
+			controls = 5315 #Tokyo
+			year = 1937
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_101st_Div
+				has_country_flag = JAP_101st_Div_no
+			}
+		}
+		allow = {
+			date = 1937.9.1
+			
+        }
+		effect = {
+			country_event = 33522
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 13th Division
+	JAP_13th_Div_decision = {
+		potential = {
+			tag = JAP
+			controls = 5600 #Sendai
+			year = 1937
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_13th_Div
+				has_country_flag = JAP_13th_Div_no
+			}
+		}
+		allow = {
+			date = 1937.9.9
+			
+        }
+		effect = {
+			country_event = 33523
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 18th Division
+	JAP_18th_Div_decision = {
+		potential = {
+			tag = JAP
+			controls = 5498 #Kurume
+			year = 1937
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_18th_Div
+				has_country_flag = JAP_18th_Div_no
+			}
+		}
+		allow = {
+			date = 1937.9.9
+			
+        }
+		effect = {
+			country_event = 33524
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 26th Division
+	JAP_26th_Div_decision = {
+		potential = {
+			tag = JAP
+			year = 1937
+			has_country_flag = JAP_historical_OOB
+			or = {
+				7237 = {
+					controlled_by = JAP
+				}
+				7237 = {
+					controlled_by = MAN
+				}
+			}
+			not = {
+				has_country_flag = JAP_26th_Div
+				has_country_flag = JAP_26th_Div_no
+			}
+			or = {
+			and = {
+				ai = no
+				brigade_exist = "Dai-12 Hohei Rentai"
+				brigade_exist = "Dai-11 Dokuritsu Yahoei Rentai"
+			}
+			ai = yes
+			}		
+		}
+		allow = {
+			date = 1937.9.30
+			
+        }
+		effect = {
+			country_event = 33525
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 114th Division
+	JAP_114th_Div_decision = {
+		potential = {
+			tag = JAP
+			controls = 5220 #Utsonomiya
+			year = 1937
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_114th_Div
+				has_country_flag = JAP_114th_Div_no
+			}
+		}
+		allow = {
+			date = 1937.10.12
+			
+        }
+		effect = {
+			country_event = 33526
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 15th Division
+	JAP_15th_Div_decision = {
+		potential = {
+			tag = JAP
+			has_country_flag = JAP_historical_OOB
+			date = 1938.1.4
+			not = {
+				has_country_flag = JAP_15th_Div
+				has_country_flag = JAP_15th_Div_no
+			}
+		}
+		allow = {
+			controls = 5345 #Tokyo
+			or = {
+                and = {
+                    date = 1938.4.4
+                    has_country_flag = OOB_spawn
+                    energy = 2000
+                    metal = 1000
+                    rare_materials = 500
+                }
+                and = {
+                    date = 1938.1.4
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.4.4
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33527
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 17th Division
+	JAP_17th_Div_decision = {
+		potential = {
+			tag = JAP
+			has_country_flag = JAP_historical_OOB
+			date = 1938.1.4
+			not = {
+				has_country_flag = JAP_17th_Div
+				has_country_flag = JAP_17th_Div_no
+			}
+		}
+		allow = {
+			controls = 5392 #Okayama
+			or = {
+                and = {
+                    date = 1938.4.4
+                    has_country_flag = OOB_spawn
+                    energy = 2000
+                    metal = 1000
+                    rare_materials = 500
+                }
+                and = {
+                    date = 1938.1.4
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.4.4
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33528
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 21st Division
+	JAP_21st_Div_decision = {
+		potential = {
+			tag = JAP
+			has_country_flag = JAP_historical_OOB
+			date = 1938.1.4
+			not = {
+				has_country_flag = JAP_21st_Div
+				has_country_flag = JAP_21st_Div_no
+			}
+		}
+		allow = {
+			controls = 5218 #Kanazawa 
+			or = {
+                and = {
+                    date = 1938.4.4
+                    has_country_flag = OOB_spawn
+                    energy = 2000
+                    metal = 1000
+                    rare_materials = 500
+                }
+                and = {
+                    date = 1938.1.4
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.4.4
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33529
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 22nd Division
+	JAP_22nd_Div_decision = {
+		potential = {
+			tag = JAP
+			has_country_flag = JAP_historical_OOB
+			date = 1938.1.4
+			not = {
+				has_country_flag = JAP_22nd_Div
+				has_country_flag = JAP_22nd_Div_no
+			}
+		}
+		allow = {
+			controls = 5220 #Utsonomiya
+			or = {
+                and = {
+                    date = 1938.4.4
+                    has_country_flag = OOB_spawn
+                    energy = 2000
+                    metal = 1000
+                    rare_materials = 500
+                }
+                and = {
+                    date = 1938.1.4
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.4.4
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33530
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 23rd Division
+	JAP_23rd_Division_decision = {
+		potential = {
+			tag = JAP
+			date = 1937.12.11
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_23rd_Div
+				has_country_flag = JAP_23rd_Division_no
+			}
+		}
+		allow = {
+			controls = 5544 #Kumamoto
+			or = {
+                and = {
+                    date = 1938.4.11
+                    has_country_flag = OOB_spawn
+                    energy = 5200
+                    metal = 2600
+                    rare_materials = 1300
+                }
+                and = {
+                    date = 1938.1.11
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.4.11
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33531
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 106th Division
+	JAP_106th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.3.15
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_106th_Div
+				has_country_flag = JAP_106th_Div_no
+			}
+		}
+		allow = {
+			5544 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.5.15
+                    has_country_flag = OOB_spawn
+                    energy = 1200
+                    metal = 600
+                    rare_materials = 300
+                }
+                and = {
+                    date = 1938.3.15
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.5.15
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33532
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 116th Division
+	JAP_116th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.3.15
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_116th_Div
+				has_country_flag = JAP_116th_Div_no
+			}
+		}
+		allow = {
+			5345 = { #Kyoto 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.5.15
+                    has_country_flag = OOB_spawn
+                    energy = 1200
+                    metal = 600
+                    rare_materials = 300
+                }
+                and = {
+                    date = 1938.3.15
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.5.15
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33533
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 110th Division
+	JAP_110th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1937.4.17
+			has_country_flag = JAP_historical_OOB
+			war_with = CHI
+			not = {
+				has_country_flag = JAP_110th_Div
+				has_country_flag = JAP_110th_Div_no
+			}
+		}
+		allow = {
+			5369 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1937.6.17
+                    has_country_flag = OOB_spawn
+                    energy = 1200
+                    metal = 600
+                    rare_materials = 300
+                }
+                and = {
+                    date = 1937.4.17
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1937.6.17
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33534
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 27th Division
+	JAP_27th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.4.21
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_27th_Div
+				has_country_flag = JAP_27th_Div_no
+			}
+
+		}
+		allow = {
+			5370 = { #Osaka
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.6.21
+                    has_country_flag = OOB_spawn
+                    energy = 1200
+                    metal = 600
+                    rare_materials = 300
+                }
+                and = {
+                    date = 1938.4.21
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.6.21
+                    ai = yes
+                }
+            }
+			or = {
+				and = {
+					ai = no
+					brigade_exist = "§RShina Hohei Ryodan Shireibu§W"
+					brigade_exist = "§R1/2 Shina Shubitai Hohei Rentai§W"
+					brigade_exist = "§RShina Shubitai Yahohei Rentai§W"
+					brigade_exist = "§RShina Hohei Ryoda Shichoheitai§W"
+				}
+			ai = yes
+			}
+		}
+		effect = {
+			country_event = 33535
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 104th Division
+	JAP_104th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.4.21
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_104th_Div
+				has_country_flag = JAP_104th_Div_no
+			}
+		}
+		allow = {
+			5370 = { #Osaka
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.6.21
+                    has_country_flag = OOB_spawn
+                    energy = 1200
+                    metal = 600
+                    rare_materials = 300
+                }
+                and = {
+                    date = 1938.4.21
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.6.21
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33536
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 32nd, 34th, 35th, 36th, 37th Divisions
+	JAP_32nd_34th_35th_36th_37th_Div_decision = {
+		potential = {
+			tag = JAP
+            date = 1938.10.7
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_32nd_34th_35th_36th_37th_Div
+				has_country_flag = JAP_32nd_34th_35th_36th_37th_Div_no
+			}
+		}
+		allow = {
+			5315 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1939.2.7
+                    has_country_flag = OOB_spawn
+                    energy = 18700
+                    metal = 9950
+                    rare_materials = 5475
+                }
+                and = {
+                    date = 1938.10.7
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.2.7
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33537
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 33rd Division
+	JAP_33rd_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.4.21
+			has_country_flag = JAP_historical_OOB
+			manpower = 9
+			not = {
+				has_country_flag = JAP_33rd_Div
+				has_country_flag = JAP_33rd_Div_no
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1939.3.25
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1938.11.25
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.3.25
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33538
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 38th, 39th, 40th, 41st Divisions
+	JAP_38th_39th_40th_41st_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.2.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_38th_39th_40th_41st_Div
+				has_country_flag = JAP_38th_39th_40th_41st_Div_no
+			}
+		}
+		allow = {
+			5315 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1939.6.1
+                    has_country_flag = OOB_spawn
+                    energy = 14600
+                    metal = 7800
+                    rare_materials = 4400
+                }
+                and = {
+                    date = 1939.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.6.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33539
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 24th Division
+	JAP_24th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.10.1
+			has_country_flag = JAP_historical_OOB
+			manpower = 9
+			not = {
+				has_country_flag = JAP_24th_Div
+				has_country_flag = JAP_24th_Div_no
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1939.10.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1939.6.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.10.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33540
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 1940 divisions upon Reserve Divisions raised in 1937 and 1938
+	JAP_summer_divisions_1940_decision = {
+		potential = {
+			tag = JAP
+			year = 1940
+			
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_summer_divisions_1940
+				has_country_flag = JAP_summer_divisions_1940_no
+			}
+			# Special Divisions (1937-1938) were raised
+			brigade_exist = "Dai-101 Shidan Shireibu"
+			brigade_exist = "101/103/149 Hohei Rentai"
+			brigade_exist = "Dai-101 Kihei Rentai"
+			brigade_exist = "Dai-101 Kohei Rentai"
+			brigade_exist = "Dai-101 Yahohei Rentai"
+			brigade_exist = "Dai-101 Sichoheitai"
+			# removing 106th Division
+			brigade_exist = "Dai-106 Shidan Shireibu"
+			brigade_exist = "111/136 Hohei Ryodan"
+			brigade_exist = "Dai-106 Konsei Ryodan"
+			brigade_exist = "Dai-106 Kihei Rentai"
+			brigade_exist = "Dai-106 Kohei Rentai"
+			brigade_exist = "Dai-106 Yahohei Rentai"
+			brigade_exist = "Dai-106 Sichoheitai"
+			# removing 108th Division
+			brigade_exist = "Dai-108 Shidan 'Help' Shireibu"
+			brigade_exist = "117/132/52 Hohei Rentai"
+			brigade_exist = "Dai-108 Kihei Rentai"
+			brigade_exist = "Dai-108 Kohei Rentai"
+			brigade_exist = "Dai-108 Yahohei Rentai"
+			brigade_exist = "Dai-108 Sichoheitai"
+			# removing 109th Division
+			brigade_exist = "Dai-109 Shidan 'Courage' Shireibu"
+			brigade_exist = "69/107/136 Hohei Rentai"
+			brigade_exist = "Dai-109 Kihei Rentai"
+			brigade_exist = "Dai-109 Kohei Rentai"
+			brigade_exist = "Dai-109 Sampohei Rentai"
+			brigade_exist = "Dai-109 Sichoheitai"
+			# removing 114th Division
+			brigade_exist = "Dai-114 Shidan 'Commander' Shireibu"
+			brigade_exist = "66/102/115/150 Hohei Rentai"
+			brigade_exist = "Dai-118 Kihei Rentai"
+			brigade_exist = "Dai-114 Kohei Rentai"
+			brigade_exist = "Dai-120 Yahohei Rentai"
+			brigade_exist = "Dai-114 Sichoheitai"
+		}	
+		allow = {
+			date = 1940.3.10
+		}
+		effect = {
+			country_event = 33541
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	JAP_summer_divisions_1940_1_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.7.10
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_summer_divisions_1940
+			not = {
+				has_country_flag = JAP_summer_divisions_1940_1
+				has_country_flag = JAP_summer_divisions_1940_1_no
+			}
+
+
+
+		}
+		allow = {
+			5369 = {
+				controlled_by = JAP
+			}
+			5498 = {
+				controlled_by = JAP
+			}
+			4847 = {
+				controlled_by = JAP
+			}
+		}
+		effect = {
+			country_event = 33542
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	JAP_summer_divisions_1940_2_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.9.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_summer_divisions_1940
+			has_country_flag = JAP_summer_divisions_1940_1
+			not = {
+				has_country_flag = JAP_summer_divisions_1940_2
+				has_country_flag = JAP_summer_divisions_1940_2_no
+			}
+		}
+		allow = {
+			5220 = {
+				controlled_by = JAP
+			}
+			5218 = {
+				controlled_by = JAP
+			}
+			5345 = {
+				controlled_by = JAP
+			}
+		}
+		effect = {
+			country_event = 33543
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 28th Division
+	JAP_28th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.3.10
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_28th_Div
+				has_country_flag = JAP_28th_Div_no
+			}
+		}
+		allow = {
+			or = {
+				7139 = {
+				controlled_by = JAP
+				}
+				7139 = {
+				controlled_by = MAN
+				}
+			}
+
+			or = {
+                and = {
+                    date = 1940.7.10
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1940.3.10
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.10.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33544
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 25th Division
+	JAP_25th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.3.10
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_25th_Div
+				has_country_flag = JAP_25th_Div_no
+			}
+		}
+		allow = {
+			or = {
+				7139 = {
+				controlled_by = JAP
+				}
+				7139 = {
+				controlled_by = MAN
+				}
+			}
+			or = {
+                and = {
+                    date = 1940.7.10
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1940.3.10
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.10.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33545
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 48th Division, from Taiwan Guard Division
+	JAP_48th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.9.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_48th_Div
+				has_country_flag = JAP_48th_Div_no
+			}
+			or = {
+				and = {
+				ai = no
+					brigade_exist = "'Formosa' Shidan Shireibu"
+					brigade_exist = "1/2 'Formosa' Konoe Rentai"
+					brigade_exist = "Dai-48 Yahohei Rentai"
+					brigade_exist = "'Formosa' Konsei Ryodan"
+					brigade_exist = "'Formosa' Shichoheitai"
+				}
+				ai = yes
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1940.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 1200
+                    metal = 600
+                    rare_materials = 300
+                }
+                and = {
+                    date = 1940.9.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1940.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33546
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Mechanization of 48th Infantry Division
+	JAP_48th_Div_Mech_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.5.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_48th_Div
+			manpower = 5
+			not = {
+				has_country_flag = JAP_48th_Mech_Div
+				has_country_flag = JAP_48th_Mech_Div_no
+			}
+			or = {
+				and = {
+				ai = no
+				brigade_exist = "Dai-48 Shidan 'Sea' Shireibu"
+				brigade_exist = "1/2 'Formosa'/47 Hohei Rentai"
+				brigade_exist = "Dai-48 Konsei Ryodan"
+				brigade_exist = "Dai-48 Kihei Rentai"
+				brigade_exist = "Dai-48 Sampohei Rentai"
+				brigade_exist = "Dai-48 Kohei Rentai"
+				brigade_exist = "Dai-48 Shichoheitai"
+				}
+				ai = yes
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.9.1
+                    has_country_flag = OOB_spawn
+                    energy = 3500
+                    metal = 1750
+                    rare_materials = 875
+                }
+                and = {
+                    date = 1941.5.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.9.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33547
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 29th Division
+	JAP_29th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.12.1
+			has_country_flag = JAP_historical_OOB
+			manpower = 9
+			not = {
+				has_country_flag = JAP_29th_Div
+				has_country_flag = JAP_29th_Div_no
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.4.10
+                    has_country_flag = OOB_spawn
+                    energy = 2900
+                    metal = 1450
+                    rare_materials = 725
+                }
+                and = {
+                    date = 1940.12.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.4.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33548
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of Type C Security Divisions - 1942
+	JAP_58th_59th_60th_68th_69th_70th_div_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.10.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_58th_59th_60th_68th_69th_70th_div
+				has_country_flag = JAP_58th_59th_60th_68th_69th_70th_div_no
+			}
+			or = {
+				and = {
+					ai = no
+					#10th, 11th, 18th IMBs exists
+					brigade_exist = "Dai-10 Dokuritsu Konsei Ryodan Shireibu"
+					brigade_exist = "Dai-41/42/43/44/45 Hohei Daitai" 
+					brigade_exist = "Dai-8 Dokuritsu Konsei Ryodan"
+					brigade_exist = "Dai-8 Hohei Konsei Shichoheitai"
+					brigade_exist = "Dai-11 Dokuritsu Konsei Ryodan Shireibu"
+					brigade_exist = "Dai-46/47/48/49/50 Hohei Daitai"
+					brigade_exist = "Dai-11 Dokuritsu Konsei Ryodan"
+					brigade_exist = "Dai-11 Hohei Konsei Shichoheitai"
+					brigade_exist = "Dai-18 Dokuritsu Konsei Ryodan Shireibu"
+					brigade_exist = "Dai-92/93/94/95/96 Hohei Daitai"
+					brigade_exist = "Dai-18 Dokuritsu Konsei Ryodan"
+					brigade_exist = "Dai-18 Hohei Konsei Shichoheitai"
+					#14th, 16th, 20th IMBs exists
+					brigade_exist = "Dai-14 Dokuritsu Konsei Ryodan Shireibu"
+					brigade_exist = "Dai-61/62/63/64/65 Hohei Daitai"
+					brigade_exist = "Dai-14 Dokuritsu Konsei Ryodan"
+					brigade_exist = "Dai-14 Hohei Konsei Shichoheitai"
+					brigade_exist = "Dai-16 Dokuritsu Konsei Ryodan Shireibu"
+					brigade_exist = "Dai-82/83/84/85/86 Hohei Daitai"
+					brigade_exist = "Dai-16 Dokuritsu Konsei Ryodan"
+					brigade_exist = "Dai-16 Hohei Konsei Shichoheitai"
+					brigade_exist = "Dai-20 Dokuritsu Konsei Ryodan Shireibu"
+					brigade_exist = "Dai-102/103/104/105/106 Hohei Daitai"
+					brigade_exist = "Dai-20 Dokuritsu Konsei Ryodan"
+					brigade_exist = "Dai-20 Hohei Konsei Shichoheitai"
+				}
+			ai = yes
+			}
+		}
+		allow = {
+			5315 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1942.2.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1941.10.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.2.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33549
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 71st Division
+	JAP_71st_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.12.16
+			has_country_flag = JAP_historical_OOB
+			manpower = 9
+			not = {
+				has_country_flag = JAP_71st_Div
+				has_country_flag = JAP_71st_Div_no
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1942.4.16
+                    has_country_flag = OOB_spawn
+                    energy = 2900
+                    metal = 1450
+                    rare_materials = 725
+                }
+                and = {
+                    date = 1941.12.16
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.4.16
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33550
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 61st Division
+	JAP_61st_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.11.13
+			has_country_flag = JAP_historical_OOB
+			manpower = 10
+			not = {
+				has_country_flag = JAP_61st_Div
+				has_country_flag = JAP_61st_Div_no
+			}
+			or = {
+				and = {
+					ai = no
+					#61st Infantry Group
+					brigade_exist = "141/149/157 Hoheirentai"
+					brigade_exist = "Dai-61 Dokuritsu Hohei Gun Shichoheitai"
+				}
+				ai = yes
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1943.3.13
+                    has_country_flag = OOB_spawn
+                    energy = 600
+                    metal = 300
+                    rare_materials = 150
+                }
+                and = {
+                    date = 1942.11.13
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1943.3.13
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33551
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 31st Division
+	JAP_31st_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.3.22
+			has_country_flag = JAP_historical_OOB
+			manpower = 10
+			not = {
+				has_country_flag = JAP_31st_Div
+				has_country_flag = JAP_31st_Div_no
+			}
+		}
+		allow = {
+			6148 = { #Bangkok
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1943.3.22
+                    has_country_flag = OOB_spawn
+                    energy = 2900
+                    metal = 1450
+                    rare_materials = 725
+                }
+                and = {
+                    date = 1942.11.22
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1943.3.22
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33552
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 62nd, 63rd, 64th, 65th Divisions (Type C - security divisions)
+	JAP_62nd_63rd_64th_65th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.1.1
+			has_country_flag = JAP_historical_OOB
+			manpower = 40
+			not = {
+				has_country_flag = JAP_62nd_63rd_64th_65th_Div
+				has_country_flag = JAP_62nd_63rd_64th_65th_Div_no
+			}
+			or = {
+				and = {
+				ai = no
+				#6th, 12th, 13th, 15th IMBs exists
+				brigade_exist = "Dai-6 Dokuritsu Konsei Ryodan Shireibu"
+				brigade_exist = "Dai-21/22/23/24/25 Hohei Daitai"
+				brigade_exist = "Dai-6 Konsei Ryodan"
+				brigade_exist = "Dai-6 Dokuritsu Konsei Shichoheitai"
+				brigade_exist = "Dai-12 Dokuritsu Konsei Ryodan Shireibu"
+				brigade_exist = "Dai-51/52/53/54/55 Hohei Daitai"
+				brigade_exist = "Dai-12 Dokuritsu Konsei Ryodan"
+				brigade_exist = "Dai-12 Hohei Konsei Shichoheitai"
+				brigade_exist = "Dai-13 Dokuritsu Konsei Ryodan Shireibu"
+				brigade_exist = "Dai-56/57/58/59/60 Hohei Daitai"
+				brigade_exist = "Dai-13 Dokuritsu Konsei Ryodan"
+				brigade_exist = "Dai-13 Hohei Konsei Shichoheitai"
+				brigade_exist = "Dai-15 Dokuritsu Konsei Ryodan Shireibu"
+				brigade_exist = "Dai-77/78/79/80/81 Hohei Daitai"
+				brigade_exist = "Dai-15 Konsei Ryodan"
+				brigade_exist = "Dai-15 Dokuritsu Konsei Shichoheitai"
+			}
+			ai = yes
+			}
+		}
+		allow = {
+			5315 = {
+				controlled_by = JAP
+			}
+			or = {
+				and = {
+					date = 1943.05.01
+					has_country_flag = OOB_spawn
+					energy = 2500
+					metal = 1250
+					rare_materials = 625
+				}
+				and = {
+					date = 1943.01.01
+					has_country_flag = OOB_production
+				}
+				and = {
+					date = 1943.05.01
+					ai = yes
+				}
+			}
+		}
+		effect = {
+			country_event = 33553
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 30th Division	
+	JAP_30th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.1.14
+			has_country_flag = JAP_historical_OOB
+			manpower = 10
+			not = {
+				has_country_flag = JAP_30th_Div
+				has_country_flag = JAP_30th_Div_no
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1943.5.14
+                    has_country_flag = OOB_spawn
+                    energy = 2900
+                    metal = 1450
+                    rare_materials = 725
+                }
+                and = {
+                    date = 1943.1.14
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1943.5.14
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33554
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 42nd, 43rd, 46th, 47th Divisions
+	JAP_42nd_43rd_46th_47th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.2.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_42nd_43rd_46th_47th_Div
+				has_country_flag = JAP_42nd_43rd_46th_47th_Div_no
+			}
+			or = {
+				and = {
+				ai = no
+				#62nd, 63rd, 66th and 67th Infantry Groups exists
+				brigade_exist = "129/130/158 Hoheirentai"
+				brigade_exist = "Dai-62 Dokuritsu Hohei Gun Shichoheitai"
+				brigade_exist = "118/135/136 Hoheirentai"
+				brigade_exist = "Dai-63 Dokuritsu Hohei Gun Shichoheitai"
+				brigade_exist = "123/145/147 Hoheirentai"
+				brigade_exist = "Dai-66 Dokuritsu Hohei Gun Shichoheitai"
+				brigade_exist = "105/125/131 Hoheirentai"
+				brigade_exist = "Dai-67 Dokuritsu Hohei Gun Shichoheitai"
+			}
+			ai = yes
+			}
+		}
+		allow = {
+			5315 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1943.6.1
+                    has_country_flag = OOB_spawn
+                    energy = 4000
+                    metal = 2000
+                    rare_materials = 1000
+                }
+                and = {
+                    date = 1943.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1943.6.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33555
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 49th Division	
+	JAP_49th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.9.6
+			has_country_flag = JAP_historical_OOB
+			manpower = 10
+			not = {
+				has_country_flag = JAP_49th_Div
+				has_country_flag = JAP_49th_Div_no
+			}
+			or = {
+				and = {
+				ai = no
+				#64th Infantry Group exists
+				brigade_exist = "106/153/168 Hoheirentai"
+				brigade_exist = "Dai-64 Dokuritsu Hohei Gun Shichoheitai"
+			}
+			ai = yes
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.1.6
+                    has_country_flag = OOB_spawn
+                    energy = 500
+                    metal = 250
+                    rare_materials = 125
+                }
+                and = {
+                    date = 1943.9.6
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.1.6
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33556
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+
+	#Formation of 77th Division	
+	JAP_77th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.11.1
+			has_country_flag = JAP_historical_OOB
+			manpower = 10
+			not = {
+				has_country_flag = JAP_77th_Div
+				has_country_flag = JAP_77th_Div_no
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.3.1
+                    has_country_flag = OOB_spawn
+                    energy = 2900
+                    metal = 1450
+                    rare_materials = 725
+                }
+                and = {
+                    date = 1943.11.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.3.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33557
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 44th, 72nd, 81st, 86th Divisions
+	JAP_44th_72nd_81st_86th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.12.4
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_44th_72nd_81st_86th_Div
+				has_country_flag = JAP_44th_72nd_81st_86th_Div_no
+			}
+		}
+		allow = {
+			5315 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.4.4
+                    has_country_flag = OOB_spawn
+                    energy = 11400
+                    metal = 5700
+                    rare_materials = 2850
+                }
+                and = {
+                    date = 1943.12.4
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.4.4
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33558
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 91st Division	
+	JAP_91th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.12.12
+			has_country_flag = JAP_historical_OOB
+			manpower = 3
+			not = {
+				has_country_flag = JAP_91st_Div
+				has_country_flag = JAP_91st_Div_no
+			}
+			or = {
+				and = {
+				ai = no
+				#1st Kuriles Garrison exists
+				brigade_exist = "Dai-1 Chishima Subitai Shireibu"
+				brigade_exist = "Kitachishima Hohei Daitai"
+				brigade_exist = "Dai-1 Chishima Shubitai"
+				brigade_exist = "Chishima Yosai Juhohei Rentai"
+				brigade_exist = "Dai-1 Chishima Hohei Rentai"
+				brigade_exist = "Dai-1 Chishima Boku Rentai"
+			}
+			ai = yes
+			}
+		}
+		allow = {
+			6875 = { #Ostrov Paramusir (Kuriles Islands)
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.4.12
+                    has_country_flag = OOB_spawn
+                    energy = 2000
+                    metal = 1000
+                    rare_materials = 500
+                }
+                and = {
+                    date = 1943.12.12
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.4.12
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33559
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 50th Division		
+	JAP_50th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.1.3
+			has_country_flag = JAP_historical_OOB
+			manpower = 10
+			not = {
+				has_country_flag = JAP_50th_Div
+				has_country_flag = JAP_50th_Div_no
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.5.3
+                    has_country_flag = OOB_spawn
+                    energy = 2900
+                    metal = 1450
+                    rare_materials = 725
+                }
+                and = {
+                    date = 1944.1.3
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.5.3
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33560
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 107th, 108th, 111th, 112th, 119th, 120th Divisions - May 1944
+	JAP_107th_to_120th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.1.16
+			has_country_flag = JAP_historical_OOB
+			manpower = 50
+				not = {
+					has_country_flag = JAP_107th_to_120th_Div
+					has_country_flag = JAP_107th_to_120th_Div_no
+				}
+				or = {
+					and = {
+					ai = no
+					#9th Independent Garrison Unit exits
+					brigade_exist = "Dai-9 Dokuritsu Shubitai Shireibu"
+					brigade_exist = "26/27 Shubitai Hohei Daitai"
+					brigade_exist = "Dai-9 Sosakutai"
+					brigade_exist = "Dai-9 Dokuritsu Shichoheitai"
+
+					#8th Border Guards Unit exists
+					brigade_exist = "Dai-8 Kokkyo Shubitai Shireibu"
+					brigade_exist = "Dai-8 Kokkyo Keibirentai"
+					brigade_exist = "Dai-8 Kokkyo Shubitai Yahohei Rentai"
+					brigade_exist = "Dai-8 Kokkyo Shubitai Boku Rentai"
+					brigade_exist = "Dai-8 Kokkyo Shubitai Kohei Rentai"
+
+					# Aershan Garrion Unit exists
+					brigade_exist = "Aershan Shubitai Shireibu"
+					brigade_exist = "Dai-90 Hohei Rentai"
+					brigade_exist = "Aershan Yahohei Rentai"
+					brigade_exist = "Aershan Boku Rentai"
+					brigade_exist = "Aershan Shubitai Sichoheitai"
+				}
+				ai = yes
+				}
+			}
+			allow = {
+				7208 = {
+				controlled_by = JAP
+				}
+				4785 = {
+				controlled_by = JAP
+				}
+				4325 = {
+				controlled_by = JAP
+				}
+				4522 = {
+				controlled_by = JAP
+				}
+				8670 = {
+				controlled_by = JAP
+				}
+				5281 = {
+				controlled_by = JAP
+				}	
+			or = {
+                and = {
+                    date = 1944.5.16
+                    has_country_flag = OOB_spawn
+                    energy = 10300
+                    metal = 5150
+                    rare_materials = 2575
+                }
+                and = {
+                    date = 1944.1.16
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.5.16
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33561
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 100th, 102nd, 103rd, 105th Divisions - Philippines
+	JAP_100th_102nd_103rd_105th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.2.15
+			has_country_flag = JAP_historical_OOB
+			manpower = 40
+				not = {
+					has_country_flag = JAP_100th_102nd_103rd_105th_Div
+					has_country_flag = JAP_100th_102nd_103rd_105th_Div_no
+				}
+				or = {
+					and = {
+					ai = no
+					#30th, 31st, 32nd, 33rd IMBs exit
+					brigade_exist = "Dai-30 Dokuritsu Konsei Ryodan Shireibu"
+					brigade_exist = "Dai-163/164/165/166/167/168 Hohei Daitai"
+					brigade_exist = "Dai-30 Dokuritsu Konsei Ryodan"
+					brigade_exist = "Dai-30 Hohei Konsei Shichoheitai"
+					brigade_exist = "Dai-31 Dokuritsu Konsei Ryodan Shireibu"
+					brigade_exist = "Dai-169/170/171/172/173/174 Hohei Daitai"
+					brigade_exist = "Dai-31 Dokuritsu Konsei Ryodan"
+					brigade_exist = "Dai-31 Hohei Konsei Shichoheitai"
+					brigade_exist = "Dai-32 Dokuritsu Konsei Ryodan Shireibu"
+					brigade_exist = "Dai-175/176/177/178/179/180 Hohei Daitai"
+					brigade_exist = "Dai-32 Dokuritsu Konsei Ryodan"
+					brigade_exist = "Dai-32 Hohei Konsei Shichoheitai"
+					brigade_exist = "Dai-33 Dokuritsu Konsei Ryodan Shireibu" 
+					brigade_exist = "Dai-181/182/183/184/185/186 Hohei Daitai"
+					brigade_exist = "Dai-33 Dokuritsu Konsei Ryodan"
+					brigade_exist = "Dai-33 Hohei Konsei Shichoheitai"
+				}
+				ai = yes
+				}
+			}
+			allow = {
+				6101 = {
+				controlled_by = JAP
+				}
+				6261 = {
+				controlled_by = JAP
+				}
+				6326 = {
+				controlled_by = JAP
+				}
+				6142 = {
+				controlled_by = JAP
+				}	
+			or = {
+                and = {
+                    date = 1944.6.15
+                    has_country_flag = OOB_spawn
+                    energy = 2400
+                    metal = 1200
+                    rare_materials = 600
+                }
+                and = {
+                    date = 1944.2.15
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.6.15
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33562
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 84th and 93rd Division		
+	JAP_84th_93rd_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.3.6
+			has_country_flag = JAP_historical_OOB
+			manpower = 20
+			not = {
+				has_country_flag = JAP_50th_Div
+				has_country_flag = JAP_50th_Div_no
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.7.6
+                    has_country_flag = OOB_spawn
+                    energy = 5800
+                    metal = 2900
+                    rare_materials = 1450
+                }
+                and = {
+                    date = 1944.3.6
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.7.6
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33563
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Reformation of 109th Division		
+	JAP_109th_Div_decision2 = {
+		potential = {
+			tag = JAP
+			date = 1944.5.1
+			has_country_flag = JAP_historical_OOB
+			manpower = 10
+			not = {
+				has_country_flag = JAP_109th_Div2
+				has_country_flag = JAP_109th_Div2_no
+			}
+		}
+		allow = {
+			10642 = { 
+				controlled_by = JAP
+			}
+			14129 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.5.3
+                    has_country_flag = OOB_spawn
+                    energy = 9000
+                    metal = 4500
+                    rare_materials = 2250
+                }
+                and = {
+                    date = 1944.1.3
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.5.3
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33564
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 114th, 115th, 117th, 118th Divisions - China
+	JAP_114th_115th_117th_118th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.3.10
+			has_country_flag = JAP_historical_OOB
+			manpower = 40
+			not = {
+				has_country_flag = JAP_114th_115th_117th_118th_Div
+				has_country_flag = JAP_114th_115th_117th_118th_Div_no
+			}
+				or = {
+					and = {
+					ai = no
+					#7th IMB exits
+					brigade_exist = "Dai-7 Dokuritsu Konsei Ryodan Shireibu"
+					brigade_exist = "Dai-26/27/28/29/30 Hohei Daitai"
+					brigade_exist = "Dai-7 Dokuritsu Konsei Ryodan"
+					brigade_exist = "Dai-7 Hohei Konsei Shichoheitai"
+				}
+				ai = yes
+				}
+
+		}
+		allow = {
+			4979 = { 
+				controlled_by = JAP
+			}
+			5542 = { 
+				controlled_by = JAP
+			}
+			4977 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.7.10
+                    has_country_flag = OOB_spawn
+                    energy = 8000
+                    metal = 4000
+                    rare_materials = 2000
+                }
+                and = {
+                    date = 1944.3.10
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.7.10
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33565
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 66th, 73rd Division
+	66th_73rd_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.3.10
+			has_country_flag = JAP_historical_OOB
+			manpower = 20
+			not = {
+				has_country_flag = JAP_66th_73rd_Div
+				has_country_flag = JAP_66th_73rd_Div_no
+			}
+			or = {
+				and = {
+					ai = no
+					#46th IMB exits
+					brigade_exist = "Dai-46 Dokuritsu Konsei Ryodan Shireibu"
+					brigade_exist = "Dai-46 Dokuritsu Hohei Rentai"
+					brigade_exist = "Dai-46 Dokuritsu Konsei Ryodan"
+					brigade_exist = "Dai-46 Hohei Konsei Shichoheitai"
+				}
+				ai = yes
+			}
+
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			5737 = { 
+				controlled_by = JAP
+			}
+		
+			or = {
+                and = {
+                    date = 1944.7.10
+                    has_country_flag = OOB_spawn
+                    energy = 3400
+                    metal = 1700
+                    rare_materials = 850
+                }
+                and = {
+                    date = 1944.3.10
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.7.10
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33566
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 94th Division		
+	JAP_94th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.6.14
+			has_country_flag = JAP_historical_OOB
+			manpower = 10
+			not = {
+				has_country_flag = JAP_94th_Div
+				has_country_flag = JAP_94th_Div_no
+			}
+			or = {
+				and = {
+					ai = no
+					#12th and 18th Independent Garrison Units exist
+					brigade_exist = "43/44/45 Shubitai Hohei Daitai"
+					brigade_exist = "46/47 Shubitai Hohei Daitai"
+					brigade_exist = "Dai-12 Sosakutai"
+					brigade_exist = "Dai-12 Dokuritsu Shichoheitai"
+					brigade_exist = "65/66 Shubitai Hohei Daitai"
+					brigade_exist = "Dai-18 Sosakutai"
+					brigade_exist = "Dai-18 Dokuritsu Shichoheitai"
+				}
+				ai = yes
+			}
+		}
+		allow = {
+			6378 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.10.14
+                    has_country_flag = OOB_spawn
+                    energy = 500
+                    metal = 250
+                    rare_materials = 125
+                }
+                and = {
+                    date = 1944.6.14
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.10.14
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33567
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	JAP_121st_to_128th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.9.16
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_121st_to_128th_Div_yes
+				has_country_flag = JAP_121st_to_128th_Div_no
+			}
+			or = {
+			and = {
+				ai = no
+				#3rd Cavalry Brigade exists
+				brigade_exist = "Dai-3 Kihei Ryodan Shibeiru"
+				brigade_exist = "23/24 Kihei Rentai"
+				brigade_exist = "Dai-3 Kihei Ryodan Hoheitai"
+				brigade_exist = "Dai-3 Kihei Konsei Ryodan"
+				brigade_exist = "Dai-3 Kihei Ryodan Sosakutai"
+				brigade_exist = "Dai-3 Kihei Ryodan Shichoheitai"
+
+				#73rd IMB exists
+				brigade_exist = "Dai-73 Dokuritsu Konsei Ryodan Shireibu"
+				brigade_exist = "Dai-73 Dokuritsu Hohei Daitai"
+				brigade_exist = "Dai-73 Dokuritsu Konsei Ryodan"
+				brigade_exist = "Dai-73 Hohei Konsei Shichoheitai"
+
+				#9th, 11th, 12th, 13th Border Guards Units exist
+				brigade_exist = "Dai-9 Kokkyo Keibirentai"
+				brigade_exist = "Dai-9 Kokkyo Shubitai Yahohei Rentai"
+				brigade_exist = "Dai-9 Kokkyo Shubitai Boku Rentai"
+				brigade_exist = "Dai-9 Kokkyo Shubitai Kohei Rentai"
+				brigade_exist = "Dai-11 Kokkyo Keibirentai"
+				brigade_exist = "Dai-11 Kokkyo Shubitai Boku Rentai"
+				brigade_exist = "Dai-12 Kokkyo Keibirentai"
+				brigade_exist = "Dai-12 Kokkyo Shubitai Boku Rentai"
+				brigade_exist = "Dai-13 Kokkyo Keibirentai"
+				brigade_exist = "Dai-13 Kokkyo Shubitai Boku Rentai"
+			}
+			ai = yes
+			}
+		}
+		allow = {
+			5018 = {
+				controlled_by = JAP
+			}
+			or = {
+				4325 = {
+					controlled_by = JAP
+				}
+				4325 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+				8750 = {
+					controlled_by = JAP
+				}
+				8750 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+				4260 = {
+					controlled_by = JAP
+				}
+				4260 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+				4386 = {
+					controlled_by = JAP
+				}
+				4386 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+                and = {
+                    date = 1945.1.16
+                    has_country_flag = OOB_spawn
+                    energy = 9450
+                    metal = 4725
+                    rare_materials = 2367
+                }
+                and = {
+                    date = 1944.9.16
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1945.1.16
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33568
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 79th, 96th Divisions
+	79th_96th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.10.06
+			has_country_flag = JAP_historical_OOB
+			manpower = 20
+			not = {
+				has_country_flag = JAP_79th_96th_Div
+				has_country_flag = JAP_79th_96th_Div_no
+			}
+		}
+		allow = {
+			4522 = { #Chongjin
+				controlled_by = JAP
+			}
+			5116 = { #Seoul
+				controlled_by = JAP
+			}
+		
+			or = {
+                and = {
+                    date = 1945.2.6
+                    has_country_flag = OOB_spawn
+                    energy = 5000
+                    metal = 2500
+                    rare_materials = 1250
+                }
+                and = {
+                    date = 1944.10.6
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1945.2.6
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33569
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 88th, 89th Divisions
+	88th_89th_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.10.28
+			has_country_flag = JAP_historical_OOB
+			manpower = 20
+			not = {
+				has_country_flag = JAP_88th_89th_Div
+				has_country_flag = JAP_88th_89th_Div_no
+			}
+		}
+		allow = {
+			7009  = { #Toyohara
+				controlled_by = JAP
+			}
+		
+			or = {
+                and = {
+                    date = 1945.2.28
+                    has_country_flag = OOB_spawn
+                    energy = 2800
+                    metal = 1400
+                    rare_materials = 700
+                }
+                and = {
+                    date = 1944.10.28
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1945.2.28
+                    ai = yes
+                }
+            }
+			or = {
+				and = {
+					ai = no
+					brigade_exist = "Karafuto Dokuritsu Konsei Ryodan Shireibu"
+					brigade_exist = "25/125 Hoheirentai"
+					brigade_exist = "Karafuto Yahohei Rentai"
+					brigade_exist = "Karafuto Konsei Ryodan"
+					brigade_exist = "Karafuto Kohei Rentai"
+					brigade_exist = "Karafuto Dokuritsu Shichoheitai"
+				}
+				ai = yes
+			}
+		}
+		effect = {
+			country_event = 33570
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 131st, 132nd and 133rd Divisions - China
+	131st_132nd_133rd_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.10.06
+			has_country_flag = JAP_historical_OOB
+			manpower = 20
+			not = {
+				has_country_flag = JAP_79th_96th_Div
+				has_country_flag = JAP_79th_96th_Div_no
+			}
+		}
+		allow = {
+			or = { #Wuhan
+					7508 = {
+					controlled_by = JAP
+				}
+					7508 = {
+					controlled_by = NJG
+				}
+			}
+			or = { #Guilin
+					7553 = {
+					controlled_by = JAP
+				}
+					7553 = {
+					controlled_by = NJG
+				}
+			}
+		
+			or = {
+                and = {
+                    date = 1945.2.1
+                    has_country_flag = OOB_spawn
+                    energy = 8200
+                    metal = 4100
+                    rare_materials = 2050
+                }
+                and = {
+                    date = 1944.10.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1945.2.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33571
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+
+	#33580 Imperial Guards - informative event
+	#Imperial Guard Expansion (1939) - Imperial Guard Division is split into 2 combat brigades.
+	JAP_Imperial_Guards_1939_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.5.5
+			has_country_flag = JAP_historical_OOB
+			manpower = 10
+			not = {
+				has_country_flag = JAP_Imperial_Guards_1939
+				has_country_flag = JAP_Imperial_Guards_1939_no
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1939.9.5
+                    has_country_flag = OOB_spawn
+                    energy = 1200
+                    metal = 600
+                    rare_materials = 300
+                }
+                and = {
+                    date = 1939.5.5
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.9.5
+                    ai = yes
+                }
+            }
+			or = {
+				and = {
+					ai = no
+					brigade_exist = "Konoe Jidoshoka Shidan Shireibu"
+					brigade_exist = "1/2 Konoe Jidoshoka Rentai"
+					brigade_exist = "Konoe Konsei Ryodan"
+					brigade_exist = "6 Yahohei Rentai"
+					brigade_exist = "Konoe Kohei Rentai"
+					brigade_exist = "Konoe Kihei Rentai"
+					brigade_exist = "Konoe Shichoheitai"
+				}
+				ai = yes
+			}
+		}
+		effect = {
+			country_event = 33581
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Imperial Guard Expansion (1943) - Formation of 1st Guard Infantry Division from 1st Guard Brigade
+	JAP_Imperial_Guards_1943_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.3.5
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_Imperial_Guards_1939
+			manpower = 5
+			not = {
+				has_country_flag = JAP_Imperial_Guards_1943
+				has_country_flag = JAP_Imperial_Guards_1943_no
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1943.6.5
+                    has_country_flag = OOB_spawn
+                    energy = 1200
+                    metal = 600
+                    rare_materials = 300
+                }
+                and = {
+                    date = 1943.3.5
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1943.6.5
+                    ai = yes
+                }
+            }
+			or = {
+				and = {
+					ai = no
+					brigade_exist = "Konoe Konsei Ryodan Shireibu"
+					brigade_exist = "1/2 Konoe Rentai"
+					brigade_exist = "Konoe Konsei Ryodan"
+					brigade_exist = "Konoe Kihei Rentai"
+					brigade_exist = "Konoe Konsei Ryodan Shichoheitai"
+				}
+				ai = yes
+			}
+		}
+		effect = {
+			country_event = 33582
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Imperial Guard Expansion (1944) - Formation of 3rd Guard Infantry Division
+	JAP_Imperial_Guards_1944_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.9.15
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_Imperial_Guards_1939
+			has_country_flag = JAP_Imperial_Guards_1943
+			manpower = 10
+			not = {
+				has_country_flag = JAP_Imperial_Guards_1944
+				has_country_flag = JAP_Imperial_Guards_1944_no
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.1.15
+                    has_country_flag = OOB_spawn
+                    energy = 5600
+                    metal = 2800
+                    rare_materials = 1400
+                }
+                and = {
+                    date = 1943.9.15
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.1.15
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33583
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Karafuto Independent Mixed Brigade
+	JAP_Karafuto_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.5.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Karafuto
+				has_country_flag = JAP_Karafuto_no
+			}
+		}
+		allow = {
+			7009 = { #Toyahara, Sakhalin
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.7.1
+                    has_country_flag = OOB_spawn
+                    energy = 400
+                    metal = 200
+                    rare_materials = 100
+                }
+                and = {
+                    date = 1941.5.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.7.1
+                    ai = yes
+                }
+            }
+			or = {
+				and = {
+					ai = no
+					brigade_exist = "Karafuto Shubitai"
+					brigade_exist = "Karafuto Boku Rentai"
+				}
+				ai = yes
+			}
+		}
+		effect = {
+			country_event = 33584
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#65th Brigade
+	JAP_65th_Brigade_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.1.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_65th_Brigade
+				has_country_flag = JAP_65th_Brigade_no
+			}
+			or = {
+				and = {
+					ai = no
+					#65th Independent Infantry Group exists
+					brigade_exist = "122/141/142 Hoheirentai"
+					brigade_exist = "Dai-65 Dokuritsu Hohei Gun Shichoheitai"
+				}
+				ai = yes
+			}
+		}
+		allow = {
+			5315 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.3.1
+                    has_country_flag = OOB_spawn
+                    energy = 650
+                    metal = 325
+                    rare_materials = 163
+                }
+                and = {
+                    date = 1941.1.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.3.1
+                    ai = yes
+                }
+            }
+			or = {
+				and = {
+					ai = no
+					brigade_exist = "122/141/142 Hoheirentai"
+					brigade_exist = "Dai-65 Dokuritsu Hohei Gun Shichoheitai"
+				}
+				ai = yes
+			}
+		}
+		effect = {
+			country_event = 33585
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#68th Brigade
+	JAP_68th_Brigade_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.3.19
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_68th_Brigade
+				has_country_flag = JAP_68th_Brigade_no
+			}
+		}
+		allow = {
+			4385 = { #Changchun
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.6.19
+                    has_country_flag = OOB_spawn
+                    energy = 400
+                    metal = 200
+                    rare_materials = 100
+                }
+                and = {
+                    date = 1944.3.19
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.6.19
+                    ai = yes
+                }
+            }
+			or = {
+				and = {
+					ai = no
+					brigade_exist = "§RKoshurei-gun-kan gakko kunren rentai§W"
+				}
+				ai = yes
+			}
+		}
+		effect = {
+			country_event = 33586
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Independent Mixed Brigades - 1938
+	JAP_IMB_1938_decision = {
+		potential = {
+			tag = JAP
+			date = 1937.10.10
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1938
+				has_country_flag = JAP_IMB_1938_no
+			}
+		}
+		allow = {
+			5019 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.1.10
+                    has_country_flag = OOB_spawn
+                    energy = 3700
+                    metal = 1850
+                    rare_materials = 925
+                }
+                and = {
+                    date = 1937.10.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.1.10
+                    ai = yes
+                }
+            }
+			or = {
+				and = {
+					ai = no
+					brigade_exist = "§RChumongun Hohei Daitai§W"
+					brigade_exist = "§RDai-5 Hoheishidan Shibeibu (Hiroshima)§W"
+					brigade_exist = "§R2. Dai-5 Hoheishidan Shibeibu (Hiroshima)§W"
+					brigade_exist = "§RSensha Dai-4 Rentai§W"
+				}
+				ai = yes
+			}
+		}
+		effect = {
+			country_event = 33587
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Independent Mixed Brigades - January 1939
+	JAP_IMB_1939_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.10.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1939
+				has_country_flag = JAP_IMB_1939_no
+			}
+		}
+		allow = {
+			5246 = { #Quingdao
+				controlled_by = JAP
+			}
+			5018 = { #Tianjin
+				controlled_by = JAP
+			}
+			5242 = { #Shanghai
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1939.1.1
+                    has_country_flag = OOB_spawn
+                    energy = 9000
+                    metal = 4500
+                    rare_materials = 2250
+                }
+                and = {
+                    date = 1938.10.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.1.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33588
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Independent Mixed Brigades - November 1939
+	JAP_IMB_1939_2_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.8.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1939
+				has_country_flag = JAP_IMB_1939_no
+			}
+		}
+		allow = {
+			4979 = { #Beijing
+				controlled_by = JAP
+			}
+			5242 = { #Shanghai
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1939.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 4000
+                    metal = 2000
+                    rare_materials = 1000
+                }
+                and = {
+                    date = 1939.8.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33589
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Independent Mixed Brigades - December 1940
+	JAP_IMB_1940_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.9.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1940
+				has_country_flag = JAP_IMB_1940_no
+			}
+		}
+		allow = {
+			4979 = { #Beijing
+				controlled_by = JAP
+			}
+			5242 = { #Shanghai
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1940.12.1
+                    has_country_flag = OOB_spawn
+                    energy = 2600
+                    metal = 1300
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1940.9.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1940.12.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33590
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Kawaguchi Detachment - November 1941
+	Kawaguchi_Detachment_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.8.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = Kawaguchi_Detachment
+				has_country_flag = Kawaguchi_Detachment_no
+			}
+		}
+		allow = {
+			6195 = { #CamRanh
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 2600
+                    metal = 1300
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1941.8.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33591
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Sakaguchi Detachment - November 1941
+	Sakaguchi_Detachment_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.8.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = Sakaguchi_Detachment
+				has_country_flag = Sakaguchi_Detachment_no
+			}
+		}
+		allow = {
+			6291 = { #Peleliu
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 2600
+                    metal = 1300
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1941.8.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33592
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Hong Kong Garrison
+	Hong_Kong_Garrison_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.1.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = Hong_Kong_Garrison
+				has_country_flag = Hong_Kong_Garrison_no
+			}
+		}
+		allow = {
+			5868 = { #Hong Kong
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.1.1
+                    has_country_flag = OOB_spawn
+                    energy = 1140
+                    metal = 570
+                    rare_materials = 285
+                }
+                and = {
+                    date = 1941.1.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.1.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33593
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Mixed Brigades - December 1942
+	JAP_IMB_1942_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.9.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1942
+				has_country_flag = JAP_IMB_1942_no
+			}
+		}
+		allow = {
+			5834 = {#Guangzhou
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1942.12.1
+                    has_country_flag = OOB_spawn
+                    energy = 2000
+                    metal = 1000
+                    rare_materials = 500
+                }
+                and = {
+                    date = 1942.9.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.12.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33594
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Mixed Brigades - November 1943 - Indochina, Siam and Burma
+	JAP_IMB_1943_1_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.8.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1943_1
+				has_country_flag = JAP_IMB_1943_1_no
+			}
+		}
+		allow = {
+			6236 = { #Saigon
+				controlled_by = JAP
+			}
+			or = {
+				6148 = {#Bangkok
+					controlled_by = JAP
+				}
+				6148 = {
+					controlled_by = SIA #In case JAP player puppeted Siam
+				}
+			}
+			or = {
+				6070 = {#Rangoon
+					controlled_by = JAP
+				}
+				6070 = {
+					controlled_by = BBU #In case JAP player puppeted Burma
+				}
+			}
+			or = {
+                and = {
+                    date = 1943.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1943.8.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1943.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33595
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Mixed Brigades - November 1943 - Indonesia is conquered
+	JAP_IMB_1943_2_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.8.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1943_2
+				has_country_flag = JAP_IMB_1943_2_no
+			}
+			or = {
+			and = {
+				ai = no
+				#13th, 14th, 15th, 16th Independent Garrison Units exists
+				brigade_exist = "48/49/50/51 Shubitai Hohei Daitai"
+				brigade_exist = "51/52 Dokuritsu Sampohei Daitai"
+				brigade_exist = "Dai-13 Sosakutai"
+				brigade_exist = "Dai-13 Dokuritsu Shichoheitai"
+				brigade_exist = "52/53/54/55 Shubitai Hohei Daitai"
+				brigade_exist = "Dai-14 Sosakutai"
+				brigade_exist = "Dai-14 Dokuritsu Shichoheitai"
+				brigade_exist = "56/57/58/59 Shubitai Hohei Daitai"
+				brigade_exist = "Dai-15 Sosakutai"
+				brigade_exist = "Dai-15 Dokuritsu Shichoheitai"
+				brigade_exist = "60/61 Shubitai Hohei Daitai"
+				brigade_exist = "Dai-16 Sosakutai"
+				brigade_exist = "Dai-16 Dokuritsu Shichoheitai"
+			}
+			ai = yes
+			}	
+		}
+		allow = {
+			7735 = {#Medan
+				controlled_by = JAP
+			}
+			6459 = {#Palembang
+				controlled_by = JAP
+			}
+			6507 = {#Batavia
+				controlled_by = JAP
+			}
+			7793 = {#Surabaya 
+				controlled_by = JAP
+			}
+			6236 = {#Saigon
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1943.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 5000
+                    metal = 2500
+                    rare_materials = 1250
+                }
+                and = {
+                    date = 1943.8.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1943.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33596
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Mixed Brigades - November 1943 - Philippines is conquered
+	JAP_IMB_1943_3_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.8.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1943_3
+				has_country_flag = JAP_IMB_1943_3_no
+			}
+			or = {
+			and = {
+				ai = no
+				#11th, 12th, 17th Independent Garrison Units exists
+				brigade_exist = "31/32/33 Shubitai Hohei Daitai"
+				brigade_exist = "34/35 Shubitai Hohei Daitai"
+				brigade_exist = "Dai-10 Sosakutai"
+				brigade_exist = "Dai-10 Dokuritsu Shichoheitai"
+				brigade_exist = "36/37/38/39 Shubitai Hohei Daitai"
+				brigade_exist = "Dai-11 Sosakutai"
+				brigade_exist = "Dai-11 Dokuritsu Shichoheitai"
+				brigade_exist = "62/63/64 Shubitai Hohei Daitai"
+				brigade_exist = "Dai-17 Sosakutai"
+				brigade_exist = "Dai-17 Dokuritsu Shichoheitai"
+			}
+			ai = yes
+			}
+		}
+		allow = {
+			or = {
+				6326 = {#Davao
+					controlled_by = JAP
+				}
+				6326 = {
+					controlled_by = PHI #In case JAP player puppeted Philippines
+				}
+			}
+ 			or = {
+				6254 = {#Cebu
+					controlled_by = JAP
+				}
+				6254 = {
+					controlled_by = PHI #In case JAP player puppeted Philippines
+				}
+			}
+			or = {
+				6101 = {#Luzon
+					controlled_by = JAP
+				}
+				6101 = {
+					controlled_by = PHI #In case JAP player puppeted Philippines
+				}
+			}
+			or = {
+                and = {
+                    date = 1943.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 2000
+                    metal = 1000
+                    rare_materials = 500
+                }
+                and = {
+                    date = 1943.8.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1943.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33597
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Mixed Brigades - January 1944 - Adamans and Nicobar Islands
+	JAP_IMB_1944_Jan_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.10.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1944_Jan
+				has_country_flag = JAP_IMB_1944_Jan_no
+			}
+			or = {
+			and = {
+				ai = no
+				#1st and 2nd Southwestern Garrison
+				brigade_exist = "Dai-1 Nansei Chuton Butai"
+				brigade_exist = "Dai-2 Nansei Chuton Butai"
+				brigade_exist = "Nansei Chuton Butai Shichoheitai"
+			}
+			ai = yes
+			}
+		}
+		allow = {
+			6159 = {#Adaman Island
+					controlled_by = JAP
+				}
+			6173 = {#Nicobar Islands
+					controlled_by = JAP
+				}
+			5370 = {#Osaka	
+					controlled_by = JAP
+				}
+			or = {
+                and = {
+                    date = 1944.1.1
+                    has_country_flag = OOB_spawn
+                    energy = 2000
+                    metal = 1000
+                    rare_materials = 500
+                }
+                and = {
+                    date = 1943.10.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.1.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33598
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Mixed Brigades - May 1944
+	JAP_IMB_1944_May_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.2.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1944_May
+				has_country_flag = JAP_IMB_1944_May_no
+			}
+			or = {
+			and = {
+				ai = no
+				brigade_exist = "§RNakajo-Wan Yosai Juhoheitai§W"
+				
+			}
+			ai = yes
+			}
+		}
+		allow = {
+			7120 = {#Etoforu, Kuriles Islands
+					controlled_by = JAP
+				}
+			5641 = {#Kagoshima
+					controlled_by = JAP
+				}
+			5456 = {#Matsuyama	
+					controlled_by = JAP
+				}
+			5737 = {#Taipei
+					controlled_by = JAP
+				}
+			or = {
+                and = {
+                    date = 1944.5.1
+                    has_country_flag = OOB_spawn
+                    energy = 4000
+                    metal = 2000
+                    rare_materials = 1000
+                }
+                and = {
+                    date = 1944.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.5.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33599
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Mixed Brigades - April 1944
+	JAP_IMB_1944_April_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.1.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1944_April
+				has_country_flag = JAP_IMB_1944_April_no
+			}
+			or = {
+			and = {
+				ai = no
+				#3rd South_Seas_Detachment, converted into 52nd IMB
+				brigade_exist = "Dai-3 Nankai Shitai Shireibu"
+				brigade_exist = "Dai-3 Nankai Shitai Hohei Daitai"
+				brigade_exist = "Dai-3 Nankai Shitai Konsei Ryodan"
+				brigade_exist = "Dai-3 Nankai Shitai Shichoheitai"
+				#5th South_Seas_Detachment, converted into 50th IMB
+				brigade_exist = "Dai-4 Nankai Shitai Shireibu"
+				brigade_exist = "Dai-4 Nankai Shitai Hohei Daitai"
+				brigade_exist = "Dai-4 Nankai Shitai Shichoheitai"
+				#6th South_Seas_Detachment, converted into 53rd IMB
+				brigade_exist = "Dai-6 Nankai Shitai Shireibu"
+				brigade_exist = "Dai-6 Nankai Shitai Hohei Daitai"
+				brigade_exist = "Dai-6 Nankai Shitai Shichoheitai"
+			}
+			ai = yes
+			}
+		}
+		allow = {
+			5966 = {#Saipan
+					controlled_by = JAP
+				}
+			6119 = {#Guam
+					controlled_by = JAP
+				}
+			10645 = {#Yap
+					controlled_by = JAP
+				}
+			10648 = {#Woleai
+					controlled_by = JAP
+				}
+			10651 = {#Truk
+					controlled_by = JAP
+				}
+			10653 = {#Ponape
+					controlled_by = JAP
+				}	
+			6291 = {#Palau Islands
+					controlled_by = JAP
+				}	
+			or = {
+                and = {
+                    date = 1944.5.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1944.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.5.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33600
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Mixed Brigades - June 1944 - Bougainville, Rabaul
+	JAP_IMB_1944_June_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.3.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1944_June
+				has_country_flag = JAP_IMB_1944_June_no
+			}
+		}
+		allow = {
+			6536 = {#Bougainville
+					controlled_by = JAP
+				}
+			6467 = {#Rabaul
+					controlled_by = JAP
+				}
+			6431 = {#New Ireland
+					controlled_by = JAP
+				}
+			or = {
+                and = {
+                    date = 1944.6.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1944.3.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.6.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33601
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Mixed Brigades - June 1944 - Philippines
+	JAP_IMB_1944_June2_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.3.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1944_June2
+				has_country_flag = JAP_IMB_1944_June2_no
+			}
+			or = {
+			and = {
+				ai = no
+				#12th Independent Garrison Unit
+				brigade_exist = "43/44/45 Shubitai Hohei Daitai"
+				brigade_exist = "46/47 Shubitai Hohei Daitai"
+				brigade_exist = "Dai-12 Sosakutai"
+				brigade_exist = "Dai-12 Dokuritsu Shichoheitai"
+			}
+			ai = yes
+			}
+		}
+		allow = {
+			or = {
+				6315 = {#Zamboanga, Peninsula of Mindanao
+					controlled_by = JAP
+				}
+				6315 = {
+					controlled_by = PHI #In case JAP player puppeted Philippines
+				}
+			}
+			or = {
+				6338 = {#Jolo, Sulu Archipelago
+					controlled_by = JAP
+				}
+				6338 = {
+					controlled_by = PHI #In case JAP player puppeted Philippines
+				}
+			}
+			or = {
+				6101 = {#Luzon
+					controlled_by = JAP
+				}
+				6101 = {
+					controlled_by = PHI #In case JAP player puppeted Philippines
+				}
+			}
+			or = {
+                and = {
+                    date = 1944.6.1
+                    has_country_flag = OOB_spawn
+                    energy = 2000
+                    metal = 1000
+                    rare_materials = 500
+                }
+                and = {
+                    date = 1944.3.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.6.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33602
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Mixed Brigades - June 1944 - Indonesia
+	JAP_IMB_1944_June3_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.3.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1944_June3
+				has_country_flag = JAP_IMB_1944_June3_no
+			}
+		}
+		allow = {
+			6398 = {#Manado
+					controlled_by = JAP
+				}
+			6344 = {#Northeast Borneo 
+					controlled_by = JAP
+				}
+			or = {
+                and = {
+                    date = 1944.6.1
+                    has_country_flag = OOB_spawn
+                    energy = 2000
+                    metal = 1000
+                    rare_materials = 500
+                }
+                and = {
+                    date = 1944.3.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.6.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33603
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Mixed Brigades - July 1944 - IMB for various places
+	JAP_IMB_1944_July_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.4.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1944_July
+				has_country_flag = JAP_IMB_1944_July_no
+			}
+		}
+		allow = {
+			5712 = {
+					controlled_by = JAP
+				}
+			5759 = {
+					controlled_by = JAP
+				}
+			or = {
+				6142 = {#Bataan
+					controlled_by = JAP
+				}
+				6142 = {
+					controlled_by = PHI #In case JAP player puppeted Philippines
+				}
+			}
+			5686 = {
+					controlled_by = JAP
+				}
+			or = {
+                and = {
+                    date = 1944.7.1
+                    has_country_flag = OOB_spawn
+                    energy = 4000
+                    metal = 2000
+                    rare_materials = 1000
+                }
+                and = {
+                    date = 1944.4.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.7.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33604
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Mixed Brigades - September 1944 - IMB for various places
+	JAP_IMB_1944_Sept_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.6.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1944_Sept
+				has_country_flag = JAP_IMB_1944_Sept_no
+			}
+		}
+		allow = {
+			6236 = {#Saigon
+					controlled_by = JAP
+				}
+			10014 = {#Kuching, Borneo
+					controlled_by = JAP
+				}
+			or = {
+				6070 = {#Rangoon, Burma
+					controlled_by = JAP
+				}
+				6070 = {
+					controlled_by = BBU #In case JAP player puppeted Philippines
+				}
+			}
+			7139 = {#Harbin
+					controlled_by = JAP
+				}
+			or = {
+                and = {
+                    date = 1944.9.1
+                    has_country_flag = OOB_spawn
+                    energy = 4000
+                    metal = 2000
+                    rare_materials = 1000
+                }
+                and = {
+                    date = 1944.6.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.9.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33605
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Mixed Brigades - February 1945 - Taiwan and Manchuria
+	JAP_IMB_1945_Feb_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.11.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1945_Feb
+				has_country_flag = JAP_IMB_1945_Feb_no
+			}
+		}
+		allow = {
+			5737 = {#Taipei
+					controlled_by = JAP
+				}
+			5859 = {#Gaoxiong
+					controlled_by = JAP
+				}
+			4695 = {#Mukden
+					controlled_by = JAP
+				}
+			7139 = {#Harbin
+					controlled_by = JAP
+				}
+			4385 = {
+					controlled_by = JAP
+				}
+			4386 = {
+					controlled_by = JAP
+				}
+			or = {
+                and = {
+                    date = 1945.2.1
+                    has_country_flag = OOB_spawn
+                    energy = 6000
+                    metal = 3000
+                    rare_materials = 1500
+                }
+                and = {
+                    date = 1944.11.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1945.2.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33606
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#1st Amphibious Brigade
+	1st_Amphibious_Brigade_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.8.16
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = 1st_Amphibious_Brigade
+				has_country_flag = 1st_Amphibious_Brigade_no
+			}
+			or = {
+			and = {
+				ai = no
+				#3rd Independent Garrison Unit
+				brigade_exist = "Dai-3 Dokuritsu Shubitai Shireibu"
+				brigade_exist = "10/11/12 Shubitai Hohei Daitai"
+				brigade_exist = "Dai-3 Sosakutai"
+				brigade_exist = "Dai-3 Dokuritsu Shichoheitai"
+			}
+			ai = yes
+			}
+		}
+		allow = {
+			10651 = {#Truk
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1943.11.16
+                    has_country_flag = OOB_spawn
+                    energy = 1000
+                    metal = 500
+                    rare_materials = 250
+                }
+                and = {
+                    date = 1943.8.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1943.11.16
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33607
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Amphibious Brigades 1944
+	Amphibious_Brigades_1944_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.11.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = Amphibious_Brigade_1944
+				has_country_flag = Amphibious_Brigade_1944_no
+			}
+		}
+		allow = {
+			5315 = {#Tokyo
+				controlled_by = JAP
+			}
+			6875 = {#Ostrov Paramusir
+				controlled_by = JAP
+			}
+			7120 = {#Etorofu
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.3.1
+                    has_country_flag = OOB_spawn
+                    energy = 9000
+                    metal = 4500
+                    rare_materials = 2250
+                }
+                and = {
+                    date = 1943.11.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.3.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33608
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Expeditionary Units - February 1944
+	Expeditionary_Units_February_1944_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.12.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = Expeditionary_Units_February_1944
+				has_country_flag = Expeditionary_Units_February_1944_no
+			}
+		}
+		allow = {
+			5020 = { #Dalian
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.2.1
+                    has_country_flag = OOB_spawn
+                    energy = 1600
+                    metal = 800
+                    rare_materials = 400
+                }
+                and = {
+                    date = 1943.11.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.2.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33609
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Expeditionary Units - April 1944
+	Expeditionary_Units_April_1944_decision = {
+		potential = {
+			tag = JAP
+			date = 1944.1.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = Expeditionary_Units_April_1944
+				has_country_flag = Expeditionary_Units_April_1944_no
+			}
+			#Removing 5th Independent Garrison Unit
+			brigade_exist = "Dai-5 Dokuritsu Shubitai Shireibu"
+			brigade_exist = "15/16/17 Shubitai Hohei Daitai"
+			brigade_exist = "18 Shubitai Hohei Daitai"
+			brigade_exist = "Dai-5 Sosakutai"
+			brigade_exist = "Dai-5 Dokuritsu Shichoheitai"
+			#Removing 6th Independent Garrison Unit
+			brigade_exist = "Dai-6 Dokuritsu Shubitai Shireibu"
+			brigade_exist = "19 Shubitai Hohei Daitai"
+			brigade_exist = "Dai-6 Dokuritsu Shichoheitai"
+			#Removing 8th Independent Garrison Unit
+			brigade_exist = "Dai-8 Dokuritsu Shubitai Shireibu"
+			brigade_exist = "24 Shubitai Hohei Daitai"
+			brigade_exist = "25 Shubitai Hohei Daitai"
+			brigade_exist = "Dai-8 Dokuritsu Shichoheitai"
+		}
+		allow = {
+			5020 = { #Dalian
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.4.1
+                    has_country_flag = OOB_spawn
+                    energy = 1600
+                    metal = 800
+                    rare_materials = 400
+                }
+                and = {
+                    date = 1944.1.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.4.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33610
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#South Seas Detachment
+	South_Seas_Detachment_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.12.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = South_Seas_Detachment
+				has_country_flag = South_Seas_Detachment_no
+			}
+		}
+		allow = {
+			5809 = { 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.3.1
+                    has_country_flag = OOB_spawn
+                    energy = 1540
+                    metal = 770
+                    rare_materials = 385
+                }
+                and = {
+                    date = 1940.12.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.3.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33611
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#South Seas Detachments - November 1943
+	South_Seas_Detachments_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.8.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = South_Seas_Detachments
+				has_country_flag = South_Seas_Detachments_no
+			}
+			#Removing 4th Independent Garrison Unit to form 2nd and 3rd South Seas Detachments
+			brigade_exist = "Dai-4 Dokuritsu Shubitai Shireibu"
+			brigade_exist = "19/20/21 Shubitai Hohei Daitai"
+			brigade_exist = "22/23/24 Shubitai Hohei Daitai"
+			brigade_exist = "Dai-4 Sosakutai"
+			brigade_exist = "Dai-4 Dokuritsu Shichoheitai"
+		}
+		allow = {
+			6467 = { #Rabaul
+				controlled_by = JAP
+			}
+			5020 = { #Dalian
+				controlled_by = JAP
+			}
+			5425 = { #Hiroshima
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1943.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 6000
+                    metal = 3000
+                    rare_materials = 1500
+                }
+                and = {
+                    date = 1943.8.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1943.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33612
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#4th and 5th Independent Garrison Commands
+	JAP_IGC_1937_decision = {
+		potential = {
+			tag = JAP
+			date = 1937.9.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IGC_1937
+				has_country_flag = JAP_IGC_1937_no
+			}
+		}
+		allow = {
+			4385 = { #Changchun
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1937.12.1
+                    has_country_flag = OOB_spawn
+                    energy = 1600
+                    metal = 800
+                    rare_materials = 400
+                }
+                and = {
+                    date = 1937.9.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1937.12.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33613
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Up to 10 Independent Garrison Commands
+	JAP_IGC_1939_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.5.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IGC_1939
+				has_country_flag = JAP_IGC_1939_no
+			}
+			#Removing 5 former IGC
+			brigade_exist = "Dai-1 Dokuritsu Shubitai Shireibu"
+			brigade_exist = "1/2/3 Shubitai Hohei Daitai"
+			brigade_exist = "4/5/6 Shubitai Hohei Daitai"
+			brigade_exist = "Dai-1 Sosakutai"
+			brigade_exist = "Dai-1 Dokuritsu Shichoheitai"
+
+			brigade_exist = "Dai-2 Dokuritsu Shubitai Shireibu"
+			brigade_exist = "7/8/9 Shubitai Hohei Daitai"
+			brigade_exist = "10/11/12 Shubitai Hohei Daitai"
+			brigade_exist = "Dai-2 Sosakutai"
+			brigade_exist = "Dai-2 Dokuritsu Shichoheitai"
+
+			brigade_exist = "Dai-3 Dokuritsu Shubitai Shireibu"
+			brigade_exist = "13/14/15 Shubitai Hohei Daitai"
+			brigade_exist = "16/17/18 Shubitai Hohei Daitai"
+			brigade_exist = "Dai-3 Sosakutai"
+			brigade_exist = "Dai-3 Dokuritsu Shichoheitai"
+
+			brigade_exist = "Dai-4 Dokuritsu Shubitai Shireibu"
+			brigade_exist = "19/20/21 Shubitai Hohei Daitai"
+			brigade_exist = "22/23/24 Shubitai Hohei Daitai"
+			brigade_exist = "Dai-4 Sosakutai"
+			brigade_exist = "Dai-4 Dokuritsu Shichoheitai"
+
+			brigade_exist = "Dai-5 Dokuritsu Shubitai Shireibu"
+			brigade_exist = "25/26/27 Shubitai Hohei Daitai"
+			brigade_exist = "28/29/30 Shubitai Hohei Daitai"
+			brigade_exist = "Dai-5 Sosakutai"
+			brigade_exist = "Dai-5 Dokuritsu Shichoheitai"
+		}
+		allow = {
+			or = {
+				4685 = { #Mukden
+					controlled_by = JAP
+				}
+				4685 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+				7139 = { #Harbin
+					controlled_by = JAP
+				}
+				7139 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+				4386 = { #Jilin
+					controlled_by = JAP
+				}
+				4386 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+				4385 = { #Changchun
+					controlled_by = JAP
+				}
+				4385 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+                and = {
+                    date = 1939.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 1900
+                    metal = 950
+                    rare_materials = 475
+                }
+                and = {
+                    date = 1937.5.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1937.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33614
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Independent Garrison Units - March 1942
+	JAP_IGU_1942_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.1.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IGU_1942
+				has_country_flag = JAP_IGU_1942_no
+			}
+			#Removing former 10th IGC
+			brigade_exist = "Dai-10 Dokuritsu Shubitai Shireibu"
+			brigade_exist = "28/29/30 Shubitai Hohei Daitai"
+			brigade_exist = "Dai-10 Sosakutai"
+			brigade_exist = "Dai-10 Dokuritsu Shichoheitai"
+		}
+		allow = {
+			or = {
+				4685 = { #Mukden
+					controlled_by = JAP
+				}
+				4685 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+				7139 = { #Harbin
+					controlled_by = JAP
+				}
+				7139 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+				4386 = { #Jilin
+					controlled_by = JAP
+				}
+				4386 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+				4385 = { #Changchun
+					controlled_by = JAP
+				}
+				4385 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+                and = {
+                    date = 1939.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 5000
+                    metal = 2500
+                    rare_materials = 1250
+                }
+                and = {
+                    date = 1937.5.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1937.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33615
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#17th Independent Garrison Unit - November 1942
+	JAP_IGU_17_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.9.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IGU_17
+				has_country_flag = JAP_IGU_17_no
+			}
+		}
+		allow = {
+			or = {
+				6142 = { #Manila
+					controlled_by = JAP
+				}
+				6142 = {
+					controlled_by = PHI #In case JAP Player puppeted Philippines
+				}
+			}
+			or = {
+                and = {
+                    date = 1942.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 800
+                    metal = 400
+                    rare_materials = 200
+                }
+                and = {
+                    date = 1937.9.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33616
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#18th Independent Garrison Unit - April 1943
+	JAP_IGU_18_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.9.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IGU_18
+				has_country_flag = JAP_IGU_18_no
+			}
+		}
+		allow = {
+			6394 = { #Singapore
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1942.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 800
+                    metal = 400
+                    rare_materials = 200
+                }
+                and = {
+                    date = 1937.9.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33617
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#South Seas Garrison Units - April 1943
+	JAP_SS_Garrison_Units_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.1.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_SSGU
+				has_country_flag = JAP_SSGU_no
+			}
+		}
+		allow = {
+			5315 = { #Tokyo
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1943.4.1
+                    has_country_flag = OOB_spawn
+                    energy = 4000
+                    metal = 2000
+                    rare_materials = 1000
+                }
+                and = {
+                    date = 1943.1.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1943.4.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33618
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#South West Garrison Units - August 1943
+	JAP_SW_Garrison_Units_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.5.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_SWGU
+				has_country_flag = JAP_SWGU_no
+			}
+		}
+		allow = {
+			5315 = { #Tokyo
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1943.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 800
+                    metal = 400
+                    rare_materials = 200
+                }
+                and = {
+                    date = 1943.5.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1943.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33619
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Kuriles Garrison Units - August 1943
+	JAP_Kuriles_Garrison_Units_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.5.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_KGU
+				has_country_flag = JAP_KGU_no
+			}
+			or = {
+			and = {
+				ai = no
+				#Chishima garrison exists - Ostrov Paramusir
+				brigade_exist = "Kitachishima Hohei Daitai"
+				brigade_exist = "Chishima Yosai Shubitai"
+				brigade_exist = "Chishima Yosai Juhohei Rentai"
+				brigade_exist = "Chishima Boku Rentai"
+			}
+			ai = yes
+			}
+		}
+		allow = {
+			6875 = { #Ostrov Paramusir
+				controlled_by = JAP
+			}
+			7120 = { #Etorofu
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1943.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 1150
+                    metal = 575
+                    rare_materials = 283
+                }
+                and = {
+                    date = 1943.5.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1943.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33620
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Chichi Jima Fortress Unit - March 1944
+	JAP_Chichi_Jima_Fortress_Unit_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.11.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Chichi_Jima_Fortress
+				has_country_flag = JAP_Chichi_Jima_Fortress_no
+			}
+		}
+		allow = {
+			14129 = { #Chichi Jima
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.3.1
+                    has_country_flag = OOB_spawn
+                    energy = 1400
+                    metal = 700
+                    rare_materials = 350
+                }
+                and = {
+                    date = 1943.12.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.3.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33621
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	JAP_Border_Garrisons_1938 = {
+		potential = {
+			tag = JAP
+			date = 1937.11.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Border_Garrisons_1938
+				has_country_flag = JAP_Border_Garrisons_1938_no
+			}
+		}
+		allow = {
+			5020 = {
+				controlled_by = JAP
+			}
+
+			or = {
+                and = {
+                    date = 1938.3.1
+                    has_country_flag = OOB_spawn
+                    energy = 5500
+                    metal = 2750
+                    rare_materials = 1375
+                }
+                and = {
+                    date = 1937.11.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.3.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33622
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	JAP_Aershan_Border_Garrison_1939 = {
+		potential = {
+			tag = JAP
+			date = 1939.6.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = khalkhin_gol_cease_fire
+			not = {
+				has_country_flag = JAP_Aershan
+				has_country_flag = JAP_Aershan_no
+			}
+		}
+		allow = {
+			8801 = { #Huder, next to Nomonhan
+				controlled_by = JAP
+			}
+
+			or = {
+                and = {
+                    date = 1939.9.1
+                    has_country_flag = OOB_spawn
+                    energy = 1400
+                    metal = 700
+                    rare_materials = 350
+                }
+                and = {
+                    date = 1939.6.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.9.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33623
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	JAP_Border_Garrisons_1940 = {
+		potential = {
+			tag = JAP
+			date = 1940.1.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Border_Garrisons_1940
+				has_country_flag = JAP_Border_Garrisons_1940_no
+			}
+		}
+		allow = {
+			5020 = {
+				controlled_by = JAP
+			}
+
+			or = {
+                and = {
+                    date = 1940.4.1
+                    has_country_flag = OOB_spawn
+                    energy = 5000
+                    metal = 2500
+                    rare_materials = 1250
+                }
+                and = {
+                    date = 1939.11.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1940.4.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33624
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	JAP_Border_Garrisons_1944 = {
+		potential = {
+			tag = JAP
+			date = 1944.2.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Border_Garrisons_1944
+				has_country_flag = JAP_Border_Garrisons_1944_no
+			}
+		}
+		allow = {
+			5020 = {
+				controlled_by = JAP
+			}
+
+			or = {
+                and = {
+                    date = 1944.6.1
+                    has_country_flag = OOB_spawn
+                    energy = 2000
+                    metal = 1000
+                    rare_materials = 500
+                }
+                and = {
+                    date = 1944.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.6.1
+                    ai = yes
+                }
+            }
+			or = {
+				and = {
+					ai = no
+					brigade_exist = "Dai-7 Kokkyo Keibirentai"
+					brigade_exist = "Dai-7 Kokkyo Shubitai Boku Rentai"
+				}
+				ai = yes
+			}
+		}
+		effect = {
+			country_event = 33625
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	JAP_support_brigades_to_Kwantung = {
+		potential = {
+			tag = JAP
+			date = 1941.4.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = Manchukuo_Reinforcements
+			not = {
+				has_country_flag = JAP_support_brigades_to_Kwantung_yes
+				has_country_flag = JAP_support_brigades_to_Kwantung_no
+			}
+		}
+		allow = {
+			5315 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 18000
+                    metal = 9500
+                    rare_materials = 5250
+                }
+                and = {
+                    date = 1941.4.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33626
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Japan rises mainland AA Regiments after Doolittle Air raid
+	JAP_AA_After_Doolittle = {
+		potential = {
+			tag = JAP
+			date = 1942.11.1
+			has_country_flag = JAP_historical_OOB
+			war_with = USA
+			not = {
+				has_country_flag = JAP_AA_Doolittle_yes
+				has_country_flag = JAP_AA_Doolittle_no
+			}
+		}
+		allow = {
+			5315 = {
+				controlled_by = JAP
+			}
+			5425 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1942.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 2500
+                    metal = 1250
+                    rare_materials = 625
+                }
+                and = {
+                    date = 1942.9.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33627
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Get Control over Manchurian Cavalry
+	Manchurian_Cavalry_decision = {
+		potential = {
+			tag = JAP
+			year = 1936
+			has_country_flag = JAP_historical_OOB
+			exists = MAN
+			MAN = {
+			controls = 7139
+			}
+		}
+		allow = {
+			date = 1937.2.1
+		}
+		
+		effect = {
+			country_event = 33628
+		}
+
+		ai_will_do = {
+				factor = 1
+		}
+	}
+#Formation of PETA - Indonesian collaborators - Event 33629
+# Japanese Armored Engineers by Libik
+	Armored_Engineers_decision = {
+		potential = {
+			tag = JAP
+			year = 1936
+			has_country_flag = JAP_historical_OOB
+			controls = 5019 #Tianjin
+			not = {
+				has_country_flag = Multiplayer
+				has_country_flag = JAP_SS-Ki
+			}
+		}
+		allow = {
+			date = 1936.4.1
+		}
+		
+		effect = {
+			country_event = 33650
+		}
+
+		ai_will_do = {
+				factor = 1
+		}
+	}
+#Japan 71st/72nd Cavalry Regiments
+	JAP_71_72_Cav_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.8.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_71_72_Cav
+				has_country_flag = JAP_71_72_Cav_no
+			}
+		}
+		allow = {
+			4979 = { #Beijing
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1939.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 1800
+                    metal = 900
+                    rare_materials = 450
+                }
+                and = {
+                    date = 1939.8.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33651
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Japan 6th Tank Regiment
+	JAP_6th_Tank_Regiment_decision = {
+		potential = {
+			tag = JAP
+			date = 1937.8.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_6th_Tank_Rgt
+				has_country_flag = JAP_6th_Tank_Rgt_no
+			}
+		}
+		allow = {
+			5369 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1937.12.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1937.8.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1937.12.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33652
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Japan Tank Regiments 1938
+	JAP_Tank_Regiments_1938_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.2.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Tank_Rgts_1938
+				has_country_flag = JAP_Tank_Rgts_1938_no
+			}
+			or = {
+				and = {
+					ai = no
+					#1st and 2nd Battalions existing
+					brigade_exist = "Sensha Dai-1 Rentai"
+					brigade_exist = "Sensha Dai-1 Rentai Sosakutai"
+					brigade_exist = "Sensha Dai-2 Rentai"
+					brigade_exist = "Sensha Dai-2 Rentai Sosakutai"
+				}
+			ai = yes
+			}
+		}
+		allow = {
+			5316 = {#Chiba
+				controlled_by = JAP
+			}
+			5498 = {#Kurume
+				controlled_by = JAP
+			}
+			5019 = {#Tianjin
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.7.1
+                    has_country_flag = OOB_spawn
+                    energy = 6000
+                    metal = 3000
+                    rare_materials = 1500
+                }
+                and = {
+                    date = 1938.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.7.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33653
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Japan Tank Regiments - 1939 August
+	JAP_Tank_Regiment_1939_Aug_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.3.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Tank_Rgts_1939_Aug
+				has_country_flag = JAP_Tank_Rgts_1939_Aug_no
+			}
+		}
+		allow = {
+			or = {
+				4385 = { #Changchun
+					controlled_by = JAP
+				}
+				4385 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+				7139 = { #Harbin
+					controlled_by = JAP
+				}
+				7139 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+				4386 = { #Jilin
+					controlled_by = JAP
+				}
+				4386 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+                and = {
+                    date = 1939.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 9000
+                    metal = 4500
+                    rare_materials = 2250
+                }
+                and = {
+                    date = 1939.3.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33654
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Japan Tank Regiments - 1939 November
+	JAP_Tank_Regiment_1939_Nov_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.6.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Tank_Rgts_1939_Nov
+				has_country_flag = JAP_Tank_Rgts_1939_Nov_no
+			}
+		}
+		allow = {
+			5018 = { #Tianjin
+					controlled_by = JAP
+			}
+				
+			or = {
+                and = {
+                    date = 1939.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 8000
+                    metal = 4000
+                    rare_materials = 2000
+                }
+                and = {
+                    date = 1939.6.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33655
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Japan Tank Regiments - 1941 November
+	JAP_Tank_Regiment_1941_Nov_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.6.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Tank_Rgts_1941_Nov
+				has_country_flag = JAP_Tank_Rgts_1941_Nov_no
+			}
+		}
+		allow = {
+			or = {
+				8750 = { #Mudangjiang
+					controlled_by = JAP
+				}
+				8750 = {
+					controlled_by = MAN
+				}
+			}	
+			or = {
+                and = {
+                    date = 1939.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 6000
+                    metal = 3000
+                    rare_materials = 1500
+                }
+                and = {
+                    date = 194.6.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33656
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Yasuoka Detachment - July 1939
+	JAP_Yasuoka_Detachment_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.7.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Yasuoka_Detachment
+				has_country_flag = JAP_Yasuoka_Detachment_no
+			}
+		}
+		allow = {
+			or = {
+				4385 = { #Changchun
+					controlled_by = JAP
+				}
+				4385 = {
+					controlled_by = MAN
+				}
+			}
+		date = 1939.7.1
+		manpower = 5
+		energy = 2000
+		metal = 1000
+		rare_materials = 500
+			or = {
+				and = {
+					ai = no
+					#
+					brigade_exist = "§RSensha Dai-3 Rentai§W"
+					brigade_exist = "§RSensha Dai-3 Rentai Sosakutai§W"
+					brigade_exist = "§RSensha Dai-4 Rentai§W"
+				}
+			ai = yes
+			}
+		}
+		effect = {
+			country_event = 33657
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Japan Tank Groups - 1940 November
+	JAP_Tank_Groups_1940_Nov_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.7.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Tank_Groups_1940_Nov
+				has_country_flag = JAP_Tank_Groups_1940_Nov_no
+			}
+			or = {
+				and = {
+					ai = no
+					#3rd, 4th, 5th, 9th, 11th Tank Brigades existing
+					brigade_exist = "§RDai-3/4 Sensha Rentai§W"
+					brigade_exist = "§RDai-5 Sensha Rentai§W"
+					brigade_exist = "Dai-9 Sensha Rentai Shireibu"
+					brigade_exist = "Dai-9 Sensha Rentai"
+					brigade_exist = "Dai-9 Sensha Rentai Sosakutai"
+					brigade_exist = "Dai-11 Sensha Rentai Shireibu"
+					brigade_exist = "Dai-11 Sensha Rentai"
+					brigade_exist = "Dai-11 Sensha Rentai Sosakutai"
+				}
+			ai = yes
+			}	
+		}
+		allow = {
+			or = {
+				4325 = { #Tungning/Dongning
+					controlled_by = JAP
+				}
+				4325 = {
+					controlled_by = MAN
+				}
+			}
+			or = {
+				4385 = { #Changchun
+					controlled_by = JAP
+				}
+				4385 = {
+					controlled_by = MAN
+				}
+			}
+				
+			or = {
+                and = {
+                    date = 1940.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1940.7.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1940.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33658
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Japan Tank Groups - 1941 November
+	JAP_Tank_Groups_1941_Nov_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.7.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Tank_Groups_1941_Nov
+				has_country_flag = JAP_Tank_Groups_1941_Nov_no
+			}
+			or = {
+				and = {
+					ai = no
+					#1st, 6th, 14th Tank Regiments existing
+					brigade_exist = "§RDai-1 Sensha Rentai Shireibu§W"
+					brigade_exist = "§RDai-1 Sensha Rentai§W"
+					brigade_exist = "§RDai-1 Sensha Rentai Sosakutai§W"
+					brigade_exist = "§RDai-6 Sensha Rentai§W"
+					brigade_exist = "§RDai-14 Sensha Rentai§W"
+				}
+			ai = yes
+			}
+		}
+		allow = {
+			6236 = { #Saigon
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1940.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1940.7.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1940.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33659
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Japan Armored Operational Training Brigade - 1942 June
+	JAP_Armored_Brigade_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.12.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Tank_Groups_1941_Nov
+				has_country_flag = JAP_Tank_Groups_1941_Nov_no
+			}
+			or = {
+				and = {
+					ai = no
+					#23rd and 24th Tank Regiments existing
+					brigade_exist = "§RDai-23 Sensha Rentai Shireibu§W"
+					brigade_exist = "§RDai-23 Sensha Rentai§W"
+					brigade_exist = "§RDai-23 Sensha Rentai Sosakutai§W"
+					brigade_exist = "§RDai-24 Sensha Rentai§W"
+				}
+			ai = yes
+			}
+		}
+		allow = {
+			or = {
+				8750 = { #Mudangjiang
+					controlled_by = JAP
+				}
+				8750 = {
+					controlled_by = MAN
+				}
+			}	
+			or = {
+                and = {
+                    date = 1942.6.1
+                    has_country_flag = OOB_spawn
+                    energy = 2000
+                    metal = 1000
+                    rare_materials = 500
+                }
+                and = {
+                    date = 1941.12.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.6.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33660
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Mechanized Army - July 1942
+	JAP_Mechanized_Army_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.4.4
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_Mechanized_Army
+				has_country_flag = JAP_Mechanized_Army_no
+			}
+			or = {
+				and = {
+					ai = no
+					#71st and 72nd Cavalry Brigades
+					brigade_exist = "Dai-71/72 Kihei Rentai Shireibu"
+					brigade_exist = "Dai-71/72 Kihei Rentai"
+					brigade_exist = "Dai-71/72 Kihei Konsei Ryodan"
+					brigade_exist = "Dai-71/72 Kihei Rentai Sosakutai"
+					brigade_exist = "Dai-71/72 Kihei Rentai Shichoheitai"
+				}
+			ai = yes
+			}
+		}
+		allow = {
+			or = {
+				8750 = { #Mudangjiang
+					controlled_by = JAP
+				}
+				8750 = {
+					controlled_by = MAN
+				}
+			}	
+			or = {
+                and = {
+                    date = 1942.7.4
+                    has_country_flag = OOB_spawn
+                    energy = 1000
+                    metal = 500
+                    rare_materials = 250
+                }
+                and = {
+                    date = 1942.4.4
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.7.4
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33661
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Japan 1st Tank Division
+	JAP_1st_Tank_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.10.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_1st_Tank_Div
+				has_country_flag = JAP_1st_Tank_Div_no
+			}
+			or = {
+				and = {
+					ai = no
+					#1st Tank Group existing
+					brigade_exist = "Dai-1 Sensha Dan Shireibu"
+					brigade_exist = "Dai-3/5/9 Sensha Rentai"
+					brigade_exist = "Dai-1 Sensha Dan Konsei Ryodan"
+					brigade_exist = "Dai-1 Sensha Dan Sosakutai"
+					brigade_exist = "Dai-1 Sensha Dan Shichoheitai"
+				}
+			ai = yes
+			}
+		}
+		allow = {
+			5315 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1942.2.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1941.10.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.2.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33680
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Japan 2nd Tank Division
+	JAP_2nd_Tank_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.10.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_2nd_Tank_Div
+				has_country_flag = JAP_2nd_Tank_Div_no
+			}
+			or = {
+				and = {
+					ai = no
+					#3rd Tank Group exists
+					brigade_exist = "§YDai-3 Sensha Dan Shireibu§W"
+					brigade_exist = "§YDai-1/6/14 Sensha Rentai§W"
+					brigade_exist = "§YDai-3 Sensha Dan Sosakutai§W"
+
+					#7th, 10th Tank Regiments
+					brigade_exist = "§RDai-7 Sensha Rentai§W"
+					brigade_exist = "§RDai-7 Sensha Rentai Shireibu§W"
+					brigade_exist = "§RDai-7 Sensha Rentai Sosakutai§W"
+					brigade_exist = "§RDai-10 Sensha Rentai§W"
+				}
+			ai = yes
+			}
+		}
+		allow = {
+			5315 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1942.2.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1941.10.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.2.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33681
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	JAP_3rd_Tank_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.5.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_3rd_Tank_Div
+				has_country_flag = JAP_3rd_Tank_Div_no
+			}
+			or = {
+				and = {
+					ai = no
+					#8th, 12th, 13rd Tank Regiments exists
+					brigade_exist = "§RDai-8 Sensha Rentai§W"
+					brigade_exist = "§RDai-12 Sensha Rentai Shireibu§W"
+					brigade_exist = "§RDai-12 Sensha Rentai§W"
+					brigade_exist = "§RDai-12 Sensha Rentai Sosakutai§W"
+					brigade_exist = "§RDai-13 Sensha Rentai Shireibu§W"
+					brigade_exist = "§RDai-13 Sensha Rentai§W"
+					brigade_exist = "§RDai-13 Sensha Rentai Sosakutai§W"
+					#1st Cavalry Brigade
+					brigade_exist = "Dai-1 Kihei Ryodan Shibeiru"
+					brigade_exist = "13/14 Kihei Rentai"
+					brigade_exist = "Dai-1 Kihei Ryodan Hoheitai"
+					brigade_exist = "Dai-1 Kihei Konsei Ryodan"
+					brigade_exist = "Dai-1 Kihei Ryodan Sosakutai"
+					brigade_exist = "Dai-1 Kihei Ryodan Shichoheitai"
+				}
+			ai = yes
+			}
+		}
+		allow = {
+			5315 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1942.9.1
+                    has_country_flag = OOB_spawn
+                    energy = 1000
+                    metal = 500
+                    rare_materials = 250
+                }
+                and = {
+                    date = 1942.5.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.9.1
+                    ai = yes
+                }
+            }			
+		}
+		effect = {
+			country_event = 33682
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	JAP_4th_Tank_Div_decision = {
+		potential = {
+			tag = JAP
+			date = 1943.12.6
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_4th_Tank_Div
+				has_country_flag = JAP_4th_Tank_Div_no
+			}
+		}
+		allow = {
+			5315 = {
+				controlled_by = JAP
+			}
+			5316 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1944.4.6
+                    has_country_flag = OOB_spawn
+                    energy = 12000
+                    metal = 6000
+                    rare_materials = 3000
+                }
+                and = {
+                    date = 1943.12.6
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1944.4.6
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33683
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Independent Mixed Brigades - July 1945 - Manchuria
+	JAP_IMB_1945_July_decision = {
+		potential = {
+			tag = JAP
+			date = 1945.4.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IMB_1945_July
+				has_country_flag = JAP_IMB_1945_July_no
+			}
+			or = {
+			and = {
+				ai = no
+				#1st, 2nd, 5th, 6th, 7th, 10th Border Guards Units exist
+				brigade_exist = "Dai-1 Kokkyo Shubitai Shireibu"
+				brigade_exist = "Dai-1 Kokkyo Keibirentai"
+				brigade_exist = "Dai-1 Kokkyo Shubitai Yahohei Rentai"
+				brigade_exist = "Dai-1 Kokkyo Shubitai Kohei Rentai"
+				brigade_exist = "Dai-2 Kokkyo Keibirentai"
+				brigade_exist = "Dai-2 Kokkyo Shubitai Boku Rentai"
+				brigade_exist = "Dai-5 Kokkyo Keibirentai"
+				brigade_exist = "Dai-5 Kokkyo Shubitai Boku Rentai"
+				brigade_exist = "Dai-6 Kokkyo Keibirentai"
+				brigade_exist = "Dai-6 Kokkyo Shubitai Boku Rentai"
+				brigade_exist = "Dai-7 Kokkyo Keibirentai"
+				brigade_exist = "Dai-7 Kokkyo Shubitai Boku Rentai"
+				brigade_exist = "Dai-10 Kokkyo Keibirentai"
+				brigade_exist = "Dai-10 Kokkyo Shubitai Yahohei Rentai"
+				brigade_exist = "Dai-10 Kokkyo Shubitai Boku Rentai"
+				brigade_exist = "Dai-10 Kokkyo Shubitai Kohei Rentai"
+			}
+			ai = yes
+			}
+		}
+		allow = {
+			4695 = {#Mukden
+					controlled_by = JAP
+				}
+			7139 = {#Harbin
+					controlled_by = JAP
+				}
+			4385 = {#Changchun
+					controlled_by = JAP
+				}
+			or = {
+                and = {
+                    date = 1945.7.1
+                    has_country_flag = OOB_spawn
+                    energy = 6000
+                    metal = 3000
+                    rare_materials = 1500
+                }
+                and = {
+                    date = 1945.4.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1945.7.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33690
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	# Imperial Japan Army Air Service Decision
+    JAP_IJAAS_decision = {
+		potential = {
+			tag = JAP
+			year = 1936
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IJAAS
+				has_country_flag = JAP_IJAAS_no
+			}
+		}
+		allow = {
+			date = 1936.2.1
+		}
+		effect = {
+			country_event = 33800
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	# Temporary China Area Aviation Division
+    JAP_China_Air_Division_decision = {
+		potential = {
+			tag = JAP
+			year = 1937
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_China_Air_Division
+				has_country_flag = JAP_China_Air_Division_no
+			}
+		}
+		allow = {
+			date = 1937.6.15
+			war_with = CHI
+		}
+		effect = {
+			country_event = 33801
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	77th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1937.2.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_77th_Air_Group
+				has_country_flag = JAP_77th_Air_Group_no
+			}
+		}
+		allow = {
+			7139 = { #Harbin 
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1937.7.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1937.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1937.7.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33810
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	90th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1937.2.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_90th_Air_Group
+				has_country_flag = JAP_90th_Air_Group_no
+			}
+		}
+		allow = {
+			5056 = { #Pyongyang
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1937.7.1
+                    has_country_flag = OOB_spawn
+                    energy = 4000
+                    metal = 2000
+                    rare_materials = 1000
+                }
+                and = {
+                    date = 1937.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1937.7.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33811
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	13th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1937.7.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_13th_Air_Group
+				has_country_flag = JAP_13th_Air_Group_no
+			}
+		}
+		allow = {
+			5369 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1937.12.1
+                    has_country_flag = OOB_spawn
+                    energy = 4500
+                    metal = 2250
+                    rare_materials = 1125
+                }
+                and = {
+                    date = 1937.7.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1937.7.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33812
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	# Imperial Japan Army Air Service Decision expansion - Summer 1938
+    JAP_IJAAS_expansion_decision = {
+		potential = {
+			tag = JAP
+			year = 1938
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_IJAAS_1938
+				has_country_flag = JAP_IJAAS_1938_no
+			}
+		}
+		allow = {
+			date = 1938.6.1
+		}
+		effect = {
+			country_event = 33813
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	65th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.1.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			has_country_flag = JAP_IJAAS_1938
+			not = {
+				has_country_flag = JAP_65th_Air_Group
+				has_country_flag = JAP_65th_Air_Group_no
+			}
+		}
+		allow = {
+			7139 = { #Harbin
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.7.1
+                    has_country_flag = OOB_spawn
+                    energy = 4400
+                    metal = 2200
+                    rare_materials = 1100
+                }
+                and = {
+                    date = 1938.1.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.7.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33814
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+66th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.2.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			has_country_flag = JAP_IJAAS_1938
+			not = {
+				has_country_flag = JAP_66th_Air_Group
+				has_country_flag = JAP_66th_Air_Group_no
+			}
+		}
+		allow = {
+			or = {
+				5056 = { #Pyong Yang
+					controlled_by = JAP
+				}
+				5056 = {
+					controller = {
+						faction = axis
+					}
+				}
+			}
+			or = {
+                and = {
+                    date = 1938.7.27
+                    has_country_flag = OOB_spawn
+                    energy = 4000
+                    metal = 2000
+                    rare_materials = 1000
+                }
+                and = {
+                    date = 1938.2.27
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.7.27
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33815
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	59th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.2.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			has_country_flag = JAP_IJAAS_1938
+			not = {
+				has_country_flag = JAP_59th_Air_Group
+				has_country_flag = JAP_59th_Air_Group_no
+			}
+		}
+		allow = {
+			5346 = { #Nagoya
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.7.1
+                    has_country_flag = OOB_spawn
+                    energy = 3400
+                    metal = 1700
+                    rare_materials = 850
+                }
+                and = {
+                    date = 1938.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.7.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33816
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	64th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.3.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			has_country_flag = JAP_IJAAS_1938
+			not = {
+				has_country_flag = JAP_64th_Air_Group
+				has_country_flag = JAP_64th_Air_Group_no
+			}
+		}
+		allow = {
+			7139 = { #Harbin
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 3400
+                    metal = 1700
+                    rare_materials = 850
+                }
+                and = {
+                    date = 1938.3.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.7.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33817
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	31st_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.3.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			has_country_flag = JAP_IJAAS_1938
+			not = {
+				has_country_flag = JAP_31st_Air_Group
+				has_country_flag = JAP_31st_Air_Group_no
+			}
+		}
+		allow = {
+			4979 = { #Beijing
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 4000
+                    metal = 2000
+                    rare_materials = 1000
+                }
+                and = {
+                    date = 1938.3.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33818
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	27th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.3.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			has_country_flag = JAP_IJAAS_1938
+			not = {
+				has_country_flag = JAP_27th_Air_Group
+				has_country_flag = JAP_27th_Air_Group_no
+			}
+		}
+		allow = {
+			4979 = { #Beijing
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 4000
+                    metal = 2000
+                    rare_materials = 1000
+                }
+                and = {
+                    date = 1938.3.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33819
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	45th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.2.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			has_country_flag = JAP_IJAAS_1938
+			not = {
+				has_country_flag = JAP_45th_Air_Group
+				has_country_flag = JAP_45th_Air_Group_no
+			}
+		}
+		allow = {
+			7139 = { #Harbin
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 4000
+                    metal = 2000
+                    rare_materials = 1000
+                }
+                and = {
+                    date = 1938.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33820
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	75th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.2.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			has_country_flag = JAP_IJAAS_1938
+			not = {
+				has_country_flag = JAP_75th_Air_Group
+				has_country_flag = JAP_75th_Air_Group_no
+			}
+		}
+		allow = {
+			5020 = { #Harbin
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 3600
+                    metal = 1800
+                    rare_materials = 900
+                }
+                and = {
+                    date = 1938.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33821
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	14th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.2.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			has_country_flag = JAP_IJAAS_1938
+			not = {
+				has_country_flag = JAP_14th_Air_Group
+				has_country_flag = JAP_14th_Air_Group_no
+			}
+		}
+		allow = {
+			5737 = { #Taiwan
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 6400
+                    metal = 3200
+                    rare_materials = 1600
+                }
+                and = {
+                    date = 1938.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33822
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	58th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.2.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			has_country_flag = JAP_IJAAS_1938
+			not = {
+				has_country_flag = JAP_58th_Air_Group
+				has_country_flag = JAP_58th_Air_Group_no
+			}
+		}
+		allow = {
+			4452 = { #Gongzhuling
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 6400
+                    metal = 3200
+                    rare_materials = 1600
+                }
+                and = {
+                    date = 1938.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33823
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	98th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1938.2.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			has_country_flag = JAP_IJAAS_1938
+			not = {
+				has_country_flag = JAP_98th_Air_Group
+				has_country_flag = JAP_98th_Air_Group_no
+			}
+		}
+		allow = {
+			7139 = { #Harbin
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 6400
+                    metal = 3200
+                    rare_materials = 1600
+                }
+                and = {
+                    date = 1938.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33824
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	28th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.1.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_28th_Air_Group
+				has_country_flag = JAP_28th_Air_Group_no
+			}
+		}
+		allow = {
+			4385 = { #Changchun
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1939.6.1
+                    has_country_flag = OOB_spawn
+                    energy = 5600
+                    metal = 2800
+                    rare_materials = 1400
+                }
+                and = {
+                    date = 1939.1.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.6.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33825
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	29th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.2.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_29th_Air_Group
+				has_country_flag = JAP_29th_Air_Group_no
+			}
+		}
+		allow = {
+			5346 = { #Nagoya
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1939.7.1
+                    has_country_flag = OOB_spawn
+                    energy = 4200
+                    metal = 2100
+                    rare_materials = 1050
+                }
+                and = {
+                    date = 1939.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.7.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33826
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	44th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.3.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_44th_Air_Group
+				has_country_flag = JAP_44th_Air_Group_no
+			}
+		}
+		allow = {
+			4979 = { #Beijing
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1939.7.1
+                    has_country_flag = OOB_spawn
+                    energy = 3300
+                    metal = 1650
+                    rare_materials = 825
+                }
+                and = {
+                    date = 1939.3.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.7.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33827
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	32nd_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.5.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_32nd_Air_Group
+				has_country_flag = JAP_32nd_Air_Group_no
+			}
+		}
+		allow = {
+			4685 = { #Mukden
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1939.10.1
+                    has_country_flag = OOB_spawn
+                    energy = 3300
+                    metal = 1650
+                    rare_materials = 825
+                }
+                and = {
+                    date = 1939.5.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.10.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33828
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	50th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.5.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_50th_Air_Group
+				has_country_flag = JAP_50th_Air_Group_no
+			}
+		}
+		allow = {
+			5769 = { #Taichung, Taïwan
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1940.9.1
+                    has_country_flag = OOB_spawn
+                    energy = 2900
+                    metal = 1450
+                    rare_materials = 725
+                }
+                and = {
+                    date = 1940.5.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1940.9.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33829
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	83rd_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.11.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_83rd_Air_Group
+				has_country_flag = JAP_83rd_Air_Group_no
+			}
+		}
+		allow = {
+			4685 = { #Mukden
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.3.1
+                    has_country_flag = OOB_spawn
+                    energy = 2400
+                    metal = 1200
+                    rare_materials = 600
+                }
+                and = {
+                    date = 1940.11.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.3.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33830
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	85th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.12.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_85th_Air_Group
+				has_country_flag = JAP_85th_Air_Group_no
+			}
+		}
+		allow = {
+			4685 = { #Mukden
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.3.1
+                    has_country_flag = OOB_spawn
+                    energy = 2900
+                    metal = 1450
+                    rare_materials = 725
+                }
+                and = {
+                    date = 1940.12.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.3.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33831
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	87th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.12.7
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_87th_Air_Group
+				has_country_flag = JAP_87th_Air_Group_no
+			}
+		}
+		allow = {
+			7139 = { #Harbin
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.3.7
+                    has_country_flag = OOB_spawn
+                    energy = 2900
+                    metal = 1450
+                    rare_materials = 725
+                }
+                and = {
+                    date = 1940.12.7
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.3.7
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33832
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	54th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.2.26
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_54th_Air_Group
+				has_country_flag = JAP_54th_Air_Group_no
+			}
+		}
+		allow = {
+			5315 = { #Tokyo
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.7.26
+                    has_country_flag = OOB_spawn
+                    energy = 2900
+                    metal = 1450
+                    rare_materials = 725
+                }
+                and = {
+                    date = 1941.2.26
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.7.26
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33833
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	144th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.2.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_144th_Air_Group
+				has_country_flag = JAP_144th_Air_Group_no
+			}
+		}
+		allow = {
+			5315 = { #Tokyo
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.7.1
+                    has_country_flag = OOB_spawn
+                    energy = 2900
+                    metal = 1450
+                    rare_materials = 725
+                }
+                and = {
+                    date = 1941.2.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.7.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33834
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	206th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.2.23
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_206th_Air_Group
+				has_country_flag = JAP_206th_Air_Group_no
+			}
+		}
+		allow = {
+			4385 = { #Changchun
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.7.23
+                    has_country_flag = OOB_spawn
+                    energy = 2900
+                    metal = 1450
+                    rare_materials = 725
+                }
+                and = {
+                    date = 1941.2.23
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.7.23
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33835
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	81st_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.3.20
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_81st_Air_Group
+				has_country_flag = JAP_81st_Air_Group_no
+			}
+		}
+		allow = {
+			7236 = { #Sapporo
+				controlled_by = JAP
+			}
+			or = {
+				6222 = { #Phnom Penh
+					controlled_by = JAP
+				}
+				6222 = {
+					controller = {
+						faction = axis
+					}
+				}
+			}
+			or = {
+                and = {
+                    date = 1941.9.20
+                    has_country_flag = OOB_spawn
+                    energy = 4800
+                    metal = 2400
+                    rare_materials = 1200
+                }
+                and = {
+                    date = 1941.3.20
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.3.20
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33836
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	62nd_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.4.14
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_62nd_Air_Group
+				has_country_flag = JAP_62nd_Air_Group_no
+			}
+		}
+		allow = {
+			7236 = { #Sapporo
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.11.14
+                    has_country_flag = OOB_spawn
+                    energy = 6400
+                    metal = 3200
+                    rare_materials = 1600
+                }
+                and = {
+                    date = 1941.4.4
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.11.14
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33837
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	246th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.4.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_246th_Air_Group
+				has_country_flag = JAP_246th_Air_Group_no
+			}
+		}
+		allow = {
+			5370 = { #Osaka
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1942.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 2900
+                    metal = 1450
+                    rare_materials = 725
+                }
+                and = {
+                    date = 1942.4.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33838
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	248th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.5.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_248th_Air_Group
+				has_country_flag = JAP_248th_Air_Group_no
+			}
+		}
+		allow = {
+			5543 = { #Nagazaki
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1942.8.1
+                    has_country_flag = OOB_spawn
+                    energy = 2300
+                    metal = 1150
+                    rare_materials = 575
+                }
+                and = {
+                    date = 1942.4.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.8.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33839
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	21st_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.4.20
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_248th_Air_Group
+				has_country_flag = JAP_248th_Air_Group_no
+			}
+		}
+		allow = {
+			or = {
+				5916 = { #Hanoi
+					controlled_by = JAP
+				}
+				5916 = {
+					controller = {
+						faction = axis
+					}
+				}
+			}
+			or = {
+                and = {
+                    date = 1942.10.20
+                    has_country_flag = OOB_spawn
+                    energy = 4400
+                    metal = 2200
+                    rare_materials = 1100
+                }
+                and = {
+                    date = 1942.4.20
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.10.20
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33840
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	34th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.3.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_34th_Air_Group
+				has_country_flag = JAP_34th_Air_Group_no
+			}
+		}
+		allow = {
+			or = {
+				5542 = { #Shanghai
+					controlled_by = JAP
+				}
+				5542 = {
+					controller = {
+						faction = axis
+					}
+				}
+			}
+			or = {
+                and = {
+                    date = 1942.10.1
+                    has_country_flag = OOB_spawn
+                    energy = 5000
+                    metal = 2500
+                    rare_materials = 1250
+                }
+                and = {
+                    date = 1942.3.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.10.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33841
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	26th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.3.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_26th_Air_Group
+				has_country_flag = JAP_26th_Air_Group_no
+			}
+		}
+		allow = {
+			or = {
+				6124 = { #Clark Field
+					controlled_by = JAP
+				}
+				6124 = {
+					controller = {
+						faction = axis
+					}
+				}
+			}
+			or = {
+                and = {
+                    date = 1942.10.1
+                    has_country_flag = OOB_spawn
+                    energy = 4000
+                    metal = 2000
+                    rare_materials = 1000
+                }
+                and = {
+                    date = 1942.3.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.10.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33842
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	25th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.3.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_25th_Air_Group
+				has_country_flag = JAP_25th_Air_Group_no
+			}
+		}
+		allow = {
+			or = {
+				7508  = { #Wuhan
+					controlled_by = JAP
+				}
+				7508 = {
+					controller = {
+						faction = axis
+					}
+				}
+			}
+			or = {
+                and = {
+                    date = 1942.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 2300
+                    metal = 1150
+                    rare_materials = 575
+                }
+                and = {
+                    date = 1942.7.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33843
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	74th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.4.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJAAS
+			not = {
+				has_country_flag = JAP_74th_Air_Group
+				has_country_flag = JAP_74th_Air_Group_no
+			}
+		}
+		allow = {
+			or = {
+				4385 = { #Changchun
+					controlled_by = JAP
+				}
+				4385 = {
+					controller = {
+						faction = axis
+					}
+				}
+			}
+			or = {
+                and = {
+                    date = 1942.12.1
+                    has_country_flag = OOB_spawn
+                    energy = 8200
+                    metal = 4100
+                    rare_materials = 2050
+                }
+                and = {
+                    date = 1942.4.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.12.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33844
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Formation of SNLF brigades - 1937
+JAP_SNLF_1937_decision = {
+		potential = {
+			tag = JAP
+			date = 1937.7.1
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_SNLF_1937
+				has_country_flag = JAP_SNLF_1937_no
+			}
+		}
+		allow = {
+			5315 = {
+			controlled_by = JAP
+			}
+			5425 = {
+			controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1937.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 4800
+                    metal = 2400
+                    rare_materials = 1200
+                }
+                and = {
+                    date = 1937.7.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1937.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33900
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Allow units for Imperial Japanese Naval Air Service (IJNAS)
+	IJNAS_decision = {
+		potential = {
+			tag = JAP
+			year = 1936
+			has_country_flag = JAP_historical_OOB
+			not = {
+				has_country_flag = JAP_IJNAS
+				has_country_flag = JAP_IJNAS_no
+			}
+		}
+		allow = {
+			date = 1936.1.15
+		}
+		effect = {
+			country_event = 33901
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of 11th Air Fleet - January 1941
+	11th_Air_Fleet_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.9.15
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJNAS
+			manpower = 5
+			not = {
+				has_country_flag = JAP_11th_Air_Fleet
+				has_country_flag = JAP_11th_Air_Fleet_no
+			}
+		}
+		allow = {
+			10651 = { #Truk
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.1.15
+                    has_country_flag = OOB_spawn
+                    energy = 21100
+                    metal = 10550
+                    rare_materials = 5225
+                }
+                and = {
+                    date = 1940.9.15
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.1.15
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33902
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	#Formation of Takao Air Group - April 1938
+	Takao_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1937.10.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJNAS
+			not = {
+				has_country_flag = JAP_Takao_Air_Group
+				has_country_flag = JAP_Takao_Air_Group_no
+			}
+		}
+		allow = {
+			5809 = { #Takao, Taiwan
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1938.4.1
+                    has_country_flag = OOB_spawn
+                    energy = 7000
+                    metal = 3500
+                    rare_materials = 1750
+                }
+                and = {
+                    date = 1937.10.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1938.4.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33903
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Formation of Chitose Air Group - October 1939
+	Chitose_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1939.4.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJNAS
+			not = {
+				has_country_flag = JAP_Chitose_Air_Group
+				has_country_flag = JAP_Chitose_Air_Group_no
+			}
+		}
+		allow = {
+			7238 = { #Chitose, Sapporo
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1939.10.1
+                    has_country_flag = OOB_spawn
+                    energy = 5700
+                    metal = 2850
+                    rare_materials = 1425
+                }
+                and = {
+                    date = 1939.4.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1939.10.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33904
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Formation of Genzan Air Group - November 1940
+	Genzan_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1940.5.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJNAS
+			not = {
+				has_country_flag = JAP_Genzan_Air_Group
+				has_country_flag = JAP_Genzan_Air_Group_no
+			}
+		}
+		allow = {
+			4985 = { #Wonsan, Korea
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1940.11.1
+                    has_country_flag = OOB_spawn
+                    energy = 7000
+                    metal = 3500
+                    rare_materials = 1750
+                }
+                and = {
+                    date = 1940.5.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1940.11.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33905
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Formation of 202nd Air Group - April 1941
+	202nd_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.1.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJNAS
+			not = {
+				has_country_flag = JAP_202nd_Air_Group
+				has_country_flag = JAP_202nd_Air_Group_no
+			}
+		}
+		allow = {
+			5809 = { #Kaoshiung, Taiwan
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.4.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1941.1.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.4.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33906
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Formation of the Tainan Air Group - October 1941
+	Tainan_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.5.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJNAS
+			not = {
+				has_country_flag = JAP_Tainan_Air_Group
+				has_country_flag = JAP_Tainan_Air_Group_no
+			}
+		}
+		allow = {
+			5809 = { #Kaoshiung, Taiwan
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1941.10.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1941.5.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1941.10.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33907
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Formation of Mizawa Air Group - February 1942
+	Mizawa_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1941.9.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJNAS
+			not = {
+				has_country_flag = JAP_Mizawa_Air_Group
+				has_country_flag = JAP_Mizawa_Air_Group_no
+			}
+		}
+		allow = {
+			4798 = { #Mizawa, Ominato District
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1942.2.1
+                    has_country_flag = OOB_spawn
+                    energy = 7000
+                    metal = 3500
+                    rare_materials = 1750
+                }
+                and = {
+                    date = 1940.9.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.2.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33908
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+#Formation of 204th Air Group - April 1942
+	204th_Air_Group_decision = {
+		potential = {
+			tag = JAP
+			date = 1942.1.1
+			has_country_flag = JAP_historical_OOB
+			has_country_flag = JAP_IJNAS
+			not = {
+				has_country_flag = JAP_202nd_Air_Group
+				has_country_flag = JAP_202nd_Air_Group_no
+			}
+		}
+		allow = {
+			5315 = {
+				controlled_by = JAP
+			}
+			or = {
+                and = {
+                    date = 1942.4.1
+                    has_country_flag = OOB_spawn
+                    energy = 3000
+                    metal = 1500
+                    rare_materials = 750
+                }
+                and = {
+                    date = 1942.1.1
+                    has_country_flag = OOB_production
+                }
+                and = {
+                    date = 1942.4.1
+                    ai = yes
+                }
+            }
+		}
+		effect = {
+			country_event = 33909
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+
+
+
+	Hiryu_decision = {
+		potential = {
+			tag = JAP
+			year = 1936
+			not = {
+				has_country_flag = Hiryu_ship
+				has_country_flag = Hiryu_no
+			}
+			ai = no
+		}
+		allow = {
+			date = 1936.7.8
+		}
+		effect = {
+			country_event = 400137
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	Hiryu_launch_decision = {
+		potential = {
+			tag = JAP
+			year = 1936
+			has_country_flag = Hiryu_ship
+			not = {
+				has_country_flag = Hiryulaunch
+			}
+			ai = no
+		}
+		allow = {
+			or = {
+				and = {
+					ai = no
+					brigade_exist = "Hiryu (CV)"
+				}
+				ai = yes
+			}
+		}
+		effect = {
+			country_event = 400138
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+}
