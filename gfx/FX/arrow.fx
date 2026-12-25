@@ -2,6 +2,9 @@ texture tex0 < string name = "C:\\Active Projects\\eu3\\game\\gfx\\test\\testred
 
 float4x4 WorldViewProjectionMatrix;
 float CurrentProgress;
+// OpenHOI3 alone sets this one: above nought the filled part of the arrow ends anywhere between two cuts, softly, so that it
+// can flow with the unit. At nought, as in the original, it is filled cut by cut.
+float OpenhoiFill = 0.0;
 
 sampler BaseTexture  =
 sampler_state
@@ -40,6 +43,8 @@ VS_OUTPUT VertexShader_Arrow(const VS_INPUT v )
 	float progress = 1.0;
 	if ( CurrentProgress < v.vProgress.x )
 		progress = 0.0;
+	if ( OpenhoiFill > 0 )
+		progress = ( CurrentProgress - v.vProgress.x ) * OpenhoiFill;
 
 	Out.vProgress  = progress;
 	Out.vTexCoord = v.vTexCoord;
@@ -60,6 +65,8 @@ float4 PixelShader_Arrow( VS_OUTPUT v ) : COLOR
 		Tex.y += 0.5;
 
 	float4 OutColor = tex2D( BaseTexture, Tex );
+	if ( OpenhoiFill > 0 )
+		OutColor = lerp( tex2D( BaseTexture, v.vTexCoord ), tex2D( BaseTexture, v.vTexCoord + float2( 0, 0.5 ) ), saturate( v.vProgress ) );
 //	float4 MrColor = float4(0,0,0,1);
 //	if (Tex.x > 0.5)
 //		MrColor.r = 1.0;
