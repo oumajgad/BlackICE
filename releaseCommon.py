@@ -29,7 +29,7 @@ MOD_PARENT = "tfh/mod"
 # "openhoi3-<x>" is what the engine's engine.txt says; the release it comes
 # from is the tag "v<x>" of ENGINE_REPOSITORY, which is also where its source
 # is - the engine is GPL-3.0, and that link is what shipping it asks of us.
-ENGINE_VERSION = "openhoi3-1.1.1"
+ENGINE_VERSION = "openhoi3-1.1.2"
 ENGINE_REPOSITORY = "https://github.com/Dsafe1/OpenHOI3"
 
 # The engine's rolling build: the release of this tag in ENGINE_REPOSITORY, which
@@ -48,7 +48,7 @@ ENGINE_LATEST_TAG = "latest"
 # Nothing chains: list every earlier version a save still carries over from.
 # Set it when a release is made, and empty it again for the next one where that
 # one changes what a save holds - a renamed event, unit type or technology.
-SAVE_COMPATIBLE = ["16.0.1", "16.0"]
+SAVE_COMPATIBLE = ["16.0.2", "16.0.1", "16.0"]
 
 # The version a test build is stamped with: what the working copy calls itself.
 TEST_VERSION = "GitHub"

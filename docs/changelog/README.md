@@ -6,6 +6,7 @@ What changed in each version of the mod, one file for each version. From 16.0 on
 | Version | Released | In short |
 | --- | --- | --- |
 | [dev](dev.md) | in development | |
+| [16.0.3](16.0.3.md) | 2026-12-25 | Event and decision fixes, infrastructure of the Soviet Union and others, OpenHOI3 1.1.2 |
 | [16.0.2](16.0.2.md) | 2026-12-22 | Infrastructure of 1936 for the British Isles, the USA, Sweden and Mongolia, Soviet factories, OpenHOI3 1.1.1 |
 | [16.0.1](16.0.1.md) | 2026-12-21 | OpenHOI3 engine 1.1.0, OOB Browser commander marks, a memory report |
 | [16.0](16.0.md) | 2026-12-20 | The installer, the in-game Utility, the reworked map |
