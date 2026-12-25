@@ -10,6 +10,10 @@ animation = { name = sheet_out kind = together fade = { as = @motion.go_panel } 
 
 # ---- the statistics --------------------------------------------------------------------------------------------------
 
+# The plates of the two, one each for a theme that has a picture for either.
+style = { name = "ledger_sheet" parent = "dialog_card" }
+style = { name = "warfare_sheet" parent = "dialog_card" }
+
 # A table's head: what it is sorted by has its arrow, any other is lit under the pointer. Its row, a card, the player's own marked; a row
 # that chooses a leader's unit; and their words.
 style = {
@@ -137,7 +141,7 @@ window = {
 	enter = sheet_in  leave = sheet_out
 	omit = { bi_led_veil bg_mainshadow bg_countryskin headline_statistics bg_statistics ledger_overlay header page_number checkbox_autosend textbox_autosend
 		ledger_overview ledger_economy ledger_misc ledger_military no_graph_data graph_background }
-	column = { style = dialog_card  width = fill  height = fill  pad = { 12 @size.sheet_pad @size.sheet_pad @size.sheet_pad }
+	column = { style = ledger_sheet  width = fill  height = fill  pad = { 12 @size.sheet_pad @size.sheet_pad @size.sheet_pad }
 		column = { block = statistics  width = fill  height = fill  gap = 10
 			row = { style = window_head hit = none width = fill  height = 46  gap = 10  align = centre
 				label = { text = "OPENHOI_LED_TITLE" as = @text.page width = fill lines = 1 }
@@ -337,7 +341,7 @@ window = {
 	veil = { covers = screen dark = @number.veil blur = 14 press = "close_button" }
 	enter = sheet_in  leave = sheet_out
 	omit = { bg }
-	column = { style = dialog_card  width = fill  height = fill  pad = { 12 @size.sheet_pad @size.sheet_pad @size.sheet_pad }
+	column = { style = warfare_sheet  width = fill  height = fill  pad = { 12 @size.sheet_pad @size.sheet_pad @size.sheet_pad }
 		column = { block = warfare  width = fill  height = fill  gap = 10
 			row = { style = window_head hit = none width = fill  height = 46  gap = 10  align = centre
 				text = { name = "window_title" draw = face as = @text.page text = "OPENHOI_SWM_TITLE" codes = strip width = fill fit = shrink least = 20 lines = 1 }

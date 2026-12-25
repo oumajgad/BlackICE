@@ -15,6 +15,11 @@ style = {
 # a node paints all that stands in it anew each frame.
 style = { name = "page_waking" }
 animation = { name = lamp_wakes kind = fade layer = waking time = 0 }
+template = {     # in the stack of a page's head, first
+	name = "page_light"
+	free = { width = fill height = fill hit = none
+		rule = { style = page_waking hit = none left = "0 - @size.margin - @size.edge" right = "0 - @size.margin" top = "0 - @size.page_in" height = "screen.bottom - @size.page_top + @size.edge" animate = { on = shown use = lamp_wakes } } }
+}
 
 # A part of a page: a sunk well, its title over a red line.
 style = {
@@ -120,8 +125,7 @@ template = {
 	name = "page_head"
 	params = { headline }
 	stack = { style = page_head hit = none width = fill  height = @size.page_head
-		free = { width = fill height = fill hit = none
-			rule = { style = page_waking hit = none left = "0 - @size.margin - @size.edge" right = "0 - @size.margin" top = "0 - @size.page_in" height = "screen.bottom - @size.page_top + @size.edge" animate = { on = shown use = lamp_wakes } } }
+		use = { template = page_light }
 		text = { name = "$headline$" draw = face as = @text.page width = fill height = fill valign = centre fit = shrink least = 20 lines = 1 when = { density = compact align = centre } }
 		row = { width = fill  height = fill  gap = 12  align = centre  justify = end
 			block = { name = automation
