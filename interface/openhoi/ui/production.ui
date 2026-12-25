@@ -318,7 +318,7 @@ template = {
 				row = { width = fill  height = 30  gap = 10  align = centre
 					button = { name = "theatres_assign_button" style = key_small text = "OPENHOI_PROD_FORCES" width = "46%" height = 30 }
 					text = { name = "auto_deployment_label" draw = face style = lit_words text = "OPENHOI_PROD_DEPLOY" states_of = "auto_deployment_checkbox" width = fill align = right fit = shrink least = 12 lines = 1 tooltip = "OPENHOI_PROD_DEPLOY_TIP" }
-					checkbox = { name = "auto_deployment_checkbox" style = switch width = 40 height = 18 tooltip = "OPENHOI_PROD_DEPLOY_TIP" }
+					checkbox = { name = "auto_deployment_checkbox" style = switch width = 40 height = 18 hit = { grow = 2 } tooltip = "OPENHOI_PROD_DEPLOY_TIP" }
 				}
 			}
 		}
@@ -403,8 +403,8 @@ window = {
 
 # ---- the keys of BlackICE's automatons, set into the page ------------------------------------------------------------
 
-window = { name = "openhoi_blackice_prodsliders_opener" button = { name = "open" style = ai_opener width = fill height = fill } }
-window = { name = "openhoi_blackice_tradeai_opener" button = { name = "open" style = ai_opener width = fill height = fill } }
+window = { name = "openhoi_blackice_prodsliders_opener" sample_width = 130 button = { name = "open" style = ai_opener width = fill height = fill } }
+window = { name = "openhoi_blackice_tradeai_opener" sample_width = 130 button = { name = "open" style = ai_opener width = fill height = fill } }
 
 # ---- the rows --------------------------------------------------------------------------------------------------------
 
@@ -419,14 +419,14 @@ window = {
 			rule = { style = sign_locked width = 11 height = 13 when = { of = "actual_slider" state = disabled } }
 			stack = { height = fill
 				button = { name = "ic_need_button" style = need_key width = fill height = fill tooltip = "OPENHOI_PROD_NEED_TIP" }
-				text = { name = "need" draw = face as = @text.chip spacing = 0 margin = { 0 7 0 9 } states_of = "ic_need_button" height = fill valign = centre lines = 1 codes = strip hit = none }
+				text = { name = "need" sample = "123.45" draw = face as = @text.chip spacing = 0 margin = { 0 7 0 9 } states_of = "ic_need_button" height = fill valign = centre lines = 1 codes = strip hit = none }
 			}
 		}
 		row = { width = fill  gap = 10  align = centre
 			scrollbar = { name = "actual_slider" tooltip = "OPENHOI_PROD_LEND_SLIDER" style = slider_track fill = slider_fill thick = 7 inset = 3 width = fill height = 20
 				less = { style = slider_less width = 16 } more = { style = slider_more width = 16 } thumb = { style = slider_thumb width = 11 } mark = { style = slider_mark width = 2 } }
 			row = { style = sunk  width = @size.prod_value  height = 24  pad = { 0 6 }  align = centre
-				text = { name = "value" draw = face as = @text.tile width = fill align = right codes = theme fit = shrink least = 13 lines = 1 } }
+				text = { name = "value" sample = "123.45" draw = face as = @text.tile width = fill align = right codes = theme fit = shrink least = 13 lines = 1 } }
 		}
 	}
 }
@@ -434,7 +434,7 @@ window = {
 template = {
 	name = "line_step"
 	params = { button sign way tip }
-	button = { name = "$button$" style = $way$ layers = { sign = { file = "gfx/openhoi/signs/$sign$.png" } } tooltip = "$tip$" width = @size.build_key height = "@size.build_key + 2" }
+	button = { name = "$button$" style = $way$ layers = { sign = { file = "gfx/openhoi/signs/$sign$.png" } } tooltip = "$tip$" width = @size.build_key height = "@size.build_key + 2" hit = { grow = 1 } }
 }
 
 window = {
@@ -457,8 +457,8 @@ window = {
 					when = { not = { of = "series_info" state = empty } shown = yes }
 					when = { shows = "original_country" shown = yes }
 					icon = { name = "original_country" as = flag width = 21 height = 14 }
-					text = { name = "series_info" draw = face as = @text.small_figure colour = @colour.warn lines = 1 }
-					text = { name = "unit_target" draw = face as = @text.small colour = @colour.caption width = fill fit = ellipsis lines = 1 }
+					text = { name = "series_info" sample = "+12" draw = face as = @text.small_figure colour = @colour.warn lines = 1 }
+					text = { name = "unit_target" sample = "Heeresgruppe Nord" draw = face as = @text.small colour = @colour.caption width = fill fit = ellipsis lines = 1 }
 				}
 			}
 			column = { width = @size.build_date  gap = 3  hit = none  when = { shows = "production_queue_red" tooltip = "OPENHOI_PROD_NO_DAY" }
@@ -544,6 +544,7 @@ window = {
 # A good of a route and how much of it a day: the game puts its picture there, the figure stands beside.
 window = {
 	name = "production_trade_goods"
+	sample_width = 78
 	width = @size.trade_col
 	height = 18
 	free = { width = fill  height = fill  hit = none
@@ -590,7 +591,7 @@ window = {
 		stack = { width = 36  height = 24  align = centre  valign = centre
 			icon = { name = "counter_type" draw = own fit = none width = 34 height = 24 margin = { 8.5 0 0 0 } } }
 		text = { name = "name" draw = face as = @text.row width = fill codes = strip fit = shrink least = 13 lines = 1 }
-		text = { name = "count" draw = face as = @text.tile width = 60 align = right lines = 1 }
+		text = { name = "count" sample = "12" draw = face as = @text.tile width = 60 align = right lines = 1 }
 	}
 }
 

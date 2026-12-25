@@ -157,9 +157,10 @@ style = { name = "handle_words" text = { as = @text.clock align = left } hover =
 template = {
 	name = "stock"
 	params = { sign figure room }
+	defaults = { like = "" }
 	row = { gap = @size.stock_gap align = centre height = 24
 		icon = { name = "$sign$" draw = own fit = contain width = @size.stock_sign height = @size.stock_sign }
-		text = { name = "$figure$" style = stock_figure width = $room$ height = 22 }
+		text = { name = "$figure$" sample = "$like$" style = stock_figure width = $room$ height = 22 }
 	}
 }
 
@@ -167,9 +168,10 @@ template = {
 template = {
 	name = "stocks"
 	params = { sign_1 figure_1 sign_2 figure_2 room }
+	defaults = { like = "" }
 	column = { style = hud_well height = fill pad = { 1 3 0 7 } gap = 2
-		use = { template = stock sign = "$sign_1$" figure = "$figure_1$" room = $room$ }
-		use = { template = stock sign = "$sign_2$" figure = "$figure_2$" room = $room$ }
+		use = { template = stock sign = "$sign_1$" figure = "$figure_1$" room = $room$ like = "$like$" }
+		use = { template = stock sign = "$sign_2$" figure = "$figure_2$" room = $room$ like = "$like$" }
 	}
 }
 
@@ -246,7 +248,7 @@ window = {
 				use = { template = stocks sign_1 = icon_supplies_small figure_1 = supplies_number sign_2 = icon_fuel_small figure_2 = fuel_number room = @size.stock_w }
 				spacer = { width = @size.stock_seam }
 				use = { template = stocks sign_1 = icon_manpower figure_1 = manpower_number sign_2 = icon_leadership figure_2 = leadership_number room = @size.stock_w }
-				use = { template = stocks sign_1 = icon_diplomacy figure_1 = diplomacy_number sign_2 = icon_espionage figure_2 = espionage_number room = 40 }
+				use = { template = stocks sign_1 = icon_diplomacy figure_1 = diplomacy_number sign_2 = icon_espionage figure_2 = espionage_number like = "99+" room = 40 }
 				spacer = { width = @size.stock_seam }
 				use = { template = stocks sign_1 = icon_dissent figure_1 = dissent_number sign_2 = icon_national_unity figure_2 = national_unity_number room = 46 }
 			}
@@ -320,18 +322,20 @@ style = { name = "stock_figure_dense" parent = "stock_figure" text = { size = 15
 template = {
 	name = "dense_stock"
 	params = { sign figure room }
+	defaults = { like = "" }
 	row = { gap = "clamp((screen.width - 1365) * 0.004 + 3, 3, 5)" align = centre height = 21
 		icon = { name = "$sign$" draw = own fit = contain width = "clamp((screen.width - 1365) * 0.004 + 19, 19, 21)" height = "clamp((screen.width - 1365) * 0.004 + 19, 19, 21)" }
-		text = { name = "$figure$" style = stock_figure_dense width = $room$ height = 21 }
+		text = { name = "$figure$" sample = "$like$" style = stock_figure_dense width = $room$ height = 21 }
 	}
 }
 
 template = {
 	name = "dense_stocks"
 	params = { sign_1 figure_1 sign_2 figure_2 room }
+	defaults = { like = "" }
 	column = { style = hud_well height = fill pad = { 2 3 0 6 } gap = 1
-		use = { template = dense_stock sign = "$sign_1$" figure = "$figure_1$" room = $room$ }
-		use = { template = dense_stock sign = "$sign_2$" figure = "$figure_2$" room = $room$ }
+		use = { template = dense_stock sign = "$sign_1$" figure = "$figure_1$" room = $room$ like = "$like$" }
+		use = { template = dense_stock sign = "$sign_2$" figure = "$figure_2$" room = $room$ like = "$like$" }
 	}
 }
 
@@ -427,7 +431,7 @@ patch = {
 				use = { template = dense_stocks sign_1 = icon_supplies_small figure_1 = supplies_number sign_2 = icon_fuel_small figure_2 = fuel_number room = "clamp((screen.width - 1365) * 0.017 + 47, 47, 56)" }
 				use = { template = dense_seam }
 				use = { template = dense_stocks sign_1 = icon_manpower figure_1 = manpower_number sign_2 = icon_leadership figure_2 = leadership_number room = "clamp((screen.width - 1365) * 0.017 + 47, 47, 56)" }
-				use = { template = dense_stocks sign_1 = icon_diplomacy figure_1 = diplomacy_number sign_2 = icon_espionage figure_2 = espionage_number room = "clamp((screen.width - 1365) * 0.01 + 28, 28, 34)" }
+				use = { template = dense_stocks sign_1 = icon_diplomacy figure_1 = diplomacy_number sign_2 = icon_espionage figure_2 = espionage_number like = "99+" room = "clamp((screen.width - 1365) * 0.01 + 28, 28, 34)" }
 				use = { template = dense_seam }
 				use = { template = dense_stocks sign_1 = icon_dissent figure_1 = dissent_number sign_2 = icon_national_unity figure_2 = national_unity_number room = "clamp((screen.width - 1365) * 0.01 + 40, 40, 46)" }
 				# The alerts' row, where it is wide enough for all there are (alerticon_window). A canvas of 1365 has not a unit over: a margin
@@ -464,7 +468,7 @@ patch = {
 		}
 	}
 	replace = { block = offers
-		spacer = { name = "alerts_under" left = 8 top = 95 width = "screen.width - 60" height = 40 }
+		spacer = { name = "alerts_under" over = yes left = 8 top = 95 width = "screen.width - 60" height = 40 }
 	}
 }
 
@@ -792,7 +796,7 @@ window = {
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
 		row = { width = fill height = fill pad = { 0 6 0 28 } gap = 9 align = centre hit = none
-			text = { name = "occupied" draw = face style = outliner_figure width = 62 hit = none }
+			text = { name = "occupied" sample = "12.5%" draw = face style = outliner_figure width = 62 hit = none }
 			text = { name = "entry_text" draw = face style = outliner_words states_of = "outliner_standard" width = fill hit = none }
 			icon = { name = "siege" draw = own fit = contain width = 14 height = 14 }
 		}
@@ -806,7 +810,7 @@ window = {
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
 		row = { width = fill height = fill pad = { 0 6 0 28 } gap = 9 align = centre hit = none
-			text = { name = "info_text" draw = face style = outliner_figure width = 62 hit = none }
+			text = { name = "info_text" sample = "100.0%" draw = face style = outliner_figure width = 62 hit = none }
 			text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
 		}
 	}
@@ -819,7 +823,7 @@ window = {
 	stack = { width = fill height = fill
 		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
 		row = { width = fill height = fill pad = { 0 6 0 28 } gap = 9 align = centre hit = none
-			text = { name = "info_text" draw = face style = outliner_figure width = 62 hit = none }
+			text = { name = "info_text" sample = "100.0%" draw = face style = outliner_figure width = 62 hit = none }
 			text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
 		}
 	}
@@ -850,7 +854,7 @@ window = {
 	name = "outliner_top_unit_entry"
 	row = { width = "338 - fact.level * 10" height = 23 pad = { 0 6 0 7 } gap = 0 align = centre
 		button = { name = "expand_button" style = unfold width = 13 height = 13 hit = { grow = 4 } }
-		text = { name = "info_text" draw = face style = outliner_figure width = 62 margin = { 0 9 0 8 } hit = none }
+		text = { name = "info_text" sample = "100.0%" draw = face style = outliner_figure width = 62 margin = { 0 9 0 8 } hit = none }
 		text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
 		icon = { name = "movment" draw = own fit = contain width = 14 height = 12 }
 	}

@@ -449,13 +449,13 @@ template = {
 	row = { width = fill  height = fill  gap = "min(12, @size.gap)"  align = centre
 		column = { width = fill  gap = 4  clip = yes
 			row = { width = fill  height = 22  gap = 6  align = centre
-				text = { name = "title" draw = face style = lit_words states_of = "actual_slider" width = fill fit = shrink least = 12 lines = 1 }
+				text = { name = "title" sample = "Espionage" draw = face style = lit_words states_of = "actual_slider" width = fill fit = shrink least = 12 lines = 1 }
 				rule = { style = sign_locked width = 11 height = 13 when = { of = "actual_slider" state = disabled } }
 				stack = { width = @size.need_w  height = fill
 					when = { of = "need" state = empty shown = no }
 					button = { name = "ic_need_button" style = need_key tooltip = "[element:need.plain]. [loc:OPENHOI_TECH_NEED_TIP]" width = fill height = fill }
 					row = { width = fill  height = fill  pad = { 0 6 0 9 }  align = centre  hit = none
-						text = { name = "need" draw = face as = @text.chip states_of = "ic_need_button" width = fill align = left fit = shrink least = 12 lines = 1 codes = strip hit = none
+						text = { name = "need" sample = "12.34" draw = face as = @text.chip states_of = "ic_need_button" width = fill align = left fit = shrink least = 12 lines = 1 codes = strip hit = none
 							# In compact the key alone, how much in its tooltip.
 							when = { density = compact text = "OPENHOI_TECH_NEED" align = centre } } }
 				}
@@ -464,7 +464,7 @@ template = {
 				less = { style = slider_less width = 14 } more = { style = slider_more width = 14 } thumb = { style = slider_thumb width = 10 } mark = { style = slider_mark width = 2 } }
 		}
 		row = { style = sunk  width = @size.share_value  height = "@size.share_slider - 18"  pad = { 0 6 }  align = centre
-			text = { name = "value" draw = face as = @text.tile width = fill align = right codes = theme fit = shrink least = 13 lines = 1 } }
+			text = { name = "value" sample = "12.34" draw = face as = @text.tile width = fill align = right codes = theme fit = shrink least = 13 lines = 1 } }
 	}
 }
 
@@ -951,7 +951,7 @@ window = {
 			row = { width = fill  height = 20  gap = 10  align = centre
 				icon = { name = "tech_skill_indicator" as = meter form = blocks count = 20 gap = 2 width = fill height = 7
 					value = "[element:tech_skill_indicator.frame|range:1:21]" colours = { @colour.tech_queue @colour.shade_lip } }
-				text = { name = "skill" draw = face as = @text.tile colour = @colour.white width = 40 align = right codes = theme lines = 1 }
+				text = { name = "skill" sample = "12.5" draw = face as = @text.tile colour = @colour.white least_width = 40 align = right codes = theme lines = 1 }
 			}
 		}
 	}
@@ -1113,7 +1113,7 @@ window = {
 				use = { template = queue_step button = "tech_prio_up" sign = "one_up" }
 				use = { template = queue_step button = "tech_prio_down" sign = "one_down" }
 				use = { template = queue_step button = "tech_prio_maxdown" sign = "to_bottom" }
-				button = { name = "cancel" style = queue_cancel width = 24 height = @size.queue_key margin = { 0 0 0 6 } }
+				button = { name = "cancel" style = queue_cancel width = 24 height = @size.queue_key hit = { grow = 2 } margin = { 0 0 0 6 } }
 			}
 		}
 	}

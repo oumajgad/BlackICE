@@ -324,7 +324,7 @@ window = {
 		# it, and the key must still be under a pointer held against it.
 		free = { width = fill  height = 284
 			button = { name = "oob_button" style = oob_tab left = -120 top = 60 width = "@size.un_tab + 116" height = 220 tooltip = "OPENHOI_UP_OOB_TIP" }
-			column = { left = 0 top = 60 width = "@size.un_tab - 4" height = 220 pad = { 12 0 } align = centre hit = none
+			column = { over = yes left = 0 top = 60 width = "@size.un_tab - 4" height = 220 pad = { 12 0 } align = centre hit = none
 				rule = { style = oob_way states_of = "oob_button" width = 16 height = 14 hit = none when = { fact = { browser = yes } style = oob_way_back } }
 				label = { text = "[loc:OPENHOI_UP_OOB|letters]" style = oob_letters states_of = "oob_button" width = fill margin = { 8 0 0 0 } hit = none }
 				spacer = { }
@@ -439,32 +439,32 @@ window = {
 			button = { name = "leader_button" style = leader_key text = "OPENHOI_UP_LEADER" off_tooltip = "OPENHOI_UP_LEADER_OFF" width = fill height = fill over = yes }
 		}
 		# A field's words begin a margin in, by its file.
-		edit = { name = "unitname" style = typed draw = both left = "@size.un_photo_w + 7" top = 5 width = "100% - (@size.un_photo_w + 7) - 44" height = 28
+		edit = { name = "unitname" style = typed draw = both over = yes left = "@size.un_photo_w + 7" top = 5 width = "100% - (@size.un_photo_w + 7) - 44" height = 28
 			when = { fact = { row = yes } left = "@size.un_count_w + 1" top = 1 width = "100% - (@size.un_count_w + 1) - 104" height = 24 } }
 		button = { name = "remove_unit_from_selection_button" style = key_close left = "100% - 40" top = 6 width = 32 height = "@size.un_kind_top - 4"
 			when = { fact = { row = yes } left = "100% - 38" top = "(@size.un_row - @size.row_gap - 30) / 2" width = 30 } }
-		button = { name = "only_unit_from_selection_button" style = key_small text = "OPENHOI_UP_SELECT" left = "100% - 98" top = "(@size.un_row - @size.row_gap - 30) / 2" width = 56 height = 30 }
+		button = { name = "only_unit_from_selection_button" over = yes style = key_small text = "OPENHOI_UP_SELECT" left = "100% - 98" top = "(@size.un_row - @size.row_gap - 30) / 2" width = 56 height = 30 }
 		# Who leads it, his name over the whole breadth beside the counter, which says what kind of unit it is; under him what it does at the
 		# moment in a word beside its sign, and its men.
-		row = { left = "@size.un_photo_w + 24" top = @size.un_leader_top width = "100% - (@size.un_photo_w + 24) - @size.un_mark_w - @size.un_men_w - 24" height = 20 gap = 3 align = centre
+		row = { over = yes left = "@size.un_photo_w + 24" top = @size.un_leader_top width = "100% - (@size.un_photo_w + 24) - @size.un_mark_w - @size.un_men_w - 24" height = 20 gap = 3 align = centre
 			when = { fact = { row = yes } shown = no } when = { of = "unit_activity" frame = 1 shown = no }
 			icon = { name = "unit_activity" draw = own fit = contain width = 20 height = 18 }
 			label = { text = "[loc:OPENHOI_UP_DOES_[element:unit_activity.frame]]" as = @text.kicker colour = @colour.white width = fill fit = shrink least = 12 lines = 1 }
 		}
-		row = { left = "@size.un_photo_w + 24" top = "@size.un_kind_top - 2" width = "100% - (@size.un_photo_w + 24) - @size.un_mark_w - 44" height = 22  gap = 5  align = centre  when = { fact = { row = yes } shown = no }
+		row = { over = yes left = "@size.un_photo_w + 24" top = "@size.un_kind_top - 2" width = "100% - (@size.un_photo_w + 24) - @size.un_mark_w - 44" height = 22  gap = 5  align = centre  when = { fact = { row = yes } shown = no }
 			stack = { width = 22  height = 22  when = { fact = { leader = no } shown = no }
 				icon = { name = "leader_types" style = leader_sign width = fill height = fill }
 				rule = { style = nothing_drawn width = fill height = fill tooltip = "OPENHOI_UP_LEADER_SIGN_TIP" }
 			}
 			text = { name = "unitleader" draw = face as = @text.nation codes = theme width = fill fit = shrink least = 13 lines = 1 when = { fact = { leader = no } text = "OPENHOI_UP_NO_LEADER" colour = @colour.dim } }
 		}
-		icon = { name = "exp_force" draw = own fit = contain left = "100% - @size.un_mark_w - 44" top = @size.un_mark_top width = 24 height = 30 when = { fact = { row = yes } shown = no } }
-		stack = { left = "100% - @size.un_mark_w - 10" top = @size.un_mark_top width = @size.un_mark_w height = @size.un_mark_h  use = { template = marked_counter }
+		icon = { name = "exp_force" draw = own fit = contain over = yes left = "100% - @size.un_mark_w - 44" top = @size.un_mark_top width = 24 height = 30 when = { fact = { row = yes } shown = no } }
+		stack = { over = yes left = "100% - @size.un_mark_w - 10" top = @size.un_mark_top width = @size.un_mark_w height = @size.un_mark_h  use = { template = marked_counter }
 			when = { fact = { row = yes } left = 9 top = 2 width = @size.un_count_w height = "@size.un_row - @size.row_gap - 5" } }
-		text = { name = "unitstrength" draw = face as = @text.figure left = "100% - @size.un_mark_w - 18 - @size.un_men_w" top = "@size.un_leader_top - 6" width = @size.un_men_w height = 26 align = right valign = centre codes = theme fit = shrink least = 14 lines = 1
+		text = { name = "unitstrength" sample = "123,456" over = yes draw = face as = @text.figure left = "100% - @size.un_mark_w - 18 - @size.un_men_w" top = "@size.un_leader_top - 6" width = @size.un_men_w height = 26 align = right valign = centre codes = theme fit = shrink least = 14 lines = 1
 			when = { density = compact top = "@size.un_leader_top + 1" height = 20 size = 20 }     # clear of the leader's name, which runs over it
 			when = { fact = { row = yes } left = "@size.un_count_w + 18" top = 24 width = 64 height = 18 size = 15 align = left } }
-		row = { left = "@size.un_photo_w + 24" top = "@size.un_photo_h - 20" width = "100% - (@size.un_photo_w + 24) - 10" height = 28  gap = 14
+		row = { over = yes left = "@size.un_photo_w + 24" top = "@size.un_photo_h - 20" width = "100% - (@size.un_photo_w + 24) - 10" height = 28  gap = 14
 			when = { fact = { row = yes } left = "@size.un_count_w + 86" top = 30 width = "100% - (@size.un_count_w + 86) - 112" height = 8 gap = 8 }
 			column = { width = fill  height = fill  gap = 2
 				row = { width = fill  gap = 4  align = centre  when = { fact = { row = yes } shown = no }  use = { template = bar_words bar = "str_bar" word = "OPENHOI_UP_STRENGTH" } }
@@ -744,14 +744,14 @@ window = {
 					row = { width = fill  height = 20  gap = 6  align = centre
 						text = { name = "subunit_level" draw = face as = @text.small_figure colour = @colour.warn codes = strip lines = 1 }
 						# It gives way before a figure does.
-						column = { width = fill  clip = yes  text = { name = "subunit_type" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 when = { density = small fit = shrink least = 11 } } }
+						column = { width = fill  clip = yes  text = { name = "subunit_type" sample = "Infantry" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 when = { density = small fit = shrink least = 11 } } }
 						icon = { name = "unit_experience" draw = own fit = contain width = 38 height = 15 when = { density = small width = 18 } when = { of = "unit_experience" frame = 1 shown = no } }
 						row = { gap = 3  align = centre  when = { not = { shows = "unit_cw_strip" } shown = no }
 							icon = { name = "unit_cw_strip" style = width_sign draw = face width = 18 height = 11 }
 							label = { text = "[fact.width]" as = @text.small_figure lines = 1 hit = none }
 						}
 						stack = { width = 56  when = { density = small width = 50 } when = { fact = { ship = yes } width = 44 tooltip = "OPENHOI_UP_SHIP_STRENGTH_TIP" }
-							text = { name = "subunit_amount" draw = face as = @text.small_figure size = 16 leading = 19 colour = @colour.white codes = theme width = fill align = right fit = shrink least = 13 lines = 1 }
+							text = { name = "subunit_amount" sample = "3,000" draw = face as = @text.small_figure size = 16 leading = 19 colour = @colour.white codes = theme width = fill align = right fit = shrink least = 13 lines = 1 }
 						}
 						# A ship is hardly ever given a better type: its own has the room.
 						spacer = { width = 28 height = 1 when = { fact = { ship = yes } not = { shows = "upgrade_button" } shown = no } }
@@ -815,7 +815,7 @@ window = {
 	use = { template = row_under look = unit_row_kind
 		pride = { icon = { name = "unit_pride_star" draw = own fit = contain width = 14 height = 14 over = yes } }
 		named = { text = { name = "name" draw = face text = "[fact.unit]" style = row_name states_of = "select" size = 17 leading = 22 colour = @colour.white codes = strip width = fill fit = ellipsis lines = 1 } }
-		men = { text = { name = "str" draw = face as = @text.small_figure size = 16 colour = @colour.white codes = strip lines = 1 } }
+		men = { text = { name = "str" sample = "12,345" draw = face as = @text.small_figure size = 16 colour = @colour.white codes = strip lines = 1 } }
 		who = { label = { text = "[fact.leader]" as = @text.small colour = @colour.caption fit = ellipsis lines = 1 hit = none when = { fact = { leader = none } text = "OPENHOI_UP_NO_LEADER" colour = @colour.dim } } }
 	}
 }
@@ -986,7 +986,7 @@ template = {
 			text = { name = "subunit_name" draw = face as = @text.nation colour = @colour.white codes = strip width = fill leading = 18 fit = wrap lines = 2 }
 			row = { width = fill  gap = 7  align = centre
 				text = { name = "subunit_level" draw = face as = @text.small_figure colour = @colour.warn codes = strip lines = 1 }
-				text = { name = "subunit_type" draw = face as = @text.small codes = strip width = fill fit = shrink least = 12 lines = 1 }
+				text = { name = "subunit_type" sample = "Infantry" draw = face as = @text.small codes = strip width = fill fit = shrink least = 12 lines = 1 }
 			}
 		}
 		text = { name = "subunit_strength" draw = face as = @text.small_figure size = 16 colour = @colour.white codes = strip lines = 1 }
