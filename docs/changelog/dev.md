@@ -37,3 +37,4 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, weather also swings every few weeks: a hard cold snap or a wet spell can come in a mild year.
 - On OpenHOI3, the dry seasons of Australia and India rain far less often, month by month.
 - On OpenHOI3, western Europe's years differ more from one another, and the tropics' less, as they really did.
+- On OpenHOI3, temperatures match the real daily highs and lows of 1936-1950 weather stations: North Africa's winters are warmer, and afternoons everywhere no longer fall short.
