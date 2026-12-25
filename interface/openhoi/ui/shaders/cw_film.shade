@@ -1,8 +1,12 @@
 shade 1
 // Cold War: the great sheet itself - dark clear glass, with the finest grain in it so that its darks do not fall into steps.
 blend mix;
+param float lip = 0.0 : 0..8;                // the iron's it stands for; a film has none
+param float foot = 0.0 : 0..1;
+param float falloff = 0.0 : 0..400;
+param color hairline = #00000000;
 
 vec4 surface() {
 	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
-	return vec4(base.rgb * (1.0 + 0.10 * grain), base.a);
+	return vec4(base.rgb * (1.0 + 0.10 * grain), base.a + 0.0 * (lip + foot + falloff + hairline.a));
 }

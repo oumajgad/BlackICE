@@ -38,6 +38,9 @@ animation = {
 # What lies under a card, and what it does as the card comes, for a theme: here nothing (a node with nothing in it, as a page's page_waking).
 style = { name = "card_shade" }
 animation = { name = card_lands kind = fade layer = air time = 0 }
+# And what lies over it, for a theme whose cards come up out of the dark: here nothing.
+style = { name = "card_veil" }
+animation = { name = card_lit kind = fade layer = dark time = 0 }
 
 # Opened out of the strip it was as it comes to the top; sunk and darkened before it goes to the back.
 animation = { name = card_raised kind = reveal from = strip as = @motion.come_slow colour = @colour.event_fog }
@@ -311,6 +314,7 @@ window = {
 			use = { template = event_options at = "event_option_offset" }
 		}
 		rule = { style = event_light height = 140 }
+		rule = { style = card_veil width = fill height = fill hit = none animate = { on = shown use = card_lit } }
 	}
 }
 
@@ -342,6 +346,7 @@ window = {
 			use = { template = event_options at = "event_province_option_offset" }
 		}
 		rule = { style = event_light height = 140 }
+		rule = { style = card_veil width = fill height = fill hit = none animate = { on = shown use = card_lit } }
 	}
 }
 
@@ -409,6 +414,7 @@ window = {
 			use = { template = message_keys }
 		}
 		rule = { style = event_light height = 140 }
+		rule = { style = card_veil width = fill height = fill hit = none animate = { on = shown use = card_lit } }
 	}
 }
 
@@ -442,6 +448,7 @@ window = {
 			use = { template = message_keys }
 		}
 		rule = { style = event_light height = 140 }
+		rule = { style = card_veil width = fill height = fill hit = none animate = { on = shown use = card_lit } }
 	}
 }
 
@@ -521,6 +528,7 @@ window = {
 			}
 		}
 		rule = { style = event_light height = 140 }
+		rule = { style = card_veil width = fill height = fill hit = none animate = { on = shown use = card_lit } }
 	}
 }
 
