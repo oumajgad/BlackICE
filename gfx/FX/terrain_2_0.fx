@@ -1186,6 +1186,20 @@ float3 OpenhoiPlainOn( float3 colour, float2 world, float4 field, float px )
 }
 #endif
 
+#ifdef OPENHOI3_MAP_COLOURS
+// A map mode's colours printed (OpenhoiPrint): the ground bare paper, a province the mode has a colour for in a flat ink of it,
+// one it has only a grey for left paper, a little darker the darker the grey.
+float3 OpenhoiPrintedMode( float3 colour, float3 ground )
+{
+	float tone = saturate( ( dot( ground, GREYIFY ) - OpenhoiPrintLow ) / ( OpenhoiPrintHigh - OpenhoiPrintLow ) );
+	float3 paper = lerp( OpenhoiPrintMiddle, OpenhoiPrintLight, smoothstep( 0.15, 0.55, tone ) );
+	float high = max( colour.r, max( colour.g, colour.b ) );
+	float inked = smoothstep( 0.05, 0.20, high - min( colour.r, min( colour.g, colour.b ) ) );
+	float3 ink = lerp( lerp( colour, dot( colour, GREYIFY ), 0.18 ), OpenhoiPrintLight, 0.22 ) * lerp( 0.86, 1.0, smoothstep( 0.15, 0.55, tone ) );
+	return lerp( paper * lerp( 0.78, 1.0, saturate( high * 1.8 ) ), ink, inked * 0.92 );
+}
+#endif
+
 // Shader that seems to be used for the Political map mode, and maybe others -Marnemnan
 
 float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
@@ -1239,6 +1253,10 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	clip( Field.w - 0.0 );
 	float Edge = OpenhoiEdgeDistance( Field );
 	float4 Own = Color;
+	if ( OpenhoiPrint > 0.0 )
+	{
+		Own.rgb = lerp( Own.rgb, OpenhoiPrintedMode( lerp( Color1, Color2, OpenhoiStripe( World ) ).rgb + 0.7, TerrainOwn.rgb ), OpenhoiPrint );
+	}
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vTexCoord1, TerrainOwn.rgb, Px ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
@@ -1455,6 +1473,10 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	clip( Field.w - 0.0 );
 	float Edge = OpenhoiEdgeDistance( Field );
 	float4 Own = Color;
+	if ( OpenhoiPrint > 0.0 )
+	{
+		Own.rgb = lerp( Own.rgb, OpenhoiPrintedMode( lerp( Color1, Color2, OpenhoiStripe( World ) ).rgb, BeachOwn.rgb ), OpenhoiPrint );
+	}
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vColorTexCoord, BeachOwn.rgb, Px ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
