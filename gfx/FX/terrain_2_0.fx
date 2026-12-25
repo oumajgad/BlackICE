@@ -844,7 +844,7 @@ float3 OpenhoiFront( float3 colour, float2 world, float edge, float px )
 		// a line drawn along the border itself, its light falling off within a few pixels
 		float there = ( 1.0 - smoothstep( 1.6, 4.0, d ) ) * OpenhoiBoardFront;
 		float wide = max( 1.5 * px, 0.20 );
-		colour += float3( OpenhoiFrontColour ) * exp( -edge / max( 4.0 * px, 0.45 ) ) * 0.34 * there;
+		colour += float3( OpenhoiFrontColour ) * exp( -edge / max( 3.0 * px, 0.40 ) ) * 0.26 * there;
 		return lerp( colour, float3( OpenhoiFrontColour ), ( 1.0 - smoothstep( wide - 0.5 * px, wide + 0.5 * px, edge ) ) * there );
 	}
 	float w = max( 4 * px, 0.9 );

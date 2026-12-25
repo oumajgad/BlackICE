@@ -119,13 +119,13 @@ theme = {
 			edge = { colour = "#CFF5E02E" }
 		}
 		# Who stands behind it, by the page (its headline, which stays the page's own while it goes): one man, his head where that page leaves room - `man` on a narrow screen, `far` on a wide one, whose parts stand apart. Wax only where there is a war to plot.
-		when = { screen_narrower = 2300 behind = { high = 760 } }
-		when = { shows = "headline_theatres" behind = { man_x = 0.166 man_y = 0.828 far_x = 0.677 far_y = 0.748 high = 1000 turned = 1 plotted = 0.26 } }
-		when = { shows = "headline_tech" behind = { file = "gfx/openhoi/cold_war/man_reaches.jpg" man_x = 0.380 man_y = 0.985 far_x = 0.396 far_y = 0.985 high = 540 rings = 0 } }
-		when = { shows = "headline_politics" behind = { file = "gfx/openhoi/cold_war/man_reaches.jpg" man_x = 0.615 man_y = 0.947 far_x = 0.703 far_y = 0.597 high = 900 rings = 0 } }
-		when = { shows = "headline_politics" screen_narrower = 2300 behind = { file = "gfx/openhoi/cold_war/man_writes.jpg" man_x = 0.417 man_y = 1.064 far_x = 0.295 far_y = 1.064 high = 600 } }
-		when = { shows = "headline_diplo" behind = { file = "gfx/openhoi/cold_war/man_reaches.jpg" man_x = 0.813 man_y = 0.747 far_x = 0.845 far_y = 0.747 high = 900 rings = 0.3 } }
-		when = { shows = "headline_espionage" behind = { man_x = 0.944 man_y = 1.059 far_x = 0.938 far_y = 1.059 high = 600 turned = 1 rings = 0.3 } }
+		when = { screen_narrower = 2300 behind = { high = 760 amount = 0.62 } }
+		when = { shows = "headline_theatres" behind = { amount = 0.8 man_x = 0.166 man_y = 0.828 far_x = 0.677 far_y = 0.748 high = 1000 turned = 1 plotted = 0.26 } }
+		when = { shows = "headline_tech" behind = { amount = 0.62 man_x = 0.414 man_y = 1.059 far_x = 0.421 far_y = 1.059 high = 600 turned = 1 rings = 0 } }
+		when = { shows = "headline_politics" behind = { file = "gfx/openhoi/cold_war/man_reaches.jpg" amount = 0.8 man_x = 0.615 man_y = 0.947 far_x = 0.703 far_y = 0.597 high = 900 rings = 0 } }
+		when = { shows = "headline_politics" screen_narrower = 2300 behind = { file = "gfx/openhoi/cold_war/man_writes.jpg" amount = 0.62 man_x = 0.417 man_y = 1.064 far_x = 0.295 far_y = 1.064 high = 600 } }
+		when = { shows = "headline_diplo" behind = { file = "gfx/openhoi/cold_war/man_reaches.jpg" amount = 0.62 man_x = 0.813 man_y = 0.747 far_x = 0.845 far_y = 0.747 high = 900 rings = 0.3 } }
+		when = { shows = "headline_espionage" behind = { amount = 0.62 man_x = 0.944 man_y = 1.059 far_x = 0.938 far_y = 1.059 high = 600 turned = 1 rings = 0.3 } }
 	}
 	# A page does not fall: it is there at once, dark, the lamps in its panes come on, and then a beam goes round behind it, once (cw_behind.shade, cw_pane.shade, by `woken_for`). When another
 	# page takes its place the first stays until the second is there.
@@ -230,8 +230,16 @@ theme = {
 		when = { shows = "event_images" body = { amount = 1.35 y = 105 wide = 250 high = 60 reach = 285 } }
 		when = { shows = "event_images" density = compact body = { amount = 1.5 x = 109 y = 150 wide = 80 high = 100 reach = 210 } }
 	}
-	# The room goes dark by one even step as the projector comes on, all of it but the card; for a report, which has no photograph, only a little.
-	style = { name = "card_shade" parent = "card_shade" layers = { room = { kind = shadow blur = 1 spread = 4000 colour = "#0106084D" } } when = { shows = "event_images" room = { colour = "#01060899" } } }
+	# As an event comes on the room goes dark by one even step, all of the screen but the card, and is light again as it is answered, before the card is shut: shut with it, the dark was a
+	# band across the map. A report, of which there are many, only darkens the map about itself.
+	style = {
+		name = "card_shade"
+		parent = "card_shade"
+		layers = { room = { kind = shadow blur = 260 spread = 40 colour = "#01060899" } }
+		when = { shows = "Description" room = { blur = 1 spread = 4000 } }
+		when = { fact = { answered = yes } room = { colour = "#01060800" } }
+		transition = { time = 0.12 ease = out_quad }
+	}
 	style = { name = "event_strip" parent = "event_strip" layers = { body = { material = cw_pane amount = 0.5 across = 0.4 } top = { kind = none } shine = { kind = none } } hover = { body = { amount = 1 } } }
 	style = { name = "event_photo" parent = "event_photo" layers = { mount = { kind = shadow blur = 34 spread = 2 colour = "#C9F2DC40" } photo = { material = cw_thrown } } }
 	style = { name = "photo_foot" parent = "photo_foot" layers = { body = { kind = none } } }
