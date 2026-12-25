@@ -3,7 +3,7 @@
 # name, and the start's major nations over the foot. On the left slab the starts and the saved games, the players and the chat; on
 # the right the chosen nation, its flag waving, the options, the game's rules and its replay keys, and Victory Conditions, Play and
 # Back. The options (interface/options.gui), the rules, the replay keys and the key to the folder of saves
-# (interface/openhoi/lobbyrules.gui, lobbyreplay.gui, lobbysavefolder.gui) are windows OpenHOI3 puts in it. All of it comes in
+# (interface/openhoi/lobbyrules.gui, lobbyreplay.gui, lobbysavefolder.gui, lobbysavecompat.gui) are windows OpenHOI3 puts in it. All of it comes in
 # from the sides as the main menu fades, and goes with lightning as Play is pressed. A save being read veils the map and says so.
 # Then the drawer the victory conditions are chosen in (interface/victory_conditions.gui). Drawn by OpenHOI3
 # (docs/mechanics/uilanguage.md).
@@ -480,8 +480,16 @@ window = {
 				text = { name = "title" draw = face style = lobby_row_name states_of = "save_game" width = fill hit = none }
 				text = { name = "date" text = "[element:date.plain|tidy]" draw = face style = lobby_row_date states_of = "save_game" width = fill margin = { 0 0 0 -4 } hit = none }
 			}
+			# an earlier version's save, which this one loads
+			window = { name = "openhoi_lobby_save_compat" width = 22 height = 22 over = yes when = { not = { shows = "openhoi_lobby_save_compat" } shown = no } }
 		}
 	}
+}
+# The mark of a save of an earlier version's that this one loads; its tooltip names the version, a press on it chooses the save.
+window = {
+	name = "openhoi_lobby_save_compat"
+	sample_width = 22
+	button = { name = "save_compat" draw = own fit = contain width = fill height = 22 }
 }
 # The folder's key, and beside it the box the saves are searched by.
 window = {

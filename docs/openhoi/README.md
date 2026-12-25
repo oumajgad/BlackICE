@@ -143,7 +143,7 @@ the options are declared in `interface/openhoi/ui/options.ui`.
 
 The lobby (Single Player) is laid out anew in both engines in an "iron rails" look (the user's choice of three
 mock-ups, 2026-12-17; `interface/lobby.gui`, `options.gui`, the rows of `temp_frontend.gui`, and OpenHOI3's own
-`interface/openhoi/lobbyrules.gui`, `lobbyreplay.gui` and `lobbysavefolder.gui`): two solid columns of black iron at
+`interface/openhoi/lobbyrules.gui`, `lobbyreplay.gui`, `lobbysavefolder.gui` and `lobbysavecompat.gui`): two solid columns of black iron at
 the screen's edges, BlackICE's own elements `bi_lobby_rail_left` and `bi_lobby_rail_right` (which no screen looks up),
 first in the window so that all else stands on them, each with a red seam glowing where it meets the map, and
 numbered section headers. Left: 01 Campaign (the tabs as words, the open one underlined in red; the starts or the
