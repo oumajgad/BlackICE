@@ -1,16 +1,28 @@
 shade 1
-// Military's paper: buff stock with short fibres and a faint cloudiness, browner towards its edges, where it was handled.
+// Military's paper: a sheet put down under the lamp, the brightest thing there is. Buff stock with short fibres, a fold across it that catches the light, brown where it was
+// handled, and the lamp's light going a little towards its lower corners - never where that would cost a word its ground.
 blend mix;
 
 param float fibre = 1.0 : 0..3;
 param float age   = 1.0 : 0..3;              // how brown its edges are
-param color stain = #8A6A34FF;
+param float dusk  = 1.0 : 0..1;              // the light left at the corners furthest from the lamp; 1: the same everywhere
+param float fold  = 0.0 : 0..1;
+param float fold_at = 0.5 : 0..1;
+param color stain = #8A6230FF;
 
 vec4 surface() {
 	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
 	float threads = noise(vec2(at.x / 2.1, at.y / 13.0)) * noise(vec2(at.x / 11.0, at.y / 1.9)) - 0.25;
-	float cloud = noise(at / 70.0) * 0.6 + noise(at / 23.0) * 0.4 - 0.5;
-	vec3 sheet = base.rgb * (1.0 + 0.022 * fibre * grain + 0.06 * fibre * threads + 0.045 * age * cloud);
-	float brown = age * (0.30 * exp(-edge / 9.0) + 0.14 * exp(-edge / 60.0)) * (0.55 + 0.9 * noise(at / 38.0 + vec2(12.0)));
-	return vec4(mix(sheet, sheet * stain.rgb * 1.55, clamp(brown, 0.0, 0.7)), base.a);
+	float cloud = noise(at / 82.0) * 0.6 + noise(at / 23.0) * 0.4 - 0.5;
+	vec3 sheet = base.rgb * (1.0 + 0.024 * fibre * grain + 0.06 * fibre * threads + 0.05 * min(age, 1.0) * cloud);
+	float brown = age * (0.42 * exp(-edge / 6.0) + 0.17 * exp(-edge / 46.0)) * (0.45 + 1.0 * noise(at / 36.0 + vec2(12.0)));
+	sheet = mix(sheet, sheet * stain.rgb * 1.5, clamp(brown, 0.0, 0.75));
+	if (fold > 0.0) {
+		float line = (at.y - size.y * fold_at + 1.6 * (noise(vec2(at.x / 60.0, 4.0)) - 0.5)) / 2.4;
+		sheet *= 1.0 + fold * (0.05 * exp(-line * line) - 0.085 * exp(-(line - 1.7) * (line - 1.7)) - 0.022 * exp(-abs(line) / 9.0) * step(0.0, line));
+	}
+	vec2 d = (uv - vec2(0.46, 0.10)) / vec2(0.95, 1.05);
+	float pool = exp(-1.35 * dot(d, d));
+	sheet *= mix(vec3(dusk, dusk * 0.975, dusk * 0.90), vec3(1.0), pool);
+	return vec4(sheet, base.a);
 }

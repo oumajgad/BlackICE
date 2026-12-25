@@ -1,0 +1,67 @@
+shade 1
+// Military's page, and the rail over the map: old field steel under one lamp that hangs over the table. Everything is seen by it. Under it the steel is bright and
+// warm, further off it is grey, and where the shade cuts the light off it is nearly dark. Fine scratches catch the light only in rings round the place under the lamp,
+// as they do on any handled metal; along the edges, where hands were, the paint is gone to the bare steel.
+blend mix;
+
+param float lamp   = 1.0 : 0..2;            // how strong it is
+param float hung_x = 0.42;                  // where it hangs, of the plate's width and height
+param float hung_y = 0.05;
+param float reach_x = 0.66;                 // how far its pool goes, of them too
+param float reach_y = 0.92;
+param float dusk   = 0.34 : 0..1;           // what is left where no light falls
+param float wear   = 1.0 : 0..2;            // scratches and handled edges
+param float lip    = 3.0 : 0..8;
+param color light  = #FFEBC8FF;             // the lamp
+param color metal  = #A59D84FF;             // bare steel
+param float falloff = 0.0 : 0..400;         // the names the engine's `brushed` has beside these: a style that gives them there keeps them here
+param float worn   = 0.0 : 0..1;
+param float foot   = 0.0 : 0..1;
+param color hairline = #00000000;
+
+vec4 surface() {
+	vec2 hung = vec2(hung_x, hung_y);
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	float broad = noise(at / 210.0) * 0.6 + noise(at / 58.0 + vec2(7.3)) * 0.4 - 0.5;
+	vec2 d = (uv - hung) / vec2(reach_x, reach_y);
+	float far = length(d);
+	float cone = 1.0 - smoothstep(0.16, 1.12, far);
+	float core = exp(-5.5 * far * far);
+	float pool = lamp * (1.05 * cone + 1.15 * core);
+	vec3 paint = base.rgb * (1.0 + 0.055 * grain + 0.20 * broad);
+
+	// Scratches: rings round the lamp's own place, broken into short strokes, in clusters; and a few long straight ones.
+	vec2 from = at - hung * size;
+	float ring = length(from);
+	float turn = atan(from.y, from.x);
+	float stroke = noise(vec2(turn * 15.0 + 11.0, ring * 1.05));
+	float cluster = noise(at / 74.0 + vec2(3.0));
+	float scratch = smoothstep(0.78, 0.94, stroke) * smoothstep(0.46, 0.80, cluster);
+	float straight = smoothstep(0.86, 0.93, noise(vec2(at.x * 0.010 + at.y * 0.004, at.y * 0.8 - at.x * 0.17))) * smoothstep(0.55, 0.8, noise(at / 130.0 + vec2(31.0)));
+	float rub = 0.0;
+	if (edge < 12.0) {
+		rub = smoothstep(0.52, 0.74, noise(at / 8.0) * 0.4 + noise(at / 37.0 + vec2(19.0)) * 0.6) * (1.0 - smoothstep(1.0, 11.0, edge));
+	}
+	paint = mix(paint, metal.rgb, wear * clamp(0.075 * scratch * (0.2 + pool) + 0.05 * straight + 0.50 * rub, 0.0, 0.85));
+
+	vec3 lit = paint * (vec3(dusk, dusk * 1.01, dusk * 0.97) + 1.32 * pool * light.rgb);
+	lit += light.rgb * 0.042 * pool;
+	lit *= 1.0 - foot * smoothstep(0.35, 1.0, uv.y);
+	lit *= 1.0 - 0.05 * smoothstep(0.0, max(falloff, 1.0), edge) * step(1.0, falloff);
+
+	// What is brightest goes to the lamp's own cream, not to the paint's green, and never to white.
+	float bright = dot(lit, vec3(0.30, 0.59, 0.11));
+	lit = mix(lit, bright * vec3(1.085, 1.0, 0.80), 0.70 * smoothstep(0.26, 0.62, bright));
+	vec3 over = max(lit - vec3(0.56), vec3(0.0));
+	lit = min(lit, vec3(0.56)) + over / (vec3(1.0) + 1.15 * over);
+
+	// The plate's own thickness: its upper edge has the light, its foot none.
+	float rim = 1.0 - smoothstep(max(lip - 0.7, 0.0), lip + 0.3, edge);
+	float upper = 1.0 - smoothstep(lip, lip + 1.0, at.y);
+	float lower = 1.0 - smoothstep(lip, lip + 1.0, size.y - at.y);
+	lit += light.rgb * rim * upper * (0.07 + 0.22 * pool);
+	lit = mix(lit, lit * 0.42, rim * lower);
+	lit = mix(lit, lit * 0.72, (1.0 - smoothstep(lip + 0.2, lip + 5.0, edge)) * (1.0 - rim) * 0.6);
+	lit = mix(lit, hairline.rgb, hairline.a * (1.0 - smoothstep(0.0, 1.1, edge)));
+	return vec4(lit + worn * 0.0, base.a);
+}
