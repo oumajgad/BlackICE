@@ -16,6 +16,8 @@ style = {
 	transition = @motion.state
 }
 
+style = { name = "heads_strip" }
+
 # The line of what is being put together, over the table: a card lit at its edge.
 style = {
 	name = "pinned_line"
@@ -92,6 +94,7 @@ style = {
 		top   = { kind = line side = top width = 2 colour = @colour.accent }
 	}
 }
+style = { name = "choice_head" }     # its head, for a theme that rules one
 style = {
 	name = "current_choice"
 	shape = { cut = { lower_right = 6 } }
@@ -242,7 +245,11 @@ template = {
 				button = { name = "sort_prio" style = sort_head text = "OPENHOI_BUILD_TYPE" tooltip = "OPENHOI_BUILD_TYPE_TIP" width = fill height = fill }
 			}
 		}
-		block = { name = heads }
+		# The strip under the signs, for a theme that lays one: as far right as the rows go, less while the list's bar stands beside them.
+		stack = { width = fill  height = fill  valign = centre
+			rule = { style = heads_strip width = fill height = fill hit = none when = { of = "queue" state = scrolls margin = { 0 "@size.rail_width + @size.rail_gap" 0 0 } } }
+			row = { width = fill  height = fill  align = centre  block = { name = heads } }
+		}
 	}
 }
 
@@ -466,7 +473,7 @@ window = {
 	leave = { fade = { time = 0.12 } }
 	omit = { bg }
 	column = { style = choice_plate  width = fill  height = fill  pad = { 8 @size.row_pad @size.row_pad @size.row_pad }  gap = 8
-		row = { style = window_head hit = none width = fill  height = 32  gap = 12  align = centre
+		row = { style = choice_head hit = none width = fill  height = 32  gap = 12  align = centre
 			text = { name = "name" draw = face as = @text.head width = fill codes = strip fit = shrink least = 15 lines = 1 }
 			button = { name = "back_button" style = builder_back width = 120 height = 30 }
 		}

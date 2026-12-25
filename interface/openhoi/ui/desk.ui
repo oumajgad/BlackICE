@@ -44,6 +44,9 @@ style = {
 	when = { frame = 1 body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
 }
 
+# The small key that does what the window is for: saves the plan, puts the text on the map.
+style = { name = "key_does" parent = "key_small" layers = { body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+
 # A key with a sign of the plans', one that takes something away, and a small switch in a plan's row: lit while it is on.
 style = {
 	name = "plan_key"
@@ -201,7 +204,7 @@ window = {
 				}
 				row = { width = fill  height = @size.plan_act  gap = 8
 					button = { name = "save_cancel" style = key_small width = fill height = fill }
-					button = { name = "save_confirm" style = key_small layers = { body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } } width = fill height = fill }
+					button = { name = "save_confirm" style = key_does width = fill height = fill }
 				}
 			}
 		}
@@ -304,7 +307,7 @@ window = {
 		}
 		row = { width = fill  height = @size.plan_act  gap = 8
 			key = { name = "text_cancel" style = key_small text = "BP_SAVE_PLAN_CANCEL" press = { press = "tools/select" } width = fill height = fill }
-			button = { name = "apply" style = key_small layers = { body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } } width = fill height = fill }
+			button = { name = "apply" style = key_does width = fill height = fill }
 		}
 	}
 }

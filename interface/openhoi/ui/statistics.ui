@@ -43,6 +43,7 @@ style = { name = "table_names" text = { as = @text.nation colour = @colour.white
 style = { name = "table_words" text = { as = @text.small codes = strip } hover = { text = { colour = @colour.white } } chosen = { text = { colour = @colour.white } } }
 style = { name = "table_figures" text = { as = @text.stock colour = @colour.rest codes = strip } hover = { text = { colour = @colour.white } } chosen = { text = { colour = @colour.white } } }
 
+style = { name = "page_group" text = { as = @text.kicker colour = "alpha(@colour.lit, 0.95)" } }     # over the pages of a kind
 style = { name = "page_row" parent = "row_card" when = { fact = { chosen = yes } body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } } }
 style = { name = "page_words" text = { as = @text.nation fit = shrink least = 13 lines = 1 codes = strip } hover = { text = { colour = @colour.white } } when = { fact = { chosen = yes } text = { colour = @colour.white } } }
 style = { name = "page_chip" parent = "chip" when = { fact = { chosen = yes } body = { colour = @colour.key_lit } foot = { colour = @colour.lit } } }
@@ -203,7 +204,7 @@ window = {
 	sample_width = 300
 	stack = { width = fill  when = { density = compact width = fit }
 		row = { block = group  width = fill  height = @size.led_group  pad = { 6 4 0 4 }  align = centre
-			label = { text = "[loc:OPENHOI_LED_GROUP_[fact.group]]" as = @text.kicker colour = "alpha(@colour.lit, 0.95)" lines = 1 } }
+			label = { text = "[loc:OPENHOI_LED_GROUP_[fact.group]]" style = page_group lines = 1 } }
 	}
 }
 window = {

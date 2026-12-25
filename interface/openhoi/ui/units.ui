@@ -345,8 +345,10 @@ template = {
 				label = { text = "$title$" as = @text.section width = fill fit = shrink least = 15 lines = 1 }
 				block = { name = about }
 			}
-			list = { name = "list" draw = own width = fill most_height = "min(@size.un_list_h, screen.bottom - @size.under_tabs - @size.un_low - 110)"
-				scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
+			column = { style = list_ground  width = fill
+				list = { name = "list" draw = own width = fill most_height = "min(@size.un_list_h, screen.bottom - @size.under_tabs - @size.un_low - 110)"
+					scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
+			}
 		}
 		row = { width = fill  pad = { 11 8 }  justify = end  over = yes
 			key = { style = key_close width = @size.close height = @size.close press = { close = yes } tooltip = "OPENHOI_CLOSE" }
@@ -394,7 +396,8 @@ window = {
 	place = { left = "beside.left - 8" top = "beside.bottom" width = "@size.un_stance_w + 16" keep = { @size.under_tabs 8 @size.un_low 0 } }
 	enter = { together = { fade = { as = @motion.come_flick } drop = { from = -10 as = @motion.come_flick } } }
 	column = { style = panel  width = fill  pad = { 8 8 12 8 }
-		list = { name = "list" draw = own width = fill scroll = none gap = @size.row_gap border = 0 }
+		column = { style = list_ground  width = fill
+			list = { name = "list" draw = own width = fill scroll = none gap = @size.row_gap border = 0 } }
 	}
 }
 window = {
@@ -920,7 +923,7 @@ window = {
 				}
 				button = { name = "disband_multiunit" style = unit_key_disband width = @size.un_multi_key height = fill }
 			}
-			row = { width = fill  pad = { 2 4 0 8 }  gap = 2
+			row = { style = list_ground  width = fill  pad = { 2 4 0 8 }  gap = 2
 				place = { name = "unitlist_start" as = column width = fill item = { width = fill } }
 				scrollbar = { name = "multiunit_slider" style = slider_plain thick = 5 inset = 0 thumb = { style = slider_grip width = 44 } width = 14 height = fill margin = { 0 0 4 0 } }
 			}

@@ -10,6 +10,7 @@ param float fall   = 0.16 : 0..1;           // how much darker it is at its foot
 param float lip    = 2.0 : 0..8;            // the pressed edge, in units
 param float worn   = 0.0 : 0..1;            // how much of the edge has lost its paint
 param float lamp   = 0.0 : 0..1.5;          // the lamp's pool
+param float hung   = 0.44 : 0..1;           // where it hangs, of the plate's width
 param color light  = #FFE5B8FF;             // the light on the lip and in the pool
 param color metal  = #A59D84FF;             // what shows where the paint is gone
 param float falloff = 0.0 : 0..400;         // darker away from its edge, so far in
@@ -22,7 +23,7 @@ vec4 surface() {
 	float down = at.y / max(size.y, 1.0);
 	vec3 paint = base.rgb * (1.0 + 0.045 * tooth * grain + 0.13 * uneven * broad + fall * (0.42 - down) - foot * smoothstep(0.35, 1.0, down));
 	if (lamp > 0.0) {
-		vec2 from = (at - vec2(size.x * 0.44, -12.0)) / vec2(max(size.x, 1.0) * 0.62, min(size.y * 0.9, 620.0));
+		vec2 from = (at - vec2(size.x * hung, -12.0)) / vec2(max(size.x, 1.0) * 0.62, min(size.y * 0.9, 620.0));
 		float pool = lamp * exp(-2.3 * dot(from, from));
 		paint *= 1.0 - 0.34 * min(lamp, 1.0) + 1.45 * pool * light.rgb;
 		float stroke = noise(vec2(at.x * 0.012 + at.y * 0.004, at.y * 0.85 - at.x * 0.13));
