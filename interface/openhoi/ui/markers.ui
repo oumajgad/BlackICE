@@ -2,8 +2,12 @@
 # in. An iron plate with the two sides' flags, the attacker's at the left, his share between them; under them the course of the
 # battle in the colours of its two sides, as the battle window has them; a light along its top and about it for how it goes for the player,
 # which swells while it goes badly; and outside the plate the way the attack goes. The engine keeps it on its place.
+# From far off it is a small round badge instead (views): crossed swords in a ring that fills with the player's own side's share, in the colour of
+# how it goes for him, and a point: at the top where it goes well, at the foot where it goes badly, none where it is even. It opens into the plate as the
+# camera comes down under the height `opens`, closes as it rises over `closes`, and opens under the pointer. far = { ... } on a part: where it stands there;
+# seen_from: the one view it is seen in. Without `views` the plate is there at every height.
 
-masks = { "gfx/openhoi/signs/battle_way.png" "gfx/openhoi/signs/hud/swords.png" }
+masks = { "gfx/openhoi/signs/battle_way.png" "gfx/openhoi/signs/hud/swords.png" "gfx/openhoi/signs/hud/battle_swords.png" "gfx/openhoi/signs/hud/battle_up.png" "gfx/openhoi/signs/hud/battle_down.png" }
 
 style = {
 	name = "battle_plate"
@@ -47,33 +51,49 @@ style = {
 }
 style = { name = "battle_defender" parent = "battle_attacker" layers = { flag = { kind = picture file = "[data.defender_flag]" } } }
 
+# The small badge's dark ground; the ring lies on its edge.
+style = {
+	name = "battle_disc"
+	shape = { round = 10 }
+	layers = {
+		under = { kind = shadow offset = { 1 2 } blur = 3 colour = @colour.shade_card }
+		body = { kind = fill colour = @colour.marker_plate }
+	}
+}
+
 marker = {
 	name = "openhoi_battle_marker"
 	reach = 30
-	lift = 16
-	lifts = { 190 330 }
+	views = { opens = 115 closes = 130 size = { 20 20 } grip = 3 as = @motion.marker_view }
 	enter = { together = { scale = { from = 0.6 to = 1 time = 0.35 ease = out_cubic } fade = { time = 0.35 ease = out_cubic } } }
+	leave = { together = { scale = { from = 1 to = 0.6 time = 0.24 ease = in_cubic } fade = { time = 0.24 ease = in_cubic } } }
 	free = {
 		width = 92
 		height = 34
-		picture = { style = battle_way at = { 12 -17 } size = { 68 68 } turn = "[data.turn]" }
-		spacer = { style = battle_flare over = yes at = { 0 0 } size = { 92 34 } animate = { on = shown kind = fade layer = flare from = 1 to = 0 time = 0.9 } }
-		spacer = { style = battle_alarm over = yes at = { 0 0 } size = { 92 34 } when = { data = "bad" } animate = { kind = pulse layer = alarm from = 0 to = 1 time = 1.5 } }
-		spacer = { style = battle_plate over = yes at = { 0 0 } size = { 92 34 } }
-		spacer = { style = battle_attacker over = yes at = { 6 6 } size = { 24 16 } }
-		spacer = { style = battle_defender over = yes at = { 62 6 } size = { 24 16 } }
-		label = { text = "[data.percent]%" as = @text.small_figure colour = @colour.marker_words align = centre valign = centre over = yes at = { 22 3 } size = { 48 22 } lines = 1 fit = overflow sample = "100%"
+		picture = { style = battle_way at = { 12 -17 } size = { 68 68 } turn = "[data.turn]" seen_from = near far = { size = { 34 34 } } }
+		spacer = { style = battle_flare over = yes at = { 0 0 } size = { 92 34 } far = { size = { 14 14 } } animate = { on = shown kind = fade layer = flare from = 1 to = 0 time = 0.9 } }
+		spacer = { style = battle_alarm over = yes at = { 0 0 } size = { 92 34 } far = { size = { 14 14 } } when = { data = "bad" } animate = { kind = pulse layer = alarm from = 0 to = 1 time = 1.5 } }
+		spacer = { style = battle_plate over = yes at = { 0 0 } size = { 92 34 } far = { size = { 14 14 } } }
+		spacer = { style = battle_attacker over = yes at = { 6 6 } size = { 24 16 } seen_from = near far = { at = { 34 9 } } }
+		spacer = { style = battle_defender over = yes at = { 62 6 } size = { 24 16 } seen_from = near far = { at = { 34 9 } } }
+		label = { text = "[data.percent]%" as = @text.small_figure colour = @colour.marker_words align = centre valign = centre over = yes at = { 22 3 } size = { 48 22 } lines = 1 fit = overflow sample = "100%" seen_from = near far = { size = { 24 11 } }
 			animate = { on = shown kind = flash colour = @colour.gleam time = 0.9 } }
-		meter = { value = "[data.share]" over = yes at = { 6 26 } size = { 80 3 } tip = @colour.white tip_past = 1 colours = { @colour.attacker @colour.defender } }
+		meter = { value = "[data.share]" over = yes at = { 6 26 } size = { 80 3 } tip = @colour.white tip_past = 1 colours = { @colour.attacker @colour.defender } seen_from = near far = { size = { 20 1 } } }
+		picture = { file = "gfx/openhoi/signs/hud/battle_up.png" tint = @colour.battle_good over = yes at = { 41 1 } size = { 10 6 } seen_from = far when = { data = "good" } }
+		picture = { file = "gfx/openhoi/signs/hud/battle_down.png" tint = @colour.battle_bad over = yes at = { 41 27 } size = { 10 6 } seen_from = far when = { data = "bad" } }
+		spacer = { style = battle_disc over = yes at = { 36 7 } size = { 20 20 } seen_from = far }
+		meter = { form = ring hole = 0.72 value = "[data.ours]" over = yes at = { 36 7 } size = { 20 20 } seen_from = far colours = { @colour.battle_even "alpha(@colour.battle_even, 0.3)" }
+			when = { data = "good" colours = { @colour.battle_good "alpha(@colour.battle_good, 0.3)" } } when = { data = "bad" colours = { @colour.battle_bad "alpha(@colour.battle_bad, 0.62)" } } }
+		picture = { file = "gfx/openhoi/signs/hud/battle_swords.png" tint = @colour.marker_words over = yes at = { 40 11 } size = { 12 12 } seen_from = far }
 	}
 }
 
 # A battle of the player's allies, none of his units in it, in a province he sees (OpenHOI3's docs/mechanics/combatview.md, section 8).
 # Told from his own at a glance: a small flat tag with its corners taken off, no light and no way of the attack; the two flags, between them the
-# attacker's share where the player can tell it, else the sign of a fight. Declared, his allies' battles have markers; the player's box
+# attacker's share where the player can tell it, else the sign of a fight; from far off
+# the tag shuts to the crossed swords alone, with a point where he can tell how it goes. Declared, his allies' battles have markers; the player's box
 # "Allied battles on the map" in the options switches them off. most: so many at once, the largest; fades: the camera's heights over which
 # they are gone, before the counters and his own battles' markers are.
-# lift, lifts: from far off it stands that much over its place, so that the fire of a small battle is seen under it; none close by.
 style = {
 	name = "ally_plate"
 	shape = { cut = { upper_left = 5 upper_right = 5 lower_left = 5 lower_right = 5 } }
@@ -91,19 +111,22 @@ style = { name = "ally_defender" parent = "ally_attacker" layers = { flag = { ki
 marker = {
 	name = "openhoi_allied_battle_marker"
 	reach = 20
-	lift = 12
-	lifts = { 190 330 }
 	most = 24
 	fades = { 380 470 }
+	views = { opens = 115 closes = 130 size = { 14 14 } grip = 2 as = @motion.marker_view }
 	enter = { fade = { time = 0.3 ease = out_cubic } }
+	leave = { fade = { time = 0.24 ease = in_cubic } }
 	free = {
 		width = 74
 		height = 24
-		spacer = { style = ally_plate over = yes at = { 0 0 } size = { 74 24 } }
-		spacer = { style = ally_attacker over = yes at = { 6 6 } size = { 18 12 } }
-		spacer = { style = ally_defender over = yes at = { 50 6 } size = { 18 12 } }
-		label = { text = "[data.percent]" as = @text.small_figure colour = @colour.ally_marker_words align = centre valign = centre over = yes at = { 21 1 } size = { 32 20 } lines = 1 fit = overflow sample = "100" }
-		meter = { value = "[data.share]" over = yes at = { 28 19 } size = { 18 2 } colours = { @colour.ally_attacker @colour.ally_defender } when = { not = { data = "known" } shown = no } }
-		picture = { file = "gfx/openhoi/signs/hud/swords.png" tint = @colour.ally_marker_sign over = yes at = { 30 5 } size = { 14 14 } when = { data = "known" shown = no } }
+		spacer = { style = ally_plate over = yes at = { 0 0 } size = { 74 24 } far = { size = { 14 14 } } }
+		spacer = { style = ally_attacker over = yes at = { 6 6 } size = { 18 12 } seen_from = near far = { at = { 28 6 } } }
+		spacer = { style = ally_defender over = yes at = { 50 6 } size = { 18 12 } seen_from = near far = { at = { 28 6 } } }
+		label = { text = "[data.percent]" as = @text.small_figure colour = @colour.ally_marker_words align = centre valign = centre over = yes at = { 21 1 } size = { 32 20 } lines = 1 fit = overflow sample = "100" seen_from = near }
+		meter = { value = "[data.share]" over = yes at = { 28 19 } size = { 18 2 } seen_from = near colours = { @colour.ally_attacker @colour.ally_defender } when = { not = { data = "known" } shown = no } }
+		picture = { file = "gfx/openhoi/signs/hud/swords.png" tint = @colour.ally_marker_sign over = yes at = { 30 5 } size = { 14 14 } seen_from = near far = { size = { 11 11 } } when = { data = "known" shown = no } }
+		picture = { file = "gfx/openhoi/signs/hud/battle_swords.png" tint = @colour.ally_marker_words over = yes at = { 32 7 } size = { 10 10 } seen_from = far }
+		picture = { file = "gfx/openhoi/signs/hud/battle_up.png" tint = @colour.battle_good over = yes at = { 33 1 } size = { 8 5 } seen_from = far when = { data = "good" } }
+		picture = { file = "gfx/openhoi/signs/hud/battle_down.png" tint = @colour.battle_bad over = yes at = { 33 18 } size = { 8 5 } seen_from = far when = { data = "bad" } }
 	}
 }
