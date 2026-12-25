@@ -1,0 +1,38 @@
+shade 1
+// An option on a printed form: the box at its left, and what a red pencil does to it - a first stroke as it is pointed at, the whole tick and a line under the words as
+// it is chosen. The strokes are drawn, not shown: they grow along their way. The colour of the layer is the pencil's.
+blend mix;
+
+param color box = #5C4A25FF;                 // the printed box
+param float left = 15.0;                     // its middle, from the option's left
+param float arm = 6.5;
+param float off = 0.0 : 0..1;                // greyed: no pencil
+
+float stroke(vec2 p, vec2 a, vec2 b, float grown) {
+	vec2 way = b - a;
+	float share = clamp(dot(p - a, way) / max(dot(way, way), 0.001), 0.0, max(grown, 0.0001));
+	return length(p - a - way * share) + (1.0 - step(0.0001, grown)) * 99.0;
+}
+
+vec4 surface() {
+	vec2 middle = vec2(left, size.y * 0.5);
+	vec2 p = at - middle;
+	float frame = abs(max(abs(p.x), abs(p.y)) - arm);
+	float printed = (1.0 - smoothstep(0.55, 0.55 + max(pixel, 0.6), frame)) * box.a * (0.55 + 0.25 * hover + 0.35 * noise(at / 3.0));
+	float drawn = max(chosen, 0.60 * hover) * (1.0 - off);
+	float shake = 0.9 * (noise(at / 5.0) - 0.5);
+	float tick = min(stroke(p + vec2(shake), vec2(-5.0, -1.5), vec2(-1.0, 4.5), clamp(drawn / 0.30, 0.0, 1.0)), stroke(p + vec2(shake), vec2(-1.0, 4.5), vec2(9.5, -10.5), clamp((drawn - 0.30) / 0.70, 0.0, 1.0)));
+	float lead = 1.0 - smoothstep(1.0, 1.0 + max(1.1 * pixel, 0.8), tick);
+	float under = 99.0;
+	if (chosen > 0.01) {
+		float y = size.y - 6.5 + 1.6 * (noise(vec2(at.x / 34.0, 2.0)) - 0.5) - 2.0 * at.x / max(size.x, 1.0);
+		float from = left + 13.0;
+		float to = from + (size.x - from - 16.0) * chosen;
+		under = abs(at.y - y) + step(at.x, from) * 99.0 + step(to, at.x) * 99.0;
+	}
+	lead = max(lead, 0.9 * (1.0 - smoothstep(0.7, 0.7 + max(pixel, 0.7), under)) * (1.0 - off));
+	lead *= 0.72 + 0.45 * noise(at / 1.6);                       // the pencil's own grain
+	lead = clamp(lead, 0.0, 1.0);
+	float a = max(lead, printed);
+	return vec4(mix(box.rgb, base.rgb, lead / max(a, 0.0001) * step(0.0001, lead)), a * base.a);
+}

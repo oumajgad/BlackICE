@@ -33,6 +33,9 @@ animation = {
 	fade = { delay = 0.22 time = 0.16 ease = in_out_sine }
 }
 
+# What a card's own look does as it comes, for a theme: here nothing.
+animation = { name = card_lands kind = fade layer = air time = 0 }
+
 # Opened out of the strip it was as it comes to the top; sunk and darkened before it goes to the back.
 animation = { name = card_raised kind = reveal from = strip as = @motion.come_slow colour = @colour.event_fog }
 animation = {
@@ -289,7 +292,7 @@ window = {
 	use = { template = card_strip kind = "BI_EV_EVENT" title = "Title" }
 	stack = { width = fill
 		when = { not = { fact = { deck_place = under } } }
-		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
+		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad } animate = { on = shown use = card_lands }
 			use = { template = card_head kind = "BI_EV_EVENT" }
 			column = { block = body  width = fill
 				use = { template = event_photo }
@@ -318,7 +321,7 @@ window = {
 	use = { template = card_strip kind = "BI_EV_EVENT" title = "Title" }
 	stack = { width = fill
 		when = { not = { fact = { deck_place = under } } }
-		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
+		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad } animate = { on = shown use = card_lands }
 			use = { template = card_head kind = "BI_EV_EVENT" }
 			column = { block = body  width = fill
 				use = { template = event_photo }
@@ -394,7 +397,7 @@ window = {
 	use = { template = card_strip kind = "BI_EV_REPORT" title = "Line1" }
 	stack = { width = fill
 		when = { not = { fact = { deck_place = under } } }
-		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
+		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad } animate = { on = shown use = card_lands }
 			use = { template = card_head kind = "BI_EV_REPORT" }
 			use = { template = message_body }
 			use = { template = message_keys }
@@ -415,7 +418,7 @@ window = {
 	use = { template = card_strip kind = "BI_EV_BATTLE" title = "Line1" }
 	stack = { width = fill
 		when = { not = { fact = { deck_place = under } } }
-		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
+		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad } animate = { on = shown use = card_lands }
 			use = { template = card_head kind = "BI_EV_BATTLE" }
 			use = { template = message_body }
 			spacer = { height = 14 }
@@ -478,7 +481,7 @@ window = {
 	use = { template = card_strip kind = "BI_EV_REPORT" title = "Title" }
 	stack = { width = fill
 		when = { not = { fact = { deck_place = under } } }
-		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
+		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad } animate = { on = shown use = card_lands }
 			use = { template = card_head kind = "BI_EV_REPORT" }
 			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title fit = shrink least = 14 step = 2 lines = 1 codes = strip }
 			spacer = { height = 12 }

@@ -40,6 +40,12 @@ style = {
 	transition = @motion.state
 }
 
+# One each for the three of them, for a theme that gives each a picture of its own (`size.order_man`: the room it takes at the left); and the small keys under them.
+style = { name = "order_division" parent = "order_key" }
+style = { name = "order_air" parent = "order_key" }
+style = { name = "order_ship" parent = "order_key" }
+style = { name = "order_small" parent = "key" }
+
 # What stands on such a key, going up and down with it: its sign and its words.
 style = {
 	name = "order_sign"
@@ -111,10 +117,11 @@ template = {
 template = {
 	name = "prod_order"
 	params = { button title sign tip }
+	defaults = { face = order_key }
 	stack = {
 		width = fill  height = @size.order_key
-		button = { name = "$button$" style = order_key width = fill height = fill tooltip = "$tip$" }
-		row = { width = fill  height = fill  pad = { 0 10 }  gap = 10  align = centre  justify = centre  clip = yes  hit = none
+		button = { name = "$button$" style = $face$ width = fill height = fill tooltip = "$tip$" }
+		row = { width = fill  height = fill  pad = { 0 10 0 "10 + @size.order_man" }  gap = 10  align = centre  justify = centre  clip = yes  hit = none
 			rule = { style = order_sign states_of = "$button$" layers = { sign = { file = "gfx/openhoi/signs/$sign$.png" } } width = @size.order_sign height = fill }
 			label = { style = order_words states_of = "$button$" text = "$title$" hit = none when = { density = compact size = 17 spacing = 0.5 } }
 		}
@@ -126,7 +133,7 @@ template = {
 	params = { button title sign tip }
 	stack = {
 		width = fill  height = @size.order_small
-		button = { name = "$button$" style = key width = fill height = fill tooltip = "$tip$" }
+		button = { name = "$button$" style = order_small width = fill height = fill tooltip = "$tip$" }
 		row = { width = fill  height = fill  pad = { 0 6 }  gap = 7  align = centre  justify = centre  clip = yes  hit = none
 			rule = { style = order_small_sign states_of = "$button$" layers = { sign = { file = "gfx/openhoi/signs/$sign$.png" } } width = 26 height = fill }
 			label = { style = order_small_words states_of = "$button$" text = "$title$" hit = none when = { density = compact size = 14 spacing = 0 } }
@@ -267,9 +274,9 @@ template = {
 		body = {
 			column = { width = fill  pad = @size.row_pad  gap = 8
 				row = { width = fill  gap = 8
-					use = { template = prod_order button = "build_division_button" title = "OPENHOI_PROD_DIVISION" sign = "order_division" tip = "OPENHOI_PROD_DIVISION_TIP" }
-					use = { template = prod_order button = "build_air_button" title = "OPENHOI_PROD_AIR" sign = "order_air" tip = "OPENHOI_PROD_AIR_TIP" }
-					use = { template = prod_order button = "build_ship_button" title = "OPENHOI_PROD_FLOTILLA" sign = "order_ship" tip = "OPENHOI_PROD_FLOTILLA_TIP" }
+					use = { template = prod_order button = "build_division_button" face = order_division title = "OPENHOI_PROD_DIVISION" sign = "order_division" tip = "OPENHOI_PROD_DIVISION_TIP" }
+					use = { template = prod_order button = "build_air_button" face = order_air title = "OPENHOI_PROD_AIR" sign = "order_air" tip = "OPENHOI_PROD_AIR_TIP" }
+					use = { template = prod_order button = "build_ship_button" face = order_ship title = "OPENHOI_PROD_FLOTILLA" sign = "order_ship" tip = "OPENHOI_PROD_FLOTILLA_TIP" }
 				}
 				row = { width = fill  gap = 8
 					use = { template = small_order button = "brig_attach" title = "OPENHOI_PROD_BRIGADE" sign = "order_brigade" tip = "OPENHOI_PROD_BRIGADE_TIP" }
@@ -358,6 +365,7 @@ template = {
 window = {
 	name = "country_production"
 	style = page
+	animate = { on = shown use = lamp_wakes }
 	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = host.top bottom = "screen.bottom + @size.edge" }
 	enter = { sequence = { drop = { from = top as = @motion.come_slow } sweep = { time = 0.35 ease = out_cubic } } }
 	leave = { drop = { to = top as = @motion.go_sheet } }

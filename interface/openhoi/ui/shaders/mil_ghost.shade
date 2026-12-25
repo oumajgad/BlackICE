@@ -1,0 +1,15 @@
+shade 1
+// A photograph of the war that can just be seen in a page's steel, as a room is in a dark window: only its lights show, warm, strongest where the page is empty and the
+// lamp does not reach, gone before the plate's edges.
+blend add;
+
+param float amount = 0.18 : 0..1;
+param float upper  = 0.35 : 0..1;            // how much of it there is at the top of the page
+param color light  = #E2CE9CFF;
+
+vec4 surface() {
+	float seen = smoothstep(0.08, 0.98, dot(base.rgb, vec3(0.30, 0.59, 0.11)));
+	float there = smoothstep(0.0, 0.14, uv.x) * smoothstep(0.0, 0.12, 1.0 - uv.x) * smoothstep(0.0, 0.08, 1.0 - uv.y) * mix(upper * smoothstep(0.02, 0.14, uv.y), 1.0, smoothstep(0.10, 0.58, uv.y));
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	return vec4(light.rgb * seen * there * amount * (1.0 + 0.22 * grain), 1.0);
+}
