@@ -35,3 +35,6 @@ line is added to it, is in [README.md](README.md).
 - Countries no longer judge their decisions using the wrong data
 - Denmark no longer joins the Allies before it is at war
 - OpenHOI3: military access to an ally no longer stops attacks out of its land
+- "Major Defeat" comes at most once in 90 days, not after every lost battle, and its higher levels can now happen
+- "Homeland destruction" no longer asks again within a year after "No change"
+- Spain is asked about the Blue Division only once, also when it refuses
