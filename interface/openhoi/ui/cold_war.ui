@@ -126,6 +126,9 @@ theme = {
 	style = { name = "panel" parent = "panel" layers = { body = { material = cw_pane } edge = { kind = none } top = { kind = none } } }
 	style = { name = "dialog_card" parent = "dialog_card" layers = { under = { offset = { 0 18 } blur = 60 colour = "#000000CC" } body = { material = cw_pane } edge = { kind = none } top = { kind = none } shine = { kind = none } } }
 
+	style = { name = "ledger_sheet" parent = "dialog_card" layers = { body = { material = cw_film colour = "#050D10F2" } behind = { kind = picture file = "gfx/openhoi/cold_war/excomm.jpg" fit = cover at = { 0.5 0.3 } material = cw_behind amount = 0.42 upper = 0.7 rings = 0.8 x = 0.5 y = 0.5 plotted = 0 } edge = { kind = line side = all width = 1 colour = "#CFF5E059" } } }
+	style = { name = "warfare_sheet" parent = "dialog_card" layers = { body = { material = cw_film colour = "#050D10F2" } behind = { kind = picture file = "gfx/openhoi/cold_war/picket.jpg" fit = cover at = { 0.5 0.3 } material = cw_behind amount = 0.42 upper = 0.7 rings = 0.8 x = 0.5 y = 0.5 plotted = 0 } edge = { kind = line side = all width = 1 colour = "#CFF5E059" } } }
+
 	# A part of a page: a frame engraved in the glass, what is within it a little darker so that the words stand clear.
 	style = { name = "section" parent = "section" layers = { body = { kind = fill material = cw_pane colour = "#030A0D61" } edge = { kind = none } } }
 	style = { name = "head_rule" parent = "head_rule" layers = { body = { colour = @colour.engraved } } }
@@ -270,6 +273,7 @@ theme = {
 	style = { name = "menu_embers" parent = "menu_embers" layers = { embers = { kind = none } } }
 	style = { name = "load_embers" parent = "load_embers" layers = { embers = { kind = none } } }
 	material = { name = "bi_menu_haze" params = { fire = "#A9C9CC" smoke = "#0F222A" } }
+	style = { name = "menu_haze" parent = "menu_haze" layers = { haze = { colour = "alpha(@colour.gleam, 0.4)" } } }
 	style = {
 		name = "menu_credits_ground"
 		parent = "menu_credits_ground"
@@ -278,7 +282,7 @@ theme = {
 		transition = { time = 0.5 ease = out_cubic }
 	}
 	# Its bar: the console's enamel, windows of dark glass let into it; the one pointed at is lit from behind, its legend dark on the lamp.
-	material = { name = "bi_menu_iron" shader = "interface/openhoi/ui/shaders/cw_board.shade" params = { lip = 3 dusk = 0.7 foot = 0.5 } fallback = @colour.panel }
+	material = { name = "bi_menu_iron" shader = "interface/openhoi/ui/shaders/cw_board.shade" params = { lip = 3 dusk = 0.5 foot = 0.6 } fallback = @colour.panel }
 	material = { name = "bi_menu_inset" shader = "interface/openhoi/ui/shaders/cw_window.shade" params = { red = @colour.amber_lamp lamp = @colour.amber_lamp_lit } fallback = @colour.menu_inset }
 	material = { name = "bi_menu_bolts" params = { iron = "#141B1E" dome = "#47575B" glint = "#A9C9C4" } }
 	material = { name = "bi_menu_sign" params = { rest = @colour.menu_sign red = "#5A2C06" gear = @colour.ink dark = @colour.menu_inset lit_ink = "#140A02" cloth_ink = "#CFE0DA" } }
@@ -294,7 +298,8 @@ theme = {
 	material = { name = "bi_lobby_veil" params = { smoke_grey = "#16292F" into = "#02070A" } }
 
 	# The loading screen: a plate of the console's enamel, a dark window in it and the lamps of a count; the pictures without lines.
-	material = { name = "bi_corner_plate" shader = "interface/openhoi/ui/shaders/cw_board.shade" params = { lip = 2.4 dusk = 0.8 hairline = "#C9F2DC66" } fallback = @colour.panel }
+	material = { name = "bi_corner_plate" shader = "interface/openhoi/ui/shaders/cw_board.shade" params = { lip = 2.4 dusk = 0.7 hairline = "#C9F2DC59" } fallback = @colour.panel }
+	style = { name = "load_plate" parent = "load_plate" layers = { body = { colour = "#2E3638" } } }
 	material = { name = "bi_loading_grade" shader = "interface/openhoi/ui/shaders/cw_grade.shade" params = { vignette = 0.42 grain = 0.04 } fallback = @colour.clear }
 	# ==== end of the front end ===============================================================================================================
 }
