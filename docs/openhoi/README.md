@@ -111,7 +111,7 @@ Under the theme "Military" (`interface/openhoi/ui/military.ui`; the options, Int
 `theme = military`: an M3 tank coming down a dusty hillside by day, the clouds going by behind it, its dust drifting off, the sun's shafts and now and then a formation of bombers
 far off (`shaders/mil_day.shade`), the sun breaking through where the city has its lightning; and photographs of 1939 to 1944 from every side while the game loads
 (`gfx/loadingscreens/openhoi_military/`): 22, the Soviet Union, the United States, Germany, Britain and Japan three each, Italy and Finland two, China, France and Poland
-one, shuffled, and numbered so that by name no two of one side would follow each other; eight in the colours of their own film, the others black and white, toned like a print, no colour put into them. By the US
+one, shuffled, two of one side never after each other (`groups` in `frontend.txt`, where a new picture's name is added too), a game's loading going on where the start's stopped (`carry_on`); eight in the colours of their own film, the others black and white, toned like a print, no colour put into them. By the US
 Office of War Information (Library of Congress), the US Army Signal Corps (US National Archives), the official photographers of the War Office, the Royal Navy and the Royal Air Force (Imperial
 War Museums), TASS, the Finnish army (SA-kuva), the Imperial Japanese Navy, the Italian state archives and the Polish National Digital Archives, all in the public domain in their own country and in the United States. Made by `make_military_menu.py`, `make_military_logo.py`
 and `make_military_loading.py` of the art scripts, whose README names each picture's title, author and tag.

@@ -37,14 +37,27 @@ loading_slideshow = {
 	}
 }
 
-# Under the theme "Military" (interface/openhoi/ui/military.ui): photographs of 1939 to 1944 from every side, by daylight. Shuffled: a
-# loading shows some four of the 22, so in order the same four would come each time. By name no two of one side would follow each other.
+# Under the theme "Military" (interface/openhoi/ui/military.ui): photographs of 1939 to 1944 from every side, by daylight. Two of one side
+# never follow each other, and entering a game goes on where the program's start stopped, so that more of the 22 are seen.
 loading_slideshow = {
 	theme = military
 	folder = "gfx/loadingscreens/openhoi_military"
 	hold = 3.10
 	fade = 1.24
 	order = shuffled
+	carry_on = yes
+	groups = {
+		britain = { load_04_british_crusader load_13_british_kittyhawks load_18_british_flight_deck }
+		china = { load_08_chinese_bridge }
+		finland = { load_06_finnish_gun load_22_finnish_machine_gun }
+		france = { load_14_french_armoured_car }
+		germany = { load_03_german_fw189 load_09_german_ferry load_19_german_stuka_crew }
+		italy = { load_07_italian_gun load_16_italian_bomber }
+		japan = { load_05_japanese_zero load_15_japanese_yamato load_21_japanese_carrier_guns }
+		poland = { load_11_polish_bomber }
+		soviet_union = { load_01_soviet_tank_crew load_12_soviet_gun load_17_soviet_bombers }
+		usa = { load_02_column load_10_tank_commander load_20_marine_trucks }
+	}
 }
 
 # Music by Karl Casey @ White Bat Audio, "The Evil Has Returned". The intro plays while the game loads and fades out with
