@@ -32,3 +32,7 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, the Amazon's rains last into April, and Russia's spring and autumn rain as rarely as they really did.
 - On OpenHOI3, the Cascades and the Oregon plateau stay snowbound through winter.
 - On OpenHOI3, cold northern seas stay overcast without raining as often, and the Caribbean's trade winds blow harder.
+- On OpenHOI3, Siberia and northern Canada stay overcast through winter with light snow, as they really did.
+- On OpenHOI3, India stays dry until the monsoon instead of raining through the spring.
+- On OpenHOI3, weather also swings every few weeks: a hard cold snap or a wet spell can come in a mild year.
+- On OpenHOI3, the dry seasons of Australia and India rain far less often, month by month.
