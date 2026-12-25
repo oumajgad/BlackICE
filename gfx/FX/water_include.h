@@ -412,6 +412,12 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 		lerp( OpenhoiSeaColourAt( cellC + float2( 0, 1 ), vColor ), OpenhoiSeaColourAt( cellC + float2( 1, 1 ), vColor ), cellF.x ), cellF.y );
 	// Until the map of the numbers is made, a second after the map is first drawn, every number is nought.
 	ProvinceColor = lerp( ProvinceColor, near, step( 0.0025, cellId.x + cellId.y - 1.0 / 256.0 ) );
+	if ( OpenhoiBoardSea > 0.0 )
+	{
+		// on a situation board a zone of which the mode says nothing, grey, stays the dark sea
+		float said = saturate( ( max( ProvinceColor.r, max( ProvinceColor.g, ProvinceColor.b ) ) - min( ProvinceColor.r, min( ProvinceColor.g, ProvinceColor.b ) ) ) * 6.0 - 0.15 );
+		ProvinceColor.rgb = lerp( color, ProvinceColor.rgb, 0.08 + 0.92 * said );
+	}
 #endif
 	color = lerp( color, ProvinceColor, 0.8f );
 	float4 OutColor = float4( color, vWaterTransparens );
