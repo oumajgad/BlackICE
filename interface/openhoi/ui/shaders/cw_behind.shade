@@ -36,8 +36,9 @@ vec4 surface() {
 	float went = woken_for - WAITS;
 	float gone = clamp((turn - 1.0 + ROUND) / ROUND, 0.0, 1.0);
 	float ago = went - (1.0 - sqrt(1.0 - gone));
-	float lives = beam * step(0.0, went) * (1.0 - smoothstep(0.80, 1.45, went));
-	float passed = lives * step(1.0 - ROUND, turn) * step(0.0, ago) * exp(-max(ago, 0.0) / 0.17);
+	float lives = beam * step(0.0, went) * (1.0 - smoothstep(0.80, 1.45, went));       // nought at rest: nothing of the beam is worked out then
+	float passed = 0.0;
+	if (lives > 0.0) passed = lives * step(1.0 - ROUND, turn) * step(0.0, ago) * exp(-max(ago, 0.0) / 0.17);
 
 	float share = smoothstep(1650.0, 2150.0, size.x);
 	vec2 stands = mix(vec2(man_x, man_y), vec2(far_x, far_y), share) * size;
@@ -53,18 +54,21 @@ vec4 surface() {
 	float ray = (1.0 - smoothstep(fine * 0.6, fine * 1.6, abs(fract(way + 0.5) - 0.5) * 0.5235988 * r)) * step(apart * 0.5, r);
 	float small = way * 6.0;
 	float tick = (1.0 - smoothstep(fine * 0.5, fine * 1.5, abs(fract(small + 0.5) - 0.5) * 0.0872665 * r)) * (1.0 - smoothstep(5.0, 6.0, abs(r - nth * apart))) * step(1.5, nth);
-	float lamps = 0.40 + 0.75 * exp(-(size.y - at.y) / 150.0) + 0.45 * noise(at / 160.0);
+	float lamps = 0.40 + 0.75 * exp(-(size.y - at.y) / 150.0);
 	float clear_of = smoothstep(under, under + 40.0, at.y);
 	float cut = max(max(ring, ray * 0.7), tick * 0.8) * clear_of;
-	float reach = 1.0 - smoothstep(380.0, 760.0, r);
+	if (cut > 0.0 || plotted > 0.0) lamps += 0.45 * noise(at / 160.0);
 	sum += gold.rgb * cut * 0.17 * rings * lamps;
 	sum += mix(gold.rgb, sweep.rgb, 0.55) * cut * 0.62 * passed * (1.0 - 0.6 * smoothstep(420.0, 900.0, r));
 	sum += vec3(0.98, 0.93, 0.72) * wax(at / vec2(1546.0, 1010.0)).r * (plotted + 0.5 * passed * step(0.01, plotted)) * lamps * clear_of;
 
 	// the beam itself: how far behind its head this is, in units along the circle and in turns
-	float head = 1.0 - ROUND + ROUND * (1.0 - (1.0 - clamp(went, 0.0, 1.0)) * (1.0 - clamp(went, 0.0, 1.0)));
-	float behind = head - turn;
-	float line = step(0.0, behind) * (0.80 * exp(-behind * 6.2831853 * r / 2.4) + 0.16 * exp(-behind * 26.0));
-	sum += sweep.rgb * line * beam * step(0.0, went) * (1.0 - smoothstep(0.55, 1.0, went)) * reach * smoothstep(6.0, 60.0, r) * clear_of;
+	if (lives > 0.0) {
+		float reach = 1.0 - smoothstep(380.0, 760.0, r);
+		float head = 1.0 - ROUND + ROUND * (1.0 - (1.0 - clamp(went, 0.0, 1.0)) * (1.0 - clamp(went, 0.0, 1.0)));
+		float behind = head - turn;
+		float line = step(0.0, behind) * (0.80 * exp(-behind * 6.2831853 * r / 2.4) + 0.16 * exp(-behind * 26.0));
+		sum += sweep.rgb * line * beam * step(0.0, went) * (1.0 - smoothstep(0.55, 1.0, went)) * reach * smoothstep(6.0, 60.0, r) * clear_of;
+	}
 	return vec4(sum, 1.0);
 }
