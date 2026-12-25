@@ -481,15 +481,15 @@ window = {
 				text = { name = "date" text = "[element:date.plain|tidy]" draw = face style = lobby_row_date states_of = "save_game" width = fill margin = { 0 0 0 -4 } hit = none }
 			}
 			# an earlier version's save, which this one loads
-			window = { name = "openhoi_lobby_save_compat" width = 22 height = 22 over = yes when = { not = { shows = "openhoi_lobby_save_compat" } shown = no } }
+			place = { name = "openhoi_lobby_save_compat" as = row over = yes margin = { 0 0 0 -11 } item = { width = 33 height = 22 } }     # no room where there is none
 		}
 	}
 }
 # The mark of a save of an earlier version's that this one loads; its tooltip names the version, a press on it chooses the save.
 window = {
 	name = "openhoi_lobby_save_compat"
-	sample_width = 22
-	button = { name = "save_compat" draw = own fit = contain width = fill height = 22 }
+	sample_width = 33
+	row = { width = fill  height = 22  justify = end  button = { name = "save_compat" draw = own fit = contain width = 22 height = 22 } }
 }
 # The folder's key, and beside it the box the saves are searched by.
 window = {
