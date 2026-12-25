@@ -13,6 +13,9 @@ float4 OpenhoiSun;	// OpenHOI3's sun and globe, as the land's (terrain_2_0.fx)
 float4 OpenhoiGlobe;
 texture OpenhoiLight < string ResourceName = "Base.tga"; >;	// OpenHOI3's light on the land, where the map look has a lamp
 float OpenhoiLightShare;
+texture OpenhoiProvinceIds < string ResourceName = "Base.tga"; >;	// OpenHOI3's: which province each map pixel is, and the two colours of each by its number
+texture OpenhoiProvinceColours < string ResourceName = "Base.tga"; >;
+texture OpenhoiProvinceSecondColours < string ResourceName = "Base.tga"; >;
 // The figures a map look may give otherwise, a theme's (OpenHOI3's effect_figures, interface/openhoi/maplook.txt)
 float3 OpenhoiSeaDeep = float3( 0.03, 0.055, 0.095 );
 float3 OpenhoiSeaShallow = float3( 0.16, 0.25, 0.34 );
@@ -132,6 +135,48 @@ sampler_state
 	AddressU = Wrap;
 	AddressV = Clamp;
 };
+sampler OpenhoiSeaIds  =
+sampler_state
+{
+	Texture = <OpenhoiProvinceIds>;
+	MinFilter = Point;
+	MagFilter = Point;
+	MipFilter = None;
+	AddressU = Wrap;
+	AddressV = Clamp;
+};
+sampler OpenhoiSeaColours  =
+sampler_state
+{
+	Texture = <OpenhoiProvinceColours>;
+	MinFilter = Point;
+	MagFilter = Point;
+	MipFilter = None;
+	AddressU = Clamp;
+	AddressV = Clamp;
+};
+sampler OpenhoiSeaSecondColours  =
+sampler_state
+{
+	Texture = <OpenhoiProvinceSecondColours>;
+	MinFilter = Point;
+	MagFilter = Point;
+	MipFilter = None;
+	AddressU = Clamp;
+	AddressV = Clamp;
+};
+
+// Where a map pixel's province has its colours in the two; and the pixel's colour, the stripes' share of the second in it.
+float2 OpenhoiSeaPlace( float2 cell )
+{
+	float2 id = tex2D( OpenhoiSeaIds, ( cell + 0.5 ) / float2( 5616.0, 2160.0 ) ).rg;
+	return ( floor( id * 255.0 + 0.5 ) + 0.5 ) / 256.0;
+}
+float4 OpenhoiSeaColourAt( float2 cell, float second )
+{
+	float2 at = OpenhoiSeaPlace( cell );
+	return lerp( tex2D( OpenhoiSeaColours, at ), tex2D( OpenhoiSeaSecondColours, at ), second );
+}
 #endif
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -344,6 +389,20 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 	TerrainCoord /= 8.0;
 	float vColor = tex2D( StripesTexture, TerrainCoord ).a;
 	ProvinceColor = lerp( ProvinceColor, ProvinceColor1, vColor );
+#ifdef OPENHOI3_MAP_COLOURS
+	// The two rasters above have 1024 texels for the map's 5616 pixels across: a colour that ends between two sea zones ends in smeared
+	// stripes there. By the provinces' own numbers it ends where the zone does, over about a pixel of the screen.
+	float2 cellP = IN.WorldTexture * float2( 5616.0, 2160.0 ) - 0.5;
+	float2 cellC = floor( cellP );
+	float2 cellF = cellP - cellC;
+	float cellW = clamp( 1.5 * fwidth( IN.WorldTexture.y ) * 2160.0, 0.35, 1.0 );
+	cellF = saturate( ( cellF - 0.5 ) / cellW + 0.5 );
+	float2 cellId = OpenhoiSeaPlace( cellC );
+	float4 near = lerp( lerp( OpenhoiSeaColourAt( cellC, vColor ), OpenhoiSeaColourAt( cellC + float2( 1, 0 ), vColor ), cellF.x ),
+		lerp( OpenhoiSeaColourAt( cellC + float2( 0, 1 ), vColor ), OpenhoiSeaColourAt( cellC + float2( 1, 1 ), vColor ), cellF.x ), cellF.y );
+	// Until the map of the numbers is made, a second after the map is first drawn, every number is nought.
+	ProvinceColor = lerp( ProvinceColor, near, step( 0.0025, cellId.x + cellId.y - 1.0 / 256.0 ) );
+#endif
 	color = lerp( color, ProvinceColor, 0.8f );
 	float4 OutColor = float4( color, vWaterTransparens );
 	float FOW = 1;
