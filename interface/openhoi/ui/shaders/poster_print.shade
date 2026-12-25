@@ -1,26 +1,37 @@
 shade 1
-// Any photograph of the game's as a poster has it: brought to the three inks and the paper, each tone sprayed over the next. Small pictures keep more of their greys (`spray`
-// wide), large ones are cut harder. `keep` leaves so much of the picture's own colour.
+// Any photograph of the game's as a poster has it: two inks and the paper, large clean shapes. The photograph is softened first, so that no leaf and no coat is speckled, and cut by its OWN lights and
+// darks, taken from sixteen places of it: one that is all but white is not burnt out and one that is all but black is not lost. The grain is kept to the passage from one ink to the next, and to a
+// third of it in a small picture, where a grain is as large as an eye. `keep` leaves so much of the picture's own colour.
 blend mix;
 
-param color key   = #13202BFF;
-param color sky   = #2F5F7CFF;
-param color light = #6F9DAEFF;
+param color key   = #1B1714FF;
+param color sky   = #40372FFF;
+param color light = #92856CFF;
 param color paper = #E2D6B6FF;
-param float low   = 0.06 : 0..1;             // the picture's dark that is wholly the key ink's
-param float high  = 0.80 : 0..1;             // and its light that is bare paper
-param float spray = 0.20 : 0..0.6;
-param float soft  = 1.0 : 0..8;              // the photograph's own grain taken off, in its pixels
+param float spray = 0.16 : 0..0.6;
+param float soft  = 2.6 : 0..8;              // in the picture's pixels
 param float keep  = 0.0 : 0..1;
+param float third = 0.0 : 0..1;              // 1: the light ink too, for a large picture
+
+float grey_at(vec2 where, float how) { return dot(picture_blurred(where, how).rgb, vec3(0.30, 0.59, 0.11)); }
 
 vec4 surface() {
 	vec4 seen = base;
-	float grey = dot(picture_blurred(uv, soft).rgb, vec3(0.30, 0.59, 0.11));
-	float t = clamp((grey - low) / max(high - low, 0.01), 0.0, 1.0);
+	float low = 1.0;
+	float high = 0.0;
+	for (int n = 0; n < 16; n++) {
+		float g = grey_at(vec2(0.11 + 0.26 * mod(float(n), 4.0), 0.14 + 0.24 * floor(float(n) / 4.0)), 6.0);
+		low = min(low, g);
+		high = max(high, g);
+	}
+	float span = max(high - low, 0.22);
+	low = mix(low, (low + high) * 0.5 - span * 0.5, 0.5);
+	float t = clamp((grey_at(uv, soft) - low) / span, -0.2, 1.2);
 	vec2 dot_at = floor(at / max(pixel, 0.75));
-	t += (hash(dot_at) + hash(dot_at + vec2(71.0, 13.0)) - 1.0) * spray;
-	vec3 ink = mix(key.rgb, sky.rgb, smoothstep(0.17, 0.21, t));
-	ink = mix(ink, light.rgb, smoothstep(0.42, 0.46, t));
-	ink = mix(ink, paper.rgb, smoothstep(0.68, 0.72, t));
-	return vec4(mix(ink, seen.rgb, keep), seen.a);
+	float grain = hash(dot_at) + hash(dot_at + vec2(71.0, 13.0)) - 1.0;
+	t += grain * spray * clamp(size.x / 700.0, 0.33, 1.0);
+	vec3 ink = mix(key.rgb, sky.rgb, smoothstep(0.235, 0.265, t));
+	vec3 two = mix(ink, paper.rgb, smoothstep(0.535, 0.565, t));
+	vec3 three = mix(mix(ink, light.rgb, smoothstep(0.455, 0.485, t)), paper.rgb, smoothstep(0.685, 0.715, t));
+	return vec4(mix(mix(two, three, third), seen.rgb, keep), seen.a);
 }

@@ -90,6 +90,12 @@ VS_OUTPUT Counter_VS( VS_INPUT In )
 
 
 
+#ifdef OPENHOI3_MAP_COLOURS
+// As a map look asks (OpenHOI3's effect_figures, interface/openhoi/maplook.txt): the plate printed flat (the share of it; 0 none), and how light its colour is then.
+float OpenhoiCounterFlat = 0.0;
+float OpenhoiCounterLight = 0.85;
+#endif
+
 float4 Counter_PS( VS_OUTPUT In ) : COLOR
 {
 	float4 CounterColor = tex2D( CounterSampler, In.TexCoord);//CounterTex );
@@ -110,6 +116,10 @@ float4 Counter_PS( VS_OUTPUT In ) : COLOR
 	vModifiedCountryColor = lerp( vModifiedCountryColor.rgb, float3( 0.0f, 0.0f, 0.0f ), vUseOtherColorBlack * vMask );
 
 	float4 FinalColor = float4(vMask * vModifiedCountryColor, vMask);
+#ifdef OPENHOI3_MAP_COLOURS
+	// printed: no gloss on the plate and no raised edge, its colour flat to a black rule round it
+	BgColor.rgb = lerp( BgColor.rgb, float3( OpenhoiCounterLight, OpenhoiCounterLight, OpenhoiCounterLight ), OpenhoiCounterFlat );
+#endif
 	FinalColor = float4(FinalColor.rgb * BgColor.rgb, BgColor.a);
 
 	FinalColor.rgb = lerp(FinalColor.rgb, CounterColor.rgb, CounterColor.a);

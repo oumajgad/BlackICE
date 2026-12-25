@@ -148,6 +148,7 @@ style = { name = "stance_key" parent = "key" layers = { way = { kind = picture f
 style = { name = "choice_row" parent = "row_key" text = { as = @text.nation fit = shrink least = 13 lines = 1 } }
 
 # Where a headquarters' boldness is set.
+style = { name = "bold_scale" }
 style = { name = "bold_grip" layers = { under = { kind = shadow spread = 1 colour = @colour.night } body = { kind = fill colour = @colour.white } } hover = { body = { colour = @colour.lit } } disabled = { body = { colour = @colour.dim } } transition = @motion.state }
 
 # A mark of what a brigade is, a letter in a frame: a reserve.
@@ -229,7 +230,7 @@ template = {
 	name = "row_bars"
 	row = { height = fill  gap = 3
 		icon = { name = "str_bar" as = meter axis = up width = 7 height = fill colours = { @colour.good @colour.shade_meter } keeps_room = yes }
-		icon = { name = "org_bar" as = meter axis = up width = 7 height = fill colours = { @colour.warn @colour.shade_meter } keeps_room = yes }
+		icon = { name = "org_bar" as = meter axis = up width = 7 height = fill colours = { @colour.bar_ready @colour.shade_meter } keeps_room = yes }
 	}
 }
 
@@ -472,7 +473,7 @@ window = {
 			}
 			column = { width = fill  height = fill  gap = 2
 				row = { width = fill  gap = 4  align = centre  when = { fact = { row = yes } shown = no }  use = { template = bar_words bar = "org_bar" word = "OPENHOI_UP_ORG" } }
-				icon = { name = "org_bar" as = meter width = fill height = 7 colours = { @colour.warn @colour.shade_meter } }
+				icon = { name = "org_bar" as = meter width = fill height = 7 colours = { @colour.bar_ready @colour.shade_meter } }
 			}
 		}
 	}
@@ -514,7 +515,7 @@ window = {
 			}
 			row = { width = fill  height = 26  gap = 12  align = centre
 				use = { template = long_bar bar = "supply_status" word = "OPENHOI_UP_SUPPLIES" hue = @colour.good }
-				use = { template = long_bar bar = "fuel_status" word = "OPENHOI_UP_FUEL" hue = @colour.warn }
+				use = { template = long_bar bar = "fuel_status" word = "OPENHOI_UP_FUEL" hue = @colour.bar_ready }
 				row = { gap = 4  align = centre
 					use = { template = status_sign sign = "unitstatus_combinedarms" }
 					use = { template = status_sign sign = "unitstatus_delay" }
@@ -574,6 +575,7 @@ window = {
 				stack = { width = fill  height = 20
 					icon = { name = "tac_aggro_bg" draw = own fit = stretch width = fill height = fill }
 					icon = { name = "tac_aggro_slider_bg" draw = own fit = stretch width = fill height = 14 margin = { 3 6 } over = yes }
+					rule = { style = bold_scale width = fill height = fill over = yes hit = none }     # for a theme that draws the scale itself; here nothing
 					scrollbar = { name = "aggression_slider" style = nothing_drawn thumb = { style = bold_grip width = 8 } thick = 20 inset = 0 width = fill height = 20 margin = { 0 6 } over = yes }
 				}
 				# In a small window there is no room for the three: the one the slider stands at.

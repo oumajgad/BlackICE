@@ -36,6 +36,10 @@ float OpenhoiShelfDusk = 1.0;
 float3 OpenhoiBoardLight = float3( 0.79, 0.95, 0.86 );	// the situation board's graticule, as the land's (terrain_2_0.fx)
 float OpenhoiBoardSea = 0.0;
 float OpenhoiBoardDegrees = 10.0;
+// The sea printed (the share of it; 0 none): one flat ink, a hard line of the paper along the coasts (as wide as OpenhoiShelfWidth says, never under two of the screen's), and on it, thinner and
+// thinner, the lines an engraver rules round a coast; the night sprayed on.
+float OpenhoiFlat = 0.0;
+float OpenhoiSeaLines = 0.5;
 float OpenhoiSeaPrint = 0.0;	// a map mode's colours on the sea: 0 all of them, 1 only those that are a colour - a grey or a black leaves the sea as it is
 #endif
 
@@ -319,6 +323,19 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 		shelf *= lerp( OpenhoiShelfDusk, 1.0, lerp( lit.x, lit.y, OpenhoiLightShare ) );
 	}
 	color = lerp( color, float3( OpenhoiShelf ), shelf * OpenhoiShelfStrength );
+	if ( OpenhoiFlat > 0.0 )
+	{
+		float edge = max( OpenhoiShelfWidth, 2.0 * px );
+		float rule = 0.55 * px;
+		float gap = max( 2.2, 6.0 * px );
+		float near1 = 1.0 - smoothstep( rule, rule + px, abs( shore - edge - gap ) );
+		float near2 = 1.0 - smoothstep( rule, rule + px, abs( shore - edge - 2.3 * gap ) );
+		float near3 = 1.0 - smoothstep( rule, rule + px, abs( shore - edge - 4.0 * gap ) );
+		float lines = max( near1, max( near2 * 0.62, near3 * 0.36 ) ) * OpenhoiSeaLines;
+		float line0 = 1.0 - smoothstep( edge - 0.5 * px, edge + 0.5 * px, shore );
+		float3 printed = lerp( float3( OpenhoiSeaDeep ), float3( OpenhoiShelf ), max( line0, lines ) );
+		color = lerp( color, printed, OpenhoiFlat );
+	}
 	// the shore's foam rising and falling, as waves lap at it
 	float lap = 0.55 + 0.45 * sin( shore * 1.7 - Time * 1.3 );
 	color += ( 1.0 - smoothstep( 0.0, max( 1.2 * px, 0.5 ), shore ) ) * OpenhoiFoam * ( 0.6 + 0.8 * lap ) * OpenhoiFoamColour;
@@ -347,6 +364,12 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 	float eN = sin( latN * 0.0174533 ) * sin( OpenhoiSun.y * 0.0174533 )
 		+ cos( latN * 0.0174533 ) * cos( OpenhoiSun.y * 0.0174533 ) * cos( ( lonN - OpenhoiSun.x ) * 0.0174533 );
 	float nightW = smoothstep( 0.10, -0.12, eN ) * OpenhoiSun.z;
+	if ( OpenhoiFlat > 0.0 )
+	{
+		float2 worldN = IN.WorldTexture * float2( 5616.0, 2160.0 );
+		float cellN = exp2( floor( log2( max( 0.5 * ( fwidth( worldN.x ) + fwidth( worldN.y ) ), 0.0001 ) ) + 0.5 ) );
+		nightW = lerp( nightW, step( frac( sin( dot( floor( worldN / cellN ), float2( 39.346, 11.135 ) ) ) * 43758.5453 ), nightW ), OpenhoiFlat );
+	}
 	// the sea moving: its normal map in two layers drifting apart, lighting the swell, and the sun glinting off it by day
 	float2 uvW = IN.WorldTexture * 200.0;
 	float3 nA = tex2D( WaterNormalMap, uvW + float2( 1.0, 0.4 ) * Time * 0.012 ).rgb * 2.0 - 1.0;

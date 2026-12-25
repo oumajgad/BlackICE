@@ -678,6 +678,18 @@ float OpenhoiBoardPhotoGain = 0.8;
 // The land the lamp is on printed in one ink, whatever its country's colour (the share of it; 0 none): the land of who plays, and his friends' as far as the light is on it. Occupied land keeps its owner's stripes.
 float OpenhoiInkShare = 0.0;
 float3 OpenhoiInk = float3( 0.2, 0.2, 0.2 );
+// ... or in a deep print of its own colour, so that a country is known by it (1; the figure above then says nothing): how light that is, by how much lighter a yellow is kept, and how strong.
+float OpenhoiInkOwn = 0.0;
+float OpenhoiInkLight = 0.33;
+float OpenhoiInkYellow = 0.16;
+float OpenhoiInkStrong = 2.0;
+// The map printed (the share of it; 0 none): its hills one flat tone cut into the land and not shaded, its night sprayed on, its fronts a solid band with a cut edge, a little grain of the paper, and the folds of a wall map.
+float OpenhoiFlat = 0.0;
+float OpenhoiFlatHill = 0.90;
+float OpenhoiFlatFrom = 0.975;
+float OpenhoiFlatGrain = 0.035;
+float OpenhoiFold = 0.0;
+float2 OpenhoiFoldEvery = float2( 468.0, 360.0 );
 // The terrain map mode printed (the share of it; 0 none): its ground brought to three inks - what is dark of it, woods and
 // towns, the middle, and the open land - with so much of its own colour kept, and the land not known a little under a shade.
 float OpenhoiPrint = 0.0;
@@ -793,7 +805,19 @@ float OpenhoiShade( float2 world )
 	float dy = OpenhoiHeight( world + float2( 0.0, e ) ) - OpenhoiHeight( world - float2( 0.0, e ) );
 	float3 n = normalize( float3( -dx * 2.6, 1.0, -dy * 2.6 ) );
 	float3 sun = normalize( float3( -0.6, 0.8, -0.45 ) );
-	return clamp( 1.0 + ( dot( n, sun ) - sun.y ) * OpenhoiReliefContrast, OpenhoiReliefLow, OpenhoiReliefHigh );
+	float lit = clamp( 1.0 + ( dot( n, sun ) - sun.y ) * OpenhoiReliefContrast, OpenhoiReliefLow, OpenhoiReliefHigh );
+	if ( OpenhoiFlat > 0.0 )
+	{
+		// the slope turned from the light in one darker tone, a grain of the one or of the other where they meet
+		float cell = exp2( floor( log2( max( 0.5 * ( fwidth( world.x ) + fwidth( world.y ) ), 0.0001 ) ) + 0.5 ) );
+		float2 at = floor( world / cell );
+		float grain = frac( sin( dot( at, float2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - 0.5;
+		float2 fold = abs( frac( world / OpenhoiFoldEvery + 0.37 ) - 0.5 ) * OpenhoiFoldEvery;
+		float folded = 1.0 - smoothstep( 0.4 * cell, 1.6 * cell, min( fold.x, fold.y ) );
+		float hill = lerp( 1.0, OpenhoiFlatHill, step( lit + grain * 0.03, OpenhoiFlatFrom ) );
+		lit = lerp( lit, hill * ( 1.0 + grain * OpenhoiFlatGrain ) * ( 1.0 - folded * OpenhoiFold ), OpenhoiFlat );
+	}
+	return lit;
 }
 
 // Day and night: OpenHOI3 hands the land effects where the sun is overhead and its declination (OpenhoiSun, degrees;
@@ -829,6 +853,12 @@ float3 OpenhoiNight( float3 colour, float2 world )
 {
 	float2 uv = float2( world.x / MapWidth, world.y / MapHeight );
 	float night = OpenhoiNightAt( uv );
+	if ( OpenhoiFlat > 0.0 )
+	{
+		float cell = exp2( floor( log2( max( 0.5 * ( fwidth( world.x ) + fwidth( world.y ) ), 0.0001 ) ) + 0.5 ) );
+		float2 at = floor( world / cell );
+		night = lerp( night, step( frac( sin( dot( at, float2( 39.346, 11.135 ) ) ) * 43758.5453 ), night ), OpenhoiFlat );
+	}
 	colour = lerp( colour, colour * float3( OpenhoiNightTone ), night );
 	float lights = tex2D( OpenhoiLightsMap, uv ).r;
 	return colour + float3( OpenhoiLightsColour ) * lights * night * OpenhoiLightsStrength;
@@ -861,13 +891,22 @@ float3 OpenhoiFront( float3 colour, float2 world, float edge, float px )
 		return lerp( colour, float3( OpenhoiFrontColour ), ( 1.0 - smoothstep( wide - 0.5 * px, wide + 0.5 * px, edge ) ) * there );
 	}
 	float w = max( 4 * px, 0.9 );
+	float3 before = colour;
 	// a faint ember glow on the border as it is drawn, its band warmed a little: screened over the colour, so that it
 	// lightens what is there rather than painting over it
 	float glow = exp( -d * d / ( w * w ) );
 	float pulse = 0.8 + 0.2 * sin( OpenhoiTime * 2.0 );
 	colour = lerp( colour, colour * float3( 1.15, 0.85, 0.75 ), glow * 0.35 );
 	float3 add = float3( OpenhoiFrontColour ) * glow * pulse * OpenhoiFrontStrength;
-	return 1.0 - ( 1.0 - colour ) * ( 1.0 - add );
+	float3 warmed = 1.0 - ( 1.0 - colour ) * ( 1.0 - add );
+	if ( OpenhoiFlat > 0.0 )
+	{
+		// printed: a red band as wide on the screen at every height, its edge cut
+		float wide = max( 3.2 * px, 0.38 );
+		float3 band = lerp( before, float3( OpenhoiFrontColour ), ( 1.0 - smoothstep( wide - 0.6 * px, wide + 0.6 * px, d ) ) * step( 0.0001, 1.0 - v ) );
+		warmed = lerp( warmed, band, OpenhoiFlat );
+	}
+	return warmed;
 }
 
 // The fog of war: what the player knows of each land province is the province colours' alpha (1 known, 0.5 little),
@@ -912,6 +951,9 @@ float3 OpenhoiFog( float3 colour, float2 world, float px )
 	float little = saturate( ( 1.0 - known ) * 2.0 );
 	float2 p = world / 90.0 + OpenhoiTime * float2( 0.012, 0.012 * 0.4 );
 	float cloud = OpenhoiNoise( p ) * 0.55 + OpenhoiNoise( p * 2.3 + 7.1 ) * 0.3 + OpenhoiNoise( p * 5.1 - 3.7 ) * 0.15;
+	// printed: the paper left bare over what is little known, one flat tint of it ending where the province does
+	little = lerp( little, step( 0.5, little ), OpenhoiFlat );
+	cloud = lerp( cloud, 0.7, OpenhoiFlat );
 	return lerp( colour, float3( OpenhoiFogColour ), little * OpenhoiFogAmount * ( 0.45 + 0.75 * cloud ) * ( 1.0 - OpenhoiFogGone( px ) ) );
 }
 
@@ -1113,7 +1155,16 @@ float3 OpenhoiInked( float3 holder, float2 province )
 {
 	float2 own = tex2D( OpenhoiLightOfProvince, province ).rg;
 	float lit = lerp( own.x, own.y, OpenhoiLightShare );
-	return lerp( holder, float3( OpenhoiInk ), smoothstep( 0.45, 1.0, lit ) * OpenhoiInkShare );
+	float3 ink = OpenhoiInk;
+	if ( OpenhoiInkOwn > 0.0 )
+	{
+		float grey = max( dot( holder, GREYIFY ), 0.05 );
+		float yellow = saturate( ( min( holder.r, holder.g ) - holder.b ) / max( max( holder.r, holder.g ), 0.05 ) * 2.4 );
+		ink = saturate( ( OpenhoiInkLight + OpenhoiInkYellow * yellow ) * ( 1.0 + ( holder / grey - 1.0 ) * OpenhoiInkStrong ) );
+		// no ink brighter in any of its colours than this, or a red one shines
+		ink *= min( 1.0, 0.58 / max( max( ink.r, max( ink.g, ink.b ) ), 0.01 ) );
+	}
+	return lerp( holder, ink, smoothstep( 0.45, 1.0, lit ) * OpenhoiInkShare );
 }
 
 // 1 where a province's owner is another than its holder, told by their colours.
