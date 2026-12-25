@@ -68,8 +68,11 @@ style = {
 	parent = "row_name"
 	text = { as = @text.small colour = @colour.white fit = wrap lines = 3 }
 	disabled = { text = { colour = @colour.rest } }
-	when = { fact = { to_add = yes } state = disabled text = { colour = @colour.quiet } }
 }
+# In the list of what may be built: what can not be sinks, its sign and its name dark. Styles of their own, a state standing before a `when`.
+style = { name = "add_card" parent = "build_card" }
+style = { name = "add_sign_of" parent = "build_sign" }
+style = { name = "add_name" parent = "build_name" disabled = { text = { colour = @colour.quiet } } }
 
 # The underground's keys: the same signs on iron, and what it does as the game shows it.
 style = {
@@ -444,10 +447,10 @@ window = {
 window = {
 	name = "building_member"
 	sample_width = 200
-	row = { style = build_card  states_of = "building_icon"  width = fill  least_height = @size.row_level  pad = { 3 6 3 6 }  gap = 7  align = centre
-		button = { name = "building_icon" style = build_sign width = 36 height = 24 hit = parent }
+	row = { style = build_card  when = { fact = { to_add = yes } style = add_card }  states_of = "building_icon"  width = fill  least_height = @size.row_level  pad = { 3 6 3 6 }  gap = 7  align = centre
+		button = { name = "building_icon" style = build_sign when = { fact = { to_add = yes } style = add_sign_of } width = 36 height = 24 hit = parent }
 		column = { width = fill  gap = 3
-			label = { text = "[fact.name]" style = build_name states_of = "building_icon" width = fill hit = none }
+			label = { text = "[fact.name]" style = build_name when = { fact = { to_add = yes } style = add_name } states_of = "building_icon" width = fill hit = none }
 			# Of a foreign province it may be known only that a building stands there.
 			row = { width = fill  when = { fact = { to_add = yes } shown = no } when = { fact = { level = unknown } shown = no }  use = { template = pv_levels } }
 			label = { text = "OPENHOI_PV_LEVEL_UNKNOWN" as = @text.small size = 13 leading = 15 colour = @colour.dim width = fill lines = 1 hit = none
