@@ -569,12 +569,12 @@ The element names, a sample of the window and the rest are in OpenHOI3's `docs/m
 validator knows the key and the file where `"openhoi": true` (`tools/BiceValidator/README.md`, *OpenHOI3*).
 
 The first of them is the game options: `interface/openhoi/gameoptions.gui` declares the window `openhoi_game_options`,
-which OpenHOI3 makes as a part of the Game tab of the options window - four rows below the autosave interval, for a
-save before the month ends, a save on a timer, scrolling at the screen's edge and where event windows come up - and
-`localisation/openhoi/options.csv` holds their words. The file's own comments list the element names. What the player
-chooses is kept in `openhoi_settings.txt`, not in `settings.txt`, which the original reads and rewrites. Below them is
-the multiplayer port, an edit box that takes digits; it is kept as `openhoi3_port` in `settings.txt`, a key of
-OpenHOI3's that the original passes over.
+which OpenHOI3 makes as a part of the Game tab of the options window - rows below the autosave interval, for a save
+before the month ends, a save on a timer, scrolling at the screen's edge and where event windows and message popups
+come up - and `localisation/openhoi/options.csv` holds their words. The file's own comments list the element names.
+What the player chooses is kept in `openhoi_settings.txt`, not in `settings.txt`, which the original reads and
+rewrites. Below them is the multiplayer port, an edit box that takes digits; it is kept as `openhoi3_port` in
+`settings.txt`, a key of OpenHOI3's that the original passes over.
 
 The Video tab has three rows of the same kind: `interface/openhoi/videooptions.gui` declares the window
 `openhoi_video_options`. Under the refresh rate is "Display", the display the game is on, stepped round the displays
