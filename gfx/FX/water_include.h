@@ -33,6 +33,9 @@ float3 OpenhoiChartColour = float3( 0.30, 0.28, 0.23 );
 float OpenhoiChartFrom = 1.2;
 float OpenhoiChartTo = 2.6;
 float OpenhoiShelfDusk = 1.0;
+float3 OpenhoiBoardLight = float3( 0.79, 0.95, 0.86 );	// the situation board's graticule, as the land's (terrain_2_0.fx)
+float OpenhoiBoardSea = 0.0;
+float OpenhoiBoardDegrees = 10.0;
 #endif
 
 
@@ -328,6 +331,13 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 		float3 dark = step( paper, float3( 0.5, 0.5, 0.5 ) );
 		float3 chart = dark * ( 2.0 * paper * base ) + ( 1.0 - dark ) * ( 1.0 - 2.0 * ( 1.0 - paper ) * ( 1.0 - base ) );
 		color = lerp( color, chart, far );
+	}
+	if ( OpenhoiBoardSea > 0.0 )
+	{
+		// the globe's degrees ruled over it, as over the land of a situation board
+		float2 degrees = ( IN.WorldTexture - OpenhoiGlobe.xy ) / OpenhoiGlobe.zw / OpenhoiBoardDegrees;
+		float2 ruled = abs( frac( degrees + 0.5 ) - 0.5 ) / max( fwidth( degrees ), 0.00001 );
+		color += OpenhoiBoardLight * ( 1.0 - smoothstep( 0.3, 1.2, min( ruled.x, ruled.y ) ) ) * OpenhoiBoardSea;
 	}
 	// and the night, as on the land
 	float2 uvN = IN.WorldTexture;

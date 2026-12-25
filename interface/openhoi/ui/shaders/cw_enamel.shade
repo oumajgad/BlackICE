@@ -1,0 +1,32 @@
+shade 1
+// Cold War's enamel: the baked grey paint of a console, smooth, with the fine orange-peel such paint has. What light falls on it comes from the screens and is dim: a soft
+// fall from its head to its foot, a pressed edge that catches it. `lit` is the lamp behind a key's window: brightest over the bulb, less towards the corners.
+blend mix;
+
+param float peel = 1.0 : 0..3;
+param float fall = 0.22 : 0..1;
+param float lip  = 1.4 : 0..8;
+param float lit  = 0.0 : 0..1;
+param float spill = 0.0 : 0..2;              // light lying on a larger plate, from its head
+param color light = #C9F2DCFF;
+param float falloff = 0.0 : 0..400;
+param float foot = 0.0 : 0..1;
+param color hairline = #00000000;
+
+vec4 surface() {
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	float skin = noise(at / 2.6) * 0.6 + noise(at / 6.1 + vec2(5.0)) * 0.4 - 0.5;
+	float down = at.y / max(size.y, 1.0);
+	vec3 paint = base.rgb * (1.0 + peel * (0.05 * skin + 0.03 * grain) + fall * (0.45 - down) - foot * smoothstep(0.35, 1.0, down));
+	paint += light.rgb * spill * 0.10 * exp(-at.y / 90.0);
+	vec2 from = (uv - vec2(0.5, 0.54)) * vec2(1.0, 0.8);
+	paint *= 1.0 + lit * (0.26 - 1.05 * dot(from, from));
+	float rim = 1.0 - smoothstep(max(lip - 0.6, 0.0), lip + 0.4, edge);
+	float upper = 1.0 - smoothstep(lip, lip + 1.0, at.y);
+	float lower = 1.0 - smoothstep(lip, lip + 1.0, size.y - at.y);
+	paint += light.rgb * 0.13 * rim * upper;
+	paint *= 1.0 - 0.45 * rim * lower;
+	paint *= 1.0 - 0.05 * smoothstep(0.0, max(falloff, 1.0), edge) * step(1.0, falloff);
+	paint = mix(paint, hairline.rgb, hairline.a * (1.0 - smoothstep(0.0, 1.1, edge)));
+	return vec4(paint, base.a);
+}

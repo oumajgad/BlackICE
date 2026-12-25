@@ -1,0 +1,36 @@
+shade 1
+// Cold War: what is behind and in the great sheet of glass a page is. Behind it, out of focus in the dim light of the room, the people who plot on it from the other side;
+// engraved in it the range rings and bearings, gold, as such boards had them, brightest where the lamps in the frame are near.
+blend add;
+
+param float amount = 0.16 : 0..1;            // how much of the room is seen
+param float upper  = 0.5 : 0..1;             // of it at the page's head, under its name
+param float rings  = 1.0 : 0..3;
+param float x = 0.62 : -1..2;                // where the rings stand, of the page's width and height; how far apart they are, in units
+param float y = 0.56 : -1..2;
+param float apart = 118.0 : 20..600;
+param picture wax;                           // what was plotted on the sheet by hand, laid out for a page of 1546 by 1010 units
+param float plotted = 0.30 : 0..1;
+param color room = #6FA9B8FF;
+param color gold = #F2B65AFF;
+
+vec4 surface() {
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	float seen = dot(base.rgb, vec3(0.30, 0.59, 0.11));
+	float there = mix(upper, 1.0, smoothstep(0.05, 0.34, uv.y)) * smoothstep(0.0, 0.03, uv.x) * smoothstep(0.0, 0.05, 1.0 - uv.x);
+	vec3 sum = room.rgb * (seen * (1.0 + 0.16 * grain) + 0.05) * amount * there;
+
+	vec2 from = at - vec2(x, y) * size;
+	float r = length(from);
+	float fine = max(pixel, 1.0);
+	float nth = floor(r / apart + 0.5);
+	float ring = (1.0 - smoothstep(fine * 0.6, fine * 1.6, abs(r - nth * apart))) * step(0.5, nth);
+	float turn = atan(from.y, from.x) / 0.5235988;
+	float ray = (1.0 - smoothstep(fine * 0.6, fine * 1.6, abs(fract(turn + 0.5) - 0.5) * 0.5235988 * r)) * step(apart * 0.5, r);
+	float small = turn * 6.0;
+	float tick = (1.0 - smoothstep(fine * 0.5, fine * 1.5, abs(fract(small + 0.5) - 0.5) * 0.0872665 * r)) * (1.0 - smoothstep(5.0, 6.0, abs(r - nth * apart))) * step(1.5, nth);
+	float lamps = 0.40 + 0.75 * exp(-min(at.y, size.y - at.y) / 150.0) + 0.45 * noise(at / 160.0);
+	sum += gold.rgb * rings * lamps * 0.17 * max(max(ring, ray * 0.8), tick * 0.8);
+	sum += vec3(0.98, 0.93, 0.72) * wax(at / vec2(1546.0, 1010.0)).r * plotted * lamps;
+	return vec4(sum, 1.0);
+}

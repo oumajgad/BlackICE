@@ -1,0 +1,8 @@
+shade 1
+// Cold War: the great sheet itself - dark clear glass, with the finest grain in it so that its darks do not fall into steps.
+blend mix;
+
+vec4 surface() {
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	return vec4(base.rgb * (1.0 + 0.10 * grain), base.a);
+}
