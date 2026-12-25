@@ -187,8 +187,38 @@
           "value": "block:terrain_effect",
           "desc": "an effect in one terrain; `type` first, then `value`",
           "repeat": true
+        },
+        "openhoi_hard_attack": {
+          "value": "number",
+          "confidence": "confirmed",
+          "engine": "openhoi",
+          "desc": "OpenHOI3's enhanced mode only: a share on the hard attack the leader's units fire with; the original logs the key and steps over it (OpenHOI3 docs/mechanics/leaders.md, section 3.1)"
+        },
+        "openhoi_winter_effects": {
+          "value": "number",
+          "confidence": "confirmed",
+          "engine": "openhoi",
+          "desc": "OpenHOI3's enhanced mode only: a share off what the cold takes off the attack of the leader's units in a land battle; the original logs the key and steps over it"
         }
-      }
+      },
+      "patterns": [
+        {
+          "match": "prefix:openhoi_combined_arms_bonus_if_",
+          "value": "number",
+          "confidence": "confirmed",
+          "engine": "openhoi",
+          "desc": "OpenHOI3's enhanced mode only: combined arms for a division holding a brigade whose type or unit_group the key names past `openhoi_combined_arms_bonus_if_`; the original logs the key and steps over it (OpenHOI3 docs/mechanics/leaders.md, section 3.2)",
+          "repeat": true
+        },
+        {
+          "match": "prefix:openhoi_combat_width_if_",
+          "value": "number",
+          "confidence": "confirmed",
+          "engine": "openhoi",
+          "desc": "OpenHOI3's enhanced mode only: a share on the combat width of a division holding a brigade whose type or unit_group the key names past `openhoi_combat_width_if_`; the original logs the key and steps over it",
+          "repeat": true
+        }
+      ]
     },
     "terrain_effect": {
       "confidence": "confirmed",

@@ -211,6 +211,14 @@ DECISION_KEYS = {"potential": BLOCK, "allow": BLOCK, "effect": BLOCK, "ai_will_d
 OPENHOI_DECISION_KEYS = {
     "openhoi_category": "the group of the decision list it is shown under",
 }
+# OpenHOI3's conditions of a battle, for a gainable trait's or a tactic's trigger: each one line,
+# which the original logs as a key it does not know and steps over.
+OPENHOI_TRIGGER_KEYS = {
+    "openhoi_has_brigade": "a unit of the side - the leader's own, for a gainable trait - holds a "
+                           "brigade of that type or unit_group",
+    "openhoi_has_carrier": "a fleet of the side has a carrier",
+    "openhoi_has_capital": "a fleet of the side has a capital ship that is not a carrier",
+}
 OPTION_KEYS = {"name": ANY, "ai_chance": BLOCK}
 MTTH_KEYS = {"days": NUMBER, "months": NUMBER, "years": NUMBER, "modifier": BLOCK}
 CHANCE_KEYS = {"factor": NUMBER, "modifier": BLOCK}

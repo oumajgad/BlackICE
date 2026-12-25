@@ -305,7 +305,8 @@ class Navigator:
             if spec.value == "model":
                 return Target(MODEL, name, token, node, self._model_unit(node) or "", spec)
             if spec.match is None or spec.match in ("any", "date", "integer", "number",
-                                                    "modifier name"):
+                                                    "modifier name") \
+                    or spec.match.startswith("prefix:"):
                 return Target(DATA_KEY, name, token, node, spec=spec)
             # A key that is a name - a technology, a unit type - says more as that name.
         if low.isdigit():

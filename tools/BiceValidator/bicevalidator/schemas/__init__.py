@@ -39,8 +39,9 @@ A key's entry:
 | `desc` | one line for hover and completion |
 
 A pattern's `match` is one of `date`, `integer`, `number`, `modifier name`,
-`unit type.number`, `any`, or a kind of name - any value kind that names something, such
-as `technology`, `unit type`, `tag`, `province`, or `name:<kind>`.
+`unit type.number`, `any`, `prefix:<text>` - a key that begins with the text and goes on past
+it, case ignored - or a kind of name - any value kind that names something, such as
+`technology`, `unit type`, `tag`, `province`, or `name:<kind>`.
 
 VALUES are the kinds a value may be. A `block:<name>` value is a block of that name in the
 same schema; `list:<kind>` a block of bare items of that kind; `name:<kind>` a name some

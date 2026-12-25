@@ -380,6 +380,28 @@ gainable_trait = {
 		}
 	}
 }
+# LAND - ARTILLERY - 1500-Class, Friendlies
+# NOTE - combined arms with medium or heavy artillery in the leader's unit (heavy_artillery_unit_type).
+# NOTE - openhoi_has_brigade is OpenHOI3's alone; the original drops it, and there any combined arms battle counts
+gainable_trait = {
+	combat = land_combat
+	hours_required = 3000
+	trait = artillery_specialist
+	trigger = {
+		has_combat_modifier = BM_COMBINED_ARMS
+		openhoi_has_brigade = heavy_artillery_unit_type
+	}
+}
+gainable_trait = {
+	combat = land_combat
+	hours_required = 6000
+	trait = artillery_specialist_II
+	trigger = {
+		trait = artillery_specialist
+		has_combat_modifier = BM_COMBINED_ARMS
+		openhoi_has_brigade = heavy_artillery_unit_type
+	}
+}
 # LAND - COMMANDO - 750-Class, Friendlies
 # NOTE - fort as a trigger because commando leaders help a little with them now, as they should
 # NOTE - not previously gainable, hours set like engineer and fort_buster - 750-Class

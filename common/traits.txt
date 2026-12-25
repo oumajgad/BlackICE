@@ -868,15 +868,13 @@ night_flyer_II = {
 # NOTE - land general must have panzer_leader_II, trickster, and offensive_doctrine to qualify hours toward this
 tank_buster = {
 	allowed_leader = { land air } # added land use, creating a tanker-trait gained only via battlefield hours
-	tactical_attack = 0.07
 	naval_attack = -0.1
-	combined_arms_bonus = 0.035
+	openhoi_hard_attack = 0.03
 }
 tank_buster_II = {
 	allowed_leader = { land air }
-	tactical_attack = 0.13
-	combined_arms_bonus = 0.065
 	naval_attack = -0.15
+	openhoi_hard_attack = 0.03
 }
 # SPOTTER - Land and Sea #
 # NOTE - having this available to land generals is why Trickster has less surprise now
@@ -891,6 +889,10 @@ spotter_II = {
 	surprise_chance = 0.125
 }
 # LAND TRAITS - Technical Traits
+# The openhoi_ keys below are OpenHOI3's enhanced trait effects: one line each, read only by that engine.
+# openhoi_combined_arms_bonus_if_<x> and openhoi_combat_width_if_<x> count only for a division holding a brigade
+# whose type or unit_group is <x>; of one trait's lines of one kind, only the largest the division meets counts.
+# A leader holding a level II trait holds level I too, so the two add up.
 defensive_doctrine = {
 	allowed_leader = { land }
 	defence_modifier = 0.075
@@ -934,15 +936,19 @@ fortress_buster_II = {
 }
 panzer_leader = {
 	allowed_leader = { land }
-	combined_arms_bonus = 0.04
 	experience_bonus = 0.025
 	supply_consumption = 0.01
+	openhoi_combined_arms_bonus_if_armor_unit_type = 0.02
+	openhoi_combined_arms_bonus_if_tank_support_unit_type = 0.02
+	openhoi_combat_width_if_armor_unit_type = -0.05
 }
 panzer_leader_II = {
 	allowed_leader = { land }
-	combined_arms_bonus = 0.055
 	experience_bonus = 0.035
 	supply_consumption = 0.015
+	openhoi_combined_arms_bonus_if_armor_unit_type = 0.03
+	openhoi_combined_arms_bonus_if_tank_support_unit_type = 0.03
+	openhoi_combat_width_if_armor_unit_type = -0.05
 }
 commando = {
 	allowed_leader = { land }
@@ -950,6 +956,9 @@ commando = {
 	night_attack = 0.05
 	fort_attack = 0.06
 	surprise_chance = 0.03
+	openhoi_combined_arms_bonus_if_commando_brigade = 0.02
+	openhoi_combined_arms_bonus_if_ss_commando_brigade = 0.02
+	openhoi_combined_arms_bonus_if_elite_light_infantry_battalion = 0.02
 }
 commando_II = {
 	allowed_leader = { land }
@@ -957,6 +966,9 @@ commando_II = {
 	night_attack = 0.075
 	fort_attack = 0.09
 	surprise_chance = 0.05
+	openhoi_combined_arms_bonus_if_commando_brigade = 0.03
+	openhoi_combined_arms_bonus_if_ss_commando_brigade = 0.03
+	openhoi_combined_arms_bonus_if_elite_light_infantry_battalion = 0.03
 }
 para = {
 	allowed_leader = { land }
@@ -964,6 +976,10 @@ para = {
 	surprise_chance = 0.03
 	encirclement_bonus = -0.2
 	defender_softness = 0.1
+	openhoi_combined_arms_bonus_if_paratrooper_brigade = 0.02
+	openhoi_combined_arms_bonus_if_guard_paratrooper_brigade = 0.02
+	openhoi_combined_arms_bonus_if_ss_paratrooper_brigade = 0.02
+	openhoi_combined_arms_bonus_if_airlanding_infantry_brigade = 0.02
 }
 para_II = {
 	allowed_leader = { land }
@@ -971,16 +987,34 @@ para_II = {
 	surprise_chance = 0.05
 	encirclement_bonus = -0.35
 	defender_softness = 0.2
+	openhoi_combined_arms_bonus_if_paratrooper_brigade = 0.03
+	openhoi_combined_arms_bonus_if_guard_paratrooper_brigade = 0.03
+	openhoi_combined_arms_bonus_if_ss_paratrooper_brigade = 0.03
+	openhoi_combined_arms_bonus_if_airlanding_infantry_brigade = 0.03
 }
 marine = {
 	allowed_leader = { land }
 	amph_attack = 0.125
 	fort_attack = 0.075
+	openhoi_combined_arms_bonus_if_marine_brigade = 0.02
+	openhoi_combined_arms_bonus_if_naval_infantry_brigade = 0.02
 }
 marine_II = {
 	allowed_leader = { land }
 	amph_attack = 0.175
 	fort_attack = 0.015
+	openhoi_combined_arms_bonus_if_marine_brigade = 0.03
+	openhoi_combined_arms_bonus_if_naval_infantry_brigade = 0.03
+}
+artillery_specialist = {
+	allowed_leader = { land }
+	openhoi_combined_arms_bonus_if_artillery_unit_type = 0.02
+	openhoi_combined_arms_bonus_if_heavy_artillery_unit_type = 0.02
+}
+artillery_specialist_II = {
+	allowed_leader = { land }
+	openhoi_combined_arms_bonus_if_artillery_unit_type = 0.03
+	openhoi_combined_arms_bonus_if_heavy_artillery_unit_type = 0.03
 }
 
 # LAND TRAITS - Terrain and Weather Traits
@@ -1605,106 +1639,12 @@ urban_assault_specialist_II = {
 winter_specialist = {
 	allowed_leader = { land }
 	winter_attrition = -0.1
-	terrain_speed = {
-		type = arctic
-		value = 0.1
-	}
-	terrain_attack = {
-		type = arctic
-		value = 0.075
-	}
-	terrain_defence = {
-		type = arctic
-		value = 0.075
-	}
-	terrain_speed = {
-		type = highland_arctic
-		value = 0.1
-	}
-	terrain_attack = {
-		type = highland_arctic
-		value = 0.075
-	}
-	terrain_defence = {
-		type = highland_arctic
-		value = 0.075
-	}
-	terrain_speed = {
-		type = hills_arctic
-		value = 0.1
-	}
-	terrain_attack = {
-		type = hills_arctic
-		value = 0.075
-	}
-	terrain_defence = {
-		type = hills_arctic
-		value = 0.075
-	}
-	terrain_speed = {
-		type = mountain_arctic
-		value = 0.1
-	}
-	terrain_attack = {
-		type = mountain_arctic
-		value = 0.075
-	}
-	terrain_defence = {
-		type = mountain_arctic
-		value = 0.075
-	}
+	openhoi_winter_effects = 0.05
 }
 winter_specialist_II = {
 	allowed_leader = { land }
 	winter_attrition = -0.15
-	terrain_speed = {
-		type = arctic
-		value = 0.05
-	}
-	terrain_attack = {
-		type = arctic
-		value = 0.1
-	}
-	terrain_defence = {
-		type = arctic
-		value = 0.1
-	}
-	terrain_speed = {
-		type = highland_arctic
-		value = 0.05
-	}
-	terrain_attack = {
-		type = highland_arctic
-		value = 0.1
-	}
-	terrain_defence = {
-		type = highland_arctic
-		value = 0.1
-	}
-	terrain_speed = {
-		type = hills_arctic
-		value = 0.05
-	}
-	terrain_attack = {
-		type = hills_arctic
-		value = 0.1
-	}
-	terrain_defence = {
-		type = hills_arctic
-		value = 0.1
-	}
-	terrain_speed = {
-		type = mountain_arctic
-		value = 0.05
-	}
-	terrain_attack = {
-		type = mountain_arctic
-		value = 0.1
-	}
-	terrain_defence = {
-		type = mountain_arctic
-		value = 0.1
-	}
+	openhoi_winter_effects = 0.05
 }
 
 # NAVAL TRAITS - All Naval Traits

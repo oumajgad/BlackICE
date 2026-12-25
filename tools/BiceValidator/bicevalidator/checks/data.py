@@ -178,6 +178,9 @@ class DataChecker:
             return bool(found) and self.decl.has("unit type", found.group(1))
         if match.startswith("name:"):
             return self.decl.has(match[5:], key)
+        if match.startswith("prefix:"):
+            prefix = match[7:]
+            return len(key) > len(prefix) and key.lower().startswith(prefix.lower())
         kind = DECLARED.get(match)
         if kind == "province id":
             return key.isdigit()

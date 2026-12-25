@@ -259,6 +259,20 @@ class ScriptChecker:
                          hint="OpenHOI3 reports it and takes nothing from it, and the "
                               "original does not step over a block it does not know here.")
 
+    def _openhoi_condition(self, node, what):
+        """A condition of OpenHOI3's in a battle's trigger: known where the mod is played there
+        too, and otherwise the original's finding, said to be that engine's."""
+        if not self.openhoi:
+            self._report("BV101", node, "`%s` is not a condition keyword of the original" % node.key,
+                         hint="`%s` is OpenHOI3's: its enhanced mode reads it - %s. The original "
+                              "skips it, and the rest of the trigger stands. Where the mod is "
+                              "played there too, set `\"openhoi\": true` in validator.json and "
+                              "it is known." % (node.key, what))
+        elif node.is_block:
+            self._report("BV105", node, "`%s` expects one word, not a block" % node.key,
+                         hint="OpenHOI3 reports it and takes nothing from it, and the original "
+                              "does not step over a block it does not know here.")
+
     def _misplaced(self, child, where, kind):
         if child.key is None:
             self._report("BV104", child, "A block with no key directly in %s" % where)
@@ -355,6 +369,9 @@ class ScriptChecker:
 
         if low in keywords:
             self._keyword(node, kind)
+            return
+        if kind == TRIGGER and low in S.OPENHOI_TRIGGER_KEYS:
+            self._openhoi_condition(node, S.OPENHOI_TRIGGER_KEYS[low])
             return
         if low in S.GENERIC_SCOPES or low == "limit":
             if self._expect_block(node):
