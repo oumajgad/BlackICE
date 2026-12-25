@@ -649,6 +649,8 @@ float3 OpenhoiSelectionColour = float3( 1.0, 0.86, 0.55 );
 float3 OpenhoiFrontColour = float3( 1.0, 0.32, 0.12 );
 float OpenhoiFrontStrength = 0.3;
 float OpenhoiProvinceDark = 0.8;
+float OpenhoiStripeEvery = 5.0;	// occupied land's stripes: how far apart, in map pixels, and how much of it they are
+float OpenhoiStripeShare = 0.38;
 float3 OpenhoiGroundTone = float3( 1.0, 1.0, 1.0 );
 float OpenhoiLamplight = 0.0;
 float3 OpenhoiLamp = float3( 1.0, 1.0, 1.0 );
@@ -664,6 +666,7 @@ float OpenhoiBoardOwn = 0.6;
 float OpenhoiBoardReach = 10.0;
 float OpenhoiBoardCut = 0.24;	// how wide the line itself is near the ground, in map pixels
 float OpenhoiBoardProvinces = 0.10;
+float OpenhoiBoardFront = 0.0;	// a front as a drawn line with light in it, in place of the glow along it: how strong
 float OpenhoiBoardGrid = 0.06;
 float OpenhoiBoardDegrees = 10.0;
 // And the terrain's own view as a photograph taken from very high up (nought: none): how far it is toned to one colour, that colour in its darks and its lights,
@@ -832,10 +835,18 @@ sampler_state
 	AddressV = Clamp;
 };
 
-float3 OpenhoiFront( float3 colour, float2 world, float px )
+float3 OpenhoiFront( float3 colour, float2 world, float edge, float px )
 {
 	float v = tex2D( OpenhoiFrontMap, float2( world.x / MapWidth, world.y / MapHeight ) ).r;
 	float d = v * v * 64.0;
+	if ( OpenhoiBoardFront > 0.0 )
+	{
+		// a line drawn along the border itself, its light falling off within a few pixels
+		float there = ( 1.0 - smoothstep( 1.6, 4.0, d ) ) * OpenhoiBoardFront;
+		float wide = max( 1.5 * px, 0.20 );
+		colour += float3( OpenhoiFrontColour ) * exp( -edge / max( 4.0 * px, 0.45 ) ) * 0.34 * there;
+		return lerp( colour, float3( OpenhoiFrontColour ), ( 1.0 - smoothstep( wide - 0.5 * px, wide + 0.5 * px, edge ) ) * there );
+	}
 	float w = max( 4 * px, 0.9 );
 	// a faint ember glow on the border as it is drawn, its band warmed a little: screened over the colour, so that it
 	// lightens what is there rather than painting over it
@@ -894,9 +905,9 @@ float3 OpenhoiFog( float3 colour, float2 world, float px )
 // Occupied land: the owner's colour in thin diagonal stripes over the holder's, fixed to the map.
 float OpenhoiStripe( float2 world )
 {
-	float t = ( world.x - world.y ) / 5.0;
+	float t = ( world.x - world.y ) / OpenhoiStripeEvery;
 	float aa = max( fwidth( t ), 0.0001 );
-	return 1.0 - smoothstep( 0.38 - aa, 0.38 + aa, frac( t ) );
+	return 1.0 - smoothstep( OpenhoiStripeShare - aa, OpenhoiStripeShare + aa, frac( t ) );
 }
 
 // Which provinces are selected, which OpenHOI3 gives a land effect by this name - a byte a province, laid out as the
@@ -1105,6 +1116,8 @@ float3 OpenhoiBoardOn( float3 colour, float3 country, float2 world, float edge, 
 	if ( OpenhoiBoard > 0.0 )
 	{
 		float3 light = lerp( OpenhoiBoardLight, country / max( max( country.r, max( country.g, country.b ) ), 0.05 ), OpenhoiBoardOwn );
+		// a country whose own colour is dark has the dimmer line: neighbours of one hue are told apart by it
+		light *= 0.62 + 0.38 * saturate( max( country.r, max( country.g, country.b ) ) * 1.25 );
 		float2 degrees = ( float2( world.x / MapWidth, world.y / MapHeight ) - OpenhoiGlobe.xy ) / OpenhoiGlobe.zw / OpenhoiBoardDegrees;
 		float2 ruled = abs( frac( degrees + 0.5 ) - 0.5 ) / max( fwidth( degrees ), 0.00001 );
 		colour += OpenhoiBoardLight * ( 1.0 - smoothstep( 0.3, 1.2, min( ruled.x, ruled.y ) ) ) * OpenhoiBoardGrid;
@@ -1199,7 +1212,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb = OpenhoiFog( Color.rgb, World, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
-	Color.rgb = OpenhoiFront( Color.rgb, World, Px );
+	Color.rgb = OpenhoiFront( Color.rgb, World, Edge, Px );
 	float3 Plain = OpenhoiNight( OpenhoiGlow( OpenhoiPlainOn( Own.rgb, World, Field, Px ), World, Field, Px ), World );
 	Color.rgb = lerp( Plain, Color.rgb, OpenhoiPolitical );
 	Color.a = lerp( Own.a, lerp( TerrainColor.a, 0.3, 0.3 ), OpenhoiPolitical );
@@ -1392,7 +1405,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color.rgb = OpenhoiFog( Color.rgb, World, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
-	Color.rgb = OpenhoiFront( Color.rgb, World, Px );
+	Color.rgb = OpenhoiFront( Color.rgb, World, Edge, Px );
 	float3 Plain = OpenhoiNight( OpenhoiGlow( OpenhoiPlainOn( Own.rgb, World, Field, Px ), World, Field, Px ), World );
 	Color.rgb = lerp( Plain, Color.rgb, OpenhoiPolitical );
 	Color.a = lerp( Own.a, lerp( y1.a, 0.3, 0.3 ), OpenhoiPolitical );
