@@ -16,7 +16,7 @@ vec4 surface() {
 	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
 	vec2 out_of = max(abs(at - vec2(x, y)) - vec2(wide, high), vec2(0.0));
 	float far = length(out_of);
-	float lies = amount * exp(-far / reach);
+	float lies = amount * exp(-far / reach) * mix(0.42, 1.0, smoothstep(14.0, 58.0, at.y));      // little of it goes up, where the card's small words stand
 	float strokes = noise(vec2(at.x * 0.006, at.y * 0.10 - at.x * 0.03 + 2.0 * noise(at / 90.0)));
 	float smear = smoothstep(0.52, 0.80, noise(at / vec2(240.0, 170.0) + vec2(8.1))) * smoothstep(0.35, 0.85, strokes);
 	vec3 glass = base.rgb * (1.0 + 0.05 * grain) + light.rgb * (0.17 * lies * lies / max(amount, 0.01) + 0.03 * lies + 0.022 * smear * lies);

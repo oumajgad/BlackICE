@@ -33,12 +33,12 @@ vec4 surface() {
 	vec4 c = vec4(0.0);
 	float front = solid(uv).r;
 	if (flash > 0.001) {
-		vec2 from = (uv - vec2(0.70, ground + 0.02)) * vec2(1.0, 1.75);
+		vec2 from = (uv - vec2(0.80, ground + 0.03)) * vec2(1.0, 1.55);
 		float r = length(from);
-		float dome = flash * (1.05 * exp(-r * 5.2) + 0.42 * exp(-r * 1.7));
+		float dome = flash * (1.75 * exp(-r * 7.5) + 0.62 * exp(-r * 2.1));
 		float name = letters((uv - 0.5) * photo_high + 0.5).a;
 		c = over(c, mix(far.rgb, white.rgb, clamp(dome * 1.25, 0.0, 1.0)), clamp(dome, 0.0, 0.94) * (1.0 - front) * (1.0 - 0.55 * name));
-		c = over(c, white.rgb, front * flash * 0.30 * smoothstep(ground, ground + 0.05, uv.y) * exp(-abs(uv.x - 0.70) * 1.6));
+		c = over(c, white.rgb, front * flash * 0.30 * smoothstep(ground, ground + 0.05, uv.y) * exp(-abs(uv.x - 0.80) * 1.8));
 	}
 	float deep = uv.y - ground;
 	if (deep > 0.0) {
