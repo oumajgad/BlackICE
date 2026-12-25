@@ -19,8 +19,8 @@ vec4 surface() {
 	float lies = amount * exp(-far / reach);
 	float strokes = noise(vec2(at.x * 0.006, at.y * 0.10 - at.x * 0.03 + 2.0 * noise(at / 90.0)));
 	float smear = smoothstep(0.52, 0.80, noise(at / vec2(240.0, 170.0) + vec2(8.1))) * smoothstep(0.35, 0.85, strokes);
-	vec3 glass = base.rgb * (1.0 + 0.05 * grain) + light.rgb * (0.15 * lies + 0.22 * amount * exp(-far / 9.0) * step(0.01, far) * step(2.0, high) + 0.022 * smear * lies);
+	vec3 glass = base.rgb * (1.0 + 0.05 * grain) + light.rgb * (0.17 * lies * lies / max(amount, 0.01) + 0.03 * lies + 0.022 * smear * lies);
 	float cut = 1.0 - smoothstep(rim, rim + 1.0, edge);
-	glass = mix(glass, light.rgb * (0.26 + 0.66 * lies), cut * 0.92);
+	glass = mix(glass, light.rgb * clamp(0.22 + 0.55 * lies, 0.0, 1.0), cut * 0.92);
 	return vec4(glass, base.a);
 }

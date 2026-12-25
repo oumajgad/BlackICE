@@ -8,6 +8,10 @@ param float across = 0.10 : 0..2;            // the edges at its head and foot, 
 param float bloom  = 1.0 : 0..3;             // the light just inside the edges
 param float wiped  = 1.0 : 0..3;
 param color light  = #CFF5E0FF;
+param float lip = 0.0 : 0..8;                // the iron's it stands for in some styles; a sheet of glass has none
+param float foot = 0.0 : 0..1;
+param float falloff = 0.0 : 0..400;
+param color hairline = #00000000;
 
 vec4 surface() {
 	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
@@ -33,5 +37,5 @@ vec4 surface() {
 	float lit = mix(across * (0.25 + 0.75 * tube_f), max(tube_l * step(left, right), tube_r * step(right, left)), side_on);
 	vec3 glass = base.rgb * (1.0 + 0.06 * grain) + light.rgb * inside;
 	glass = mix(glass, light.rgb, cut * clamp(0.16 + 0.84 * lit, 0.0, 1.0) * min(amount, 1.0));
-	return vec4(glass, max(base.a, cut * min(amount, 1.0)));
+	return vec4(glass, max(base.a, cut * min(amount, 1.0)) + 0.0 * (lip + foot + falloff + hairline.a));
 }

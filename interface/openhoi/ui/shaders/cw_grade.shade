@@ -1,0 +1,13 @@
+shade 1
+// Cold War's hand over the loading pictures: the room's dark at their edges, a film's grain, nothing else - no lines.
+blend mix;
+
+param float vignette = 0.5 : 0..1;
+param float grain    = 0.05 : 0..1;
+
+vec4 surface() {
+	vec2 off = (uv - vec2(0.5)) * vec2(1.25, 1.0);
+	float dark = smoothstep(0.35, 0.95, length(off)) * vignette;
+	float speck = hash(floor(at / max(pixel, 0.75) * 0.5) + vec2(floor(time * 18.0) * 13.0)) * grain;
+	return vec4(base.rgb, clamp(dark + speck, 0.0, 1.0) * base.a);
+}
