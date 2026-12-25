@@ -64,7 +64,7 @@ theme = {
 			sign_mark = "#F6B93B"  thumb = "#A89C78D9"  thumb_lit = "#E0D4AAF2"  quiet = "#A49C82"
 			# Grounds and colours of one window or part alone, by the name of its style.
 			side_tally = "#2B2A20F5"  side_tally_own = "#3E3B2AFA"  attacker_plate = "#50371CF2"  defender_plate = "#323E29F2"  width_ring = "#14130DF7"
-			bice_sign = "#F2EBD4"  tooltip_line = "#8F7A4A"  focus_tile = "#3E3D30F2"  focus_tile_on_lit = "#75592AFA"
+			bice_sign = "#F2EBD4"  bice_sign_open = @colour.ink  bice_mark_open = "#7A1303"  tooltip_line = "#8F7A4A"  focus_tile = "#3E3D30F2"  focus_tile_on_lit = "#75592AFA"
 			key_order = "#7A5A20"  key_order_lit = "#94702A"
 			current_choice = "#6B532299"  desk_well = "#0A090699"  end_column = "#2E2F26F5"
 			end_winner = "#4F4020F7"  end_sign = "#0D0C08D9"  event_strip_lit = "#DDCE9FFC"  photo_foot = "#14110A00"
@@ -181,6 +181,10 @@ theme = {
 	style = { name = "panel" parent = "panel" layers = { body = { material = mil_steel lamp = 0.8 worn = 0.6 lip = 2.6 } edge = { kind = none } top = { kind = none } } }
 	style = { name = "dialog_card" parent = "dialog_card" layers = { under = { offset = { 0 18 } blur = 60 colour = "#000000CC" } body = { material = mil_steel lamp = 0.85 worn = 0.7 lip = 3 } edge = { kind = none } top = { kind = none } shine = { kind = none } } }
 
+	# The statistics, the strategic warfare: large sheets of the table's steel, the tabulating room and the bombers in them.
+	style = { name = "ledger_sheet" parent = "dialog_card" layers = { body = { material = mil_table lip = 3 lamp = 0.9 } ghost = { kind = picture file = "gfx/openhoi/lamp/tabulators.jpg" fit = cover material = mil_ghost amount = 0.30 upper = 0.5 } } }
+	style = { name = "warfare_sheet" parent = "dialog_card" layers = { body = { material = mil_table lip = 3 lamp = 0.9 } ghost = { kind = picture file = "gfx/openhoi/lamp/bombers.jpg" fit = cover material = mil_ghost amount = 0.24 upper = 0.5 } } }
+
 	# ---- trays: what is let into the steel, dark and clear: its upper edge in shadow, its lower lip caught by the light ----------------
 	style = {
 		name = "section"
@@ -228,6 +232,7 @@ theme = {
 	style = { name = "sliders_key" parent = "sliders_key" ground = none layers = { top = { colour = "#FFE9BC4D" } } hover = { top = { colour = "#FFE9BC80" } } }
 	style = { name = "order_small" parent = "order_small" ground = none layers = { top = { colour = "#FFE9BC4D" } } hover = { top = { colour = "#FFE9BC80" } } }
 	style = { name = "set_key" parent = "set_key" ground = none }
+	style = { name = "key_onward" parent = "key_onward" ground = none layers = { top = { colour = "#FFE9BC4D" } sign = { tint = @colour.caption } } hover = { top = { colour = "#FFE9BC80" } sign = { tint = @colour.lit } } }
 	style = { name = "key_up" parent = "key_up" ground = none layers = { top = { colour = @colour.gleam_edge } } hover = { top = { colour = @colour.gleam_bright } } }
 	style = { name = "key_down" parent = "key_down" ground = none layers = { top = { colour = @colour.gleam_edge } } hover = { top = { colour = @colour.gleam_bright } } }
 	style = { name = "queue_key" parent = "queue_key" ground = none layers = { under = { offset = { 0 1 } blur = 2 } body = { material = mil_steel lip = 1 fall = 0.24 worn = 0 } top = { colour = @colour.gleam_edge } sign = { tint = @colour.rest } } hover = { top = { colour = @colour.gleam_bright } } }

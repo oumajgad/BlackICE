@@ -276,17 +276,20 @@ window = {
 		width = fill  height = fill
 		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		# In compact in the middle, as the other pages' names: the alerts lie at the left.
-		row = { style = page_head hit = none width = fill  height = "@size.bice_tab + 6"  gap = 5  align = end
-			spacer = { width = fill when = { density = compact } }
-			label = { text = "OPENHOI_BICE_KEY" as = @text.page lines = 1 height = fill valign = centre margin = { 0 "@size.margin + 12" 0 0 } }
-			row = { height = @size.bice_tab  gap = 5
-				use = { template = bice_part part = resources words = "OPENHOI_BICE_TAB_RESOURCES" lamp = short tip = "OPENHOI_BICE_SHORT_LAMP" }
-				use = { template = bice_part part = trade words = "OPENHOI_BICE_TAB_TRADE" lamp = ending tip = "OPENHOI_BICE_ENDING_LAMP" }
-				use = { template = bice_part part = puppets words = "OPENHOI_BICE_TAB_PUPPETS" lamp = none tip = "" }
-				use = { template = bice_part part = help words = "OPENHOI_BICE_TAB_HELP" lamp = none tip = "" }
+		stack = { width = fill  height = "@size.bice_tab + 6"
+			use = { template = page_light }
+			row = { style = page_head hit = none width = fill  height = "@size.bice_tab + 6"  gap = 5  align = end
+				spacer = { width = fill when = { density = compact } }
+				label = { text = "OPENHOI_BICE_KEY" as = @text.page lines = 1 height = fill valign = centre margin = { 0 "@size.margin + 12" 0 0 } }
+				row = { height = @size.bice_tab  gap = 5
+					use = { template = bice_part part = resources words = "OPENHOI_BICE_TAB_RESOURCES" lamp = short tip = "OPENHOI_BICE_SHORT_LAMP" }
+					use = { template = bice_part part = trade words = "OPENHOI_BICE_TAB_TRADE" lamp = ending tip = "OPENHOI_BICE_ENDING_LAMP" }
+					use = { template = bice_part part = puppets words = "OPENHOI_BICE_TAB_PUPPETS" lamp = none tip = "" }
+					use = { template = bice_part part = help words = "OPENHOI_BICE_TAB_HELP" lamp = none tip = "" }
+				}
+				spacer = { width = fill }
+				button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 34 height = 34 margin = { 0 0 8 0 } }
 			}
-			spacer = { width = fill }
-			button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 34 height = 34 margin = { 0 0 8 0 } }
 		}
 		rule = { style = part_line sweep = yes width = fill height = 2 }
 		spacer = { width = 1 height = @size.gap }
