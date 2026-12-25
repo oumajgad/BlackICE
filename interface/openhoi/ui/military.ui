@@ -23,15 +23,15 @@ theme = {
 			caption = "#C8BE9A"     # small words over a figure or a list: read at a glance, and quieter than what they name
 			good = "#9BD66A"  bad = "#FF8D70"  warn = "#F2C25C"
 			card = "#3A3B2F"  key = "#4B4A3A"  key_lit = "#6B5322"  key_hover = "#646149"  key_off = "#2A2921"
-			panel = "#3C3E33FA"  well = "#0A0906AD"  slot = "#070604E6"
+			panel = "#3C3E33FA"  well = "#0A0906A6"  slot = "#070604E6"
 			away = "#B4D4E8"
 			# The factions, by their symbol's frame: the Comintern, the Axis, the Allies; any other.
 			faction_1 = "#DB553C"  faction_2 = "#CDAE68"  faction_3 = "#86A8D8"  faction_other = "#A39C86"
 			event = "#F0E4C0"  event_under = "#B5A67CFC"  event_fog = "#F0E4C0"  text_well = @colour.clear  event_fade = @colour.clear  option = "#4B4A3A"
 			unseen = "#7E7A66"     # what a colour too dark for a well is lightened towards
-			tile = "#43423580"     # a card on a page's tray: thin steel, half seen through, so that the lamp and the room under it go on in it
+			tile = "#44433679"     # a card on a page's tray: thin steel, half seen through, so that the lamp and the room under it go on in it
 			# A row of a list, a card of its own; pointed at, chosen, off.
-			row = "#45443685"  row_lit = "#60563ABF"  row_chosen = "#6E5326C7"  row_off = "#2A292066"
+			row = "#4645377D"  row_lit = "#60563ABF"  row_chosen = "#6E5326C7"  row_off = "#2A292066"
 			# A unit's kind, by the frame its pictures have: a division, a corps, an army, an army group, a theatre, a fleet, an air unit.
 			kind_1 = "#B7C574"  kind_2 = "#A2B6CC"  kind_3 = "#EDB65C"  kind_4 = "#EE8E56"  kind_5 = "#BE9CDE"  kind_6 = "#86ABE4"  kind_7 = "#78CCD8"
 			# A battle's two sides, orange and a green cooler than what is good, and their shares of its bar; how it goes for the player, on the map: green, yellow, vermilion.
@@ -149,8 +149,8 @@ theme = {
 	# ---- the steel ---------------------------------------------------------------------------------------------------
 	# The engine's brushed iron and the slabs at the screen's sides are the lamp's table too, wherever a window has them.
 	material = { name = "brushed" shader = "interface/openhoi/ui/shaders/mil_steel.shade" fallback = @colour.page }
-	material = { name = "bi_slab" shader = "interface/openhoi/ui/shaders/mil_table.shade" params = { lip = 3.4 hung_x = 0.42 hung_y = 0.02 reach_x = 1.0 reach_y = 0.85 } fallback = @colour.page }
-	material = { name = "bi_slab_right" shader = "interface/openhoi/ui/shaders/mil_table.shade" params = { lip = 3.4 hung_x = 0.55 hung_y = 0.02 reach_x = 1.0 reach_y = 0.85 } fallback = @colour.page }
+	material = { name = "bi_slab" shader = "interface/openhoi/ui/shaders/mil_table.shade" params = { lip = 3.4 lamp = 0.42 dusk = 0.40 hung_x = 0.62 hung_y = -0.06 reach_x = 0.95 reach_y = 0.80 } fallback = @colour.page }
+	material = { name = "bi_slab_right" shader = "interface/openhoi/ui/shaders/mil_table.shade" params = { lip = 3.4 lamp = 0.42 dusk = 0.40 hung_x = 0.40 hung_y = -0.06 reach_x = 0.95 reach_y = 0.80 } fallback = @colour.page }
 	# Photographs are warm grey prints; the coloured signs of the original's that are toned, khaki ones.
 	material = { name = "print" params = { shadow = "#100D07" paper = "#F2E8CE" keep = 0 } }
 	material = { name = "tone" params = { dark = "#1A160C" light = "#DDD0A4" lit = "#F8F2DE" } }
@@ -167,7 +167,7 @@ theme = {
 			waking = { kind = fill colour = @colour.night alpha = 0 }
 		}
 		when = { density = compact body = { hung_x = 0.17 reach_x = 0.62 } }     # its name stands in the middle there: the lamp hangs left of it
-		when = { screen_open = production body = { colour = "#464939" } ghost = { file = "gfx/openhoi/lamp/tankhall.jpg" amount = 0.30 upper = 0.25 } }
+		when = { screen_open = production body = { colour = "#464939" } ghost = { file = "gfx/openhoi/lamp/tankhall.jpg" amount = 0.36 upper = 0.28 } }
 		when = { screen_open = theatres body = { colour = "#454A3A" } ghost = { file = "gfx/openhoi/lamp/opsroom.jpg" amount = 0.30 upper = 0.40 } }
 		when = { screen_open = politics body = { colour = "#404849" } ghost = { file = "gfx/openhoi/lamp/congress.jpg" amount = 0.24 } }
 		when = { screen_open = diplomacy body = { colour = "#434A3E" } ghost = { file = "gfx/openhoi/lamp/yalta.jpg" amount = 0.30 } }
@@ -286,14 +286,14 @@ theme = {
 	style = { name = "slider_thumb" parent = "slider_thumb" layers = { body = { colour = @colour.khaki } top = { colour = "#FFF3D5B3" } mark = { colour = @colour.ink } } }
 
 	# ---- the top bar: a long worn rail, the lamp behind the date and the stocks, its ends in the dark ---------------------------------
-	style = { name = "hud_plate" parent = "hud_plate" layers = { under = { offset = { 0 5 } blur = 30 } body = { material = mil_table lip = 2.4 lamp = 1.0 dusk = 0.30 wear = 0.6 hung_x = 0.33 hung_y = 0.10 reach_x = 0.42 reach_y = 2.6 } } }
+	style = { name = "hud_plate" parent = "hud_plate" layers = { under = { offset = { 0 5 } blur = 30 } body = { material = mil_table lip = 2.4 lamp = 1.0 dusk = 0.32 wear = 0.6 hung_x = 0.36 hung_y = 0.10 reach_x = 0.40 reach_y = 2.6 } } }
 	style = { name = "tab_plate" parent = "tab_plate" layers = { body = { material = mil_table lip = 2 lamp = 0.30 dusk = 0.42 wear = 0.5 hung_x = 0.40 hung_y = -0.4 reach_x = 0.75 reach_y = 2.6 } } }
 	style = { name = "hud_well" parent = "hud_well" layers = { lip = { kind = shadow inner = yes offset = { 0 3 } blur = 7 colour = "#000000CC" } foot = { colour = "#FFE9BC47" } } }
-	style = { name = "corner_plate" parent = "corner_plate" layers = { body = { material = mil_steel lip = 2.2 lamp = 0.30 worn = 0.6 } } }
-	style = { name = "log_drawer" parent = "log_drawer" layers = { body = { material = mil_steel lip = 2.2 lamp = 0.25 worn = 0.6 } } }
-	style = { name = "outliner_drawer" parent = "outliner_drawer" layers = { body = { material = mil_steel lip = 2.2 lamp = 0.25 worn = 0.6 } } }
-	style = { name = "desk_plate" parent = "desk_plate" layers = { body = { material = mil_steel lip = 2.2 lamp = 0.25 worn = 0.6 } } }
-	style = { name = "tool_plate" parent = "tool_plate" layers = { body = { material = mil_steel lip = 2.2 } } }
+	style = { name = "corner_plate" parent = "corner_plate" layers = { body = { material = mil_table lip = 2.2 lamp = 0.13 dusk = 0.86 hung_x = 0.3 hung_y = 0 reach_x = 0.8 reach_y = 0.7 } } }
+	style = { name = "log_drawer" parent = "log_drawer" layers = { body = { material = mil_table lip = 2.2 lamp = 0.10 dusk = 0.86 hung_x = 0.4 hung_y = 0 reach_x = 0.8 reach_y = 0.8 } } }
+	style = { name = "outliner_drawer" parent = "outliner_drawer" layers = { body = { material = mil_table lip = 2.2 lamp = 0.10 dusk = 0.86 hung_x = 0.4 hung_y = 0 reach_x = 0.8 reach_y = 0.8 } } }
+	style = { name = "desk_plate" parent = "desk_plate" layers = { body = { material = mil_table lip = 2.2 lamp = 0.10 dusk = 0.86 hung_x = 0.4 hung_y = 0 reach_x = 0.8 reach_y = 0.8 } } }
+	style = { name = "tool_plate" parent = "tool_plate" layers = { body = { material = mil_table lip = 2.2 lamp = 0.10 dusk = 0.86 hung_x = 0.4 hung_y = 0 reach_x = 0.8 reach_y = 0.8 } } }
 	style = { name = "hud_key" parent = "hud_key" ground = none layers = { body = { material = mil_steel lip = 1.2 fall = 0.30 } top = { colour = "#FFE9BC40" } foot = { colour = @colour.foot } } hover = { top = { colour = "#FFE9BC80" } foot = { colour = @colour.lit } } }
 	style = { name = "clock_key" parent = "clock_key" ground = none layers = { foot = { colour = @colour.foot } } hover = { foot = { colour = @colour.lit } } }
 	style = { name = "handle" parent = "handle" layers = { body = { material = mil_steel lip = 1.6 fall = 0.1 } } }
@@ -339,13 +339,14 @@ theme = {
 			under = { kind = none }
 			body = { colour = "#6B4C1C26" }
 			top = { colour = "#5C421899" }
-			mark = { kind = fill material = mil_tick colour = "#B01E08" }
+			mark = { kind = none }
+			tick = { kind = fill material = mil_tick colour = "#B01E08" }
 			foot = { colour = "#5C421899" }
 		}
-		when = { fact = { answered = yes } not = { state = chosen } mark = { colour = "#B01E08" } }
-		hover = { lift = 0 body = { colour = "#FFF9E6D9" } top = { colour = "#3A2809" } mark = { colour = "#B01E08" } foot = { colour = "#3A2809" } text = { colour = @colour.white } }
+		when = { fact = { answered = yes } not = { state = chosen } mark = { colour = @colour.clear } }
+		hover = { lift = 0 body = { colour = "#FFF9E6D9" } top = { colour = "#3A2809" } foot = { colour = "#3A2809" } text = { colour = @colour.white } }
 		held = { lift = 0 body = { colour = "#F3E3B4" } }
-		chosen = { body = { colour = "#FFFBEAE6" } mark = { colour = "#B01E08" } foot = { colour = "#3A2809" } text = { colour = @colour.white } }
+		chosen = { body = { colour = "#FFFBEAE6" } foot = { colour = "#3A2809" } text = { colour = @colour.white } }
 		disabled = { foot = { colour = "#5C421899" } wait = { colour = "#8A2A12A6" } }
 	}
 	# The pile's own small keys, printed on the sheet.
@@ -423,11 +424,11 @@ theme = {
 	material = { name = "bi_menu_sign" params = { rest = @colour.menu_sign red = @colour.accent gear = @colour.gear_lit dark = @colour.menu_inset lit_ink = "#FFF6DC" cloth_ink = "#DDD0A4" } }
 
 	# The options, the multiplayer menu and the game menu: the table's steel, a man looking out of it; APPLY and HOST give the order.
-	style = { name = "menu_slab" parent = "menu_slab" layers = { ghost = { kind = picture file = "gfx/openhoi/lamp/commander.jpg" fit = cover at = { 0.42 0.5 } material = mil_ghost amount = 0.17 } } }
+	style = { name = "menu_slab" parent = "menu_slab" layers = { ghost = { kind = picture file = "gfx/openhoi/lamp/commander.jpg" fit = cover at = { 0.42 0.5 } material = mil_ghost amount = 0.13 } } }
 	style = { name = "menu_apply" parent = "menu_apply" ground = khaki layers = { body = { material = mil_steel lip = 2.2 fall = 0.30 uneven = 0.6 worn = 0.4 } } }
 
 	# The lobby: its parts trays, PLAY the largest yellow key there is.
-	style = { name = "lobby_plate" parent = "lobby_plate" layers = { body = { material = mil_steel lip = 3 lamp = 0.9 worn = 0.7 falloff = 0 } } }
+	style = { name = "lobby_plate" parent = "lobby_plate" layers = { body = { material = mil_table lip = 3 lamp = 0.35 dusk = 0.44 hung_y = -0.05 reach_y = 1.4 falloff = 0 } } }
 	style = { name = "lobby_head" parent = "lobby_head" layers = { foot = { colour = @colour.head_line } } }
 	style = { name = "lobby_well" parent = "lobby_well" ground = none layers = { lip = { kind = shadow inner = yes offset = { 0 4 } blur = 10 colour = "#000000B3" } } }
 	style = { name = "lobby_play" parent = "lobby_play" ground = khaki layers = { body = { material = mil_steel lip = 3 fall = 0.32 uneven = 0.7 worn = 0.6 } foot = { colour = @colour.foot } } }
