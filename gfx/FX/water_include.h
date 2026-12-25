@@ -36,6 +36,7 @@ float OpenhoiShelfDusk = 1.0;
 float3 OpenhoiBoardLight = float3( 0.79, 0.95, 0.86 );	// the situation board's graticule, as the land's (terrain_2_0.fx)
 float OpenhoiBoardSea = 0.0;
 float OpenhoiBoardDegrees = 10.0;
+float OpenhoiSeaPrint = 0.0;	// a map mode's colours on the sea: 0 all of them, 1 only those that are a colour - a grey or a black leaves the sea as it is
 #endif
 
 
@@ -419,7 +420,13 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 		ProvinceColor.rgb = lerp( color, ProvinceColor.rgb, 0.08 + 0.92 * said );
 	}
 #endif
+#ifdef OPENHOI3_MAP_COLOURS
+	float seaHigh = max( ProvinceColor.r, max( ProvinceColor.g, ProvinceColor.b ) );
+	float seaInked = smoothstep( 0.05, 0.20, seaHigh - min( ProvinceColor.r, min( ProvinceColor.g, ProvinceColor.b ) ) );
+	color = lerp( color, ProvinceColor, 0.8f * lerp( 1.0, seaInked, OpenhoiSeaPrint ) );
+#else
 	color = lerp( color, ProvinceColor, 0.8f );
+#endif
 	float4 OutColor = float4( color, vWaterTransparens );
 	float FOW = 1;
 #else
