@@ -72,8 +72,8 @@ theme = {
 			offer_dark = "#2A2310"  offer_light = "#FFF2D4"  map_mode_on = "#7A5A20E6"  pips_spent = "#FF8D70"  spies_made = "#BDB498E6"
 			loading_grade = "#1C180E"  loading_foot = "#605D4ACC"  lobby_head = "#0D0C0800"  lobby_well = "#0A0906BF"  lobby_tab_lit = "#45422FFA"
 			lobby_tab_open = "#14130DF2"  lobby_play = "#4E4019FC"  lobby_play_lit = "#5F4E20FD"  lobby_play_off = "#33342AFA"
-			lobby_play_set = "#6A5320"  lobby_word_off = "#14130DF7"  lobby_major = "#33332700"  lobby_major_well = "#0A0906F2"  lobby_major_lit = "#5A523866"
-			lobby_major_chosen = "#7A5A2099"  staff = "#605D4A"  lobby_shade = "#0A090680"  menu_iron = "#44463A"
+			lobby_play_set = "#6A5320"  lobby_word_off = "#14130DF7"  lobby_major = "#2B2B21F2"  lobby_major_well = "#0A0906F2"  lobby_major_lit = "#55503AFA"
+			lobby_major_chosen = "#6E5326FA"  staff = "#605D4A"  lobby_shade = "#0A090680"  menu_iron = "#44463A"
 			menu_inset = "#14130D"  menu_corner = "#F6B93B"  menu_edge = "#23221A"  menu_lip = "#B8923F"  continue_words = "#F8F2DE"  marker_plate = "#14130DF5"  marker_edge = "#A89C78"
 			marker_none = "#605D4A"  marker_words = "#F8F2DE"  mp_well = "#0A0906BF"
 			oob_row_off = "#24231BD9"  apply_foot = "#00000073"
@@ -85,7 +85,7 @@ theme = {
 			tech_card_done = "#33362AF7"  tech_card_locked = "#1B1A13F2"  tech_card_locked_mark = "#7E7A66"  tech_known_words = "#DFD8C0"
 			tech_done_bar = "#DFD8C099"  oob_tab_lit = "#56492AFA"
 			# Technology: the panel under its branches, a sign's plate, a group of the tree; what a card's colour says; the branches' hues.
-			tech_ground = "#14130D"  tech_well = @colour.canvas  tree_line = "#8A8468"  tech_plate = "#605D4A"  tech_group = "#25241B"  tech_open = @colour.warn  tech_queue = "#8FC1E6"  tech_done = @colour.good
+			tech_ground = "#0C0B07C2"  tech_well = @colour.canvas  tree_line = "#8A8468"  tech_plate = "#605D4A"  tech_group = "#2B2A20B3"  tech_open = @colour.warn  tech_queue = "#8FC1E6"  tech_done = @colour.good
 			branch_nation = "#D9C28E"  branch_land = "#B0C278"  branch_air = "#9FC4DC"  branch_naval = "#7C9ED4"  branch_doctrines = "#B99ADC"  branch_command = "#E09A62"
 			# The colours of the shaders of interface/openhoi/ui/shaders/, given them where their materials are declared.
 			triangle_ground = "#0A0906D9"  smoke_glow = "#7A5A20"  ember = "#FFEBBE"  ember_dying = "#C2A56C"  running_light = "#F6B93B"  searchlight = "#FFF0C8"
@@ -170,7 +170,7 @@ theme = {
 		when = { screen_open = theatres body = { colour = "#434C39" } ghost = { file = "gfx/openhoi/lamp/opsroom.jpg" amount = 0.34 upper = 0.40 } }
 		when = { screen_open = politics body = { colour = "#404849" } ghost = { file = "gfx/openhoi/lamp/congress.jpg" amount = 0.22 } }
 		when = { screen_open = diplomacy body = { colour = "#434A3E" } ghost = { file = "gfx/openhoi/lamp/yalta.jpg" amount = 0.34 } }
-		when = { screen_open = technology body = { colour = "#49453C" } ghost = { file = "gfx/openhoi/lamp/tunnel.jpg" amount = 0.32 } }
+		when = { screen_open = technology body = { colour = "#49453C" } ghost = { file = "gfx/openhoi/lamp/tunnel.jpg" amount = 0.40 } }
 		when = { screen_open = intelligence body = { colour = "#454349" } ghost = { file = "gfx/openhoi/lamp/radar.jpg" amount = 0.27 } }
 	}
 	# As a page opens the lamp comes up on it, once.
@@ -232,9 +232,23 @@ theme = {
 	style = { name = "sliders_key" parent = "sliders_key" ground = none layers = { top = { colour = "#FFE9BC4D" } } hover = { top = { colour = "#FFE9BC80" } } }
 	style = { name = "order_small" parent = "order_small" ground = none layers = { top = { colour = "#FFE9BC4D" } } hover = { top = { colour = "#FFE9BC80" } } }
 	style = { name = "set_key" parent = "set_key" ground = none }
+	# The unit panel's: a set of them under every unit and one on every row. What is on has its sign lit.
+	style = { name = "key_on" parent = "key_on" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC80" } } checked = { foot = { colour = @colour.lit } } }
+	style = { name = "unit_key" parent = "unit_key" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC80" } } checked = { sign = { tint = @colour.yellow_lit } foot = { colour = @colour.lit } } }
+	style = { name = "key_here" parent = "key_here" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC80" } } }
+	style = { name = "stance_key" parent = "stance_key" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC80" } } }
+	style = { name = "date_up" parent = "date_up" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC80" } } }
 	style = { name = "key_onward" parent = "key_onward" ground = none layers = { top = { colour = "#FFE9BC4D" } sign = { tint = @colour.caption } } hover = { top = { colour = "#FFE9BC80" } sign = { tint = @colour.lit } } }
 	style = { name = "key_up" parent = "key_up" ground = none layers = { top = { colour = @colour.gleam_edge } } hover = { top = { colour = @colour.gleam_bright } } }
 	style = { name = "key_down" parent = "key_down" ground = none layers = { top = { colour = @colour.gleam_edge } } hover = { top = { colour = @colour.gleam_bright } } }
+	# And of the desk, the builders, the order of battle, a playback.
+	style = { name = "desk_tab" parent = "desk_tab" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC80" } } }
+	style = { name = "plan_key" parent = "plan_key" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC80" } } }
+	style = { name = "plan_seen" parent = "plan_seen" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC80" } } }
+	style = { name = "template_key" parent = "template_key" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC80" } } }
+	style = { name = "key_minus" parent = "key_minus" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC80" } } }
+	style = { name = "key_views" parent = "key_views" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC80" } } }
+	style = { name = "replay_key" parent = "replay_key" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC80" } } }
 	style = { name = "queue_key" parent = "queue_key" ground = none layers = { under = { offset = { 0 1 } blur = 2 } body = { material = mil_steel lip = 1 fall = 0.24 worn = 0 } top = { colour = @colour.gleam_edge } sign = { tint = @colour.rest } } hover = { top = { colour = @colour.gleam_bright } } }
 	style = { name = "queue_cancel" parent = "queue_cancel" layers = { sign = { tint = @colour.bad } } }
 	style = {
@@ -297,7 +311,7 @@ theme = {
 	style = { name = "corner_plate" parent = "corner_plate" layers = { body = { material = mil_table lip = 2.2 lamp = 0.13 dusk = 0.86 hung_x = 0.3 hung_y = 0 reach_x = 0.8 reach_y = 0.7 } } }
 	style = { name = "log_drawer" parent = "log_drawer" layers = { body = { material = mil_table lip = 2.2 lamp = 0.10 dusk = 0.86 hung_x = 0.4 hung_y = 0 reach_x = 0.8 reach_y = 0.8 } } }
 	style = { name = "outliner_drawer" parent = "outliner_drawer" layers = { body = { material = mil_table lip = 2.2 lamp = 0.10 dusk = 0.86 hung_x = 0.4 hung_y = 0 reach_x = 0.8 reach_y = 0.8 } } }
-	style = { name = "desk_plate" parent = "desk_plate" layers = { body = { material = mil_table lip = 2.2 lamp = 0.10 dusk = 0.86 hung_x = 0.4 hung_y = 0 reach_x = 0.8 reach_y = 0.8 } } }
+	style = { name = "desk_plate" parent = "desk_plate" layers = { body = { material = mil_table lip = 2.2 lamp = 0.26 dusk = 0.62 wear = 0.8 hung_x = 0.46 hung_y = -0.04 reach_x = 0.95 reach_y = 0.75 } } }
 	style = { name = "tool_plate" parent = "tool_plate" layers = { body = { material = mil_table lip = 2.2 lamp = 0.10 dusk = 0.86 hung_x = 0.4 hung_y = 0 reach_x = 0.8 reach_y = 0.8 } } }
 	style = { name = "hud_key" parent = "hud_key" ground = none layers = { body = { material = mil_steel lip = 1.2 fall = 0.30 } top = { colour = "#FFE9BC40" } foot = { colour = @colour.foot } } hover = { top = { colour = "#FFE9BC80" } foot = { colour = @colour.lit } } }
 	style = { name = "clock_key" parent = "clock_key" ground = none layers = { foot = { colour = @colour.foot } } hover = { foot = { colour = @colour.lit } } }
@@ -370,6 +384,8 @@ theme = {
 
 	# ==== THE WINDOWS OVER THE MAP (units, battles, a province, statistics, the desk, what is said) ============================================
 	style = { name = "side_card" parent = "side_card" layers = { body = { material = mil_steel lip = 2.2 lamp = 0.35 worn = 0.6 } top = { kind = none } } }
+	# The plates that stand over the map - a unit, a battle, a province, the order of battle, what is placed, the chat -: the light at their head, their foot in the dusk.
+	style = { name = "side_plate" parent = "side_plate" layers = { body = { material = mil_table lip = 2.2 lamp = 0.19 dusk = 0.58 wear = 0.8 hung_x = 0.46 hung_y = -0.04 reach_x = 0.95 reach_y = 0.75 } edge = { kind = none } } }
 	style = { name = "under_strip" parent = "under_strip" layers = { body = { material = mil_steel lip = 2 lamp = 0.2 } top = { kind = none } } }
 	# A battle on the map: a dark plate in a khaki frame, told from every colour a map can have; its light stronger than on black_ice's.
 	style = {
