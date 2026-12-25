@@ -118,30 +118,30 @@ theme = {
 				man_x = 0.893 man_y = 1.05 far_x = 0.709 far_y = 0.637 high = 960 }
 			edge = { colour = "#CFF5E02E" }
 		}
-		# Who stands behind it, by the page: one man, his head where that page leaves room - `man` on a narrow screen, `far` on a wide one, whose parts stand apart. Wax only where there is a war to plot.
+		# Who stands behind it, by the page (its headline, which stays the page's own while it goes): one man, his head where that page leaves room - `man` on a narrow screen, `far` on a wide one, whose parts stand apart. Wax only where there is a war to plot.
 		when = { screen_narrower = 2300 behind = { high = 760 } }
-		when = { screen_open = theatres behind = { man_x = 0.166 man_y = 0.828 far_x = 0.677 far_y = 0.748 high = 1000 turned = 1 plotted = 0.26 } }
-		when = { screen_open = technology behind = { file = "gfx/openhoi/cold_war/man_reaches.jpg" man_x = 0.832 man_y = 0.881 far_x = 0.879 far_y = 0.881 high = 900 rings = 0 } }
-		when = { screen_open = politics behind = { file = "gfx/openhoi/cold_war/man_reaches.jpg" man_x = 0.615 man_y = 0.947 far_x = 0.703 far_y = 0.597 high = 900 rings = 0 } }
-		when = { screen_open = politics screen_narrower = 2300 behind = { file = "gfx/openhoi/cold_war/man_writes.jpg" man_x = 0.417 man_y = 1.064 far_x = 0.295 far_y = 1.064 high = 600 } }
-		when = { screen_open = diplomacy behind = { file = "gfx/openhoi/cold_war/man_reaches.jpg" man_x = 0.813 man_y = 0.747 far_x = 0.845 far_y = 0.747 high = 900 rings = 0.3 } }
-		when = { screen_open = intelligence behind = { man_x = 0.944 man_y = 1.059 far_x = 0.938 far_y = 1.059 high = 600 turned = 1 rings = 0.3 } }
+		when = { shows = "headline_theatres" behind = { man_x = 0.166 man_y = 0.828 far_x = 0.677 far_y = 0.748 high = 1000 turned = 1 plotted = 0.26 } }
+		when = { shows = "headline_tech" behind = { file = "gfx/openhoi/cold_war/man_reaches.jpg" man_x = 0.380 man_y = 0.985 far_x = 0.396 far_y = 0.985 high = 540 rings = 0 } }
+		when = { shows = "headline_politics" behind = { file = "gfx/openhoi/cold_war/man_reaches.jpg" man_x = 0.615 man_y = 0.947 far_x = 0.703 far_y = 0.597 high = 900 rings = 0 } }
+		when = { shows = "headline_politics" screen_narrower = 2300 behind = { file = "gfx/openhoi/cold_war/man_writes.jpg" man_x = 0.417 man_y = 1.064 far_x = 0.295 far_y = 1.064 high = 600 } }
+		when = { shows = "headline_diplo" behind = { file = "gfx/openhoi/cold_war/man_reaches.jpg" man_x = 0.813 man_y = 0.747 far_x = 0.845 far_y = 0.747 high = 900 rings = 0.3 } }
+		when = { shows = "headline_espionage" behind = { man_x = 0.944 man_y = 1.059 far_x = 0.938 far_y = 1.059 high = 600 turned = 1 rings = 0.3 } }
 	}
 	# A page does not fall: it is there at once, dark, the lamps in its panes come on, and then a beam goes round behind it, once (cw_behind.shade, cw_pane.shade, by `woken_for`). When another
 	# page takes its place the first stays until the second is there.
 	animation = { name = page_comes kind = fade time = 0.11 ease = out_quad }
 	animation = { name = page_comes_late kind = fade time = 0.11 ease = out_quad }
-	animation = { name = page_goes kind = fade delay = 0.05 time = 0.11 ease = in_quad }
+	animation = { name = page_goes kind = fade delay = 0.04 time = 0.06 ease = in_quad }
 	animation = { name = builder_comes kind = fade time = 0.11 ease = out_quad }
 	animation = { name = builder_part_comes kind = fade time = 0.11 ease = out_quad }
-	animation = { name = builder_goes kind = fade delay = 0.05 time = 0.11 ease = in_quad }
+	animation = { name = builder_goes kind = fade delay = 0.04 time = 0.06 ease = in_quad }
 	animation = { name = lamp_wakes kind = fade layer = waking time = 0 wakes = yes sound = "sound/openhoi/cw_page.wav" volume = 0.35 }
 	# A window over a page or the map: one pane by itself.
 	style = { name = "panel" parent = "panel" layers = { body = { material = cw_pane } edge = { kind = none } top = { kind = none } } }
 	style = { name = "dialog_card" parent = "dialog_card" layers = { under = { offset = { 0 18 } blur = 60 colour = "#000000CC" } body = { material = cw_pane } edge = { kind = none } top = { kind = none } shine = { kind = none } } }
 
 	style = { name = "ledger_sheet" parent = "dialog_card" layers = { body = { material = cw_film colour = "#060F13" } behind = { kind = picture file = "gfx/openhoi/cold_war/man_writes.jpg" fit = stretch material = cw_behind rings = 0 man_x = 0.80 man_y = 0.62 far_x = 0.80 far_y = 0.62 high = 860 } edge = { kind = line side = all width = 1 colour = "#CFF5E059" } } }
-	style = { name = "warfare_sheet" parent = "dialog_card" layers = { body = { material = cw_film colour = "#060F13" } behind = { kind = picture file = "gfx/openhoi/cold_war/scope.jpg" fit = stretch material = cw_behind amount = 0.6 plotted = 0.26 man_x = 0.5 man_y = 0.6 far_x = 0.5 far_y = 0.6 high = 1000 } edge = { kind = line side = all width = 1 colour = "#CFF5E059" } } }
+	style = { name = "warfare_sheet" parent = "dialog_card" layers = { body = { material = cw_film colour = "#060F13" } behind = { kind = picture file = "gfx/openhoi/cold_war/man_writes.jpg" fit = stretch material = cw_behind plotted = 0.26 turned = 1 man_x = 0.899 man_y = 0.70 far_x = 0.899 far_y = 0.70 high = 800 } edge = { kind = line side = all width = 1 colour = "#CFF5E059" } } }
 
 	# A part of a page: a frame engraved in the glass, what is within it a little darker so that the words stand clear.
 	style = { name = "section" parent = "section" layers = { body = { kind = fill material = cw_sheet colour = "#030A0D61" } edge = { kind = none } } }
@@ -174,7 +174,7 @@ theme = {
 	style = { name = "key_manage" parent = "key" pad = { 0 6 } text = { least = 12 } }
 	# An order that can be given: a window lit from behind, a bulb in its middle, the enamel's frame round it.
 	style = { name = "key_order" parent = "key_order" ground = lamp layers = { body = { material = cw_bulb } top = { kind = none } foot = { kind = none } rim = { kind = none } light = { kind = none } } }
-	style = { name = "key_research" parent = "key_research" ground = lamp layers = { body = { material = cw_bulb colour = @colour.amber_lamp } top = { kind = none } foot = { kind = none } rim = { kind = none } } hover = { body = { colour = @colour.amber_lamp_lit } } }
+	style = { name = "key_research" parent = "key_research" ground = lamp layers = { body = { material = cw_bulb colour = @colour.amber_lamp } lamp = { kind = none } top = { kind = none } foot = { kind = none } rim = { kind = none } } hover = { body = { colour = @colour.amber_lamp_lit } } }
 	style = { name = "key_accept" parent = "key_accept" ground = lamp layers = { body = { material = cw_bulb } top = { kind = none } foot = { kind = none } rim = { kind = none } } }
 	style = { name = "chip" parent = "chip" layers = { body = { material = cw_enamel } foot = { colour = "#00000080" } } hover = { foot = { colour = @colour.glass_light } } }
 	style = {
@@ -204,6 +204,7 @@ theme = {
 	style = { name = "stock_way" parent = "stock_way" layers = { way = { kind = fill material = cw_falls } } }
 	style = { name = "share_way" parent = "share_way" layers = { way = { kind = fill material = cw_falls last = 1 } } }
 	style = { name = "sunk" parent = "sunk" ground = window }
+	style = { name = "ai_apply" parent = "ai_apply" layers = { lamp = { kind = none } } }     # it has a mark of its own there
 	style = { name = "coup_key" parent = "coup_key" pad = { 0 6 0 18 } }
 	style = { name = "hud_well" parent = "hud_well" ground = window layers = { spill = { kind = shadow blur = 16 spread = 1 colour = "#BFEBDC24" } lip = { kind = shadow inner = yes offset = { 0 3 } blur = 7 colour = "#000000CC" } foot = { colour = "#C9F2DC40" } } }
 	style = { name = "tab_hue" parent = "tab_hue" layers = { wash = { alpha = 0.10 } mark = { alpha = 0.55 } } hover = { wash = { alpha = 0.16 } } chosen = { wash = { alpha = 0 } mark = { alpha = 0 } } }
@@ -320,9 +321,9 @@ theme = {
 	# The words turn dark as the lamp comes up behind them, not a moment after: at once on the way there, as slowly as the lamp dies on the way back.
 	style = { name = "menu_name" parent = "menu_name" hover = { text = { colour = @colour.ink } transition = { time = 0.03 } } focus = { text = { colour = @colour.ink } transition = { time = 0.03 } } }
 
-	# The options, the multiplayer menu and the game menu: one sheet of the glass, a man on its other side; APPLY and HOST give the order.
+	# The options, the multiplayer menu and the game menu: one sheet of the glass, a man on its other side; APPLY and HOST have the small lamp.
 	style = { name = "menu_slab" parent = "menu_slab" layers = { behind = { kind = picture file = "gfx/openhoi/cold_war/man_writes.jpg" fit = stretch material = cw_behind amount = 0.36 rings = 0.45 x = 1.02 y = 0.62 under = 0 man_x = 0.66 man_y = 0.55 far_x = 0.66 far_y = 0.55 high = 1150 } } }
-	style = { name = "menu_apply" parent = "menu_apply" ground = lamp layers = { body = { material = cw_bulb } top = { kind = none } foot = { kind = none } } }
+	style = { name = "menu_apply" parent = "menu_apply" pad = { 0 15 0 24 } layers = { body = { material = cw_enamel colour = @colour.key } foot = { colour = "#00000080" } lamp = { kind = fill material = cw_lamp at_x = 14 wide = 6 high = 20 rest = 0.9 } } hover = { body = { colour = @colour.amber_lamp_lit lit = 1 } foot = { colour = @colour.clear } text = { colour = @colour.ink } } }
 
 	# The lobby: its parts panes of glass, PLAY the largest lamp there is.
 	style = { name = "lobby_head" parent = "lobby_head" layers = { foot = { colour = @colour.engraved } } }
