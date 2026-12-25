@@ -94,7 +94,9 @@ The one thing with neither is a key added to a file the original already reads -
 
 On OpenHOI3 the mod's windows are declared in `interface/openhoi/ui/*.ui`, in OpenHOI3's interface language (its
 `docs/mechanics/uilanguage.md`), with their shaders in `interface/openhoi/ui/shaders/`: text, edited as it is.
-`tools/openhoi/ui/README.md` says what the scripts beside them make.
+`tools/openhoi/ui/README.md` says what the scripts beside them make. A file's `requires` names what it uses of the
+language beyond its first words, each by the language's own name for it: an OpenHOI3 too old for one of them leaves the file out and
+draws its windows by their `.gui` declarations. A file that comes to use one more names it there.
 
 ## The front end's look
 
