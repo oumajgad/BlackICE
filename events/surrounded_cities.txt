@@ -106,7 +106,7 @@ country_event = {
 		ai = yes
 	}
 	mean_time_to_happen = {
-		days = 21
+		days = 5
 	}
 	title = "Moscow is devastated"
 	desc = "The savage fighting has caused much destruction in Moscow"
@@ -115,10 +115,102 @@ country_event = {
 		name = "The war was hard."
 		1409 = {
 			land_fort = -9
+			fortress = -9
 			industry = -8
 			infra = -8
 			manpower = -10
 			leadership = -4
+		}
+		# A capital's stores are its country's stockpile: emptied step by step, each step only where that much is left, so
+		# that it never goes below nought. Where the government has gone to Omsk, evacuate_moscow
+		# (decisions/zDD-Capitalfix.txt) has emptied them already: a province's stores cannot be read by a condition.
+		any_country = {
+			limit = {
+				tag = SOV
+				1409 = {
+					is_capital = yes
+					controlled_by = SOV
+				}
+				supplies = 160000
+			}
+			supplies = -160000
+		}
+		any_country = {
+			limit = {
+				tag = SOV
+				1409 = {
+					is_capital = yes
+					controlled_by = SOV
+				}
+				supplies = 80000
+			}
+			supplies = -80000
+		}
+		any_country = {
+			limit = {
+				tag = SOV
+				1409 = {
+					is_capital = yes
+					controlled_by = SOV
+				}
+				supplies = 40000
+			}
+			supplies = -40000
+		}
+		any_country = {
+			limit = {
+				tag = SOV
+				1409 = {
+					is_capital = yes
+					controlled_by = SOV
+				}
+				supplies = 20000
+			}
+			supplies = -20000
+		}
+		any_country = {
+			limit = {
+				tag = SOV
+				1409 = {
+					is_capital = yes
+					controlled_by = SOV
+				}
+				supplies = 10000
+			}
+			supplies = -10000
+		}
+		any_country = {
+			limit = {
+				tag = SOV
+				1409 = {
+					is_capital = yes
+					controlled_by = SOV
+				}
+				supplies = 5000
+			}
+			supplies = -5000
+		}
+		any_country = {
+			limit = {
+				tag = SOV
+				1409 = {
+					is_capital = yes
+					controlled_by = SOV
+				}
+				supplies = 2500
+			}
+			supplies = -2500
+		}
+		any_country = {
+			limit = {
+				tag = SOV
+				1409 = {
+					is_capital = yes
+					controlled_by = SOV
+				}
+				supplies = 1000
+			}
+			supplies = -1000
 		}
 		# Moscow is devastated
 		set_country_flag = Moscow_surrounded
