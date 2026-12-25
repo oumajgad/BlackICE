@@ -164,7 +164,6 @@ theme = {
 			body = { material = mil_table lip = 3 }
 			edge = { kind = none }
 			ghost = { kind = picture file = "gfx/openhoi/lamp/uxbridge.jpg" fit = cover material = mil_ghost amount = 0.26 }
-			waking = { kind = fill colour = @colour.night alpha = 0 }
 		}
 		when = { density = compact body = { hung_x = 0.17 reach_x = 0.62 } }     # its name stands in the middle there: the lamp hangs left of it
 		when = { screen_open = production body = { colour = "#464939" } ghost = { file = "gfx/openhoi/lamp/tankhall.jpg" amount = 0.36 upper = 0.28 } }
@@ -175,6 +174,7 @@ theme = {
 		when = { screen_open = intelligence body = { colour = "#454349" } ghost = { file = "gfx/openhoi/lamp/radar.jpg" amount = 0.24 } }
 	}
 	# As a page opens the lamp comes up on it, once.
+	style = { name = "page_waking" parent = "page_waking" layers = { waking = { kind = fill colour = @colour.night alpha = 0 } } }
 	animation = { name = lamp_wakes kind = fade layer = waking from = 0.62 to = 0 time = 0.42 ease = out_quad }
 
 	# A window over a page, a panel: the same steel, a smaller pool.
@@ -311,14 +311,13 @@ theme = {
 		ground = paper
 		shape = { cut = { lower_right = 0 } }
 		layers = {
-			room = { kind = shadow offset = { 0 10 } blur = 420 spread = 90 colour = "#050402B8" }
-			air = { kind = shadow offset = { 0 44 } blur = 90 spread = 6 colour = "#000000E6" alpha = 0 }
 			under = { offset = { 0 12 } blur = 26 colour = "#000000CC" }
 			body = { material = mil_paper dusk = 0.90 fold = 1 fold_at = 0.53 }
 			top = { kind = none }
 			shine = { kind = line side = top width = 1 inset = 0 colour = "#FFFBEFB3" }
 		}
 	}
+	style = { name = "card_shade" parent = "card_shade" layers = { room = { kind = shadow offset = { 0 10 } blur = 420 spread = 90 colour = "#050402B8" } air = { kind = shadow offset = { 0 44 } blur = 90 spread = 6 colour = "#000000E6" alpha = 0 } } }
 	style = { name = "event_strip" parent = "event_strip" ground = paper shape = { cut = { lower_right = 0 } } layers = { under = { offset = { 0 5 } blur = 14 colour = "#000000B3" } body = { material = mil_paper dusk = 0.86 } top = { width = 1 colour = "#FFF6DC99" } shine = { kind = none } } hover = { top = { colour = "#FFFBEF" } } }
 	# The photograph is a print with a pale border, its own small shadow, a paper clip at its corner.
 	style = { name = "event_photo" parent = "event_photo" layers = { mount = { kind = none } photo = { material = print at = { 0.5 0.2 } } } }

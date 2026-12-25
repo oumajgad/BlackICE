@@ -11,7 +11,9 @@ style = {
 	}
 }
 
-# What a page's own look does as it opens, for a theme: here nothing.
+# What lies over a page's plate and under all that is on it, and what it does as the page opens, for a theme: here nothing. A node of its own, with nothing in it: what plays on
+# a node paints all that stands in it anew each frame.
+style = { name = "page_waking" }
 animation = { name = lamp_wakes kind = fade layer = waking time = 0 }
 
 # A part of a page: a sunk well, its title over a red line.
@@ -118,6 +120,8 @@ template = {
 	name = "page_head"
 	params = { headline }
 	stack = { style = page_head hit = none width = fill  height = @size.page_head
+		free = { width = fill height = fill hit = none
+			rule = { style = page_waking hit = none left = "0 - @size.margin - @size.edge" right = "0 - @size.margin" top = "0 - @size.page_in" height = "screen.bottom - @size.page_top + @size.edge" animate = { on = shown use = lamp_wakes } } }
 		text = { name = "$headline$" draw = face as = @text.page width = fill height = fill valign = centre fit = shrink least = 20 lines = 1 when = { density = compact align = centre } }
 		row = { width = fill  height = fill  gap = 12  align = centre  justify = end
 			block = { name = automation

@@ -30,19 +30,17 @@ vec4 surface() {
 	float pool = lamp * (1.05 * cone + 1.15 * core);
 	vec3 paint = base.rgb * (1.0 + 0.055 * grain + 0.20 * broad);
 
-	// Scratches: rings round the lamp's own place, broken into short strokes, in clusters; and a few long straight ones.
-	vec2 from = at - hung * size;
-	float ring = length(from);
-	float turn = atan(from.y, from.x);
-	float stroke = noise(vec2(turn * 15.0 + 11.0, ring * 1.05));
-	float cluster = noise(at / 74.0 + vec2(3.0));
-	float scratch = smoothstep(0.78, 0.94, stroke) * smoothstep(0.46, 0.80, cluster);
-	float straight = smoothstep(0.86, 0.93, noise(vec2(at.x * 0.010 + at.y * 0.004, at.y * 0.8 - at.x * 0.17))) * smoothstep(0.55, 0.8, noise(at / 130.0 + vec2(31.0)));
+	// Scratches: rings round the lamp's own place, broken into short strokes, in clusters; only where there is light for them to catch.
+	float scratch = 0.0;
+	if (pool > 0.12) {
+		vec2 from = at - hung * size;
+		scratch = smoothstep(0.78, 0.94, noise(vec2(atan(from.y, from.x) * 15.0 + 11.0, length(from) * 1.05))) * smoothstep(0.46, 0.80, noise(at / 74.0 + vec2(3.0)));
+	}
 	float rub = 0.0;
 	if (edge < 12.0) {
 		rub = smoothstep(0.52, 0.74, noise(at / 8.0) * 0.4 + noise(at / 37.0 + vec2(19.0)) * 0.6) * (1.0 - smoothstep(1.0, 11.0, edge));
 	}
-	paint = mix(paint, metal.rgb, wear * clamp(0.075 * scratch * (0.2 + pool) + 0.05 * straight + 0.50 * rub, 0.0, 0.85));
+	paint = mix(paint, metal.rgb, wear * clamp(0.085 * scratch * (0.2 + pool) + 0.50 * rub, 0.0, 0.85));
 
 	vec3 lit = paint * (vec3(dusk, dusk * 1.01, dusk * 0.97) + 1.32 * pool * light.rgb);
 	lit += light.rgb * 0.042 * pool;
