@@ -60,7 +60,7 @@ float4 Billboard_PS( VS_OUTPUT In ) : COLOR
 		float3 plain = lerp( OpenhoiPicturesInk, OpenhoiPicturesPaper, smoothstep( OpenhoiPicturesCut - 0.05, OpenhoiPicturesCut + 0.05, grey ) );
 		float3 dull = lerp( float3( grey, grey, grey ), DiffuseColor.rgb, 0.72 ) * OpenhoiPicturesPaper * 0.92;
 		DiffuseColor.rgb = lerp( DiffuseColor.rgb, lerp( plain, dull, vivid ), OpenhoiPictures );
-		DiffuseColor.a = lerp( DiffuseColor.a, smoothstep( 0.55, 0.80, DiffuseColor.a ), OpenhoiPictures );
+		DiffuseColor.a = lerp( DiffuseColor.a, smoothstep( 0.38, 0.62, DiffuseColor.a ), OpenhoiPictures );
 	}
 #endif
 	return DiffuseColor * vMultiplier;

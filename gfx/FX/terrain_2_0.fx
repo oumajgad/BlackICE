@@ -902,7 +902,7 @@ float3 OpenhoiFront( float3 colour, float2 world, float edge, float px )
 	if ( OpenhoiFlat > 0.0 )
 	{
 		// printed: a red band as wide on the screen at every height, its edge cut
-		float wide = max( 3.2 * px, 0.38 );
+		float wide = max( 2.8 * px, 0.26 );
 		float3 band = lerp( before, float3( OpenhoiFrontColour ), ( 1.0 - smoothstep( wide - 0.6 * px, wide + 0.6 * px, d ) ) * step( 0.0001, 1.0 - v ) );
 		warmed = lerp( warmed, band, OpenhoiFlat );
 	}
