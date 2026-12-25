@@ -1,0 +1,18 @@
+shade 1
+// A photograph thrown on glass from behind: its darks the dark of the glass, its lights a cool lamp's, a little hotter in the middle where the lamp stands.
+blend mix;
+
+param float amount = 1.0 : 0..2;
+param float keep = 0.0 : 0..1;
+param color dark = #07151AFF;
+param color light = #E6F7ECFF;
+
+vec4 surface() {
+	float l = dot(base.rgb, vec3(0.30, 0.59, 0.11));
+	l = smoothstep(0.02, 0.96, l);
+	vec2 from = uv - vec2(0.5, 0.48);
+	float hot = 1.12 - 0.75 * dot(from, from);
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	vec3 seen = mix(dark.rgb, light.rgb, clamp(l * hot * amount + 0.02 * grain, 0.0, 1.0));
+	return vec4(mix(seen, base.rgb, keep), base.a);
+}

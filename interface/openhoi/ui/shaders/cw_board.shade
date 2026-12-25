@@ -1,0 +1,29 @@
+shade 1
+// The console's desk: grey enamel in the room's blue dusk, lit only from the windows let into it (their own light lies round them, painted by their style). `dusk` is the
+// ceiling's: a little more at the head.
+blend mix;
+
+param float dusk = 1.0 : 0..2;
+param float lip = 3.0 : 0..8;
+param float peel = 1.0 : 0..3;
+param color ceiling = #7FB9C9FF;
+param float falloff = 0.0 : 0..400;
+param float foot = 0.0 : 0..1;
+param color hairline = #00000000;
+
+vec4 surface() {
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	float skin = noise(at / 2.8) * 0.6 + noise(at / 6.7 + vec2(5.0)) * 0.4 - 0.5;
+	float down = at.y / max(size.y, 1.0);
+	float across = uv.x - 0.42;
+	float lies = dusk * (0.62 * exp(-2.6 * down) + 0.12) * (1.0 - 0.9 * across * across);
+	vec3 paint = base.rgb * (0.50 + peel * (0.045 * skin + 0.03 * grain)) + base.rgb * ceiling.rgb * lies * 1.6;
+	float rim = 1.0 - smoothstep(max(lip - 0.7, 0.0), lip + 0.3, edge);
+	float upper = 1.0 - smoothstep(lip, lip + 1.0, at.y);
+	float lower = 1.0 - smoothstep(lip, lip + 1.0, size.y - at.y);
+	paint += ceiling.rgb * rim * (0.06 + 0.16 * upper);
+	paint *= 1.0 - 0.5 * rim * lower;
+	paint *= 1.0 - foot * smoothstep(0.35, 1.0, down);
+	paint = mix(paint, hairline.rgb, hairline.a * (1.0 - smoothstep(0.0, 1.1, edge)));
+	return vec4(paint, base.a + 0.0 * falloff);
+}

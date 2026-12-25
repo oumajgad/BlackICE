@@ -655,6 +655,16 @@ float3 OpenhoiLamp = float3( 1.0, 1.0, 1.0 );
 float3 OpenhoiDusk = float3( 1.0, 1.0, 1.0 );
 float OpenhoiDuskGrey = 0.0;
 float OpenhoiLampKnee = 0.0;
+// A situation board (nought: none): every country's edge an engraved line with light in it, which runs a little way into the land; the
+// provinces' borders thin lines, and the globe's degrees ruled over it. How strong; the light's own colour, and how much of the country's is in it;
+// how far it runs in, in screen pixels; how plain the provinces' lines and the graticule are, and its degrees.
+float OpenhoiBoard = 0.0;
+float3 OpenhoiBoardLight = float3( 0.79, 0.95, 0.86 );
+float OpenhoiBoardOwn = 0.6;
+float OpenhoiBoardReach = 10.0;
+float OpenhoiBoardProvinces = 0.10;
+float OpenhoiBoardGrid = 0.06;
+float OpenhoiBoardDegrees = 10.0;
 
 // The map's distance fields, which OpenHOI3 gives a land effect by this name: in each pixel how far it is from the
 // nearest border between two colours of the map (red), between two provinces (green) and from the coast (blue), and
@@ -1082,6 +1092,25 @@ float3 OpenhoiLampOn( float3 colour, float2 world, float2 province )
 	}
 	return colour;
 }
+
+float3 OpenhoiBoardOn( float3 colour, float3 country, float2 world, float edge, float province, float px )
+{
+	if ( OpenhoiBoard > 0.0 )
+	{
+		float3 light = lerp( OpenhoiBoardLight, country / max( max( country.r, max( country.g, country.b ) ), 0.05 ), OpenhoiBoardOwn );
+		float2 degrees = ( float2( world.x / MapWidth, world.y / MapHeight ) - OpenhoiGlobe.xy ) / OpenhoiGlobe.zw / OpenhoiBoardDegrees;
+		float2 ruled = abs( frac( degrees + 0.5 ) - 0.5 ) / max( fwidth( degrees ), 0.00001 );
+		colour += OpenhoiBoardLight * ( 1.0 - smoothstep( 0.3, 1.2, min( ruled.x, ruled.y ) ) ) * OpenhoiBoardGrid;
+		float hp = max( 0.5 * px, 0.12 );
+		float thin = ( 1.0 - smoothstep( hp - 0.5 * px, hp + 0.5 * px, province ) ) * ( 1.0 - smoothstep( 0.45, 0.9, px ) );
+		colour += light * thin * OpenhoiBoardProvinces;
+		float wide = max( 0.8 * px, 0.24 );
+		float cut = 1.0 - smoothstep( wide - 0.5 * px, wide + 0.5 * px, edge );
+		colour += light * exp( -edge / max( OpenhoiBoardReach * px, 0.8 ) ) * 0.26 * OpenhoiBoard;
+		colour = lerp( colour, light * 0.92, cut * 0.80 * saturate( OpenhoiBoard ) );
+	}
+	return colour;
+}
 #endif
 
 // Shader that seems to be used for the Political map mode, and maybe others -Marnemnan
@@ -1134,6 +1163,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiLampOn( Color.rgb, World, vProvinceUV );
+	Color.rgb = OpenhoiBoardOn( Color.rgb, Mixed.rgb, World, Edge, Field.y, Px );
 	Color.rgb = OpenhoiFog( Color.rgb, World, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
@@ -1323,6 +1353,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiLampOn( Color.rgb, World, borderoffset );
+	Color.rgb = OpenhoiBoardOn( Color.rgb, Mixed.rgb, World, Edge, Field.y, Px );
 	Color.rgb = OpenhoiFog( Color.rgb, World, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
