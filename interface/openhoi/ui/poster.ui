@@ -158,10 +158,11 @@ theme = {
 	material = { name = "tone" params = { dark = "#E2D6B6" light = "#101416" lit = "#D0401F" } }
 
 	# ---- parts of a page: paper pasted on the sheet, thin enough that what is printed under it is felt -------------------------------------
-	style = { name = "section" parent = "section" ground = none shape = { cut = { lower_right = 0 } } layers = { body = { kind = fill material = poster_part colour = @colour.well } edge = { kind = none } } }
+	style = { name = "section" parent = "section" ground = none shape = { cut = { lower_right = 0 } } layers = { body = { kind = fill material = poster_part colour = @colour.well } edge = { kind = none } } when = { screen_open = bice body = { solid = 0.30 thin = 0.34 } } }
 	# A part's name is paper on a black band, as a bill is headed: so a page has three tones, the ink, the paper and the sheet.
 	style = { name = "head_rule" parent = "head_rule" layers = { body = { colour = @colour.ink_key } } }
 	style = { name = "section_head" parent = "section_head" ground = ink layers = { band = { kind = fill colour = @colour.ink_key } } }
+	style = { name = "section_head_bare" parent = "section_head_bare" ground = none layers = { band = { kind = none } } }
 	style = { name = "key_in_head" parent = "key_in_head" ground = ink layers = { body = { colour = @colour.clear } edge = { kind = line side = all width = 1.5 colour = "alpha(@colour.ink_paper, 0.7)" } } text = { colour = @colour.rest } hover = { body = { colour = @colour.ink_mark } } disabled = { edge = { colour = @colour.off } text = { colour = @colour.dim } } }
 	style = { name = "key_head" parent = "key_head" ground = ink layers = { body = { colour = @colour.clear } edge = { kind = line side = all width = 1.5 colour = "alpha(@colour.ink_paper, 0.7)" } } text = { colour = @colour.rest } hover = { body = { colour = @colour.ink_mark } } disabled = { body = { colour = @colour.clear } edge = { colour = @colour.off } text = { colour = @colour.dim } } }
 	style = { name = "sunk_in_head" parent = "sunk_in_head" ground = ink }
@@ -241,7 +242,7 @@ theme = {
 	# where it cannot be undone and black where it can.
 	style = { name = "key_ok" parent = "key" }
 	style = { name = "key_beside" parent = "key_small" text = { as = @text.key } }
-	style = { name = "key_yes" parent = "key" when = { fact = { asks = { DISBAND DISBAND_ALL DELETE_PLAN OVERWRITE RESIGN QUIT PUPPET LIBERATE PRIDE } } body = { colour = @colour.ink_spot } text = { colour = @colour.on_spot } } }
+	style = { name = "key_yes" parent = "key" when = { fact = { asks = DISBAND } body = { colour = @colour.ink_spot } text = { colour = @colour.on_spot } } when = { fact = { asks = DISBAND_ALL } body = { colour = @colour.ink_spot } text = { colour = @colour.on_spot } } when = { fact = { asks = DELETE_PLAN } body = { colour = @colour.ink_spot } text = { colour = @colour.on_spot } } when = { fact = { asks = OVERWRITE } body = { colour = @colour.ink_spot } text = { colour = @colour.on_spot } } when = { fact = { asks = RESIGN } body = { colour = @colour.ink_spot } text = { colour = @colour.on_spot } } when = { fact = { asks = QUIT } body = { colour = @colour.ink_spot } text = { colour = @colour.on_spot } } when = { fact = { asks = PUPPET } body = { colour = @colour.ink_spot } text = { colour = @colour.on_spot } } when = { fact = { asks = LIBERATE } body = { colour = @colour.ink_spot } text = { colour = @colour.on_spot } } when = { fact = { asks = PRIDE } body = { colour = @colour.ink_spot } text = { colour = @colour.on_spot } } when = { fact = { asks = CONSTRUCTIONS } body = { colour = @colour.ink_spot } text = { colour = @colour.on_spot } } }
 	style = { name = "kind_key" parent = "kind_key" when = { frame = 2 body = { colour = @colour.row_chosen } foot = { kind = line side = bottom width = 4 colour = @colour.ink_key } } }
 	style = { name = "period_key" parent = "period_key" when = { frame = 1 body = { colour = @colour.row_chosen } foot = { kind = line side = bottom width = 4 colour = @colour.ink_key } } }
 	style = { name = "channel_key" parent = "channel_key" chosen = { body = { colour = @colour.row_chosen } } }
@@ -357,8 +358,6 @@ theme = {
 	style = { name = "title_mark" parent = "title_mark" layers = { body = { colour = @colour.clear } } }
 	style = { name = "event_strip" parent = "event_strip" shape = { cut = { lower_right = 0 } } layers = { under = { offset = { 0 4 } blur = 10 colour = "#0C101280" } top = { colour = @colour.ink_key width = 2 } shine = { kind = none } } }
 	style = { name = "event_photo" parent = "event_photo" layers = { mount = { kind = none } photo = { material = print } } }
-	# How bold a headquarters is: three flat blocks on the paper, over the picture of a glass tube.
-	style = { name = "bold_scale" parent = "bold_scale" layers = { ground = { kind = fill colour = @colour.ink_paper } blocks = { kind = picture file = "gfx/openhoi/poster/bold_scale.png" fit = stretch pad = { 4 6 } } } }
 	# The men are printed in the one ink, their greys kept.
 	style = { name = "leader_mount" parent = "leader_mount" layers = { photo = { material = poster_face } } }
 	style = { name = "leader_cover" parent = "leader_cover" layers = { photo = { material = poster_face } } }
@@ -430,8 +429,8 @@ theme = {
 	style = { name = "load_flare" parent = "load_flare" layers = { flare = { kind = none } } }
 	# Their sheet has a dock crane printed at its foot, where they have nothing to say.
 	style = { name = "menu_slab" parent = "menu_slab" layers = { body = { material = poster_flat } sheet = { kind = picture file = "gfx/openhoi/poster/crane.png" fit = stretch material = poster_leaf tint = @colour.slab grown = 0.52 past = 40 } } }
-	style = { name = "ledger_sheet" parent = "ledger_sheet" layers = { sheet = { kind = picture file = "gfx/openhoi/poster/stacks.png" fit = stretch material = poster_leaf tint = @colour.slab wide = 1.944 grown = 0.80 past = 120 } } }
-	style = { name = "warfare_sheet" parent = "warfare_sheet" layers = { sheet = { kind = picture file = "gfx/openhoi/poster/mast.png" fit = stretch material = poster_leaf tint = @colour.slab grown = 0.92 past = 60 } } }
+	style = { name = "ledger_sheet" parent = "ledger_sheet" layers = { sheet = { kind = picture file = "gfx/openhoi/poster/mast.png" fit = stretch material = poster_leaf tint = @colour.slab grown = 1.0 past = 40 strong = 0.20 } } }
+	style = { name = "warfare_sheet" parent = "warfare_sheet" layers = { sheet = { kind = picture file = "gfx/openhoi/poster/crane.png" fit = stretch material = poster_leaf tint = @colour.slab grown = 0.92 past = 60 } } }
 	# The options, the multiplayer menu, the game menu: letters set close, the measures in ink, a tick of paper on it.
 	style = { name = "option_tab" parent = "option_tab" text = { spacing = 0 } layers = { foot = { width = 5 colour = @colour.clear } } hover = { foot = { colour = @colour.ink_mark } } chosen = { foot = { colour = @colour.ink_spot } } }
 	style = { name = "option_fill" parent = "option_fill" layers = { body = { colour = @colour.ink_key } } hover = { body = { colour = @colour.ink_mark } } }
