@@ -1,0 +1,17 @@
+shade 1
+// A part of a page: paper pasted on the sheet. Where a part is tall its foot, which most often holds nothing, is thinner paper, and what is printed under it - the giant, the shaft - shows through.
+// It begins as far down as `solid` says and is as thin as `thin` at the foot; a short part is of one thickness. What is read there stands on rows of its own.
+blend mix;
+
+param float solid = 0.52 : 0..1;
+param float thin  = 0.66 : 0..1;             // of the paper's own thickness
+param float least = 330.0;                   // a part lower than this many units is left whole
+param float fibre = 1.0 : 0..3;
+
+vec4 surface() {
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	float cloud = noise(at / 95.0) - 0.5;
+	float tall = smoothstep(least, least + 160.0, size.y);
+	float gone = smoothstep(solid, 0.94, uv.y) * tall;
+	return vec4(base.rgb * (1.0 + fibre * (0.022 * grain + 0.026 * cloud)), base.a * mix(1.0, thin, gone));
+}

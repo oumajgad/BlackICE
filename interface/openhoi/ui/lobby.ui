@@ -258,16 +258,20 @@ template = {
 	}
 }
 # The lightning over everything as Play or Continue is pressed: a flash, a flicker and a second flash, then the glare dying away; the
-# thunder with it.
+# thunder with it. This and how the lobby goes are named for a theme that has a gesture of its own.
+animation = { name = lobby_strikes kind = sequence sound = "sound/openhoi/play_thunder.wav"
+	fade = { layer = glare from = 0 to = 0.75 time = 0.04 }
+	fade = { layer = glare from = 0.75 to = 0.19 time = 0.06 }
+	fade = { layer = glare from = 0.19 to = 0.68 time = 0.05 }
+	fade = { layer = glare from = 0.68 to = 0 time = 1.3 ease = out_expo } }
+animation = { name = lobby_goes_foot kind = together delay = 0.18 stay = yes fade = { from = 1 to = 0 as = @motion.go_strike } rise = { from = 0 to = 170 as = @motion.go_strike } }
+animation = { name = lobby_goes_top kind = together delay = 0.18 stay = yes fade = { from = 1 to = 0 as = @motion.go_strike } drop = { from = 0 to = -150 as = @motion.go_strike } }
+animation = { name = lobby_goes_left kind = together delay = 0.18 stay = yes fade = { from = 1 to = 0 as = @motion.go_strike } slide = { from = 0 to = -380 as = @motion.go_strike } lean = { from = 0 to = 66 time = 1.1 ease = in_quad } }
+animation = { name = lobby_goes_right kind = together delay = 0.18 stay = yes fade = { from = 1 to = 0 as = @motion.go_strike } slide = { from = 0 to = 440 as = @motion.go_strike } lean = { from = 0 to = 66 time = 1.1 ease = in_quad } }
 template = {
 	name = "lightning_strike"
 	rule = { style = lobby_strike left = 0 right = 0 top = 0 bottom = 0 hit = none over = yes
-		animate = { on = leaving sound = "sound/openhoi/play_thunder.wav" sequence = {
-			fade = { layer = glare from = 0 to = 0.75 time = 0.04 }
-			fade = { layer = glare from = 0.75 to = 0.19 time = 0.06 }
-			fade = { layer = glare from = 0.19 to = 0.68 time = 0.05 }
-			fade = { layer = glare from = 0.68 to = 0 time = 1.3 ease = out_expo }
-		} }
+		animate = { on = leaving use = lobby_strikes }
 	}
 }
 template = {
@@ -321,7 +325,7 @@ window = {
 		# the start's major nations, over the foot of the map
 		row = { left = 0 right = 0 bottom = @size.majors_foot height = @size.major_h justify = centre over = yes
 			animate = { on = shown delay = 1.55 together = { fade = { as = @motion.come_beat } rise = { from = 220 as = @motion.come_beat } } }
-			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 as = @motion.go_strike } rise = { from = 0 to = 170 as = @motion.go_strike } } }
+			animate = { on = leaving use = lobby_goes_foot }
 			animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.2 ease = in_quad } rise = { from = 0 to = 40 time = 0.2 ease = in_quad } } }  # gone before the bar is up
 			place = { name = "shield_position" as = row gap = 12 height = fill
 				item = { style = lobby_major text = "[element:self.country]" verbatim = yes width = @size.major_w height = @size.major_h } }
@@ -349,7 +353,7 @@ window = {
 		# the plate hung from the top: the start's name
 		group = { effect = sway sway = 4 left = 0 right = 0 top = -20 height = @size.lobby_plate_h over = yes
 			animate = { on = shown delay = 1.33 together = { fade = { as = @motion.come_beat } drop = { from = -110 as = @motion.come_beat } } }
-			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 as = @motion.go_strike } drop = { from = 0 to = -150 as = @motion.go_strike } } }
+			animate = { on = leaving use = lobby_goes_top }
 			animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.34 ease = in_quad } drop = { from = 0 to = -150 time = 0.34 ease = in_quad } } }
 			row = { width = fill  height = fill  justify = centre
 				column = { style = lobby_plate  height = fill  pad = { 32 "@size.lobby_plate_w * 0.12" 14 "@size.lobby_plate_w * 0.12" }  gap = 4  align = centre
@@ -364,7 +368,7 @@ window = {
 		group = { effect = lean about = left angle = 6.3 distance = 1600 sway_angle = 2 sway = 7 dim = 0.12
 			left = -16 top = "0 - @size.lobby_over" bottom = "0 - @size.lobby_over" width = "@size.lobby_left + 16" over = yes
 			animate = { on = shown delay = 1.24 together = { fade = { as = @motion.come_beat } slide = { from = -400 as = @motion.come_beat } } }
-			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 as = @motion.go_strike } slide = { from = 0 to = -380 as = @motion.go_strike } lean = { from = 0 to = 66 time = 1.1 ease = in_quad } } }
+			animate = { on = leaving use = lobby_goes_left }
 			animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.34 ease = in_quad } slide = { from = 0 to = -380 time = 0.34 ease = in_quad } } }
 			column = { style = lobby_slab_left  width = fill  height = fill  gap = @size.lobby_gap
 				pad = { "@size.lobby_over + @size.lobby_top" 18 "@size.lobby_over + @size.lobby_foot" 32 }
@@ -417,7 +421,7 @@ window = {
 		group = { effect = lean about = right angle = 6.3 distance = 1600 sway_angle = -2 sway = 7 dim = 0.12
 			right = -16 top = "0 - @size.lobby_over" bottom = "0 - @size.lobby_over" width = "@size.lobby_right + 16" over = yes
 			animate = { on = shown delay = 1.24 together = { fade = { as = @motion.come_beat } slide = { from = 440 as = @motion.come_beat } } }
-			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 as = @motion.go_strike } slide = { from = 0 to = 440 as = @motion.go_strike } lean = { from = 0 to = 66 time = 1.1 ease = in_quad } } }
+			animate = { on = leaving use = lobby_goes_right }
 			animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.34 ease = in_quad } slide = { from = 0 to = 440 time = 0.34 ease = in_quad } } }
 			column = { style = lobby_slab_right  width = fill  height = fill  gap = @size.lobby_gap
 				pad = { "@size.lobby_over + @size.lobby_top" 36 "@size.lobby_over + @size.lobby_foot" 44 }
