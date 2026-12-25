@@ -45,6 +45,9 @@ style = {
 	}
 	hover = { body = { colour = @colour.key_lit } }
 }
+# BICE's own tabs have a lamp at their corner: in compact it stands clear of the words.
+style = { name = "bice_part" parent = "part_tab" when = { density = compact pad = { 0 23 } } }
+style = { name = "bice_part_on" parent = "part_tab_on" when = { density = compact pad = { 0 23 } } }
 style = { name = "part_line" layers = { body = { kind = fill colour = @colour.lit } } }
 
 style = { name = "press_key" parent = "key_small" pad = { 0 10 } sound = { press = "click" } }
@@ -253,7 +256,7 @@ template = {
 	name = "bice_part"
 	params = { part words lamp tip }
 	stack = { height = fill  align = end
-		key = { name = "part_$part$" style = part_tab text = "$words$" height = fill press = { set = { tab = $part$ } } when = { fact = { tab = $part$ } style = part_tab_on } }
+		key = { name = "part_$part$" style = bice_part text = "$words$" height = fill press = { set = { tab = $part$ } } when = { fact = { tab = $part$ } style = bice_part_on } }
 		label = { style = warning_lamp width = 9 height = 9 margin = { 6 7 0 0 } tooltip = "$tip$" over = yes when = { data = "$lamp$" } }
 	}
 }
