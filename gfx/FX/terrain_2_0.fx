@@ -662,9 +662,16 @@ float OpenhoiBoard = 0.0;
 float3 OpenhoiBoardLight = float3( 0.79, 0.95, 0.86 );
 float OpenhoiBoardOwn = 0.6;
 float OpenhoiBoardReach = 10.0;
+float OpenhoiBoardCut = 0.24;	// how wide the line itself is near the ground, in map pixels
 float OpenhoiBoardProvinces = 0.10;
 float OpenhoiBoardGrid = 0.06;
 float OpenhoiBoardDegrees = 10.0;
+// And the terrain's own view as a photograph taken from very high up (nought: none): how far it is toned to one colour, that colour in its darks and its lights,
+// and how much of the light it keeps.
+float OpenhoiBoardPhoto = 0.0;
+float3 OpenhoiBoardPhotoDark = float3( 0.03, 0.07, 0.09 );
+float3 OpenhoiBoardPhotoLight = float3( 0.80, 0.92, 0.90 );
+float OpenhoiBoardPhotoGain = 0.8;
 
 // The map's distance fields, which OpenHOI3 gives a land effect by this name: in each pixel how far it is from the
 // nearest border between two colours of the map (red), between two provinces (green) and from the coast (blue), and
@@ -1104,10 +1111,22 @@ float3 OpenhoiBoardOn( float3 colour, float3 country, float2 world, float edge, 
 		float hp = max( 0.5 * px, 0.12 );
 		float thin = ( 1.0 - smoothstep( hp - 0.5 * px, hp + 0.5 * px, province ) ) * ( 1.0 - smoothstep( 0.45, 0.9, px ) );
 		colour += light * thin * OpenhoiBoardProvinces;
-		float wide = max( 0.8 * px, 0.24 );
+		float wide = max( 0.8 * px, OpenhoiBoardCut );
 		float cut = 1.0 - smoothstep( wide - 0.5 * px, wide + 0.5 * px, edge );
 		colour += light * exp( -edge / max( OpenhoiBoardReach * px, 0.8 ) ) * 0.26 * OpenhoiBoard;
 		colour = lerp( colour, light * 0.92, cut * 0.80 * saturate( OpenhoiBoard ) );
+	}
+	return colour;
+}
+
+float3 OpenhoiPhotoOn( float3 colour, float2 world, float4 field, float px )
+{
+	if ( OpenhoiBoardPhoto > 0.0 )
+	{
+		float l = saturate( dot( colour, GREYIFY ) * OpenhoiBoardPhotoGain );
+		l = l * ( 0.60 + 0.40 * l );
+		colour = lerp( colour * OpenhoiBoardPhotoGain, lerp( OpenhoiBoardPhotoDark, OpenhoiBoardPhotoLight, l ), OpenhoiBoardPhoto );
+		colour = OpenhoiBoardOn( colour, OpenhoiBoardLight, world, max( field.w, 0.0 ), 48.0, px );
 	}
 	return colour;
 }
@@ -1250,7 +1269,10 @@ float4 PixelShader_Map2_0( VS_MAP_OUTPUT v ) : COLOR
 	//return float4(FogColor.rrr,1);
 #ifdef OPENHOI3_MAP_COLOURS
 	float2 GlowWorld = v.vTexCoord0.xy;
-	OutColor.rgb = OpenhoiGlow( OutColor.rgb, GlowWorld, OpenhoiBorders( GlowWorld ), 0.5 * ( fwidth( GlowWorld.x ) + fwidth( GlowWorld.y ) ) );
+	float4 GlowField = OpenhoiBorders( GlowWorld );
+	float GlowPx = 0.5 * ( fwidth( GlowWorld.x ) + fwidth( GlowWorld.y ) );
+	OutColor.rgb = OpenhoiPhotoOn( OutColor.rgb, GlowWorld, GlowField, GlowPx );
+	OutColor.rgb = OpenhoiGlow( OutColor.rgb, GlowWorld, GlowField, GlowPx );
 	OutColor.rgb = OpenhoiNight( OutColor.rgb, GlowWorld );
 #endif
 	return OutColor;
@@ -1469,6 +1491,8 @@ float4 PixelShader_Map2_0_Border( VS_BORDER_OUTPUT v ) : COLOR
 	OutColor.rgb = max( OutColor.rgb, DiagBorder.rgb );
 
 #ifdef OPENHOI3_MAP_COLOURS
+	// on a situation board a country's red dashes are a line of the board's light
+	OutColor.rgb = lerp( OutColor.rgb, OpenhoiBoardLight * 0.9, saturate( ( OutColor.r - max( OutColor.g, OutColor.b ) ) * 4.0 ) * saturate( OpenhoiBoard ) );
 	OutColor.a *= 1.0 - OpenhoiPolitical;
 #endif
 	return OutColor;
@@ -1539,6 +1563,12 @@ float4 PixelShader_Beach( VS_OUTPUT_BEACH v ) : COLOR
 	OutColor.rgb += float3(FogColor.b,FogColor.b,FogColor.b)*0.3;
 
 	OutColor.rgb *= LIGHTNESS;
+#ifdef OPENHOI3_MAP_COLOURS
+	if ( OpenhoiBoardPhoto > 0.0 )
+	{
+		OutColor.rgb = OpenhoiPhotoOn( OutColor.rgb, v.vTexCoordBase, OpenhoiBorders( v.vTexCoordBase ), 0.5 * ( fwidth( v.vTexCoordBase.x ) + fwidth( v.vTexCoordBase.y ) ) );
+	}
+#endif
 
 	return OutColor;
 }
