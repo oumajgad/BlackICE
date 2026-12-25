@@ -11,6 +11,25 @@ texture stripes < string name = "Base.tga"; >;	// color0 color1 mix
 texture OpenhoiBorderField < string ResourceName = "Base.tga"; >;	// OpenHOI3's distance fields: blue, to the coast
 float4 OpenhoiSun;	// OpenHOI3's sun and globe, as the land's (terrain_2_0.fx)
 float4 OpenhoiGlobe;
+texture OpenhoiLight < string ResourceName = "Base.tga"; >;	// OpenHOI3's light on the land, where the map look has a lamp
+float OpenhoiLightShare;
+// The figures a map look may give otherwise, a theme's (OpenHOI3's effect_figures, interface/openhoi/maplook.txt)
+float3 OpenhoiSeaDeep = float3( 0.03, 0.055, 0.095 );
+float3 OpenhoiSeaShallow = float3( 0.16, 0.25, 0.34 );
+float3 OpenhoiShelf = float3( 0.30, 0.45, 0.53 );
+float OpenhoiShelfWidth = 10.0;
+float OpenhoiShelfStrength = 0.6;
+float OpenhoiShelfCurve = 1.4;
+float OpenhoiFoam = 0.08;
+float3 OpenhoiFoamColour = float3( 1.0, 1.0, 1.0 );
+float OpenhoiWaveLight = 0.14;
+float OpenhoiGlint = 0.35;
+float3 OpenhoiNightTone = float3( 0.64, 0.68, 0.80 );
+float OpenhoiChart = 0.0;
+float3 OpenhoiChartColour = float3( 0.30, 0.28, 0.23 );
+float OpenhoiChartFrom = 1.2;
+float OpenhoiChartTo = 2.6;
+float OpenhoiShelfDusk = 1.0;
 #endif
 
 
@@ -97,6 +116,16 @@ sampler OpenhoiCoast  =
 sampler_state
 {
 	Texture = <OpenhoiBorderField>;
+	MinFilter = Linear;
+	MagFilter = Linear;
+	MipFilter = None;
+	AddressU = Wrap;
+	AddressV = Clamp;
+};
+sampler OpenhoiLightMap  =
+sampler_state
+{
+	Texture = <OpenhoiLight>;
 	MinFilter = Linear;
 	MagFilter = Linear;
 	MipFilter = None;
@@ -227,17 +256,34 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 #ifdef OPENHOI3_MAP_COLOURS
 	// OpenHOI3's map colours (BlackICE): the colour map's light drawn as the sea's depth
 	float shallow = saturate( ( gray - 0.5 ) / 0.45 );
-	color = lerp( float3( 0.03, 0.055, 0.095 ), float3( 0.16, 0.25, 0.34 ), pow( shallow, 1.2 ) );
+	color = lerp( float3( OpenhoiSeaDeep ), float3( OpenhoiSeaShallow ), pow( shallow, 1.2 ) );
 	// and the shelf along the coast, by how far the shore is, with a faint light line at it
 	float coastS = tex2D( OpenhoiCoast, IN.WorldTexture ).b * 2.0 - 1.0;
 	// how far out from the coast as the land draws it - given up where it runs past the smoothed line by coast_cut
 	float shore = max( 0.0 - sign( coastS ) * coastS * coastS * 48.0, 0.0 );
 	float px = max( fwidth( shore ), 0.0001 );
-	float shelf = pow( 1.0 - saturate( shore / max( 10, 6.0 * px ) ), 1.4 );
-	color = lerp( color, float3( 0.30, 0.45, 0.53 ), shelf * 0.6 );
+	float shelf = pow( 1.0 - saturate( shore / max( OpenhoiShelfWidth, 6.0 * px ) ), OpenhoiShelfCurve );
+	if ( OpenhoiShelfDusk < 1.0 )
+	{
+		// weaker where the coast lies out of the lamp's light
+		float2 lit = tex2D( OpenhoiLightMap, IN.WorldTexture ).rg;
+		shelf *= lerp( OpenhoiShelfDusk, 1.0, lerp( lit.x, lit.y, OpenhoiLightShare ) );
+	}
+	color = lerp( color, float3( OpenhoiShelf ), shelf * OpenhoiShelfStrength );
 	// the shore's foam rising and falling, as waves lap at it
 	float lap = 0.55 + 0.45 * sin( shore * 1.7 - Time * 1.3 );
-	color += ( 1.0 - smoothstep( 0.0, max( 1.2 * px, 0.5 ), shore ) ) * 0.08 * ( 0.6 + 0.8 * lap );
+	color += ( 1.0 - smoothstep( 0.0, max( 1.2 * px, 0.5 ), shore ) ) * OpenhoiFoam * ( 0.6 + 0.8 * lap ) * OpenhoiFoamColour;
+	if ( OpenhoiChart > 0.0 )
+	{
+		// from far off the sea is the paper of a staff chart, its grid and folds the original's far picture
+		float far = OpenhoiChart * smoothstep( OpenhoiChartFrom, OpenhoiChartTo, 2160.0 * fwidth( IN.WorldTexture.y ) );
+		// laid as the original's far sea lays it: darker where the picture is dark, lighter where it is light
+		float3 paper = tex2D( Overlay, IN.WorldPos / 512.0f ).rgb;
+		float3 base = float3( OpenhoiChartColour ) * ( 0.85 + 0.3 * shallow );
+		float3 dark = step( paper, float3( 0.5, 0.5, 0.5 ) );
+		float3 chart = dark * ( 2.0 * paper * base ) + ( 1.0 - dark ) * ( 1.0 - 2.0 * ( 1.0 - paper ) * ( 1.0 - base ) );
+		color = lerp( color, chart, far );
+	}
 	// and the night, as on the land
 	float2 uvN = IN.WorldTexture;
 	float lonN = ( uvN.x - OpenhoiGlobe.x ) / OpenhoiGlobe.z;
@@ -251,9 +297,9 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 	float3 nB = tex2D( WaterNormalMap, uvW * 1.7 - float2( 0.5, 1.0 ) * Time * 0.012 * 1.3 ).rgb * 2.0 - 1.0;
 	float3 nW = normalize( nA + nB + float3( 0.0, 0.0, 1.0 ) );
 	float swell = dot( nW, normalize( float3( -0.45, 0.35, 0.82 ) ) );
-	color *= 1.0 - 0.14 + 0.14 * 2.0 * saturate( swell );
-	color += pow( saturate( swell ), 28.0 ) * 0.35 * ( 1.0 - nightW );
-	color = lerp( color, color * float3( 0.64, 0.68, 0.80 ), nightW );
+	color *= 1.0 - OpenhoiWaveLight + OpenhoiWaveLight * 2.0 * saturate( swell );
+	color += pow( saturate( swell ), 28.0 ) * OpenhoiGlint * ( 1.0 - nightW );
+	color = lerp( color, color * float3( OpenhoiNightTone ), nightW );
 #endif
 
 #else

@@ -623,6 +623,38 @@ float4 White = float4( 1, 1, 1, 1 );
 // throughout. "known" is the palette's alpha, which OpenHOI3 fills with what the player knows of the province - 1
 // known, 0.5 little - in place of halving the colour: a province known little of is tinted by a muted, darker ghost of
 // its colour. Land nobody owns has 0.6, and is grey either way.
+// The figures a map look may give otherwise, a theme's (OpenHOI3's effect_figures, interface/openhoi/maplook.txt)
+float OpenhoiInner = 0.55;
+float OpenhoiInnerClose = 0.46;
+float OpenhoiTintFloor = 0.55;
+float OpenhoiTintGain = 0.9;
+float OpenhoiLight = 1.05;
+float OpenhoiTintSaturation = 1.0;
+float OpenhoiGroundSaturation = 0.9;
+float OpenhoiGroundLight = 1.0;
+float OpenhoiRimDark = 0.6;
+float OpenhoiRim = 0.95;
+float OpenhoiBandDark = 0.42;
+float OpenhoiGhostGrey = 0.18;
+float OpenhoiGhostDark = 0.84;
+float3 OpenhoiFogColour = float3( 0.50, 0.53, 0.58 );
+float OpenhoiFogAmount = 0.16;
+float3 OpenhoiNightTone = float3( 0.64, 0.68, 0.80 );
+float3 OpenhoiLightsColour = float3( 1.0, 0.74, 0.40 );
+float OpenhoiLightsStrength = 0.75;
+float OpenhoiReliefContrast = 0.6;
+float OpenhoiReliefLow = 0.82;
+float OpenhoiReliefHigh = 1.12;
+float3 OpenhoiSelectionColour = float3( 1.0, 0.86, 0.55 );
+float3 OpenhoiFrontColour = float3( 1.0, 0.32, 0.12 );
+float OpenhoiFrontStrength = 0.3;
+float OpenhoiProvinceDark = 0.8;
+float3 OpenhoiGroundTone = float3( 1.0, 1.0, 1.0 );
+float OpenhoiLamplight = 0.0;
+float3 OpenhoiLamp = float3( 1.0, 1.0, 1.0 );
+float3 OpenhoiDusk = float3( 1.0, 1.0, 1.0 );
+float OpenhoiDuskGrey = 0.0;
+float OpenhoiLampKnee = 0.0;
 
 // The map's distance fields, which OpenHOI3 gives a land effect by this name: in each pixel how far it is from the
 // nearest border between two colours of the map (red), between two provinces (green) and from the coast (blue), and
@@ -728,7 +760,7 @@ float OpenhoiShade( float2 world )
 	float dy = OpenhoiHeight( world + float2( 0.0, e ) ) - OpenhoiHeight( world - float2( 0.0, e ) );
 	float3 n = normalize( float3( -dx * 2.6, 1.0, -dy * 2.6 ) );
 	float3 sun = normalize( float3( -0.6, 0.8, -0.45 ) );
-	return clamp( 1.0 + ( dot( n, sun ) - sun.y ) * 0.6, 0.82, 1.12 );
+	return clamp( 1.0 + ( dot( n, sun ) - sun.y ) * OpenhoiReliefContrast, OpenhoiReliefLow, OpenhoiReliefHigh );
 }
 
 // Day and night: OpenHOI3 hands the land effects where the sun is overhead and its declination (OpenhoiSun, degrees;
@@ -764,9 +796,9 @@ float3 OpenhoiNight( float3 colour, float2 world )
 {
 	float2 uv = float2( world.x / MapWidth, world.y / MapHeight );
 	float night = OpenhoiNightAt( uv );
-	colour = lerp( colour, colour * float3( 0.64, 0.68, 0.80 ), night );
+	colour = lerp( colour, colour * float3( OpenhoiNightTone ), night );
 	float lights = tex2D( OpenhoiLightsMap, uv ).r;
-	return colour + float3( 1.0, 0.74, 0.40 ) * lights * night * 0.75;
+	return colour + float3( OpenhoiLightsColour ) * lights * night * OpenhoiLightsStrength;
 }
 
 // The fronts: how far each point is from a border between two provinces whose controllers are at war, which OpenHOI3
@@ -793,7 +825,7 @@ float3 OpenhoiFront( float3 colour, float2 world, float px )
 	float glow = exp( -d * d / ( w * w ) );
 	float pulse = 0.8 + 0.2 * sin( OpenhoiTime * 2.0 );
 	colour = lerp( colour, colour * float3( 1.15, 0.85, 0.75 ), glow * 0.35 );
-	float3 add = float3( 1.0, 0.32, 0.12 ) * glow * pulse * 0.3;
+	float3 add = float3( OpenhoiFrontColour ) * glow * pulse * OpenhoiFrontStrength;
 	return 1.0 - ( 1.0 - colour ) * ( 1.0 - add );
 }
 
@@ -839,7 +871,7 @@ float3 OpenhoiFog( float3 colour, float2 world, float px )
 	float little = saturate( ( 1.0 - known ) * 2.0 );
 	float2 p = world / 90.0 + OpenhoiTime * float2( 0.012, 0.012 * 0.4 );
 	float cloud = OpenhoiNoise( p ) * 0.55 + OpenhoiNoise( p * 2.3 + 7.1 ) * 0.3 + OpenhoiNoise( p * 5.1 - 3.7 ) * 0.15;
-	return lerp( colour, float3( 0.50, 0.53, 0.58 ), little * 0.16 * ( 0.45 + 0.75 * cloud ) * ( 1.0 - OpenhoiFogGone( px ) ) );
+	return lerp( colour, float3( OpenhoiFogColour ), little * OpenhoiFogAmount * ( 0.45 + 0.75 * cloud ) * ( 1.0 - OpenhoiFogGone( px ) ) );
 }
 
 // Occupied land: the owner's colour in thin diagonal stripes over the holder's, fixed to the map.
@@ -921,7 +953,7 @@ float3 OpenhoiGlow( float3 colour, float2 world, float4 b, float px )
 	// dozen map pixels across, so a long tail would fill it
 	float e = max( sd, 0.0 );
 	float band = exp( -( e * e ) / ( w * w ) );
-	return colour + float3( 1.0, 0.86, 0.55 ) * inside * ( band * pulse * strength + 0.02 * ( 1.0 - whole ) );
+	return colour + float3( OpenhoiSelectionColour ) * inside * ( band * pulse * strength + 0.02 * ( 1.0 - whole ) );
 }
 
 // How far a point is from its country's edge - a border with another country, or the coast as the land draws it.
@@ -949,7 +981,7 @@ float3 OpenhoiLines( float3 colour, float edge, float provinceDistance, float px
 	float country = 1.0 - smoothstep( hc - 0.5 * px, hc + 0.5 * px, edge );
 	float hp = max( 0.5 * px, 0.14 );
 	float province = ( 1.0 - smoothstep( hp - 0.5 * px, hp + 0.5 * px, provinceDistance ) ) * ( 1.0 - smoothstep( 0.45, 0.45 * 2.0, px ) );
-	colour = lerp( colour, colour * 0.8, province * 0.8 );
+	colour = lerp( colour, colour * OpenhoiProvinceDark, province * 0.8 );
 	return lerp( colour, colour * 0.38, country * 0.0 );
 }
 
@@ -989,22 +1021,66 @@ float3 OpenhoiEarth( float2 uv, float3 detail, float px )
 float3 OpenhoiCountry( float3 country, float3 ground, float known, float rim, float edge, float px )
 {
 	float g = dot( ground, GREYIFY );
-	float3 earth = ( float3( g, g, g ) + ( ground - float3( g, g, g ) ) * 0.9 ) * 1.0;
+	float3 earth = ( float3( g, g, g ) + ( ground - float3( g, g, g ) ) * OpenhoiGroundSaturation ) * OpenhoiGroundLight * OpenhoiGroundTone;
 	float k = dot( country, GREYIFY );
-	float3 tint = saturate( float3( k, k, k ) + ( country - float3( k, k, k ) ) * 1.0 );
-	float3 ghost = lerp( tint, float3( k, k, k ), 0.18 ) * 0.84;
+	float3 tint = saturate( float3( k, k, k ) + ( country - float3( k, k, k ) ) * OpenhoiTintSaturation );
+	float3 ghost = lerp( tint, float3( k, k, k ), OpenhoiGhostGrey ) * OpenhoiGhostDark;
 	tint = lerp( ghost, tint, max( saturate( ( known - 0.5 ) * 4.0 ), OpenhoiFogGone( px ) ) );
 	// within, the tint multiplied into the lit ground, the ground showing through; toward the edge the country's own
 	// colour, deepening and darkening, as itself on the edge
-	float3 shaded = tint * ( 0.55 + 0.9 * g );
-	float3 body = lerp( earth, shaded, lerp( 0.55, 0.46, OpenhoiClose( px ) ) );
-	float3 c = lerp( body, tint * 0.6, rim * 0.95 );
+	float3 shaded = tint * ( OpenhoiTintFloor + OpenhoiTintGain * g );
+	float3 body = lerp( earth, shaded, lerp( OpenhoiInner, OpenhoiInnerClose, OpenhoiClose( px ) ) );
+	float3 c = lerp( body, tint * OpenhoiRimDark, rim * OpenhoiRim );
 	// and on the edge a band of the country's own colour, solid and much darker, about as wide on the screen at every
 	// height: two such bands meeting are the border, one along the coast and on each bank of a river along a border
 	float pad = max( 3.0 * px, 0.7 );
 	float inBand = 1.0 - smoothstep( pad - 0.5 * px, pad + 0.5 * px, edge );
-	c = lerp( c, tint * 0.42, inBand );
-	return c * 1.05;
+	c = lerp( c, tint * OpenhoiBandDark, inBand );
+	return c * OpenhoiLight;
+}
+
+// The lamp over the table: how much light lies on the land, which OpenHOI3 gives a land effect by these names where the map
+// look has a lamp - run out softly over the land about it, and each province's own, laid out as the lookups; each two, the
+// light so far and the light to come to, and OpenhoiLightShare how far it has come. The player's own land is lit to its very
+// border, his friends' nearly; what he only sees across a border lies in the light's edge.
+texture OpenhoiLight < string ResourceName = "Base.tga"; >;
+sampler OpenhoiLightMap =
+sampler_state
+{
+	Texture = <OpenhoiLight>;
+	MinFilter = Linear;
+	MagFilter = Linear;
+	MipFilter = None;
+	AddressU = Wrap;
+	AddressV = Clamp;
+};
+texture OpenhoiLightOf < string ResourceName = "Base.tga"; >;
+sampler OpenhoiLightOfProvince =
+sampler_state
+{
+	Texture = <OpenhoiLightOf>;
+	MinFilter = Point;
+	MagFilter = Point;
+	MipFilter = None;
+	AddressU = Clamp;
+	AddressV = Clamp;
+};
+float OpenhoiLightShare;
+
+float3 OpenhoiLampOn( float3 colour, float2 world, float2 province )
+{
+	if ( OpenhoiLamplight > 0.0 )
+	{
+		float2 soft = tex2D( OpenhoiLightMap, float2( world.x / MapWidth, world.y / MapHeight ) ).rg;
+		float2 own = tex2D( OpenhoiLightOfProvince, province ).rg;
+		own *= smoothstep( 0.45, 0.6, own );
+		float2 both = max( soft, own );
+		float lit = lerp( both.x, both.y, OpenhoiLightShare );
+		float grey = dot( colour, GREYIFY );
+		colour = lerp( lerp( colour, float3( grey, grey, grey ), OpenhoiDuskGrey ) * OpenhoiDusk, colour * OpenhoiLamp, lit );
+		colour /= 1.0 + max( max( colour.r, max( colour.g, colour.b ) ) - 0.5, 0.0 ) * OpenhoiLampKnee;
+	}
+	return colour;
 }
 #endif
 
@@ -1057,6 +1133,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vTexCoord1, TerrainOwn.rgb, Px ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
+	Color.rgb = OpenhoiLampOn( Color.rgb, World, vProvinceUV );
 	Color.rgb = OpenhoiFog( Color.rgb, World, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
@@ -1245,6 +1322,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color.rgb = OpenhoiCountry( Mixed.rgb, OpenhoiEarth( v.vColorTexCoord, BeachOwn.rgb, Px ), Mixed.a, OpenhoiEdge( Edge, Px ), Edge, Px );
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
+	Color.rgb = OpenhoiLampOn( Color.rgb, World, borderoffset );
 	Color.rgb = OpenhoiFog( Color.rgb, World, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
