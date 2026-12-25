@@ -229,7 +229,8 @@ template = {
 template = {
 	name = "event_photo"
 	# Where the options are many it gives way before the text does: cut, never squeezed.
-	stack = { width = fill  clip = yes  least_height = 90  yields = yes  valign = bottom
+	# (`event_photo_out`: how far it runs into the card's margins, for a theme that prints it from edge to edge; 0.)
+	stack = { width = fill  clip = yes  least_height = 90  yields = yes  valign = bottom  margin = { 0 "0 - @size.event_photo_out" }
 		spacer = { width = 1 height = @size.photo }
 		icon = { name = "event_images" style = event_photo width = fill height = fill hit = none }
 		rule = { style = photo_foot height = 90 }
@@ -257,12 +258,13 @@ template = {
 template = {
 	name = "event_across"
 	row = { width = fill  gap = 14  align = stretch
-		stack = { width = @size.event_photo_w  clip = yes  least_height = @size.photo  valign = bottom
+		stack = { width = "@size.event_photo_w + @size.event_photo_out"  clip = yes  least_height = @size.photo  valign = bottom  margin = { 0 0 0 "0 - @size.event_photo_out" }
 			icon = { name = "event_images" style = event_photo width = fill height = fill hit = none }
 			rule = { style = photo_foot height = 60 }
 			rule = { style = photo_edge height = fill }
 		}
 		column = { width = fill
+			spacer = { height = @size.event_title_in }
 			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title fit = shrink least = 14 step = 2 lines = 2 codes = strip }
 			block = { name = under }
 			spacer = { height = 7 }
@@ -363,6 +365,7 @@ patch = { window = "Event_Province_Window" when = { density = compact } replace 
 template = {
 	name = "message_body"
 	column = { width = fill
+		spacer = { height = @size.event_title_in }
 		text = { name = "Header" draw = face hit = none width = fill as = @text.event_line align = centre fit = shrink codes = strip }
 		spacer = { height = 12 }
 		row = { width = fill  align = centre  gap = 18  pad = { 0 6 }
