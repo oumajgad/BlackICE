@@ -1,0 +1,26 @@
+shade 1
+// Any photograph of the game's as a poster has it: brought to the three inks and the paper, each tone sprayed over the next. Small pictures keep more of their greys (`spray`
+// wide), large ones are cut harder. `keep` leaves so much of the picture's own colour.
+blend mix;
+
+param color key   = #13202BFF;
+param color sky   = #2F5F7CFF;
+param color light = #6F9DAEFF;
+param color paper = #E2D6B6FF;
+param float low   = 0.06 : 0..1;             // the picture's dark that is wholly the key ink's
+param float high  = 0.80 : 0..1;             // and its light that is bare paper
+param float spray = 0.20 : 0..0.6;
+param float soft  = 1.0 : 0..8;              // the photograph's own grain taken off, in its pixels
+param float keep  = 0.0 : 0..1;
+
+vec4 surface() {
+	vec4 seen = base;
+	float grey = dot(picture_blurred(uv, soft).rgb, vec3(0.30, 0.59, 0.11));
+	float t = clamp((grey - low) / max(high - low, 0.01), 0.0, 1.0);
+	vec2 dot_at = floor(at / max(pixel, 0.75));
+	t += (hash(dot_at) + hash(dot_at + vec2(71.0, 13.0)) - 1.0) * spray;
+	vec3 ink = mix(key.rgb, sky.rgb, smoothstep(0.17, 0.21, t));
+	ink = mix(ink, light.rgb, smoothstep(0.42, 0.46, t));
+	ink = mix(ink, paper.rgb, smoothstep(0.68, 0.72, t));
+	return vec4(mix(ink, seen.rgb, keep), seen.a);
+}

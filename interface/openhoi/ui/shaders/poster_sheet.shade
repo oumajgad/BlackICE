@@ -1,0 +1,43 @@
+shade 1
+// The Propaganda Poster's page: ONE sheet over the whole screen, printed in three inks on paper. A sky of one ink; in it something very large, seen from its foot; and the light
+// that comes from behind it: a shaft across the sky, one edge of it cut with a knife, the other sprayed. The picture is a photograph brought to a tone for each pixel (its red;
+// its alpha says where it is), printed here in the theme's inks - so the inks may change with the theme, the country, the room, and no picture is made again.
+// Every tone lies between two inks and is sprayed: a grain is of the one or of the other, never of a mixed colour. That is the whole of the look, and it costs one noise a pixel.
+blend mix;
+
+param color key   = #13202BFF;               // the darkest ink: what stands against the light
+param color light = #6F9DAEFF;               // the sky where the light is on it; the sky itself is the layer's own colour
+param color paper = #E2D6B6FF;               // no ink at all
+param float wide  = 1.944;                   // the picture, so many times as wide as high
+param float past  = 110.0;                   // how far it runs past the sheet's right edge, in units
+param float grown = 1.0 : 0.2..3;            // its height, of the sheet's
+param float sun_x = 300.0;                   // where the light is, from the right edge in units
+param float sun_y = 0.36 : 0..1;             // and down the sheet
+param float shaft = 1.0 : 0..2;              // how strong the shaft is
+param float slope = 0.052;                   // how it leans, and how wide it opens, in radians
+param float opens = 0.23;
+param float spray = 0.13 : 0..0.6;           // how far a tone is sprayed over the next ink
+param float dusk  = 0.0 : 0..0.3;            // the whole sky darker
+
+vec4 surface() {
+	float high = size.y * grown;
+	vec2 sun = vec2(size.x - sun_x, size.y * sun_y);
+	vec2 d = (at - sun) / vec2(1050.0, 620.0);
+	float tone = 0.33 - dusk + 0.17 * exp(-1.6 * dot(d, d)) - 0.03 * uv.y;
+	vec2 from = sun - at;
+	if (from.x > 1.0) {
+		float u = (from.y / from.x - slope) / opens;
+		tone += 0.17 * shaft * step(0.0, u) * clamp(1.0 - u, 0.0, 1.0);
+	}
+	// left of the picture its first column goes on: the ground it stands on
+	vec4 giant = picture(vec2(max(1.0 - (size.x + past - at.x) / (high * wide), 0.001), 1.0 - (size.y - at.y) / high));
+	tone = mix(tone, giant.r, giant.a);
+	vec2 dot_at = floor(at / max(pixel, 0.75));
+	float grain = hash(dot_at) + hash(dot_at + vec2(71.0, 13.0)) - 1.0;
+	float t = tone + grain * spray;
+	vec3 ink = tint.rgb;
+	ink = mix(key.rgb, ink, smoothstep(0.225, 0.235, t));
+	ink = mix(ink, light.rgb, smoothstep(0.455, 0.465, t));
+	ink = mix(ink, paper.rgb, smoothstep(0.725, 0.735, t));
+	return vec4(ink, tint.a);
+}
