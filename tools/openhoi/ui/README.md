@@ -17,8 +17,7 @@ Python 3; the scripts that draw need Pillow.
 | `make_desk_signs.py` | the battle plans' signs: its acts, its tools, a plan seen or shared |
 | `make_tech_signs.py` | the Technology screen's signs: BlackICE's own figures off its folder buttons, smoothed and enlarged, and those too small for it drawn; the trees' arrow heads |
 | `make_tech_trees.py`, `tech_trees.txt` | the technology screen's trees: which technology stands where, in which group, what leads to what. **A technology added to a folder gets its line in the text, and the script run again** (`--check` lists what has none; until then it stands at its folder's foot) |
-| `hud_top_layout.py` | the top bar's layout in the files both engines read (whose art is made outside the mod) |
 | `tutorial_texts.py` | the tutorial's texts, laid out for reading (`OPENHOI_BICE_TUT_TEXT_<id>` in `localisation/openhoi/bice.csv`) |
 
-The pictures some windows still use - the loading screens' photographs and the original look's `.dds` art - are made
-outside the mod, from public-domain photographs and code, and only their results are here.
+The other pictures are not made here: only their results are in the mod, and `gfx/openhoi/SOURCES.txt` and the `SOURCES.txt` of
+the other folders of pictures say what each is made of.
