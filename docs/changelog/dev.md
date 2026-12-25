@@ -11,10 +11,25 @@ line is added to it, is in [README.md](README.md).
 
 - New leader trait Artillery Specialist: OpenHOI3 gives divisions with artillery more combined arms bonus, and it is earned in combined arms battles with medium or heavy artillery
 
+#### Models/Graphics/Sounds
+
+- OpenHOI3: loading pictures of the war from many countries, and music of its own in the main menu
+
+#### Map
+
+- OpenHOI3: a new look for the map, with richer country colours over the relief, smooth borders and coasts and a deeper sea; "Legacy map" in the options brings the old look back
+- OpenHOI3: unit counters glide from province to province, and an order's arrow fills evenly
+- OpenHOI3: gunfire, smoke, ships and aircraft on the map show where a battle is fought and who is winning it
+- OpenHOI3: a battle's marker is a plate from close by and a small badge from far off
+- OpenHOI3: your allies' battles have a marker of their own where you see the province
+
 #### GUI/GFX
 
 - A new look for the interface, dark iron with red seams, from the main menu to the top bar and the country screens
 - OpenHOI3: a new game opens with a welcome, and a tutorial window on the top bar holds the mod's help topics
+- OpenHOI3: two interface themes to choose from, "Black ICE" and "Military", each with its own main menu, loading pictures and map colours
+- OpenHOI3: a "Compact" interface density shows more at once, in smaller type and thinner rows
+- OpenHOI3: options for the theme, the density, the panels' sway, the camera's lean, gliding units, battle effects, allied battles and the legacy map
 
 ### Changed
 
