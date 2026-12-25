@@ -1,0 +1,25 @@
+shade 1
+reads screen;
+// The loading screen's photographs put through the press as they are shown: whatever lies behind this is brought to the three inks and the paper, each tone sprayed over the next.
+// One picture dissolves into another in print, and no picture is made a second time.
+blend mix;
+
+param color key   = #13202BFF;
+param color sky   = #2F5F7CFF;
+param color light = #6F9DAEFF;
+param color paper = #DED2B1FF;
+param float low   = 0.05 : 0..1;
+param float high  = 0.78 : 0..1;
+param float spray = 0.15 : 0..0.6;
+param float soft  = 1.6 : 0..8;
+
+vec4 surface() {
+	float grey = dot(screen_blurred(screen_uv, soft).rgb, vec3(0.30, 0.59, 0.11));
+	float t = clamp((grey - low) / max(high - low, 0.01), 0.0, 1.0);
+	vec2 dot_at = floor(at / max(pixel, 0.75));
+	t += (hash(dot_at) + hash(dot_at + vec2(71.0, 13.0)) - 1.0) * spray;
+	vec3 ink = mix(key.rgb, sky.rgb, smoothstep(0.17, 0.19, t));
+	ink = mix(ink, light.rgb, smoothstep(0.42, 0.44, t));
+	ink = mix(ink, paper.rgb, smoothstep(0.68, 0.70, t));
+	return vec4(ink, base.a);
+}

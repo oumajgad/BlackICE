@@ -678,6 +678,16 @@ float OpenhoiBoardPhotoGain = 0.8;
 // The land the lamp is on printed in one ink, whatever its country's colour (the share of it; 0 none): the land of who plays, and his friends' as far as the light is on it. Occupied land keeps its owner's stripes.
 float OpenhoiInkShare = 0.0;
 float3 OpenhoiInk = float3( 0.2, 0.2, 0.2 );
+// The terrain map mode printed (the share of it; 0 none): its ground brought to three inks - what is dark of it, woods and
+// towns, the middle, and the open land - with so much of its own colour kept, and the land not known a little under a shade.
+float OpenhoiPrint = 0.0;
+float3 OpenhoiPrintDark = float3( 0.35, 0.40, 0.33 );
+float3 OpenhoiPrintMiddle = float3( 0.62, 0.62, 0.48 );
+float3 OpenhoiPrintLight = float3( 0.86, 0.81, 0.66 );
+float OpenhoiPrintLow = 0.17;
+float OpenhoiPrintHigh = 0.42;
+float OpenhoiPrintOwn = 0.25;
+float OpenhoiPrintUnseen = 0.80;
 
 // The map's distance fields, which OpenHOI3 gives a land effect by this name: in each pixel how far it is from the
 // nearest border between two colours of the map (red), between two provinces (green) and from the coast (blue), and
@@ -1306,6 +1316,19 @@ float4 PixelShader_Map2_0( VS_MAP_OUTPUT v ) : COLOR
     vProvinceUV /= PROVINCE_LOOKUP_SIZE;
 
 	float4 FogColor = tex2D( GeneralTexture, vProvinceUV );
+#ifdef OPENHOI3_MAP_COLOURS
+	float3 Printed = OutColor.rgb;
+	if ( OpenhoiPrint > 0.0 )
+	{
+		float tone = saturate( ( dot( OutColor.rgb, GREYIFY ) - OpenhoiPrintLow ) / ( OpenhoiPrintHigh - OpenhoiPrintLow ) );
+		Printed = lerp( OpenhoiPrintDark, OpenhoiPrintMiddle, smoothstep( 0.22, 0.38, tone ) );
+		Printed = lerp( Printed, OpenhoiPrintLight, smoothstep( 0.55, 0.74, tone ) );
+		float grey = max( dot( OutColor.rgb, GREYIFY ), 0.05 );
+		Printed *= lerp( float3( 1.0, 1.0, 1.0 ), OutColor.rgb / grey, OpenhoiPrintOwn );
+		Printed *= OpenhoiShade( v.vTexCoord0.xy ) * lerp( OpenhoiPrintUnseen, 1.0, FogColor.r );
+		Printed += FogColor.g;
+	}
+#endif
 
 	//Winter
 	//float Grey = dot( OutColor.rgb, GREYIFY );
@@ -1316,6 +1339,9 @@ float4 PixelShader_Map2_0( VS_MAP_OUTPUT v ) : COLOR
 	OutColor.rgb *= lerp(0.4, 1.0, FogColor.r); // Reduced FOW darkness OutColor.rgb *= lerp(0.0, 1.0, FogColor.r);
 	OutColor.rgb += FogColor.g;
 	///////////////////
+#ifdef OPENHOI3_MAP_COLOURS
+	OutColor.rgb = lerp( OutColor.rgb, Printed, OpenhoiPrint );
+#endif
 
 	//return float4(FogColor.rrr,1);
 #ifdef OPENHOI3_MAP_COLOURS
