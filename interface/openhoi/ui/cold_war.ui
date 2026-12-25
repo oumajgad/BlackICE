@@ -18,7 +18,7 @@ theme = {
 			engraved = "#C9F2DC4D"  desk = "#454E4F"
 			veil = "#02070A"
 			accent = "#8FD0BA"  lit = "#FFA840"
-			rest = "#CFE0DA"  white = "#F0FAF3"  dim = "#A0BEB7"  off = "#5F7B76"
+			rest = "#CFE0DA"  white = "#F0FAF3"  dim = "#A0BEB7"  off = "#68867F"
 			caption = "#A6C6BD"
 			good = "#8BE07F"  bad = "#FF9887"  warn = "#FFCE63"
 			card = "#0E242A"  key = "#22343A"  key_lit = "#6E4413"  key_hover = "#2F4C54"  key_off = "#111F23"
@@ -158,6 +158,7 @@ theme = {
 	style = { name = "key_does" parent = "key_does" ground = lamp layers = { body = { material = cw_enamel lit = 1 colour = @colour.amber_lamp } } hover = { body = { colour = @colour.amber_lamp_lit } } }
 	style = { name = "key_order" parent = "key_order" ground = lamp layers = { body = { material = cw_enamel lit = 1 } foot = { colour = "#00000080" } light = { kind = none } } }
 	style = { name = "key_research" parent = "key_research" ground = lamp layers = { body = { material = cw_enamel lit = 1 colour = @colour.amber_lamp } foot = { colour = "#00000080" } } hover = { body = { colour = @colour.amber_lamp_lit } } }
+	style = { name = "key_accept" parent = "key_accept" ground = lamp layers = { body = { material = cw_enamel lit = 1 } foot = { colour = "#00000080" } } hover = { foot = { colour = @colour.clear } } }
 	style = { name = "chip" parent = "chip" layers = { body = { material = cw_enamel } foot = { colour = "#00000080" } } hover = { foot = { colour = @colour.glass_light } } }
 	style = {
 		name = "order_key"
@@ -308,6 +309,10 @@ theme = {
 	material = { name = "bi_corner_plate" shader = "interface/openhoi/ui/shaders/cw_board.shade" params = { lip = 2.4 dusk = 0.7 hairline = "#C9F2DC59" } fallback = @colour.panel }
 	style = { name = "load_plate" parent = "load_plate" layers = { body = { colour = "#2E3638" } } }
 	material = { name = "bi_loading_grade" shader = "interface/openhoi/ui/shaders/cw_grade.shade" params = { vignette = 0.42 grain = 0.04 } fallback = @colour.clear }
+	# The end of the game: the same station, later in the night; EXIT is the lamp.
+	material = { name = "bi_war_smoke" shader = "interface/openhoi/ui/shaders/cw_end.shade" params = { photo = "gfx/openhoi/frontend/cold_war/plate.jpg" } fallback = @colour.night }
+	style = { name = "end_exit" parent = "end_exit" ground = lamp layers = { body = { material = cw_enamel lit = 1 } } }
+	style = { name = "end_column" parent = "end_column" layers = { body = { material = cw_pane } } }
 	# ==== end of the front end ===============================================================================================================
 }
 
