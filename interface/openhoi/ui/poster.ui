@@ -26,11 +26,12 @@ theme = {
 			# THE INKS. The key ink, all but black; the sky; the sky where the light is on it; the paper, and where it is freshest; the spot.
 			ink_key = "#13202B"  ink_sky = "#2F5F7C"  ink_light = "#6F9DAE"  ink_paper = "#D9CDAB"  ink_fresh = "#EEE4C8"  ink_spot = "#C23818"  ink_spot_lit = "#A52B0E"
 			ink = @colour.ink_key  veil = "#1B3547"
+			lightning = @colour.ink_fresh     # the light that goes over the menu as a game is entered: the paper's, not a cold strike
 			on_spot = "#FFF8E8"     # words on the red block
 			accent = @colour.ink_spot
 			lit = "mix(@colour.ink_sky, @colour.ink_key, 0.25)"     # small marks and words that are lit elsewhere are here in the second ink: the spot is for blocks alone, and red is for bad figures
 			rest = "#1A2731"  white = "#0B141B"  dim = "#434A4C"  off = "#7D7660"  caption = "#2C3941"
-			good = "#0F4424"  bad = "#7F0F1B"  warn = "#5A3700"  away = "#1D4C69"
+			good = "#0D4022"  bad = "#730C17"  warn = "#4E3000"  away = "#1D4C69"
 			card = @colour.ink_paper  key = @colour.ink_key  key_lit = @colour.ink_spot  key_hover = @colour.ink_sky  key_off = "#B7AB8A"
 			panel = "#D9CDAB"  well = "#E8D7B1EA"  slot = "#CABD98"  page = @colour.ink_paper     # what lies over the map is paper; a page's own ground is the sheet's sky (the style `page`)
 		
@@ -362,9 +363,9 @@ theme = {
 	style = {
 		name = "menu_credits_ground"
 		parent = "menu_credits_ground"
-		layers = { sheet = { kind = fill material = poster_menu colour = @colour.ink_sky } dark = { kind = fill colour = "alpha(@colour.ink_key, 0)" } }
-		when = { fact = { credits = yes } dark = { colour = "alpha(@colour.ink_key, 0.88)" } }
-		when = { fact = { leaving = yes } dark = { colour = @colour.ink_key } }
+		layers = { sheet = { kind = fill material = poster_menu colour = @colour.ink_sky } night = { kind = fill colour = "alpha(@colour.ink_key, 0)" } }     # a layer of its own: the parent's `dark` lies under the sheet
+		when = { fact = { credits = yes } night = { colour = "alpha(@colour.ink_key, 0.88)" } }
+		when = { fact = { leaving = yes } night = { colour = @colour.ink_key } }
 		transition = { time = 0.6 ease = out_cubic }
 	}
 	style = { name = "credits_head" text = { as = @text.credits colour = "#F0B03A" } }
