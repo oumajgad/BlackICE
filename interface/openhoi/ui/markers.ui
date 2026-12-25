@@ -3,7 +3,7 @@
 # battle in the colours of its two sides, as the battle window has them; a light along its top and about it for how it goes for the player,
 # which swells while it goes badly; and outside the plate the way the attack goes. The engine keeps it on its place.
 
-masks = { "gfx/openhoi/signs/battle_way.png" }
+masks = { "gfx/openhoi/signs/battle_way.png" "gfx/openhoi/signs/hud/swords.png" }
 
 style = {
 	name = "battle_plate"
@@ -63,5 +63,42 @@ marker = {
 		label = { text = "[data.percent]%" as = @text.small_figure colour = @colour.marker_words align = centre valign = centre over = yes at = { 22 3 } size = { 48 22 } lines = 1 fit = overflow sample = "100%"
 			animate = { on = shown kind = flash colour = @colour.gleam time = 0.9 } }
 		meter = { value = "[data.share]" over = yes at = { 6 26 } size = { 80 3 } tip = @colour.white tip_past = 1 colours = { @colour.attacker @colour.defender } }
+	}
+}
+
+# A battle of the player's allies, none of his units in it, in a province he sees (OpenHOI3's docs/mechanics/combatview.md, section 8).
+# Told from his own at a glance: a small flat tag with its corners taken off, no light and no way of the attack; the two flags, between them the
+# attacker's share where the player can tell it, else the sign of a fight. Declared, his allies' battles have markers; the player's box
+# "Allied battles on the map" in the options switches them off. most: so many at once, the largest; fades: the camera's heights over which
+# they are gone, before the counters and his own battles' markers are.
+style = {
+	name = "ally_plate"
+	shape = { cut = { upper_left = 5 upper_right = 5 lower_left = 5 lower_right = 5 } }
+	layers = {
+		body = { kind = fill colour = @colour.ally_marker }
+		edge = { kind = line side = all width = 1 colour = @colour.ally_marker_edge }
+	}
+}
+style = {
+	name = "ally_attacker"
+	layers = { none = { kind = fill colour = @colour.marker_none } flag = { kind = picture file = "[data.attacker_flag]" alpha = 0.92 } }
+}
+style = { name = "ally_defender" parent = "ally_attacker" layers = { flag = { kind = picture file = "[data.defender_flag]" } } }
+
+marker = {
+	name = "openhoi_allied_battle_marker"
+	reach = 20
+	most = 24
+	fades = { 380 470 }
+	enter = { fade = { time = 0.3 ease = out_cubic } }
+	free = {
+		width = 74
+		height = 24
+		spacer = { style = ally_plate over = yes at = { 0 0 } size = { 74 24 } }
+		spacer = { style = ally_attacker over = yes at = { 6 6 } size = { 18 12 } }
+		spacer = { style = ally_defender over = yes at = { 50 6 } size = { 18 12 } }
+		label = { text = "[data.percent]" as = @text.small_figure colour = @colour.ally_marker_words align = centre valign = centre over = yes at = { 21 1 } size = { 32 20 } lines = 1 fit = overflow sample = "100" }
+		meter = { value = "[data.share]" over = yes at = { 28 19 } size = { 18 2 } colours = { @colour.ally_attacker @colour.ally_defender } when = { not = { data = "known" } shown = no } }
+		picture = { file = "gfx/openhoi/signs/hud/swords.png" tint = @colour.ally_marker_sign over = yes at = { 30 5 } size = { 14 14 } when = { data = "known" shown = no } }
 	}
 }
