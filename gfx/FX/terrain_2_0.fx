@@ -1130,6 +1130,19 @@ float3 OpenhoiPhotoOn( float3 colour, float2 world, float4 field, float px )
 	}
 	return colour;
 }
+
+// Every other map mode on a situation board: what it says it says in colours, which stay; the grey land about them goes into the board's dark.
+float3 OpenhoiPlainOn( float3 colour, float2 world, float4 field, float px )
+{
+	if ( OpenhoiBoard > 0.0 )
+	{
+		float said = saturate( ( max( colour.r, max( colour.g, colour.b ) ) - min( colour.r, min( colour.g, colour.b ) ) ) * 5.0 - 0.15 );
+		float l = saturate( dot( colour, GREYIFY ) );
+		colour = lerp( lerp( OpenhoiBoardPhotoDark, OpenhoiBoardPhotoLight, l * ( 0.25 + 0.40 * l ) ), colour * 0.86, said );
+		colour = OpenhoiBoardOn( colour, OpenhoiBoardLight, world, max( field.w, 0.0 ), 48.0, px );
+	}
+	return colour;
+}
 #endif
 
 // Shader that seems to be used for the Political map mode, and maybe others -Marnemnan
@@ -1187,7 +1200,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.rgb = OpenhoiFront( Color.rgb, World, Px );
-	float3 Plain = OpenhoiNight( OpenhoiGlow( Own.rgb, World, Field, Px ), World );
+	float3 Plain = OpenhoiNight( OpenhoiGlow( OpenhoiPlainOn( Own.rgb, World, Field, Px ), World, Field, Px ), World );
 	Color.rgb = lerp( Plain, Color.rgb, OpenhoiPolitical );
 	Color.a = lerp( Own.a, lerp( TerrainColor.a, 0.3, 0.3 ), OpenhoiPolitical );
 #endif
@@ -1380,7 +1393,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.rgb = OpenhoiFront( Color.rgb, World, Px );
-	float3 Plain = OpenhoiNight( OpenhoiGlow( Own.rgb, World, Field, Px ), World );
+	float3 Plain = OpenhoiNight( OpenhoiGlow( OpenhoiPlainOn( Own.rgb, World, Field, Px ), World, Field, Px ), World );
 	Color.rgb = lerp( Plain, Color.rgb, OpenhoiPolitical );
 	Color.a = lerp( Own.a, lerp( y1.a, 0.3, 0.3 ), OpenhoiPolitical );
 #endif
