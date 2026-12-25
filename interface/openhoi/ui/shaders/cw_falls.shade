@@ -1,0 +1,15 @@
+shade 1
+// Cold War: a small mark that hangs under a figure whose colour says it falls. `base` is the figure's own colour: nothing is drawn where it is not the bad one.
+blend mix;
+
+param float wide = 9.0;
+param float high = 4.5;
+param float last = 0.0 : 0..1;             // 0: under the figure's first sign, 1: under its last, for one written from the right
+
+vec4 surface() {
+	float bad = step(base.g * 1.45, base.r) * step(base.b * 1.6, base.r) * step(0.5, base.r);
+	float up = size.y + 1.0 - at.y;                                  // from its foot
+	float half_way = wide * 0.5 * clamp(up / high, 0.0, 1.0);
+	float in_it = 1.0 - smoothstep(half_way - 0.5 * pixel, half_way + 0.5 * pixel, abs(at.x - mix(wide * 0.5 + 1.0, size.x - wide * 0.5 - 1.0, last)));
+	return vec4(base.rgb, base.a * bad * in_it * step(0.0, up) * step(up, high));
+}

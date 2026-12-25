@@ -11,6 +11,14 @@ style = {
 	}
 }
 
+# How the country screens' pages and the builders come and go, by name, for a theme whose pages do not fall from above: here they do.
+animation = { name = page_comes kind = sequence drop = { from = top as = @motion.come_slow } sweep = { time = 0.35 ease = out_cubic } }
+animation = { name = page_comes_late kind = sequence drop = { from = top as = @motion.come_slow } sweep = { time = 0.45 ease = out_cubic } }
+animation = { name = page_goes kind = drop to = top as = @motion.go_sheet }
+animation = { name = builder_comes kind = sequence drop = { from = top as = @motion.come_sheet } sweep = { as = @motion.come_sheet } }
+animation = { name = builder_part_comes kind = drop from = top as = @motion.come_sheet }
+animation = { name = builder_goes kind = drop to = top time = 0.22 ease = in_cubic }
+
 # What lies over a page's plate and under all that is on it, and what it does as the page opens, for a theme: here nothing. A node of its own, with nothing in it: what plays on
 # a node paints all that stands in it anew each frame.
 style = { name = "page_waking" }

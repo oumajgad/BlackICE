@@ -1,0 +1,27 @@
+shade 1
+// Cold War's window of an order that can be given, and of what is lit until it is pressed: dark enamel round it, in it amber glass with a bulb behind its middle, hot there and dusky at its
+// corners. Off - the key greyed - the bulb is out and the glass is the enamel's.
+blend mix;
+
+param float frame = 3.5 : 0..12;             // how wide the enamel's frame is, in units
+param color enamel = #22343AFF;
+param color hot = #FFE3B0FF;
+param float lit = 1.0 : 0..1;
+param float falloff = 0.0 : 0..400;          // the iron's it stands for in some styles
+param float foot = 0.0 : 0..1;
+
+vec4 surface() {
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	float on = lit * (1.0 - disabled);
+	vec2 from = (uv - vec2(0.5, 0.52)) * vec2(1.0, 0.95);
+	float bulb = clamp(1.10 - 1.75 * dot(from, from), 0.0, 1.0);
+	vec3 glass = mix(base.rgb * vec3(0.62, 0.52, 0.44), base.rgb, bulb);
+	glass = mix(glass, hot.rgb, (0.34 + 0.16 * hover) * smoothstep(0.72, 1.12, bulb + 0.06));
+	glass *= (1.0 + 0.05 * grain) * mix(0.70, 1.0, smoothstep(frame, frame + 8.0, edge));
+	vec3 paint = enamel.rgb * (1.0 + 0.05 * grain) * (1.12 - 0.45 * uv.y);
+	glass = mix(base.rgb * (1.0 + 0.05 * grain), glass, on);
+	vec3 c = mix(paint, glass, smoothstep(frame - 0.5, frame + 0.5, edge));
+	c = mix(c, vec3(0.008, 0.014, 0.018), 0.75 * smoothstep(1.3, 0.5, abs(edge - frame + 0.6)));
+	c += vec3(0.79, 0.95, 0.86) * 0.16 * (1.0 - smoothstep(0.6, 1.6, edge)) * (1.0 - smoothstep(1.0, 2.0, at.y));
+	return vec4(c, base.a + 0.0 * (falloff + foot));
+}

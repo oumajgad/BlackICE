@@ -1,12 +1,14 @@
 shade 1
-// Cold War's pane: one sheet of plotting glass, a lamp let into its frame at either side. The light runs in the glass unseen and comes out at its cut edges - brightest, and
-// unevenly - and what has been wiped off the sheet with a cloth catches a little of it. In the middle the glass is dark, and the words stand on it.
+// Cold War's pane: one sheet of plotting glass, a lamp let into its frame at either side. The light runs in the glass unseen and comes out at its cut edges - brightest, unevenly, hottest
+// low down - and a little of it falls on the glass just inside; what has been wiped off the sheet with a cloth catches some. In the middle the glass is dark, and the words stand on it.
+// With `wakes` its lamps come on as the page it is a part of opens (`woken_for`), each sheet's a moment after another's.
 blend mix;
 
 param float amount = 1.0 : 0..2;
 param float across = 0.10 : 0..2;            // the edges at its head and foot, of the ones at its sides
 param float bloom  = 1.0 : 0..3;             // the light just inside the edges
 param float wiped  = 1.0 : 0..3;
+param float wakes  = 0.0 : 0..1;
 param color light  = #CFF5E0FF;
 param float lip = 0.0 : 0..8;                // the iron's it stands for in some styles; a sheet of glass has none
 param float foot = 0.0 : 0..1;
@@ -18,24 +20,26 @@ vec4 surface() {
 	float left = at.x;
 	float right = size.x - at.x;
 	float over = at.y;
-	float under = size.y - at.y;
+	float beneath = size.y - at.y;
 	float one = max(pixel, 1.0);
-	float low = 0.55 + 0.45 * smoothstep(0.0, 1.0, uv.y);
-	float tube_l = low * (0.22 + 0.95 * smoothstep(0.20, 0.78, noise(vec2(at.y / 120.0, 3.0 + size.x))));
-	float tube_r = low * (0.22 + 0.95 * smoothstep(0.20, 0.78, noise(vec2(at.y / 120.0, 11.0 + size.y))));
-	float tube_f = 0.30 + 0.80 * smoothstep(0.22, 0.80, noise(vec2(at.x / 95.0, 23.0 + size.y)));
-	float l = tube_l * exp(-left / 11.0);
-	float r = tube_r * exp(-right / 11.0);
-	float f = across * tube_f * (exp(-under / 11.0) + 0.7 * exp(-over / 11.0));
-	float wide = tube_l * exp(-left / 70.0) + tube_r * exp(-right / 70.0) + across * tube_f * exp(-under / 70.0);
+	float on = mix(1.0, smoothstep(0.04, 0.16, woken_for - 0.15 * seed), wakes);
+	float low = 0.42 + 0.75 * smoothstep(0.10, 1.0, uv.y);
+	float tube_l = on * low * (0.20 + 1.05 * smoothstep(0.20, 0.78, noise(vec2(at.y / 120.0, 3.0 + size.x))));
+	float tube_r = on * low * (0.20 + 1.05 * smoothstep(0.20, 0.78, noise(vec2(at.y / 120.0, 11.0 + size.y))));
+	float tube_f = on * (0.30 + 0.80 * smoothstep(0.22, 0.80, noise(vec2(at.x / 95.0, 23.0 + size.y))));
+	float l = tube_l * exp(-left / 9.0);
+	float r = tube_r * exp(-right / 9.0);
+	float f = across * tube_f * (exp(-beneath / 9.0) + 0.7 * exp(-over / 9.0));
+	float wide = tube_l * exp(-left / 60.0) + tube_r * exp(-right / 60.0) + across * tube_f * exp(-beneath / 60.0);
 	float place = smoothstep(0.50, 0.78, noise(at / vec2(230.0, 170.0) + vec2(4.7 + size.y)));
 	float strokes = noise(vec2(at.x * 0.0052 + at.y * 0.002, at.y * 0.10 - at.x * 0.04 + 2.4 * noise(at / 110.0)));
 	float smear = wiped * place * smoothstep(0.32, 0.85, strokes);
-	float inside = amount * (bloom * (0.24 * (l + r + f) + 0.050 * wide) + 0.030 * smear * (0.35 + wide));
-	float side_on = step(min(left, right), min(over, under) + 0.01);
-	float cut = 1.0 - smoothstep(one * mix(0.6, 2.0, side_on), one * mix(1.6, 3.0, side_on), edge);
+	float inside = amount * (bloom * (0.34 * (l + r + f) + 0.060 * wide) + 0.030 * smear * (0.10 + 1.25 * wide));
+	float side_on = step(min(left, right), min(over, beneath) + 0.01);
+	float cut = 1.0 - smoothstep(one * mix(0.6, 2.2, side_on), one * mix(1.6, 3.2, side_on), edge);
 	float lit = mix(across * (0.25 + 0.75 * tube_f), max(tube_l * step(left, right), tube_r * step(right, left)), side_on);
 	vec3 glass = base.rgb * (1.0 + 0.06 * grain) + light.rgb * inside;
-	glass = mix(glass, light.rgb, cut * clamp(0.16 + 0.84 * lit, 0.0, 1.0) * min(amount, 1.0));
-	return vec4(glass, max(base.a, cut * min(amount, 1.0)) + 0.0 * (lip + foot + falloff + hairline.a));
+	float shown = clamp(0.10 + 1.05 * lit, 0.0, 1.0) * on;
+	glass = mix(glass, light.rgb, cut * shown * min(amount, 1.0));
+	return vec4(glass, max(base.a, cut * shown * min(amount, 1.0)) + 0.0 * (lip + foot + falloff + hairline.a));
 }

@@ -368,8 +368,8 @@ window = {
 	name = "country_production"
 	style = page
 	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = host.top bottom = "screen.bottom + @size.edge" }
-	enter = { sequence = { drop = { from = top as = @motion.come_slow } sweep = { time = 0.35 ease = out_cubic } } }
-	leave = { drop = { to = top as = @motion.go_sheet } }
+	enter = page_comes
+	leave = page_goes
 	tooltips = aside
 	prepare = at_load
 	omit = { bg_mainshadow bg_countryskin bg_prod production_topitem theatres_calc_button icon_ic_small available_label convoys_label create_convoy IC_title }
@@ -426,7 +426,9 @@ window = {
 			scrollbar = { name = "actual_slider" tooltip = "OPENHOI_PROD_LEND_SLIDER" style = slider_track fill = slider_fill thick = 7 inset = 3 width = fill height = 20
 				less = { style = slider_less width = 16 } more = { style = slider_more width = 16 } thumb = { style = slider_thumb width = 11 } mark = { style = slider_mark width = 2 } }
 			row = { style = sunk  width = @size.prod_value  height = 24  pad = { 0 6 }  align = centre
-				text = { name = "value" sample = "123.45" draw = face as = @text.tile width = fill align = right codes = theme fit = shrink least = 13 lines = 1 } }
+				stack = { width = fill
+					rule = { style = share_way width = fill height = fill hit = none layers = { way = { colour = "[element:value.colour]" } } }
+					text = { name = "value" sample = "123.45" draw = face as = @text.tile width = fill align = right codes = theme fit = shrink least = 13 lines = 1 } } }
 		}
 	}
 }

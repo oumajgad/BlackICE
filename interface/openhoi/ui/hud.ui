@@ -51,6 +51,10 @@ style = {
 	change = { kind = roll as = @motion.figure stagger = 0.045 from = right light = @colour.stock_light calm = 0 }
 }
 
+# Under a stock's figure, in the colour the figure has now, for a theme that says by a mark too which way a stock goes: here nothing.
+style = { name = "stock_way" layers = { way = { kind = none } } }
+style = { name = "share_way" parent = "stock_way" }     # a figure written from the right: a share of the IC that is too small
+
 style = { name = "well_seam" layers = { body = { kind = fill colour = @colour.gleam_line } } }
 
 # A key of the rail: a sign on iron, lifting and lit from below under the pointer, with the menu's quiet sound.
@@ -160,7 +164,10 @@ template = {
 	defaults = { like = "" }
 	row = { gap = @size.stock_gap align = centre height = 24
 		icon = { name = "$sign$" draw = own fit = contain width = @size.stock_sign height = @size.stock_sign }
-		text = { name = "$figure$" sample = "$like$" style = stock_figure width = $room$ height = 22 }
+		stack = { width = $room$ height = 22
+			rule = { style = stock_way width = fill height = fill hit = none layers = { way = { colour = "[element:$figure$.colour]" } } }
+			text = { name = "$figure$" sample = "$like$" style = stock_figure width = $room$ height = 22 }
+		}
 	}
 }
 
@@ -325,7 +332,10 @@ template = {
 	defaults = { like = "" }
 	row = { gap = "clamp((screen.width - 1365) * 0.004 + 3, 3, 5)" align = centre height = 21
 		icon = { name = "$sign$" draw = own fit = contain width = "clamp((screen.width - 1365) * 0.004 + 19, 19, 21)" height = "clamp((screen.width - 1365) * 0.004 + 19, 19, 21)" }
-		text = { name = "$figure$" sample = "$like$" style = stock_figure_dense width = $room$ height = 21 }
+		stack = { width = $room$ height = 21
+			rule = { style = stock_way width = fill height = fill hit = none layers = { way = { colour = "[element:$figure$.colour]" } } }
+			text = { name = "$figure$" sample = "$like$" style = stock_figure_dense width = $room$ height = 21 }
+		}
 	}
 }
 
