@@ -33,9 +33,7 @@ float3 OpenhoiChartColour = float3( 0.30, 0.28, 0.23 );
 float OpenhoiChartFrom = 1.2;
 float OpenhoiChartTo = 2.6;
 float OpenhoiShelfDusk = 1.0;
-float3 OpenhoiBoardLight = float3( 0.79, 0.95, 0.86 );	// the situation board's graticule, as the land's (terrain_2_0.fx)
-float OpenhoiBoardSea = 0.0;
-float OpenhoiBoardDegrees = 10.0;
+float OpenhoiBoard = 0.0;	// a situation board, as the land's (terrain_2_0.fx): a map mode's grey leaves the sea dark
 // The sea printed (the share of it; 0 none): one flat ink, a hard line of the paper along the coasts (as wide as OpenhoiShelfWidth says, never under two of the screen's), and on it, thinner and
 // thinner, the lines an engraver rules round a coast; the night sprayed on.
 float OpenhoiFlat = 0.0;
@@ -350,13 +348,6 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 		float3 chart = dark * ( 2.0 * paper * base ) + ( 1.0 - dark ) * ( 1.0 - 2.0 * ( 1.0 - paper ) * ( 1.0 - base ) );
 		color = lerp( color, chart, far );
 	}
-	if ( OpenhoiBoardSea > 0.0 )
-	{
-		// the globe's degrees ruled over it, as over the land of a situation board
-		float2 degrees = ( IN.WorldTexture - OpenhoiGlobe.xy ) / OpenhoiGlobe.zw / OpenhoiBoardDegrees;
-		float2 ruled = abs( frac( degrees + 0.5 ) - 0.5 ) / max( fwidth( degrees ), 0.00001 );
-		color += OpenhoiBoardLight * ( 1.0 - smoothstep( 0.3, 1.2, min( ruled.x, ruled.y ) ) ) * OpenhoiBoardSea;
-	}
 	// and the night, as on the land
 	float2 uvN = IN.WorldTexture;
 	float lonN = ( uvN.x - OpenhoiGlobe.x ) / OpenhoiGlobe.z;
@@ -436,7 +427,7 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 		lerp( OpenhoiSeaColourAt( cellC + float2( 0, 1 ), vColor ), OpenhoiSeaColourAt( cellC + float2( 1, 1 ), vColor ), cellF.x ), cellF.y );
 	// Until the map of the numbers is made, a second after the map is first drawn, every number is nought.
 	ProvinceColor = lerp( ProvinceColor, near, step( 0.0025, cellId.x + cellId.y - 1.0 / 256.0 ) );
-	if ( OpenhoiBoardSea > 0.0 )
+	if ( OpenhoiBoard > 0.0 )
 	{
 		// on a situation board a zone of which the mode says nothing, grey, stays the dark sea
 		float said = saturate( ( max( ProvinceColor.r, max( ProvinceColor.g, ProvinceColor.b ) ) - min( ProvinceColor.r, min( ProvinceColor.g, ProvinceColor.b ) ) ) * 6.0 - 0.15 );
