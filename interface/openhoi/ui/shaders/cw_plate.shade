@@ -1,0 +1,26 @@
+shade 1
+// Cold War: a sheet of plotting glass for what is read. The light is in its frame and shows at its cut edges, thin and even, and in the first few units of the glass beside them; where the words
+// stand it is one still dark. A little of the room lies on its head. No streaks, no lamps that come on one after the other, nothing that differs from sheet to sheet.
+blend mix;
+
+param float amount = 1.0 : 0..2;             // the light at its sides
+param float across = 0.28 : 0..2;            // and at head and foot, of that
+param float sheen  = 1.0 : 0..3;             // the room's light on its head
+param color light  = #CFF5E0FF;
+param float lip = 0.0 : 0..8;                // the iron's it stands for in some styles
+param float foot = 0.0 : 0..1;
+param float falloff = 0.0 : 0..400;
+param color hairline = #00000000;
+
+vec4 surface() {
+	float one = max(pixel, 1.0);
+	float side = min(at.x, size.x - at.x);
+	float over = min(at.y, size.y - at.y);
+	float side_on = step(side, over + 0.01);
+	float cut = 1.0 - smoothstep(one * 0.9, one * 1.7, edge);
+	float low = 0.72 + 0.28 * smoothstep(0.0, 1.0, uv.y);
+	float lit = amount * mix(across, low, side_on) * 0.46;
+	vec3 glass = base.rgb + light.rgb * (0.022 * sheen * exp(-at.y / 60.0) + 0.045 * amount * exp(-side / 3.5));
+	glass = mix(glass, light.rgb, clamp(cut * lit, 0.0, 1.0));
+	return vec4(glass, max(base.a, cut * lit) + 0.0 * (lip + foot + falloff + hairline.a));
+}
