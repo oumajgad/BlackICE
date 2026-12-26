@@ -107,13 +107,13 @@ function P.LandDoctrinesTechs(voTechnologyData)
 		"airborne_training",
 
 		"artillery_barrage",
-		"artillery_flexiblity",
+		"artillery_flexibility",
 		"assault_concentration",
 		"superior_firepower",
 		"spearhead",
 		"blitzkrieg",
 		"schwerpunkt",
-		"divisonal_command_structure",
+		"divisional_command_structure",
 		"interservice_HQ_structure",
 		"elastic_defense"};
 
@@ -178,8 +178,8 @@ function P.AirDoctrineTechs(voTechnologyData)
 	local ignoreTech = {
 		{"forward_air_control", 0},
 		{"battlefield_interdiction", 0},
-		{"bomber_targerting_focus", 0},
-		{"fighter_targerting_focus", 0},
+		{"bomber_targeting_focus", 0},
+		{"fighter_targeting_focus", 0},
 		{"heavy_bomber_pilot_training", 0},
 		{"heavy_bomber_groundcrew_training", 0}};
 
@@ -223,7 +223,7 @@ end
 function P.IndustrialTechs(voTechnologyData)
 	local ignoreTech = {
 		{"civil_nuclear_research ", 0},
-		{"isotope_seperation", 0},
+		{"isotope_separation", 0},
 		{"nuclear_research", 0},
 		{"atomic_research ", 0},
 		{"heavy_aa_guns", 0},
@@ -231,7 +231,7 @@ function P.IndustrialTechs(voTechnologyData)
 		{"octane_conservation ", 0},
 		{"Ship_Building_Technologies", 0},
 		{"light_weight_construction ", 0},
-		{"submarine_construction_technolgies ", 0}};
+		{"submarine_construction_technologies ", 0}};
 
 	local preferTech = {
 		"construction_engineering",
@@ -255,7 +255,7 @@ function P.IndustrialTechs(voTechnologyData)
 		"steel_production",
 		"coal_processing_technologies",
 		"supply_production",
-		"raremetal_refinning_techniques",
+		"rares_refining_techniques",
 		"steel_casting_capability",
 		"steel_electro_welding_technology",
 		"civil_defence",
@@ -267,7 +267,7 @@ function P.IndustrialTechs(voTechnologyData)
 		"secretary_of_public_information_and_education",
 		"expand_airbases",
 		"Hangar_Maintenance",
-		"hardended_airstrip",
+		"hardened_airstrip",
 		"control_tower",
 		"basic_education"};
 
@@ -306,10 +306,10 @@ function P.OtherTechs(voTechnologyData)
 		{"engineers_decrease", 0},
 		{"large_airsearch_radar", 0},
 		{"emergency_recruitment_legislation", 0},
-		{"large_navagation_radar", 0}};
+		{"large_navigation_radar", 0}};
 
 	local preferTech = {
-		"mechnical_computing_machine",
+		"mechanical_computing_machine",
 		"electronic_computing_machine"};
 
 	return ignoreTech, preferTech

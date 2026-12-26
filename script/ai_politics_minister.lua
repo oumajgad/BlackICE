@@ -520,7 +520,7 @@ function ArmamentMinister(ai, ministerTag, ministerCountry, vaMinisters, voPosit
 			laPersonalityScore["military_entrepreneur"] = 150
 			laPersonalityScore["resource_industrialist"] = 140
 			laPersonalityScore["administrative_genius"] = 130
-			laPersonalityScore["laissez_faires_capitalist"] = 120
+			laPersonalityScore["laissez_faire_capitalist"] = 120
 			laPersonalityScore["theoretical_scientist"] = 110
 			laPersonalityScore["infantry_proponent"] = 100
 			laPersonalityScore["air_to_ground_proponent"] = 90
@@ -535,7 +535,7 @@ function ArmamentMinister(ai, ministerTag, ministerCountry, vaMinisters, voPosit
 		else
 			laPersonalityScore["administrative_genius"] = 150
 			laPersonalityScore["resource_industrialist"] = 140
-			laPersonalityScore["laissez_faires_capitalist"] = 130
+			laPersonalityScore["laissez_faire_capitalist"] = 130
 			laPersonalityScore["military_entrepreneur"] = 120
 			laPersonalityScore["theoretical_scientist"] = 110
 			laPersonalityScore["infantry_proponent"] = 100

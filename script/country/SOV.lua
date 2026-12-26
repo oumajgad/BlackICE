@@ -208,7 +208,7 @@ function P.LandDoctrinesTechs(voTechnologyData)
 		"combined_arms_integration",
 		"armor_integration",
 		"partisan_suppression",
-		"divisonal_command_structure",
+		"divisional_command_structure",
 		"Corps_command_structure",
 		"army_command_structure",
 		"armygroup_command_structure",
@@ -284,8 +284,8 @@ function P.AirDoctrineTechs(voTechnologyData)
 	local ignoreTech = {
 		{"forward_air_control", 0},
 		{"battlefield_interdiction", 0},
-		{"bomber_targerting_focus", 0},
-		{"fighter_targerting_focus", 0},
+		{"bomber_targeting_focus", 0},
+		{"fighter_targeting_focus", 0},
 		{"heavy_bomber_pilot_training", 0},
 		{"nav_pilot_training", 0},
 		{"nav_groundcrew_training", 0},
@@ -364,7 +364,7 @@ function P.NavalTechs(voTechnologyData)
 		{"four_two_four", 0},
 		{"three_three_front", 0},
 		{"three_two_two_three", 0},
-		{"carrier_hanger", 0}};
+		{"carrier_hangar", 0}};
 
 	local preferTech = {
 		"heavycruiser_technology",
@@ -400,7 +400,7 @@ function P.IndustrialTechs(voTechnologyData)
 		"mass_events",
 		"supply_production",
 		"steel_production",
-		"raremetal_refinning_techniques",
+		"rares_refining_techniques",
 		"steel_casting_capability",
 		"steel_electro_welding_technology",
 		"supply_transportation",
@@ -411,7 +411,7 @@ function P.IndustrialTechs(voTechnologyData)
 		"university",
 		"expand_airbases",
 		"Hangar_Maintenance",
-		"hardended_airstrip",
+		"hardened_airstrip",
 		"control_tower",
 		"education"};
 
@@ -451,10 +451,10 @@ function P.OtherTechs(voTechnologyData)
 		{"emergency_recruitment_legislation", 0},
 		{"big_ship_radar", 0},
 		{"active_sonar", 0},
-		{"large_navagation_radar", 0}};
+		{"large_navigation_radar", 0}};
 
 	local preferTech = {
-		"mechnical_computing_machine",
+		"mechanical_computing_machine",
 		"supply_transportation",
 		"supply_organisation",
 		"civil_defence",

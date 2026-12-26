@@ -698,7 +698,7 @@ HQ_extended_radio_range = {
 	ger_okw_theatre = {
 		radio_strength = 1.25
 	}
-	ger_grossedeutschland_panzer_korps = {
+	ger_grossdeutschland_panzer_korps = {
 		radio_strength = 1.25
 	}
 	para_hq_brigade = {
@@ -1504,6 +1504,12 @@ invasion_lockdown = {
 	infantry_brigade = {
 		transport_weight = 10000
 	}
+	luftwaffe_brigade = {
+		transport_weight = 10000
+	}
+	NKVD_brigade = {
+		transport_weight = 10000
+	}
 	colonial_infantry_brigade = {
 		transport_weight = 10000
 	}
@@ -1574,6 +1580,12 @@ invasion_unlock = {
 		#has_country_flag = impossible
 	}
 	infantry_brigade = {
+		transport_weight = -10000
+	}
+	luftwaffe_brigade = {
+		transport_weight = -10000
+	}
+	NKVD_brigade = {
 		transport_weight = -10000
 	}
 	colonial_infantry_brigade = {
@@ -1768,10 +1780,24 @@ AI_multi_role_range = {
 			defence = 0.15
 		}
 	}
+	ss_heavy_artillery_brigade = {
+		#air_attack = 1
+		urban = {
+			attack = 0.03
+			defence = 0.03
+		}
+		fort = {
+			attack = 0.15
+			defence = 0.15
+		}
+	}
 	anti_air_brigade = {
 		#air_attack = 5
 	}
 	anti_tank_brigade = {
+		#air_attack = 1
+	}
+	ss_anti_tank_brigade = {
 		#air_attack = 1
 	}
 	rocket_artillery_brigade = {
@@ -1928,6 +1954,18 @@ AI_Infantry_technology = {
 	infantry_brigade = {
 		build_cost_manpower = -1
 	}
+	luftwaffe_brigade = {
+		build_cost_manpower = -1
+	}
+	NKVD_brigade = {
+		build_cost_manpower = -1
+	}
+	guard_infantry_brigade = {
+		build_cost_manpower = -1
+	}
+	ss_infantry_brigade = {
+		build_cost_manpower = -1
+	}
 	colonial_infantry_brigade = {
 		build_cost_manpower = -1
 	}
@@ -1938,6 +1976,12 @@ AI_Infantry_technology = {
 		build_cost_manpower = -1
 	}
 	motorized_brigade = {
+		build_cost_manpower = -1
+	}
+	guard_motorized_brigade = {
+		build_cost_manpower = -1
+	}
+	ss_motorized_brigade = {
 		build_cost_manpower = -1
 	}
 	#guard_sp_rct_artillery_brigade = {
@@ -2433,6 +2477,81 @@ AI_Naval_Command_Tech = {
 		air_detection = 0.5
 		sub_detection = 0.06
 	}
+	CV_Akagi = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Aquila = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Ark_Royal = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Courageous = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Enterprise = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Furious = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Glorious = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Hiryu = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Hornet = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Kaga = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Lexington = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Ranger = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Saratoga = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Soryu = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
+	CV_Yorktown = {
+		surface_detection = 1.25
+		air_detection = 0.5
+		sub_detection = 0.06
+	}
 	command_carrier = {
 		surface_detection = 1.25
 		air_detection = 0.5
@@ -2453,7 +2572,317 @@ AI_Naval_Command_Tech = {
 		air_detection = 0.15
 		sub_detection = 0
 	}
+	SBB_Musashi = {
+		surface_detection = 0.25
+		air_detection = 0.15
+		sub_detection = 0
+	}
+	SBB_Yamato = {
+		surface_detection = 0.25
+		air_detection = 0.15
+		sub_detection = 0
+	}
 	battleship = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Andrea_Doria = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Anson = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Arizona = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Arkansas = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Barham = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Bismarck = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Bretagne = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Caio_Duilio = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_California = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Colorado = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Conte_di_Cavour = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Courbet = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Duke_of_York = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Fuso = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Giulio_Cesare = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Gneisenau = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Howe = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Hyuga = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Idaho = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Impero = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Iowa = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Ise = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Jean_Bart = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_King_George_V = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Littorio = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Lorraine = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Malaya = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Maryland = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Mississippi = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Missouri = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Mutsu = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Nagato = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Nelson = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Nevada = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_New_Mexico = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_New_York = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Ocean = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Oklahoma = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Paris = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Pennsylvania = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Prince_of_Wales = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Provence = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Queen_elizabeth = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Ramillies = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Resolution = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Revenge = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Richelieu = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Rodney = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Roma = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Royal_Oak = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Royal_sovereign = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Scharnhorst = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Tennessee = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Texas = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Tirpitz = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Valiant = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Vittorio_Veneto = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Warspite = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_West_Virginia = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.03
+	}
+	BB_Yamashiro = {
 		surface_detection = 0.25
 		air_detection = 0.25
 		sub_detection = 0.03
@@ -2473,7 +2902,57 @@ AI_Naval_Command_Tech = {
 		air_detection = 0.5
 		sub_detection = 0.25
 	}
+	PBB_Adm_Scheer = {
+		surface_detection = 0.25
+		air_detection = 0.5
+		sub_detection = 0.25
+	}
+	PBB_Deutschland = {
+		surface_detection = 0.25
+		air_detection = 0.5
+		sub_detection = 0.25
+	}
+	PBB_Graf_Spee = {
+		surface_detection = 0.25
+		air_detection = 0.5
+		sub_detection = 0.25
+	}
 	battlecruiser = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.05
+	}
+	BC_Haruna = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.05
+	}
+	BC_Hiei = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.05
+	}
+	BC_Hood = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.05
+	}
+	BC_Kirishima = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.05
+	}
+	BC_Kongo = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.05
+	}
+	BC_Renown = {
+		surface_detection = 0.25
+		air_detection = 0.25
+		sub_detection = 0.05
+	}
+	BC_Repulse = {
 		surface_detection = 0.25
 		air_detection = 0.25
 		sub_detection = 0.05
@@ -2521,10 +3000,33 @@ AI_naval_invasion_bonus = {
 	infantry_brigade = {
 		amphibious = { attack = 1 }
 	}
+	luftwaffe_brigade = {
+		amphibious = { attack = 1 }
+	}
+	NKVD_brigade = {
+		amphibious = { attack = 1 }
+	}
+	guard_infantry_brigade = {
+		amphibious = { attack = 1 }
+	}
+	ss_infantry_brigade = {
+		amphibious = { attack = 1 }
+	}
 	infantry_bat = {
 		amphibious = { attack = 1 }
 	}
+	ss_infantry_bat = {
+		amphibious = { attack = 1 }
+	}
 	bergsjaeger_brigade = {
+		amphibious = {
+			attack = 1 }
+	}
+	ss_bergsjaeger_brigade = {
+		amphibious = {
+			attack = 1 }
+	}
+	ss_prinz_eugen = {
 		amphibious = {
 			attack = 1 }
 	}
@@ -2532,7 +3034,27 @@ AI_naval_invasion_bonus = {
 		amphibious = {
 			attack = 1 }
 	}
+	ger_sa_militia_brigade = {
+		amphibious = {
+			attack = 1 }
+	}
 	cavalry_brigade = {
+		amphibious = {
+			attack = 1 }
+	}
+	ger_sa_cavalry_brigade = {
+		amphibious = {
+			attack = 1 }
+	}
+	guard_cavalry_brigade = {
+		amphibious = {
+			attack = 1 }
+	}
+	ss_cavalry_brigade = {
+		amphibious = {
+			attack = 1 }
+	}
+	ss_florian_geyer = {
 		amphibious = {
 			attack = 1 }
 	}
@@ -2540,17 +3062,76 @@ AI_naval_invasion_bonus = {
 		amphibious = {
 			attack = 1 }
 	}
+	ss_Recon_cavalry_brigade = {
+		amphibious = {
+			attack = 1 }
+	}
 	motorcycle_recon_brigade = {
+		amphibious = {
+			attack = 1 }
+	}
+	ss_motorcycle_recon_brigade = {
 		amphibious = {
 			attack = 1 }
 	}
 	police_brigade = {
 		amphibious = { attack = 1 }
 	}
+	ss_police_brigade = {
+		amphibious = { attack = 1 }
+	}
 	motorized_brigade = {
 		amphibious = { attack = 1 }
 	}
+	guard_motorized_brigade = {
+		amphibious = { attack = 1 }
+	}
+	ss_motorized_brigade = {
+		amphibious = { attack = 1 }
+	}
 	mechanized_brigade = {
+		amphibious = { attack = 1 }
+	}
+	guard_mechanized_brigade = {
+		amphibious = { attack = 1 }
+	}
+	ss_mechanized_brigade = {
+		amphibious = { attack = 1 }
+	}
+	ss_lssah = {
+		amphibious = { attack = 1 }
+	}
+	ss_dasreich = {
+		amphibious = { attack = 1 }
+	}
+	ss_totenkopf = {
+		amphibious = { attack = 1 }
+	}
+	ss_wiking = {
+		amphibious = { attack = 1 }
+	}
+	ss_frundsberg = {
+		amphibious = { attack = 1 }
+	}
+	ss_hitlerjugend = {
+		amphibious = { attack = 1 }
+	}
+	ss_hohenstaufen = {
+		amphibious = { attack = 1 }
+	}
+	ss_polizei = {
+		amphibious = { attack = 1 }
+	}
+	grossdeutschland_brigade = {
+		amphibious = { attack = 1 }
+	}
+	goering_brigade = {
+		amphibious = { attack = 1 }
+	}
+	lehr_brigade = {
+		amphibious = { attack = 1 }
+	}
+	afrika_brigade = {
 		amphibious = { attack = 1 }
 	}
 	combined_arms_brigade = {
@@ -2559,10 +3140,22 @@ AI_naval_invasion_bonus = {
 	sp_artillery_brigade = {
 		amphibious = { attack = 1 }
 	}
+	ss_sp_artillery_brigade = {
+		amphibious = { attack = 1 }
+	}
 	sp_rct_artillery_brigade = {
 		amphibious = { attack = 1 }
 	}
+	guard_sp_rct_artillery_brigade = {
+		amphibious = { attack = 1 }
+	}
+	ss_sp_rct_artillery_brigade = {
+		amphibious = { attack = 1 }
+	}
 	tank_destroyer_brigade = {
+		amphibious = { attack = 1 }
+	}
+	ss_tank_destroyer_brigade = {
 		amphibious = { attack = 1 }
 	}
 	medium_tank_destroyer_brigade = {
@@ -2580,25 +3173,52 @@ AI_naval_invasion_bonus = {
 	medium_artillery_brigade = {
 		amphibious = { attack = 1 }
 	}
+	ss_medium_artillery_brigade = {
+		amphibious = { attack = 1 }
+	}
 	artillery_brigade = {
+		amphibious = { attack = 1 }
+	}
+	ss_artillery_brigade = {
 		amphibious = { attack = 1 }
 	}
 	heavy_artillery_brigade = {
 		amphibious = { attack = 1 }
 	}
+	ss_heavy_artillery_brigade = {
+		amphibious = { attack = 1 }
+	}
 	anti_air_brigade = {
+		amphibious = { attack = 1 }
+	}
+	ss_anti_air_brigade = {
 		amphibious = { attack = 1 }
 	}
 	anti_tank_brigade = {
 		amphibious = { attack = 1 }
 	}
+	ss_anti_tank_brigade = {
+		amphibious = { attack = 1 }
+	}
 	rocket_artillery_brigade = {
+		amphibious = { attack = 1 }
+	}
+	ss_rocket_artillery_brigade = {
 		amphibious = { attack = 1 }
 	}
 	light_armor_brigade = {
 		amphibious = { attack = 1 }
 	}
+	ss_light_armor_brigade = {
+		amphibious = { attack = 1 }
+	}
 	armor_brigade = {
+		amphibious = { attack = 1 }
+	}
+	guard_armor_brigade = {
+		amphibious = { attack = 1 }
+	}
+	ss_armor_brigade = {
 		amphibious = { attack = 1 }
 	}
 	infantry_tank_brigade = {
@@ -2607,10 +3227,19 @@ AI_naval_invasion_bonus = {
 	heavy_armor_brigade = {
 		amphibious = { attack = 1 }
 	}
+	guard_heavy_armor_brigade = {
+		amphibious = { attack = 1 }
+	}
+	ss_heavy_armor_brigade = {
+		amphibious = { attack = 1 }
+	}
 	super_heavy_armor_brigade = {
 		amphibious = { attack = 1 }
 	}
 	armored_car_brigade = {
+		amphibious = { attack = 1 }
+	}
+	ss_armored_car_brigade = {
 		amphibious = { attack = 1 }
 	}
 	marine_brigade = {
@@ -5398,6 +6027,18 @@ game_balance_tech_stage_1a = {
 		default_morale = -0.038
 	}
 	ss_mechanized_infantry_bat = {			#1936
+		build_cost_ic = -0.084
+		build_time = -0.88
+		default_organisation = -1.778
+		soft_attack = -0.9
+		hard_attack = -0.309
+		air_attack = -0.033
+		defensiveness = -2.389
+		toughness = -0.883
+		air_defence = -0.444
+		default_morale = -0.044
+	}
+	grossdeutschland_bat = {			#1936
 		build_cost_ic = -0.084
 		build_time = -0.88
 		default_organisation = -1.778
@@ -8631,6 +9272,18 @@ game_balance_tech_stage_1b = {
 		default_morale = -0.028
 	}
 	ss_mechanized_infantry_bat = {    	#1939
+		build_cost_ic = -0.084
+		build_time = -0.88
+		default_organisation = -1.333
+		soft_attack = -0.278
+		hard_attack = -0.131
+		air_attack = -0
+		defensiveness = -0.722
+		toughness = -0.228
+		air_defence = -0.444
+		default_morale = -0.033
+	}
+	grossdeutschland_bat = {    	#1939
 		build_cost_ic = -0.084
 		build_time = -0.88
 		default_organisation = -1.333
@@ -15159,6 +15812,18 @@ game_balance_tech_stage_3 = {
 		air_defence = -0.111
 		default_morale = -0.033
 	}
+	grossdeutschland_bat = {    	#1945
+		build_cost_ic = -0.084
+		build_time = -0.88
+		default_organisation = -1.333
+		soft_attack = -0.644
+		hard_attack = -0.131
+		air_attack = -0.033
+		defensiveness = -0.833
+		toughness = -0.211
+		air_defence = -0.111
+		default_morale = -0.033
+	}
 	guard_mechanized_infantry_bat = {    	#1945
 		build_cost_ic = -0.084
 		build_time = -0.88
@@ -18405,6 +19070,18 @@ game_balance_tech_stage_4 = {
 		default_morale = -0.028
 	}
 	ss_mechanized_infantry_bat = {    	#1948
+		build_cost_ic = -0.084
+		build_time = -0.88
+		default_organisation = -1.333
+		soft_attack = -0.806
+		hard_attack = -0.168
+		air_attack = -0.033
+		defensiveness = -1.467
+		toughness = -0.489
+		air_defence = -0.111
+		default_morale = -0.033
+	}
+	grossdeutschland_bat = {    	#1948
 		build_cost_ic = -0.084
 		build_time = -0.88
 		default_organisation = -1.333

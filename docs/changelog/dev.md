@@ -41,3 +41,6 @@ line is added to it, is in [README.md](README.md).
 ### Fixed
 
 - OpenHOI3: the AI no longer storms the Maginot Line and the Westwall at hopeless odds
+- The German recon battalion "Aufklärungs-Abteilung 11" sent to Finland for Barbarossa no longer shows a garbled name
+- The "Port Strike Ready to Launch!" event no longer comes back every day until the strike is launched
+- Spelling corrected in a number of event, decision, trait and tech texts, among them "Expeditionary Force", "Gotterdammerung", "Messerschmitt", "Military Virtue", "Air Liaison" and the spy messages' "acquired"

@@ -27,11 +27,11 @@ def prepare(text):
 #Languages for each country
 languages = {
     "Germany": "de",
-    "Reichkommissariat Ostland": "de",
-    "Reichkommissariat Ukraine": "de",
-    "Reichkommissariat Moskowien": "de",
-    "Reichkommissariat Kaukasien": "de",
-    "Reichkommissariat Ural": "de",
+    "Reichskommissariat Ostland": "de",
+    "Reichskommissariat Ukraine": "de",
+    "Reichskommissariat Moskowien": "de",
+    "Reichskommissariat Kaukasien": "de",
+    "Reichskommissariat Ural": "de",
     "United Kingdom": "en",
     "Soviet Union": "ru",
     "USA": "en",

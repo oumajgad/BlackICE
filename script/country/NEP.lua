@@ -76,10 +76,10 @@ function P.LandTechs(voTechnologyData)
 		{"urban_Fighting_Equipment_and_Training", 0},
 		{"commando_brigade_activation", 0},
 		{"air_commando_brigade_activation", 0},
-		{"airbourne_warfare_research", 0},
+		{"airborne_warfare_research", 0},
 		{"airborne_warfare_equipment", 0},
 		{"medium_tank_destroyer_brigade_activation", 0},
-		{"anti_personel", 0}};
+		{"anti_personnel", 0}};
 
 	local preferTech = {
 		"infantry_activation",
@@ -215,10 +215,10 @@ function P.IndustrialTechs(voTechnologyData)
 	local ignoreTech = {
 		{"atomic_research", 0},
 		{"nuclear_research", 0},
-		{"isotope_seperation", 0},
+		{"isotope_separation", 0},
 		{"civil_nuclear_research", 0},
 		{"Ship_Building_Technologies", 0},
-		{"submarine_construction_technolgies", 0},
+		{"submarine_construction_technologies", 0},
 		{"fuel_conservation", 0},
 		{"octane_conservation", 0},
 		{"advanced_resource_substitution", 0},
@@ -237,7 +237,7 @@ function P.IndustrialTechs(voTechnologyData)
 		"supply_organisation",
 		"army_command_structure",
 		"Corps_command_structure",
-		"divisonal_command_structure",
+		"divisional_command_structure",
 		"brigade_command_structure",
 		"schwerpunkt",
 		"blitzkrieg",
@@ -267,7 +267,7 @@ function P.OtherTechs(voTechnologyData)
 		"supply_organisation",
 		"army_command_structure",
 		"Corps_command_structure",
-		"divisonal_command_structure",
+		"divisional_command_structure",
 		"brigade_command_structure",
 		"schwerpunkt",
 		"blitzkrieg ",
