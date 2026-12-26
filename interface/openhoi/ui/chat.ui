@@ -47,9 +47,10 @@ window = {
 				list = { name = "users" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } } }
 		}
 		stack = { style = slot  width = fill  height = 36
+			use = { template = typing of = "chat_input" }
 			row = { width = fill  height = fill  align = centre  pad = { 0 12 }  hit = none
 				label = { text = ">" as = @text.share colour = @colour.lit lines = 1 }
-				label = { text = "OPENHOI_CHAT_HINT" as = @text.prose colour = @colour.caption lines = 1 margin = { 0 0 0 14 } when = { of = "chat_input" state = empty } } }
+				label = { text = "OPENHOI_CHAT_HINT" as = @text.prose colour = @colour.caption lines = 1 margin = { 0 0 0 14 } when = { of = "chat_input" state = empty } when = { of = "chat_input" state = focus shown = no } } }
 			edit = { name = "chat_input" style = typed typed_in = "bi_fx_m" draw = both width = fill height = fill margin = { 0 8 0 20 } over = yes }
 		}
 	}
@@ -104,6 +105,7 @@ window = {
 		column = { style = section  width = fill  height = fill  pad = { 6 6 6 10 }
 			list = { name = "console_list" style = typed draw = face width = fill height = fill scroll = glide uneven = yes rail = { style = rail thumb = rail_thumb } } }
 		stack = { style = slot  width = fill  height = 36
+			use = { template = typing of = "console_edit" }
 			row = { width = fill  height = fill  align = centre  pad = { 0 12 }  hit = none  label = { text = ">" as = @text.share colour = @colour.lit lines = 1 } }
 			edit = { name = "console_edit" style = typed draw = both width = fill height = fill margin = { 0 10 0 4 } over = yes }     # its own border puts the line 20 further in
 		}

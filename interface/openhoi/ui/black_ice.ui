@@ -552,6 +552,20 @@ style = {
 
 style = { name = "typed" }
 
+# Laid over the ground of a box that is typed into, under what stands in it (template `typing`): nothing at rest, and lit all round while the
+# keyboard is the box's. The one look of it for every box.
+style = {
+	name = "typing"
+	shape = { cut = { lower_right = 5 } }
+	layers = {
+		wash = { kind = fill colour = "alpha(@colour.lit, 0)" }
+		rim  = { kind = line side = all width = 1 colour = "alpha(@colour.lit, 0)" }
+		foot = { kind = line side = bottom width = 2 colour = "alpha(@colour.lit, 0)" }
+	}
+	focus = { wash = { colour = "alpha(@colour.lit, 0.1)" } rim = { colour = "alpha(@colour.lit, 0.75)" } foot = { colour = @colour.lit } }
+	transition = @motion.state
+}
+
 style = {
 	name = "strip"
 	shape = { cut = { lower_right = 7 } }

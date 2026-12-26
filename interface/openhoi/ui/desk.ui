@@ -200,9 +200,11 @@ window = {
 			# A plan being named: the box it is typed into and its two keys, in the actions' place.
 			column = { width = fill  gap = 8  pad = { 12 0 0 0 }  when = { shows = "save_confirm" }
 				stack = { style = slot  width = fill  height = @size.plan_act
+					use = { template = typing of = "save_editbox" }
 					edit = { name = "save_editbox" style = typed typed_in = "bi_fx_m" draw = both width = fill height = fill }
 					row = { width = fill  height = fill  align = centre  pad = { 0 12 }  hit = none  when = { of = "save_editbox" state = empty }
-						label = { text = "OPENHOI_BP_NAME_HINT" as = @text.prose colour = @colour.caption lines = 1 } }
+						when = { of = "save_editbox" state = focus pad = { 0 12 0 22 } }     # it opens typed into: what it asks for stands behind the caret
+						label = { text = "OPENHOI_BP_NAME_HINT" as = @text.prose colour = @colour.caption lines = 1 when = { of = "save_editbox" state = focus colour = @colour.dim } } }
 				}
 				row = { width = fill  height = @size.plan_act  gap = 8
 					button = { name = "save_cancel" style = key_small width = fill height = fill }
@@ -303,9 +305,11 @@ window = {
 	omit = { bg }
 	column = { style = tool_plate  width = @size.plan_prompt  pad = 12  gap = 8
 		stack = { style = slot  width = fill  height = @size.plan_act
+			use = { template = typing of = "text_editbox" }
 			edit = { name = "text_editbox" style = typed typed_in = "bi_fx_m" draw = both width = fill height = fill }
 			row = { width = fill  height = fill  align = centre  pad = { 0 12 }  hit = none  when = { of = "text_editbox" state = empty }
-				label = { text = "OPENHOI_BP_TEXT_HINT" as = @text.prose colour = @colour.caption lines = 1 } }
+				when = { of = "text_editbox" state = focus pad = { 0 12 0 22 } }     # as the plan's name
+				label = { text = "OPENHOI_BP_TEXT_HINT" as = @text.prose colour = @colour.caption lines = 1 when = { of = "text_editbox" state = focus colour = @colour.dim } } }
 		}
 		row = { width = fill  height = @size.plan_act  gap = 8
 			key = { name = "text_cancel" style = key_small text = "BP_SAVE_PLAN_CANCEL" press = { press = "tools/select" } width = fill height = fill }
@@ -417,10 +421,11 @@ window = {
 			title = { label = { text = "OPENHOI_GT_TITLE" as = @text.head size = @number.desk_title width = fill fit = shrink least = 14 lines = 1 hit = none } }
 			keys = { key = { style = key_close press = { press = "cancel" } tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close } } }
 		stack = { style = slot  width = fill  height = @size.goto_field
+			use = { template = typing of = "goto_edit" }
 			edit = { name = "goto_edit" style = typed typed_in = "bi_fx_m" draw = both width = "100% - 36" height = fill margin = { 0 0 0 36 } }
 			row = { width = fill  height = fill  align = centre  gap = 18  pad = { 0 12 0 10 }  hit = none
 				picture = { file = "gfx/openhoi/signs/search.png" fit = none tint = @colour.caption width = 20 height = 20 hit = none }
-				label = { text = "OPENHOI_GT_HINT" as = @text.prose colour = @colour.caption width = fill lines = 1 hit = none when = { of = "goto_edit" state = empty } }
+				label = { text = "OPENHOI_GT_HINT" as = @text.prose colour = @colour.caption width = fill lines = 1 hit = none when = { of = "goto_edit" state = empty } when = { of = "goto_edit" state = focus shown = no } }
 			}
 		}
 		stack = { style = desk_well  width = fill  height = fill  pad = 6
