@@ -44,6 +44,10 @@ local extended_conscription = 33
 local massive_conscription = 34
 local emergency_conscription = 35
 
+-- the air and naval training laws, the land law's four in the same order
+local _MINIMAL_TRAINING_AIR_ = 36
+local _MINIMAL_TRAINING_NAVAL_ = 40
+
 local _HEAD_OF_STATE_ = 1
 local _HEAD_OF_GOVERNMENT_ = 2
 local _FOREIGN_MINISTER_ = 3
@@ -374,6 +378,12 @@ function Laws(minister)
 
 		elseif loGroupName == "conscription_law_two" then
 			loNewLaw = ConscriptionLaws2(ministerTag, ministerCountry, loCurrentLaw)
+
+		elseif loGroupName == "air_units_training_laws" then
+			loNewLaw = BranchTrainingLaw(ministerCountry, loCurrentLaw, _MINIMAL_TRAINING_AIR_)
+
+		elseif loGroupName == "naval_units_training_laws" then
+			loNewLaw = BranchTrainingLaw(ministerCountry, loCurrentLaw, _MINIMAL_TRAINING_NAVAL_)
 
 		-- Unknown Law so just increase it by 1
 		else
@@ -848,6 +858,22 @@ function TrainingLaws(ministerTag, ministerCountry, voCurrentLaw)
 		end
 	end
 	return nil
+end
+-- The air and naval training laws follow the land training law: the same level of training for every service.
+function BranchTrainingLaw(ministerCountry, voCurrentLaw, viFirstLaw)
+	local loLandLaw = ministerCountry:GetLaw(CLawDataBase.GetLaw(_MINIMAL_TRAINING_):GetGroup())
+	if loLandLaw == nil then
+		return nil
+	end
+	local liLevel = loLandLaw:GetIndex() - _MINIMAL_TRAINING_
+	if liLevel < 0 or liLevel > (_SPECIALIST_TRAINING_ - _MINIMAL_TRAINING_) then
+		return nil
+	end
+	local liWanted = viFirstLaw + liLevel
+	if voCurrentLaw ~= nil and voCurrentLaw:GetIndex() == liWanted then
+		return nil
+	end
+	return CLawDataBase.GetLaw(liWanted)
 end
 function ConscriptionLaws2(ministerTag, ministerCountry, voCurrentLaw)
 

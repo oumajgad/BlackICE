@@ -27,10 +27,6 @@ minimal_training_active_I = {
 		}
 	}
 	land_organisation = -0.05
-	air_organisation = -0.05
-	naval_organisation = -0.05
-	air_intercept = -0.025
-	ground_attack = -0.025
 	org_regain = -0.05
 }
 minimal_training_active_II = {
@@ -59,9 +55,6 @@ minimal_training_active_II = {
 		}
 	}
 	land_organisation = -0.1
-	naval_organisation = -0.1
-	air_intercept = -0.05
-	ground_attack = -0.05
 	org_regain = -0.1
 }
 minimal_training_active_III = {
@@ -78,9 +71,6 @@ minimal_training_active_III = {
 		}
 	}
 	land_organisation = -0.15
-	naval_organisation = -0.15
-	air_intercept = -0.075
-	ground_attack = -0.075
 	org_regain = -0.15
 }
 basic_training_active_I = {
@@ -108,7 +98,7 @@ basic_training_active_I = {
 			}
 		}
 	}
-	unit_start_experience = 3
+	land_starting_experience = 3
 }
 basic_training_active_II = {
 	potential = {
@@ -135,7 +125,7 @@ basic_training_active_II = {
 			}
 		}
 	}
-	unit_start_experience = 6
+	land_starting_experience = 6
 }
 basic_training_active_III = {
 	potential = {
@@ -150,7 +140,7 @@ basic_training_active_III = {
 			value = 360
 		}
 	}
-	unit_start_experience = 10
+	land_starting_experience = 10
 }
 advanced_training_active_I = {
 	potential = {
@@ -177,11 +167,9 @@ advanced_training_active_I = {
 			}
 		}
 	}
-	unit_start_experience = 5
+	land_starting_experience = 5
 	combat_movement_speed = 0.025
 	land_organisation = 0.02
-	air_organisation = 0.02
-	naval_organisation = 0.02
 }
 advanced_training_active_II = {
 	potential = {
@@ -208,11 +196,9 @@ advanced_training_active_II = {
 			}
 		}
 	}
-	unit_start_experience = 10
+	land_starting_experience = 10
 	combat_movement_speed = 0.05
 	land_organisation = 0.035
-	air_organisation = 0.035
-	naval_organisation = 0.035
 }
 advanced_training_active_III = {
 	potential = {
@@ -227,11 +213,9 @@ advanced_training_active_III = {
 			value = 360
 		}
 	}
-	unit_start_experience = 20
+	land_starting_experience = 20
 	combat_movement_speed = 0.075
 	land_organisation = 0.05
-	air_organisation = 0.05
-	naval_organisation = 0.05
 }
 specialist_training_active_I = {
 	potential = {
@@ -258,11 +242,9 @@ specialist_training_active_I = {
 			}
 		}
 	}
-	unit_start_experience = 10
+	land_starting_experience = 10
 	combat_movement_speed = 0.025
 	land_organisation = 0.025
-	air_organisation = 0.025
-	naval_organisation = 0.025
 }
 specialist_training_active_II = {
 	potential = {
@@ -289,11 +271,9 @@ specialist_training_active_II = {
 			}
 		}
 	}
-	unit_start_experience = 20
+	land_starting_experience = 20
 	combat_movement_speed = 0.075
 	land_organisation = 0.05
-	air_organisation = 0.05
-	naval_organisation = 0.05
 }
 specialist_training_active_III = {
 	potential = {
@@ -308,10 +288,496 @@ specialist_training_active_III = {
 			value = 360
 		}
 	}
-	unit_start_experience = 30
+	land_starting_experience = 30
 	combat_movement_speed = 0.125
 	land_organisation = 0.1
+}
+minimal_training_air_active_I = {
+	potential = {
+		check_variable = {
+			which = "minimal_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "minimal_training_air_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "minimal_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "minimal_training_air_days_active"
+			}
+		}
+	}
+	air_organisation = -0.05
+	air_intercept = -0.025
+	ground_attack = -0.025
+}
+minimal_training_air_active_II = {
+	potential = {
+		check_variable = {
+			which = "minimal_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "minimal_training_air_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "minimal_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "minimal_training_air_days_active"
+			}
+		}
+	}
+	air_intercept = -0.05
+	ground_attack = -0.05
+}
+minimal_training_air_active_III = {
+	potential = {
+		check_variable = {
+			which = "minimal_training_air_days_active"
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "minimal_training_air_days_active"
+		}
+	}
+	air_intercept = -0.075
+	ground_attack = -0.075
+}
+basic_training_air_active_I = {
+	potential = {
+		check_variable = {
+			which = "basic_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "basic_training_air_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "basic_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "basic_training_air_days_active"
+			}
+		}
+	}
+	air_starting_experience = 3
+}
+basic_training_air_active_II = {
+	potential = {
+		check_variable = {
+			which = "basic_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "basic_training_air_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "basic_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "basic_training_air_days_active"
+			}
+		}
+	}
+	air_starting_experience = 6
+}
+basic_training_air_active_III = {
+	potential = {
+		check_variable = {
+			which = "basic_training_air_days_active"
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "basic_training_air_days_active"
+		}
+	}
+	air_starting_experience = 10
+}
+advanced_training_air_active_I = {
+	potential = {
+		check_variable = {
+			which = "advanced_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "advanced_training_air_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "advanced_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "advanced_training_air_days_active"
+			}
+		}
+	}
+	air_starting_experience = 5
+	air_organisation = 0.02
+}
+advanced_training_air_active_II = {
+	potential = {
+		check_variable = {
+			which = "advanced_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "advanced_training_air_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "advanced_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "advanced_training_air_days_active"
+			}
+		}
+	}
+	air_starting_experience = 10
+	air_organisation = 0.035
+}
+advanced_training_air_active_III = {
+	potential = {
+		check_variable = {
+			which = "advanced_training_air_days_active"
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "advanced_training_air_days_active"
+		}
+	}
+	air_starting_experience = 20
+	air_organisation = 0.05
+}
+specialist_training_air_active_I = {
+	potential = {
+		check_variable = {
+			which = "specialist_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "specialist_training_air_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "specialist_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "specialist_training_air_days_active"
+			}
+		}
+	}
+	air_starting_experience = 10
+	air_organisation = 0.025
+}
+specialist_training_air_active_II = {
+	potential = {
+		check_variable = {
+			which = "specialist_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "specialist_training_air_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "specialist_training_air_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "specialist_training_air_days_active"
+			}
+		}
+	}
+	air_starting_experience = 20
+	air_organisation = 0.05
+}
+specialist_training_air_active_III = {
+	potential = {
+		check_variable = {
+			which = "specialist_training_air_days_active"
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "specialist_training_air_days_active"
+		}
+	}
+	air_starting_experience = 30
 	air_organisation = 0.1
+}
+minimal_training_naval_active_I = {
+	potential = {
+		check_variable = {
+			which = "minimal_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "minimal_training_naval_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "minimal_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "minimal_training_naval_days_active"
+			}
+		}
+	}
+	naval_organisation = -0.05
+}
+minimal_training_naval_active_II = {
+	potential = {
+		check_variable = {
+			which = "minimal_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "minimal_training_naval_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "minimal_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "minimal_training_naval_days_active"
+			}
+		}
+	}
+	naval_organisation = -0.1
+}
+minimal_training_naval_active_III = {
+	potential = {
+		check_variable = {
+			which = "minimal_training_naval_days_active"
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "minimal_training_naval_days_active"
+		}
+	}
+	naval_organisation = -0.15
+}
+basic_training_naval_active_I = {
+	potential = {
+		check_variable = {
+			which = "basic_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "basic_training_naval_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "basic_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "basic_training_naval_days_active"
+			}
+		}
+	}
+	naval_starting_experience = 3
+}
+basic_training_naval_active_II = {
+	potential = {
+		check_variable = {
+			which = "basic_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "basic_training_naval_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "basic_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "basic_training_naval_days_active"
+			}
+		}
+	}
+	naval_starting_experience = 6
+}
+basic_training_naval_active_III = {
+	potential = {
+		check_variable = {
+			which = "basic_training_naval_days_active"
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "basic_training_naval_days_active"
+		}
+	}
+	naval_starting_experience = 10
+}
+advanced_training_naval_active_I = {
+	potential = {
+		check_variable = {
+			which = "advanced_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "advanced_training_naval_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "advanced_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "advanced_training_naval_days_active"
+			}
+		}
+	}
+	naval_starting_experience = 5
+	naval_organisation = 0.02
+}
+advanced_training_naval_active_II = {
+	potential = {
+		check_variable = {
+			which = "advanced_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "advanced_training_naval_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "advanced_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "advanced_training_naval_days_active"
+			}
+		}
+	}
+	naval_starting_experience = 10
+	naval_organisation = 0.035
+}
+advanced_training_naval_active_III = {
+	potential = {
+		check_variable = {
+			which = "advanced_training_naval_days_active"
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "advanced_training_naval_days_active"
+		}
+	}
+	naval_starting_experience = 20
+	naval_organisation = 0.05
+}
+specialist_training_naval_active_I = {
+	potential = {
+		check_variable = {
+			which = "specialist_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "specialist_training_naval_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "specialist_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "specialist_training_naval_days_active"
+			}
+		}
+	}
+	naval_starting_experience = 10
+	naval_organisation = 0.025
+}
+specialist_training_naval_active_II = {
+	potential = {
+		check_variable = {
+			which = "specialist_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "specialist_training_naval_days_active"
+			}
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "specialist_training_naval_days_active"
+		}
+		not = {
+			check_variable = {
+				which = "specialist_training_naval_days_active"
+			}
+		}
+	}
+	naval_starting_experience = 20
+	naval_organisation = 0.05
+}
+specialist_training_naval_active_III = {
+	potential = {
+		check_variable = {
+			which = "specialist_training_naval_days_active"
+		}
+	}
+	trigger = {
+		check_variable = {
+			which = "specialist_training_naval_days_active"
+		}
+	}
+	naval_starting_experience = 30
 	naval_organisation = 0.1
 }
 AI_WAR_CG = {

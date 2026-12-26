@@ -138,6 +138,15 @@ and no effect, while BiceLib sets the same figures from Lua. Their names are in 
 the original finds them. **While a release plays on both engines the table is kept twice** - there and in
 `script/ai_variable.lua` - and the base twice, in `defines.lua` and as `G_BASE_COC_LIMIT`.
 
+**Starting experience by service.** The training law is three law groups in `common/laws.txt` - `training_laws`
+for the land forces, `air_units_training_laws` and `naval_units_training_laws` - each counted day by day in
+`decisions/Training_laws_count.txt` and rewarded by its own triggered modifiers, `..._training_active_...`,
+`..._training_air_active_...` and `..._training_naval_active_...`. Their experience is OpenHOI3's three kinds of
+modifier `land_starting_experience`, `naval_starting_experience` and `air_starting_experience`, each added to
+`unit_start_experience` for a new brigade of its service and for the men reinforcement brings it. The original logs
+the three as unknown and drops them, so there the training laws give no starting experience; their other effects
+count on both. The AI sets its air and naval laws to the level of its land law (`script/ai_politics_minister.lua`).
+
 **Three more, each one choice** under `with` in `common/openhoi_enhanced.txt` - not named, the original's rule:
 
 | choice | was the define | named | on the original |

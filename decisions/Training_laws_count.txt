@@ -228,4 +228,460 @@ diplomatic_decisions = {
 			factor = 1
 		}
 	}
+	minimal_training_air_count = {
+		potential = {
+			tag = OMG
+		}
+		allow = {
+			tag = OMG
+			not = {
+				has_country_modifier = minimal_training_air_count_timer
+			}
+		}
+		major = no
+		effect = {
+			add_country_modifier = {
+				name = "minimal_training_air_count_timer"
+				duration = 1
+			}
+			OMG = {
+				# COUNTING UP
+				any_country = {
+					limit = {
+						exists = yes
+						air_units_training_laws = minimal_training_air
+						not = {
+							check_variable = {
+								which = "minimal_training_air_days_active"
+								value = 365	# MAXIMUM AMOUNT OF DAYS STACKED
+							}
+						}
+					}
+					change_variable = {
+						which = "minimal_training_air_days_active"
+						value = +2 # +2 because a cooldown of 1 day means it will fire the day after tomorrow
+					}
+				}
+				# COUNTING DOWN
+				any_country = {
+					limit = {
+						exists = yes
+						not = {
+							air_units_training_laws = minimal_training_air
+						}
+						check_variable = {
+							which = "minimal_training_air_days_active"
+							value = 1
+						}
+					}
+					change_variable = {
+						which = "minimal_training_air_days_active"
+						value = -2
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	basic_training_air_count = {
+		potential = {
+			tag = OMG
+		}
+		allow = {
+			tag = OMG
+			not = {
+				has_country_modifier = basic_training_air_count_timer
+			}
+		}
+		major = no
+		effect = {
+			add_country_modifier = {
+				name = "basic_training_air_count_timer"
+				duration = 1
+			}
+			OMG = {
+				# COUNTING UP
+				any_country = {
+					limit = {
+						exists = yes
+						air_units_training_laws = basic_training_air
+						not = {
+							check_variable = {
+								which = "basic_training_air_days_active"
+								value = 365	# MAXIMUM AMOUNT OF DAYS STACKED
+							}
+						}
+					}
+					change_variable = {
+						which = "basic_training_air_days_active"
+						value = +2 # +2 because a cooldown of 1 day means it will fire the day after tomorrow
+					}
+				}
+				# COUNTING DOWN
+				any_country = {
+					limit = {
+						exists = yes
+						not = {
+							air_units_training_laws = basic_training_air
+						}
+						check_variable = {
+							which = "basic_training_air_days_active"
+							value = 1
+						}
+					}
+					change_variable = {
+						which = "basic_training_air_days_active"
+						value = -2
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	advanced_training_air_count = {
+		potential = {
+			tag = OMG
+		}
+		allow = {
+			tag = OMG
+			not = {
+				has_country_modifier = advanced_training_air_count_timer
+			}
+		}
+		major = no
+		effect = {
+			add_country_modifier = {
+				name = "advanced_training_air_count_timer"
+				duration = 1
+			}
+			OMG = {
+				# COUNTING UP
+				any_country = {
+					limit = {
+						exists = yes
+						air_units_training_laws = advanced_training_air
+						not = {
+							check_variable = {
+								which = "advanced_training_air_days_active"
+								value = 365	# MAXIMUM AMOUNT OF DAYS STACKED
+							}
+						}
+					}
+					change_variable = {
+						which = "advanced_training_air_days_active"
+						value = +2 # +2 because a cooldown of 1 day means it will fire the day after tomorrow
+					}
+				}
+				# COUNTING DOWN
+				any_country = {
+					limit = {
+						exists = yes
+						not = {
+							air_units_training_laws = advanced_training_air
+						}
+						check_variable = {
+							which = "advanced_training_air_days_active"
+							value = 1
+						}
+					}
+					change_variable = {
+						which = "advanced_training_air_days_active"
+						value = -2
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	specialist_training_air_count = {
+		potential = {
+			tag = OMG
+		}
+		allow = {
+			tag = OMG
+			not = {
+				has_country_modifier = specialist_training_air_count_timer
+			}
+		}
+		major = no
+		effect = {
+			add_country_modifier = {
+				name = "specialist_training_air_count_timer"
+				duration = 1
+			}
+			OMG = {
+				# COUNTING UP
+				any_country = {
+					limit = {
+						exists = yes
+						air_units_training_laws = specialist_training_air
+						not = {
+							check_variable = {
+								which = "specialist_training_air_days_active"
+								value = 365	# MAXIMUM AMOUNT OF DAYS STACKED
+							}
+						}
+					}
+					change_variable = {
+						which = "specialist_training_air_days_active"
+						value = +2 # +2 because a cooldown of 1 day means it will fire the day after tomorrow
+					}
+				}
+				# COUNTING DOWN
+				any_country = {
+					limit = {
+						exists = yes
+						not = {
+							air_units_training_laws = specialist_training_air
+						}
+						check_variable = {
+							which = "specialist_training_air_days_active"
+							value = 1
+						}
+					}
+					change_variable = {
+						which = "specialist_training_air_days_active"
+						value = -2
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	minimal_training_naval_count = {
+		potential = {
+			tag = OMG
+		}
+		allow = {
+			tag = OMG
+			not = {
+				has_country_modifier = minimal_training_naval_count_timer
+			}
+		}
+		major = no
+		effect = {
+			add_country_modifier = {
+				name = "minimal_training_naval_count_timer"
+				duration = 1
+			}
+			OMG = {
+				# COUNTING UP
+				any_country = {
+					limit = {
+						exists = yes
+						naval_units_training_laws = minimal_training_naval
+						not = {
+							check_variable = {
+								which = "minimal_training_naval_days_active"
+								value = 365	# MAXIMUM AMOUNT OF DAYS STACKED
+							}
+						}
+					}
+					change_variable = {
+						which = "minimal_training_naval_days_active"
+						value = +2 # +2 because a cooldown of 1 day means it will fire the day after tomorrow
+					}
+				}
+				# COUNTING DOWN
+				any_country = {
+					limit = {
+						exists = yes
+						not = {
+							naval_units_training_laws = minimal_training_naval
+						}
+						check_variable = {
+							which = "minimal_training_naval_days_active"
+							value = 1
+						}
+					}
+					change_variable = {
+						which = "minimal_training_naval_days_active"
+						value = -2
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	basic_training_naval_count = {
+		potential = {
+			tag = OMG
+		}
+		allow = {
+			tag = OMG
+			not = {
+				has_country_modifier = basic_training_naval_count_timer
+			}
+		}
+		major = no
+		effect = {
+			add_country_modifier = {
+				name = "basic_training_naval_count_timer"
+				duration = 1
+			}
+			OMG = {
+				# COUNTING UP
+				any_country = {
+					limit = {
+						exists = yes
+						naval_units_training_laws = basic_training_naval
+						not = {
+							check_variable = {
+								which = "basic_training_naval_days_active"
+								value = 365	# MAXIMUM AMOUNT OF DAYS STACKED
+							}
+						}
+					}
+					change_variable = {
+						which = "basic_training_naval_days_active"
+						value = +2 # +2 because a cooldown of 1 day means it will fire the day after tomorrow
+					}
+				}
+				# COUNTING DOWN
+				any_country = {
+					limit = {
+						exists = yes
+						not = {
+							naval_units_training_laws = basic_training_naval
+						}
+						check_variable = {
+							which = "basic_training_naval_days_active"
+							value = 1
+						}
+					}
+					change_variable = {
+						which = "basic_training_naval_days_active"
+						value = -2
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	advanced_training_naval_count = {
+		potential = {
+			tag = OMG
+		}
+		allow = {
+			tag = OMG
+			not = {
+				has_country_modifier = advanced_training_naval_count_timer
+			}
+		}
+		major = no
+		effect = {
+			add_country_modifier = {
+				name = "advanced_training_naval_count_timer"
+				duration = 1
+			}
+			OMG = {
+				# COUNTING UP
+				any_country = {
+					limit = {
+						exists = yes
+						naval_units_training_laws = advanced_training_naval
+						not = {
+							check_variable = {
+								which = "advanced_training_naval_days_active"
+								value = 365	# MAXIMUM AMOUNT OF DAYS STACKED
+							}
+						}
+					}
+					change_variable = {
+						which = "advanced_training_naval_days_active"
+						value = +2 # +2 because a cooldown of 1 day means it will fire the day after tomorrow
+					}
+				}
+				# COUNTING DOWN
+				any_country = {
+					limit = {
+						exists = yes
+						not = {
+							naval_units_training_laws = advanced_training_naval
+						}
+						check_variable = {
+							which = "advanced_training_naval_days_active"
+							value = 1
+						}
+					}
+					change_variable = {
+						which = "advanced_training_naval_days_active"
+						value = -2
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	specialist_training_naval_count = {
+		potential = {
+			tag = OMG
+		}
+		allow = {
+			tag = OMG
+			not = {
+				has_country_modifier = specialist_training_naval_count_timer
+			}
+		}
+		major = no
+		effect = {
+			add_country_modifier = {
+				name = "specialist_training_naval_count_timer"
+				duration = 1
+			}
+			OMG = {
+				# COUNTING UP
+				any_country = {
+					limit = {
+						exists = yes
+						naval_units_training_laws = specialist_training_naval
+						not = {
+							check_variable = {
+								which = "specialist_training_naval_days_active"
+								value = 365	# MAXIMUM AMOUNT OF DAYS STACKED
+							}
+						}
+					}
+					change_variable = {
+						which = "specialist_training_naval_days_active"
+						value = +2 # +2 because a cooldown of 1 day means it will fire the day after tomorrow
+					}
+				}
+				# COUNTING DOWN
+				any_country = {
+					limit = {
+						exists = yes
+						not = {
+							naval_units_training_laws = specialist_training_naval
+						}
+						check_variable = {
+							which = "specialist_training_naval_days_active"
+							value = 1
+						}
+					}
+					change_variable = {
+						which = "specialist_training_naval_days_active"
+						value = -2
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
 }

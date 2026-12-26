@@ -400,8 +400,9 @@ Check for OpenHOI3 too* in the window - makes them known; BlackICE's checkout ha
   OpenHOI3's in a decision is one word for the same reason: as a block it is reported
   (BV105) with the switch on too.
 
-What is OpenHOI3's is marked `"engine": "openhoi"` in the schemas: the three modifier kinds
-`corps_unit_limit`, `army_unit_limit` and `army_group_unit_limit` (`modifier_names.json`),
+What is OpenHOI3's is marked `"engine": "openhoi"` in the schemas: the modifier kinds
+`corps_unit_limit`, `army_unit_limit` and `army_group_unit_limit`, and `land_starting_experience`,
+`naval_starting_experience` and `air_starting_experience` (`modifier_names.json`),
 `built_in` on an icon or a button and `openhoi_unscaled` at a file's top level (`gui.json`),
 and the whole of `openhoi_enhanced.json`, whose `without` names the fixes the mod goes
 without - the names are not checked here; OpenHOI3's log reports one it does not have - and
