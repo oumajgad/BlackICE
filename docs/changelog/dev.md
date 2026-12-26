@@ -39,3 +39,4 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, western Europe's years differ more from one another, and the tropics' less, as they really did.
 - On OpenHOI3, temperatures match the real daily highs and lows of 1936-1950 weather stations: North Africa's winters are warmer, and afternoons everywhere no longer fall short.
 - On OpenHOI3, Australia, India, the Middle East, California, Mexico, the Horn of Africa and the oceans have weather closer to the 1936-1950 records.
+- On OpenHOI3, Libya and Egypt stay warm into the autumn, and Egypt's winter nights are milder.
