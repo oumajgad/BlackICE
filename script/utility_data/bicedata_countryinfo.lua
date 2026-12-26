@@ -94,6 +94,35 @@ function BiceData.CountryInfo.Collect()
     local startingExperience = modifiers:GetValue(CModifier._MODIFIER_UNIT_START_EXPERIENCE_):Get()
     local currentWarExhaustion = BiceData.Country.Get(variables, "war_exhaustion")
 
+    local militaryRows = {
+        { label = "Repair efficiency", value = percent(repairModifier), raw = repairModifier },
+        { label = "Org regain", value = percent(orgRegain), raw = orgRegain },
+        { label = "Attack delay", value = number(attackDelay, 0), raw = attackDelay },
+        { label = "Starting experience", value = number(startingExperience), raw = startingExperience },
+    }
+    -- OpenHOI3 gives each service a starting experience and a repair of its own, added to the
+    -- country's; the original has no such kinds, and its rows stay the four above.
+    if CModifier._MODIFIER_LAND_STARTING_EXPERIENCE_ ~= nil then
+        militaryRows = {}
+        for _, service in ipairs({ "Land", "Naval", "Air" }) do
+            local key = string.upper(service)
+            local repair = repairModifier
+                + modifiers:GetValue(CModifier["_MODIFIER_" .. key .. "_UNIT_REPAIR_"]):Get()
+            table.insert(militaryRows, { label = service .. " repair efficiency", value = percent(repair), raw = repair })
+        end
+        table.insert(militaryRows, { label = "Org regain", value = percent(orgRegain), raw = orgRegain })
+        table.insert(militaryRows, { label = "Attack delay", value = number(attackDelay, 0), raw = attackDelay })
+        for _, service in ipairs({ "Land", "Naval", "Air" }) do
+            local key = string.upper(service)
+            local experience = startingExperience
+                + modifiers:GetValue(CModifier["_MODIFIER_" .. key .. "_STARTING_EXPERIENCE_"]):Get()
+            table.insert(militaryRows, { label = service .. " starting experience", value = number(experience), raw = experience })
+        end
+    end
+    -- nil raw where the game would not say, which the pages show as text.
+    table.insert(militaryRows, { label = "Trickleback", value = trickleback ~= nil and percent(trickleback) or "unavailable",
+        raw = trickleback })
+
     return {
         tag = tag,
         sections = {
@@ -116,15 +145,7 @@ function BiceData.CountryInfo.Collect()
             },
             {
                 name = "Military",
-                rows = {
-                    { label = "Repair efficiency", value = percent(repairModifier), raw = repairModifier },
-                    { label = "Org regain", value = percent(orgRegain), raw = orgRegain },
-                    { label = "Attack delay", value = number(attackDelay, 0), raw = attackDelay },
-                    { label = "Starting experience", value = number(startingExperience), raw = startingExperience },
-                    -- nil raw where the game would not say, which the pages show as text.
-                    { label = "Trickleback", value = trickleback ~= nil and percent(trickleback) or "unavailable",
-                      raw = trickleback },
-                },
+                rows = militaryRows,
             },
             {
                 name = "War exhaustion",

@@ -380,10 +380,10 @@ function Laws(minister)
 			loNewLaw = ConscriptionLaws2(ministerTag, ministerCountry, loCurrentLaw)
 
 		elseif loGroupName == "air_units_training_laws" then
-			loNewLaw = BranchTrainingLaw(ministerCountry, loCurrentLaw, _MINIMAL_TRAINING_AIR_)
+			loNewLaw = BranchTrainingLaw(ministerCountry, loCurrentLaw, _MINIMAL_TRAINING_AIR_, "air")
 
 		elseif loGroupName == "naval_units_training_laws" then
-			loNewLaw = BranchTrainingLaw(ministerCountry, loCurrentLaw, _MINIMAL_TRAINING_NAVAL_)
+			loNewLaw = BranchTrainingLaw(ministerCountry, loCurrentLaw, _MINIMAL_TRAINING_NAVAL_, "naval")
 
 		-- Unknown Law so just increase it by 1
 		else
@@ -859,17 +859,71 @@ function TrainingLaws(ministerTag, ministerCountry, voCurrentLaw)
 	end
 	return nil
 end
--- The air and naval training laws follow the land training law: the same level of training for every service.
-function BranchTrainingLaw(ministerCountry, voCurrentLaw, viFirstLaw)
+-- The air and naval training laws start from the land training law's level - the country's training stance, lowered
+-- by TrainingLaws when reinforcements cost too much - and move it by how big the service is beside the army:
+--   no ships (or no wings) at all             -> minimal training
+--   small beside the army                     -> a level below the land law
+--   about as big                              -> the land law's level
+--   bigger than the army (a naval or air power) -> a level above the land law
+-- A ship counts as BRANCH_TRAINING_SHIP_WEIGHT brigades and a wing as BRANCH_TRAINING_WING_WEIGHT. Near a threshold the
+-- law already held is kept, so that a country does not switch back and forth as a few units are built or lost.
+-- A country's own AI file may decide instead with CallLaw_air_units_training_laws or CallLaw_naval_units_training_laws.
+local BRANCH_TRAINING_SHIP_WEIGHT = 3
+local BRANCH_TRAINING_WING_WEIGHT = 2
+local BRANCH_TRAINING_SMALL = 0.25		-- below this share of the army: a level below the land law
+local BRANCH_TRAINING_LARGE = 1.5		-- at or above it: a level above
+local BRANCH_TRAINING_MARGIN = 0.05		-- how near a threshold the law held is kept
+
+function BranchTrainingLaw(ministerCountry, voCurrentLaw, viFirstLaw, vsBranch)
 	local loLandLaw = ministerCountry:GetLaw(CLawDataBase.GetLaw(_MINIMAL_TRAINING_):GetGroup())
 	if loLandLaw == nil then
 		return nil
 	end
+	local liTop = _SPECIALIST_TRAINING_ - _MINIMAL_TRAINING_
 	local liLevel = loLandLaw:GetIndex() - _MINIMAL_TRAINING_
-	if liLevel < 0 or liLevel > (_SPECIALIST_TRAINING_ - _MINIMAL_TRAINING_) then
+	if liLevel < 0 or liLevel > liTop then
 		return nil
 	end
-	local liWanted = viFirstLaw + liLevel
+
+	local loUnits = ministerCountry:GetUnits()
+	local liBrigades = loUnits:GetTotalNumOfRegiments()
+	local liService
+	if vsBranch == "naval" then
+		liService = loUnits:GetTotalNumOfWarShips() * BRANCH_TRAINING_SHIP_WEIGHT
+	else
+		liService = loUnits:GetTotalNumOfPlanes() * BRANCH_TRAINING_WING_WEIGHT
+	end
+
+	local liWantedLevel
+	if liService <= 0 then
+		liWantedLevel = 0
+	else
+		local liShare = liService / math.max(liBrigades, 1)
+		local function Offset(vfShare)
+			if vfShare < BRANCH_TRAINING_SMALL then
+				return -1
+			elseif vfShare >= BRANCH_TRAINING_LARGE then
+				return 1
+			end
+			return 0
+		end
+		local liOffset = Offset(liShare)
+		-- Near a threshold, keep the law held if either side of it would give that law.
+		if voCurrentLaw ~= nil then
+			local liHeld = voCurrentLaw:GetIndex() - viFirstLaw - liLevel
+			if liHeld == Offset(liShare - BRANCH_TRAINING_MARGIN) or liHeld == Offset(liShare + BRANCH_TRAINING_MARGIN) then
+				liOffset = liHeld
+			end
+		end
+		liWantedLevel = math.max(0, math.min(liTop, liLevel + liOffset))
+	end
+
+	-- The best the country may have of what it wants: a law whose conditions do not hold is stepped down from.
+	local loTag = ministerCountry:GetCountryTag()
+	local liWanted = viFirstLaw + liWantedLevel
+	while liWanted > viFirstLaw and not CLawDataBase.GetLaw(liWanted):ValidFor(loTag) do
+		liWanted = liWanted - 1
+	end
 	if voCurrentLaw ~= nil and voCurrentLaw:GetIndex() == liWanted then
 		return nil
 	end
