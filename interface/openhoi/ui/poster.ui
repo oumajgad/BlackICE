@@ -46,7 +46,7 @@ theme = {
 			# The top bar.
 			hud_well = @colour.clear  hud_well_lit = @colour.ink_key  flag_recess = @colour.ink_deep
 			tab_1 = @colour.rest  tab_2 = @colour.rest  tab_3 = @colour.rest  tab_4 = @colour.rest  tab_5 = @colour.rest  tab_6 = @colour.rest  tab_bice = @colour.rest
-			bice_sign = @colour.rest  bice_sign_open = @colour.ink_lit  bice_mark_open = @colour.ink_lit  tooltip_line = @colour.paper
+			bice_sign = @colour.rest  bice_sign_open = @colour.ink  bice_mark_open = @colour.spot  tooltip_line = @colour.paper
 
 			# A bill: an event, a report, a large key; its words are printed on it in the ink (`ground = paper`).
 			event = @colour.paper  event_under = "#D9CBA5"  event_fog = @colour.paper  text_well = @colour.clear  event_fade = "#EBDFBE00"  option = @colour.ink  event_strip_lit = "#FFF9E9"
@@ -88,7 +88,7 @@ theme = {
 			event_kind = { font = stencil size = 18 spacing = 0.1 colour = @colour.on_spot }
 			small_figure = { size = 16 }  fine = { size = 14 }  tile = { size = 21 }  share = { size = 16 }  stock = { size = 18 }  readout = { size = 15 }  estimate = { size = 16 }  deck_count = { size = 16 }  clock = { size = 15 }  date = { size = 15 }
 		}
-		number = { room_beside = 0.74 menu_veil = 0.2 menu_blur = 0 menu_spacing = -0.6 menu_lean = 0 menu_dim = 0 opt_title = 64 code_line_R = 1.5 }
+		number = { room_beside = 0.74 menu_veil = 0.2 menu_blur = 0 menu_spacing = -0.6 menu_lean = 0 menu_dim = 0 opt_title = 64 }
 		motion = { state = { approach = 24 } }
 		# Beside a page hangs its poster; on a screen wider than 1920 most of what it is wider by is the poster's.
 		size = { cut = 0 cut_key = 0 head = 36 page_head = 54 band_in = 8 bice_tab = 48 pv_suppression = 50 menu_bar = 156 menu_side = 290 event_photo_out = @size.event_pad event_title_in = 14 }
@@ -108,6 +108,8 @@ theme = {
 			thumb = "#2F5590" thumb_lit = "#C23619" row = "#DCCFAA" row_lit = "#FFF9E9" row_chosen = "#FFF9E9" hairline = "#0D193340" faint = "#0D193326" } }
 	}
 
+	# The red head of a window over the map; its words are the bare paper.
+	ground = { name = head tokens = { colour = { rest = "#FFF9E9" white = "#FFF9E9" caption = "#FFF9E9" dim = "#FFF9E9" quiet = "#FFF9E9" lit = "#FFF9E9" } } }
 	ground = { name = result tokens = { colour = { lit = "#FFF9E9" } } }
 	# A gauge let into a red plate: what is reached is the bare paper.
 	ground = { name = gauge tokens = { colour = { accent = "#EBDFBE" lit = "#EBDFBE" iron_block = "#5A1A0C" } } }
@@ -141,11 +143,52 @@ theme = {
 	style = { name = "key_in_head" parent = "key_in_head" layers = { body = { colour = @colour.ink_deep } } }
 	style = { name = "sliders_key" parent = "sliders_key" layers = { body = { colour = @colour.ink_deep } } }
 
-	# A plate over the map or over a page: the ink, a block of red along its top.
-	style = { name = "panel" parent = "panel" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } edge = { kind = none } top = { colour = @colour.spot width = 8 } } }
-	style = { name = "side_plate" parent = "side_plate" shape = { cut = { upper_right = 0 } } layers = { under = { kind = none } edge = { kind = none } head = { kind = line side = top width = 8 colour = @colour.spot } } }
+	# A plate over the map: the ink, and its head a solid red block as a page's is. The plate paints it, for only the plate reaches from edge to edge; `width` is what the window's own file
+	# makes its head: the margin above it, its row, and half of what is under it. A plate with no row for its name (a list of stances, the replay's bar, what a brigade may become) has a thick red edge.
+	style = {
+		name = "panel" parent = "panel" shape = { cut = { lower_right = 0 } }
+		layers = { under = { kind = none } edge = { kind = none } top = { colour = @colour.spot width = 8 } }
+		when = { shows = "label" top = { width = 60 } }
+		when = { shows = "close" top = { width = 46 } }
+		when = { shows = "reorg_label" top = { width = 51 } }
+		when = { shows = "filterslist" top = { width = 48 } }
+		when = { shows = "console_list" top = { width = 46 } }
+	}
+	style = { name = "panel_over" parent = "panel_over" layers = { under = { kind = shadow offset = { 0 8 } blur = 20 colour = "#0A1428A6" } edge = { kind = none } } }     # over another window, two red heads parted
+	style = {
+		name = "side_plate" parent = "side_plate" shape = { cut = { upper_right = 0 } }
+		layers = { under = { kind = none } edge = { kind = none } head = { kind = line side = top width = 8 colour = @colour.spot } }
+		when = { shows = "closebutton" head = { width = 47 } }
+		when = { shows = "label_battlename" head = { width = 48 } }
+		when = { shows = "channels" head = { width = 44 } }
+		when = { shows = "title_view_deploy" head = { width = 46 } }
+		when = { shows = "oob_label" head = { width = 47 } }
+		when = { shows = "match_views_button" head = { width = 47 } }
+		when = { shows = "text_title" head = { width = 48 } }
+		when = { shows = "close_multiunit" head = { width = 44 } }
+	}
+	style = {
+		name = "side_card" parent = "side_card" shape = { cut = { lower_right = 0 } }
+		layers = { under = { kind = none } top = { kind = none } head = { kind = line side = top width = 0 colour = @colour.spot } }
+		when = { shows = "close" head = { width = 46 } }
+		when = { shows = "cov_ops_list" head = { width = 46 } }
+		when = { shows = "cooperation_list" head = { width = 46 } }
+	}
+	style = {
+		name = "window_head" parent = "window_head" ground = head
+		# The statistics' and the strategic warfare's large names in the middle of their bands.
+		when = { density = default shows = "previous_button" shift = { 0 -7 } }
+		when = { density = default shows = "window_title" shift = { 0 -7 } }
+	}
 	style = { name = "dialog_card" parent = "dialog_card" shape = { cut = { lower_right = 0 } } layers = { under = { offset = { 0 8 } blur = 20 } edge = { kind = none } top = { colour = @colour.spot width = 10 } shine = { kind = none } } }
+	style = { name = "ledger_sheet" parent = "ledger_sheet" when = { density = default top = { width = 66 } } }
+	style = { name = "warfare_sheet" parent = "warfare_sheet" when = { density = default top = { width = 66 } } }
 	style = { name = "tooltip" parent = "tooltip" shape = { cut = { lower_right = 0 } } layers = { body = { material = sheet_flat colour = @colour.ink_deep } edge = { kind = line side = all width = 2 colour = @colour.paper } } }
+
+	style = { name = "order_card" parent = "order_card" shape = { cut = { lower_right = 0 upper_right = 0 } } layers = { top = { kind = none } head = { kind = line side = top width = "@size.or_head + 10" colour = @colour.spot } } }
+	# On the red itself, or close under it, what is taken is the bare paper.
+	style = { name = "key_views" parent = "key_views" when = { frame = 2 body = { colour = @colour.paper } sign = { tint = @colour.ink } } }
+	style = { name = "desk_tab" parent = "desk_tab" chosen = { body = { colour = @colour.paper } text = { colour = @colour.ink } } }
 
 	# ---- the top bar: the deep ink, plain; the screens' names on a red band, the open one the bare paper -------------------------------------------
 	style = { name = "hud_plate" parent = "hud_plate" layers = { under = { kind = none } body = { material = sheet_flat colour = @colour.ink_deep } } }
@@ -220,6 +263,8 @@ theme = {
 		chosen = { body = { colour = @colour.spot } text = { colour = @colour.on_spot } }
 		disabled = { wait = { colour = @colour.sun } }
 	}
+	# Two actions side by side: the poster's letter is too wide for the longest there, the reading face is not.
+	style = { name = "action_row" parent = "action_row" when = { density = compact text = { as = @text.kicker size = 14.5 spacing = 0 colour = @colour.rest } } }
 	style = { name = "deck_key" parent = "deck_key" ground = none shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } body = { colour = @colour.ink } top = { kind = none } foot = { kind = none } } hover = { body = { colour = @colour.ink_key } } }
 	style = { name = "deck_out" parent = "deck_out" ground = none shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } body = { colour = @colour.ink } top = { kind = none } foot = { kind = none } } hover = { body = { colour = @colour.ink_key } } held = { lift = 0 } }
 
@@ -321,8 +366,8 @@ theme = {
 	style = { name = "choice_plate" parent = "choice_plate" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } top = { kind = none } } }
 	style = { name = "current_choice" parent = "current_choice" shape = { cut = { lower_right = 0 } } }
 	style = { name = "chat_tab" parent = "chat_tab" shape = { cut = { upper_right = 0 } } layers = { under = { kind = none } edge = { kind = none } } }
-	style = { name = "desk_plate" parent = "desk_plate" shape = { cut = { upper_right = 0 } } }
-	style = { name = "desk_head" parent = "desk_head" layers = { under = { kind = none } start = { kind = none } } }
+	style = { name = "desk_plate" parent = "desk_plate" shape = { cut = { upper_right = 0 } } layers = { head = { kind = line side = top width = @size.desk_head colour = @colour.spot } } }
+	style = { name = "desk_head" parent = "desk_head" ground = head layers = { under = { kind = none } start = { kind = none } } }
 	style = { name = "desk_well" parent = "desk_well" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
 	style = { name = "tool_plate" parent = "tool_plate" shape = { cut = { lower_right = 0 } } }
 	style = { name = "plan_option" parent = "plan_option" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } } }
@@ -377,7 +422,6 @@ theme = {
 	style = { name = "option_groove" parent = "option_groove" layers = { foot = { kind = none } } }
 	style = { name = "option_thumb" parent = "option_thumb" layers = { under = { kind = none } foot = { kind = none } } hover = { lift = 0 } held = { lift = 0 } }
 	style = { name = "option_field" parent = "option_field" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } foot = { kind = none } } }
-	style = { name = "order_card" parent = "order_card" shape = { cut = { lower_right = 0 upper_right = 0 } } layers = { top = { kind = none } } }
 	style = { name = "mission_row" parent = "mission_row" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
 	style = { name = "mission_well" parent = "mission_well" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
 	style = { name = "key_accept" parent = "key_accept" shape = { cut = { lower_right = 0 } } hover = { lift = 0 } }
@@ -397,7 +441,6 @@ theme = {
 	style = { name = "build_line" parent = "build_line" layers = { glow = { kind = none } } }
 	style = { name = "counter_well" parent = "counter_well" shape = { cut = { lower_right = 0 } } }
 	style = { name = "order_photo" parent = "order_photo" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } } }
-	style = { name = "side_card" parent = "side_card" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } top = { kind = none } } }
 	style = { name = "picture_frame" parent = "picture_frame" layers = { edge = { kind = none } } }
 	style = { name = "flag_frame" parent = "flag_frame" layers = { ring = { kind = none } mount = { kind = none } } }
 	style = { name = "under_strip" parent = "under_strip" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } top = { kind = none } } }
