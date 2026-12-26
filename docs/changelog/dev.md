@@ -27,7 +27,7 @@ line is added to it, is in [README.md](README.md).
 
 - A new look for the interface, dark iron with red seams, from the main menu to the top bar and the country screens
 - OpenHOI3: a new game opens with a welcome, and a tutorial window on the top bar holds the mod's help topics
-- OpenHOI3: two interface themes to choose from, "Black ICE" and "Military", each with its own main menu, loading pictures and map colours
+- OpenHOI3: four interface themes to choose from, "Black ICE", "Military", "Cold War" and "Propaganda Poster", each with its own main menu, loading pictures and map colours
 - OpenHOI3: a "Compact" interface density shows more at once, in smaller type and thinner rows
 - OpenHOI3: options for the theme, the density, the panels' sway, the camera's lean, gliding units, battle effects, allied battles and the legacy map
 

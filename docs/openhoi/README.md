@@ -297,9 +297,11 @@ Where the pictures, sounds and typefaces come from stands beside them, each with
 | file | what it covers |
 | --- | --- |
 | `gfx/openhoi/SOURCES.txt` | everything drawn or made over by script: the interface's pictures (`gfx/interface/bi_*` and the like), the signs, the cursors, the battle window's two photographs, the welcome's picture |
-| `gfx/loadingscreens/openhoi/SOURCES.txt`, `gfx/loadingscreens/openhoi_military/SOURCES.txt` | the loading screens' photographs, by theme |
+| `gfx/loadingscreens/openhoi/SOURCES.txt`, and the same in `openhoi_military/`, `openhoi_cold_war/` and `openhoi_sheets/` (Propaganda Poster) beside it | the loading screens' pictures, by theme |
 | `gfx/openhoi/frontend/SOURCES.txt` | the main menu's two scenes and the names over them |
 | `gfx/openhoi/lamp/SOURCES.txt` | the photographs in the windows of the theme "Military" |
+| `gfx/openhoi/cold_war/SOURCES.txt`, `gfx/openhoi/cold_war/places/SOURCES.txt` | the pictures of the theme "Cold War", and the photographs beside its pages |
+| `gfx/openhoi/sheets/SOURCES.txt` | the posters of the theme "Propaganda Poster" |
 | `gfx/fonts/SOURCES.txt` | the typefaces, all under the SIL Open Font License, whose texts are the `OFL_*.txt` beside them |
 | `sound/openhoi/SOURCES.txt` | the sounds |
 | `music/openhoi/LICENSE-music.txt` | Karl Casey's two tracks and his terms |
@@ -308,7 +310,7 @@ Where the pictures, sounds and typefaces come from stands beside them, each with
 public domain, by way of Wikimedia Commons, and graded to one look; the glow, the embers, the dust and the masks are made by
 script. The lettering is set in Big Shoulders Display and Big Shoulders Stencil (the stencil's small letters drawn as capitals and its
 spacing widened, as `BI Stencil Caps`), what is read in Saira (`BI Text`), figures in JetBrains Mono (`BI Mono`), and the headings of
-the theme "Military" in League Gothic (`Mil Gothic`). The scripts that made the pictures are not part of the mod, but for the
+the theme "Military" in League Gothic (`Mil Gothic`), of "Cold War" in Routed Gothic (`CW Engraved`) and of "Propaganda Poster" in League Spartan (`Poster Spartan`). The scripts that made the pictures are not part of the mod, but for the
 signs' in `tools/openhoi/ui/`. All of it is credited in `interface/credits.txt`.
 
 ## Rules that are the mod's choice
