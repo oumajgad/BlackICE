@@ -88,7 +88,7 @@ theme = {
 			event_kind = { font = stencil size = 18 spacing = 0.1 colour = @colour.on_spot }
 			small_figure = { size = 16 }  fine = { size = 14 }  tile = { size = 21 }  share = { size = 16 }  stock = { size = 18 }  readout = { size = 15 }  estimate = { size = 16 }  deck_count = { size = 16 }  clock = { size = 15 }  date = { size = 15 }
 		}
-		number = { room_beside = 0.8 menu_veil = 0.2 menu_blur = 0 menu_spacing = -0.6 menu_lean = 0 menu_dim = 0 opt_title = 64 code_line_R = 1.5 }
+		number = { room_beside = 0.74 menu_veil = 0.2 menu_blur = 0 menu_spacing = -0.6 menu_lean = 0 menu_dim = 0 opt_title = 64 code_line_R = 1.5 }
 		motion = { state = { approach = 24 } }
 		# Beside a page hangs its poster; on a screen wider than 1920 most of what it is wider by is the poster's.
 		size = { cut = 0 cut_key = 0 head = 36 page_head = 54 band_in = 8 bice_tab = 48 pv_suppression = 50 menu_bar = 156 menu_side = 290 event_photo_out = @size.event_pad event_title_in = 14 }
@@ -108,6 +108,7 @@ theme = {
 			thumb = "#2F5590" thumb_lit = "#C23619" row = "#DCCFAA" row_lit = "#FFF9E9" row_chosen = "#FFF9E9" hairline = "#0D193340" faint = "#0D193326" } }
 	}
 
+	ground = { name = result tokens = { colour = { lit = "#FFF9E9" } } }
 	# A gauge let into a red plate: what is reached is the bare paper.
 	ground = { name = gauge tokens = { colour = { accent = "#EBDFBE" lit = "#EBDFBE" iron_block = "#5A1A0C" } } }
 
@@ -286,6 +287,10 @@ theme = {
 	style = { name = "lobby_breath" parent = "lobby_breath" layers = { lamp = { kind = none } } }
 	style = { name = "lobby_key" parent = "lobby_key" shape = { cut = { lower_right = 0 } } text = { size = 24 spacing = 0 } layers = { under = { kind = none } foot = { kind = none } } hover = { lift = 0 } }
 
+	# ---- the end of the game: the ink, and the result a red block ------------------------------------------------------------------------------------
+	style = { name = "end_smoke" parent = "end_smoke" layers = { smoke = { kind = fill material = sheet_flat colour = @colour.ink } } }
+	style = { name = "end_result" parent = "end_result" ground = result pad = { 8 30 } layers = { block = { kind = fill colour = @colour.spot } strike = { kind = none } } }
+
 	# ---- the loading screen: its posters are printed beforehand into their files; the plate a red block ----------------------------------------------
 	style = { name = "load_grade" parent = "load_grade" layers = { grade = { kind = none } } }
 	style = { name = "load_embers" parent = "load_embers" layers = { embers = { kind = none } } }
@@ -324,7 +329,6 @@ theme = {
 	style = { name = "badge" parent = "badge" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } } }
 	style = { name = "member" parent = "member" layers = { foot = { kind = none } } }
 	style = { name = "marker" parent = "marker" layers = { ring = { kind = none } } }
-	style = { name = "end_result" parent = "end_result" layers = { strike = { kind = none } } }
 	style = { name = "end_column" parent = "end_column" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } top = { kind = none } } }
 	style = { name = "end_ring" parent = "end_ring" shape = { cut = { lower_right = 0 } } layers = { ring = { kind = none } } }
 	style = { name = "end_badge" parent = "end_badge" layers = { foot = { kind = none } } }
