@@ -79,6 +79,24 @@ loading_slideshow = {
 # Under the theme "Propaganda Poster" (interface/openhoi/ui/poster.ui): twelve posters made of twelve of those photographs, each one thing cut out and laid flat on a plain sky, in inks that are no
 # country's; printed beforehand into their files, so that nothing is done to them as they are shown.
 loading_slideshow = {
+	theme = poster_new
+	folder = "gfx/loadingscreens/openhoi_sheets"
+	hold = 4.04
+	fade = 0.30
+	order = shuffled
+	carry_on = yes
+	groups = {
+		britain = { ship tank bombers convoy }
+		canada = { lookout }
+		france = { poilu }
+		germany = { pilot }
+		italy = { soldier }
+		soviet_union = { factory }
+		usa = { harvest }
+	}
+}
+
+loading_slideshow = {
 	theme = poster
 	folder = "gfx/loadingscreens/openhoi_poster"
 	# One poster pasted over the last, quickly: two at once are neither.
@@ -291,6 +309,25 @@ main_menu = {
 	# push, no lift, and no lightning but the entrance's, which lights the lamp.
 	scene = {
 		theme = poster
+		darken = 0
+		grain = 0
+		vignette = 0
+		push = 1
+		push_time = 60
+		rise = 0
+
+		layer = { texture = "gfx/openhoi/poster/ground.png" }
+
+		lightning = {
+			every = { 3000 3600 }
+			flashes = { 1 1 }
+			flash = 0.3
+			gap = 0
+			afterglow = 0.3
+		}
+	}
+	scene = {
+		theme = poster_new
 		darken = 0
 		grain = 0
 		vignette = 0
