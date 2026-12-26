@@ -658,8 +658,8 @@ float3 OpenhoiDusk = float3( 1.0, 1.0, 1.0 );
 float OpenhoiDuskGrey = 0.0;
 float OpenhoiLampKnee = 0.0;
 // A situation board (nought: none): every country's edge an engraved line with light in it, which runs a little way into the land; the
-// provinces' borders thin lines, and the globe's degrees ruled over it. How strong; the light's own colour, and how much of the country's is in it;
-// how far it runs in, in screen pixels; how plain the provinces' lines and the graticule are, and its degrees.
+// provinces' borders thin lines. How strong; the light's own colour, and how much of the country's is in it;
+// how far it runs in, in screen pixels; how plain the provinces' lines are.
 float OpenhoiBoard = 0.0;
 float3 OpenhoiBoardLight = float3( 0.79, 0.95, 0.86 );
 float OpenhoiBoardOwn = 0.6;
@@ -667,8 +667,6 @@ float OpenhoiBoardReach = 10.0;
 float OpenhoiBoardCut = 0.24;	// how wide the line itself is near the ground, in map pixels
 float OpenhoiBoardProvinces = 0.10;
 float OpenhoiBoardFront = 0.0;	// a front as a drawn line with light in it, in place of the glow along it: how strong
-float OpenhoiBoardGrid = 0.06;
-float OpenhoiBoardDegrees = 10.0;
 // And the terrain's own view as a photograph taken from very high up (nought: none): how far it is toned to one colour, that colour in its darks and its lights,
 // and how much of the light it keeps.
 float OpenhoiBoardPhoto = 0.0;
@@ -1190,16 +1188,13 @@ float3 OpenhoiLampOn( float3 colour, float2 world, float2 province )
 	return colour;
 }
 
-float3 OpenhoiBoardOn( float3 colour, float3 country, float2 world, float edge, float province, float px )
+float3 OpenhoiBoardOn( float3 colour, float3 country, float edge, float province, float px )
 {
 	if ( OpenhoiBoard > 0.0 )
 	{
 		float3 light = lerp( OpenhoiBoardLight, country / max( max( country.r, max( country.g, country.b ) ), 0.05 ), OpenhoiBoardOwn );
 		// a country whose own colour is dark has the dimmer line: neighbours of one hue are told apart by it
 		light *= 0.62 + 0.38 * saturate( max( country.r, max( country.g, country.b ) ) * 1.25 );
-		float2 degrees = ( float2( world.x / MapWidth, world.y / MapHeight ) - OpenhoiGlobe.xy ) / OpenhoiGlobe.zw / OpenhoiBoardDegrees;
-		float2 ruled = abs( frac( degrees + 0.5 ) - 0.5 ) / max( fwidth( degrees ), 0.00001 );
-		colour += OpenhoiBoardLight * ( 1.0 - smoothstep( 0.3, 1.2, min( ruled.x, ruled.y ) ) ) * OpenhoiBoardGrid;
 		float hp = max( 0.5 * px, 0.12 );
 		float thin = ( 1.0 - smoothstep( hp - 0.5 * px, hp + 0.5 * px, province ) ) * ( 1.0 - smoothstep( 0.45, 0.9, px ) );
 		colour += light * thin * OpenhoiBoardProvinces;
@@ -1211,27 +1206,27 @@ float3 OpenhoiBoardOn( float3 colour, float3 country, float2 world, float edge, 
 	return colour;
 }
 
-float3 OpenhoiPhotoOn( float3 colour, float2 world, float4 field, float px )
+float3 OpenhoiPhotoOn( float3 colour, float4 field, float px )
 {
 	if ( OpenhoiBoardPhoto > 0.0 )
 	{
 		float l = saturate( dot( colour, GREYIFY ) * OpenhoiBoardPhotoGain );
 		l = l * ( 0.60 + 0.40 * l );
 		colour = lerp( colour * OpenhoiBoardPhotoGain, lerp( OpenhoiBoardPhotoDark, OpenhoiBoardPhotoLight, l ), OpenhoiBoardPhoto );
-		colour = OpenhoiBoardOn( colour, OpenhoiBoardLight, world, max( field.w, 0.0 ), 48.0, px );
+		colour = OpenhoiBoardOn( colour, OpenhoiBoardLight, max( field.w, 0.0 ), 48.0, px );
 	}
 	return colour;
 }
 
 // Every other map mode on a situation board: what it says it says in colours, which stay; the grey land about them goes into the board's dark.
-float3 OpenhoiPlainOn( float3 colour, float2 world, float4 field, float px )
+float3 OpenhoiPlainOn( float3 colour, float4 field, float px )
 {
 	if ( OpenhoiBoard > 0.0 )
 	{
 		float said = saturate( ( max( colour.r, max( colour.g, colour.b ) ) - min( colour.r, min( colour.g, colour.b ) ) ) * 5.0 - 0.15 );
 		float l = saturate( dot( colour, GREYIFY ) );
 		colour = lerp( lerp( OpenhoiBoardPhotoDark, OpenhoiBoardPhotoLight, l * ( 0.25 + 0.40 * l ) ), colour * 0.86, said );
-		colour = OpenhoiBoardOn( colour, OpenhoiBoardLight, world, max( field.w, 0.0 ), 48.0, px );
+		colour = OpenhoiBoardOn( colour, OpenhoiBoardLight, max( field.w, 0.0 ), 48.0, px );
 	}
 	return colour;
 }
@@ -1312,12 +1307,12 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiLampOn( Color.rgb, World, vProvinceUV );
-	Color.rgb = OpenhoiBoardOn( Color.rgb, Mixed.rgb, World, Edge, Field.y, Px );
+	Color.rgb = OpenhoiBoardOn( Color.rgb, Mixed.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiFog( Color.rgb, World, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.rgb = OpenhoiFront( Color.rgb, World, Edge, Px );
-	float3 Plain = OpenhoiNight( OpenhoiGlow( OpenhoiPlainOn( Own.rgb, World, Field, Px ), World, Field, Px ), World );
+	float3 Plain = OpenhoiNight( OpenhoiGlow( OpenhoiPlainOn( Own.rgb, Field, Px ), World, Field, Px ), World );
 	Color.rgb = lerp( Plain, Color.rgb, OpenhoiPolitical );
 	Color.a = lerp( Own.a, lerp( TerrainColor.a, 0.3, 0.3 ), OpenhoiPolitical );
 #endif
@@ -1417,7 +1412,7 @@ float4 PixelShader_Map2_0( VS_MAP_OUTPUT v ) : COLOR
 	float2 GlowWorld = v.vTexCoord0.xy;
 	float4 GlowField = OpenhoiBorders( GlowWorld );
 	float GlowPx = 0.5 * ( fwidth( GlowWorld.x ) + fwidth( GlowWorld.y ) );
-	OutColor.rgb = OpenhoiPhotoOn( OutColor.rgb, GlowWorld, GlowField, GlowPx );
+	OutColor.rgb = OpenhoiPhotoOn( OutColor.rgb, GlowField, GlowPx );
 	OutColor.rgb = OpenhoiGlow( OutColor.rgb, GlowWorld, GlowField, GlowPx );
 	OutColor.rgb = OpenhoiNight( OutColor.rgb, GlowWorld );
 #endif
@@ -1532,12 +1527,12 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color.rgb *= OpenhoiShade( World );
 	Color.rgb = OpenhoiLines( Color.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiLampOn( Color.rgb, World, borderoffset );
-	Color.rgb = OpenhoiBoardOn( Color.rgb, Mixed.rgb, World, Edge, Field.y, Px );
+	Color.rgb = OpenhoiBoardOn( Color.rgb, Mixed.rgb, Edge, Field.y, Px );
 	Color.rgb = OpenhoiFog( Color.rgb, World, Px );
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.rgb = OpenhoiFront( Color.rgb, World, Edge, Px );
-	float3 Plain = OpenhoiNight( OpenhoiGlow( OpenhoiPlainOn( Own.rgb, World, Field, Px ), World, Field, Px ), World );
+	float3 Plain = OpenhoiNight( OpenhoiGlow( OpenhoiPlainOn( Own.rgb, Field, Px ), World, Field, Px ), World );
 	Color.rgb = lerp( Plain, Color.rgb, OpenhoiPolitical );
 	Color.a = lerp( Own.a, lerp( y1.a, 0.3, 0.3 ), OpenhoiPolitical );
 #endif
@@ -1723,7 +1718,7 @@ float4 PixelShader_Beach( VS_OUTPUT_BEACH v ) : COLOR
 #ifdef OPENHOI3_MAP_COLOURS
 	if ( OpenhoiBoardPhoto > 0.0 )
 	{
-		OutColor.rgb = OpenhoiPhotoOn( OutColor.rgb, v.vTexCoordBase, OpenhoiBorders( v.vTexCoordBase ), 0.5 * ( fwidth( v.vTexCoordBase.x ) + fwidth( v.vTexCoordBase.y ) ) );
+		OutColor.rgb = OpenhoiPhotoOn( OutColor.rgb, OpenhoiBorders( v.vTexCoordBase ), 0.5 * ( fwidth( v.vTexCoordBase.x ) + fwidth( v.vTexCoordBase.y ) ) );
 	}
 #endif
 
