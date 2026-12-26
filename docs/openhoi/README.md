@@ -233,7 +233,7 @@ one of whose types held what its file says (`reversing/findings/FINDINGS-unknown
 engineering repository). BiceValidator knows the keys where its `validator.json` has `"openhoi": true`.
 
 **Left alone on purpose**: `kamikaze_brigade`, `flying_bomb`, `flying_rocket` and `air_commando_brigade`; the six USAAF
-groups and wings, `flying_dutchman`, `santa_clausewitz` and `training_target_fighter`; `escort_carrier` and
+groups and wings, `flying_dutchman` and `santa_clausewitz`; `escort_carrier` and
 `seaplane_tender`, which carry no aircraft and would be taken for fleet carriers. Of the land: the support brigades -
 artillery, anti-tank, anti-air, engineers, recon, tank destroyers, assault guns, railway artillery - which Their
 Finest Hour's AI takes for "something else" in its own files too; `commando_brigade`, `ss_commando_brigade` and
