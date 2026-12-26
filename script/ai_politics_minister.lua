@@ -38,15 +38,15 @@ local _BASIC_TRAINING_ = 28
 local _ADVANCED_TRAINING_ = 29
 local _SPECIALIST_TRAINING_ = 30
 
-local volunteer_recruitment = 31
-local standard_conscription = 32
-local extended_conscription = 33
-local massive_conscription = 34
-local emergency_conscription = 35
-
 -- the air and naval training laws, the land law's four in the same order
-local _MINIMAL_TRAINING_AIR_ = 36
-local _MINIMAL_TRAINING_NAVAL_ = 40
+local _MINIMAL_TRAINING_AIR_ = 31
+local _MINIMAL_TRAINING_NAVAL_ = 35
+
+local volunteer_recruitment = 39
+local standard_conscription = 40
+local extended_conscription = 41
+local massive_conscription = 42
+local emergency_conscription = 43
 
 local _HEAD_OF_STATE_ = 1
 local _HEAD_OF_GOVERNMENT_ = 2
