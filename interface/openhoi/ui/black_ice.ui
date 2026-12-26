@@ -1,0 +1,685 @@
+# Black ICE's look for OpenHOI3's interface language (OpenHOI3's docs/mechanics/uilanguage.md): its tokens, read by every
+# window declared under interface/openhoi/ui/. The original never opens this folder.
+
+theme = {
+	name = "black_ice"
+	title = "OPENHOI_THEME_BLACK_ICE"
+	default = yes
+	dates = day_first     # every date as the top bar writes it: 15 February 1936
+	tokens = {
+		colour = {
+			accent = "#B81712"  lit = "#ED291F"
+			rest = "#CCCFD6"     white = "#F2EDE3"   dim = "#75787F"   off = "#4D4D54"
+			caption = "#A6AAB3"     # small words over a figure or a list: read at a glance, and quieter than what they name
+			good = "#85C775"     bad = "#F55C47"     warn = "#EDBD61"  bar_ready = @colour.warn
+			card = "#151619"   key = "#2C2D32"   key_lit = "#3D1713"   key_hover = "#3A2722"   key_off = "#191A1D"
+			panel = "#101012F7"  well = "#0505069E"  slot = "#030304F2"
+			away = "#9ECCF2"
+			# The factions, by their symbol's frame: the Comintern, the Axis, the Allies; any other.
+			faction_1 = "#C7291A"  faction_2 = "#B89961"  faction_3 = "#618AC7"  faction_other = "#8A8F99"
+			event = "#0D0E0FFC"  event_under = "#0F1011FC"  event_fog = "#0F0F11"  text_well = "#030304BF"  event_fade = @colour.slot  option = "#161619FA"
+			unseen = "#565659"     # what a colour too dark for a well is lightened towards
+			attacker = "#ED6B29"  defender = "#70B361"     # a battle's two sides
+			battle_good = "#75CC66"  battle_even = "#F2B842"  battle_bad = "#F23321"     # how a battle on the map goes for the player
+			tile = "#121214EB"     # a card on a page's well
+			# A row of a list, a card of its own: brighter than the black it lies on; pointed at, chosen, off.
+			row = "#212226"  row_lit = "#38231EFC"  row_chosen = "#4A1712"  row_off = "#131418"
+			# A unit's kind, by the frame its pictures have: a division, a corps, an army, an army group, a theatre, a fleet, an air unit.
+			kind_1 = "#99A85C"  kind_2 = "#859EB8"  kind_3 = "#E0A342"  kind_4 = "#ED7833"  kind_5 = "#A875DB"  kind_6 = "#548CE6"  kind_7 = "#52C7DB"
+			# A brigade's combined arms group, by its number: the headquarters, the battle groups, infantry, armour, mobile troops, special
+			# forces, the artilleries, tank and mixed support, reconnaissance, assault, anti-air, transports, the rest.
+			arms_1 = "#2C545B"  arms_2 = "#2C545B"  arms_3 = "#2C545B"  arms_4 = "#424957"  arms_5 = "#58402F"  arms_6 = "#59295E"  arms_7 = "#613E24"  arms_8 = "#60181D"  arms_9 = "#592E33"  arms_10 = "#520301"  arms_11 = "#424957"  arms_12 = "#123F0A"  arms_13 = "#863809"  arms_14 = "#70674C"  arms_15 = "#475036"  arms_16 = "#0C2F7F"  arms_17 = "#795C0E"  arms_18 = "#AD8B00"  arms_19 = "#564A42"
+			# The slices of a pie of the statistics, in turn.
+			slice_1 = "#BD291F"  slice_2 = "#8F9EAD"  slice_3 = "#DB9E42"  slice_4 = "#6B8A52"  slice_5 = "#52709E"  slice_6 = "#D6CCB2"  slice_7 = "#944C2E"  slice_8 = "#3D8585"  slice_9 = "#855C8F"  slice_10 = "#F06B4C"  slice_11 = "#61616B"  slice_12 = "#B2B25C"  slice_13 = "#334C6B"  slice_14 = "#A87A6B"  slice_15 = "#4C9E6B"  slice_16 = "#802E33"
+			page = "#101012"       # a whole page: nothing under it shows through
+			# The screens' tabs, each its own hue: olive, copper, rose, steel, violet, sand; a speed set while the clock stands.
+			tab_1 = "#8F9E57"  tab_2 = "#C7804D"  tab_3 = "#B36B75"  tab_4 = "#6B8FC7"  tab_5 = "#9980CC"  tab_6 = "#C7B870"  tab_bice = "#9ECCF2"
+			pip_set = "#7A2921"  amber = "#F2AD4D"
+			shade = "#00000080"  hairline = "#FFFFFF14"  faint = "#FFFFFF0D"
+			# The original's colour escapes in a text drawn with codes = theme; any other letter the words' own colour.
+			code_R = @colour.bad   code_G = @colour.good   code_Y = @colour.warn   code_O = @colour.warn
+			# Light laid on iron: along a line's top, round a tile, under a row. All of one colour, so that a theme changes it once.
+			gleam = "#FFFFFF"  gleam_off = "alpha(@colour.gleam, 0)"  gleam_band = "alpha(@colour.gleam, 0.0196)"  gleam_line = "alpha(@colour.gleam, 0.0392)"
+			gleam_top = "alpha(@colour.gleam, 0.0588)"  gleam_edge = "alpha(@colour.gleam, 0.102)"  gleam_ring = "alpha(@colour.gleam, 0.1216)"  gleam_lit = "alpha(@colour.gleam, 0.1412)"
+			gleam_clear = "alpha(@colour.gleam, 0.1686)"  gleam_strong = "alpha(@colour.gleam, 0.2)"  gleam_bright = "alpha(@colour.gleam, 0.251)"
+			gleam_mount = "alpha(@colour.gleam, 0.302)"  gleam_tick = "alpha(@colour.gleam, 0.349)"  gleam_frame = "alpha(@colour.gleam, 0.3804)"  gleam_full = "alpha(@colour.gleam, 0.4)"
+			gleam_half = "alpha(@colour.gleam, 0.502)"  gleam_flag = "alpha(@colour.gleam, 0.6)"
+			# Shadow: what a thing throws, and the dark of a groove, a well's lip, a photograph's mount.
+			night = "#000000"  clear = "#00000000"  shade_head = "alpha(@colour.night, 0.3216)"  shade_key = "alpha(@colour.night, 0.349)"
+			shade_drop = "alpha(@colour.night, 0.4)"  shade_card = "alpha(@colour.night, 0.451)"  shade_lip = "alpha(@colour.night, 0.549)"
+			shade_groove = "alpha(@colour.night, 0.6)"  shade_bar = "alpha(@colour.night, 0.6196)"  shade_page = "alpha(@colour.night, 0.651)"  shade_deep = "alpha(@colour.night, 0.702)"
+			shade_lifted = "alpha(@colour.night, 0.7216)"  shade_meter = "alpha(@colour.night, 0.749)"  shade_mount = "alpha(@colour.night, 0.8)"  shade_frame = "alpha(@colour.night, 0.851)"
+			shade_photo = "alpha(@colour.night, 0.902)"
+			# The accent's warmth on what is pointed at or chosen: a row, a head, a tab. A theme of another accent changes these with it.
+			warm = "#29120F"  warm_head = "alpha(@colour.warm, 0.502)"
+			warm_line = "alpha(@colour.warm, 0.549)"  warm_sort = "alpha(@colour.warm, 0.6)"  warm_tab = "#26140F8C"
+			key_lit_hover = "#5A201A"  switch_on = "#330D0AF2"  iron_lit = "#211714FA"  lobby_lit = "#1A1211FA"  option_lit = "#291816FA"
+			deck_lit = "#291816F2"  recess_lit = "#0D0909F2"
+			# The key that gives an order, red iron: at rest, pointed at, pressed home; the light along its top; the fire under it.
+			order = "#700D0AFA"  order_lit = "#AD1710"  order_given = "#D12015"  order_top = "#FF8C734D"  order_top_lit = "#FF8C73B3"  fire = "#FF5C1F"  order_flash = "#FF9E8552"
+			order_shut = "#FF8C6B"  option_ticked = "#99130EFA"
+			# Grounds more than one window has: recesses, plates, keys and rows of iron.
+			recess = "#030304E6"  groove_deep = "#020203F2"  loading_well = "#030304EB"  hud_well = "#040405C7"  strip = "#0D0D0FF5"  slab = "#101012ED"  key_dead = "#121214F2"
+			handle = "#121214F7"  key_iron = "#131416F7"  hud_tile = "#161618F7"  hud_key = "#1A1A1DF7"  iron_block = "#292A2E"  leader_tag = "#0D0505D9"
+			# Signs and what is moved by hand.
+			sign_mark = "#D12E21"  thumb = "#7F7F8AD9"  thumb_lit = "#CCCCD6F2"  quiet = "#80808A"
+			# Grounds and colours of one window or part alone, by the name of its style.
+			side_tally = "#111113F5"  side_tally_own = "#1E1E22FA"  attacker_plate = "#2F1508F2"  defender_plate = "#162413F2"  width_ring = "#08080AF7"
+			combat_theirs = "#CA5B22"  combat_ours = "#497440"  bice_sign = "#E0E0E6"  bice_sign_open = @colour.white  bice_mark_open = @colour.lit  tooltip_line = "#404047FF"  focus_tile = "#131416F2"  focus_tile_on_lit = "#33191AFA"
+			key_order = "#6B0F0BFA"  key_order_lit = "#9E170FFC"
+			current_choice = "#2B110F99"  desk_well = "#0303048C"  end_column = "#0D0E10F5"
+			end_winner = "#150C0CF7"  end_sign = "#030304D9"  event_strip_lit = "#1A1514FC"  photo_foot = "#0D0D0FBF"
+			hud_well_lit = "#0F0908D9"  flag_recess = "#030303E6"  stock_light = "#FFF7E68C"  clock_key = "#1A1A1D"  clock_key_lit = "#291A17"  alert_lit = "#2B1C12FA"
+			offer_dark = "#1A0F0EFF"  offer_light = "#FFF2E0FF"  map_mode_on = "#330F0DCC"  pips_spent = "#FF8C66"  spies_made = "#9E9EA8E6"
+			loading_grade = "#030408"  loading_foot = "#333030CC"  loading_hot = "#FFDBBF"  lobby_head = "#040405CC"  lobby_well = "#050506E6"  lobby_tab_lit = "#1F1C1CFA"
+			lobby_tab_open = "#050506F2"  lobby_play = "#170F0EFC"  lobby_play_lit = "#29120FFD"  lobby_play_off = "#0F1012FA"
+			lobby_play_set = "#3D1410"  lobby_word_off = "#060608F7"  lobby_major = "#111113F7"  lobby_major_well = "#030303F2"  lobby_major_lit = "#1F1716FA"
+			lobby_major_chosen = "#1C1210FA"  staff = "#333030"  staff_top = "#806B4D"  lobby_shade = "#00000380"  lightning = "#C7D6FF"  menu_iron = "#101012"
+			menu_inset = "#090A0B"  menu_corner = "#D9241A"  menu_edge = "#0B0C0E"  menu_lip = "#BF1A12"  continue_words = "#DBDEE6"  marker_plate = "#131417F0"  marker_edge = "#5C5E69"
+			ally_marker = "#4A515CF5"  ally_marker_edge = "#98A1AF"  ally_marker_words = "#D3D8E0"  ally_marker_sign = "#A4ABB8"  ally_attacker = "#B08468"  ally_defender = "#7F9C86"     # the marker of an ally's battle: flat steel
+			marker_none = "#333338"  marker_words = "#C7CCD6"  mp_well = "#020203D1"
+			oob_row_off = "#0B0B0DD9"  apply_foot = "#FF80664D"
+			menu_apply_lit = "#A8160F"  apply_foot_lit = "#FF8066B3"  menu_apply_off = "#131316F7"  mission_row = @colour.row  mission_row_lit = @colour.row_lit  mission_row_off = @colour.row_off
+			switch_row_lit = "#1C1512CC"  moon = "#B8C7E6"  chip = "#1B1C1F"  lock = "#8C8C99"  slider_thumb_lit = "#42332E"  cancel_lit = "#F2544C"
+			row_words_lit = "#FFEBE0"  occupier_lit = "#FF8078"
+			level_built = "#75CC5C"  level_building = "#F29938"  level_damaged = "#8C8F99"  under_strip = "#130B0BF7"  wind = "#99B8D9E6"
+			tech_card = "#1C1D20FA"
+			tech_card_done = "#0F1511F7"  tech_card_locked = "#08080AF2"  tech_card_locked_mark = "#4D4D57"  tree_line = "#5C5C66"  tech_known_words = "#C7D6C7"
+			tech_done_bar = "#BEC2C999"  oob_tab_lit = "#261714FA"
+			# Technology: the panel under its branches, a sign's plate, a group of the tree; what a card's colour says; the branches' hues.
+			tech_ground = "#0B0B0D"  tech_well = @colour.slot  tech_plate = "#2A2B30"  tech_group = "#111215"  tech_open = @colour.warn  tech_queue = "#6FAEE8"  tech_done = @colour.good
+			branch_nation = "#D9C08A"  branch_land = "#A3B565"  branch_air = "#8FC3EA"  branch_naval = "#5F8FD6"  branch_doctrines = "#A98BDB"  branch_command = "#D98B52"
+			# The colours of the shaders of interface/openhoi/ui/shaders/, given them where their materials are declared.
+			triangle_ground = "#08080BD9"  smoke_glow = "#8C140D"  smoke = "#80808C"  ember = "#FF802E"  ember_dying = "#991A0D"  running_light = "#FF804D"  searchlight = "#CCD6F7"
+			lamp = "#F21F12"  lamp_line = "#DB261A"  gear_lit = "#D93326"  menu_sign = "#B3B5BD"  veil_warm = "#521F0D"
+		}
+		size = { cut = 18 cut_key = 5 key_w = 190 key_h = 48 card_pad = 34 under_tabs = 104
+			# A country screen's page: how far it runs past the screen's edge, what it leaves the minimap, its margin and gaps.
+			line = 1     # a hairline: a whole pixel in a small window too
+			band_in = 0     # how far a head's words stand in from its own ends: nothing here, where a head has no band under it
+			pv_head_in = 0     # the same over the buildings of a province
+			end_high = 716     # the factions' columns of the end screen, at the most
+			close = 32     # a window's X (a page's is 34)
+			row_gap = 4 row_pad = 10     # between two rows of a list, and inside one at its sides
+			rail_width = 6 rail_gap = 5     # a list's scroll bar and the room before it, everywhere where its `rail` says no other; there only while it scrolls
+			# (`number.room_beside`: a share of what a screen is wider by than 1920 that a page leaves too, for a theme with a picture there: here nothing)
+			edge = 16 right_room = 390 margin = 18 gap = 14 head = 34 chip = 28 chip_pad = 6 tile = 64 page_top = 97 page_head = 44 page_in = 12
+			origo_x = 196 origo_y = 142 marker = 32
+			# A column of rows is no wider than `col_most`, one at a page's side than `col_side_most`: on a wide screen the room left over stands
+			# between the columns (`justify = between`).
+			col_most = 760 col_side_most = 470 col_dossier_most = 620
+			col_nations = 396 col_nation = 520 alignment = 474 badge_room = 74 badge_w = 300 triangle_w = 400 triangle_h = 346 spine = 380 spine_flags = 96
+			nation_flag = 36 col_nation_threat = 62 flag_round = 26 row_nation = 32 row_decision = 38 row_action = 32 row_status = 28 row_goal = 34
+			flag_w = 126 flag_h = 84 influences = 60 dossier = 176
+			# An event's or a message's card, and how much of each card under it shows over the one before it.
+			event_w = 600 event_pad = 20 photo = 250 event_photo_w = 250 event_photo_out = 0 event_title_in = 0 event_head = 40 strip = 28 strip_in = 9 popup_w = 600 popup_flag_w = 69 popup_flag_h = 46
+			election_w = 1060 election_h = 820 election_side = 260 election_ring = 180 election_list = 690 row_votes = 25
+			# The options and the multiplayer menu: their slab's width, its margins, a tab, a row and what is set in it, the two keys' width.
+			opt_left = 136 opt_right = 118 opt_foot = 74 opt_gap = 24 opt_tabs = 52 opt_tab = 150 opt_apply = 220
+			# The game menu: its three slabs, their right margin, an entry, a saved game, a message's row, a column of switches.
+			gm_panel = 760 gm_save = 860 gm_right = 104 gm_entry = 66 gm_row = 41 gm_col = 74 gm_reset = 240
+			# The main menu's bar: how deep it is lying flat, an entry, a side section, the gap between two.
+			menu_bar = 200 menu_key = 344 menu_side = 236 menu_gap = 16
+			# BlackICE's own pages: a focus's tile, a figure's column, a puppet's name, the help's names and lines; the tutorial's card, its topics, its picture.
+			focus_tile = 62 bice_tab = 40 bice_key = 34 bice_icon = 42 bice_figure = 76 bice_sale = 176 bice_step = 30 bice_seller = 40 bice_puppet = 230 bice_tier = 78 help_line = 25 tut_w = 1360 tut_h = 860 tut_topics = 310 tut_photo = 330
+			# The top bar: its rail, the room of the nation's name, a stock's sign and figure, the gap between the stocks' groups, a tab.
+			rail = 60 nation_w = 222 stock_gap = 4 stock_sign = 22 stock_w = 58 ic_w = 156 stock_seam = 14 tab = 195 offers_left = 1376 offers_right = 60 offers_top = 61
+			# How far from the screen's right edge what stands beside the unit panel is kept: here past it, the screen being wide enough.
+			beside = -400
+			# Politics: its outer columns, the parts of a set height, a minister's card and portrait, the parties' ring and table, a choice's card.
+			pol_left = 400 government = 236 pol_focus = 214 pol_key = 176
+			card_minister = 136 photo_col = 80 row_law = 56 row_policy = 52 row_party = 32 ring = 210 ring_gap = 20 party_organisation = 120
+			warfare = 84 warfare_sign = 40 choice_w = 724 choice_foot = 86 pol_parties = 420 party_pop = 88 party_org = 104 int_threat = 52 int_covert = 56 int_spies = 44 int_prio = 64 row_estimate = 25
+			# Intelligence: the nations' columns, our own figures, the country watched, what is known of it.
+			target_flag = 36
+			own_flag_w = 60 own_flag_h = 40 free_spies = 74 own_gap = 10 priority = 40
+			lists_gap = 6 continent = 26 target_flag_w = 80 target_flag_h = 54 target_gap_y = 10 coup = 176
+			missions = 356 estimate_sign = 22 int_ring = 120 row_share = 24
+			state_tab = 32 row_seen = 48 row_foreign = 62 photo_foreign = 40
+			# Theatres: the lists' rows, the chosen one's head and orders, a front's card, BlackICE's Readiness.
+			row_theatre = 54 fronts_most = 860 front_build = 104 theatres_w = 350 theatre_row_flag = 42 theatre_head = 106 theatre_flag = 72 stance_sign = 30 goto = 38 orders = 332
+			card_front = 164 front_head = 30 front_photo = 94 stance_key = 218 stance_high = 34 odds = 86 front_needs = 42 row_force = 34 readiness = 272
+			# Technology: its right column, the skills' or the chosen technology's height, a leadership slider, a folder's sign, a line of the queue.
+			tech_right = 400 share_slider = 62 tech_sign = 34 share_value = 88 need_w = 108 skill = 34
+			queue_key = 21 sliders_key = 30
+			# Its two pages' tabs, a branch's key, its title, a category's card and plate; a tree's most width, a technology's card, what is between two and in a group.
+			tech_bar = 42 tech_tab = 46 tech_tab_sign = 46 tech_title = 62 tech_pad = 16 tech_tile = 206 tech_tile_gap = 18 tech_plate = 60 tech_plate_w = 116 tech_tree_most = 1340 tech_row = 64 tech_card_pad = 9 tech_gap = 6 tech_step = 22
+			tech_head = 38 tech_foot = 8 tech_band = 24 tech_gut = 28 tech_skill = 62 tech_need = 34 tech_modal = 1100 tech_modal_h = 760 tech_modal_photo = 300 tech_find = 300 tech_found = 560 row_research = 66
+			# Production: its outer columns, its parts of a set height, a stock's tile, an order's key, the queue's columns, its lists' rows.
+			prod_left = 400 prod_right = 400 ic_high = 72 ic_wide = 156 stock_tile = 46 stock_icon = 32 strat = 42 order_key = 70 order_small = 36 order_sign = 52 order_man = 0
+			prod_industry = 188 row_build = 50 build_counter = 38 build_date = 112 build_ic = 70 row_need = 50 row_convoy = 30 row_trade = 32 trade_col = 78
+			prod_share = 56 prod_value = 96 convoy_tile = 36 build_key = 24 row_figure = 26
+			# The build windows: their upper band, its columns, the table's name column and line.
+			build_band = 330 build_order = 380 build_arms = 306 build_arm = 28 build_templates = 270 build_photo = 250 build_name = 302 row_type = 30 row_design = 32 build_gap = 7 build_accept = 44
+			# BlackICE's automatons: their widths, the trades' height, a row and a box in it, the columns.
+			ai_shares_w = 860 ai_between_w = 560 ai_trades_w = 640 ai_row = 44 ai_box = 30 ai_gap = 8 ai_gap_across = 12 ai_key = 34 ai_key_w = 100
+			ai_order = 104 ai_amount = 74 ai_mode = 112 ai_extra = 226 ai_wide = 104 ai_limit = 150 ai_limit_box = 84
+			# The province view: its width and height, its picture, its right column, a building's line, key and level.
+			pv_w = 460 pv_suppression = 44 pv_level_h = 9 pv_h = 900 pv_photo_w = 262 pv_photo_h = 152 pv_side = 106 pv_figure = 32 row_level = 40 pv_key = 46 pv_level = 12
+			# The battle window: its width and height, a side's column, the band of the flags and the picture, a counter.
+			bt_w = 460 bt_row = 58 bt_flag_top = 20 bt_leader = 68 bt_h = 748 bt_col = 206 bt_pictures = 170 bt_flag_w = 108 bt_flag_h = 72 bt_photo_w = 204 bt_photo_h = 124 bt_tactic = 82 bt_counter = 44
+			# The unit panel: its width and the order of battle's tab; its head's picture, words, counter and men; its parts' heights; the
+			# rows, their counters and figures; the lists beside it; how far over the screen's foot what stands beside it ends, and it itself where it is
+			# pushed over the log.
+			un_w = 476 un_tab = 34 un_photo_w = 84 un_photo_h = 106 un_kind_top = 37 un_leader_top = 58 un_mark_w = 62 un_mark_h = 45 un_mark_top = 42 un_men_w = 100 un_men_top = 51
+			un_above = 31 un_gap = 7 un_place = 34 un_tile = 42 un_order = 36 un_bold_w = 112 un_stance = 44 un_stance_w = 230 un_choice = 34 un_key = 38 un_multi_key = 33 un_head = 44
+			un_brigade = 52 un_child = 50 un_count_w = 52 un_count_h = 40 un_men = 62 un_row = 54 un_list_w = 300 un_list_h = 560 un_reorg = 440 un_low = 24 un_by_log = 0
+			# The order of battle: a view's width, a row, how far each level stands in, its leader's picture and counter. A brigade's card: its width, its
+			# picture, a figure's row. The leaders' window: its width, its head, a row and what stands in it, its filter.
+			oo_w = 506 oo_row = 48 oo_pitch = 52 oo_indent = 16 oo_photo = 32 oo_count_w = 47 oo_count_h = 35 ca_w = 440 ca_photo_h = 146 ca_row = 30
+			ld_w = 700 ld_head = 104 ld_row = 70 ld_rank_w = 104 ld_skill_w = 80 ld_away = 160 ld_key = 40 ld_filter_w = 330 ld_edge = 24
+			# A unit's row where a division is lent or placed: how far a level stands in, its counter.
+			oob_indent = 16 oob_counter_w = 47 oob_counter_h = 35
+			# The orders windows: their width and heights, their head and foot, a mission's row and sign, the air's shapes and sliders, a date.
+			or_w = 470 or_rest = 292 or_air_w = 930 or_head = 62 or_foot = 44 or_hint = 22 or_switch = 30 or_cancel = 150 or_accept = 220 row_order = 48 or_sign = 36
+			or_step = 38 or_shape = 58 or_slide = 32 or_hours = 34 or_date_key = 22 or_date_well = 30 or_date_land_w = 300
+			# The statistics and the strategic warfare: a sheet's width and head, the index's column, a line of it, a table's row, a pie's legend; the enemies' column, a key, a chart's foot.
+			led_w = 1760 led_top = 108 swm_w = 1500 sheet_pad = 20 led_index = 250 led_page = 24 led_group = 26 led_step = 32 led_row = 30 led_row_gap = 3 led_cell = 9 row_slice = 26 swm_enemies = 350 swm_key = 40 swm_kind = 130 swm_period = 180 swm_most = 120 swm_foot = 24 row_enemy = 56
+			# The desk: a card's head and tabs; the plans' card, a plan, a tool, an option, an act, their words; the effects' sheet, a row of it; the go-to box.
+			desk_head = 50 desk_tabs = 46 plans_w = 400 plans_h = 430 row_plan = 48 plan_tool = 40 plan_option = 40 plan_act = 36 plan_prompt = 280
+			effects_w = 1000 effects_tab = 136 effects_search = 270 effect_tile = 84 effect_name = 230 effect_side = 124
+			goto_w = 400 goto_h = 520 goto_field = 42 goto_key = 42 row_place = 50
+			# The headquarters a unit may be put under: the card, its head, a row; the victory conditions: the sheet, a faction's tally, a condition.
+			hq_w = 450 aim_w = 800 aim_side = 84 row_aim = 41
+			# What a diplomatic action asks: its cards' widths, margin and gaps, the licence's figures and a war's goals beside them, a trade's
+			# line, a line to choose, a unit's; what the rest of a card takes of the screen's height beside its list.
+			# Unit deployment, its line; a short menu's line; the map's legend, a playback's bar; the chat, its players; the console; the
+			# restructure window and its right column.
+			dep_w = 350 row_deploy = 46 row_menu = 32 legend_w = 620 faction_legend_w = 460 replay_w = 536 chat_left = 484 chat_w = 470 chat_h = 400 chat_users = 150 con_w = 760 con_h = 620 res_w = 1060 res_h = 640 res_side = 270
+			req_w = 680 req_trade_w = 760 req_wide = 940 req_pad = 30 req_gap = 16 req_side = 330 req_goals = 340 req_trade = 38 row_pick = 38 row_lend = 52 req_rest = 420
+			# The end of the game: the country's shield, a member's flag, the points' line, the way out, between the columns.
+			end_shield = 84 end_member = 42 end_points = 62 end_exit = 54 end_gap = 38
+			# The lobby: its two slabs, how far they run past the screen's ends, their margins; its parts of a set height, a start, a save, a player, an
+			# option, a nation's flag and picture; its keys; a major nation's plate; the victory conditions' drawer.
+			# The front end's pages (the options, the multiplayer menu, the game menu) and the lobby, their lists as cards: a slab's upper margin; the
+			# options' slab, a row, the gap to the next, its side padding, what is stepped, a slider, its figure; the multiplayer menu's slab, its games, a
+			# key; the messages' slab; a save in the game menu; the card that asks. The lobby's option, what is stepped in it, a save, a start; its
+			# players - of a game between machines too -, its chat.
+			fe_top = 76 fe_slab = 1010 fe_row = 43 fe_gap = 4 fe_pad = 16 fe_step = 270 fe_slide = 250 fe_figure = 62 fe_mp_slab = 760 fe_mp_list = 150 fe_key = 46 fe_msg_slab = 1130 fe_save = 54 fe_card_w = 560
+			fe_opt = 33 fe_opt_step = 200 fe_save_row = 50 fe_start_row = 60 fe_players = 128 fe_players_many = 220 fe_comms = 292
+			lobby_left = 372 lobby_right = 430 lobby_over = 150 lobby_top = 26 lobby_foot = 30 lobby_gap = 11 lobby_head = 34 lobby_tab = 34
+			lobby_nation = 202 row_player = 32
+			nation_flag_w = 54 nation_flag_h = 38 nation_photo_w = 36 nation_photo_h = 48 lobby_key = 38 lobby_play = 90 major_w = 58 major_h = 68 majors_foot = 214 lobby_vc = 560 lobby_plate_h = 122 lobby_plate_w = 620 }
+		# origo: where the triangle's own point stands in it, half a marker taken off; origo_spread a file's pixel there, in units.
+		number = { room_beside = 0 menu_veil = 0.55 menu_blur = 14 menu_spacing = 3 menu_lean = 41 menu_dim = 0.28 tech_group_lead = 0 un_head_text = 18 un_head_small = 15 front_share = 56 event_alone = 6 event_letters = 44 aim_name = 20 least_text = 13 veil = 0.72 ld_name = 30 ld_skill = 24 ld_row_skill = 21 tech_title_text = 38 tech_folder_text = 32 tech_page_text = 22 tech_group_text = 18 menu_name = 44 menu_credits = 32 gm_entry = 34 origo_spread = 1 minister_effects = 5 head_spacing = 1.5 build_figure = 16 ic_figure = 42 stock_figure = 18 stock_change = 16 pv_figure = 19 order_title = 32 aim_figure = 24 desk_title = 24 order_accept = 24 opt_title = 72 opt_tab = 24 opt_apply = 26 help_cards = 4 help_focuses = 3 bice_figure = 17 swm_total = 17 bice_goods = 5 tut_title = 42 tut_leading = 48 end_country = 56 end_result = 28 end_side = 34 end_points = 48 lobby_title = 46 lobby_head = 28 lobby_start = 40 lobby_play = 66 lobby_nation = 50 }
+		font = {
+			stencil = { file = "gfx/fonts/bi_menu_foot.ttf" }
+			mono = { file = "gfx/fonts/bi_mono.ttf" }
+			side = { file = "gfx/fonts/bi_side_name.ttf" }
+			text = { file = "gfx/fonts/bi_fx.ttf" }               # Saira: sentences
+			strong = { file = "gfx/fonts/bi_fx_m.ttf" }           # its medium weight: a row's name, a label, a key
+			mono_small = { file = "gfx/fonts/bi_mono_s.ttf" }     # with small letters, which mono has not
+		}
+		text = {
+			# Headings alone are in stencil. What is read is in `text`, names and labels in `strong`, figures in `mono`.
+			title = { font = stencil size = 36 spacing = 1.5 case = upper colour = @colour.white }
+			head  = { font = stencil size = 22 spacing = 1.4 case = upper colour = @colour.white }
+			name  = { font = stencil size = 30 spacing = 1.2 case = upper colour = @colour.white }
+			body  = { font = text size = 18 leading = 25 colour = @colour.rest }
+			row   = { font = strong size = 18 colour = @colour.white }
+			away  = { font = text size = 15 colour = @colour.away }
+			figure = { font = mono size = 24 colour = @colour.white }
+			label = { font = strong size = 15 spacing = 0.5 case = upper colour = @colour.rest }
+			kicker = { font = strong size = 14 spacing = 0.6 case = upper colour = @colour.caption }
+			target_head = { font = strong size = 14 case = upper colour = @colour.caption }
+			page  = { font = stencil size = 40 spacing = 1.5 case = upper colour = @colour.white }
+			section = { font = stencil size = 20 spacing = 1.4 case = upper colour = @colour.white }
+			index = { font = mono size = 13 spacing = 1 colour = @colour.lit }
+			chip  = { font = strong size = 14 spacing = 0.3 case = upper colour = @colour.rest }
+			nation = { font = strong size = 17 colour = @colour.rest }
+			nation_title = { font = stencil size = 40 spacing = 1.2 case = upper colour = @colour.white }
+			small_figure = { font = mono size = 14 colour = @colour.rest }
+			fine = { font = mono_small size = 13 colour = @colour.rest }
+			tile  = { font = mono size = 20 colour = @colour.white }
+			act   = { font = strong size = 16 spacing = 0.6 case = upper colour = @colour.rest }
+			option = { font = strong size = 18 spacing = 0.8 case = upper colour = @colour.rest }
+			setting = { font = side size = 18 case = upper colour = @colour.rest }
+			badge = { font = stencil size = 19 spacing = 1.2 case = upper colour = @colour.white }
+			badge_down = { font = stencil size = 16 case = upper colour = @colour.white }
+			share = { font = mono size = 14 colour = @colour.white }
+			event_title = { font = stencil size = 30 spacing = 1.5 leading = 36 case = upper colour = @colour.white }
+			event_body = { font = text size = 18 leading = 26 colour = @colour.rest }
+			event_option = { font = strong size = 17 leading = 23 colour = @colour.rest }
+			event_kind = { font = strong size = 14 spacing = 1.2 case = upper colour = @colour.lit }
+			event_line = { font = strong size = 15 spacing = 0.8 case = upper colour = @colour.rest }
+			deck_count = { font = mono size = 14 colour = @colour.white }
+			post = { font = strong size = 14 spacing = 0.8 case = upper colour = @colour.warn }
+			small = { font = text size = 15 leading = 19 colour = @colour.rest }
+			strip_kind = { font = strong size = 13 spacing = 1.2 case = upper colour = "alpha(@colour.lit, 0.8)" }
+			strip_title = { font = strong size = 15 case = upper colour = @colour.rest }
+			stock = { font = mono size = 15 colour = @colour.white }
+			readout = { font = mono size = 13 colour = @colour.rest }
+			clock = { font = mono size = 13 case = upper colour = @colour.rest }
+			nation_name = { font = stencil size = 34 case = upper colour = @colour.white }
+			date  = { font = mono size = 13 case = upper colour = @colour.rest }
+			tab   = { font = stencil size = 22 case = upper colour = @colour.rest }
+			government = { font = strong size = 23 colour = @colour.white }
+			prose = { font = text size = 17 leading = 23 colour = @colour.rest }
+			minister = { font = strong size = 20 colour = @colour.white }
+			trait = { font = text size = 16 colour = @colour.warn }
+			warfare = { font = mono size = 22 colour = @colour.white }
+			estimate = { font = mono size = 14 colour = @colour.white }
+			free_spies = { font = mono size = 40 colour = @colour.white }
+			spies = { font = mono size = 30 colour = @colour.white }
+			law   = { font = strong size = 18 colour = @colour.white }
+			party = { font = text size = 15 leading = 18 colour = @colour.rest }
+			reading = { font = text size = 19 leading = 28 colour = @colour.rest }     # what is read at length: the help, the tutorial
+			effect = { font = text size = 15 leading = 20 colour = @colour.rest }
+			effect_small = { font = text size = 15 leading = 19 colour = @colour.rest }
+			key   = { font = strong size = 16 spacing = 0.8 case = upper colour = @colour.rest }
+		}
+		# How windows, cards and what is in them come and go, by how quick they are; `motion_pace` of `number` stretches or shortens every one.
+		motion = { state = { approach = 12 } pip = { approach = 9 } figure = { time = 0.28 ease = out_cubic }
+			come_flick = { time = 0.16 ease = out_cubic } come_quick = { time = 0.2 ease = out_cubic } come = { time = 0.24 ease = out_cubic } come_card = { time = 0.26 ease = out_cubic }
+			come_panel = { time = 0.28 ease = out_cubic } come_sheet = { time = 0.3 ease = out_cubic } come_slow = { time = 0.34 ease = out_cubic } come_beat = { time = 0.62 ease = out_cubic }
+			go_flick = { time = 0.13 ease = in_cubic } go_quick = { time = 0.16 ease = in_cubic } go = { time = 0.17 ease = in_cubic } go_panel = { time = 0.18 ease = in_cubic }
+			go_card = { time = 0.2 ease = in_cubic } go_sheet = { time = 0.24 ease = in_cubic } go_strike = { time = 1.1 ease = in_quad }
+			marker_view = { time = 0.24 ease = in_out_cubic } }     # a battle's marker on the map, between its small view and its large one
+		sound = { lift = "sound/openhoi/menu_lift.wav" }
+	}
+	# A threat, from none to one worth a war.
+	# A tally of what an effect needs, met or not yet.
+	# How likely an answer is, from nought, impossible, to five, very likely; and a figure that is good above nought and bad under it,
+	# or the other way round.
+	ramp = { name = answer at = { 0 @colour.bad } at = { 1 @colour.bad } at = { 3 @colour.warn } at = { 4 @colour.good } at = { 5 @colour.good } }
+	ramp = { name = signed at = { -0.001 @colour.bad } at = { 0 @colour.rest } at = { 0.001 @colour.good } }
+	ramp = { name = signed_bad at = { -0.001 @colour.good } at = { 0 @colour.rest } at = { 0.001 @colour.bad } }
+	ramp = { name = tally at = { 0 @colour.warn } at = { 0.98 @colour.warn } at = { 1 @colour.good } }
+	ramp = { name = threat_figure at = { 0 @colour.white } at = { 5 @colour.warn } at = { 60 @colour.bad } }
+	ramp = { name = threat at = { 0 @colour.caption } at = { 1 @colour.warn } at = { 60 @colour.bad } }
+}
+
+# A small window: the interface is shrunk to fit it down to this, and below it has less room instead.
+canvas = { least_scale = 0.75 }
+
+# The same look, denser: thinner rows, closer gaps, narrower columns.
+density = {
+	name = "compact"
+	title = "OPENHOI_DENSITY_COMPACT"
+	tokens = {
+		size = {
+			row_gap = 3 row_pad = 8 page_head = 36 page_in = 2 under_tabs = 138
+			margin = 12 gap = 8 head = 30 chip = 26 tile = 60 origo_x = 148 origo_y = 107.5 marker = 28
+			col_nations = 356 col_nation_threat = 52 chip_pad = 3 col_nation = 452 alignment = 384 badge_room = 72 badge_w = 270 triangle_w = 300 triangle_h = 260 spine = 326 spine_flags = 78
+			nation_flag = 32 flag_round = 22 row_nation = 28 row_decision = 34 row_action = 28 row_status = 26 row_goal = 30
+			flag_w = 102 flag_h = 68 influences = 55 dossier = 236
+			event_w = 580 event_pad = 14 photo = 160 event_photo_w = 190 event_head = 34 strip = 26 popup_w = 520 popup_flag_w = 54 popup_flag_h = 36
+			nation_w = 190 stock_sign = 20 stock_gap = 2 stock_w = 52 ic_w = 132 stock_seam = 8 tab = 164 offers_left = 1190
+			election_w = 940 election_h = 740 election_side = 220 election_ring = 140 election_list = 640 row_votes = 22
+			pol_left = 284 government = 204 pol_focus = 200 pol_key = 146
+			card_minister = 118 photo_col = 66 row_law = 48 row_policy = 46 row_party = 28 ring = 148 ring_gap = 12 party_organisation = 92
+			warfare = 78 warfare_sign = 24 choice_w = 724 choice_foot = 60 pol_parties = 380 party_pop = 52 party_org = 52 int_threat = 50 int_covert = 54 int_spies = 42 int_prio = 62 row_estimate = 22
+			target_flag = 27
+			own_flag_w = 39 own_flag_h = 26 free_spies = 38 own_gap = 4 priority = 30
+			lists_gap = 3 continent = 18 target_flag_w = 54 target_flag_h = 36 target_gap_y = 6 coup = 120
+			missions = 270 estimate_sign = 16 int_ring = 104 row_share = 19
+			state_tab = 24 row_seen = 40 row_foreign = 58 photo_foreign = 30
+			row_theatre = 48 fronts_most = 640 front_build = 88 theatres_w = 290 theatre_row_flag = 36 theatre_head = 92 theatre_flag = 60 stance_sign = 24 goto = 34 orders = 196
+			card_front = 138 front_head = 28 front_photo = 92 stance_key = 196 stance_high = 32 odds = 78 front_needs = 36 row_force = 30 readiness = 230
+			tech_right = 326 share_slider = 54 tech_sign = 28 share_value = 78 need_w = 58 skill = 30
+			queue_key = 19 sliders_key = 26
+			tech_bar = 38 tech_tab = 42 tech_tab_sign = 60 tech_title = 44 tech_pad = 10 tech_tile = 188 tech_tile_gap = 12 tech_plate = 48 tech_plate_w = 92 tech_tree_most = 1240 tech_row = 58 tech_card_pad = 8 tech_gap = 5 tech_step = 18
+			tech_head = 31 tech_band = 16 tech_skill = 56 tech_need = 30 tech_modal = 940 tech_modal_h = 640 tech_modal_photo = 250 tech_find = 230 tech_found = 460 row_research = 60
+			prod_left = 360 prod_right = 380 ic_high = 44 ic_wide = 126 stock_tile = 46 stock_icon = 24 strat = 38 order_key = 38 order_small = 30 order_sign = 30
+			prod_industry = 124 row_build = 44 build_counter = 36 build_date = 108 build_ic = 69 row_need = 46 row_convoy = 28 row_trade = 30 trade_col = 72
+			prod_share = 60 prod_value = 84 convoy_tile = 32 build_key = 22 row_figure = 34
+			build_band = 296 build_order = 370 build_arms = 330 build_arm = 23 build_photo = 196 build_name = 270 row_type = 27 row_design = 28 build_gap = 5 build_accept = 38
+			ai_shares_w = 780 ai_between_w = 500 ai_trades_w = 580 ai_row = 40 ai_box = 28 ai_gap = 8 ai_gap_across = 10 ai_key = 32 ai_key_w = 96
+			ai_order = 100 ai_amount = 74 ai_mode = 108 ai_extra = 220 ai_wide = 100 ai_limit = 138 ai_limit_box = 80
+			pv_w = 400 pv_level_h = 8 pv_h = 800 pv_photo_w = 228 pv_photo_h = 136 pv_side = 116 pv_figure = 26 row_level = 37 pv_key = 34 pv_level = 14
+			bt_w = 400 bt_row = 56 bt_leader = 62 bt_flag_top = 4 bt_h = 600 bt_col = 184 bt_pictures = 58 bt_flag_w = 72 bt_flag_h = 44 bt_photo_w = 176 bt_photo_h = 107 bt_tactic = 70 bt_counter = 31
+			un_w = 456 un_tab = 30 un_photo_w = 68 un_photo_h = 88 un_kind_top = 30 un_leader_top = 48 un_mark_w = 50 un_mark_h = 32 un_mark_top = 34 un_men_w = 84 un_men_top = 38
+			un_above = 26 un_gap = 5 un_place = 32 un_tile = 40 un_order = 30 un_bold_w = 106 un_stance = 38 un_choice = 30 un_key = 34 un_multi_key = 30 un_head = 40
+			un_brigade = 46 un_child = 44 un_count_w = 46 un_count_h = 35 un_men = 58 un_row = 50 un_list_w = 290 un_list_h = 520 un_reorg = 390
+			oo_w = 476 oo_row = 42 oo_pitch = 45 oo_indent = 13 oo_photo = 28 oo_count_w = 42 oo_count_h = 31 ca_w = 400 ca_photo_h = 128 ca_row = 27
+			ld_w = 600 ld_head = 86 ld_row = 54 ld_rank_w = 52 ld_skill_w = 66 ld_away = 150 ld_key = 36 ld_filter_w = 310
+			oob_indent = 13 oob_counter_w = 42 oob_counter_h = 31
+			or_w = 390 or_rest = 244 or_air_w = 800 or_head = 52 or_foot = 36 or_hint = 20 or_switch = 26 or_cancel = 120 or_accept = 180 row_order = 32 or_sign = 24
+			or_step = 30 or_shape = 50 or_slide = 28 or_hours = 28 or_date_key = 20 or_date_well = 27 or_date_land_w = 260
+			led_w = 1640 led_top = 108 led_tab = 126 swm_w = 1360 sheet_pad = 14 led_step = 30 led_row = 25 led_row_gap = 2 led_cell = 7 row_slice = 22 swm_enemies = 336 swm_key = 32 swm_kind = 88 swm_period = 164 swm_most = 110 swm_foot = 20 row_enemy = 48
+			desk_head = 44 desk_tabs = 42 plans_w = 360 plans_h = 370 row_plan = 42 plan_tool = 36 plan_option = 34 plan_act = 32 plan_prompt = 250
+			effects_w = 860 effects_tab = 112 effects_search = 230 effect_tile = 62 effect_name = 196 effect_side = 108
+			goto_w = 360 goto_h = 440 goto_field = 36 goto_key = 36 row_place = 44
+			hq_w = 390 aim_w = 680 aim_side = 72 row_aim = 35
+			fe_top = 44 fe_slab = 1230 fe_row = 36 fe_gap = 4 fe_pad = 12 fe_step = 226 fe_slide = 196 fe_figure = 54 fe_mp_slab = 980 fe_mp_list = 224 fe_key = 38 fe_msg_slab = 1000 fe_save = 46 fe_card_w = 500
+			fe_opt = 29 fe_opt_step = 172 fe_save_row = 44 fe_start_row = 50 fe_players = 104 fe_players_many = 180 fe_comms = 232
+			lobby_left = 330 lobby_right = 376 lobby_top = 12 lobby_foot = 14 lobby_gap = 7 lobby_head = 28 lobby_tab = 28
+			lobby_nation = 168 row_player = 28
+			nation_flag_w = 46 nation_flag_h = 32 nation_photo_w = 30 nation_photo_h = 40 lobby_key = 34 lobby_play = 64 major_w = 50 major_h = 60 majors_foot = 120 lobby_vc = 480 lobby_plate_h = 104 lobby_plate_w = 440
+			dep_w = 310 row_deploy = 40 row_menu = 28 chat_left = 424 chat_w = 450 chat_h = 320 chat_users = 130 con_w = 660 con_h = 500 res_w = 900 res_h = 540 res_side = 262
+			req_w = 580 req_trade_w = 640 req_wide = 800 req_pad = 22 req_gap = 12 req_side = 290 req_goals = 290 req_trade = 34 row_pick = 34 row_lend = 48 req_rest = 380
+			end_shield = 56 end_member = 32 end_points = 46 end_exit = 44 end_gap = 18
+			opt_left = 90 opt_right = 66 opt_foot = 36 opt_gap = 14 opt_tabs = 20 opt_tab = 134 opt_apply = 180
+			gm_panel = 600 gm_save = 680 gm_right = 60 gm_entry = 52 gm_row = 34 gm_col = 66 gm_reset = 210
+			menu_bar = 160 menu_key = 260 menu_side = 180 menu_gap = 14
+			focus_tile = 54 bice_tab = 36 bice_key = 30 bice_icon = 36 bice_figure = 58 bice_sale = 156 bice_step = 28 bice_seller = 34 bice_tier = 68 help_line = 21 tut_w = 1160 tut_h = 800 tut_topics = 280 tut_photo = 210
+		}
+		number = { front_share = 46 event_alone = 3 event_letters = 44 aim_name = 17 ld_name = 25 ld_skill = 20 ld_row_skill = 18 tech_title_text = 27 tech_folder_text = 25 tech_page_text = 19 tech_group_text = 16 menu_name = 32 menu_credits = 24 gm_entry = 26 origo_spread = 0.75 minister_effects = 5 head_spacing = 0.3 build_figure = 15 ic_figure = 29 stock_figure = 16 stock_change = 15 pv_figure = 16 order_title = 24 aim_figure = 18 desk_title = 20 order_accept = 20 opt_title = 52 opt_tab = 21 opt_apply = 22 help_cards = 5 help_focuses = 3 bice_figure = 15 swm_total = 15 bice_goods = 5 tut_title = 34 tut_leading = 38 end_country = 38 end_result = 22 end_side = 25 end_points = 34 lobby_title = 38 lobby_head = 22 lobby_start = 30 lobby_play = 46 lobby_nation = 38 }
+		text = { page = { size = 32 } section = { size = 17 } nation = { size = 16 } nation_title = { size = 32 } row = { size = 16 }
+			body = { size = 17 leading = 23 } act = { size = 15 } key = { size = 15 } tile = { size = 17 } badge = { size = 16 } badge_down = { size = 11 } chip = { spacing = 0 } label = { size = 14 }
+			stock = { size = 13 } nation_name = { size = 28 } date = { size = 13 } tab = { size = 19 }
+			government = { size = 19 } prose = { size = 16 leading = 21 } minister = { size = 18 } trait = { size = 15 } law = { size = 17 } warfare = { size = 17 }
+			estimate = { size = 13 } free_spies = { size = 24 } spies = { size = 22 }
+			effect = { size = 14 leading = 18 } party = { size = 14 leading = 16 }
+			reading = { size = 18 leading = 25 } post = { spacing = 0 } event_title = { size = 24 leading = 28 } event_body = { size = 17 leading = 23 } event_option = { size = 16 leading = 21 } }
+	}
+}
+
+masks = {
+	"gfx/openhoi/signs/close.png" "gfx/openhoi/signs/search.png" "gfx/openhoi/signs/up.png" "gfx/openhoi/signs/down.png"
+	"gfx/openhoi/signs/sort_up.png" "gfx/openhoi/signs/sort_down.png" "gfx/openhoi/signs/box.png" "gfx/openhoi/signs/tick_box.png"
+	"gfx/openhoi/signs/arrow_left.png" "gfx/openhoi/signs/arrow_right.png" "gfx/openhoi/signs/chevron.png"
+	"gfx/openhoi/signs/bell.png" "gfx/openhoi/signs/about.png"
+	"gfx/openhoi/signs/cards_behind.png" "gfx/openhoi/signs/cards_front.png"
+	"gfx/openhoi/signs/card_out.png" "gfx/openhoi/signs/card_in.png"
+	"gfx/openhoi/signs/lock.png" "gfx/openhoi/signs/tick.png" "gfx/openhoi/signs/to_top.png" "gfx/openhoi/signs/to_bottom.png"
+	"gfx/openhoi/signs/one_up.png" "gfx/openhoi/signs/one_down.png"
+	"gfx/openhoi/signs/route.png" "gfx/openhoi/signs/retreat.png" "gfx/openhoi/signs/order_division.png" "gfx/openhoi/signs/order_air.png" "gfx/openhoi/signs/order_ship.png" "gfx/openhoi/signs/order_brigade.png"
+	"gfx/openhoi/signs/order_resistance.png" "gfx/openhoi/signs/order_transports.png" "gfx/openhoi/signs/order_escorts.png"
+	# the in-game interface's, by tools/openhoi/ui/make_hud_signs.py
+	"gfx/openhoi/signs/hud/more.png" "gfx/openhoi/signs/hud/less.png" "gfx/openhoi/signs/hud/cap.png" "gfx/openhoi/signs/hud/no_focus.png"
+	"gfx/openhoi/signs/hud/swords.png" "gfx/openhoi/signs/hud/ic_days.png" "gfx/openhoi/signs/hud/emblem.png"
+	"gfx/openhoi/signs/hud/focus_ground_forces.png" "gfx/openhoi/signs/hud/focus_air_force.png" "gfx/openhoi/signs/hud/focus_navy.png"
+	"gfx/openhoi/signs/hud/focus_economy.png" "gfx/openhoi/signs/hud/focus_science.png" "gfx/openhoi/signs/hud/focus_health_and_education.png"
+	"gfx/openhoi/signs/hud/focus_other.png"
+	"gfx/openhoi/signs/hud/air.png" "gfx/openhoi/signs/hud/aircombat.png" "gfx/openhoi/signs/hud/alerts.png"
+	"gfx/openhoi/signs/hud/bombthem.png" "gfx/openhoi/signs/hud/bombus.png" "gfx/openhoi/signs/hud/combat.png"
+	"gfx/openhoi/signs/hud/diplomacy.png" "gfx/openhoi/signs/hud/diplomatic.png" "gfx/openhoi/signs/hud/economy.png"
+	"gfx/openhoi/signs/hud/effects.png" "gfx/openhoi/signs/hud/espionage.png" "gfx/openhoi/signs/hud/event.png"
+	"gfx/openhoi/signs/hud/faster.png" "gfx/openhoi/signs/hud/fleet.png" "gfx/openhoi/signs/hud/goals.png"
+	"gfx/openhoi/signs/hud/goto.png" "gfx/openhoi/signs/hud/infra.png" "gfx/openhoi/signs/hud/ledger.png"
+	"gfx/openhoi/signs/hud/menu.png" "gfx/openhoi/signs/hud/naval.png" "gfx/openhoi/signs/hud/navalcombat.png"
+	"gfx/openhoi/signs/hud/open_left.png" "gfx/openhoi/signs/hud/open_up.png" "gfx/openhoi/signs/hud/others.png"
+	"gfx/openhoi/signs/hud/planlist.png" "gfx/openhoi/signs/hud/plans.png" "gfx/openhoi/signs/hud/political.png"
+	"gfx/openhoi/signs/hud/province.png" "gfx/openhoi/signs/hud/region.png" "gfx/openhoi/signs/hud/resources.png"
+	"gfx/openhoi/signs/hud/revolt.png" "gfx/openhoi/signs/hud/shut_down.png" "gfx/openhoi/signs/hud/shut_right.png"
+	"gfx/openhoi/signs/hud/slower.png" "gfx/openhoi/signs/hud/strike.png" "gfx/openhoi/signs/hud/supply.png"
+	"gfx/openhoi/signs/hud/swm.png" "gfx/openhoi/signs/hud/terrain.png" "gfx/openhoi/signs/hud/terrain2.png"
+	"gfx/openhoi/signs/hud/theatre.png" "gfx/openhoi/signs/hud/unit.png" "gfx/openhoi/signs/hud/victory_points.png"
+	"gfx/openhoi/signs/hud/weather.png" "gfx/openhoi/signs/hud/wiki.png" "gfx/openhoi/signs/hud/wing.png"
+	"gfx/openhoi/signs/hud/zoomin.png" "gfx/openhoi/signs/hud/zoomout.png"
+}
+
+# A key: iron, its lower right corner cut, a hairline of light along its top and a thin red line at its foot that lights
+# as the pointer comes; it lifts under the pointer and sinks as it is held.
+style = {
+	name = "key"
+	shape = { cut = { lower_right = @size.cut_key } }
+	pad = { 0 14 }
+	text = { as = @text.key align = centre fit = shrink least = 9 codes = strip }
+	layers = {
+		under = { kind = shadow offset = { 0 2 } blur = 2 colour = @colour.shade_key }
+		body  = { kind = fill colour = @colour.key }
+		top   = { kind = line side = top width = 1 colour = @colour.gleam_top }
+		foot  = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.18)" }
+	}
+	hover = { lift = 1.5 body = { colour = @colour.key_hover } top = { colour = @colour.gleam_edge } foot = { colour = "alpha(@colour.lit, 0.88)" } text = { colour = @colour.white } }
+	chosen = { body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } text = { colour = @colour.white } }
+	held = { lift = -1 }
+	disabled = { lift = 0 body = { colour = @colour.key_off } foot = { kind = none } text = { colour = @colour.off } }
+	transition = @motion.state
+}
+
+# The key that does what was asked: red already, white words.
+style = {
+	name = "key_lit"
+	parent = "key"
+	layers = {
+		body = { colour = @colour.key_lit }
+		foot = { colour = "alpha(@colour.lit, 0.9)" }
+	}
+	text = { colour = @colour.white }
+	hover = { body = { colour = @colour.key_lit_hover } foot = { colour = @colour.lit } }
+}
+
+# A window over a page or over the whole screen: a solid plate, its lower right corner cut, a red line along its top. What it lies
+# over is dimmed by its veil, `veil = { covers = host dark = @number.veil press = "<its cancel key>" }`.
+style = {
+	name = "dialog_card"
+	shape = { cut = { lower_right = @size.cut } }
+	layers = {
+		under = { kind = shadow offset = { 10 12 } blur = 18 colour = @colour.shade }
+		body  = { kind = fill colour = @colour.card }
+		edge  = { kind = line side = all width = 1 colour = @colour.gleam_edge }
+		top   = { kind = line side = top width = 3 colour = @colour.accent }
+		shine = { kind = line side = top width = 1 inset = 3 colour = @colour.hairline }
+	}
+}
+
+# A country's flag, in a black mount with a faint ring of light around it.
+style = {
+	name = "flag_mount"
+	layers = {
+		ring  = { kind = shadow spread = 3 colour = @colour.gleam_ring }
+		mount = { kind = shadow spread = 2 colour = @colour.shade_mount }
+	}
+}
+
+style = {
+	name = "title_mark"
+	layers = { body = { kind = fill colour = @colour.accent } }
+}
+
+# A key with a sign in place of words.
+style = {
+	name = "key_close"
+	parent = "key"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/close.png" fit = none tint = @colour.rest } }
+	hover = { sign = { tint = @colour.white } }
+}
+
+# The X in a window's upper right corner: put after the window's plate in a `stack`, it presses the key that shuts it.
+template = {
+	name = "corner_close"
+	params = { press tip }
+	row = { width = fill  pad = { 11 8 }  justify = end  over = yes
+		key = { style = key_close width = @size.close height = @size.close press = { press = "$press$" } tooltip = "$tip$" }
+	}
+}
+
+# The two countries' flags beside a window's title, its head where it is one country's word to another.
+template = {
+	name = "flags_title"
+	row = { style = window_head hit = none width = fill  height = 48  align = centre  justify = centre  gap = 22  pad = { 0 40 }
+		shield = { name = "LeftShield" style = flag_mount draw = both as = flag width = 66 height = 44 }
+		text = { name = "Title" draw = face as = @text.title align = centre fit = shrink least = 18 lines = 1 }
+		shield = { name = "RightShield" style = flag_mount draw = both as = flag width = 66 height = 44 }
+	}
+}
+
+style = {
+	name = "key_search"
+	parent = "key"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/search.png" fit = none tint = @colour.rest } }
+	hover = { sign = { tint = @colour.white } }
+	chosen = { sign = { tint = @colour.white } }
+}
+
+style = {
+	name = "key_up"
+	parent = "key"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/up.png" fit = none tint = @colour.good } }
+	hover = { sign = { tint = @colour.white } }
+	disabled = { sign = { tint = @colour.off } }
+}
+
+style = {
+	name = "key_down"
+	parent = "key"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/down.png" fit = none tint = @colour.bad } }
+	hover = { sign = { tint = @colour.white } }
+	disabled = { sign = { tint = @colour.off } }
+}
+
+# A key a list is sorted by: the one it is sorted by now shows which way.
+style = {
+	name = "key_sort"
+	parent = "key"
+	pad = { 0 24 }
+	layers = {
+		way = { kind = picture file = "gfx/openhoi/signs/sort_up.png" fit = none at = { 0.93 0.5 } tint = @colour.clear }
+		back = { kind = picture file = "gfx/openhoi/signs/sort_down.png" fit = none at = { 0.93 0.5 } tint = @colour.clear }
+	}
+	chosen = { way = { tint = @colour.lit } }
+	when = { state = chosen  fact = { sort_reversed = yes }  way = { kind = none }  back = { tint = @colour.lit } }
+}
+
+# A window standing free beside another: dark iron with an edge all round and a red one on top.
+style = {
+	name = "panel"
+	shape = { cut = { lower_right = 24 } }
+	layers = {
+		under = { kind = shadow offset = { 0 6 } blur = 24 colour = @colour.shade_page }
+		body  = { kind = fill material = brushed colour = @colour.panel }
+		edge  = { kind = line side = all width = 1 colour = @colour.gleam_edge }
+		top   = { kind = line side = top width = 2 colour = @colour.accent }
+	}
+}
+
+style = {
+	name = "well"
+	layers = { body = { kind = fill colour = @colour.well } }
+}
+
+style = {
+	name = "slot"
+	shape = { cut = { lower_right = 5 } }
+	layers = {
+		body = { kind = fill colour = @colour.slot }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.6)" }
+	}
+}
+
+style = { name = "typed" }
+
+# Laid over the ground of a box that is typed into, under what stands in it (template `typing`): nothing at rest, and lit all round while the
+# keyboard is the box's. The one look of it for every box.
+style = {
+	name = "typing"
+	shape = { cut = { lower_right = 5 } }
+	layers = {
+		wash = { kind = fill colour = "alpha(@colour.lit, 0)" }
+		rim  = { kind = line side = all width = 1 colour = "alpha(@colour.lit, 0)" }
+		foot = { kind = line side = bottom width = 2 colour = "alpha(@colour.lit, 0)" }
+	}
+	focus = { wash = { colour = "alpha(@colour.lit, 0.1)" } rim = { colour = "alpha(@colour.lit, 0.75)" } foot = { colour = @colour.lit } }
+	transition = @motion.state
+}
+
+style = {
+	name = "strip"
+	shape = { cut = { lower_right = 7 } }
+	layers = {
+		body = { kind = fill colour = @colour.strip }
+		mark = { kind = bar side = left width = 2 inset = 6 colour = @colour.accent }
+	}
+}
+
+style = {
+	name = "photo_well"
+	layers = {
+		body = { kind = fill colour = @colour.slot }
+		edge = { kind = line side = all width = 1 colour = @colour.hairline }
+	}
+}
+
+# THE ROW OF A LIST: a card of its own, brighter than the black it lies on, a gap to the next one (the list's `gap = @size.row_gap
+# border = 0`). `row_card` is one that is pressed, or lit as its key is (`states_of`); `row_tick` one ticked or not; `row_still` one that is only read; `row_key` a
+# button with its words in it. Off, it sinks towards the black and its words go dark (`row_name`).
+style = {
+	name = "row_still"
+	shape = { cut = { lower_right = 6 } }
+	layers = {
+		body  = { kind = fill colour = @colour.row }
+		top   = { kind = line side = top width = 1 colour = @colour.gleam_top }
+		mark  = { kind = bar side = left width = 3 inset = 0 colour = "alpha(@colour.lit, 0)" }
+	}
+	disabled = { body = { colour = @colour.row_off } top = { colour = @colour.gleam_band } }
+	transition = @motion.state
+}
+style = {
+	name = "row_card"
+	parent = "row_still"
+	hover = { body = { colour = @colour.row_lit } top = { colour = @colour.gleam_edge } mark = { colour = @colour.lit } }
+	chosen = { body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } }
+}
+style = { name = "row_tick" parent = "row_card" checked = { body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } } }
+style = {
+	name = "row_key"
+	parent = "row_card"
+	pad = { 0 @size.row_pad 0 "@size.row_pad + 4" }
+	text = { as = @text.row align = left fit = shrink least = 13 lines = 1 codes = strip }
+	disabled = { text = { colour = @colour.off } }
+}
+# A row's words: white as the row is lit or chosen, dark as it is off.
+style = {
+	name = "row_name"
+	text = { as = @text.row colour = @colour.rest fit = shrink least = 13 lines = 1 codes = strip }
+	hover = { text = { colour = @colour.white } }
+	chosen = { text = { colour = @colour.white } }
+	disabled = { text = { colour = @colour.dim } }
+	transition = @motion.state
+}
+
+style = {
+	name = "rail"
+	layers = { track = { kind = bar side = left width = 2 inset = 3 colour = @colour.shade_groove } }
+}
+
+style = {
+	name = "rail_thumb"
+	layers = {
+		body = { kind = fill colour = @colour.thumb }
+		top  = { kind = line side = top width = 2 colour = @colour.lit }
+	}
+	hover = { body = { colour = @colour.thumb_lit } }
+	transition = @motion.state
+}
+
+# The same for a small box of pictures: a hairline and its thumb.
+style = { name = "rail_thin" layers = { body = { kind = fill colour = @colour.shade_groove } } }
+style = { name = "rail_thin_thumb" layers = { body = { kind = fill colour = @colour.thumb } } hover = { body = { colour = @colour.thumb_lit } } transition = @motion.state }
+
+# A tick box at the left of what it stands for.
+style = {
+	name = "tick"
+	layers = {
+		body = { kind = fill colour = @colour.clear }
+		box  = { kind = picture file = "gfx/openhoi/signs/box.png" fit = none at = { 0 0.5 } tint = @colour.off }
+		tick = { kind = picture file = "gfx/openhoi/signs/tick_box.png" fit = none at = { 0 0.5 } tint = "alpha(@colour.lit, 0)" }
+	}
+	hover = { box = { tint = @colour.rest } }
+	checked = { tick = { tint = @colour.lit } }
+	transition = @motion.state
+}
+
+# A switch: its knob at the side it is set to.
+style = {
+	name = "switch"
+	shape = { cut = { lower_right = 4 } }
+	layers = {
+		track = { kind = fill colour = @colour.slot }
+		edge  = { kind = line side = all width = 1 colour = @colour.hairline }
+		knob  = { kind = bar side = left width = 18 inset = 2 colour = @colour.off }
+	}
+	hover = { edge = { colour = @colour.gleam_bright } }
+	checked = { track = { colour = @colour.switch_on } knob = { side = right colour = @colour.lit } }
+	transition = @motion.state
+}
+
+# A canvas narrower than this, whatever is chosen: compact, the pages over the whole width and under the alerts' row. Not to be chosen.
+density = {
+	name = "small"
+	parent = "compact"
+	offered = no
+	below = 1900
+	tokens = {
+		# The right edge is the outliner's handle's; what stands under the tabs stands under the alerts' row too.
+		size = { right_room = 28 col_nations = 356 col_nation = 408 dossier = 150 nation_flag = 28 col_nation_threat = 54 spine_flags = 52 nation_w = 208 line = 1.34 beside = 8
+			prod_left = 330 prod_right = 336 prod_share = 55 build_date = 114 build_ic = 72 build_key = 21 stock_tile = 43 stock_icon = 19 build_order = 356 build_name = 224 build_photo = 176 trade_col = 66 pol_parties = 344 int_threat = 38 int_covert = 38 int_spies = 38 int_prio = 46
+			odds = 62 stance_key = 184 theatre_row_flag = 30 un_w = 372 un_bold_w = 88 un_multi_key = 26 un_count_w = 41 un_count_h = 31 un_reorg = 400 un_low = 206 un_by_log = 172
+			tech_title = 36 tech_gap = 4 tech_step = 16 oo_w = 340 oo_indent = 10 oo_photo = 24 oo_count_w = 36 oo_count_h = 27 ca_w = 384 ca_photo_h = 120 ld_w = 556 ld_away = 130 ld_filter_w = 300 ld_edge = 34 chat_left = 12 chat_w = 386 }
+		number = { front_share = 50 least_text = 11 help_cards = 4 }
+		text = { target_head = { spacing = 0 } }
+	}
+}

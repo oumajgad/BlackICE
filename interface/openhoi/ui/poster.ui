@@ -1,0 +1,476 @@
+# The theme "Propaganda Poster": a poster printed in four inks - Prussian blue, a lighter blue, vermilion and the bare cream paper - with a real wartime poster hung at the side of every page, in the
+# colours its painter gave it (gfx/openhoi/sheets/SOURCES.txt). What is loud is loud as a poster is: the red band with the page's name, solid blocks for keys and heads, large plain capitals. What is
+# read lies quiet on the deep ink. Nothing shines, nothing is bevelled, no line glows; every corner is square.
+# The map's look is maplook.txt's `theme = poster`, the main menu's ground and the loading pictures are frontend.txt's.
+requires = { ground theme_animation theme_codes theme_prepare theme_effect theme_material }
+
+material = { name = "sheet_page" shader = "interface/openhoi/ui/shaders/sheet_page.shade" fallback = @colour.page }
+material = { name = "sheet_menu" shader = "interface/openhoi/ui/shaders/sheet_menu.shade" params = { letters = "gfx/openhoi/sheets/name.png" } fallback = @colour.page }
+material = { name = "sheet_flat" shader = "interface/openhoi/ui/shaders/sheet_flat.shade" fallback = @colour.panel }
+material = { name = "sheet_paper" shader = "interface/openhoi/ui/shaders/sheet_paper.shade" fallback = @colour.event }
+
+theme = {
+	name = "poster"
+	title = "OPENHOI_THEME_POSTER"
+	parent = "black_ice"
+	prepare = { "gfx/openhoi/sheets/production.jpg" "gfx/openhoi/sheets/intelligence.jpg" "gfx/openhoi/sheets/theatres.jpg" "gfx/openhoi/sheets/technology.jpg" "gfx/openhoi/sheets/politics.jpg" "gfx/openhoi/sheets/diplomacy.jpg" "gfx/openhoi/sheets/bice.jpg" "gfx/openhoi/sheets/builders.jpg" }
+	tokens = {
+		colour = {
+			# THE INKS. ink: the ground of everything; ink_deep: wells for figures, the top bar; ink_part: a part of a page; ink_row: rows and tiles; ink_key: solid blocks, keys and heads; ink_lit: a key
+			# pointed at. spot: the red. paper: the bare sheet, and what is printed on it in the ink. sun: small marks only.
+			ink = "#182B50"  ink_deep = "#0D1933"  ink_part = "#122141"  ink_row = "#223D6B"  ink_key = "#2F5590"  ink_lit = "#3C69AE"
+			spot = "#C23619"  spot_lit = "#CE3E23"  paper = "#EBDFBE"  sun = "#F3B63F"  on_spot = "#FFF9E9"
+
+			# Words.
+			rest = "#F5ECD3"  white = "#FFF9E9"  caption = "#DAD2B6"  dim = "#D0CAB3"  quiet = "#B9B6A6"  off = "#A2AABF"  unseen = "#8E97B0"
+			good = "#B4DE92"  bad = "#FFAF98"  warn = "#F9CB5E"  away = "#B5DAFA"  lit = @colour.sun  accent = @colour.spot
+			row_words_lit = "#FFF9E9"  continue_words = "#FFF9E9"  occupier_lit = @colour.sun  stock_light = "#FFF9E98C"  lock = "#B9B6A6"
+
+			# Grounds.
+			page = @colour.ink  panel = @colour.ink  card = @colour.ink  well = @colour.ink_part  slot = @colour.ink_deep  strip = @colour.ink_part  slab = @colour.ink_part  recess = @colour.ink_deep  recess_lit = @colour.ink_row
+			tile = @colour.ink_row  row = @colour.ink_row  row_lit = "#29497D"  row_chosen = "#2C4D84"  row_off = "#1A2F57"  chip = "#28477A"
+			groove_deep = @colour.ink_deep  loading_well = @colour.ink_deep  desk_well = @colour.ink_part  side_tally = @colour.ink_part  side_tally_own = @colour.ink_row  under_strip = @colour.ink_row  leader_tag = @colour.ink_deep
+			current_choice = @colour.ink_key  switch_row_lit = "#29497D"  oob_row_off = "#1A2F57"  oob_tab_lit = @colour.ink_lit  width_ring = @colour.ink_part  mp_well = @colour.ink_part
+			end_column = @colour.ink_part  end_winner = @colour.ink_key  end_sign = @colour.ink_deep  triangle_ground = @colour.ink_deep  photo_foot = "#0D1933BF"
+			shade = "#0A142899"  night = "#0A1428"  clear = "#182B5000"  hairline = "#F5ECD333"  faint = "#F5ECD31F"  gleam = "#F5ECD3"  veil = "#0A1428"  veil_warm = @colour.ink
+
+			# Keys: blocks of the light ink; the open tab, the option taken and the one that gives an order red.
+			key = @colour.ink_key  key_hover = @colour.ink_lit  key_off = "#1D3560"  key_dead = "#1D3560"  key_lit = @colour.spot  key_lit_hover = @colour.spot_lit  key_iron = @colour.ink_key  iron_lit = @colour.ink_lit  iron_block = @colour.ink_key
+			hud_key = @colour.ink_key  hud_tile = @colour.ink_key  clock_key = @colour.ink_key  clock_key_lit = @colour.ink_lit  handle = @colour.spot  alert_lit = @colour.ink_lit  option_lit = @colour.ink_lit  deck_lit = @colour.ink_lit
+			key_order = @colour.spot  key_order_lit = @colour.spot_lit  order = @colour.spot  order_lit = @colour.spot_lit  order_given = @colour.spot_lit  order_top = @colour.clear  order_top_lit = @colour.clear  order_flash = "#F5ECD324"  order_shut = "#FFF9E9"
+			option_ticked = @colour.spot  switch_on = @colour.spot  map_mode_on = @colour.spot  focus_tile = @colour.ink_row  focus_tile_on_lit = @colour.spot  pip_set = @colour.spot
+			slider_thumb_lit = "#FFF9E9"  thumb = @colour.ink_key  thumb_lit = @colour.ink_lit  cancel_lit = @colour.sun
+			sign_mark = @colour.sun  amber = @colour.sun  pips_spent = @colour.sun  spies_made = "#D3CAACE6"  fire = @colour.sun  offer_dark = @colour.spot  offer_light = @colour.sun
+			warm = "#29497D"  warm_tab = @colour.spot
+
+			# The top bar.
+			hud_well = @colour.clear  hud_well_lit = @colour.ink_key  flag_recess = @colour.ink_deep
+			tab_1 = @colour.rest  tab_2 = @colour.rest  tab_3 = @colour.rest  tab_4 = @colour.rest  tab_5 = @colour.rest  tab_6 = @colour.rest  tab_bice = @colour.rest
+			bice_sign = @colour.rest  bice_sign_open = @colour.ink_lit  bice_mark_open = @colour.spot  tooltip_line = @colour.paper
+
+			# A bill: an event, a report, a large key; its words are printed on it in the ink (`ground = paper`).
+			event = @colour.paper  event_under = "#D9CBA5"  event_fog = @colour.paper  text_well = @colour.clear  event_fade = "#EBDFBE00"  option = @colour.ink  event_strip_lit = "#FFF9E9"
+
+			# What a colour itself says: a faction, a kind of unit, an arm, a side, how a battle goes, what is built.
+			faction_1 = "#E0604A"  faction_2 = "#D3B679"  faction_3 = "#7FA9E6"  faction_other = "#9AA6BC"
+			kind_1 = "#B9D68C"  kind_2 = "#9DB8D2"  kind_3 = "#F0BC62"  kind_4 = "#F09258"  kind_5 = "#C8A6E8"  kind_6 = "#8FB4F0"  kind_7 = "#78CCD8"
+			attacker = "#F09A4A"  defender = "#7CC48A"  combat_theirs = "#C96A2C"  combat_ours = "#4F9168"  attacker_plate = "#54290F"  defender_plate = "#123F2B"  battle_good = "#8BE07F"  battle_even = "#FFC24D"  battle_bad = "#FF7A5E"
+			arms_1 = "#5FA3AE"  arms_2 = "#5FA3AE"  arms_3 = "#5FA3AE"  arms_4 = "#8C99B5"  arms_5 = "#B5835E"  arms_6 = "#B25ABC"  arms_7 = "#C27A48"  arms_8 = "#CE3B45"  arms_9 = "#B8606A"  arms_10 = "#B01008"  arms_11 = "#8C99B5"  arms_12 = "#3FAE2A"  arms_13 = "#E0620F"  arms_14 = "#C9B98A"  arms_15 = "#9DB377"  arms_16 = "#3E6EE0"  arms_17 = "#C9961A"  arms_18 = "#EFC400"  arms_19 = "#A38C7D"
+			slice_1 = "#F3E7C4"  slice_2 = "#D4472A"  slice_3 = "#F3B63F"  slice_4 = "#4F9E86"  slice_5 = "#6E93E0"  slice_6 = "#8FC7B4"  slice_7 = "#A86A48"  slice_8 = "#3FA79C"  slice_9 = "#A184C4"  slice_10 = "#EE8672"  slice_11 = "#8E97B0"  slice_12 = "#F2D27C"  slice_13 = "#456FB0"  slice_14 = "#BE9A9A"  slice_15 = "#79C08E"  slice_16 = "#8E3A34"
+			level_built = "#8BE07F"  level_building = "#FFB74A"  level_damaged = "#9AA6BC"
+
+			# Technology.
+			tech_ground = @colour.ink_part  tech_well = @colour.ink_deep  tech_plate = @colour.spot  tech_group = @colour.ink  tech_card = @colour.ink_row  tech_card_done = "#2A4A78"  tech_card_locked = @colour.ink_deep  tech_card_locked_mark = "#8E97B0"
+			tech_known_words = @colour.rest  tech_done_bar = "#F5ECD399"  tree_line = @colour.paper  tech_open = @colour.warn  tech_queue = "#D3CAAC"  tech_done = @colour.good
+			branch_nation = "#E0CC84"  branch_land = "#A8D08A"  branch_air = "#9BD2EC"  branch_naval = "#8FB4F0"  branch_doctrines = "#C8A6E8"  branch_command = "#EE9C60"
+
+			# The front end: the menu, the lobby, the loading screen; the battles' markers.
+			loading_grade = @colour.ink_deep  loading_foot = @colour.clear  loading_hot = "#FFF9E9"  running_light = @colour.sun
+			lobby_head = @colour.clear  lobby_well = @colour.ink_part  lobby_lit = @colour.ink_lit  lobby_tab_lit = @colour.ink_lit  lobby_tab_open = @colour.spot  lobby_play = @colour.spot  lobby_play_lit = @colour.spot_lit  lobby_play_off = "#1D3560"  lobby_play_set = @colour.spot_lit
+			lobby_word_off = @colour.ink_part  lobby_major = @colour.ink_row  lobby_major_well = @colour.ink_deep  lobby_major_lit = @colour.ink_key  lobby_major_chosen = @colour.spot  lobby_shade = "#0A142880"  staff = @colour.ink_key
+			menu_iron = @colour.ink  menu_inset = @colour.ink_part  menu_corner = @colour.clear  menu_edge = @colour.ink  menu_lip = @colour.paper  menu_sign = "#FFF9E9"  menu_apply_lit = @colour.spot_lit  menu_apply_off = "#1D3560"  apply_foot = @colour.clear  apply_foot_lit = @colour.clear
+			lamp = @colour.sun  lamp_line = @colour.paper  gear_lit = @colour.sun  smoke_glow = @colour.ink_lit  ember = @colour.paper  ember_dying = @colour.ink_lit  searchlight = @colour.paper  lightning = "#FFF9E9"
+			marker_plate = @colour.ink  marker_edge = @colour.paper  marker_none = @colour.ink_key  marker_words = "#FFF9E9"
+			ally_marker = "#4F6796"  ally_marker_edge = @colour.paper  ally_marker_words = "#FFF9E9"  ally_marker_sign = "#F5ECD3"  ally_attacker = @colour.spot_lit  ally_defender = "#4F6796"
+		}
+		font = {
+			# League Spartan at 800: the plain geometric capital every side's posters were lettered in, from the thirties on.
+			side = { file = "gfx/fonts/poster_spartan.ttf" }
+			stencil = { file = "gfx/fonts/poster_spartan.ttf" }
+			# Figures in the reading face, whose figures are of one width: a page set in one type, as a printer sets it.
+			mono = { file = "gfx/fonts/bi_fx_m.ttf" }  mono_small = { file = "gfx/fonts/bi_fx.ttf" }
+		}
+		text = {
+			page = { size = 49 spacing = -0.8 }  section = { size = 24 spacing = -0.1 }  title = { size = 36 spacing = -0.3 }  head = { size = 24 spacing = -0.1 }  name = { size = 31 spacing = -0.2 }
+			nation_title = { size = 44 spacing = -0.6 }  nation_name = { size = 36 spacing = -0.6 }  tab = { size = 21 spacing = -0.1 }  badge = { size = 18 spacing = 0.1 }
+			key = { font = stencil size = 15.5 spacing = 0.1 }  act = { font = stencil size = 15.5 spacing = 0.1 }  option = { font = stencil size = 18 spacing = 0 }  chip = { spacing = 0.2 }
+			event_title = { size = 38 spacing = -0.6 leading = 38 }  event_body = { size = 19 leading = 27 }  event_option = { size = 18 }
+			event_kind = { font = stencil size = 18 spacing = 0.1 colour = @colour.on_spot }
+			small_figure = { size = 16 }  fine = { size = 14 }  tile = { size = 21 }  share = { size = 16 }  stock = { size = 18 }  readout = { size = 15 }  estimate = { size = 16 }  deck_count = { size = 16 }  clock = { size = 15 }  date = { size = 15 }
+		}
+		number = { room_beside = 0.74 menu_veil = 0.2 menu_blur = 0 menu_spacing = -0.6 menu_lean = 0 menu_dim = 0 opt_title = 64 }
+		motion = { state = { approach = 24 } }
+		# Beside a page hangs its poster; on a screen wider than 1920 most of what it is wider by is the poster's.
+		size = { cut = 0 cut_key = 0 head = 36 page_head = 54 band_in = 8 bice_tab = 48 pv_suppression = 50 menu_bar = 156 menu_side = 290 event_photo_out = @size.event_pad event_title_in = 14 }
+	}
+	density = {
+		name = "compact"
+		tokens = { text = { page = { size = 36 } section = { size = 19 } nation_title = { size = 34 } nation_name = { size = 30 } tab = { size = 18 } key = { size = 14.5 } act = { size = 14.5 } option = { size = 16 } event_title = { size = 29 leading = 30 } event_body = { size = 18 leading = 24 } event_option = { size = 17 } }
+			number = { un_head_text = 16 un_head_small = 14 } size = { head = 28 page_head = 42 bice_tab = 36 menu_bar = 128 menu_side = 244 } }
+	}
+
+	density = { name = "small" tokens = { text = { act = { size = 13.5 } } } }
+
+	# The bare paper, and what is printed on it.
+	ground = {
+		name = paper
+		tokens = { colour = { rest = "#1B2B4E" white = "#0D1933" caption = "#3C4668" dim = "#4A5270" off = "#7C7D84" lit = "#A92C11" good = "#1F5A1C" bad = "#A3270E" warn = "#7A4A00" accent = "#C23619" away = "#1D4A9A" gleam = "#0D1933"
+			thumb = "#2F5590" thumb_lit = "#C23619" row = "#DCCFAA" row_lit = "#FFF9E9" row_chosen = "#FFF9E9" hairline = "#0D193340" faint = "#0D193326" } }
+	}
+
+	# The red head of a window over the map; its words are the bare paper.
+	ground = { name = head tokens = { colour = { rest = "#FFF9E9" white = "#FFF9E9" caption = "#FFF9E9" dim = "#FFF9E9" quiet = "#FFF9E9" lit = "#FFF9E9" } } }
+	ground = { name = result tokens = { colour = { lit = "#FFF9E9" } } }
+	# A gauge let into a red plate: what is reached is the bare paper.
+	ground = { name = gauge tokens = { colour = { accent = "#EBDFBE" lit = "#EBDFBE" iron_block = "#5A1A0C" } } }
+
+	material = { name = "brushed" shader = "interface/openhoi/ui/shaders/sheet_flat.shade" fallback = @colour.panel }
+	material = { name = "bi_slab" shader = "interface/openhoi/ui/shaders/sheet_flat.shade" fallback = @colour.panel }
+	material = { name = "bi_slab_right" shader = "interface/openhoi/ui/shaders/sheet_flat.shade" fallback = @colour.panel }
+	# Photographs are photographs: their greys and no colour of ours.
+	material = { name = "print" params = { shadow = "#0B0B0B" paper = "#F2F2EE" keep = 0 } }
+	material = { name = "tone" params = { dark = @colour.ink_deep light = @colour.rest lit = @colour.white } }
+
+	# ---- a page: the red band with its name, its parts under solid heads, its poster hung beside it ----------------------------------------------
+	style = { name = "page" parent = "page" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } body = { material = sheet_flat colour = @colour.ink } edge = { kind = none } } }
+	# Which picture is told by what the page itself shows, not by the screen open: a page going away keeps its own. `room` is what the page leaves at its right; `centre` the middle of what the picture is about, a share of its width (gfx/openhoi/sheets).
+	style = {
+		name = "page_sheet"
+		parent = "page_sheet"
+		layers = { sheet = { kind = picture file = "gfx/openhoi/sheets/production.jpg" fit = stretch material = sheet_page tint = @colour.ink band = @colour.spot room = @size.right_room beside = @number.room_beside past = @size.edge band_foot = "@size.page_top - @size.rail + 6 + @size.page_in + @size.page_head + @size.gap * 0.5" wide = 0.7442 centre = 0.73 middle = 0.1 } }
+		when = { shows = "headline_espionage" sheet = { file = "gfx/openhoi/sheets/intelligence.jpg" wide = 0.9642 centre = 0.68 middle = 0 } }
+		when = { shows = "headline_theatres" sheet = { file = "gfx/openhoi/sheets/theatres.jpg" wide = 0.8067 centre = 0.39 middle = 0 } }
+		when = { shows = "headline_politics" sheet = { file = "gfx/openhoi/sheets/politics.jpg" wide = 0.7717 centre = 0.63 middle = 0 } }
+		when = { shows = "headline_tech" sheet = { file = "gfx/openhoi/sheets/technology.jpg" wide = 0.8233 centre = 0.30 middle = 0.3 } }
+		when = { shows = "headline_diplo" sheet = { file = "gfx/openhoi/sheets/diplomacy.jpg" wide = 0.8042 centre = 0.42 middle = 0.3 } }
+	}
+	style = { name = "page_sheet_bice" parent = "page_sheet_bice" layers = { sheet = { kind = picture file = "gfx/openhoi/sheets/bice.jpg" fit = stretch material = sheet_page tint = @colour.ink band = @colour.spot room = @size.right_room beside = @number.room_beside past = @size.edge band_foot = "@size.page_top - @size.rail + 6 + @size.page_in + @size.page_head + @size.gap * 0.5" wide = 0.7900 centre = 0.62 middle = 0 } } }
+	style = { name = "page_sheet_builder" parent = "page_sheet_builder" layers = { sheet = { kind = picture file = "gfx/openhoi/sheets/builders.jpg" fit = stretch material = sheet_page tint = @colour.ink band = @colour.spot room = @size.right_room beside = @number.room_beside past = @size.edge band_foot = "@size.page_top - @size.rail + 6 + @size.page_in + @size.page_head + @size.gap * 0.5" wide = 0.9842 centre = 0.63 middle = 0 } } }
+	style = { name = "section" parent = "section" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } } }
+	style = { name = "section_head" parent = "section_head" layers = { band = { kind = fill colour = @colour.ink_key } } }
+	style = { name = "section_head_bare" parent = "section_head_bare" layers = { band = { kind = none } } }
+	style = { name = "head_rule" parent = "head_rule" layers = { body = { colour = @colour.clear } } }
+	style = { name = "key_in_head" parent = "key_in_head" layers = { body = { colour = @colour.ink_deep } } }
+	style = { name = "sliders_key" parent = "sliders_key" layers = { body = { colour = @colour.ink_deep } } }
+
+	# A plate over the map: the ink, and its head a solid red block as a page's is. The plate paints it, for only the plate reaches from edge to edge; `width` is what the window's own file
+	# makes its head: the margin above it, its row, and half of what is under it. A plate with no row for its name (a list of stances, the replay's bar, what a brigade may become) has a thick red edge.
+	style = {
+		name = "panel" parent = "panel" shape = { cut = { lower_right = 0 } }
+		layers = { under = { kind = none } edge = { kind = none } top = { colour = @colour.spot width = 8 } }
+		when = { shows = "label" top = { width = 60 } }
+		when = { shows = "close" top = { width = 46 } }
+		when = { shows = "reorg_label" top = { width = 51 } }
+		when = { shows = "filterslist" top = { width = 48 } }
+		when = { shows = "console_list" top = { width = 46 } }
+	}
+	style = { name = "panel_over" parent = "panel_over" layers = { under = { kind = shadow offset = { 0 8 } blur = 20 colour = "#0A1428A6" } edge = { kind = none } } }     # over another window, two red heads parted
+	style = {
+		name = "side_plate" parent = "side_plate" shape = { cut = { upper_right = 0 } }
+		layers = { under = { kind = none } edge = { kind = none } head = { kind = line side = top width = 8 colour = @colour.spot } }
+		when = { shows = "closebutton" head = { width = 47 } }
+		when = { shows = "label_battlename" head = { width = 48 } }
+		when = { shows = "channels" head = { width = 44 } }
+		when = { shows = "title_view_deploy" head = { width = 46 } }
+		when = { shows = "oob_label" head = { width = 47 } }
+		when = { shows = "match_views_button" head = { width = 47 } }
+		when = { shows = "text_title" head = { width = 48 } }
+		when = { shows = "close_multiunit" head = { width = 44 } }
+	}
+	style = {
+		name = "side_card" parent = "side_card" shape = { cut = { lower_right = 0 } }
+		layers = { under = { kind = none } top = { kind = none } head = { kind = line side = top width = 0 colour = @colour.spot } }
+		when = { shows = "close" head = { width = 46 } }
+		when = { shows = "cov_ops_list" head = { width = 46 } }
+		when = { shows = "cooperation_list" head = { width = 46 } }
+	}
+	style = {
+		name = "window_head" parent = "window_head" ground = head
+		# The statistics' and the strategic warfare's large names in the middle of their bands.
+		when = { density = default shows = "previous_button" shift = { 0 -7 } }
+		when = { density = default shows = "window_title" shift = { 0 -7 } }
+	}
+	style = { name = "dialog_card" parent = "dialog_card" shape = { cut = { lower_right = 0 } } layers = { under = { offset = { 0 8 } blur = 20 } edge = { kind = none } top = { colour = @colour.spot width = 10 } shine = { kind = none } } }
+	style = { name = "ledger_sheet" parent = "ledger_sheet" when = { density = default top = { width = 66 } } }
+	style = { name = "warfare_sheet" parent = "warfare_sheet" when = { density = default top = { width = 62 } } }
+	style = { name = "tooltip" parent = "tooltip" shape = { cut = { lower_right = 0 } } layers = { body = { material = sheet_flat colour = @colour.ink_deep } edge = { kind = line side = all width = 2 colour = @colour.paper } } }
+
+	style = { name = "order_card" parent = "order_card" shape = { cut = { lower_right = 0 upper_right = 0 } } layers = { top = { kind = none } head = { kind = line side = top width = "@size.or_head + 10" colour = @colour.spot } } }
+	# On the red itself what is taken is the bare paper: the second view of the order of battle, the tabs of the effects.
+	style = { name = "key_views" parent = "key_views" when = { frame = 2 body = { colour = @colour.paper } sign = { tint = @colour.ink } } }
+	style = { name = "channel_key" parent = "channel_key" chosen = { body = { colour = @colour.ink_deep } foot = { kind = none } } }     # its name is yellow by the escape it comes with, which paper would drown
+	style = { name = "desk_tab" parent = "desk_tab" when = { frame = 1 shows = "strategic_tab" body = { colour = @colour.paper } text = { colour = @colour.ink } } }
+
+	# ---- the top bar: the deep ink, plain; the screens' names on a red band, the open one the bare paper -------------------------------------------
+	style = { name = "hud_plate" parent = "hud_plate" layers = { under = { kind = none } body = { material = sheet_flat colour = @colour.ink_deep } } }
+	style = { name = "tab_plate" parent = "tab_plate" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } body = { material = sheet_flat colour = @colour.spot } } }
+	style = { name = "tab" parent = "tab" shape = { cut = { lower_right = 0 } } layers = { lamp = { kind = none } foot = { kind = none } }
+		hover = { lift = 0 warm = { colour = @colour.ink_deep } } chosen = { warm = { colour = @colour.paper } text = { colour = @colour.ink } } }
+	style = { name = "bice_tab" parent = "bice_tab" layers = { lamp = { kind = none } } when = { screen_open = bice warm = { colour = @colour.paper } text = { colour = @colour.ink } } }
+	style = { name = "tab_hue" parent = "tab_hue" layers = { wash = { kind = none } mark = { kind = none } } hover = { lift = 0 } }
+	style = { name = "well_seam" parent = "well_seam" layers = { body = { colour = @colour.clear } } }
+
+	# ---- tabs within a page: solid blocks, the open one red, or on the red band itself the bare paper --------------------------------------------
+	style = { name = "part_line" parent = "part_line" layers = { body = { colour = @colour.clear } } }
+	style = { name = "part_tab" parent = "part_tab" shape = { cut = { upper_right = 0 } } layers = { warm = { kind = none } top = { kind = none } edge = { kind = none } } text = { colour = @colour.rest } }
+	style = { name = "bice_part_on" parent = "bice_part_on" layers = { body = { colour = @colour.paper } } text = { colour = @colour.ink } hover = { body = { colour = @colour.paper } text = { colour = @colour.ink } } }
+	style = { name = "branch_hue" parent = "branch_hue" layers = { wash = { alpha = 0 } mark = { width = 4 ends = 0 } } hover = { wash = { alpha = 0 } } chosen = { wash = { alpha = 0 } } }
+	style = { name = "branch_lamp" parent = "branch_lamp" layers = { foot = { width = 6 } } chosen = { lamp = { alpha = 0 } } }
+	style = { name = "branch_strip" parent = "branch_strip" layers = { body = { colour = @colour.ink_row } top = { kind = none } foot = { kind = none } } }
+	style = { name = "tech_card" parent = "tech_card" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } glow = { kind = none } edge = { colour = "alpha(@colour.paper, 0)" } top = { kind = none } } hover = { lift = 0 edge = { colour = @colour.paper } } held = { lift = 0 } when = { shows = "tech_status_researching" edge = { colour = "alpha(@colour.paper, 0)" } } when = { fact = { looked_at = yes } edge = { colour = @colour.paper } } }
+	style = { name = "tech_card_done" parent = "tech_card_done" layers = { glow = { kind = none } edge = { colour = "alpha(@colour.paper, 0)" } } }
+	style = { name = "tech_card_locked" parent = "tech_card_locked" layers = { glow = { kind = none } edge = { colour = "alpha(@colour.paper, 0)" } } }
+	style = { name = "tree_panel" parent = "tree_panel" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } mark = { kind = none } } }
+	style = { name = "skill_ground" parent = "skill_ground" shape = { cut = { lower_right = 0 } } layers = { glow = { kind = none } } }
+
+	# ---- keys ------------------------------------------------------------------------------------------------------------------------------------
+	style = { name = "key" parent = "key" ground = none shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } top = { kind = none } foot = { kind = none } } hover = { lift = 0 } held = { lift = 0 body = { colour = @colour.spot } } }
+	style = { name = "alarm" parent = "alarm" shape = { cut = { lower_right = 0 } } layers = { body = { colour = @colour.spot } } text = { colour = @colour.on_spot } }
+	style = { name = "covops_key" parent = "covops_key" layers = { body = { colour = @colour.ink_key } } hover = { body = { colour = "#32599A" } } when = { shows = "cov_ops" body = { colour = @colour.ink_deep } } chosen = { body = { colour = @colour.ink_deep } } }
+	style = { name = "stance_key" parent = "stance_key" hover = { body = { colour = "#325A98" } } chosen = { body = { colour = @colour.ink_deep } } }
+	style = { name = "key_research" parent = "key_research" shape = { cut = { lower_right = 0 } } hover = { body = { colour = @colour.spot_lit } } }
+	style = { name = "slider_thumb" parent = "slider_thumb" layers = { under = { kind = none } body = { colour = @colour.paper } top = { kind = none } mark = { kind = none } } hover = { body = { colour = "#FFF9E9" } } held = { lift = 0 } }
+	# The signs of a row stand on the row itself, a block only under the pointer: a list of solid keys is a chequer.
+	style = { name = "queue_key" parent = "queue_key" layers = { body = { colour = @colour.clear } } hover = { body = { colour = @colour.ink_lit } } disabled = { body = { colour = @colour.clear } } }
+	# The large keys of a page are cut out of the bare paper.
+	style = { name = "order_key" parent = "order_key" ground = paper shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } body = { colour = @colour.paper } light = { kind = none } top = { kind = none } foot = { kind = none } }
+		hover = { lift = 0 body = { colour = "#FFF9E9" } } held = { lift = 0 body = { colour = "#D9CBA5" } } disabled = { body = { colour = "#8E97B0" } } }
+	style = { name = "order_words" parent = "order_words" text = { size = 23 } hover = { lift = 0 } held = { lift = 0 } }
+	style = { name = "order_sign" parent = "order_sign" hover = { lift = 0 } held = { lift = 0 } }
+	style = { name = "order_small_words" parent = "order_small_words" text = { size = 15.5 spacing = 0.1 } hover = { lift = 0 } held = { lift = 0 } }
+	style = { name = "order_small_sign" parent = "order_small_sign" hover = { lift = 0 } held = { lift = 0 } }
+	style = { name = "ic_tile" parent = "ic_tile" ground = paper layers = { body = { colour = @colour.paper } top = { kind = none } mark = { kind = none } } }
+
+	# ---- an event, a report: a bill pasted on the map ----------------------------------------------------------------------------------------------
+	style = {
+		name = "event_card"
+		parent = "event_card" ground = paper
+		shape = { cut = { lower_right = 0 } }
+		layers = {
+			under = { offset = { 0 8 } blur = 22 colour = "#0A1428A6" }
+			body = { material = sheet_paper colour = @colour.event fold = 1 fold_at = 0.5 }
+			edge = { kind = none }
+			top = { colour = @colour.spot width = @size.event_head }
+			shine = { kind = none }
+		}
+	}
+	style = { name = "card_head" parent = "card_head" ground = none layers = { band = { kind = fill colour = @colour.spot } } }
+	style = { name = "title_mark" parent = "title_mark" layers = { body = { colour = @colour.clear } } }
+	style = { name = "event_strip" parent = "event_strip" ground = paper shape = { cut = { lower_right = 0 } } layers = { under = { offset = { 0 3 } blur = 8 colour = "#0A142880" } edge = { kind = none } top = { colour = @colour.spot width = 4 } shine = { kind = none } } }
+	style = { name = "event_photo" parent = "event_photo" layers = { mount = { kind = none } } }
+	style = { name = "photo_foot" parent = "photo_foot" layers = { body = { kind = none } } }
+	style = { name = "photo_edge" parent = "photo_edge" layers = { edge = { kind = none } } }
+	style = { name = "event_light" parent = "event_light" layers = { body = { kind = none } } }
+	style = { name = "event_well" parent = "event_well" shape = { cut = { lower_right = 0 } } pad = { 6 0 } layers = { body = { kind = none } dusk = { kind = none } foot = { kind = none } } }
+	style = {
+		name = "event_option"
+		parent = "event_option" ground = none
+		shape = { cut = { lower_right = 0 } }
+		pad = { 12 16 12 18 }
+		layers = { under = { kind = none } top = { kind = none } mark = { kind = none } foot = { kind = none } }
+		when = { fact = { answered = yes } not = { state = chosen } body = { colour = "#8E97B0" } text = { colour = @colour.ink } }
+		hover = { lift = 0 body = { colour = @colour.ink_key } }
+		held = { lift = 0 }
+		chosen = { body = { colour = @colour.spot } text = { colour = @colour.on_spot } }
+		disabled = { wait = { colour = @colour.sun } }
+	}
+	# Two actions side by side: the poster's letter is too wide for the longest there, the reading face is not.
+	style = { name = "action_row" parent = "action_row" when = { density = compact text = { as = @text.kicker size = 14.5 spacing = 0 colour = @colour.rest } } }
+	style = { name = "deck_key" parent = "deck_key" ground = none shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } body = { colour = @colour.ink } top = { kind = none } foot = { kind = none } } hover = { body = { colour = @colour.ink_key } } }
+	style = { name = "deck_out" parent = "deck_out" ground = none shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } body = { colour = @colour.ink } top = { kind = none } foot = { kind = none } } hover = { body = { colour = @colour.ink_key } } held = { lift = 0 } }
+
+	# ---- motion ----------------------------------------------------------------------------------------------------------------------------------
+	# Slapped on the wall flat, with no bounce; answered, printed red, then pulled off by its upper corner.
+	animation = { name = card_in kind = together sound = "sound/openhoi/mil_paper_down.wav" volume = 0.4
+		fade = { from = 0 to = 1 time = 0.06 ease = out_quad } scale = { from = 1.05 time = 0.13 ease = out_cubic } }
+	animation = { name = event_out kind = together sound = "sound/openhoi/mil_paper_up.wav" volume = 0.45
+		slide = { from = { 0 0 } to = { 240 -1080 } delay = 0.14 time = 0.30 ease = in_cubic } turn = { from = 0 to = 9 delay = 0.14 time = 0.30 ease = in_cubic } fade = { from = 1 to = 0 delay = 0.36 time = 0.08 ease = in_quad } }
+	animation = { name = popup_out kind = together sound = "sound/openhoi/mil_paper_up.wav" volume = 0.45
+		slide = { from = { 0 0 } to = { 240 -1080 } time = 0.30 ease = in_cubic } turn = { from = 0 to = 9 time = 0.30 ease = in_cubic } fade = { from = 1 to = 0 delay = 0.22 time = 0.08 ease = in_quad } }
+	# PLAY is stamped, and the sheets are pulled off the wall upwards, one after another, with no light of any kind.
+	animation = { name = lobby_strikes kind = fade layer = glare from = 0 to = 0 time = 0.01 sound = "sound/openhoi/mil_paper_up.wav" volume = 0.7 }
+	animation = { name = lobby_goes_left kind = together delay = 0.16 stay = yes slide = { from = { 0 0 } to = { -60 -1300 } time = 0.42 ease = in_cubic } turn = { from = 0 to = -5 time = 0.42 ease = in_cubic } }
+	animation = { name = lobby_goes_top kind = together delay = 0.24 stay = yes slide = { from = { 0 0 } to = { 0 -400 } time = 0.30 ease = in_cubic } }
+	animation = { name = lobby_goes_foot kind = together delay = 0.20 stay = yes slide = { from = { 0 0 } to = { 20 -1500 } time = 0.46 ease = in_cubic } turn = { from = 0 to = 3 time = 0.46 ease = in_cubic } }
+	animation = { name = lobby_goes_right kind = together delay = 0.40 stay = yes slide = { from = { 0 0 } to = { 90 -1300 } time = 0.44 ease = in_cubic } turn = { from = 0 to = 6 time = 0.44 ease = in_cubic } }
+
+	# ---- the main menu: a poster over the whole screen, and the bar at its foot --------------------------------------------------------------------
+	effect = { name = menu_flashes kind = horizon_flashes rate = 0 opens = no }
+	effect = { name = menu_tracers kind = tracers rate = 0 opens = no }
+	effect = { name = menu_flak kind = flak rate = 0 opens = no }
+	style = { name = "menu_snow" parent = "menu_snow" layers = { snow = { kind = none } } }
+	style = { name = "menu_embers" parent = "menu_embers" layers = { embers = { kind = none } } }
+	style = { name = "menu_haze" parent = "menu_haze" layers = { haze = { kind = none } } }
+	style = { name = "menu_searchlights" parent = "menu_searchlights" layers = { light = { kind = none } } }
+	# The panel's own ground, which covers the screen and nothing more, has the sheet; Continue pressed, it goes into the dark; under the rolling credits it does so by most.
+	style = {
+		name = "menu_credits_ground"
+		parent = "menu_credits_ground"
+		layers = { sheet = { kind = picture file = "gfx/openhoi/sheets/menu_soldier.jpg" fit = stretch material = sheet_menu tint = @colour.ink bar = @size.menu_bar foot = @colour.spot } night = { kind = fill colour = "alpha(@colour.ink_deep, 0)" } }     # a layer of its own: the parent's `dark` lies under the sheet
+		when = { fact = { credits = yes } night = { colour = "alpha(@colour.ink_deep, 0.88)" } }
+		when = { fact = { leaving = yes } night = { colour = @colour.ink_deep } }
+		transition = { time = 0.6 ease = out_cubic }
+	}
+	style = { name = "credits_head" text = { as = @text.section size = 21 case = upper colour = @colour.sun } }
+	style = { name = "menu_iron" parent = "menu_iron" layers = { body = { material = sheet_flat colour = @colour.spot } } }
+	style = { name = "menu_bolts" parent = "menu_bolts" layers = { bolts = { kind = none } } }
+	style = { name = "menu_plate" parent = "menu_plate" shape = { cut = 0 } layers = { under = { kind = none } glow = { kind = none } body = { kind = fill colour = "alpha(@colour.paper, 0)" } }
+		hover = { raise = 0 body = { colour = @colour.paper } } focus = { raise = 0 body = { colour = @colour.paper } } transition = { approach = 26 } }
+	style = { name = "menu_press" parent = "menu_press" hover = { body = { colour = @colour.paper } } focus = { body = { colour = @colour.paper } } transition = { approach = 26 } }
+	style = { name = "menu_inset" parent = "menu_inset" shape = { cut = 0 } layers = { body = { kind = none } } }
+	style = { name = "menu_name" parent = "menu_name" text = { colour = @colour.on_spot } hover = { text = { colour = @colour.ink } } focus = { text = { colour = @colour.ink } } transition = { approach = 26 } }
+	style = { name = "continue_head" parent = "continue_head" text = { colour = @colour.rest } hover = { text = { colour = @colour.ink } } }
+	style = { name = "continue_name" parent = "continue_name" text = { as = @text.section size = 24 colour = @colour.on_spot } hover = { text = { colour = @colour.ink } } }
+	style = { name = "continue_day" parent = "continue_day" text = { colour = @colour.rest } hover = { text = { colour = @colour.ink } } }
+	material = { name = "bi_menu_sign" params = { rest = @colour.on_spot red = @colour.on_spot gear = @colour.on_spot dark = @colour.spot lit_ink = @colour.ink cloth_ink = @colour.ink } }
+
+	# The menus beside it: the ink at the left, the poster left as it is at the right (`number.menu_veil`, `menu_blur`); its words set close.
+	style = { name = "menu_dim" parent = "menu_dim" when = { fact = { dimmed = yes } dark = { colour = @colour.clear } } }
+	style = { name = "menu_side_dim" parent = "menu_side_dim" shape = { cut = 0 } when = { fact = { dimmed = yes } dark = { colour = @colour.clear } } }
+	style = { name = "option_tab" parent = "option_tab" text = { spacing = 0 } layers = { foot = { width = 5 } } }
+	style = { name = "message_tab" parent = "message_tab" text = { spacing = 0 } layers = { foot = { width = 5 } } }
+	style = { name = "game_entry" parent = "game_entry" text = { spacing = -0.2 } layers = { lamp = { kind = none } } }
+	style = { name = "menu_apply" parent = "menu_apply" shape = { cut = { upper_left = 0 lower_right = 0 } } text = { spacing = 0.2 } layers = { under = { kind = none } top = { kind = none } foot = { kind = none } } hover = { lift = 0 } held = { lift = 0 } }
+	style = { name = "menu_back" parent = "menu_back" text = { spacing = 0 } }
+	style = { name = "mp_key" parent = "mp_key" shape = { cut = { upper_left = 0 lower_right = 0 } } text = { spacing = 0.2 } layers = { under = { kind = none } top = { kind = none } foot = { kind = none } } hover = { lift = 0 } held = { lift = 0 } }
+
+	# The lobby: PLAY a solid red block, its word large and close.
+	style = { name = "lobby_play" parent = "lobby_play" shape = { cut = { lower_right = 0 } } layers = { lamp = { kind = none } under = { kind = none } top = { kind = none } foot = { kind = none } } hover = { lift = 0 } held = { lift = 0 } when = { fact = { leaving = yes } lift = 0 } }
+	style = { name = "lobby_word" parent = "lobby_word" text = { spacing = 1 } hover = { lift = 0 } held = { lift = 0 } when = { fact = { leaving = yes } lift = 0 } }
+	style = { name = "lobby_cut_word" parent = "lobby_cut_word" text = { spacing = 1 colour = @colour.clear } }
+	style = { name = "lobby_embers" parent = "lobby_embers" layers = { embers = { kind = none } } }
+	style = { name = "lobby_veil" parent = "lobby_veil" layers = { veil = { kind = none } } }
+	style = { name = "lobby_breath" parent = "lobby_breath" layers = { lamp = { kind = none } } }
+	style = { name = "lobby_key" parent = "lobby_key" shape = { cut = { lower_right = 0 } } text = { size = 24 spacing = 0 } layers = { under = { kind = none } foot = { kind = none } } hover = { lift = 0 } }
+
+	# ---- the end of the game: the ink, and the result a red block ------------------------------------------------------------------------------------
+	style = { name = "end_smoke" parent = "end_smoke" layers = { smoke = { kind = fill material = sheet_flat colour = @colour.ink } } }
+	animation = { name = end_result_in kind = fade delay = 0.3 time = 0.35 ease = out_cubic }     # the block comes with its words, never bare before them
+	style = { name = "end_result" parent = "end_result" ground = result pad = { 8 30 } layers = { block = { kind = fill colour = @colour.spot } strike = { kind = none } } }
+
+	# ---- the loading screen: its posters are printed beforehand into their files; the plate a red block ----------------------------------------------
+	style = { name = "load_grade" parent = "load_grade" layers = { grade = { kind = none } } }
+	style = { name = "load_embers" parent = "load_embers" layers = { embers = { kind = none } } }
+	style = { name = "load_plate" parent = "load_plate" shape = { cut = 0 } layers = { under = { kind = none } body = { material = sheet_flat colour = @colour.spot } } }
+	style = { name = "load_well" parent = "load_well" ground = gauge layers = { body = { kind = fill material = sheet_flat colour = "#8E2410" } top = { kind = none } foot = { kind = none } } }
+	style = { name = "load_flare" parent = "load_flare" layers = { flare = { kind = none } } }
+
+	# ---- everything else, printed flat: no cut corners, no lines of light, no shadows, nothing that lifts. Written by flat.py (blackice-art, runs/poster2/tools); run it again when a window brings a new style.
+	# ---- flat begin
+	style = { name = "side_tally" parent = "side_tally" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } edge = { kind = none } } }
+	style = { name = "ai_lamp" parent = "ai_lamp" layers = { mount = { kind = none } } }
+	style = { name = "side_bar" parent = "side_bar" shape = { cut = { lower_right = 0 } } }
+	style = { name = "width_ring" parent = "width_ring" layers = { ring = { kind = none } } }
+	style = { name = "warning_lamp" parent = "warning_lamp" layers = { mount = { kind = none } } }
+	style = { name = "focus_tile" parent = "focus_tile" shape = { cut = { lower_right = 0 } } hover = { lift = 0 } }
+	style = { name = "topic_photo" parent = "topic_photo" layers = { edge = { kind = none } } }
+	style = { name = "flag_mount" parent = "flag_mount" layers = { ring = { kind = none } mount = { kind = none } } }
+	style = { name = "typing" parent = "typing" shape = { cut = { lower_right = 0 } } }
+	style = { name = "typing_lobby" parent = "typing_lobby" shape = { cut = { lower_right = 0 } } }
+	style = { name = "slot" parent = "slot" shape = { cut = { lower_right = 0 } } layers = { foot = { kind = none } } }
+	style = { name = "strip" parent = "strip" shape = { cut = { lower_right = 0 } } }
+	style = { name = "photo_well" parent = "photo_well" layers = { edge = { kind = none } } }
+	style = { name = "row_still" parent = "row_still" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
+	style = { name = "rail" parent = "rail" layers = { track = { kind = none } } }
+	style = { name = "rail_thumb" parent = "rail_thumb" layers = { top = { kind = none } } }
+	style = { name = "switch" parent = "switch" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } } }
+	style = { name = "stat_head" parent = "stat_head" layers = { foot = { kind = none } } }
+	style = { name = "pinned_line" parent = "pinned_line" layers = { edge = { kind = none } } }
+	style = { name = "key_order" parent = "key_order" shape = { cut = { lower_right = 0 } } layers = { light = { kind = none } } hover = { lift = 0 } }
+	style = { name = "choice_plate" parent = "choice_plate" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } top = { kind = none } } }
+	style = { name = "current_choice" parent = "current_choice" shape = { cut = { lower_right = 0 } } }
+	style = { name = "chat_tab" parent = "chat_tab" shape = { cut = { upper_right = 0 } } layers = { under = { kind = none } edge = { kind = none } } }
+	style = { name = "desk_plate" parent = "desk_plate" shape = { cut = { upper_right = 0 } } layers = { head = { kind = line side = top width = @size.desk_head colour = @colour.spot } } }
+	style = { name = "desk_head" parent = "desk_head" ground = head layers = { under = { kind = none } start = { kind = none } } }
+	style = { name = "desk_well" parent = "desk_well" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
+	style = { name = "tool_plate" parent = "tool_plate" shape = { cut = { lower_right = 0 } } }
+	style = { name = "plan_option" parent = "plan_option" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } } }
+	style = { name = "badge" parent = "badge" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } } }
+	style = { name = "member" parent = "member" layers = { foot = { kind = none } } }
+	style = { name = "marker" parent = "marker" layers = { ring = { kind = none } } }
+	style = { name = "end_column" parent = "end_column" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } top = { kind = none } } }
+	style = { name = "end_ring" parent = "end_ring" shape = { cut = { lower_right = 0 } } layers = { ring = { kind = none } } }
+	style = { name = "end_badge" parent = "end_badge" layers = { foot = { kind = none } } }
+	style = { name = "end_sign" parent = "end_sign" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
+	style = { name = "end_exit" parent = "end_exit" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } light = { kind = none } } hover = { lift = 0 } held = { lift = 0 } }
+	style = { name = "rail_line" parent = "rail_line" layers = { track = { kind = none } } }
+	style = { name = "rail_line_thumb" parent = "rail_line_thumb" layers = { top = { kind = none } } }
+	style = { name = "minister_photo" parent = "minister_photo" layers = { mount = { kind = none } } }
+	style = { name = "party_swatch" parent = "party_swatch" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } } }
+	style = { name = "hud_well" parent = "hud_well" shape = { cut = { lower_right = 0 } } layers = { lip = { kind = none } foot = { kind = none } glow = { kind = none } } }
+	style = { name = "flag_recess" parent = "flag_recess" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } foot = { kind = none } } }
+	style = { name = "hud_key" parent = "hud_key" shape = { cut = { lower_right = 0 } } hover = { lift = 0 } }
+	style = { name = "clock_key" parent = "clock_key" layers = { foot = { kind = none } } hover = { lift = 0 } held = { lift = 0 } }
+	style = { name = "handle" parent = "handle" shape = { cut = { lower_left = 0 upper_left = 0 } } layers = { under = { kind = none } edge = { kind = none } } }
+	style = { name = "clock_tile" parent = "clock_tile" shape = { cut = { lower_right = 0 } } layers = { lamp = { kind = none } foot = { kind = none } } }
+	style = { name = "alert" parent = "alert" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } lamp = { kind = none } arrive = { kind = none } top = { kind = none } foot = { kind = none } } hover = { lift = 0 } }
+	style = { name = "offer" parent = "offer" shape = { cut = { lower_right = 0 } } layers = { alarm = { kind = none } under = { kind = none } lamp = { kind = none } arrive = { kind = none } top = { kind = none } foot = { kind = none } ring = { kind = none } } hover = { lift = 0 } }
+	style = { name = "corner_plate" parent = "corner_plate" shape = { cut = { upper_left = 0 } } }
+	style = { name = "modes_well" parent = "modes_well" shape = { cut = { lower_right = 0 upper_left = 0 } } }
+	style = { name = "map_mode" parent = "map_mode" layers = { foot = { kind = none } } }
+	style = { name = "tool" parent = "tool" shape = { cut = { lower_right = 0 } } hover = { lift = 0 } }
+	style = { name = "log_tab" parent = "log_tab" shape = { cut = { upper_left = 0 } } layers = { under = { kind = none } edge = { kind = none } } hover = { lift = 0 } }
+	style = { name = "log_drawer" parent = "log_drawer" shape = { cut = { upper_left = 0 } } }
+	style = { name = "outliner_drawer" parent = "outliner_drawer" shape = { cut = { lower_left = 0 } } }
+	style = { name = "section_switch" parent = "section_switch" layers = { foot = { kind = none } } }
+	style = { name = "spy_blocks" parent = "spy_blocks" shape = { cut = { lower_right = 0 } } }
+	style = { name = "int_ring_ground" parent = "int_ring_ground" layers = { body = { kind = none } } }
+	style = { name = "lobby_plate" parent = "lobby_plate" shape = { cut = { lower_left = 0 lower_right = 0 } } }
+	style = { name = "lobby_head" parent = "lobby_head" layers = { foot = { kind = none } } }
+	style = { name = "lobby_well" parent = "lobby_well" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } foot = { kind = none } } }
+	style = { name = "lobby_tab" parent = "lobby_tab" layers = { top = { kind = none } foot = { kind = none } } hover = { lift = 0 } }
+	style = { name = "lobby_row" parent = "lobby_row" shape = { cut = { lower_right = 0 } } layers = { lamp = { kind = none } top = { kind = none } foot = { kind = none } } hover = { lift = 0 } }
+	style = { name = "lobby_major" parent = "lobby_major" shape = { cut = { lower_right = 0 } } layers = { light = { kind = none } under = { kind = none } top = { kind = none } foot = { kind = none } } hover = { lift = 0 } }
+	style = { name = "lobby_reading" parent = "lobby_reading" layers = { under = { kind = none } top = { kind = none } } }
+	style = { name = "lobby_drawer" parent = "lobby_drawer" shape = { cut = { lower_left = 0 upper_left = 0 } } layers = { under = { kind = none } } }
+	style = { name = "battle_plate" parent = "battle_plate" shape = { cut = { lower_right = 0 upper_left = 0 } } layers = { glow = { kind = none } under = { kind = none } } }
+	style = { name = "battle_alarm" parent = "battle_alarm" shape = { cut = { lower_right = 0 upper_left = 0 } } layers = { alarm = { kind = none } } }
+	style = { name = "battle_flare" parent = "battle_flare" shape = { cut = { lower_right = 0 upper_left = 0 } } layers = { flare = { kind = none } } }
+	style = { name = "battle_attacker" parent = "battle_attacker" layers = { edge = { kind = none } } }
+	style = { name = "battle_disc" parent = "battle_disc" layers = { under = { kind = none } } }
+	style = { name = "ally_plate" parent = "ally_plate" shape = { cut = { lower_left = 0 lower_right = 0 upper_left = 0 upper_right = 0 } } }
+	style = { name = "mp_well" parent = "mp_well" layers = { top = { kind = none } foot = { kind = none } } }
+	style = { name = "oob_fold" parent = "oob_fold" layers = { edge = { kind = none } } }
+	style = { name = "option_slot" parent = "option_slot" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } foot = { kind = none } } }
+	style = { name = "option_box" parent = "option_box" layers = { under = { kind = none } } }
+	style = { name = "option_groove" parent = "option_groove" layers = { foot = { kind = none } } }
+	style = { name = "option_thumb" parent = "option_thumb" layers = { under = { kind = none } foot = { kind = none } } hover = { lift = 0 } held = { lift = 0 } }
+	style = { name = "option_field" parent = "option_field" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } foot = { kind = none } } }
+	style = { name = "mission_row" parent = "mission_row" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
+	style = { name = "mission_well" parent = "mission_well" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
+	style = { name = "key_accept" parent = "key_accept" shape = { cut = { lower_right = 0 } } hover = { lift = 0 } }
+	style = { name = "switch_row" parent = "switch_row" shape = { cut = { lower_right = 0 } } }
+	style = { name = "slide_track" parent = "slide_track" layers = { top = { kind = none } } }
+	style = { name = "slide_thumb" parent = "slide_thumb" layers = { foot = { kind = none } } }
+	style = { name = "chip" parent = "chip" layers = { foot = { kind = none } } }
+	style = { name = "tile" parent = "tile" shape = { cut = { lower_right = 0 } } layers = { foot = { kind = none } } }
+	style = { name = "sunk" parent = "sunk" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
+	style = { name = "slider_track" parent = "slider_track" layers = { under = { kind = none } top = { kind = none } } }
+	style = { name = "slider_fill" parent = "slider_fill" layers = { top = { kind = none } } }
+	style = { name = "need_key" parent = "need_key" shape = { cut = { lower_right = 0 } } }
+	style = { name = "minister_card" parent = "minister_card" shape = { cut = { lower_right = 0 } } }
+	style = { name = "party_shine" parent = "party_shine" layers = { body = { kind = none } } }
+	style = { name = "choice_card" parent = "choice_card" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
+	style = { name = "ring_ground" parent = "ring_ground" layers = { body = { kind = none } } }
+	style = { name = "build_line" parent = "build_line" layers = { glow = { kind = none } } }
+	style = { name = "counter_well" parent = "counter_well" shape = { cut = { lower_right = 0 } } }
+	style = { name = "order_photo" parent = "order_photo" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } } }
+	style = { name = "picture_frame" parent = "picture_frame" layers = { edge = { kind = none } } }
+	style = { name = "flag_frame" parent = "flag_frame" layers = { ring = { kind = none } mount = { kind = none } } }
+	style = { name = "under_strip" parent = "under_strip" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } top = { kind = none } } }
+	style = { name = "add_key" parent = "add_key" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } } }
+	style = { name = "table_head" parent = "table_head" layers = { foot = { kind = none } } }
+	style = { name = "chart_well" parent = "chart_well" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
+	style = { name = "branch_panel" parent = "branch_panel" shape = { cut = { lower_right = 0 } } layers = { glow = { kind = none } edge = { kind = none } } }
+	style = { name = "title_line" parent = "title_line" layers = { body = { kind = none } } }
+	style = { name = "title_line_right" parent = "title_line_right" layers = { body = { kind = none } } }
+	style = { name = "folder_card" parent = "folder_card" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } edge = { kind = none } top = { kind = none } foot = { kind = none } } hover = { lift = 0 } held = { lift = 0 } }
+	style = { name = "folder_plate" parent = "folder_plate" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } edge = { kind = none } top = { kind = none } } hover = { lift = 0 } held = { lift = 0 } }
+	style = { name = "folder_sign" parent = "folder_sign" hover = { lift = 0 } held = { lift = 0 } }
+	style = { name = "folder_words" parent = "folder_words" hover = { lift = 0 } held = { lift = 0 } }
+	style = { name = "folder_line" parent = "folder_line" hover = { lift = 0 } held = { lift = 0 } }
+	style = { name = "old_photo" parent = "old_photo" layers = { edge = { kind = none } } }
+	style = { name = "skill_card" parent = "skill_card" layers = { edge = { kind = none } } }
+	style = { name = "research_line" parent = "research_line" layers = { glow = { kind = none } } }
+	style = { name = "odds_chip" parent = "odds_chip" shape = { cut = { lower_right = 0 } } }
+	style = { name = "recess" parent = "recess" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
+	style = { name = "front_card" parent = "front_card" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
+	style = { name = "seam" parent = "seam" layers = { light = { kind = none } } }
+	style = { name = "leader_key" parent = "leader_key" layers = { edge = { kind = none } } }
+	style = { name = "order_well" parent = "order_well" shape = { cut = { lower_right = 0 } } }
+	style = { name = "bold_grip" parent = "bold_grip" layers = { under = { kind = none } } }
+	style = { name = "row_tag" parent = "row_tag" shape = { cut = { lower_right = 0 } } }
+	style = { name = "oob_tab" parent = "oob_tab" shape = { cut = { lower_right = 0 upper_right = 0 } } layers = { under = { kind = none } edge = { kind = none } } }
+	style = { name = "slider_grip" parent = "slider_grip" layers = { top = { kind = none } } }
+	# ---- flat end
+}

@@ -1,0 +1,406 @@
+# "Cold War": the third look of BlackICE's interface under OpenHOI3 (docs/mechanics/uilanguage.md, sections 8 and 9), chosen in the options: the glass in front of the board. A
+# command post of the 1950s and 60s, deep underground and kept dark; before the situation board stand sheets of plotting glass with lamps let into their edges. The light runs
+# inside the glass and is seen only where something was done to it: at its rim, in what is engraved in it, under a finger. Amber is a lamp that somebody switched on.
+# What a theme does not say here it has from black_ice.ui; a new colour token there wants its value here too.
+
+requires = { animation_wakes ground shade_woken_for shut_point theme_animation theme_codes theme_effect theme_material theme_prepare }
+
+theme = {
+	name = "cold_war"
+	title = "OPENHOI_THEME_COLD_WAR"
+	parent = "black_ice"
+	dates = day_first
+	codes = theme
+	prepare = { "gfx/openhoi/cold_war/places/production.jpg" "gfx/openhoi/cold_war/places/technology.jpg" "gfx/openhoi/cold_war/places/diplomacy.jpg" "gfx/openhoi/cold_war/places/politics.jpg" "gfx/openhoi/cold_war/places/intelligence.jpg" "gfx/openhoi/cold_war/places/theatres.jpg" "gfx/openhoi/cold_war/places/bice.jpg" "gfx/openhoi/cold_war/places/builder.jpg" }
+	tokens = {
+		colour = {
+			# Cold War's own. The light in the glass; a screen's phosphor; the amber lamp behind a key's window: at rest, pointed at, pressed home; ink on what is lit; an engraved line.
+			glass_light = "#C9F2DC"  phosphor = "#C4E67A"  amber_lamp = "#E8963A"  amber_lamp_lit = "#FFB45C"  amber_given = "#FFD08E"  legend = "#8DB5A5"  ink = "#07130F"
+			engraved = "#C9F2DC4D"  desk = "#454E4F"
+			veil = "#02070A"
+			accent = "#8FD0BA"  lit = "#FFA840"
+			rest = "#CFE0DA"  white = "#F0FAF3"  dim = "#A0BEB7"  off = "#7C9A92"
+			caption = "#A6C6BD"
+			code_Y = "#EBE5BC"     # what the game writes in yellow is a figure to be seen and no lamp: the straw of the menu's evening
+			good = "#93DD88"  bad = "#FF9887"  warn = "#FFCE63"
+			card = "#0E242A"  key = "#22343A"  key_lit = "#6E4413"  key_hover = "#2F4C54"  key_off = "#111F23"
+			panel = "#0A191DFA"  well = "#0D1C22"  slot = "#030A0FE6"
+			away = "#A9D3F5"
+			faction_1 = "#E0604A"  faction_2 = "#D3B679"  faction_3 = "#7FA9E6"  faction_other = "#93A9A5"
+			event = "#050F13FF"  event_under = "#0A1B20FF"  event_fog = "#0A1A1F"  text_well = @colour.clear  event_fade = "#0A1B21"  option = "#16272DF7"
+			unseen = "#6C8A85"
+			tile = "#13282F"
+			row = "#13282F"  row_lit = "#25474E"  row_chosen = "#214951"  row_off = "#0C191E"
+			kind_1 = "#A9C67C"  kind_2 = "#9DB8D2"  kind_3 = "#F0BC62"  kind_4 = "#F09258"  kind_5 = "#BE9CDE"  kind_6 = "#86ABE4"  kind_7 = "#78CCD8"
+			attacker = "#F09A4A"  defender = "#7CC48A"  combat_theirs = "#C96A2C"  combat_ours = "#4F9168"  battle_good = "#8BE07F"  battle_even = "#FFC24D"  battle_bad = "#FF6A4D"
+			arms_1 = "#5FA3AE"  arms_2 = "#5FA3AE"  arms_3 = "#5FA3AE"  arms_4 = "#8C99B5"  arms_5 = "#B5835E"  arms_6 = "#B25ABC"  arms_7 = "#C27A48"  arms_8 = "#CE3B45"  arms_9 = "#B8606A"  arms_10 = "#B01008"  arms_11 = "#8C99B5"  arms_12 = "#3FAE2A"  arms_13 = "#E0620F"  arms_14 = "#C9B98A"  arms_15 = "#9DB377"  arms_16 = "#3E6EE0"  arms_17 = "#C9961A"  arms_18 = "#EFC400"  arms_19 = "#A38C7D"
+			slice_1 = "#8FC7B4"  slice_2 = "#6FA8B8"  slice_3 = "#F0954A"  slice_4 = "#4F9E86"  slice_5 = "#6288C4"  slice_6 = "#DDEBDD"  slice_7 = "#A86A48"  slice_8 = "#3FA79C"  slice_9 = "#A184C4"  slice_10 = "#EE8672"  slice_11 = "#7F9894"  slice_12 = "#F2D27C"  slice_13 = "#466F92"  slice_14 = "#BE9A9A"  slice_15 = "#79C08E"  slice_16 = "#B04A44"
+			page = "#0A1E24"
+			tab_1 = @colour.rest  tab_2 = @colour.rest  tab_3 = @colour.rest  tab_4 = @colour.rest  tab_5 = @colour.rest  tab_6 = @colour.rest  tab_bice = @colour.rest
+			pip_set = "#8A5A1E"  amber = "#FFB74A"
+			shade = "#00000099"  hairline = "#C9F2DC26"  faint = "#C9F2DC17"
+			gleam = "#C9F2DC"  gleam_frame = "alpha(@colour.gleam, 0.17)"
+			night = "#000304"  clear = "#02080B00"
+			warm = "#1F3F42"
+			warm_tab = "#2A575A99"
+			key_lit_hover = "#8A571B"  switch_on = "#7A4C14F2"  iron_lit = "#24434AFA"  lobby_lit = "#17343AFA"  option_lit = "#2A4E55FA"
+			deck_lit = "#2A4E55"  recess_lit = "#0A2A2CF2"
+			order = "#7A4C14"  order_lit = "#9A621F"  order_given = "#B87A2E"  order_top = "#FFE0B066"  order_top_lit = "#FFE0B0B3"  fire = "#FFB45C"  order_flash = "#D6F0E224"
+			order_shut = "#EAFBF0"  option_ticked = "#7A4C14FA"
+			recess = "#01070ADB"  groove_deep = "#010608F2"  loading_well = "#02090CEB"  hud_well = "#02090CDB"  strip = "#0C2026"  slab = "#071519F7"  key_dead = "#15262BF2"
+			handle = "#1B3036F7"  key_iron = "#22393FF7"  hud_tile = "#14282EF7"  hud_key = "#22363C"  iron_block = "#3D545A"  leader_tag = "#02090CDC"
+			sign_mark = "#FFA840"  thumb = "#7FA69CD9"  thumb_lit = "#C9F2DCF2"  quiet = "#8AA8A2"
+			side_tally = "#0C2026F5"  side_tally_own = "#163037FA"  attacker_plate = "#46280FF2"  defender_plate = "#123323F2"  width_ring = "#061215F7"
+			bice_sign = "#E6F4EA"  bice_sign_open = @colour.ink  bice_mark_open = "#A02A10"  tooltip_line = "#5F9A8C"  focus_tile = "#14282EF2"  focus_tile_on_lit = "#7A4C14FA"
+			key_order = "#7A4C14"  key_order_lit = "#9A621F"
+			current_choice = "#2F6A7299"  desk_well = "#02080B99"  end_column = "#0C2026F5"
+			end_winner = "#1D3F40F7"  end_sign = "#02090CD9"  event_strip_lit = "#17383FFC"  photo_foot = "#061215BF"
+			hud_well_lit = "#0A2A2CE6"  flag_recess = "#010608E6"  stock_light = "#E6FFD28C"  clock_key = "#1F3339"  clock_key_lit = "#33525A"  alert_lit = "#2A4E55FA"
+			offer_dark = "#2A1A08"  offer_light = "#FFE8C8"  map_mode_on = "#7A4C14E6"  pips_spent = "#FF8D7A"  spies_made = "#A6C6BDE6"
+			loading_grade = "#061417"  loading_foot = "#3D545ACC"  lobby_head = "#02080B00"  lobby_well = "#02080BB3"  lobby_tab_lit = "#1F3F46FA"
+			lobby_tab_open = "#02090CF2"  lobby_play = "#6E4413FC"  lobby_play_lit = "#8A571BFD"  lobby_play_off = "#15262BFA"
+			lobby_play_set = "#B87A2E"  lobby_word_off = "#061215F7"  lobby_major = "#0E242AF2"  lobby_major_well = "#010608F2"  lobby_major_lit = "#24434AFA"
+			lobby_major_chosen = "#26575EFA"  staff = "#3D545A"  lobby_shade = "#02080B80"  menu_iron = "#33474D"
+			menu_inset = "#07161A"  menu_corner = "#FFA840"  menu_edge = "#0A1B20"  menu_lip = "#8FD0BA"  continue_words = "#F0FAF3"  marker_plate = "#061518F5"  marker_edge = "#8FD0BA"
+			ally_marker = "#5C7E86F2"  ally_marker_edge = "#A9DCEC"  ally_marker_words = "#F0FAF3"  ally_marker_sign = "#D3EBE4"  ally_attacker = "#B8733C"  ally_defender = "#4E8A64"
+			marker_none = "#334A50"  marker_words = "#F0FAF3"  mp_well = "#02080BB3"
+			oob_row_off = "#0E2025D9"  apply_foot = "#00000073"
+			menu_apply_lit = "#9A621F"  apply_foot_lit = "#00000073"  menu_apply_off = "#15262BF7"
+			switch_row_lit = "#24484FCC"  chip = "#1B3037"  lock = "#8AA8A2"  slider_thumb_lit = "#F0FAF3"  cancel_lit = "#FF7A60"
+			row_words_lit = "#F0FAF3"  occupier_lit = "#FFB09E"
+			level_built = "#8BE07F"  level_building = "#FFB74A"  level_damaged = "#93A9A5"  under_strip = "#17343AF7"
+			tech_card = "#16303AFA"
+			tech_card_done = "#14362EF7"  tech_card_locked = "#0A181CF2"  tech_card_locked_mark = "#6C8A85"  tech_known_words = "#CFE0DA"
+			tech_done_bar = "#CFE0DA99"  oob_tab_lit = "#24484FFA"
+			tech_ground = "#02080BA6"  tech_well = "#040F12"  tree_line = "#5F9A8C"  tech_plate = "#33494F"  tech_group = "#163037B3"  tech_open = @colour.warn  tech_queue = "#8CC4F0"  tech_done = @colour.good
+			branch_nation = "#E0CC84"  branch_land = "#A8D08A"  branch_air = "#9BD2EC"  branch_naval = "#7FA4E4"  branch_doctrines = "#BC9EE4"  branch_command = "#EE9C60"
+			triangle_ground = "#02080BD9"  smoke_glow = "#2A6A66"  ember = "#E6FFD2"  ember_dying = "#6FA898"  running_light = "#FFA840"  searchlight = "#D6F0E2"
+			lamp = "#FFA840"  lamp_line = "#8FD0BA"  gear_lit = "#FFA840"  menu_sign = "#CFE0DA"  veil_warm = "#0E2C30"
+			lightning = "#D6F0E2"
+		}
+		# The letter that was cut into consoles, panels and key tops on both sides, one round-ended stroke: Routed Gothic Narrow.
+		font = {
+			side = { file = "gfx/fonts/cw_engraved.ttf" }  stencil = { file = "gfx/fonts/cw_engraved.ttf" }     # the front end's: the title is of it
+			cut = { file = "gfx/fonts/cw_engraved_wide.ttf" }     # the same letter cut with a wider cutter (blackice-art's make_coldwar_face_bold.py), for what is read in play
+			mono = { file = "gfx/fonts/bi_fx_m.ttf" }  mono_small = { file = "gfx/fonts/bi_fx.ttf" }     # figures of one width, and a nought without a stroke through it
+		}
+		text = {
+			page = { font = cut size = 42 spacing = 1 }  section = { font = cut size = 21 spacing = 0.8 }  tab = { font = cut size = 22 spacing = 0.3 }  nation_title = { font = cut size = 40 spacing = 0.8 }  nation_name = { font = cut }
+			head = { font = cut spacing = 0.9 }  name = { font = cut spacing = 0.8 }  badge = { font = cut }  badge_down = { font = cut }  event_title = { font = cut spacing = 1 }
+			post = { colour = @colour.caption }  trait = { colour = @colour.rest }
+			small_figure = { size = 16 }  fine = { size = 14 }  tile = { size = 21 }  share = { size = 16 }  stock = { size = 17 }  readout = { size = 15 }  estimate = { size = 16 }  deck_count = { size = 16 }  clock = { size = 15 }  date = { size = 15 }
+		}
+		number = { room_beside = 0.6 }
+		motion = { state = { approach = 16 } }
+	}
+	# Where the lines stand closer the rows' edges are more to a page: there they step less.
+	density = { name = compact tokens = { colour = { well = "#0F2027" } } }
+
+	# In a black window a bad figure is a deeper red than on a row: beside the good one it is the darker, for who cannot tell the two by their hue.
+	ground = { name = window tokens = { colour = { bad = "#FF6F5A" good = "#9BEB8E" } } }
+
+	# The names of windows are cut as wide as the pages'; the thin letter is the front end's alone.
+	ground = { name = window_glass tokens = { font = { stencil = { file = "gfx/fonts/cw_engraved_wide.ttf" } side = { file = "gfx/fonts/cw_engraved_wide.ttf" } } } }
+
+	# The posts of the cabinet, written in the lamp's colour in the other themes.
+	ground = { name = cabinet tokens = { colour = { lit = @colour.caption warn = @colour.rest } } }
+
+	# The options, the multiplayer menu and the game menu have a man behind their glass: there the rows let him through, and the figures are of the first letter.
+	ground = { name = front_sheet tokens = {
+		colour = { well = "#02080B80" slot = "#01060AE6" tile = "#13252BC7" row = "#122329CC" row_lit = "#25474EE6" row_chosen = "#214951F2" row_off = "#0B181C99" gleam_frame = "alpha(@colour.gleam, 0.3804)" }
+		font = { mono = { file = "gfx/fonts/bi_mono.ttf" } mono_small = { file = "gfx/fonts/bi_mono_s.ttf" } } } }
+
+	# On a key whose window is lit from behind the legend is dark.
+	ground = {
+		name = lamp
+		tokens = { colour = { rest = "#1B0E02" white = "#120800" caption = "#2E1A06" dim = "#3A220A" off = "#7E8F8A" lit = "#3A1D00" away = "#0E2F4C" good = "#0F3D12" bad = "#7A1303" warn = "#4A2800"
+			key = @colour.amber_lamp  key_hover = @colour.amber_lamp_lit  key_lit = @colour.amber_lamp  key_lit_hover = @colour.amber_lamp_lit
+			order = @colour.amber_lamp  order_lit = @colour.amber_lamp_lit  order_given = @colour.amber_given  key_order = @colour.amber_lamp  key_order_lit = @colour.amber_lamp_lit
+			menu_apply_lit = @colour.amber_lamp_lit
+			lobby_play = @colour.amber_lamp  lobby_play_lit = @colour.amber_lamp_lit  lobby_play_set = @colour.amber_given  lobby_word_off = "#7E8F8A" } }
+	}
+
+	# ---- a quiet room with relays in it (blackice-art's make_coldwar_sounds.py) ----------------------------------------------------------
+	sound = { name = "sound/openhoi/menu_lift.wav" file = "sound/openhoi/cw_tick.wav" }
+	sound = { name = "sound/openhoi/menu_settle.wav" file = "sound/openhoi/cw_settle.wav" }
+	sound = { name = "sound/openhoi/ev_shuffle.wav" file = "sound/openhoi/cw_back.wav" }
+
+	# ---- the glass and the enamel ----------------------------------------------------------------------------------------------------
+	material = { name = "brushed" shader = "interface/openhoi/ui/shaders/cw_enamel.shade" params = { peel = 0.3 } fallback = @colour.page }
+	material = { name = "bi_slab" shader = "interface/openhoi/ui/shaders/cw_pane.shade" params = { amount = 0.9 } fallback = @colour.page }
+	material = { name = "bi_slab_right" shader = "interface/openhoi/ui/shaders/cw_pane.shade" params = { amount = 0.9 } fallback = @colour.page }
+	material = { name = "print" params = { shadow = "#07151A" paper = "#E0F2E8" keep = 0 } }
+	material = { name = "tone" params = { dark = "#07151A" light = "#CFE0DA" lit = "#F0FAF3" } }
+
+	# A page is dark glass, still and solid: nothing is behind its words, nothing moves on it. In the space it leaves at its right one looks past it, out of the room, at the place it has to do with
+	# (cw_outside.shade): a photograph of the time in the main menu's light. Which one is told by what the page itself shows, so that a page going away keeps its own.
+	style = { name = "page" parent = "page" layers = { under = { offset = { 8 0 } blur = 60 colour = "#000000E6" } body = { kind = fill material = cw_film colour = "#040D11" } edge = { colour = "#CFF5E03D" } } }
+	style = {
+		name = "page_sheet" parent = "page_sheet"
+		layers = { sheet = { kind = picture fit = stretch material = cw_outside tint = "#02080B" light = 0.86 room = @size.right_room beside = @number.room_beside past = @size.edge file = "gfx/openhoi/cold_war/places/production.jpg" wide = 0.6665 centre = 0.55 middle = 0.3 closer = 1.0 } }
+		when = { shows = "headline_tech" sheet = { file = "gfx/openhoi/cold_war/places/technology.jpg" wide = 1.3438 centre = 0.71 middle = 0.5 closer = 1.0 melt = 0.34 } }
+		when = { shows = "headline_tech" screen_narrower = 2300 sheet = { file = "gfx/openhoi/cold_war/places/technology.jpg" wide = 1.3438 centre = 0.75 middle = 0.5 closer = 1.0 melt = 0.25 } }
+		when = { shows = "headline_diplo" sheet = { file = "gfx/openhoi/cold_war/places/diplomacy.jpg" wide = 1.5494 centre = 0.655 middle = 0.5 closer = 1.0 } }
+		when = { shows = "headline_diplo" screen_narrower = 2300 sheet = { file = "gfx/openhoi/cold_war/places/diplomacy.jpg" wide = 1.5494 centre = 0.655 middle = 0.5 closer = 1.0 melt = 0.25 } }
+		when = { shows = "headline_theatres" sheet = { file = "gfx/openhoi/cold_war/places/theatres.jpg" wide = 1.4572 centre = 0.3 middle = 0.5 closer = 1.0 } }
+		when = { shows = "headline_theatres" screen_narrower = 2300 sheet = { file = "gfx/openhoi/cold_war/places/theatres.jpg" wide = 1.4572 centre = 0.2 middle = 0.5 closer = 1.0 melt = 0.25 } }
+		when = { shows = "headline_politics" sheet = { file = "gfx/openhoi/cold_war/places/politics.jpg" wide = 1.5464 centre = 0.66 middle = 0.5 closer = 1.0 } }
+		when = { shows = "headline_politics" screen_narrower = 2300 sheet = { file = "gfx/openhoi/cold_war/places/politics.jpg" wide = 1.5464 centre = 0.78 middle = 0.5 closer = 1.0 melt = 0.25 } }
+		when = { shows = "headline_espionage" sheet = { file = "gfx/openhoi/cold_war/places/intelligence.jpg" wide = 0.748 centre = 0.5 middle = 0.5 closer = 1.0 } }
+		when = { shows = "headline_espionage" screen_narrower = 2300 sheet = { file = "gfx/openhoi/cold_war/places/intelligence.jpg" wide = 0.748 centre = 0.62 middle = 0.5 closer = 1.0 melt = 0.25 } }
+	}
+	style = { name = "page_sheet_bice" parent = "page_sheet_bice" layers = { sheet = { kind = picture fit = stretch material = cw_outside tint = "#02080B" light = 0.86 room = @size.right_room beside = @number.room_beside past = @size.edge file = "gfx/openhoi/cold_war/places/bice.jpg" wide = 1.4778 centre = 0.46 middle = 0.5 closer = 1.0 } } }
+	style = { name = "page_sheet_builder" parent = "page_sheet_builder" layers = { sheet = { kind = picture fit = stretch material = cw_outside tint = "#02080B" light = 0.86 room = @size.right_room beside = @number.room_beside past = @size.edge file = "gfx/openhoi/cold_war/places/builder.jpg" wide = 1.5056 centre = 0.36 middle = 0.5 closer = 1.0 } } }
+	animation = { name = sheet_comes kind = fade layer = first time = 0 wakes = yes }     # its light comes up, there alone (cw_outside.shade, by `woken_for`)
+	# A page does not fall: it is there at once, whole, and still. When another
+	# page takes its place the first stays until the second is there.
+	animation = { name = page_comes kind = fade time = 0.11 ease = out_quad }
+	animation = { name = page_comes_late kind = fade time = 0.11 ease = out_quad }
+	animation = { name = page_goes kind = fade delay = 0.04 time = 0.06 ease = in_quad }
+	animation = { name = builder_comes kind = fade time = 0.11 ease = out_quad }
+	animation = { name = builder_part_comes kind = fade time = 0.11 ease = out_quad }
+	animation = { name = builder_goes kind = fade delay = 0.04 time = 0.06 ease = in_quad }
+	animation = { name = lamp_wakes kind = fade layer = waking time = 0 wakes = yes sound = "sound/openhoi/cw_page.wav" volume = 0.35 }
+	# A window over a page or the map: one pane by itself.
+	style = { name = "panel" parent = "panel" ground = window_glass layers = { body = { material = cw_plate } edge = { kind = none } top = { kind = none } } }
+	style = { name = "dialog_card" parent = "dialog_card" ground = window_glass layers = { under = { offset = { 0 18 } blur = 60 colour = "#000000CC" } body = { material = cw_plate } edge = { kind = none } top = { kind = none } shine = { kind = none } } }
+
+	style = { name = "ledger_sheet" parent = "dialog_card" layers = { body = { material = cw_film colour = "#040D11" } edge = { kind = line side = all width = 1 colour = "#CFF5E059" } } }
+	style = { name = "warfare_sheet" parent = "dialog_card" layers = { body = { material = cw_film colour = "#040D11" } edge = { kind = line side = all width = 1 colour = "#CFF5E059" } } }
+
+	# A part of a page: a frame engraved in the glass, what is within it a little darker so that the words stand clear.
+	style = { name = "section" parent = "section" layers = { under = { kind = shadow offset = { 0 6 } blur = 18 colour = "#00000073" } body = { kind = fill material = cw_plate amount = 0.75 colour = @colour.well } edge = { kind = none } } }
+	# The head of a part: a strip of the console's enamel, so that the eye finds the parts before the rows.
+	style = { name = "section_head" parent = "section_head" layers = { band = { kind = fill material = cw_enamel fall = 0.24 peel = 0.15 lip = 0 colour = "#284650" } } }
+	style = { name = "section_head_bare" parent = "section_head_bare" layers = { band = { kind = none } } }
+	style = { name = "head_rule" parent = "head_rule" layers = { body = { colour = "#C9F2DC1A" } } }
+	# Amber is what is chosen or wants something done: the line under the tabs of a page, a slider's handle, a scroll bar's head and what a share needs are none of it.
+	style = { name = "part_line" parent = "part_line" layers = { body = { colour = @colour.engraved } } }
+	style = { name = "part_tab_on" parent = "part_tab_on" layers = { warm = { kind = none } } }
+	style = { name = "page_tab" parent = "page_tab" chosen = { warm = { kind = none } } }
+	style = { name = "rail_thumb" parent = "rail_thumb" layers = { top = { kind = none } } }
+	style = { name = "slider_thumb" parent = "slider_thumb" layers = { mark = { colour = @colour.glass_light } } }
+	style = { name = "need_key" parent = "need_key" layers = { mark = { colour = "alpha(@colour.glass_light, 0.35)" } } hover = { mark = { colour = @colour.glass_light } } }
+	style = { name = "minister_card" parent = "minister_card" ground = cabinet }
+	style = { name = "elected_card" parent = "elected_card" ground = cabinet }
+	# A branch's card: its photograph is seen above, and goes down into the dark before the words begin.
+	style = { name = "folder_card" parent = "folder_card" layers = { shade = { gradient = { from = "alpha(@colour.night, 0.98)" to = "alpha(@colour.night, 0.55)" angle = 0 } } } hover = { shade = { gradient = { from = "alpha(@colour.night, 0.95)" to = "alpha(@colour.night, 0.16)" angle = 0 } } } }
+	style = { name = "list_ground" parent = "list_ground" layers = { body = { kind = fill colour = @colour.well } } }
+	style = { name = "slot" parent = "slot" ground = window layers = { foot = { colour = "#C9F2DC4D" } } }
+
+	# A row is a plate of its own by its ground alone: no line on its edge, no light over it. What stands in the queue says how it stands by its left edge and its bar.
+	style = { name = "row_still" parent = "row_still" layers = { top = { colour = "#C9F2DC08" } } }
+	style = { name = "tile" parent = "tile" layers = { top = { kind = line side = top width = 1 colour = "#C9F2DC08" } foot = { colour = @colour.clear } } }
+	style = { name = "build_line" parent = "build_line" layers = { glow = { kind = none } } }
+	# A list's row under the pointer is glass that is touched: its rim lights.
+	style = { name = "row_card" parent = "row_card" layers = { rim = { kind = line side = all width = 1 colour = "alpha(@colour.glass_light, 0)" } } hover = { rim = { colour = "alpha(@colour.glass_light, 0.75)" } mark = { colour = @colour.glass_light } } chosen = { rim = { colour = "alpha(@colour.glass_light, 0.55)" } mark = { colour = @colour.lit } } }
+
+	# ---- keys: enamel caps, the light of the glass all round the one that is touched; the order's window lit in amber ------------------
+	style = {
+		name = "key"
+		parent = "key"
+		layers = {
+			body = { material = cw_key }
+			top = { colour = "#C9F2DC18" }
+			foot = { colour = "#00000059" }
+			rim = { kind = line side = all width = 1 colour = "alpha(@colour.glass_light, 0)" }
+		}
+		hover = { lift = 0 top = { colour = @colour.clear } foot = { colour = @colour.clear } rim = { colour = "alpha(@colour.glass_light, 0.95)" } }
+		held = { lift = -1 }
+		chosen = { foot = { colour = @colour.lit } }
+	}
+	# The key that does what was asked: enamel with a small amber lamp in it, whose whole window lights as it is pointed at, its legend dark on it.
+	style = { name = "key_lit" parent = "key_lit" layers = { body = { material = cw_enamel colour = @colour.key } foot = { colour = "#00000080" } lamp = { kind = fill material = cw_lamp at_x = 9 wide = 5 high = 16 rest = 0.9 } } hover = { body = { colour = @colour.amber_lamp_lit lit = 1 } foot = { colour = @colour.clear } text = { colour = @colour.ink } } }
+	style = { name = "key_does" parent = "key_does" layers = { body = { material = cw_enamel colour = @colour.key } foot = { colour = "#00000080" } lamp = { kind = fill material = cw_lamp at_x = 7 wide = 4 high = 12 rest = 0.9 } } hover = { body = { colour = @colour.amber_lamp_lit lit = 1 } foot = { colour = @colour.clear } text = { colour = @colour.ink } } }
+	# The small keys in a row are bare signs until they are pointed at: five little frames to a line were the greatest unrest of the queue.
+	style = { name = "queue_key" parent = "queue_key" layers = { under = { colour = @colour.clear } body = { colour = "alpha(@colour.key, 0)" } top = { colour = @colour.clear } foot = { colour = @colour.clear } } hover = { under = { colour = @colour.shade_key } body = { colour = @colour.key_hover } } disabled = { body = { colour = "alpha(@colour.key, 0)" } } }
+	style = { name = "key_manage" parent = "key" pad = { 0 6 } text = { least = 12 } }
+	# An order that can be given: a window lit from behind, a bulb in its middle, the enamel's frame round it.
+	style = { name = "key_order" parent = "key_order" ground = lamp layers = { body = { material = cw_bulb } top = { kind = none } foot = { kind = none } rim = { kind = none } light = { kind = none } } disabled = { transition = { time = 0.01 } } }     # a builder opens with its key not yet to be pressed: its lamp must not burn for a moment first
+	style = { name = "key_research" parent = "key_research" ground = lamp layers = { body = { material = cw_bulb colour = @colour.amber_lamp } lamp = { kind = none } top = { kind = none } foot = { kind = none } rim = { kind = none } } hover = { body = { colour = @colour.amber_lamp_lit } } }
+	style = { name = "key_accept" parent = "key_accept" ground = lamp layers = { body = { material = cw_bulb } top = { kind = none } foot = { kind = none } rim = { kind = none } } }
+	style = { name = "chip" parent = "chip" layers = { body = { material = cw_key } foot = { colour = "#00000080" } } hover = { foot = { colour = @colour.glass_light } } }
+	style = {
+		name = "order_key"
+		parent = "order_key"
+		layers = {
+			body = { material = cw_enamel fall = 0.3 }
+			light = { kind = none }
+			top = { colour = "#C9F2DC18" }
+			foot = { colour = "#00000059" }
+			rim = { kind = line side = all width = 1 colour = "alpha(@colour.glass_light, 0)" }
+		}
+		hover = { lift = 0 foot = { colour = @colour.clear } rim = { colour = "alpha(@colour.glass_light, 0.95)" } }
+	}
+
+	# ---- the top bar: the console's upper edge, grey enamel, dark windows in it; the open screen's legend lit --------------------------
+	style = { name = "hud_plate" parent = "hud_plate" layers = { under = { offset = { 0 5 } blur = 30 } body = { material = cw_board colour = @colour.desk lip = 2 } } }
+	style = { name = "tab_plate" parent = "tab_plate" layers = { body = { material = cw_board colour = "#2A3234" lip = 2 dusk = 0.7 } } }
+	style = { name = "corner_plate" parent = "corner_plate" layers = { body = { material = cw_board colour = "#2A3234" lip = 2 dusk = 0.6 } } }
+	style = { name = "log_drawer" parent = "log_drawer" layers = { body = { material = cw_plate colour = "#071519F7" } } }
+	style = { name = "outliner_drawer" parent = "outliner_drawer" layers = { body = { material = cw_plate colour = "#071519F7" } } }
+	style = { name = "desk_plate" parent = "desk_plate" layers = { body = { material = cw_plate colour = "#071519F7" } } }
+	style = { name = "tool_plate" parent = "tool_plate" layers = { body = { material = cw_plate colour = "#071519F7" } } }
+	style = { name = "side_plate" parent = "side_plate" layers = { body = { material = cw_plate colour = "#071519F7" } edge = { kind = none } } }
+	style = { name = "side_card" parent = "side_card" layers = { body = { material = cw_plate } top = { kind = none } } }
+	style = { name = "sunk" parent = "sunk" ground = window }
+	style = { name = "ai_apply" parent = "ai_apply" layers = { lamp = { kind = none } } }     # it has a mark of its own there
+	style = { name = "coup_key" parent = "coup_key" pad = { 0 3 0 15 } }
+	style = { name = "hud_well" parent = "hud_well" ground = window layers = { lip = { kind = shadow inner = yes offset = { 0 3 } blur = 7 colour = "#000000CC" } foot = { colour = "#C9F2DC40" } } }
+	style = { name = "tab_hue" parent = "tab_hue" layers = { wash = { kind = none } mark = { kind = none } } hover = { lift = 0 } }
+	style = {
+		name = "tab"
+		parent = "tab"
+		layers = { lamp = { material = cw_enamel lit = 1 peel = 0 lip = 1 kind = fill colour = "alpha(@colour.legend, 0)" gradient = none } }
+		hover = { lift = 0 foot = { colour = @colour.clear } lamp = { colour = "alpha(@colour.legend, 0.10)" } }
+		chosen = { warm = { colour = @colour.clear } lamp = { colour = @colour.legend } foot = { colour = @colour.clear } text = { colour = @colour.ink } }
+	}
+	style = { name = "bice_tab" parent = "bice_tab" when = { screen_open = bice warm = { colour = @colour.clear } lamp = { colour = @colour.legend } foot = { colour = @colour.clear } text = { colour = @colour.ink } } }
+
+	# ---- an event: the one screen that is switched on. The photograph is thrown on the glass from behind and lights the card -----------
+	style = {
+		name = "event_card"
+		parent = "event_card"
+		layers = {
+			under = { offset = { 0 14 } blur = 60 colour = "#000000E6" }
+			body = { material = cw_slide amount = 0.6 x = 300 y = 0 wide = 290 high = 1 reach = 150 }     # no photograph: a little light from its head
+			top = { kind = none }
+			shine = { kind = none }
+		}
+		when = { shows = "event_images" body = { amount = 1.35 y = 105 wide = 250 high = 60 reach = 285 } }
+		when = { shows = "event_images" density = compact body = { amount = 1.5 x = 109 y = 150 wide = 80 high = 100 reach = 210 } }
+	}
+	# As an event comes on the room goes dark by one even step, all of the screen but the card, and is light again as it is answered, before the card is shut: shut with it, the dark was a
+	# band across the map. A report, of which there are many, only darkens the map about itself.
+	style = {
+		name = "card_shade"
+		parent = "card_shade"
+		layers = { room = { kind = shadow blur = 260 spread = 40 colour = "#01060899" } }
+		when = { shows = "Description" room = { blur = 1 spread = 4000 } }
+		when = { fact = { answered = yes } room = { colour = "#01060800" } }
+		transition = { time = 0.12 ease = out_quad }
+	}
+	style = { name = "event_strip" parent = "event_strip" layers = { body = { material = cw_plate amount = 0.5 } top = { kind = none } shine = { kind = none } } hover = { body = { amount = 1 } } }
+	style = { name = "event_photo" parent = "event_photo" layers = { mount = { kind = shadow blur = 34 spread = 2 colour = "#C9F2DC40" } photo = { material = cw_thrown } } }
+	style = { name = "photo_foot" parent = "photo_foot" layers = { body = { kind = none } } }
+	style = { name = "photo_edge" parent = "photo_edge" layers = { edge = { colour = "#E6FFF0C0" } } }
+	style = { name = "event_light" parent = "event_light" layers = { body = { kind = none } } }
+	style = { name = "event_well" parent = "event_well" pad = { 13 6 } layers = { body = { kind = none } dusk = { colour = @colour.engraved } foot = { kind = none } } }
+	style = {
+		name = "event_option"
+		parent = "event_option"
+		pad = { 12 16 12 36 }
+		layers = {
+			body = { material = cw_key }
+			top = { colour = "#C9F2DC24" }
+			mark = { kind = none }
+			lamp = { kind = fill material = cw_lamp colour = @colour.white }
+			foot = { colour = "#00000080" }
+			rim = { kind = line side = all width = 1 colour = "alpha(@colour.glass_light, 0)" }
+		}
+		hover = { lift = 0 foot = { colour = @colour.clear } top = { colour = @colour.clear } rim = { colour = "alpha(@colour.glass_light, 0.95)" } }
+		chosen = { foot = { colour = @colour.clear } }
+	}
+
+	# It comes on: the card is there, dark, and in a quarter of a second the projector's lamp comes up on it. Nothing drops, nothing grows. The dark is a layer of an empty node over the
+	# card, since what plays on the card itself paints all that stands in it anew each frame.
+	style = { name = "card_veil" parent = "card_veil" shape = { cut = { lower_right = 22 } } layers = { dark = { kind = fill colour = "#02080B" alpha = 0 } } }
+	animation = { name = card_lit kind = fade layer = dark from = 0.92 to = 0 delay = 0.07 time = 0.27 ease = in_out_sine }
+	animation = { name = card_in kind = fade from = 0 to = 1 time = 0.09 ease = out_quad sound = "sound/openhoi/cw_slide.wav" volume = 0.4 }
+	animation = { name = card_lands kind = fade layer = room from = 0 to = 1 time = 0.30 ease = out_quad }
+	# Answered, it goes out as a tube does: shut into a line of the glass's pale light through the lamp of the option taken, the line drawn together to a point, and that gone.
+	animation = {
+		name = event_out
+		kind = together
+		sound = "sound/openhoi/cw_out.wav" volume = 0.5
+		flash = { colour = @colour.order_flash time = 0.20 ease = in_out_sine }
+		shut = { about = chosen time = 0.36 ease = in_out_cubic to_point = 0.40 width = 2.5 colour = @colour.order_shut glow = 22 light = "alpha(@colour.glass_light, 0.34)" }
+		fade = { delay = 0.34 time = 0.10 ease = in_out_sine }
+	}
+	animation = {
+		name = popup_out
+		kind = together
+		sound = "sound/openhoi/cw_out.wav" volume = 0.5
+		flash = { colour = @colour.order_flash time = 0.20 ease = in_out_sine }
+		shut = { about = keys time = 0.36 ease = in_out_cubic to_point = 0.40 width = 2.5 colour = @colour.order_shut glow = 22 light = "alpha(@colour.glass_light, 0.34)" }
+		fade = { delay = 0.34 time = 0.10 ease = in_out_sine }
+	}
+
+	# The heads over the statistics' pages are heads and no lamps.
+	style = { name = "page_group" parent = "page_group" text = { colour = @colour.caption } }
+	# A photograph of a place, of a battle, of what is ordered: a cool print, as every other here; brown ones are another war's.
+	style = { name = "province_photo" parent = "province_photo" layers = { photo = { material = print } } }
+	style = { name = "battle_photo" parent = "battle_photo" layers = { photo = { material = print } } }
+	style = { name = "order_photo" parent = "order_photo" layers = { photo = { material = print } } }
+	# Agents at work here: dark words on the lamp. A law in force: on its own card.
+	style = { name = "alarm" parent = "alarm" text = { colour = @colour.ink } }
+	style = { name = "in_force" parent = "in_force" ground = none }
+
+	style = { name = "tooltip" parent = "tooltip" layers = { body = { material = cw_enamel colour = "#0E262C" peel = 0.4 lip = 1 hairline = @colour.tooltip_line } tick = { colour = @colour.glass_light width = 1 length = 100% } } }
+
+	# ==== THE FRONT END (the main menu, the options, the lobby, the loading and the end screen) ==============================================
+	# Its scene - the warning station in the Arctic - and its loading pictures are the blocks `theme = cold_war` of ../frontend.txt.
+	# What lay on the burning city: no searchlights, no guns, no embers. Two red lamps, driven snow, and now and then a light beyond the horizon.
+	material = {
+		name = "bi_searchlights"
+		shader = "interface/openhoi/ui/shaders/cw_night.shade"
+		params = { solid = "gfx/openhoi/frontend/cold_war/solid.png" letters = "gfx/openhoi/frontend/cold_war/logo.png" }
+		fallback = @colour.clear
+	}
+	effect = { name = menu_flashes kind = horizon_flashes rate = 0 opens = no }
+	effect = { name = menu_tracers kind = tracers rate = 0 opens = no }
+	effect = { name = menu_flak kind = flak rate = 0 opens = no }
+	style = { name = "menu_embers" parent = "menu_embers" layers = { embers = { kind = none } } }
+	style = { name = "load_embers" parent = "load_embers" layers = { embers = { kind = none } } }
+	material = { name = "bi_menu_haze" params = { fire = "#A9C9CC" smoke = "#0F222A" } }
+	style = { name = "menu_haze" parent = "menu_haze" layers = { haze = { colour = "alpha(@colour.gleam, 0.22)" } } }
+	style = {
+		name = "menu_credits_ground"
+		parent = "menu_credits_ground"
+		layers = { dark = { kind = fill colour = @colour.clear } }
+		when = { fact = { credits = yes } dark = { colour = "alpha(@colour.veil, 0.62)" } }
+		transition = { time = 0.5 ease = out_cubic }
+	}
+	# Its bar: the console's enamel, windows of dark glass let into it; the one pointed at is lit from behind, its legend dark on the lamp.
+	material = { name = "bi_menu_iron" shader = "interface/openhoi/ui/shaders/cw_board.shade" params = { lip = 3 dusk = 0.5 foot = 0.6 } fallback = @colour.panel }
+	material = { name = "bi_menu_inset" shader = "interface/openhoi/ui/shaders/cw_window.shade" params = { red = @colour.amber_lamp lamp = @colour.amber_lamp_lit } fallback = @colour.menu_inset }
+	material = { name = "bi_menu_bolts" params = { iron = "#141B1E" dome = "#47575B" glint = "#A9C9C4" } }
+	material = { name = "bi_menu_sign" params = { rest = @colour.menu_sign red = "#5A2C06" gear = @colour.ink dark = @colour.menu_inset lit_ink = "#140A02" cloth_ink = "#CFE0DA" struck = 0 } }
+	# The words turn dark as the lamp comes up behind them, not a moment after: at once on the way there, as slowly as the lamp dies on the way back.
+	style = { name = "menu_name" parent = "menu_name" hover = { text = { colour = @colour.ink } transition = { time = 0.03 } } focus = { text = { colour = @colour.ink } transition = { time = 0.03 } } }
+
+	# The options, the multiplayer menu and the game menu: one sheet of the glass, a man on its other side; APPLY and HOST have the small lamp.
+	style = { name = "menu_slab" parent = "menu_slab" ground = front_sheet layers = { behind = { kind = picture file = "gfx/openhoi/cold_war/man_writes.jpg" fit = stretch material = cw_behind amount = 0.36 rings = 0.45 x = 1.02 y = 0.62 under = 0 man_x = 0.66 man_y = 0.55 far_x = 0.66 far_y = 0.55 high = 1150 } } }
+	style = { name = "menu_apply" parent = "menu_apply" pad = { 0 15 0 24 } layers = { body = { material = cw_enamel colour = @colour.key } foot = { colour = "#00000080" } lamp = { kind = fill material = cw_lamp at_x = 14 wide = 6 high = 20 rest = 0.9 } } hover = { body = { colour = @colour.amber_lamp_lit lit = 1 } foot = { colour = @colour.clear } text = { colour = @colour.ink } } }
+
+	# The lobby: its parts panes of glass, PLAY the largest lamp there is.
+	style = { name = "lobby_head" parent = "lobby_head" layers = { foot = { colour = @colour.engraved } } }
+	style = { name = "lobby_play" parent = "lobby_play" ground = lamp layers = { body = { material = cw_bulb frame = 6 } top = { kind = none } foot = { kind = none } } }
+	material = { name = "bi_lobby_veil" params = { smoke_grey = "#16292F" into = "#02070A" } }
+
+	# The minimap's picture without the squares the other themes' has faintly over sea and land.
+	picture = { name = "GFX_bi_minimap" file = "gfx/openhoi/cold_war/minimap.png" }
+
+	# The loading screen: a plate of the console's enamel, a dark window in it and the lamps of a count; the pictures without lines.
+	material = { name = "bi_corner_plate" shader = "interface/openhoi/ui/shaders/cw_board.shade" params = { lip = 2.4 dusk = 0.7 hairline = "#C9F2DC59" } fallback = @colour.panel }
+	style = { name = "load_plate" parent = "load_plate" layers = { body = { colour = "#2E3638" } } }
+	material = { name = "bi_loading_grade" shader = "interface/openhoi/ui/shaders/cw_grade.shade" params = { vignette = 0.42 grain = 0.04 } fallback = @colour.clear }
+	# The end of the game: the same station, later in the night; EXIT is the lamp.
+	material = { name = "bi_war_smoke" shader = "interface/openhoi/ui/shaders/cw_end.shade" params = { photo = "gfx/openhoi/frontend/cold_war/plate.jpg" } fallback = @colour.night }
+	style = { name = "end_exit" parent = "end_exit" ground = lamp layers = { body = { material = cw_bulb } } }
+	style = { name = "end_column" parent = "end_column" ground = window_glass layers = { body = { material = cw_plate } } }
+	# ==== end of the front end ===============================================================================================================
+}
+
+material = { name = "cw_key" shader = "interface/openhoi/ui/shaders/cw_enamel.shade" params = { peel = 0.3 } fallback = @colour.key }
+material = { name = "cw_outside" shader = "interface/openhoi/ui/shaders/cw_outside.shade" fallback = @colour.page }
+material = { name = "cw_plate" shader = "interface/openhoi/ui/shaders/cw_plate.shade" fallback = @colour.page }
+material = { name = "cw_film" shader = "interface/openhoi/ui/shaders/cw_film.shade" fallback = @colour.page }
+material = { name = "cw_behind" shader = "interface/openhoi/ui/shaders/cw_behind.shade" params = { wax = "gfx/openhoi/cold_war/wax.png" } fallback = @colour.clear }
+material = { name = "cw_pane" shader = "interface/openhoi/ui/shaders/cw_pane.shade" fallback = @colour.page }
+material = { name = "cw_bulb" shader = "interface/openhoi/ui/shaders/cw_bulb.shade" fallback = @colour.amber_lamp }
+material = { name = "cw_lamp" shader = "interface/openhoi/ui/shaders/cw_lamp.shade" fallback = @colour.clear }
+material = { name = "cw_enamel" shader = "interface/openhoi/ui/shaders/cw_enamel.shade" fallback = @colour.key }
+material = { name = "cw_board" shader = "interface/openhoi/ui/shaders/cw_board.shade" fallback = @colour.page }
+material = { name = "cw_slide" shader = "interface/openhoi/ui/shaders/cw_slide.shade" fallback = @colour.event }
+material = { name = "cw_thrown" shader = "interface/openhoi/ui/shaders/cw_thrown.shade" fallback = @colour.event }

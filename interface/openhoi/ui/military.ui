@@ -1,0 +1,531 @@
+# "Military": the second look of BlackICE's interface under OpenHOI3 (docs/mechanics/uilanguage.md, sections 8 and 9), chosen in the options: a lamp over the map table. It
+# is late and the room is dark; one warm lamp hangs over the table and everything is seen by it. Old grey-green steel with the war's photographs faint in it, trays let into it,
+# paper put down on it, and yellow only for what is lit: the open tab, the chosen row, the key that gives the order. What a token or a style
+# stands for is said beside it. What a theme does not say here it has from black_ice.ui; a new colour token there wants its value here too.
+
+requires = { ground theme_animation theme_codes theme_effect theme_material }
+
+theme = {
+	name = "military"
+	title = "OPENHOI_THEME_MILITARY"
+	parent = "black_ice"
+	dates = day_first
+	codes = theme     # the original's yellow, green and red in this theme's, on each ground its own
+	tokens = {
+		colour = {
+			# Military's own. The enamel of a key that does something: at rest, the lamp turned to it, off; the lamp's own yellow, of the one key that gives the order. A key's
+			# style stands on the ground `khaki`, where the tokens `key`, `key_hover`, `key_lit`, `order`... are these and words are dark. OFF that ground the same tokens are dark
+			# steel: whatever else is filled with them has light words on it, and so have the many small keys (`ground = none`).
+			khaki = "#AFA37F"  khaki_lit = "#DACC9C"  khaki_off = "#302F25F2"  yellow = "#E6AE3E"  yellow_lit = "#F9CB60"  yellow_given = "#FFE09A"
+			# The hair of light under a part's head; the dark along a key's foot; a line on paper; ink where a state alone asks for it; a tray's ground.
+			head_line = "#FFE9BC2E"  foot = "#00000080"  canvas = "#12110B"  paper_line = "#6B4F2470"  ink = "#120D03"
+			veil = "#0A0906"     # what a window's veil goes towards: the dark of the room
+			accent = "#B8923F"  lit = "#F6B93B"
+			rest = "#DFD8C0"  white = "#F8F2DE"  dim = "#B4AB8E"  off = "#77715F"
+			caption = "#C8BE9A"     # small words over a figure or a list: read at a glance, and quieter than what they name
+			good = "#9BD66A"  bad = "#FF8D70"  warn = "#F2C25C"
+			card = "#3A3B2F"  key = "#4B4A3A"  key_lit = "#6B5322"  key_hover = "#716B50"  key_off = "#2A2921"
+			panel = "#3C3E33FA"  well = "#0A0906A6"  slot = "#070604E6"
+			away = "#B4D4E8"
+			# The factions, by their symbol's frame: the Comintern, the Axis, the Allies; any other.
+			faction_1 = "#DB553C"  faction_2 = "#CDAE68"  faction_3 = "#86A8D8"  faction_other = "#A39C86"
+			event = "#F0E4C0"  event_under = "#B5A67CFC"  event_fog = "#F0E4C0"  text_well = @colour.clear  event_fade = @colour.clear  option = "#4B4A3A"
+			unseen = "#7E7A66"     # what a colour too dark for a well is lightened towards
+			tile = "#44433679"     # a card on a page's tray: thin steel, half seen through, so that the lamp and the room under it go on in it
+			# A row of a list, a card of its own; pointed at, chosen, off.
+			row = "#4645377D"  row_lit = "#60563ABF"  row_chosen = "#6E5326C7"  row_off = "#2A292066"
+			# A unit's kind, by the frame its pictures have: a division, a corps, an army, an army group, a theatre, a fleet, an air unit.
+			kind_1 = "#B7C574"  kind_2 = "#A2B6CC"  kind_3 = "#EDB65C"  kind_4 = "#EE8E56"  kind_5 = "#BE9CDE"  kind_6 = "#86ABE4"  kind_7 = "#78CCD8"
+			# A battle's two sides, orange and a green cooler than what is good, and their shares of its bar; how it goes for the player, on the map: green, yellow, vermilion.
+			attacker = "#EC9244"  defender = "#7FBC72"  combat_theirs = "#C96A2C"  combat_ours = "#5F9152"  battle_good = "#9AD85A"  battle_even = "#F6B93B"  battle_bad = "#FF623F"
+			# A brigade's combined arms group, black_ice's hues brought up to be told apart as a bar on a dark row.
+			arms_1 = "#5FA3AE"  arms_2 = "#5FA3AE"  arms_3 = "#5FA3AE"  arms_4 = "#8C99B5"  arms_5 = "#B5835E"  arms_6 = "#B25ABC"  arms_7 = "#C27A48"  arms_8 = "#CE3B45"  arms_9 = "#B8606A"  arms_10 = "#B01008"  arms_11 = "#8C99B5"  arms_12 = "#3FAE2A"  arms_13 = "#E0620F"  arms_14 = "#C9B98A"  arms_15 = "#9DB377"  arms_16 = "#3E6EE0"  arms_17 = "#C9961A"  arms_18 = "#EFC400"  arms_19 = "#A38C7D"
+			# The slices of a pie of the statistics, in turn: straw, steel, orange, grass, blue, cream, leather, teal... each told from its neighbours.
+			slice_1 = "#D6AC48"  slice_2 = "#94A9BC"  slice_3 = "#CC7240"  slice_4 = "#A5BC62"  slice_5 = "#6288B4"  slice_6 = "#E4D8B4"  slice_7 = "#9A6440"  slice_8 = "#55A296"  slice_9 = "#A184B4"  slice_10 = "#DE8A72"  slice_11 = "#9A9480"  slice_12 = "#E8CC74"  slice_13 = "#4F7498"  slice_14 = "#BE9A82"  slice_15 = "#6FB07E"  slice_16 = "#A64A3E"
+			page = "#454A3B"     # a whole page: nothing under it shows through
+			# The screens' tabs, each its own hue, dusty: olive, copper, rose, steel, violet, sand; a speed set while the clock stands.
+			tab_1 = "#A9BC82"  tab_2 = "#D19A62"  tab_3 = "#C98476"  tab_4 = "#8FA9C2"  tab_5 = "#A997BC"  tab_6 = "#CDBB7C"  tab_bice = "#B8C6CC"
+			pip_set = "#8A6826"  amber = "#F0B64A"
+			shade = "#00000099"  hairline = "#FFE9BC24"  faint = "#FFE9BC14"
+			# Light laid on steel: along a line's top, round a tile, under a row. All of one colour, so that a theme changes it once.
+			gleam = "#FFE9BC"
+			# Shadow: what a thing throws, and the dark of a groove, a well's lip, a photograph's mount.
+			night = "#050402"  clear = "#0E0C0700"
+			# The lamp's warmth on what is pointed at or chosen: a row, a head, a tab.
+			warm = "#4A3817"
+			warm_tab = "#7D5C2099"
+			key_lit_hover = "#80642A"  switch_on = "#7A5A20F2"  iron_lit = "#56543FFA"  lobby_lit = "#45412FFA"  option_lit = "#5C5943"
+			deck_lit = "#5C5943"  recess_lit = "#2A2311F2"
+			# The key that gives an order, off the ground of khaki: at rest, pointed at, pressed home; the light along its top; the fire under it.
+			order = "#7A5A20"  order_lit = "#94702A"  order_given = "#AC8434"  order_top = "#FFE9BC66"  order_top_lit = "#FFE9BCB3"  fire = "#FFD98A"  order_flash = "#FFF0D000"
+			order_shut = "#FFE08C"  option_ticked = "#7A5A20FA"
+			# Grounds more than one window has: recesses, plates, keys and rows of steel.
+			recess = "#0D0C08D9"  groove_deep = "#0A0906F2"  loading_well = "#0D0C08EB"  hud_well = "#090805D1"  strip = "#2C2B21"  slab = "#3E4034F5"  key_dead = "#3A3930F2"
+			handle = "#3C3D31F7"  key_iron = "#504E3EF7"  hud_tile = "#3A3A2EF7"  hud_key = "#454436"  iron_block = "#605D4A"  leader_tag = "#0A0906DC"
+			# Signs and what is moved by hand.
+			sign_mark = "#F6B93B"  thumb = "#A89C78D9"  thumb_lit = "#E0D4AAF2"  quiet = "#A49C82"
+			# Grounds and colours of one window or part alone, by the name of its style.
+			side_tally = "#2B2A20F5"  side_tally_own = "#3E3B2AFA"  attacker_plate = "#50371CF2"  defender_plate = "#323E29F2"  width_ring = "#14130DF7"
+			bice_sign = "#F2EBD4"  bice_sign_open = @colour.ink  bice_mark_open = "#7A1303"  tooltip_line = "#8F7A4A"  focus_tile = "#3E3D30F2"  focus_tile_on_lit = "#75592AFA"
+			key_order = "#7A5A20"  key_order_lit = "#94702A"
+			current_choice = "#6B532299"  desk_well = "#0A090699"  end_column = "#2E2F26F5"
+			end_winner = "#4F4020F7"  end_sign = "#0D0C08D9"  event_strip_lit = "#DDCE9FFC"  photo_foot = "#14110A00"
+			hud_well_lit = "#241E10E6"  flag_recess = "#0A0906E6"  stock_light = "#FFE9BC8C"  clock_key = "#4B4A3A"  clock_key_lit = "#646149"  alert_lit = "#5A5238FA"
+			offer_dark = "#2A2310"  offer_light = "#FFF2D4"  map_mode_on = "#7A5A20E6"  pips_spent = "#FF8D70"  spies_made = "#BDB498E6"
+			loading_grade = "#1C180E"  loading_foot = "#605D4ACC"  lobby_head = "#0D0C0800"  lobby_well = "#0A0906BF"  lobby_tab_lit = "#45422FFA"
+			lobby_tab_open = "#14130DF2"  lobby_play = "#4E4019FC"  lobby_play_lit = "#5F4E20FD"  lobby_play_off = "#33342AFA"
+			lobby_play_set = "#6A5320"  lobby_word_off = "#14130DF7"  lobby_major = "#2B2B21F2"  lobby_major_well = "#0A0906F2"  lobby_major_lit = "#55503AFA"
+			lobby_major_chosen = "#6E5326FA"  staff = "#605D4A"  lobby_shade = "#0A090680"  menu_iron = "#44463A"
+			menu_inset = "#14130D"  menu_corner = "#F6B93B"  menu_edge = "#23221A"  menu_lip = "#B8923F"  continue_words = "#F8F2DE"  marker_plate = "#14130DF5"  marker_edge = "#A89C78"
+			ally_marker = "#B9AE88F2"  ally_marker_edge = "#5F5638"  ally_marker_words = "#1E1A10"  ally_marker_sign = "#4A422B"  ally_attacker = "#94552B"  ally_defender = "#4C6B45"
+			marker_none = "#605D4A"  marker_words = "#F8F2DE"  mp_well = "#0A0906BF"
+			oob_row_off = "#24231BD9"  apply_foot = "#00000073"
+			menu_apply_lit = "#94702A"  apply_foot_lit = "#00000073"  menu_apply_off = "#2A2921F7"
+			switch_row_lit = "#5A4622CC"  chip = "#3E3D30"  lock = "#A49C82"  slider_thumb_lit = "#E0D4AA"  cancel_lit = "#FF6A48"
+			row_words_lit = "#FFF6E0"  occupier_lit = "#FFA98A"
+			level_built = "#9BD66A"  level_building = "#F0B64A"  level_damaged = "#A39C86"  under_strip = "#3A3020F7"
+			tech_card = "#3B3A2DFA"
+			tech_card_done = "#33362AF7"  tech_card_locked = "#1B1A13F2"  tech_card_locked_mark = "#7E7A66"  tech_known_words = "#DFD8C0"
+			tech_done_bar = "#DFD8C099"  oob_tab_lit = "#56492AFA"
+			# Technology: the panel under its branches, a sign's plate, a group of the tree; what a card's colour says; the branches' hues.
+			tech_ground = "#0C0B07C2"  tech_well = @colour.canvas  tree_line = "#8A8468"  tech_plate = "#605D4A"  tech_group = "#2B2A20B3"  tech_open = @colour.warn  tech_queue = "#8FC1E6"  tech_done = @colour.good
+			branch_nation = "#D9C28E"  branch_land = "#B0C278"  branch_air = "#9FC4DC"  branch_naval = "#7C9ED4"  branch_doctrines = "#B99ADC"  branch_command = "#E09A62"
+			# The colours of the shaders of interface/openhoi/ui/shaders/, given them where their materials are declared.
+			triangle_ground = "#0A0906D9"  smoke_glow = "#7A5A20"  ember = "#FFEBBE"  ember_dying = "#C2A56C"  running_light = "#F6B93B"  searchlight = "#FFF0C8"
+			lamp = "#F6B93B"  lamp_line = "#B8923F"  gear_lit = "#F6B93B"  menu_sign = "#DDD0A4"  veil_warm = "#3E3016"
+			lightning = "#C99C64"     # over everything as Play or Continue is pressed: a battery's muzzle flash, with the thunder that is there
+		}
+		font = {
+			# League Gothic (after Alternate Gothic, 1903): tall, narrow and plain, the letter the original wrote its titles in and the newspapers their headlines; on paper too.
+			side = { file = "gfx/fonts/mil_gothic.ttf" }
+			stencil = { file = "gfx/fonts/mil_gothic.ttf" }
+		}
+		text = {
+			# Larger than black_ice's, being narrow. A page's and a nation's name cream, a part's in quiet khaki: no heading is yellow.
+			page = { size = 45 spacing = 1 }
+			section = { size = 25 spacing = 0.9 colour = @colour.caption }
+			title = { size = 42 spacing = 0.8 }  head = { size = 27 spacing = 0.8 }  name = { size = 36 spacing = 0.8 }  nation_title = { size = 47 spacing = 0.8 }
+			badge = { size = 22 }  badge_down = { size = 18 leading = 20 }     # COMINTERN down its plate, over its flags
+			nation_name = { size = 41 spacing = 0.5 }
+			tab = { size = 26 spacing = 0.8 }
+			setting = { size = 21 spacing = 0.5 }
+			event_title = { size = 40 spacing = 0.4 leading = 43 }
+			event_body = { size = 19 leading = 27 }
+			event_option = { size = 18 }
+			credits = { font = stencil size = 21 case = upper colour = @colour.caption }     # the headings of the credits
+		}
+		size = { order_man = 76 order_sign = 0 pv_head_in = 8 }     # Production's three order keys: a man at the left of each, in place of its sign
+		number = { un_head_text = 22 un_head_small = 17 opt_title = 84 opt_tab = 28 opt_apply = 31 gm_entry = 40 tech_title_text = 45 tech_folder_text = 38 tech_page_text = 26 tech_group_text = 21 order_title = 38 order_accept = 28 desk_title = 29
+			ld_name = 35 ld_skill = 28 ld_row_skill = 25 ic_figure = 50 aim_name = 24 aim_figure = 28 menu_name = 52 tut_title = 50 end_country = 66 end_result = 34 end_side = 40 end_points = 56 lobby_title = 56 lobby_head = 33 lobby_start = 48 lobby_play = 78 lobby_nation = 60 }
+		motion = { state = { approach = 14 } }     # a switch's snap, a little quicker than black_ice's glow
+	}
+
+	density = {
+		name = "compact"
+		tokens = {
+			size = { order_man = 46 order_sign = 0 un_head = 44 end_high = 732 }     # un_head: a list's head and the men under it
+			number = { tech_group_lead = 20 opt_title = 61 opt_tab = 25 opt_apply = 26 gm_entry = 31 tech_title_text = 32 tech_folder_text = 30 tech_page_text = 23 tech_group_text = 19 order_title = 29 order_accept = 24 desk_title = 24
+				ld_name = 30 ld_skill = 24 ld_row_skill = 21 ic_figure = 35 aim_name = 20 aim_figure = 21 menu_name = 38 tut_title = 41 end_country = 45 end_result = 26 end_side = 30 end_points = 40 lobby_title = 46 lobby_head = 26 lobby_start = 36 lobby_play = 54 lobby_nation = 45 }
+			text = { page = { size = 39 } section = { size = 21 } nation_title = { size = 38 } badge = { size = 19 } badge_down = { size = 13 } nation_name = { size = 34 } tab = { size = 23 } event_title = { size = 32 leading = 35 } event_body = { size = 18 leading = 24 } event_option = { size = 17 } }
+		}
+	}
+
+	# ---- the grounds: what is written on a light plate is in ink, whatever its window calls it --------------------------------
+	ground = {
+		name = khaki
+		tokens = { colour = {
+			rest = "#1A1508" white = "#0D0A03" caption = "#2B2512" dim = "#3A3219" off = "#9A937A" lit = "#3E2A05" away = "#143A54" good = "#1D4208" bad = "#7A1303" warn = "#583600"
+			key = @colour.khaki  key_hover = @colour.khaki_lit  key_lit = @colour.yellow  key_lit_hover = @colour.yellow_lit  key_off = @colour.khaki_off  key_dead = @colour.khaki_off  key_iron = @colour.khaki
+			hud_key = @colour.khaki  clock_key = @colour.khaki  clock_key_lit = @colour.khaki_lit  deck_lit = @colour.khaki_lit  option = @colour.khaki  option_lit = @colour.khaki_lit
+			order = @colour.yellow  order_lit = @colour.yellow_lit  order_given = @colour.yellow_given  key_order = @colour.yellow  key_order_lit = @colour.yellow_lit  accent = @colour.yellow
+			focus_tile = @colour.khaki  focus_tile_on_lit = @colour.yellow_lit
+			menu_apply_lit = @colour.yellow_lit  menu_apply_off = @colour.khaki_off
+			lobby_play = @colour.yellow  lobby_play_lit = @colour.yellow_lit  lobby_play_set = @colour.yellow_given  lobby_play_off = @colour.khaki_off  lobby_word_off = "#9A937A"
+		} }
+	}
+	# Paper in the lamp: printed in black, a red pencil the only colour on it; its keys printed too.
+	ground = {
+		name = paper
+		tokens = { colour = { rest = "#251D0D" white = "#130D04" caption = "#463819" dim = "#544420" off = "#8F8158" lit = "#A01C08" good = "#1F4A0A" bad = "#94200A" warn = "#6A3E00" accent = "#A01C08" away = "#1C4560" gleam = "#FFF8E0"
+			thumb = "#7A5F2E" thumb_lit = "#53401C" } }
+	}
+
+	# What stands over the edge of an event's pile: the same paper in the pile's shade, where a red pencil is lost.
+	ground = {
+		name = strip
+		tokens = { colour = { rest = "#251D0D" white = "#130D04" caption = "#2E2410" dim = "#3A2E14" lit = "#2A1204" gleam = "#FFF8E0" } }
+	}
+	# A plate the lamp is on, off its trays: small words lighter than in a tray. And its head: a window's name cream, whatever its window calls it, never the khaki of a
+	# part's.
+	ground = { name = plate tokens = { colour = { caption = "#E4DABA" } } }
+	ground = { name = head tokens = { colour = { caption = "#F8F2DE" } } }
+	style = { name = "window_head" parent = "window_head" ground = head }
+
+	# ---- the steel ---------------------------------------------------------------------------------------------------
+	# The engine's brushed iron and the slabs at the screen's sides are the lamp's table too, wherever a window has them.
+	material = { name = "brushed" shader = "interface/openhoi/ui/shaders/mil_steel.shade" fallback = @colour.page }
+	material = { name = "bi_slab" shader = "interface/openhoi/ui/shaders/mil_table.shade" params = { lip = 3.4 lamp = 0.42 dusk = 0.40 hung_x = 0.62 hung_y = -0.06 reach_x = 0.95 reach_y = 0.80 } fallback = @colour.page }
+	material = { name = "bi_slab_right" shader = "interface/openhoi/ui/shaders/mil_table.shade" params = { lip = 3.4 lamp = 0.42 dusk = 0.40 hung_x = 0.40 hung_y = -0.06 reach_x = 0.95 reach_y = 0.80 } fallback = @colour.page }
+	# Photographs are warm grey prints; the coloured signs of the original's that are toned, khaki ones.
+	material = { name = "print" params = { shadow = "#100D07" paper = "#F2E8CE" keep = 0 } }
+	material = { name = "tone" params = { dark = "#1A160C" light = "#DDD0A4" lit = "#F8F2DE" } }
+
+	# A country screen: the lamp over it, and in its steel the room it is about. Each room's steel leans a shade to its own colour, as the original washed its screens.
+	style = {
+		name = "page"
+		parent = "page"
+		layers = {
+			under = { offset = { 0 6 } blur = 46 }
+			body = { material = mil_table lip = 3 }
+			edge = { kind = none }
+			ghost = { kind = picture file = "gfx/openhoi/lamp/uxbridge.jpg" fit = cover material = mil_ghost amount = 0.26 }
+		}
+		when = { density = compact body = { hung_x = 0.14 reach_x = 0.58 } }     # its name stands in the middle there: the lamp hangs left of it
+		when = { density = compact screen_open = bice body = { hung_x = 0.82 reach_x = 0.50 } }     # and right of BICE's, which stands before its tabs
+		when = { screen_open = production body = { colour = "#454B37" } ghost = { file = "gfx/openhoi/lamp/tankhall.jpg" amount = 0.36 upper = 0.28 } }
+		when = { screen_open = theatres body = { colour = "#434C39" } ghost = { file = "gfx/openhoi/lamp/opsroom.jpg" amount = 0.34 upper = 0.40 } }
+		when = { screen_open = politics body = { colour = "#404849" } ghost = { file = "gfx/openhoi/lamp/congress.jpg" amount = 0.22 } }
+		when = { screen_open = diplomacy body = { colour = "#434A3E" } ghost = { file = "gfx/openhoi/lamp/yalta.jpg" amount = 0.34 } }
+		when = { screen_open = technology body = { colour = "#49453C" } ghost = { file = "gfx/openhoi/lamp/tunnel.jpg" amount = 0.40 } }
+		when = { screen_open = intelligence body = { colour = "#454349" } ghost = { file = "gfx/openhoi/lamp/radar.jpg" amount = 0.27 } }
+	}
+	# As a page opens the lamp comes up on it, once.
+	style = { name = "page_waking" parent = "page_waking" layers = { waking = { kind = fill colour = @colour.night alpha = 0 } } }
+	animation = { name = lamp_wakes kind = fade layer = waking from = 0.62 to = 0 time = 0.42 ease = out_quad }
+
+	# A window over a page, a panel: the same steel, a smaller pool; right of the name, which stands at the left.
+	style = { name = "panel" parent = "panel" ground = plate layers = { body = { material = mil_steel lamp = 0.8 worn = 0.6 lip = 2.6 hung = 0.76 } edge = { kind = none } top = { kind = none } } }
+	style = { name = "dialog_card" parent = "dialog_card" ground = plate layers = { under = { offset = { 0 18 } blur = 60 colour = "#000000CC" } body = { material = mil_steel lamp = 0.85 worn = 0.7 lip = 3 } edge = { kind = none } top = { kind = none } shine = { kind = none } } }
+
+	# The statistics, the strategic warfare: large sheets of the table's steel, the tabulating room and the bombers in them.
+	style = { name = "ledger_sheet" parent = "dialog_card" layers = { body = { material = mil_table lip = 3 lamp = 0.9 } ghost = { kind = picture file = "gfx/openhoi/lamp/tabulators.jpg" fit = cover material = mil_ghost amount = 0.30 upper = 0.5 } } }
+	style = { name = "warfare_sheet" parent = "dialog_card" layers = { body = { material = mil_table lip = 3 lamp = 0.9 } ghost = { kind = picture file = "gfx/openhoi/lamp/bombers.jpg" fit = cover material = mil_ghost amount = 0.24 upper = 0.5 } } }
+
+	# ---- trays: what is let into the steel, dark and clear: its upper edge in shadow, its lower lip caught by the light ----------------
+	style = {
+		name = "section"
+		parent = "section"
+		ground = none
+		layers = {
+			body = { kind = fill colour = @colour.well }
+			lip = { kind = shadow inner = yes offset = { 0 5 } blur = 12 colour = "#000000C0" }
+			edge = { colour = "#000000A6" }
+			foot = { kind = line side = bottom width = 1 colour = "#FFE9BC47" }
+		}
+	}
+	# A part's head: its name in quiet khaki, a hair of light under it. No band.
+	style = { name = "head_rule" parent = "head_rule" layers = { body = { colour = @colour.head_line } } }
+	style = { name = "list_ground" parent = "list_ground" ground = none layers = { body = { kind = fill colour = @colour.well } lip = { kind = shadow inner = yes offset = { 0 3 } blur = 8 colour = "#000000A6" } foot = { kind = line side = bottom width = 1 colour = @colour.gleam_edge } } }
+	style = { name = "list_head" parent = "list_head" ground = none layers = { body = { kind = fill colour = "#0A090699" } foot = { kind = line side = bottom width = 1 colour = @colour.head_line } } hover = { body = { colour = @colour.key_hover } } }
+	style = { name = "well" parent = "well" ground = none }
+	style = { name = "slot" parent = "slot" ground = none layers = { lip = { kind = line side = top width = 1 colour = @colour.shade_mount } foot = { colour = @colour.gleam_edge } } }
+	style = { name = "sunk" parent = "sunk" ground = none layers = { foot = { kind = line side = bottom width = 1 colour = @colour.gleam_edge } } }
+	style = { name = "counter_well" parent = "counter_well" ground = none }
+	style = { name = "switch" parent = "switch" ground = none }
+
+	# ---- rows and tiles: the lamp's light laid on the tray, thin; bright above, dark below -------------------------------------------
+	style = { name = "row_still" parent = "row_still" ground = none layers = { top = { colour = "#FFE9BC38" } foot = { kind = line side = bottom width = 1 colour = "#00000080" } } disabled = { top = { colour = @colour.gleam_top } } }
+	style = { name = "tile" parent = "tile" ground = none layers = { top = { kind = line side = top width = 1 colour = "#FFE9BC38" } foot = { colour = "#00000080" } } }
+
+	# ---- keys: tarnished khaki enamel, dark words; pointed at, the lamp turned to it; the order in the lamp's yellow; off, the bare steel ------
+	style = {
+		name = "key"
+		parent = "key"
+		ground = khaki
+		layers = { under = { offset = { 0 3 } blur = 5 colour = @colour.shade_deep } body = { material = mil_steel tooth = 0.8 uneven = 0.7 lip = 1.4 fall = 0.34 worn = 0.35 } top = { colour = "#FFF3D573" } foot = { colour = @colour.foot } }
+		hover = { top = { colour = "#FFF9E6B3" } foot = { colour = @colour.foot } }
+		chosen = { foot = { colour = @colour.foot } }
+		disabled = { under = { colour = @colour.clear } top = { colour = @colour.gleam_top } }
+	}
+	style = { name = "key_lit" parent = "key_lit" layers = { foot = { colour = @colour.foot } } hover = { foot = { colour = @colour.foot } } }
+	# The small keys, many to a page: dark steel with cream words, lit from above like everything else. The one of a set that is chosen is lit.
+	style = { name = "key_small" parent = "key_small" ground = none layers = { top = { colour = "#FFE9BC4D" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "key_left" parent = "key_left" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "key_right" parent = "key_right" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "key_close" parent = "key_close" ground = none layers = { top = { colour = "#FFE9BC59" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "key_search" parent = "key_search" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "key_sort" parent = "key_sort" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "sliders_key" parent = "sliders_key" ground = none layers = { top = { colour = "#FFE9BC4D" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "order_small" parent = "order_small" ground = none layers = { top = { colour = "#FFE9BC4D" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "set_key" parent = "set_key" ground = none }
+	# The unit panel's: a set of them under every unit and one on every row. What is on has its sign lit.
+	style = { name = "key_on" parent = "key_on" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } checked = { foot = { colour = @colour.lit } } }
+	style = { name = "unit_key" parent = "unit_key" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } checked = { sign = { tint = @colour.yellow_lit } foot = { colour = @colour.lit } } }
+	style = { name = "key_here" parent = "key_here" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "stance_key" parent = "stance_key" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "date_up" parent = "date_up" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "key_onward" parent = "key_onward" ground = none layers = { top = { colour = "#FFE9BC4D" } sign = { tint = @colour.caption } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } sign = { tint = @colour.lit } } }
+	style = { name = "key_up" parent = "key_up" ground = none layers = { top = { colour = @colour.gleam_edge } } hover = { top = { colour = @colour.gleam_bright } } }
+	style = { name = "key_down" parent = "key_down" ground = none layers = { top = { colour = @colour.gleam_edge } } hover = { top = { colour = @colour.gleam_bright } } }
+	# And of the desk, the builders, the order of battle, a playback.
+	style = { name = "desk_tab" parent = "desk_tab" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "plan_key" parent = "plan_key" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "ask_key" parent = "ask_key" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "plan_seen" parent = "plan_seen" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "template_key" parent = "template_key" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "key_minus" parent = "key_minus" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "key_views" parent = "key_views" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "replay_key" parent = "replay_key" ground = none layers = { top = { colour = "#FFE9BC40" } } hover = { top = { colour = "#FFE9BC99" } foot = { colour = "alpha(@colour.lit, 0.9)" } } }
+	style = { name = "queue_key" parent = "queue_key" ground = none layers = { under = { offset = { 0 1 } blur = 2 } body = { material = mil_steel lip = 1 fall = 0.24 worn = 0 } top = { colour = @colour.gleam_edge } sign = { tint = @colour.rest } } hover = { top = { colour = @colour.gleam_bright } } }
+	style = { name = "queue_cancel" parent = "queue_cancel" layers = { sign = { tint = @colour.bad } } }
+	style = {
+		name = "chip"
+		parent = "chip"
+		layers = { body = { material = mil_steel tooth = 0.6 uneven = 0.4 lip = 1 fall = 0.22 } foot = { colour = @colour.foot } }
+		hover = { foot = { colour = @colour.foot } }
+	}
+	# WHAT IS CHOSEN OF A SET LOOKS ONE WAY: among keys of dark steel the one of dark brass with a lit foot and light words, as a list's chosen row. The lamp's bright yellow is the
+	# screens' open tab in the top bar and the one key that gives the order. So a set of keys is never of khaki, beside which a chosen one was not told from the rest.
+	style = { name = "state_key" parent = "state_key" ground = none }
+	style = { name = "shape_key" parent = "shape_key" ground = none }
+	style = { name = "allies_key" parent = "allies_key" ground = none }
+	style = { name = "covops_key" parent = "covops_key" ground = none }
+	style = { name = "focus_tile" parent = "focus_tile" ground = none }
+	# And a small key that does what its window is for is the order's yellow.
+	style = { name = "key_does" parent = "key_does" ground = khaki layers = { body = { colour = @colour.yellow } foot = { colour = @colour.foot } } hover = { body = { colour = @colour.yellow_lit } } }
+	style = { name = "key_order" parent = "key_order" layers = { body = { material = mil_steel lip = 2.2 fall = 0.30 uneven = 0.6 worn = 0.35 } foot = { colour = @colour.foot } light = { kind = none } } }
+	style = { name = "key_research" parent = "key_research" layers = { body = { colour = @colour.yellow } foot = { colour = @colour.foot } } hover = { body = { colour = @colour.yellow_lit } } }
+
+	# The three keys that order a unit: dark steel, a man in the lamplight at the left of each, who comes into the light as he is pointed at.
+	style = {
+		name = "order_key"
+		parent = "order_key"
+		ground = none
+		layers = {
+			under = { offset = { 0 4 } blur = 7 colour = @colour.shade_deep }
+			body = { material = mil_steel lip = 1.6 fall = 0.34 uneven = 0.8 worn = 0.6 }
+			man = { kind = picture file = "gfx/openhoi/lamp/soldier.png" fit = contain at = { 0 0.5 } alpha = 0.9 }
+			light = { gradient = { from = "alpha(@colour.gleam, 0.02)" to = "alpha(@colour.gleam, 0)" angle = 180 } }
+			top = { colour = "#FFE9BC66" }
+			foot = { colour = @colour.foot }
+		}
+		hover = { body = { colour = @colour.key_hover } man = { alpha = 1 } light = { gradient = { from = "alpha(@colour.gleam, 0.22)" to = "alpha(@colour.gleam, 0)" angle = 180 } } top = { colour = "#FFF3D5B3" } foot = { colour = @colour.lit } }
+		disabled = { man = { alpha = 0.3 } }
+	}
+	style = { name = "order_division" parent = "order_key" when = { density = compact man = { file = "gfx/openhoi/lamp/soldier_low.png" } } }
+	style = { name = "order_air" parent = "order_key" layers = { man = { file = "gfx/openhoi/lamp/pilot.png" } } when = { density = compact man = { file = "gfx/openhoi/lamp/pilot_low.png" } } }
+	style = { name = "order_ship" parent = "order_key" layers = { man = { file = "gfx/openhoi/lamp/sailor.png" } } when = { density = compact man = { file = "gfx/openhoi/lamp/sailor_low.png" } } }
+
+	# ---- the pages' own parts ----------------------------------------------------------------------------------------------
+	style = { name = "branch_panel" parent = "branch_panel" layers = { lip = { kind = shadow inner = yes offset = { 0 5 } blur = 12 colour = "#000000C0" } } }
+	style = { name = "tree_panel" parent = "tree_panel" layers = { mark = { kind = none } } }
+	style = { name = "folder_plate" parent = "folder_plate" layers = { body = { material = mil_steel tooth = 0.8 uneven = 0.5 lip = 1.6 fall = 0.22 } } }
+	style = { name = "folder_card" parent = "folder_card" layers = { shade = { gradient = { from = "alpha(@colour.night, 0.90)" to = "alpha(@colour.night, 0.12)" angle = 0 } } }
+		hover = { shade = { gradient = { from = "alpha(@colour.night, 0.80)" to = "alpha(@colour.night, 0)" angle = 0 } } } }
+	# The builders: the figures' signs of the original's are black, so their heads are a strip of enamel; a choice laid over a part is a solid tray.
+	style = { name = "heads_strip" parent = "heads_strip" layers = { plate = { kind = fill colour = "#8A8265" } } }
+	# So it has the page's own steel under it, the lamp and the hall in that, and over them the tray and the head its neighbours have.
+	style = { name = "choice_plate" parent = "choice_plate" ground = none layers = {
+		body = { material = mil_table colour = "#454B37" lip = 0 lamp = 0.9 hung_x = 0.18 hung_y = -0.15 reach_x = 1.05 reach_y = 1.5 }
+		edge = { kind = none }
+		top = { kind = none }
+		hall = { kind = picture file = "gfx/openhoi/lamp/tankhall.jpg" fit = cover at = { 0.5 0.35 } material = mil_ghost amount = 0.42 upper = 0.7 }
+		tray = { kind = fill colour = @colour.well }
+		lip = { kind = shadow inner = yes offset = { 0 5 } blur = 12 colour = "#000000C0" }
+		rim = { kind = line side = all width = 1 colour = "#000000A6" }
+		foot = { kind = line side = bottom width = 1 colour = "#FFE9BC47" }
+	} }
+	ground = { name = part tokens = { colour = { rest = @colour.caption white = @colour.caption } } }
+	style = { name = "choice_head" parent = "choice_head" ground = part layers = { rule = { kind = line side = bottom width = 1 colour = @colour.head_line } } }
+	style = { name = "key_choice" parent = "key_choice" layers = { body = { colour = @colour.key } } hover = { body = { colour = @colour.key_hover } } }
+	# What the arms are told: on light steel, the original's signs being dark.
+	style = { name = "stance_ground" parent = "stance_ground" layers = { body = { colour = @colour.iron_block } } }
+	style = { name = "stance_sign" parent = "stance_sign" layers = { rim = { kind = shadow colour = @colour.khaki blur = 0 spread = 3 } body = { kind = fill colour = @colour.khaki } } }
+	style = { name = "int_ring_ground" parent = "int_ring_ground" layers = { body = { kind = none } } }
+	# A box to tick, empty: seen on a row's steel.
+	style = { name = "mission_tick" parent = "mission_tick" layers = { edge = { colour = "alpha(@colour.caption, 0.55)" } } checked = { sign = { tint = @colour.ink } } }
+	# Agents at work here, a law in force: words on yellow.
+	style = { name = "alarm" parent = "alarm" text = { colour = @colour.ink } }
+	style = { name = "in_force" parent = "in_force" ground = none }
+
+	# ---- a slider: a dark slot, brass in it, a khaki thumb ----------------------------------------------------------------
+	style = { name = "slider_thumb" parent = "slider_thumb" layers = { body = { colour = @colour.khaki } top = { colour = "#FFF3D5B3" } mark = { colour = @colour.ink } } }
+
+	# ---- the top bar: a long worn rail, the lamp behind the date and the stocks, its ends in the dark ---------------------------------
+	style = { name = "hud_plate" parent = "hud_plate" layers = { under = { offset = { 0 5 } blur = 30 } body = { material = mil_table lip = 2.4 lamp = 1.0 dusk = 0.32 wear = 0.6 hung_x = 0.36 hung_y = 0.10 reach_x = 0.40 reach_y = 2.6 } } }
+	style = { name = "tab_plate" parent = "tab_plate" layers = { body = { material = mil_table lip = 2 lamp = 0.30 dusk = 0.42 wear = 0.5 hung_x = 0.40 hung_y = -0.4 reach_x = 0.75 reach_y = 2.6 } } }
+	style = { name = "hud_well" parent = "hud_well" layers = { lip = { kind = shadow inner = yes offset = { 0 3 } blur = 7 colour = "#000000CC" } foot = { colour = "#FFE9BC47" } } }
+	style = { name = "corner_plate" parent = "corner_plate" layers = { body = { material = mil_table lip = 2.2 lamp = 0.13 dusk = 0.86 hung_x = 0.3 hung_y = 0 reach_x = 0.8 reach_y = 0.7 } } }
+	style = { name = "log_drawer" parent = "log_drawer" layers = { body = { material = mil_table lip = 2.2 lamp = 0.10 dusk = 0.86 hung_x = 0.4 hung_y = 0 reach_x = 0.8 reach_y = 0.8 } } }
+	style = { name = "outliner_drawer" parent = "outliner_drawer" layers = { body = { material = mil_table lip = 2.2 lamp = 0.10 dusk = 0.86 hung_x = 0.4 hung_y = 0 reach_x = 0.8 reach_y = 0.8 } } }
+	style = { name = "desk_plate" parent = "desk_plate" ground = plate layers = { body = { material = mil_table lip = 2.2 lamp = 0.26 dusk = 0.62 wear = 0.8 hung_x = 0.70 hung_y = -0.04 reach_x = 0.95 reach_y = 0.75 } } }
+	style = { name = "tool_plate" parent = "tool_plate" layers = { body = { material = mil_table lip = 2.2 lamp = 0.10 dusk = 0.86 hung_x = 0.4 hung_y = 0 reach_x = 0.8 reach_y = 0.8 } } }
+	style = { name = "hud_key" parent = "hud_key" ground = none layers = { body = { material = mil_steel lip = 1.2 fall = 0.30 } top = { colour = "#FFE9BC40" } foot = { colour = @colour.foot } } hover = { top = { colour = "#FFE9BC80" } foot = { colour = @colour.lit } } }
+	style = { name = "clock_key" parent = "clock_key" ground = none layers = { foot = { colour = @colour.foot } } hover = { foot = { colour = @colour.lit } } }
+	style = { name = "handle" parent = "handle" layers = { body = { material = mil_steel lip = 1.6 fall = 0.1 } } }
+	style = { name = "alert" parent = "alert" layers = { body = { material = mil_steel lip = 1.2 fall = 0.30 } top = { colour = "#FFE9BC40" } foot = { colour = @colour.foot } } }
+	# Each department's colour washed into its tab; the open one stands in the lamp.
+	style = { name = "tab_hue" parent = "tab_hue" layers = { wash = { alpha = 0.26 } mark = { alpha = 0.75 } } hover = { wash = { alpha = 0.38 } } chosen = { wash = { alpha = 0 } mark = { alpha = 0 } } }
+	style = { name = "tab" parent = "tab" hover = { lamp = { gradient = { from = "alpha(@colour.gleam, 0.05)" to = "alpha(@colour.gleam, 0.20)" angle = 0 } } foot = { colour = @colour.clear } }
+		chosen = { warm = { colour = "#B98A34F2" } lamp = { gradient = { from = "alpha(@colour.lit, 0.15)" to = "alpha(@colour.yellow_lit, 0.85)" angle = 0 } } foot = { colour = @colour.yellow_lit } text = { colour = @colour.ink } } }
+	style = { name = "bice_tab" parent = "bice_tab" when = { screen_open = bice warm = { colour = "#B98A34F2" } lamp = { gradient = { from = "alpha(@colour.lit, 0.15)" to = "alpha(@colour.yellow_lit, 0.85)" angle = 0 } } foot = { colour = @colour.yellow_lit } text = { colour = @colour.ink } } }
+
+	# The continent a front is on: a warm grey print, as every photograph.
+	style = { name = "front_map" parent = "front_map" layers = { map = { material = print } } }
+
+	# ---- paper: an event, a report. It lies IN the light: the brightest thing on the screen, everything round it in dusk ------------------
+	style = {
+		name = "event_card"
+		parent = "event_card"
+		ground = paper
+		shape = { cut = { lower_right = 0 } }
+		layers = {
+			under = { offset = { 0 12 } blur = 26 colour = "#000000CC" }
+			body = { material = mil_paper dusk = 0.90 fold = 1 fold_at = 0.53 }
+			top = { kind = none }
+			shine = { kind = line side = top width = 1 inset = 0 colour = "#FFFBEFB3" }
+		}
+	}
+	style = { name = "card_shade" parent = "card_shade" layers = { room = { kind = shadow offset = { 0 10 } blur = 420 spread = 90 colour = "#050402B8" } air = { kind = shadow offset = { 0 44 } blur = 90 spread = 6 colour = "#000000E6" alpha = 0 } } }
+	style = { name = "event_strip" parent = "event_strip" ground = strip shape = { cut = { lower_right = 0 } } layers = { under = { offset = { 0 5 } blur = 14 colour = "#000000B3" } body = { material = mil_paper dusk = 0.86 } top = { width = 1 colour = "#FFF6DC99" } shine = { kind = none } } hover = { top = { colour = "#FFFBEF" } } }
+	# The photograph is a print with a pale border, its own small shadow, a paper clip at its corner.
+	style = { name = "event_photo" parent = "event_photo" layers = { mount = { kind = none } photo = { material = print at = { 0.5 0.2 } } } }
+	style = { name = "photo_edge" parent = "photo_edge" layers = { edge = { width = 7 colour = "#FAF3DE" } line = { kind = line side = all width = 1 colour = "#5C4A2566" } inside = { kind = line side = all width = 1 inset = 7 colour = "#2A1F0A80" } foot = { kind = line side = bottom width = 1 colour = "#2A1F0AB3" } } }
+	style = { name = "photo_foot" parent = "photo_foot" layers = { body = { kind = none } } }
+	style = { name = "event_light" parent = "event_light" layers = { body = { kind = none } clip = { kind = picture file = "gfx/openhoi/lamp/clip.png" fit = contain at = { 0.70 0 } alpha = 0 } } when = { shows = "event_images" clip = { alpha = 1 } } when = { density = compact clip = { at = { 0.285 0 } } } }
+	style = { name = "event_well" parent = "event_well" pad = { 13 6 } layers = { body = { kind = none } dusk = { colour = @colour.paper_line } foot = { kind = none } } }
+	style = { name = "rail_line" parent = "rail_line" layers = { track = { colour = "alpha(@colour.paper_line, 0.35)" } } }
+	style = { name = "rail_line_thumb" parent = "rail_line_thumb" }
+	# An option is a line of the form: a strip a little darker than the sheet, ruled above and below, a box to tick at its left and a red pencil for it.
+	style = {
+		name = "event_option"
+		parent = "event_option"
+		ground = paper
+		shape = { cut = { lower_right = 0 } }
+		pad = { 12 16 12 36 }
+		layers = {
+			under = { kind = none }
+			body = { colour = "#6B4C1C26" }
+			top = { colour = "#5C421899" }
+			mark = { kind = none }
+			tick = { kind = fill material = mil_tick colour = "#B01E08" }
+			foot = { colour = "#5C421899" }
+		}
+		when = { fact = { answered = yes } not = { state = chosen } mark = { colour = @colour.clear } }
+		hover = { lift = 0 body = { colour = "#FFF9E6D9" } top = { colour = "#3A2809" } foot = { colour = "#3A2809" } text = { colour = @colour.white } }
+		held = { lift = 0 body = { colour = "#F3E3B4" } }
+		chosen = { body = { colour = "#FFFBEAE6" } foot = { colour = "#3A2809" } text = { colour = @colour.white } }
+		disabled = { foot = { colour = "#5C421899" } wait = { colour = "#8A2A12A6" } }
+	}
+	# The pile's own small keys, printed on the sheet.
+	style = { name = "deck_key" parent = "deck_key" ground = paper layers = { under = { kind = none } body = { colour = "#6B4C1C26" } top = { colour = "#5C421873" } foot = { colour = "#5C421899" } } hover = { body = { colour = "#FFFBEA" } foot = { colour = "#3A2809" } } }
+	style = { name = "deck_out" parent = "deck_out" ground = paper layers = { under = { kind = none } body = { colour = "#6B4C1C26" } top = { colour = "#5C421873" } foot = { colour = "#5C421899" } } hover = { body = { colour = "#FFFBEA" } foot = { colour = "#3A2809" } } }
+	# Put down on the table from a hand's height, its shadow drawing together under it; answered, ticked, and taken away.
+	animation = { name = card_in kind = together sound = "sound/openhoi/mil_paper_down.wav" volume = 0.4
+		fade = { from = 0 to = 1 time = 0.09 ease = out_quad } scale = { from = 1.035 time = 0.24 ease = out_cubic } rise = { from = -30 time = 0.24 ease = out_cubic } }
+	animation = { name = card_lands kind = together fade = { layer = air from = 1 to = 0 time = 0.30 ease = out_cubic } fade = { layer = room from = 0 to = 1 delay = 0.22 time = 0.35 ease = out_quad } }
+	animation = { name = event_out kind = together sound = "sound/openhoi/mil_paper_up.wav" volume = 0.45
+		slide = { from = { 0 0 } to = { 170 -1060 } delay = 0.15 time = 0.32 ease = in_cubic } turn = { from = 0 to = 5 delay = 0.15 time = 0.32 ease = in_cubic } fade = { from = 1 to = 0 delay = 0.39 time = 0.08 ease = in_quad } }
+	animation = { name = popup_out kind = together sound = "sound/openhoi/mil_paper_up.wav" volume = 0.45
+		slide = { from = { 0 0 } to = { 150 -1060 } time = 0.32 ease = in_cubic } turn = { from = 0 to = 5 time = 0.32 ease = in_cubic } fade = { from = 1 to = 0 delay = 0.24 time = 0.08 ease = in_quad } }
+
+	# ---- a tooltip: a small dark plate, the lamp's edge over it -----------------------------------------------------------------
+	style = { name = "tooltip" parent = "tooltip" layers = { body = { material = mil_steel colour = "#2C2C22" fall = 0.10 lip = 1 hairline = @colour.tooltip_line } tick = { width = 2 length = 100% } } }
+
+	# ==== THE WINDOWS OVER THE MAP (units, battles, a province, statistics, the desk, what is said) ============================================
+	style = { name = "side_card" parent = "side_card" ground = plate layers = { body = { material = mil_steel lip = 2.2 lamp = 0.35 worn = 0.6 hung = 0.76 } top = { kind = none } } }
+	# The plates that stand over the map - a unit, a battle, a province, the order of battle, what is placed, the chat -: the light at their head, their foot in the dusk.
+	style = { name = "side_plate" parent = "side_plate" ground = plate layers = { body = { material = mil_table lip = 2.2 lamp = 0.19 dusk = 0.58 wear = 0.8 hung_x = 0.62 hung_y = -0.04 reach_x = 0.95 reach_y = 0.75 } edge = { kind = none } } }
+	style = { name = "under_strip" parent = "under_strip" layers = { body = { material = mil_steel lip = 2 lamp = 0.2 } top = { kind = none } } }
+	# A battle on the map: a dark plate in a khaki frame, told from every colour a map can have; its light stronger than on black_ice's.
+	style = {
+		name = "battle_plate"
+		parent = "battle_plate"
+		layers = { glow = { reach = 13 colour = "alpha(@colour.battle_even, 0.5)" } edge = { width = 1.5 } }
+		when = { data = "good" glow = { colour = "alpha(@colour.battle_good, 0.5)" } light = { colour = @colour.battle_good } }
+		when = { data = "bad" glow = { colour = "alpha(@colour.battle_bad, 0.5)" } light = { colour = @colour.battle_bad } }
+	}
+	# The heads over the statistics' pages are heads: quiet khaki.
+	style = { name = "page_group" parent = "page_group" text = { colour = @colour.caption } }
+	# A channel of the chat has its name coloured by the original's escapes, yellow for the current one.
+	style = { name = "channel_key" parent = "channel_key" chosen = { body = { colour = @colour.key_lit } foot = { width = 2 colour = @colour.lit } text = { colour = @colour.white } } }
+	# A message's switch, off: its knob quiet, so that a column of them is told from those that are on at a glance.
+	style = { name = "message_switch" parent = "message_switch" checked = { edge = { colour = "alpha(@colour.dim, 0.5)" } knob = { colour = @colour.off } } }
+	# A battle's report, an election's: on the sheet itself, ruled.
+	style = { name = "side_ours" parent = "side_ours" layers = { body = { colour = "#6B4C1C1F" } } }
+	ground = {     # a post's name in a brown ink, since red among good and bad figures would be one
+		name = ballot
+		tokens = { colour = { rest = "#251D0D" white = "#130D04" caption = "#463819" dim = "#544420" off = "#8F8158" lit = "#5C4208" good = "#1F4A0A" bad = "#94200A" warn = "#6A3E00" away = "#1C4560" } }
+	}
+	style = { name = "elected_card" parent = "elected_card" ground = ballot layers = { body = { kind = none } top = { kind = none } foot = { kind = none } sheet = { kind = fill colour = "#6B4C1C1F" } line = { kind = line side = all width = 1 colour = @colour.paper_line } } }
+	# ==== end of the windows over the map ====================================================================================================
+
+	# What may not be built sinks into the list's tray, its words and its sign as every off key's; an off sign on the view's own keys is seen on their dark steel.
+	style = { name = "add_card" parent = "add_card" disabled = { body = { colour = "#1A191266" } top = { colour = @colour.clear } } }
+	style = { name = "add_name" parent = "add_name" disabled = { text = { colour = @colour.off } } }
+	style = { name = "add_sign_of" parent = "add_sign_of" disabled = { sign = { tint = @colour.off } } }
+	style = { name = "glyph_key" parent = "glyph_key" disabled = { sign = { tint = @colour.off } } }
+	style = { name = "add_words" parent = "add_words" disabled = { text = { colour = @colour.off } } }
+
+	# ==== THE FRONT END (the main menu, the options, the lobby, the loading and the end screen) ==============================================
+	# Its scene - the tank on its dusty hillside by day - and its loading pictures are the blocks `theme = military` of ../frontend.txt.
+	# What lay on the burning city: daylight in place of its searchlights, dust in place of its embers and its smoke, no guns, no snow.
+	material = {
+		name = "bi_searchlights"
+		shader = "interface/openhoi/ui/shaders/mil_day.shade"
+		params = { solid = "gfx/openhoi/frontend/military/plate_clip.png" bombers = "gfx/openhoi/frontend/military/planes.png" letters = "gfx/openhoi/frontend/military/logo.png" }
+		fallback = @colour.clear
+	}
+	effect = { name = menu_flashes kind = horizon_flashes rate = 0 opens = no }
+	effect = { name = menu_tracers kind = tracers rate = 0 opens = no }
+	effect = { name = menu_flak kind = flak rate = 0 opens = no }
+	style = { name = "menu_snow" parent = "menu_snow" layers = { snow = { kind = none } } }
+	material = { name = "bi_embers" shader = "interface/openhoi/ui/shaders/mil_motes.shade" params = { spark = @colour.ember dying = @colour.ember_dying } fallback = @colour.clear }
+	material = { name = "bi_menu_haze" params = { fire = @colour.fire smoke = "#A5875A" } }
+	# The credits, light words, roll over a daylight picture: it goes down into the warm dark under them.
+	style = {
+		name = "menu_credits_ground"
+		parent = "menu_credits_ground"
+		layers = { dark = { kind = fill colour = @colour.clear } }
+		when = { fact = { credits = yes } dark = { colour = "alpha(@colour.veil, 0.80)" } }
+		transition = { time = 0.5 ease = out_cubic }
+	}
+	style = { name = "credits_head" text = { as = @text.credits } }     # their headings, which are red in the files' own font
+	# Its bar: the table's steel, dark trays let into it, the bolts of the same steel.
+	material = { name = "bi_menu_iron" shader = "interface/openhoi/ui/shaders/mil_steel.shade" params = { lip = 4 worn = 0.8 lamp = 0.8 fall = 0.30 } fallback = @colour.panel }
+	material = { name = "bi_menu_inset" shader = "interface/openhoi/ui/shaders/mil_inset.shade" params = { red = @colour.accent lamp = @colour.lamp run_out = @colour.lit } fallback = @colour.menu_inset }
+	material = { name = "bi_menu_bolts" params = { iron = "#2C2B21" dome = "#605D4A" glint = "#F2E6C4" } }
+	# A section stood up off the bar comes nearer the lamp: its steel toned back towards the bar's.
+	style = { name = "menu_plate" parent = "menu_plate" layers = { tone = { kind = fill colour = "alpha(@colour.ink, 0)" } }
+		hover = { tone = { colour = "alpha(@colour.ink, 0.30)" } } focus = { tone = { colour = "alpha(@colour.ink, 0.30)" } } }
+	material = { name = "bi_menu_sign" params = { rest = @colour.menu_sign red = @colour.accent gear = @colour.gear_lit dark = @colour.menu_inset lit_ink = "#FFF6DC" cloth_ink = "#DDD0A4" } }
+
+	# The options, the multiplayer menu and the game menu: the table's steel, a man looking out of it; APPLY and HOST give the order.
+	style = { name = "menu_slab" parent = "menu_slab" layers = { ghost = { kind = picture file = "gfx/openhoi/lamp/commander.jpg" fit = cover at = { 0.42 0.5 } material = mil_ghost amount = 0.13 } } }
+	style = { name = "menu_apply" parent = "menu_apply" ground = khaki layers = { body = { material = mil_steel lip = 2.2 fall = 0.30 uneven = 0.6 worn = 0.4 } } }
+
+	# The lobby: its parts trays, PLAY the largest yellow key there is.
+	style = { name = "lobby_plate" parent = "lobby_plate" layers = { body = { material = mil_table lip = 3 lamp = 0.35 dusk = 0.44 hung_y = -0.05 reach_y = 1.4 falloff = 0 } } }
+	style = { name = "lobby_head" parent = "lobby_head" layers = { foot = { colour = @colour.head_line } } }
+	style = { name = "lobby_well" parent = "lobby_well" ground = none layers = { lip = { kind = shadow inner = yes offset = { 0 4 } blur = 10 colour = "#000000B3" } } }
+	style = { name = "lobby_play" parent = "lobby_play" ground = khaki layers = { body = { material = mil_steel lip = 3 fall = 0.32 uneven = 0.7 worn = 0.6 } foot = { colour = @colour.foot } } }
+	style = { name = "lobby_drawer" parent = "lobby_drawer" layers = { body = { material = mil_steel lamp = 0.8 worn = 0.6 lip = 3 } } }
+	material = { name = "bi_lobby_veil" params = { smoke_grey = "#4A4030" into = "#0A0906" } }
+
+	# The loading screen: the plate of the same steel under the lamp, the pictures left their daylight.
+	material = { name = "bi_corner_plate" shader = "interface/openhoi/ui/shaders/mil_steel.shade" params = { lip = 3.4 worn = 0.7 lamp = 1 hairline = @colour.accent } fallback = @colour.panel }
+	material = { name = "bi_loading_grade" params = { vignette = 0.30 grain = 0.035 } }
+
+	# The end of the game: a column of tanks gone brown behind it, the result on paper in the lamp, the factions' columns of steel.
+	material = {
+		name = "bi_war_smoke"
+		shader = "interface/openhoi/ui/shaders/mil_smoke.shade"
+		params = { photo = "gfx/loadingscreens/openhoi_military/load_02_column.jpg" glow = @colour.accent smoke = @colour.thumb dark = 0.52 }
+		fallback = @colour.night
+	}
+	ground = {     # the citation: printed in ink from its heading to its last line, nothing of it in red
+		name = citation
+		tokens = { colour = { rest = "#251D0D" white = "#130D04" caption = "#463819" dim = "#544420" lit = "#241C0A" } }
+	}
+	animation = { name = end_result_in kind = fade delay = 0.3 time = 0.35 ease = out_cubic }     # the sheet laid down as the words come on it
+	style = { name = "end_result" parent = "end_result" ground = citation pad = { 12 40 10 40 } layers = { paper = { kind = fill material = mil_paper colour = @colour.event dusk = 0.92 } strike = { width = 2 colour = "#5C421899" } } }
+	style = { name = "end_column" parent = "end_column" layers = { body = { material = mil_steel lamp = 0.6 worn = 0.6 lip = 3 } mark = { kind = none } top = { kind = none } } }
+	style = { name = "end_exit" parent = "end_exit" ground = khaki layers = { body = { material = mil_steel lip = 2.4 fall = 0.30 uneven = 0.6 worn = 0.4 } } }
+	# ==== end of the front end ===============================================================================================================
+}
+
+material = { name = "mil_table" shader = "interface/openhoi/ui/shaders/mil_table.shade" fallback = @colour.page }
+material = { name = "mil_steel" shader = "interface/openhoi/ui/shaders/mil_steel.shade" fallback = @colour.page }
+material = { name = "mil_ghost" shader = "interface/openhoi/ui/shaders/mil_ghost.shade" fallback = @colour.clear }
+material = { name = "mil_paper" shader = "interface/openhoi/ui/shaders/mil_paper.shade" fallback = @colour.event }
+material = { name = "mil_tick" shader = "interface/openhoi/ui/shaders/mil_tick.shade" fallback = @colour.clear }

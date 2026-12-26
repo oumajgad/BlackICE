@@ -1,0 +1,263 @@
+# BlackICE's automatons: the Sliders AI of the production screen, the LS Sliders AI of the technology screen and the Trade AI
+# (interface/openhoi/sliders.gui, tradeai.gui), forms filled by script/openhoi/windows/country_info/ and sent to the game by Apply
+# alone. Each is a solid plate over the dimmed page, an X in its corner, moved by its head. At its head whether it runs, and what became of the figures: the
+# mark by the words and on Apply is yellow while they are not sent, green once they are, red where the game refused them.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+requires = { off_tooltip text_words }
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+style = {
+	name = "ai_lamp"
+	shape = { round = 5 }
+	layers = {
+		mount = { kind = shadow spread = 2 colour = @colour.shade_deep }
+		body  = { kind = fill colour = @colour.off }
+		light = { kind = fill colour = "[element:state.colour]" }
+	}
+}
+
+style = { name = "ai_word_mark" layers = { body = { kind = fill colour = "[element:message.colour]" } } }
+
+# Apply: what its words say of the figures stands on its edge too.
+style = { name = "ai_key" parent = "key" pad = { 0 5 } }
+style = {
+	name = "ai_apply"
+	parent = "key_lit"
+	pad = { 0 5 }
+	layers = { mark = { kind = bar side = left width = 3 inset = 0 ends = 5 colour = "[element:message.colour]" } }
+}
+
+# A figure that may be typed: its well, lit at its foot.
+style = {
+	name = "ai_well"
+	parent = "slot"
+	hover = { foot = { colour = @colour.lit } }
+}
+
+# An automaton's own window over the page: the plate, its head, its X.
+template = {
+	name = "ai_window"
+	params = { words }
+	stack = { width = fill
+		column = { style = dialog_card  width = fill  pad = { 14 20 22 20 }  gap = @size.ai_gap
+			column = { name = "plate_grip"  width = fill  gap = 0
+				row = { style = window_head hit = none width = fill  height = 38  pad = { 0 82 0 0 }  gap = 10  align = centre
+					text = { name = "title" draw = face text = "$words$" as = @text.head width = fill fit = shrink least = 15 lines = 1 }
+				}
+				rule = { style = head_rule sweep = yes height = @size.line }
+			}
+			use = { template = ai_top }
+			block = { name = body }
+		}
+		row = { width = fill  pad = { 11 8 }  gap = 6  justify = end  over = yes
+			button = { name = "help" style = key_small width = @size.close height = @size.close }
+			button = { name = "close" style = key_close tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close } }
+	}
+}
+
+# ---- what the three share --------------------------------------------------------------------------------------------
+
+template = {
+	name = "ai_top"
+	column = { width = fill  gap = @size.ai_gap
+		row = { width = fill  height = @size.ai_key  margin = { 4 0 0 0 }  gap = 10  align = centre
+			button = { name = "enable" style = ai_key width = @size.ai_key_w height = fill }
+			rule = { style = ai_lamp width = 10 height = 10 margin = { 0 0 0 4 } }
+			text = { name = "state" sample = "Inactive ..." draw = face as = @text.label codes = theme width = fill fit = shrink least = 12 lines = 1 }
+			button = { name = "reload" style = ai_key width = @size.ai_key_w height = fill }
+			button = { name = "apply" style = ai_apply width = @size.ai_key_w height = fill }
+		}
+		row = { style = sunk  width = fill  height = 34  pad = { 0 10 0 0 }  gap = 10  align = centre
+			rule = { style = ai_word_mark width = 3 height = 34 }
+			text = { name = "message" sample = "Never configured - showing defaults. Apply to adopt them." draw = face as = @text.body codes = theme width = fill fit = shrink least = 13 lines = 1 }
+		}
+	}
+}
+
+# A box a figure is typed into: the well its file gives it, and the box.
+template = {
+	name = "ai_figure"
+	params = { box ground wide }
+	stack = { width = $wide$  height = @size.ai_box
+		icon = { name = "$ground$" style = ai_well draw = face width = fill height = fill }
+		use = { template = typing of = "$box$" }
+		row = { width = fill  height = fill  pad = { 0 6 0 8 }  align = centre
+			edit = { name = "$box$" style = typed draw = both width = fill height = 26 margin = { 0 0 3 0 } } }
+	}
+}
+
+# ---- the production sliders' -----------------------------------------------------------------------------------------
+
+template = {
+	name = "ai_share"
+	params = { n }
+	stack = { width = fill  height = @size.ai_row  when = { not = { shows = "row_$n$" } shown = no }
+		icon = { name = "row_$n$" style = row_still draw = face width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 10 0 10 }  gap = @size.ai_gap_across  align = centre  hit = none
+			row = { width = @size.ai_order  height = @size.ai_box  gap = 3  align = centre
+				stack = { width = fill  height = fill
+					icon = { name = "prio_bg_$n$" style = sunk draw = face width = fill height = fill }
+					text = { name = "prio_$n$" sample = "6" draw = face as = @text.row width = fill height = fill align = centre valign = centre codes = theme lines = 1 hit = none }
+				}
+				button = { name = "prio_up_$n$" style = key_up tooltip = "OPENHOI_AI_UP" off_tooltip = "OPENHOI_AI_FIRST" width = @size.ai_box height = fill }
+				button = { name = "prio_down_$n$" style = key_down tooltip = "OPENHOI_AI_DOWN" off_tooltip = "OPENHOI_AI_LAST" width = @size.ai_box height = fill }
+			}
+			text = { name = "name_$n$" sample = "Consumer Goods" draw = face as = @text.row width = fill fit = shrink least = 13 lines = 1 hit = none }
+			use = { template = ai_figure box = "amount_$n$" ground = "amount_bg_$n$" wide = @size.ai_amount }
+			button = { name = "mode_$n$" style = key_small off_tooltip = "OPENHOI_AI_FLAT_ONLY" width = @size.ai_mode height = @size.ai_box }
+			row = { width = @size.ai_extra  height = @size.ai_box  gap = 8  align = centre
+				checkbox = { name = "check_$n$" style = switch width = 42 height = 18 hit = { grow = 7 } }
+				text = { name = "check_label_$n$" sample = "Reduce dissent" draw = face as = @text.nation states_of = "check_$n$" width = fill fit = shrink least = 13 lines = 1 hit = none }
+				use = { template = ai_figure box = "extra_$n$" ground = "extra_bg_$n$" wide = @size.ai_amount when = { not = { shows = "extra_$n$" } shown = no } }
+			}
+		}
+	}
+}
+
+window = {
+	name = "openhoi_blackice_prodsliders"
+	place = { left = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - @size.ai_shares_w) / 2" centre = yes width = @size.ai_shares_w
+		keep = { @size.under_tabs 12 12 12 } }
+	veil = { covers = host dark = @number.veil press = "close" }
+	grip = plate_grip
+	enter = { together = { fade = { as = @motion.come_quick } rise = { from = 12 as = @motion.come_quick } } }
+	leave = { fade = { as = @motion.go_flick } }
+	omit = { background title_bar tag }
+	use = { template = ai_window words = "OPENHOI_AI_SLIDERS"
+		body = { column = { width = fill  gap = @size.ai_gap
+		row = { width = fill  align = end  pad = { 4 10 0 10 }  gap = @size.ai_gap_across
+			text = { name = "head_priority" draw = face as = @text.kicker width = @size.ai_order fit = wrap lines = 2 }
+			text = { name = "head_category" draw = face as = @text.kicker width = fill fit = wrap lines = 2 }
+			text = { name = "head_amount" draw = face as = @text.kicker width = @size.ai_amount fit = wrap lines = 2 }
+			text = { name = "head_mode" draw = face as = @text.kicker width = @size.ai_mode fit = wrap lines = 2 }
+			text = { name = "head_extra" draw = face as = @text.kicker width = @size.ai_extra fit = wrap lines = 2 }
+		}
+		column = { width = fill  gap = @size.row_gap
+			use = { template = ai_share n = 1 }
+			use = { template = ai_share n = 2 }
+			use = { template = ai_share n = 3 }
+			use = { template = ai_share n = 4 }
+			use = { template = ai_share n = 5 }
+			use = { template = ai_share n = 6 }
+		}
+		} }
+	}
+}
+
+# ---- the leadership's ------------------------------------------------------------------------------------------------
+
+# One of the two amounts between which the leadership goes to something, and what it is counted in.
+template = {
+	name = "ai_limit"
+	params = { box ground unit }
+	row = { width = @size.ai_limit  height = @size.ai_box  gap = 6  align = centre
+		use = { template = ai_figure box = "$box$" ground = "$ground$" wide = @size.ai_limit_box }
+		label = { text = "$unit$" as = @text.prose colour = @colour.caption width = fill fit = shrink least = 12 lines = 1 hit = none }
+	}
+}
+
+template = {
+	name = "ai_between"
+	params = { n words sprite unit }
+	stack = { width = fill  height = @size.ai_row  when = { not = { shows = "row_$n$" } shown = no }
+		icon = { name = "row_$n$" style = row_still draw = face width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 10 0 12 }  gap = @size.ai_gap_across  align = centre  hit = none
+			picture = { sprite = "$sprite$" fit = contain width = 24 height = 24 }
+			text = { name = "name_$n$" text = "$words$" draw = face as = @text.row width = fill fit = shrink least = 13 lines = 1 hit = none }
+			use = { template = ai_limit box = "lower_$n$" ground = "lower_bg_$n$" unit = "$unit$" }
+			use = { template = ai_limit box = "upper_$n$" ground = "upper_bg_$n$" unit = "$unit$" }
+		}
+	}
+}
+
+window = {
+	name = "openhoi_blackice_lssliders"
+	place = { left = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - @size.ai_between_w) / 2" centre = yes width = @size.ai_between_w
+		keep = { @size.under_tabs 12 12 12 } }
+	veil = { covers = host dark = @number.veil press = "close" }
+	grip = plate_grip
+	enter = { together = { fade = { as = @motion.come_quick } rise = { from = 12 as = @motion.come_quick } } }
+	leave = { fade = { as = @motion.go_flick } }
+	omit = { background title_bar tag }
+	use = { template = ai_window words = "OPENHOI_AI_LEADERSHIP"
+		body = { column = { width = fill  gap = @size.ai_gap
+		row = { width = fill  align = end  pad = { 4 10 0 12 }  gap = @size.ai_gap_across
+			spacer = { }
+			text = { name = "lower_header" sample = "Lower" draw = face as = @text.kicker width = @size.ai_limit fit = wrap lines = 2 }
+			text = { name = "upper_header" sample = "Upper" draw = face as = @text.kicker width = @size.ai_limit fit = wrap lines = 2 }
+		}
+		column = { width = fill  gap = @size.row_gap
+			use = { template = ai_between n = 1 words = "OPENHOI_AI_OFFICERS" sprite = "GFX_icon_leadership" unit = "%" }
+			use = { template = ai_between n = 2 words = "OPENHOI_AI_SPIES" sprite = "GFX_icon_espionage" unit = "OPENHOI_AI_UNIT_SPIES" }
+			use = { template = ai_between n = 3 words = "OPENHOI_AI_DIPLOMACY" sprite = "GFX_icon_diplomacy" unit = "OPENHOI_AI_UNIT_POINTS" }
+		}
+		row = { width = fill  height = @size.ai_box  pad = { 0 12 }  gap = 12  align = centre
+			checkbox = { name = "buffer" style = switch width = 42 height = 18 hit = { grow = 7 } }
+			text = { name = "buffer_label" sample = "Buffer NCOs" draw = face as = @text.nation states_of = "buffer" width = fill fit = shrink least = 13 lines = 1 }
+		}
+		} }
+	}
+}
+
+# ---- the trades' -----------------------------------------------------------------------------------------------------
+
+template = {
+	name = "ai_none"
+	params = { none }
+	text = { name = "$none$" draw = face as = @text.label colour = @colour.off width = fill height = fill align = centre valign = centre lines = 1 hit = none }
+}
+
+template = {
+	name = "ai_trade"
+	params = { n }
+	stack = { width = fill  height = @size.ai_row  when = { not = { shows = "row_$n$" } shown = no }
+		icon = { name = "row_$n$" style = row_still draw = face width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 10 0 12 }  gap = @size.ai_gap_across  align = centre  hit = none
+			text = { name = "name_$n$" sample = "Crude Oil" draw = face as = @text.row width = fill fit = shrink least = 13 lines = 1 hit = none }
+			use = { template = ai_figure box = "surplus_$n$" ground = "surplus_bg_$n$" wide = @size.ai_wide }
+			stack = { width = @size.ai_wide  height = @size.ai_box
+				use = { template = ai_figure box = "sale_$n$" ground = "sale_bg_$n$" wide = fill }
+				use = { template = ai_none none = "sale_none_$n$" }
+			}
+			stack = { width = @size.ai_wide  height = @size.ai_box
+				use = { template = ai_figure box = "cancel_$n$" ground = "cancel_bg_$n$" wide = fill }
+				use = { template = ai_none none = "cancel_none_$n$" }
+			}
+		}
+	}
+}
+
+window = {
+	name = "openhoi_blackice_tradeai"
+	place = { left = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - @size.ai_trades_w) / 2" centre = yes width = @size.ai_trades_w
+		keep = { @size.under_tabs 12 12 12 } }
+	veil = { covers = host dark = @number.veil press = "close" }
+	grip = plate_grip
+	enter = { together = { fade = { as = @motion.come_quick } rise = { from = 12 as = @motion.come_quick } } }
+	leave = { fade = { as = @motion.go_flick } }
+	omit = { background title_bar tag }
+	use = { template = ai_window words = "OPENHOI_AI_TRADE"
+		body = { column = { width = fill  gap = @size.ai_gap
+		row = { style = row_still  width = fill  height = @size.ai_row  pad = { 0 10 0 12 }  gap = @size.ai_gap_across  align = centre
+			text = { name = "deficit_label" sample = "Max daily deficit" draw = face as = @text.row width = fill fit = shrink least = 13 lines = 1 }
+			use = { template = ai_figure box = "deficit" ground = "deficit_bg" wide = @size.ai_wide }
+		}
+		row = { width = fill  align = end  pad = { 4 10 0 12 }  gap = @size.ai_gap_across
+			text = { name = "head_resource" draw = face as = @text.kicker width = fill fit = wrap lines = 2 }
+			text = { name = "head_surplus" draw = face as = @text.kicker width = @size.ai_wide fit = wrap lines = 2 }
+			text = { name = "head_sale" draw = face as = @text.kicker width = @size.ai_wide fit = wrap lines = 2 }
+			text = { name = "head_cancel" draw = face as = @text.kicker width = @size.ai_wide fit = wrap lines = 2 }
+		}
+		column = { width = fill  gap = @size.row_gap
+			use = { template = ai_trade n = 1 }
+			use = { template = ai_trade n = 2 }
+			use = { template = ai_trade n = 3 }
+			use = { template = ai_trade n = 4 }
+			use = { template = ai_trade n = 5 }
+			use = { template = ai_trade n = 6 }
+		}
+		} }
+	}
+}

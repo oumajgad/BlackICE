@@ -1,0 +1,167 @@
+# The order of battle (interface/oobbrowser.gui), beside the unit panel: the player's whole command as a tree, in one view or in two
+# side by side, a unit, a brigade or a leader dragged onto a row reorganising it. Its sizes are the tokens oo_* of black_ice.ui. Drawn by
+# OpenHOI3 (docs/mechanics/uilanguage.md).
+
+requires = { format_parts glide list_gap meter_blocks text_words }
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# A unit in the tree, a card with its kind at its left: lit where it is the one selected or may take what is dragged over it.
+style = {
+	name = "oob_row"
+	parent = "row_still"
+	layers = { mark = { colour = @colour.kind_1 } }
+	when = { frame = { 1 2 } mark = { colour = @colour.kind_1 } }
+	when = { frame = { 3 4 } mark = { colour = @colour.kind_2 } }
+	when = { frame = { 5 6 } mark = { colour = @colour.kind_3 } }
+	when = { frame = { 7 8 } mark = { colour = @colour.kind_4 } }
+	when = { frame = { 9 10 } mark = { colour = @colour.kind_5 } }
+	when = { frame = { 11 12 } mark = { colour = @colour.kind_6 } }
+	when = { frame = { 13 14 } mark = { colour = @colour.kind_7 } }
+	when = { frame = { 2 4 6 8 10 12 14 } body = { colour = @colour.row_chosen } top = { colour = @colour.gleam_edge } mark = { colour = @colour.lit } }
+	hover = { body = { colour = @colour.row_lit } top = { colour = @colour.gleam_edge } }
+	disabled = { body = { colour = @colour.oob_row_off } }
+}
+style = { name = "oob_words" text = { as = @text.nation colour = @colour.white } hover = { text = { colour = @colour.white } } disabled = { text = { colour = @colour.off } } transition = @motion.state }
+# The line from a unit to its headquarters.
+style = { name = "oob_branch" layers = { body = { kind = fill colour = @colour.gleam_half } } }
+
+# Open or shut: a minus or a plus in a small box.
+style = {
+	name = "oob_fold"
+	layers = {
+		body = { kind = fill colour = @colour.slot }
+		edge = { kind = line side = all width = 1 colour = @colour.gleam_bright }
+		sign = { kind = picture file = "gfx/openhoi/signs/unit/branch_shut.png" fit = none tint = @colour.rest }
+	}
+	when = { frame = 2 sign = { file = "gfx/openhoi/signs/unit/branch_open.png" } }
+	hover = { edge = { colour = @colour.gleam_full } sign = { tint = @colour.white } }
+	transition = @motion.state
+}
+style = {
+	name = "key_views"
+	parent = "key"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/unit/one_view.png" fit = none tint = @colour.rest } }
+	hover = { sign = { tint = @colour.white } }
+	when = { frame = 2 body = { colour = @colour.key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } sign = { file = "gfx/openhoi/signs/unit/two_views.png" tint = @colour.white } }
+}
+# ---- the order of battle ---------------------------------------------------------------------------------------------
+
+# A view: its keys over the tree. The first two stand in one place, one of them up at a time.
+template = {
+	name = "oob_view"
+	params = { third third_word third_short third_tip }
+	column = { width = fill  height = fill  gap = 8
+		row = { width = fill  height = 32  gap = 6
+			stack = { width = fill  height = fill
+				button = { name = "collapse_button" style = key_small text = "OPENHOI_OOB_COLLAPSE" width = fill height = fill }
+				button = { name = "uncollapse_button" style = key_small text = "OPENHOI_OOB_EXPAND" width = fill height = fill over = yes }
+			}
+			button = { name = "$third$" style = key_small text = "$third_word$" tooltip = "$third_tip$" width = fill height = fill when = { density = small text = "$third_short$" } }
+			button = { name = "focus_button" style = key_small text = "OPENHOI_OOB_FOCUS" tooltip = "OPENHOI_OOB_FOCUS_TIP" width = fill height = fill when = { density = small text = "OPENHOI_OOB_FOCUS_SHORT" } }
+		}
+		column = { style = section  width = fill  height = fill  pad = 5
+			list = { name = "list" draw = own width = fill height = fill scroll = glide border = 0 rail = { style = rail thumb = rail_thumb } }
+		}
+	}
+}
+
+window = {
+	name = "oobbrowser"
+	tilt = with_hud
+	place = { left = host.left top = @size.under_tabs bottom = "screen.bottom - 156" width = @size.oo_w }
+	move = { time = 0.26 ease = out_cubic }
+	enter = { together = { fade = { as = @motion.come } slide = { from = -60 as = @motion.come } } }
+	leave = { together = { fade = { as = @motion.go } slide = { to = -60 as = @motion.go } } }
+	omit = { Background oob_bg }
+	stack = { width = fill  height = fill
+		# The plate runs well past the screen's left edge, so that leant with the bar its end never shows.
+		free = { width = fill  height = fill  stack = { style = side_plate left = -120 right = 0 top = 0 bottom = 0 } }
+		column = { width = fill  height = fill  pad = { 10 9 12 9 }  gap = 10
+			row = { style = window_head hit = none width = fill  height = 32  pad = { 0 18 0 3 }  gap = 8  align = centre
+				text = { name = "oob_label" draw = face when = { density = small text = "OPENHOI_OOB_TITLE" } as = @text.head codes = strip width = fill fit = shrink least = 15 lines = 1 }
+				button = { name = "split_button" style = key_views tooltip = "OPENHOI_OOB_SPLIT_TIP" width = 42 height = 30 }
+				key = { style = key_close width = @size.close height = @size.close press = { close = yes } tooltip = "OPENHOI_CLOSE" }
+			}
+			use = { template = oob_view third = "theatre_forces_button" third_word = "OPENHOI_OOB_THEATRES" third_short = "OPENHOI_OOB_THEATRES_SHORT" third_tip = "OPENHOI_OOB_THEATRES" }
+		}
+		free = { width = fill  height = 1
+			window = { name = "split_window" left = 0 top = 0 width = 0 height = 0 }
+		}
+	}
+}
+window = {
+	name = "oobbrowser/split_window"
+	tilt = with_hud
+	place = { left = "window:oobbrowser.right" top = @size.under_tabs bottom = "screen.bottom - 156" width = @size.oo_w }
+	move = { time = 0.26 ease = out_cubic }
+	enter = { together = { fade = { as = @motion.come } slide = { from = -30 as = @motion.come } } }
+	leave = { together = { fade = { as = @motion.go } slide = { to = -30 as = @motion.go } } }
+	omit = { Background }
+	column = { style = side_plate  width = fill  height = fill  pad = { 10 9 12 9 }  gap = 10
+		row = { style = window_head hit = none width = fill  height = 32  pad = { 0 18 0 3 }  gap = 8  align = centre
+			label = { text = "OPENHOI_OOB_SECOND" as = @text.head width = fill fit = shrink least = 15 lines = 1 }
+			key = { style = key_close width = @size.close height = @size.close press = { close = yes } tooltip = "OPENHOI_CLOSE" }
+		}
+		use = { template = oob_view third = "match_views_button" third_word = "OPENHOI_OOB_MATCH" third_short = "OPENHOI_OOB_MATCH_SHORT" third_tip = "OPENHOI_OOB_MATCH_TIP" }
+	}
+}
+
+# A row, as far in as its unit stands deep in the command (the fact `level`), a branch drawn to it from its commander's. What is between
+# two rows is the row's own, so that the branch runs through it. Its height is a token by itself (oo_row and row_gap): a row out of view is not laid out,
+# and its list has to know how high it is as the density changes.
+window = {
+	name = "oob_unit_entry"
+	sample_width = 428
+	height = @size.oo_pitch
+	row = { width = fill  height = fill  pad = { 0 0 0 "fact.level * @size.oo_indent" }
+		window = { name = "oob_actual_entry" width = fill height = fill }
+	}
+}
+window = {
+	name = "oob_actual_entry"
+	sample_width = 428
+	stack = { width = fill  height = fill
+		free = { width = fill  height = fill  when = { not = { shows = "openhoi_branch" } shown = no }
+			icon = { name = "openhoi_branch" draw = face left = 0 top = 0 width = 1 height = 1 }
+			rule = { style = oob_branch left = -8 top = "0 - @size.row_gap" width = @size.line height = "@size.oo_row / 2 + @size.row_gap" }
+			rule = { style = oob_branch left = -8 top = "@size.oo_row / 2" width = 8 height = @size.line }
+		}
+		stack = { width = fill  height = @size.oo_row
+			button = { name = "drag_button" style = oob_row width = fill height = fill }
+			row = { width = fill  height = fill  pad = { 0 7 0 6 }  gap = @size.un_gap  align = centre
+				button = { name = "expand_button" style = oob_fold width = 20 height = 20 hit = { grow = 2 } keeps_room = yes }
+				stack = { style = picture_frame  width = @size.oo_photo  height = "@size.oo_row - 8"
+					icon = { name = "leader_photo" style = leader_cover width = fill height = fill } }
+				stack = { width = @size.oo_count_w  height = @size.oo_count_h  use = { template = marked_counter } }
+				column = { width = fill  gap = 1  clip = yes
+					text = { name = "unit_name" draw = face style = oob_words states_of = "drag_button" leading = 21 codes = strip width = fill fit = ellipsis lines = 1 }
+					row = { width = fill  height = 16  gap = 4  align = centre
+						text = { name = "unit_info" draw = face text = "[element:unit_info.text|trim:.]" as = @text.small leading = 16 codes = strip width = fill lines = 1 fit = clip when = { density = small size = 12 } }
+						label = { text = "[fact.more]" as = @text.small_figure lines = 1 hit = none when = { fact = { more = none } shown = no } }
+					}
+				}
+			}
+		}
+	}
+}
+style = { name = "leader_cover" layers = { photo = { kind = picture source = own fit = cover } } }
+
+# A leader while he is dragged.
+window = {
+	name = "oob_leader_entry"
+	sample_width = 380
+	height = 80
+	row = { style = side_card  width = fill  height = fill  pad = { 6 10 }  gap = 10  align = centre  hit = none
+		button = { name = "drag_button" draw = face style = typed width = 1 height = 1 hit = none }
+		stack = { style = picture_frame  width = 50  height = 66  icon = { name = "leader_photo" style = own_picture width = fill height = fill } }
+		column = { width = fill  gap = 4
+			row = { width = fill  gap = 8  align = centre
+				text = { name = "leader_name" draw = face as = @text.nation colour = @colour.white codes = strip width = fill fit = ellipsis lines = 1 }
+				icon = { name = "leader_rank" as = meter form = blocks count = 4 gap = 3 width = 48 height = 7 colours = { @colour.warn @colour.faint } }
+			}
+			text = { name = "leader_info" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 }
+			box = { name = "leader_traits" from = left width = fill height = 24 }
+		}
+	}
+}

@@ -1,0 +1,340 @@
+# The front end's look under OpenHOI3: the loading screen's pictures fading one into the next, the title music in two
+# parts, and the main menu's animated scene with its entrance. See OpenHOI3's docs/mechanics/frontendlook.md.
+#
+# Read by OpenHOI3 alone, and only in its enhanced mode: the original never opens interface/openhoi/. Times are seconds;
+# places are the .gui files' pixels. A key OpenHOI3 does not know is reported in its validation log.
+
+# Every picture of the folder, each fading in over the last, a new order each loading: timed to the title music, a
+# picture every five beats (3.10 s), the fade two beats.
+loading_slideshow = {
+	folder = "gfx/loadingscreens/openhoi"
+	hold = 3.10
+	fade = 1.24
+	order = shuffled
+	# The screen's plate, line and steps are the window openhoi_loading of interface/openhoi/ui/loading.ui; the line below is
+	# the engine's own way, used where that is not.
+	# The loading line on a small plate of black iron flush to the lower left corner, a red seam along its top and right,
+	# so that the whole picture is seen: its step's number and its words, and under them a red segment lit for each
+	# step so far; the gold strip is not drawn (the original still draws gfx/load_textbg.dds, a plain dark band there,
+	# and its line on it).
+	line = {
+		align = left
+		margin = 28
+		bottom = 64
+		shadow = 0
+		number = yes
+		rule_color = { 1 0.2 0.19 }
+		plate = "gfx/openhoi/loading/plate.png"
+		segments = {
+			count = 24
+			width = 13
+			height = 8
+			gap = 6
+			left = 28
+			bottom = 40
+			off_color = { 0.18 0.19 0.21 }
+		}
+	}
+}
+
+# Under the theme "Military" (interface/openhoi/ui/military.ui): photographs of 1939 to 1944 from every side, by daylight. Two of one side
+# never follow each other, and entering a game goes on where the program's start stopped, so that more of the 22 are seen.
+loading_slideshow = {
+	theme = military
+	folder = "gfx/loadingscreens/openhoi_military"
+	hold = 3.10
+	fade = 1.24
+	order = shuffled
+	carry_on = yes
+	groups = {
+		britain = { load_04_british_crusader load_13_british_kittyhawks load_18_british_flight_deck }
+		china = { load_08_chinese_bridge }
+		finland = { load_06_finnish_gun load_22_finnish_machine_gun }
+		france = { load_14_french_armoured_car }
+		germany = { load_03_german_fw189 load_09_german_ferry load_19_german_stuka_crew }
+		italy = { load_07_italian_gun load_16_italian_bomber }
+		japan = { load_05_japanese_zero load_15_japanese_yamato load_21_japanese_carrier_guns }
+		poland = { load_11_polish_bomber }
+		soviet_union = { load_01_soviet_tank_crew load_12_soviet_gun load_17_soviet_bombers }
+		usa = { load_02_column load_10_tank_commander load_20_marine_trucks }
+	}
+}
+
+# Under the theme "Cold War" (interface/openhoi/ui/cold_war.ui): photographs of both sides, 1949 to 1978, seen as in the bunker. No two of one kind follow each other.
+loading_slideshow = {
+	theme = cold_war
+	folder = "gfx/loadingscreens/openhoi_cold_war"
+	hold = 3.10
+	fade = 1.24
+	order = shuffled
+	carry_on = yes
+	groups = {
+		cuba = { load_03_soviet_freighter load_05_cuba_from_above load_07_soviet_submarine load_09_soviet_quarantine }
+		aircraft = { load_01_soviet_bear load_04_bombers_shadows }
+		watch = { load_02_greenland load_08_tracking_board }
+		tests = { load_10_titan load_11_bravo load_12_ivy_mike }
+	}
+}
+
+# Under the theme "Propaganda Poster" (interface/openhoi/ui/poster.ui): fourteen genuine posters and war paintings of eleven nations, 1906 to 1945, in their painters' own colours (SOURCES.txt beside them). They are 2.06 times as
+# wide as high, half way between the common screen and a wide one, so that both cut little. Each is changed for the next quickly, as one sheet pasted over another: two at once are neither.
+loading_slideshow = {
+	theme = poster
+	folder = "gfx/loadingscreens/openhoi_sheets"
+	hold = 4.04
+	fade = 0.30
+	order = shuffled
+	carry_on = yes
+	groups = {
+		austria = { alpine }
+		britain = { ship tank landing convoy }
+		canada = { lookout }
+		china = { guard }
+		france = { poilu }
+		germany = { pilot }
+		italy = { soldier }
+		japan = { bridge }
+		poland = { steel }
+		soviet_union = { tachanka }
+		usa = { harvest }
+	}
+}
+
+# Music by Karl Casey @ White Bat Audio, "The Evil Has Returned". The intro plays while the game loads and fades out with
+# the last picture as the loading ends; the menu comes in on the drop, its hit at 44.56 s. Then the whole song, round and
+# round. The song goes at about 97 beats a minute: a beat is 0.62 s, and the entrance below is counted in them.
+title_music = {
+	file = "music/openhoi/the_evil_has_returned.mp3"
+	drop = 44.52
+	fade_out = 1.5
+	intro_loop = 0
+}
+
+# Play pressed, or a save chosen: a hit, then "Wretched" under the loading screen at a third of the music's
+# loudness, coming up to the whole of it over three seconds as the game appears - the game's first song.
+game_start = {
+	sound = "sound/openhoi/game_start.wav"
+	music = "music/openhoi/wretched.mp3"
+	dim = 0.3
+	fade_in = 3
+	# Play pressed: the lobby strikes and goes over this long, the map taken down into black, before the loading
+	# screen comes up.
+	leave = 1.4
+	# A new game opened - the camera come down onto the player's country: BlackICE's welcome (events/openhoi_welcome.txt).
+	opening_event = 59990
+}
+
+main_menu = {
+	# Straight to the main menu: never the Quick Start panel.
+	quick_start = no
+
+	# London, 7 September 1940, at night: the smoke over the docks rising, the fires along the river, and lightning now
+	# and then, cold, lighting it all up - and the name, a dark silhouette against the sky, standing out with each strike.
+	scene = {
+		darken = 0.45
+		grain = 0.05
+		vignette = 0.6
+		# The camera creeping in on the city, and back, over a minute and a half.
+		push = 1.06
+		push_time = 45
+		# lifted a tenth of the screen, so that the skyline stands clear of the iron bar along the foot
+		rise = 0.1
+
+		# The photograph. Its smoke column rises and billows (the mask); the city and the sky stand still.
+		layer = {
+			texture = "gfx/openhoi/frontend/backdrop.jpg"
+			lit = 2.2
+			lit_tint = { 0.75 0.85 1 }
+			flow = { -0.0010 -0.0045 }
+			flow_cycle = 8
+			flow_turbulence = 0.4
+			warp_scale = 2.2
+			warp_speed = 0.04
+			mask = "gfx/openhoi/frontend/backdrop_mask.png"
+		}
+		# The fires along the skyline, flickering.
+		layer = {
+			texture = "gfx/openhoi/frontend/fireglow.png"
+			alpha = 0.85
+			flicker = 0.35
+			flicker_speed = 4
+			warp = 0.008
+			warp_speed = 0.35
+			warp_scale = 6
+			blend = add
+		}
+		# Embers rising from the fires and dying out above them.
+		layer = {
+			texture = "gfx/openhoi/frontend/embers.png"
+			flow = { 0.004 -0.05 }
+			flow_cycle = 2.5
+			flow_turbulence = 1.5
+			warp_scale = 4
+			warp_speed = 0.3
+			clip = "gfx/openhoi/frontend/embers_clip.png"
+			flicker = 0.3
+			flicker_speed = 6
+			blend = add
+		}
+		# The name: dark letters, faint against the night sky, sharp against the lit one; of one size and in one place however
+		# wide the screen is.
+		layer = {
+			texture = "gfx/openhoi/frontend/logo.png"
+			fit = height
+			alpha = 0.25
+			lit_alpha = 0.95
+		}
+
+		lightning = {
+			every = { 4 11 }
+			flashes = { 1 3 }
+			flash = 0.09
+			gap = 0.07
+			afterglow = 0.7
+		}
+	}
+
+	# Under the theme "Military": an M3 tank coming down its dusty hillside at Fort Knox, June 1942, by a low warm sun. The clouds go by behind the
+	# name and the tank for ever, the dust it throws up drifts on. The sun's shafts, the clouds' shadows and the bombers far off are laid over it by
+	# the menu's panel (interface/openhoi/ui/shaders/mil_day.shade). In place of the lightning the sun breaks through now and then.
+	scene = {
+		theme = military
+		darken = 0
+		grain = 0.035
+		vignette = 0.28
+		push = 1.05
+		push_time = 50
+		rise = 0.1
+
+		# the air, from its blue down to the haze over the horizon
+		layer = {
+			texture = "gfx/openhoi/frontend/military/air.jpg"
+			lit = 0.35
+			lit_tint = { 1 0.86 0.60 }
+		}
+		# the clouds, a band twice as wide as the screen that goes round once in half an hour
+		layer = {
+			texture = "gfx/openhoi/frontend/military/clouds.png"
+			drift = { -0.00055 0 }
+			lit = 0.30
+			lit_tint = { 1 0.90 0.68 }
+		}
+		# the name, stencilled on the sky
+		layer = {
+			texture = "gfx/openhoi/frontend/military/logo.png"
+			fit = height
+			alpha = 0.94
+		}
+		# the dust: thrown up at the tracks, where it stands, and drifting off behind
+		layer = {
+			texture = "gfx/openhoi/frontend/military/dust.png"
+			flow = { 0.0052 -0.0040 }
+			flow_cycle = 7
+			flow_turbulence = 0.8
+			warp_scale = 3
+			warp_speed = 0.06
+			mask = "gfx/openhoi/frontend/military/dust_mask.png"
+			lit = 0.30
+			lit_tint = { 1 0.88 0.62 }
+		}
+		# the tank, the ground, the woods
+		layer = {
+			texture = "gfx/openhoi/frontend/military/plate.jpg"
+			clip = "gfx/openhoi/frontend/military/plate_clip.png"
+			lit = 0.45
+			lit_tint = { 1 0.86 0.58 }
+		}
+
+		# the sun coming through: up in half a second, going over four
+		lightning = {
+			every = { 16 34 }
+			flashes = { 1 1 }
+			flash = 4.5
+			gap = 0
+			afterglow = 5
+		}
+	}
+
+	# Under the theme "Cold War": the antennas of the Distant Early Warning Line on Barter Island, Alaska, at the end of an Arctic dusk. Nothing in the picture moves;
+	# the menu's panel lays the red lamps on the antennas, the snow driven over the ground and the light beyond the horizon over it (interface/openhoi/ui/shaders/
+	# cw_night.shade). That light stands in the place of the lightning: once, slowly, seldom, and without a sound.
+	scene = {
+		theme = cold_war
+		darken = 0
+		grain = 0.045
+		vignette = 0.36
+		push = 1.045
+		push_time = 60
+		rise = 0.1
+
+		layer = {
+			texture = "gfx/openhoi/frontend/cold_war/plate.jpg"
+			lit = 0.38
+			lit_tint = { 1 0.95 0.84 }
+		}
+		# the name, engraved, its cut filled with white
+		layer = {
+			texture = "gfx/openhoi/frontend/cold_war/logo.png"
+			fit = height
+			alpha = 0.96
+		}
+
+		lightning = {
+			every = { 50 110 }
+			flashes = { 1 1 }
+			flash = 2.4
+			gap = 0
+			afterglow = 5.5
+		}
+	}
+
+	# Under the theme "Propaganda Poster": a small picture of its ink alone, over which the menu's panel prints the poster (interface/openhoi/ui/shaders/sheet_menu.shade). It stands still: no push,
+	# no lift, no lightning.
+	scene = {
+		theme = poster
+		darken = 0
+		grain = 0
+		vignette = 0
+		push = 1
+		push_time = 60
+		rise = 0
+
+		layer = { texture = "gfx/openhoi/sheets/ground.png" }
+
+		lightning = {
+			every = { 3000 3600 }
+			flashes = { 1 1 }
+			flash = 0.3
+			gap = 0
+			afterglow = 0.3
+		}
+	}
+
+	# On the drop: a bright strike, and the scene is there; half a beat later the iron bar comes up from the foot, by its own
+	# declaration (interface/openhoi/ui/mainmenu.ui).
+	entrance = {
+		reveal = 0
+	}
+}
+
+# Single Player: the menu fades off the map while the camera comes up from low over the Channel, leant back towards the
+# north, and straightens over Europe; the lobby's panels come in from the edges as it settles. On the song's beat
+# (97 a minute, 0.62 s a beat): the fade one beat, the camera three and a half, the panels from the second, in a beat.
+lobby = {
+	fade = 0.62
+	camera = {
+		tilt = 0.95
+		height = 260
+		from = { 0 170 }
+		delay = 0
+		time = 2.17
+	}
+	# the map out of focus and dark under the fading menu, coming sharp and to its full light as the camera settles
+	focus = {
+		blur = 5
+		dark = 0.65
+		delay = 0.31
+		time = 1.86
+	}
+	# What comes in then, and how, the lobby declares itself: interface/openhoi/ui/lobby.ui.
+}

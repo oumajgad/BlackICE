@@ -1,0 +1,36 @@
+shade 1
+// The Propaganda Poster's main menu: a page's sheet once more (sheet_page.shade) - the theme's ink, a real poster sprayed out into it from the right - and on the ink the mod's name, in the
+// bare paper, its two words one over the other as large as the ink has room for.
+blend mix;
+
+param picture letters;                       // the name, a mask, 2.004 times as wide as high
+param color paper = #F3E7CBFF;
+param float wide  = 1.183;
+param float melt  = 150.0;
+param float bar   = 156.0;                   // what the menu's bar covers at the foot: that much of the sheet is
+param color foot  = #C23619FF;               // this ink alone, there before the bar's entries come up on it
+param float margin = 72.0;
+param float name_most = 860.0;               // the name's greatest width
+
+vec4 surface() {
+	float tall = size.y - bar + 6.0;
+	float high = max(tall, (size.x * 0.60) / wide);
+	float left = size.x - high * wide;
+	vec2 on = vec2((at.x - left) / (high * wide), at.y / high);
+	vec4 seen = picture(vec2(clamp(on.x, 0.002, 0.998), clamp(on.y, 0.002, 0.998)));
+	vec2 dot_at = floor(at / max(pixel, 0.75));
+	float grain = hash(dot_at) * 0.6 + hash(floor(dot_at / 2.0) + vec2(7.0, 3.0)) * 0.4;
+	float there = smoothstep(0.0, melt, at.x - left) * step(left, at.x);
+	float cover = smoothstep(grain - 0.16, grain + 0.16, there * 1.32 - 0.16);
+	float cloud = noise(at / 130.0) * 0.6 + noise(at / 37.0) * 0.4 - 0.5;
+	vec3 ink = tint.rgb * (1.0 + 0.06 * cloud + 0.05 * (hash(dot_at + vec2(3.0, 9.0)) - 0.5));
+	vec3 sheet = mix(ink, seen.rgb, cover);
+	float room = max(min(name_most, left - margin - 60.0), 240.0);
+	float head = max((tall - room / 2.004) * 0.42, 40.0);
+	vec2 place = vec2((at.x - margin) / room, (at.y - head) * 2.004 / room);
+	float inside = step(0.0, place.x) * step(place.x, 1.0) * step(0.0, place.y) * step(place.y, 1.0);
+	float letter = smoothstep(0.35, 0.65, letters(clamp(place, vec2(0.001), vec2(0.999))).a) * inside;
+	sheet = mix(sheet, paper.rgb * (1.0 + 0.04 * cloud + 0.04 * (grain - 0.5)), letter);
+	sheet = mix(sheet, foot.rgb * (1.0 + 0.05 * cloud), smoothstep(size.y - bar - pixel, size.y - bar, at.y));
+	return vec4(sheet, tint.a);
+}

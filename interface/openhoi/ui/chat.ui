@@ -1,0 +1,115 @@
+# What is typed in play: the chat of a game between machines (chat.gui) - the key it is opened by, its channels, lines and players - and
+# the console (interface/core.gui). The chat stands at the screen's foot between the province view and the log - in a small window, which
+# has no such room, in the corner clear of the log -, the console under the tabs. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+requires = { box_glide glide list_gap state }
+
+# The key at the foot: its sign lit while a line stands unread, by its second frame.
+style = {
+	name = "chat_tab"
+	shape = { cut = { upper_right = 12 } }
+	pad = { 0 18 0 14 }
+	text = { as = @text.kicker spacing = 2 align = left colour = @colour.rest lines = 1 }
+	layers = {
+		under = { kind = shadow offset = { 0 -2 } blur = 12 colour = @colour.shade }
+		body  = { kind = fill colour = @colour.panel }
+		edge  = { kind = line side = all width = 1 colour = @colour.hairline }
+		mark  = { kind = bar side = left width = 3 inset = 0 colour = "alpha(@colour.lit, 0.5)" }
+	}
+	hover = { body = { colour = @colour.key_hover } text = { colour = @colour.white } mark = { colour = @colour.lit } }
+	when = { frame = 2 body = { colour = @colour.key_lit } text = { colour = @colour.white } mark = { colour = @colour.lit } }
+	transition = @motion.state
+}
+
+window = {
+	name = "chat_inbox_window"
+	place = { left = @size.chat_left bottom = "screen.bottom + 1" }
+	enter = { rise = { from = 34 as = @motion.come_quick } }
+	button = { name = "open" style = chat_tab text = "OPENHOI_CHAT_TITLE" width = 110 height = 32 }
+}
+
+window = {
+	name = "chat_window"
+	place = { left = @size.chat_left bottom = "screen.bottom + @size.edge" width = @size.chat_w height = "@size.chat_h + @size.edge" }
+	enter = { together = { fade = { time = 0.22 ease = out_cubic } rise = { from = 40 time = 0.22 ease = out_cubic } } }
+	leave = { together = { fade = { time = 0.15 ease = in_cubic } rise = { to = 40 time = 0.15 ease = in_cubic } } }
+	omit = { chatback }
+	column = { style = side_plate  width = fill  height = fill  pad = { 8 12 "@size.edge + 10" 12 }  gap = 8
+		row = { style = window_head hit = none width = fill  height = 32  pad = { 0 16 0 0 }  gap = 9  align = centre
+			label = { text = "OPENHOI_CHAT_TITLE" as = @text.section lines = 1 }
+			box = { name = "channels" from = left width = fill height = 34 margin = { 3 0 0 6 } scroll = glide gap = 4 rail = { style = rail_thin thumb = rail_thin_thumb width = 2 gap = 3 } }
+			button = { name = "close" style = key_close text = "" tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
+		}
+		row = { width = fill  height = fill  gap = 8
+			column = { style = section  width = fill  height = fill  pad = { 8 6 8 10 }
+				list = { name = "chat" draw = own width = fill height = fill scroll = glide uneven = yes rail = { style = rail thumb = rail_thumb } } }
+			column = { style = section  width = @size.chat_users  height = fill  pad = 5
+				list = { name = "users" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } } }
+		}
+		stack = { style = slot  width = fill  height = 36
+			use = { template = typing of = "chat_input" }
+			row = { width = fill  height = fill  align = centre  pad = { 0 12 }  hit = none
+				label = { text = ">" as = @text.share colour = @colour.lit lines = 1 }
+				label = { text = "OPENHOI_CHAT_HINT" as = @text.prose colour = @colour.caption lines = 1 margin = { 0 0 0 14 } when = { of = "chat_input" state = empty } when = { of = "chat_input" state = focus shown = no } } }
+			edit = { name = "chat_input" style = typed typed_in = "bi_fx_m" draw = both width = fill height = fill margin = { 0 8 0 20 } over = yes }
+		}
+	}
+}
+window = { name = "chat_item" sample_width = 330
+	text = { name = "text" sample = "12:00 A player: a line" draw = face as = @text.prose codes = theme width = fill margin = { 2 0 } fit = wrap } }
+
+style = { name = "channel_key" parent = "chip" }
+# A channel: the current one lit, one with a line not read in green, by the escapes its name comes with.
+window = {
+	name = "channel_window"
+	width = 100
+	height = 28
+	stack = { width = fill  height = fill
+		button = { name = "select" style = channel_key width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 8 }  gap = 6  align = centre  hit = none
+			text = { name = "name" sample = "Comintern" draw = face as = @text.chip codes = theme width = fill align = centre fit = shrink least = 12 lines = 1 hit = none }
+			button = { name = "close" style = queue_cancel width = 16 height = 16 hit = { grow = 3 } over = yes }
+		}
+	}
+}
+window = {
+	name = "user_item"
+	sample_width = 140
+	height = 34
+	omit = { chat_player_entry }
+	stack = { width = fill  height = fill
+		button = { name = "whisper" style = row_card width = fill height = fill tooltip = "OPENHOI_CHAT_WHISPER" }
+		row = { width = fill  height = fill  pad = { 0 6 0 10 }  gap = 9  align = centre  hit = none
+			stack = { style = flag_mount  width = 30  height = 20  hit = none  when = { shows = "country_icon" }
+				button = { name = "country_icon" style = typed width = fill height = fill hit = none }
+				picture = { flag_of = "country_icon" width = fill height = fill hit = none }
+			}
+			text = { name = "name" draw = face style = pick_name states_of = "whisper" codes = strip width = fill hit = none }
+			button = { name = "kick" style = queue_cancel width = 16 height = 16 hit = { grow = 3 } over = yes }
+		}
+	}
+}
+
+# ---- the console -----------------------------------------------------------------------------------------------------
+
+window = {
+	name = "console_wnd"
+	place = { left = 12 top = "@size.under_tabs + 6" width = @size.con_w height = "min(@size.con_h, screen.bottom - @size.under_tabs - 260)" }
+	enter = { together = { fade = { as = @motion.come_flick } drop = { from = -20 as = @motion.come_flick } } }
+	leave = { together = { fade = { time = 0.11 ease = in_cubic } drop = { to = -20 time = 0.11 ease = in_cubic } } }
+	column = { style = panel  width = fill  height = fill  pad = { 10 12 14 12 }  gap = 8
+		row = { style = window_head hit = none width = fill  height = 32  gap = 9  align = centre
+			label = { text = "OPENHOI_CONSOLE_TITLE" as = @text.section width = fill lines = 1 }
+			key = { style = key_close press = { close = yes } tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
+		}
+		column = { style = section  width = fill  height = fill  pad = { 6 6 6 10 }
+			list = { name = "console_list" style = typed draw = face width = fill height = fill scroll = glide uneven = yes rail = { style = rail thumb = rail_thumb } } }
+		stack = { style = slot  width = fill  height = 36
+			use = { template = typing of = "console_edit" }
+			row = { width = fill  height = fill  align = centre  pad = { 0 12 }  hit = none  label = { text = ">" as = @text.share colour = @colour.lit lines = 1 } }
+			edit = { name = "console_edit" style = typed draw = both width = fill height = fill margin = { 0 10 0 4 } over = yes }     # its own border puts the line 20 further in
+		}
+	}
+}
+window = { name = "console_entry_wnd" sample_width = 700
+	text = { name = "console_text" sample = "help <command name>" draw = face as = @text.fine codes = theme width = fill margin = { 1 0 } fit = wrap } }

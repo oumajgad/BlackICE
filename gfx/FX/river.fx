@@ -22,6 +22,25 @@ float	ColorMapTextureWidth;
 float	MapWidth;
 float	MapHeight;
 
+#ifdef OPENHOI3_MAP_COLOURS
+// OpenHOI3's distance fields (BlackICE's map colours): red, how far a border between two countries is
+texture OpenhoiBorderField < string ResourceName = "Base.tga"; >;
+float OpenhoiFieldsFresh;
+// The figures a map look may give otherwise, a theme's (OpenHOI3's effect_figures, interface/openhoi/maplook.txt)
+float3 OpenhoiRiver = float3( 0.19, 0.30, 0.40 );
+float OpenhoiRiverTone = 0.88;
+sampler OpenhoiRiverField =
+sampler_state
+{
+	Texture = <OpenhoiBorderField>;
+	MinFilter = Linear;
+	MagFilter = Linear;
+	MipFilter = None;
+	AddressU = Wrap;
+	AddressV = Clamp;
+};
+#endif
+
 sampler BaseTexture  =
 sampler_state
 {
@@ -82,6 +101,9 @@ struct VS_OUTPUT
     float2  vTexCoord1 : TEXCOORD1;
     float2  vTerrainTexCoord : TEXCOORD2;
     float2  vWaterTexCoord : TEXCOORD3;
+#ifdef OPENHOI3_MAP_COLOURS
+    float2  vOpenhoiWorld : TEXCOORD4;
+#endif
 };
 
 
@@ -104,6 +126,9 @@ VS_OUTPUT VertexShader_River(const VS_INPUT v )
 	float WorldY = (ColorMapHeight * WorldPosition.z) / MapHeight;
 
 	Out.vWaterTexCoord = float2( ( WorldX + X_OFFSET)/ColorMapTextureWidth, (WorldY + Z_OFFSET)/ColorMapTextureHeight );
+#ifdef OPENHOI3_MAP_COLOURS
+	Out.vOpenhoiWorld = WorldPosition.xz;
+#endif
 
 	return Out;
 }
@@ -120,6 +145,11 @@ float4 PixelShader_River( VS_OUTPUT v ) : COLOR
 
 	OutColor.rgb = (WaterColor.rgb+waterColorModValue) * Movement.a + OutColor.rgb * ( 1.0 - Movement.a );
 	OutColor.rgb += Movement.rgb;
+#ifdef OPENHOI3_MAP_COLOURS
+	// the river the sea's water, not the pale blue of its picture: toned to a shallow sea, its shimmer kept as light
+	float riverLum = dot( OutColor.rgb, float3( 0.3, 0.59, 0.11 ) );
+	OutColor.rgb = lerp( OutColor.rgb, float3( OpenhoiRiver ) * ( 0.55 + 0.9 * riverLum ), OpenhoiRiverTone );
+#endif
 
 	return OutColor;
 }

@@ -1,0 +1,882 @@
+# The in-game interface: the rail along the top of the screen with the nation, the clock, the stocks and the keys, and the
+# screens' tabs on a plate hung under it. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md) over what interface/topbar.gui
+# declares; the original reads that file alone. It leans with the map's camera (tilt = with_hud), as interface/openhoi/hud.txt
+# tunes it. Its signs are drawn by tools/openhoi/ui/make_hud_signs.py.
+
+requires = { glide list_gap off_tooltip state text_words }
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# A plate of the interface over the map: brushed iron, its shadow on the map, a red line all round it.
+style = {
+	name = "hud_plate"
+	layers = {
+		under = { kind = shadow offset = { 0 3 } blur = 22 colour = @colour.shade_bar }
+		body  = { kind = fill material = brushed colour = @colour.panel foot = 0 }
+	}
+}
+
+style = { name = "tab_plate" parent = "hud_plate" shape = { cut = { lower_right = 20 } } }
+
+# A well sunk in the iron: its upper lip in shadow, its foot catching the light; lit red as the pointer comes over it.
+style = {
+	name = "hud_well"
+	shape = { cut = { lower_right = 6 } }
+	layers = {
+		body = { kind = fill colour = @colour.hud_well }
+		lip  = { kind = line side = top width = 2 colour = @colour.shade_lip }
+		foot = { kind = line side = bottom width = 1 colour = @colour.faint }
+		glow = { kind = line side = bottom width = 2 length = 3 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { body = { colour = @colour.hud_well_lit } foot = { colour = @colour.gleam_edge } glow = { length = 25 colour = @colour.lit } }
+	transition = @motion.state
+}
+
+style = { name = "keys_well" parent = "hud_well" hover = { body = { colour = @colour.hud_well } foot = { colour = @colour.faint } glow = { length = 3 colour = "alpha(@colour.lit, 0)" } } }
+
+style = {
+	name = "flag_recess"
+	shape = { cut = { lower_right = 8 } }
+	layers = {
+		body = { kind = fill colour = @colour.flag_recess }
+		edge = { kind = line side = all width = 1 colour = @colour.hairline }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.accent, 0.8)" }
+	}
+}
+
+# A stock's figure: when it changes, each character that changed rolls over as a counter's wheel, the new one lit as it lands.
+style = {
+	name = "stock_figure"
+	text = { as = @text.stock codes = theme align = left fit = shrink least = 10 }
+	change = { kind = roll as = @motion.figure stagger = 0.045 from = right light = @colour.stock_light calm = 0 }
+}
+
+# Under a stock's figure, in the colour the figure has now, for a theme that says by a mark too which way a stock goes: here nothing.
+style = { name = "stock_way" layers = { way = { kind = none } } }
+style = { name = "share_way" parent = "stock_way" }     # a figure written from the right: a share of the IC that is too small
+
+style = { name = "well_seam" layers = { body = { kind = fill colour = @colour.gleam_line } } }
+
+# A key of the rail: a sign on iron, lifting and lit from below under the pointer, with the menu's quiet sound.
+style = {
+	name = "hud_key"
+	parent = "key"
+	shape = { cut = { lower_right = 7 } }
+	layers = {
+		under = { offset = { 0 2 } blur = 6 colour = @colour.shade_card }
+		body  = { colour = @colour.hud_key }
+		top   = { colour = @colour.hairline }
+		foot  = { colour = "alpha(@colour.lit, 0.25)" }
+		sign  = { kind = picture fit = none tint = @colour.rest }
+	}
+	hover = { lift = 2 body = { colour = @colour.key_hover } top = { colour = @colour.gleam_ring } foot = { colour = "alpha(@colour.lit, 0.95)" } sign = { tint = @colour.white } }
+	disabled = { sign = { tint = @colour.off } }
+	sound = { hover = @sound.lift volume = 0.16 }
+}
+
+
+# The clock - frame 1 of its indicator stopped at no speed told, 2 to 6 the five speeds running, 7 to 11 the same stopped: its words, its two keys and the five blocks of its speed, which turn into arrows as it runs.
+style = { name = "clock_face" layers = { body = { kind = fill colour = @colour.clear } } }
+
+style = { name = "clock_paused" text = { as = @text.clock colour = @colour.lit } }
+
+style = { name = "clock_running" text = { as = @text.clock colour = @colour.dim } hover = { text = { colour = @colour.rest } } transition = @motion.state }
+
+style = {
+	name = "clock_key"
+	layers = {
+		body = { kind = fill colour = @colour.clock_key }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.3)" }
+		sign = { kind = picture fit = none tint = @colour.rest }
+	}
+	hover = { lift = 1 body = { colour = @colour.clock_key_lit } foot = { colour = "alpha(@colour.lit, 0.9)" } sign = { tint = @colour.white } }
+	held = { lift = -1 }
+	transition = @motion.state
+	sound = { hover = @sound.lift volume = 0.16 }
+}
+
+
+style = {
+	name = "pip"
+	layers = { body = { kind = fill colour = @colour.iron_block } }
+	when = { of = "speed_indicator" frame = { 2 3 4 5 6 } shape = { cut = { upper_right = 4.5 lower_right = 4.5 } notch = { left = 4.5 } } }
+	transition = @motion.pip
+}
+
+# A screen's tab: its name in stencil, lit from below by a red lamp while its screen is open, lifting under the pointer.
+style = {
+	name = "tab"
+	shape = { cut = { lower_right = 8 } }
+	pad = { 0 8 0 10 }
+	text = { as = @text.tab align = centre fit = shrink least = 13 codes = strip }
+	layers = {
+		warm = { kind = fill colour = "alpha(@colour.warm_tab, 0)" }
+		lamp = { kind = fill gradient = { from = "alpha(@colour.lit, 0)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		foot = { kind = line side = bottom width = 2 inset = 1 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover  = { lift = 2 warm = { colour = @colour.warm_tab } lamp = { gradient = { from = "alpha(@colour.lit, 0.12)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		foot = { colour = "alpha(@colour.lit, 0.6)" } text = { colour = @colour.white } }
+	chosen = { warm = { colour = @colour.warm_tab } lamp = { gradient = { from = "alpha(@colour.lit, 0.22)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		foot = { colour = @colour.lit } text = { colour = @colour.white } }
+	disabled = { text = { colour = @colour.off } }
+	transition = @motion.state
+	sound = { hover = @sound.lift volume = 0.16 }
+}
+
+# Each tab's own hue: a wash from its left edge and a thin bar there. Its words are tinted with it (the template `tab`).
+style = {
+	name = "tab_hue"
+	layers = {
+		wash = { kind = fill alpha = 0.15 }
+		mark = { kind = bar side = left width = 2 ends = 5 alpha = 0.55 }
+	}
+	hover = { lift = 2 wash = { alpha = 0.22 } mark = { alpha = 0.9 } }
+	chosen = { wash = { alpha = 0.21 } }
+	transition = @motion.state
+}
+
+# The outliner's handle: shut, a plate run in from past the screen's right edge; open, a key in the drawer's corner.
+style = {
+	name = "handle"
+	shape = { cut = { upper_left = 7 lower_left = 7 } }
+	layers = {
+		under = { kind = shadow offset = { -1 3 } blur = 20 colour = @colour.shade_page }
+		body  = { kind = fill colour = @colour.handle }
+		edge  = { kind = line side = all width = 1 colour = @colour.hairline }
+		mark  = { kind = bar side = left width = 2 inset = 2 ends = 10 colour = "alpha(@colour.accent, 0.9)" }
+	}
+	hover = { shift = { -3 0 } body = { colour = @colour.iron_lit } edge = { colour = @colour.gleam_clear } }
+	when = { frame = 2
+		shape = { cut = { upper_left = 0 lower_left = 0 lower_right = 5 } }
+		under = { colour = @colour.clear } body = { colour = @colour.hud_key } edge = { colour = @colour.faint } mark = { colour = "alpha(@colour.accent, 0)" } }
+	sound = { hover = @sound.lift volume = 0.16 }
+	transition = @motion.state
+}
+
+style = { name = "handle_words" text = { as = @text.clock align = left } hover = { shift = { -3 0 } text = { colour = @colour.white } } transition = @motion.state }
+
+# ---- what its parts share --------------------------------------------------------------------------------------------
+
+# A stock: its sign as the original has it, and its figure.
+template = {
+	name = "stock"
+	params = { sign figure room }
+	defaults = { like = "" }
+	row = { gap = @size.stock_gap align = centre height = 24
+		icon = { name = "$sign$" draw = own fit = contain width = @size.stock_sign height = @size.stock_sign }
+		stack = { width = $room$ height = 22
+			rule = { style = stock_way width = fill height = fill hit = none layers = { way = { colour = "[element:$figure$.colour]" } } }
+			text = { name = "$figure$" sample = "$like$" style = stock_figure width = $room$ height = 22 }
+		}
+	}
+}
+
+# Two stocks in a well, one over the other.
+template = {
+	name = "stocks"
+	params = { sign_1 figure_1 sign_2 figure_2 room }
+	defaults = { like = "" }
+	column = { style = hud_well height = fill pad = { 1 3 0 7 } gap = 2
+		use = { template = stock sign = "$sign_1$" figure = "$figure_1$" room = $room$ like = "$like$" }
+		use = { template = stock sign = "$sign_2$" figure = "$figure_2$" room = $room$ like = "$like$" }
+	}
+}
+
+template = {
+	name = "clock"
+	params = { }
+	stack = { style = hud_well width = 132 height = 50
+		button = { name = "pause_bg" style = clock_face width = fill height = fill tooltip = "OPENHOI_HUD_CLOCK_TIP" }
+		free = { width = fill height = fill hit = none
+			label = { text = "OPENHOI_HUD_PAUSED" style = clock_paused left = 10 top = 5 when = { of = "speed_indicator" frame = { 1 7 8 9 10 11 } } hit = none
+				animate = { kind = pulse from = 1 to = 0.44 time = 2.4 } }
+			label = { text = "OPENHOI_HUD_SPEED" style = clock_running states_of = "pause_bg" left = 10 top = 5 when = { of = "speed_indicator" frame = { 2 3 4 5 6 } } hit = none }
+			button = { name = "speed_indicator" style = clock_face left = 14 top = 27 width = 62 height = 16 over = yes tooltip = "OPENHOI_HUD_SPEED_TIP" }
+			row = { left = 17 top = 30 gap = 3 hit = none over = yes
+				label = { style = pip width = 9 height = 10 hit = none
+					when = { of = "speed_indicator" frame = { 7 8 9 10 11 } layers = { body = { colour = @colour.pip_set } } }
+					when = { of = "speed_indicator" frame = { 2 3 4 5 6 } layers = { body = { colour = @colour.lit } } } }
+				label = { style = pip width = 9 height = 10 hit = none
+					when = { of = "speed_indicator" frame = { 8 9 10 11 } layers = { body = { colour = @colour.pip_set } } }
+					when = { of = "speed_indicator" frame = { 3 4 5 6 } layers = { body = { colour = @colour.lit } } } }
+				label = { style = pip width = 9 height = 10 hit = none
+					when = { of = "speed_indicator" frame = { 9 10 11 } layers = { body = { colour = @colour.pip_set } } }
+					when = { of = "speed_indicator" frame = { 4 5 6 } layers = { body = { colour = @colour.lit } } } }
+				label = { style = pip width = 9 height = 10 hit = none
+					when = { of = "speed_indicator" frame = { 10 11 } layers = { body = { colour = @colour.pip_set } } }
+					when = { of = "speed_indicator" frame = { 5 6 } layers = { body = { colour = @colour.lit } } } }
+				label = { style = pip width = 9 height = 10 hit = none
+					when = { of = "speed_indicator" frame = { 11 } layers = { body = { colour = @colour.pip_set } } }
+					when = { of = "speed_indicator" frame = { 6 } layers = { body = { colour = @colour.lit } } } }
+			}
+			button = { name = "button_speeddown" style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/slower.png" } } left = 85 top = 7 width = 20 height = 20 over = yes tooltip = "OPENHOI_HUD_SLOWER_TIP" }
+			button = { name = "button_speedup" style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/faster.png" } } left = 105 top = 7 width = 20 height = 20 over = yes tooltip = "OPENHOI_HUD_FASTER_TIP" }
+		}
+	}
+}
+
+template = {
+	name = "tab"
+	params = { button hue tip }
+	stack = { width = @size.tab height = 32
+		label = { style = tab_hue states_of = "$button$"
+			layers = { wash = { gradient = { from = $hue$ to = "alpha($hue$, 0)" angle = 90 } } mark = { colour = $hue$ } } width = 62% height = fill hit = none }
+		button = { name = "$button$" style = tab colour = "mix(@colour.rest, $hue$, 0.4)" tooltip = "$tip$" width = fill height = fill }
+	}
+}
+
+template = { name = "tab_seam" params = { } label = { style = well_seam width = 1 height = 20 hit = none } }
+
+# ---- the bar ---------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "topbar"
+	tilt = with_hud
+	omit = { bi_top_rail bi_top_tabs topbar_bg topbar_overlay bi_top_keys_well }
+	free = { width = fill height = fill
+		# Past the screen's edges, so that leaning it never shows its end.
+		row = { block = rail style = hud_plate left = "0 - @size.edge" right = "0 - @size.edge" top = "0 - @size.edge" height = "@size.rail + @size.edge"
+			pad = { 16 20 0 26 } gap = 0 align = start
+			stack = { style = flag_recess width = 70 height = 48 margin = { 6 14 0 0 } pad = 3
+				icon = { name = "player_flag" as = flag material = wave width = fill height = fill }
+			}
+			column = { width = @size.nation_w height = 60 pad = { 0 0 0 0 } gap = -3
+				text = { name = "CountryName" draw = face as = @text.nation_name margin = { 0 @size.band_in 0 0 } width = fill height = 41 fit = shrink least = 18 lines = 1 codes = strip }
+				text = { name = "DateText" draw = face as = @text.label text = "[element:DateText.plain|word:1]  [element:DateText.plain|word:2|before:,] [element:DateText.plain|word:3] [element:DateText.plain|word:4]" width = fill height = 18 fit = shrink least = 12 lines = 1 codes = strip }
+			}
+			column = { pad = { 4 11 0 0 }
+				use = { template = clock }
+			}
+			row = { height = 50 margin = { 4 0 0 0 }
+				use = { template = stocks sign_1 = icon_energy_small figure_1 = energy_number sign_2 = icon_metal_small figure_2 = metal_number room = @size.stock_w }
+				use = { template = stocks sign_1 = icon_raremat_small figure_1 = raremat_number sign_2 = icon_oil_small figure_2 = oil_number room = @size.stock_w }
+				spacer = { width = @size.stock_seam }
+				use = { template = stocks sign_1 = icon_ic_small figure_1 = ic_number sign_2 = icon_money_small figure_2 = money_number room = @size.ic_w }
+				use = { template = stocks sign_1 = icon_supplies_small figure_1 = supplies_number sign_2 = icon_fuel_small figure_2 = fuel_number room = @size.stock_w }
+				spacer = { width = @size.stock_seam }
+				use = { template = stocks sign_1 = icon_manpower figure_1 = manpower_number sign_2 = icon_leadership figure_2 = leadership_number room = @size.stock_w }
+				use = { template = stocks sign_1 = icon_diplomacy figure_1 = diplomacy_number sign_2 = icon_espionage figure_2 = espionage_number like = "99+" room = 40 }
+				spacer = { width = @size.stock_seam }
+				use = { template = stocks sign_1 = icon_dissent figure_1 = dissent_number sign_2 = icon_national_unity figure_2 = national_unity_number room = 46 }
+			}
+			spacer = { width = 20 }
+			# The alerts' row begins here (alerts.gui; their windows measure from it), however long it is: under the tabs is the page's head.
+			row = { width = fill height = 50 margin = { 8 0 0 0 }
+				spacer = { name = "alerts_under" width = 0 height = 40 }
+				spacer = { name = "alerts" width = fill height = 40 }
+			}
+			row = {
+				window = { name = "openhoi_bice_hud" width = 216 height = 58 }
+			}
+			row = { style = keys_well height = 50 margin = { 4 0 0 14 } pad = { 6 6 0 6 } gap = 8
+				button = { name = "swm_open" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/swm.png" } } width = 38 height = 38 tooltip = "OPENHOI_HUD_SWM_TIP" }
+				# The Wiki's key is a window of its own (openhoi_topbar), put over this.
+				spacer = { name = "wiki" width = 38 height = 38 }
+				button = { name = "topbarbutton_statistics" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/ledger.png" } } width = 38 height = 38 tooltip = "OPENHOI_HUD_LEDGER_TIP" }
+				button = { name = "topbar_menubutton" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/menu.png" } } width = 38 height = 38 tooltip = "OPENHOI_HUD_MENU_TIP" }
+			}
+		}
+		row = { block = tabs style = tab_plate name = "tabs" over = yes left = 6 top = 59 height = 44 pad = { 4 24 6 16 } gap = 0 align = start
+			use = { template = tab button = topbarbutton_diplo hue = @colour.tab_1 tip = OPENHOI_HUD_TAB_DIPLOMACY }
+			use = { template = tab_seam }
+			use = { template = tab button = topbarbutton_prod hue = @colour.tab_2 tip = OPENHOI_HUD_TAB_PRODUCTION }
+			use = { template = tab_seam }
+			use = { template = tab button = topbarbutton_tech hue = @colour.tab_3 tip = OPENHOI_HUD_TAB_TECHNOLOGY }
+			use = { template = tab_seam }
+			use = { template = tab button = topbarbutton_politics hue = @colour.tab_4 tip = OPENHOI_HUD_TAB_POLITICS }
+			use = { template = tab_seam }
+			use = { template = tab button = topbarbutton_intelligence hue = @colour.tab_5 tip = OPENHOI_HUD_TAB_INTELLIGENCE }
+			use = { template = tab_seam }
+			use = { template = tab button = topbarbutton_theatre hue = @colour.tab_6 tip = OPENHOI_HUD_TAB_THEATRES }
+			window = { name = "openhoi_bice_tab" width = 128 height = 34 margin = { 0 0 0 16 } }
+		}
+		# The offers stand beside the tabs' plate (menubar.gui; their window measures from it).
+		row = { block = offers over = yes left = @size.offers_left right = @size.offers_right top = @size.offers_top height = 58
+			spacer = { name = "offers" width = 40 height = 40 }
+		}
+		# The outliner's: a handle past the screen's edge while it is shut, a key in the drawer's head while it is open; neither beside a screen.
+		free = { right = 0 top = 60 width = 100 height = 160 hit = none over = yes
+			when = { not = { screen_open = any } }
+			button = { name = "topbar_outlinerbutton" style = handle right = -60 top = 16 width = 92 height = 140 tooltip = "OPENHOI_HUD_OUTLINER_TIP"
+				when = { frame = 2 right = 8 top = 71 width = 28 height = 28 } }
+			label = { style = handle_words text = "OPENHOI_HUD_OUTLINER" states_of = "topbar_outlinerbutton" right = -30 top = 86 width = 92 height = 18 turn = 90 hit = none over = yes
+				when = { not = { of = "topbar_outlinerbutton" frame = 2 } } }
+			picture = { file = "gfx/openhoi/signs/hud/open_left.png" tint = @colour.lit right = 7 top = 25 width = 14 height = 14 hit = none over = yes
+				when = { not = { of = "topbar_outlinerbutton" frame = 2 } } }
+			picture = { file = "gfx/openhoi/signs/hud/shut_right.png" tint = @colour.lit right = 15 top = 78 width = 14 height = 14 hit = none over = yes
+				when = { of = "topbar_outlinerbutton" frame = 2 } }
+		}
+	}
+}
+
+# The Wiki's key, in OpenHOI3's own window over the bar, standing in the keys' well.
+window = {
+	name = "openhoi_topbar"
+	tilt = with_hud
+	free = { width = fill height = fill
+		button = { name = "topbarbutton_openhoiwiki" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/wiki.png" } } width = "node:topbar/wiki.width" height = "node:topbar/wiki.height" left = "node:topbar/wiki.left" top = "node:topbar/wiki.top" }
+	}
+}
+
+# ---- compact: a bar of its own ---------------------------------------------------------------------------------------
+# One rail 56 high with everything on it - the clock beside the nation's name, the stocks, BlackICE's readouts with the tutorial's
+# key, the keys - and under it the tabs, four letters each, with the offers to their right and the alerts in a row beneath. Laid
+# out for a canvas of 1365 (1024 by 768); what a wider one has over goes to the figures' room and between the groups.
+
+# A stock's figure, larger where there is the room.
+style = { name = "stock_figure_dense" parent = "stock_figure" text = { size = 15 least = 12 } when = { screen_wider = 1899 text = { size = 17 } } }
+
+template = {
+	name = "dense_stock"
+	params = { sign figure room }
+	defaults = { like = "" }
+	row = { gap = "clamp((screen.width - 1365) * 0.004 + 3, 3, 5)" align = centre height = 21
+		icon = { name = "$sign$" draw = own fit = contain width = "clamp((screen.width - 1365) * 0.004 + 19, 19, 21)" height = "clamp((screen.width - 1365) * 0.004 + 19, 19, 21)" }
+		stack = { width = $room$ height = 21
+			rule = { style = stock_way width = fill height = fill hit = none layers = { way = { colour = "[element:$figure$.colour]" } } }
+			text = { name = "$figure$" sample = "$like$" style = stock_figure_dense width = $room$ height = 21 }
+		}
+	}
+}
+
+template = {
+	name = "dense_stocks"
+	params = { sign_1 figure_1 sign_2 figure_2 room }
+	defaults = { like = "" }
+	column = { style = hud_well height = fill pad = { 2 3 0 6 } gap = 1
+		use = { template = dense_stock sign = "$sign_1$" figure = "$figure_1$" room = $room$ like = "$like$" }
+		use = { template = dense_stock sign = "$sign_2$" figure = "$figure_2$" room = $room$ like = "$like$" }
+	}
+}
+
+# Between two groups: they stand together at the left; what a wide screen has over is the alerts'.
+template = { name = "dense_seam" params = { } spacer = { width = "clamp((screen.width - 1365) * 0.02 + 6, 6, 14)" } }
+
+# The clock with no word: a tile that says whether time stands - two bars, red and breathing - or runs, an arrow; the five blocks
+# of the speed; its two keys.
+style = {
+	name = "clock_tile"
+	shape = { cut = { lower_right = 5 } }
+	layers = {
+		body = { kind = fill colour = @colour.clock_key }
+		lamp = { kind = fill gradient = { from = "alpha(@colour.lit, 0)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		foot = { kind = line side = bottom width = 2 colour = @colour.hairline }
+	}
+	hover = { body = { colour = @colour.clock_key_lit } }
+	when = { of = "speed_indicator" frame = { 1 7 8 9 10 11 } lamp = { gradient = { from = "alpha(@colour.lit, 0.42)" to = "alpha(@colour.lit, 0.06)" angle = 0 } } foot = { colour = @colour.lit } }
+	transition = @motion.state
+}
+masks = { "gfx/openhoi/signs/hud/play.png" "gfx/openhoi/signs/hud/pause.png" }
+
+template = {
+	name = "dense_clock"
+	params = { }
+	free = { style = hud_well width = 112 height = 48 hit = none
+		button = { name = "pause_bg" style = clock_tile left = 5 top = 5 width = 34 height = 38 tooltip = "OPENHOI_HUD_CLOCK_TIP" }
+		picture = { file = "gfx/openhoi/signs/hud/pause.png" tint = @colour.white left = 11 top = 12 width = 22 height = 22 hit = none over = yes
+			when = { of = "speed_indicator" frame = { 1 7 8 9 10 11 } } animate = { kind = pulse from = 1 to = 0.5 time = 2.4 } }
+		picture = { file = "gfx/openhoi/signs/hud/play.png" tint = @colour.rest left = 11 top = 12 width = 22 height = 22 hit = none over = yes
+			when = { of = "speed_indicator" frame = { 2 3 4 5 6 } } }
+		button = { name = "speed_indicator" style = clock_face left = 44 top = 4 width = 64 height = 18 tooltip = "OPENHOI_HUD_SPEED_TIP" }
+		row = { left = 47 top = 8 gap = 3 hit = none over = yes
+			label = { style = pip width = 9 height = 10 hit = none
+				when = { of = "speed_indicator" frame = { 7 8 9 10 11 } layers = { body = { colour = @colour.accent } } }
+				when = { of = "speed_indicator" frame = { 2 3 4 5 6 } layers = { body = { colour = @colour.lit } } } }
+			label = { style = pip width = 9 height = 10 hit = none
+				when = { of = "speed_indicator" frame = { 8 9 10 11 } layers = { body = { colour = @colour.accent } } }
+				when = { of = "speed_indicator" frame = { 3 4 5 6 } layers = { body = { colour = @colour.lit } } } }
+			label = { style = pip width = 9 height = 10 hit = none
+				when = { of = "speed_indicator" frame = { 9 10 11 } layers = { body = { colour = @colour.accent } } }
+				when = { of = "speed_indicator" frame = { 4 5 6 } layers = { body = { colour = @colour.lit } } } }
+			label = { style = pip width = 9 height = 10 hit = none
+				when = { of = "speed_indicator" frame = { 10 11 } layers = { body = { colour = @colour.accent } } }
+				when = { of = "speed_indicator" frame = { 5 6 } layers = { body = { colour = @colour.lit } } } }
+			label = { style = pip width = 9 height = 10 hit = none
+				when = { of = "speed_indicator" frame = { 11 } layers = { body = { colour = @colour.accent } } }
+				when = { of = "speed_indicator" frame = { 6 } layers = { body = { colour = @colour.lit } } } }
+		}
+		button = { name = "button_speeddown" style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/slower.png" } } left = 45 top = 24 width = 29 height = 19 tooltip = "OPENHOI_HUD_SLOWER_TIP" }
+		button = { name = "button_speedup" style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/faster.png" } } left = 76 top = 24 width = 29 height = 19 tooltip = "OPENHOI_HUD_FASTER_TIP" }
+	}
+}
+
+template = {
+	name = "dense_key"
+	params = { button sign tip }
+	button = { name = "$button$" style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } tooltip = "$tip$" width = 34 height = 38 }
+}
+
+style = { name = "dense_tab" parent = "tab" pad = { 0 4 0 6 } }
+
+template = {
+	name = "dense_tab"
+	params = { button words hue tip }
+	stack = { width = "clamp((screen.width - 1365) * 0.03 + 76, 76, 92)" height = 30
+		label = { style = tab_hue states_of = "$button$"
+			layers = { wash = { gradient = { from = $hue$ to = "alpha($hue$, 0)" angle = 90 } } mark = { colour = $hue$ } } width = 80% height = fill hit = none }
+		button = { name = "$button$" style = dense_tab text = "$words$" colour = "mix(@colour.rest, $hue$, 0.4)" tooltip = "$tip$" width = fill height = fill }
+	}
+}
+
+patch = {
+	window = "topbar"
+	when = { density = compact }
+	replace = { block = rail
+		row = { style = hud_plate left = "0 - @size.edge" right = "0 - @size.edge" top = "0 - @size.edge" height = "56 + @size.edge"
+			pad = { 20 26 0 26 } gap = 0 align = start
+			stack = { style = flag_recess width = 62 height = 44 margin = { 2 10 0 0 } pad = 3
+				icon = { name = "player_flag" as = flag material = wave width = fill height = fill }
+			}
+			column = { width = "clamp((screen.width - 1365) * 0.09 + min(screen.width - 1365, 0) + 172, 130, 214)" height = 52 margin = { -3 0 0 0 } gap = -2
+				text = { name = "CountryName" draw = face as = @text.nation_name margin = { 0 @size.band_in 0 0 } width = fill height = 34 fit = shrink least = 16 lines = 1 codes = strip }
+				text = { name = "DateText" draw = face as = @text.label text = "[element:DateText.plain|word:1]  [element:DateText.plain|word:2|before:,] [element:DateText.plain|word:3] [element:DateText.plain|word:4]" width = fill height = 18 fit = shrink least = 11 lines = 1 codes = strip }
+			}
+			use = { template = dense_clock }
+			row = { width = fill height = 48
+				use = { template = dense_seam }
+				use = { template = dense_stocks sign_1 = icon_energy_small figure_1 = energy_number sign_2 = icon_metal_small figure_2 = metal_number room = "clamp((screen.width - 1365) * 0.017 + 47, 47, 56)" }
+				use = { template = dense_stocks sign_1 = icon_raremat_small figure_1 = raremat_number sign_2 = icon_oil_small figure_2 = oil_number room = "clamp((screen.width - 1365) * 0.017 + 47, 47, 56)" }
+				use = { template = dense_seam }
+				use = { template = dense_stocks sign_1 = icon_ic_small figure_1 = ic_number sign_2 = icon_money_small figure_2 = money_number room = "clamp((screen.width - 1365) * 0.02 + 118, 118, 126)" }
+				use = { template = dense_stocks sign_1 = icon_supplies_small figure_1 = supplies_number sign_2 = icon_fuel_small figure_2 = fuel_number room = "clamp((screen.width - 1365) * 0.017 + 47, 47, 56)" }
+				use = { template = dense_seam }
+				use = { template = dense_stocks sign_1 = icon_manpower figure_1 = manpower_number sign_2 = icon_leadership figure_2 = leadership_number room = "clamp((screen.width - 1365) * 0.017 + 47, 47, 56)" }
+				use = { template = dense_stocks sign_1 = icon_diplomacy figure_1 = diplomacy_number sign_2 = icon_espionage figure_2 = espionage_number like = "99+" room = "clamp((screen.width - 1365) * 0.01 + 28, 28, 34)" }
+				use = { template = dense_seam }
+				use = { template = dense_stocks sign_1 = icon_dissent figure_1 = dissent_number sign_2 = icon_national_unity figure_2 = national_unity_number room = "clamp((screen.width - 1365) * 0.01 + 40, 40, 46)" }
+				# The alerts' row, where it is wide enough for all there are (alerticon_window). A canvas of 1365 has not a unit over: a margin
+				# here pushes the bar, and the outliner's key with it, past the screen's edge.
+				spacer = { name = "alerts" width = fill least_width = 0 height = 40 margin = { 4 "clamp((screen.width - 1365) * 0.1, 0, 10)" 0 "clamp((screen.width - 1365) * 0.1, 0, 10)" } }
+			}
+			window = { name = "openhoi_bice_hud" width = 205 height = 48 }
+			row = { style = keys_well height = 48 margin = { 0 0 0 6 } pad = { 5 5 0 5 } gap = 4
+				use = { template = dense_key button = swm_open sign = swm tip = OPENHOI_HUD_SWM_TIP }
+				spacer = { name = "wiki" width = 34 height = 38 }
+				use = { template = dense_key button = topbarbutton_statistics sign = ledger tip = OPENHOI_HUD_LEDGER_TIP }
+				use = { template = dense_key button = topbar_menubutton sign = menu tip = OPENHOI_HUD_MENU_TIP }
+			}
+		}
+	}
+	replace = { block = tabs
+		row = { left = 6 right = @size.offers_right top = 55 height = 56 gap = 10 align = start over = yes
+			row = { style = tab_plate name = "tabs" height = 40 pad = { 4 22 6 14 } gap = 0 align = start
+				use = { template = dense_tab button = topbarbutton_diplo words = OPENHOI_HUD_DIPL hue = @colour.tab_1 tip = OPENHOI_HUD_TAB_DIPLOMACY }
+				use = { template = tab_seam }
+				use = { template = dense_tab button = topbarbutton_prod words = OPENHOI_HUD_PROD hue = @colour.tab_2 tip = OPENHOI_HUD_TAB_PRODUCTION }
+				use = { template = tab_seam }
+				use = { template = dense_tab button = topbarbutton_tech words = OPENHOI_HUD_TECH hue = @colour.tab_3 tip = OPENHOI_HUD_TAB_TECHNOLOGY }
+				use = { template = tab_seam }
+				use = { template = dense_tab button = topbarbutton_politics words = OPENHOI_HUD_POLI hue = @colour.tab_4 tip = OPENHOI_HUD_TAB_POLITICS }
+				use = { template = tab_seam }
+				use = { template = dense_tab button = topbarbutton_intelligence words = OPENHOI_HUD_INTE hue = @colour.tab_5 tip = OPENHOI_HUD_TAB_INTELLIGENCE }
+				use = { template = tab_seam }
+				use = { template = dense_tab button = topbarbutton_theatre words = OPENHOI_HUD_THEA hue = @colour.tab_6 tip = OPENHOI_HUD_TAB_THEATRES }
+				use = { template = tab_seam }
+				window = { name = "openhoi_bice_tab" height = 30 }
+			}
+			spacer = { name = "offers" width = fill height = 40 margin = { 3 0 0 0 } }
+		}
+	}
+	replace = { block = offers
+		spacer = { name = "alerts_under" over = yes left = 8 top = 95 width = "screen.width - 60" height = 40 }
+	}
+}
+
+# ---- the alerts, and the offers other countries make -----------------------------------------------------------------
+
+# An alert: a small key of iron with its sign in amber over a warm lamp, lit as it comes up, lifting under the pointer.
+style = {
+	name = "alert"
+	shape = { cut = { lower_right = 6 } }
+	layers = {
+		under  = { kind = shadow offset = { 0 2 } blur = 2 colour = @colour.shade_card }
+		body   = { kind = fill colour = @colour.hud_tile }
+		lamp   = { kind = fill gradient = { from = "alpha(@colour.amber, 0.08)" to = "alpha(@colour.amber, 0)" angle = 0 } }
+		arrive = { kind = fill gradient = { from = "alpha(@colour.amber, 0.42)" to = "alpha(@colour.amber, 0.1)" angle = 0 } alpha = 0 }
+		top    = { kind = line side = top width = 1 colour = @colour.gleam_top }
+		foot   = { kind = line side = bottom width = 1 colour = "alpha(@colour.amber, 0.45)" }
+		sign   = { kind = picture file = "gfx/openhoi/signs/hud/alerts.png" frames = 16 frame = "[element:alerticon.frame]" fit = none tint = @colour.amber tint2 = @colour.sign_mark }
+	}
+	hover = { lift = 2 body = { colour = @colour.alert_lit } lamp = { gradient = { from = "alpha(@colour.amber, 0.22)" to = "alpha(@colour.amber, 0)" angle = 0 } }
+		top = { colour = @colour.gleam_ring } foot = { colour = "alpha(@colour.amber, 0.95)" } sign = { tint = "mix(@colour.amber, @colour.white, 0.35)" } }
+	transition = @motion.state
+}
+
+window = {
+	name = "alerticon_window"
+	tilt = with_hud
+	omit = { alerticon_banner }
+	# So far along the row as the screen puts it (alerts.gui begins it 16 in), from where the bar keeps room for the row; the whole of it
+	# from `alerts_under` where it is longer than that room, `fact.row` being how long it is.
+	place = {
+		left = "node:topbar/alerts.left + clamp(fact.row - node:topbar/alerts.width, 0, 1) * (node:topbar/alerts_under.left - node:topbar/alerts.left) + host.left - 16"
+		top = "node:topbar/alerts.top + clamp(fact.row - node:topbar/alerts.width, 0, 1) * (node:topbar/alerts_under.top - node:topbar/alerts.top)"
+		width = 40 height = 40
+	}
+	free = { width = fill height = fill
+		icon = { name = "alerticon" style = alert left = 0 top = 4 width = 34 height = 31
+			animate = { on = shown kind = fade layer = arrive from = 1 to = 0 time = 1.6 ease = out_quad } }
+	}
+}
+
+# An offer: a key of iron under the offer's own sign, toned into the iron, over a red lamp - it waits on the player; as it runs
+# out a red light swells about it and ebbs. The offering country's flag hangs under it, as the engine writes it.
+style = {
+	name = "offer"
+	shape = { cut = { lower_right = 7 } }
+	layers = {
+		alarm  = { kind = shadow blur = 14 spread = 3 colour = @colour.lit alpha = 0 }
+		under  = { kind = shadow offset = { 0 1 } blur = 7 colour = @colour.shade_lip }
+		body   = { kind = fill colour = @colour.hud_tile }
+		lamp   = { kind = fill gradient = { from = "alpha(@colour.lit, 0.08)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		arrive = { kind = fill gradient = { from = "alpha(@colour.lit, 0.4)" to = "alpha(@colour.lit, 0.1)" angle = 0 } alpha = 0 }
+		sign   = { kind = picture sprite = GFX_diplo_message_icons frame = "[element:diplomessageicon_button.frame]" material = tone }
+		bright = { kind = picture sprite = GFX_diplo_message_icons frame = "[element:diplomessageicon_button.frame]" material = tone dark = @colour.offer_dark light = @colour.offer_light alpha = 0 }
+		top    = { kind = line side = top width = 1 colour = @colour.gleam_top }
+		foot   = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.45)" }
+		ring   = { kind = line side = all width = 1 colour = "alpha(@colour.lit, 0.75)" alpha = 0 }
+	}
+	hover = { lift = 2 body = { colour = @colour.row_lit } lamp = { gradient = { from = "alpha(@colour.lit, 0.2)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		top = { colour = @colour.gleam_ring } foot = { colour = "alpha(@colour.lit, 0.95)" } }
+	urgent = { alarm = { alpha = 0.9 } bright = { alpha = 1 } ring = { alpha = 1 } }
+	transition = @motion.state
+	sound = { hover = @sound.lift volume = 0.16 }
+}
+
+window = {
+	name = "diplomessageicons_window"
+	tilt = with_hud
+	place = { left = "node:topbar/offers.left" top = "node:topbar/offers.top" width = "max(420, node:topbar/offers.width - 40)" height = 60 }
+	free = { width = fill height = fill }
+}
+
+window = {
+	name = "diplomessageicon_entry_window"
+	tilt = with_hud
+	omit = { messageicon_bg_overlay }
+	free = { width = 40 height = 54
+		button = { name = "diplomessageicon_button" style = offer left = 1 top = 1 width = 38 height = 38
+			animate = { on = shown kind = fade layer = arrive from = 1 to = 0 time = 1.6 ease = out_quad }
+			animate = { kind = pulse layer = alarm from = 0.05 to = 1 time = 0.9 }
+			animate = { kind = pulse layer = ring from = 0.05 to = 1 time = 0.9 }
+			animate = { kind = pulse layer = bright from = 0 to = 1 time = 0.9 } }
+		text = { name = "flag" draw = own left = 4 top = 19 width = 32 height = 32 over = yes }
+	}
+}
+
+# ---- the lower right corner: the map modes over the minimap, the tools beside it, the log ----------------------------------
+
+style = { name = "corner_plate" parent = "hud_plate" shape = { cut = { upper_left = 18 } } layers = { under = { offset = { 0 -2 } } } }
+
+# Its cut runs along the plate's own, five units inside it.
+style = { name = "modes_well" parent = "keys_well" shape = { cut = { upper_left = 12 lower_right = 6 } } }
+
+# A map mode: its sign, dim, lit under the pointer; the one shown lit red over a red line.
+style = {
+	name = "map_mode"
+	layers = {
+		body = { kind = fill colour = @colour.gleam_off }
+		foot = { kind = line side = bottom width = 2 colour = "alpha(@colour.lit, 0)" }
+		sign = { kind = picture fit = none tint = @colour.dim }
+	}
+	hover = { body = { colour = @colour.gleam_top } sign = { tint = @colour.white } }
+	when = { frame = 2 body = { colour = @colour.map_mode_on } foot = { colour = @colour.lit } sign = { tint = "mix(@colour.lit, @colour.white, 0.25)" } }
+	disabled = { sign = { tint = @colour.off } }
+	transition = @motion.state
+}
+
+# A tool beside the minimap; off, struck through.
+style = {
+	name = "tool"
+	parent = "hud_key"
+	shape = { cut = { lower_right = 5 } }
+	layers = {
+		under = { offset = { 0 1 } blur = 3 }
+		foot  = { colour = "alpha(@colour.lit, 0.15)" }
+		strike = { kind = picture file = "gfx/openhoi/signs/hud/strike.png" fit = none tint = @colour.lit alpha = 0 }
+	}
+	hover = { lift = 1.5 }
+}
+
+# The log's tab at the screen's foot while the log is shut.
+style = {
+	name = "log_tab"
+	shape = { cut = { upper_left = 8 } }
+	pad = { 0 8 4 16 }
+	layers = {
+		under = { kind = shadow blur = 16 colour = @colour.shade_lip }
+		body  = { kind = fill colour = @colour.handle }
+		edge  = { kind = line side = all width = 1 colour = "alpha(@colour.accent, 0.9)" }
+	}
+	hover = { lift = 2 body = { colour = @colour.iron_lit } }
+	sound = { hover = @sound.lift volume = 0.16 }
+	transition = @motion.state
+}
+
+# A switch of what is shown - a kind of message, a section of the outliner: its sign.
+style = {
+	name = "sign_switch"
+	layers = {
+		body   = { kind = fill colour = @colour.gleam_off }
+		sign   = { kind = picture fit = none tint = @colour.rest tint2 = @colour.sign_mark }
+		strike = { kind = picture file = "gfx/openhoi/signs/hud/strike.png" fit = none tint = "alpha(@colour.lit, 0.8)" alpha = 0 }
+	}
+	hover = { body = { colour = @colour.gleam_top } sign = { tint = @colour.white } }
+	transition = @motion.state
+}
+
+# A kind of message is hidden while its box is ticked.
+style = { name = "log_filter" parent = "sign_switch" checked = { sign = { tint = @colour.off } strike = { alpha = 1 } } }
+
+template = {
+	name = "map_mode"
+	params = { button sign }
+	button = { name = "$button$" style = map_mode layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } width = fill height = 20 }
+}
+
+template = {
+	name = "tool"
+	params = { button sign }
+	button = { name = "$button$" style = tool layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } width = 28 height = 24 }
+}
+
+template = {
+	name = "log_filter"
+	params = { button sign }
+	checkbox = { name = "$button$" style = log_filter layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } width = 24 height = 24 }
+}
+
+window = {
+	name = "menubar"
+	tilt = with_hud
+	omit = { chat_window menubar_panel_bg }
+	free = { width = fill height = fill
+		label = { style = corner_plate right = "0 - @size.edge" bottom = "0 - @size.edge" width = "391 + @size.edge" height = "202 + @size.edge" }
+		grid = { style = modes_well columns = 8 gap = 2 right = 52 bottom = 149 width = 334 height = 48 pad = { 3 4 } over = yes
+			use = { template = map_mode button = mapmode_1 sign = terrain }
+			use = { template = map_mode button = mapmode_14 sign = terrain2 }
+			use = { template = map_mode button = mapmode_2 sign = political }
+			use = { template = map_mode button = mapmode_3 sign = weather }
+			use = { template = map_mode button = mapmode_4 sign = espionage }
+			use = { template = map_mode button = mapmode_5 sign = revolt }
+			use = { template = map_mode button = mapmode_6 sign = diplomatic }
+			use = { template = map_mode button = mapmode_7 sign = region }
+			use = { template = map_mode button = mapmode_8 sign = supply }
+			use = { template = map_mode button = mapmode_9 sign = infra }
+			use = { template = map_mode button = mapmode_10 sign = victory_points }
+			use = { template = map_mode button = mapmode_11 sign = theatre }
+			use = { template = map_mode button = mapmode_15 sign = air }
+			use = { template = map_mode button = mapmode_16 sign = naval }
+			use = { template = map_mode button = mapmode_12 sign = economy }
+			use = { template = map_mode button = mapmode_13 sign = resources }
+		}
+		# The minimap's picture is the engine's, laid over this one's place.
+		icon = { name = "minimap_bg_shadow" draw = own right = 60 bottom = 14 width = 320 height = 128 over = yes }
+		column = { right = 14 bottom = 6 gap = 3 over = yes
+			button = { name = "menubar_plans_toggle" style = tool layers = { sign = { file = "gfx/openhoi/signs/hud/plans.png" } } width = 28 height = 24
+				when = { frame = 2 layers = { sign = { file = "gfx/openhoi/signs/hud/plans.png" tint = @colour.dim } strike = { alpha = 1 } } }
+				off_tooltip = "OPENHOI_HUD_PLANS_OFF" }
+			use = { template = tool button = menubar_plans_open sign = planlist }
+			use = { template = tool button = menubar_goals_button sign = goals }
+			use = { template = tool button = menubar_modifiers_button sign = effects }
+			button = { name = "button_goto" style = tool layers = { sign = { file = "gfx/openhoi/signs/hud/goto.png" } } width = 28 height = 24 tooltip = "OPENHOI_HUD_GOTO_TIP" }
+			button = { name = "map_zoom_in" style = tool layers = { sign = { file = "gfx/openhoi/signs/hud/zoomin.png" } } width = 28 height = 24 tooltip = "OPENHOI_HUD_NEARER_TIP" }
+			button = { name = "map_zoom_out" style = tool layers = { sign = { file = "gfx/openhoi/signs/hud/zoomout.png" } } width = 28 height = 24 tooltip = "OPENHOI_HUD_FARTHER_TIP" }
+		}
+		window = { name = "messagelog_window" right = 394 bottom = "0 - @size.edge" width = 560 height = "150 + @size.edge" over = yes }
+		stack = { right = 394 bottom = -6 width = 150 height = 30 valign = centre over = yes
+			button = { name = "OPENbutton" style = log_tab width = fill height = fill tooltip = "OPENHOI_HUD_LOG_OPEN_TIP" }
+			label = { text = "OPENHOI_HUD_LOG" as = @text.clock margin = { 0 0 6 16 } hit = none when = { fact = { log_shut = yes } } }
+			picture = { file = "gfx/openhoi/signs/hud/open_up.png" tint = @colour.lit width = 14 height = 14 align = end margin = { 0 12 6 0 } hit = none when = { fact = { log_shut = yes } } }
+		}
+	}
+}
+
+# The log: a drawer out of the screen's foot, its filters along its head - each lit while its messages are shown, struck while
+# they are hidden - and its messages under them, the newest last.
+window = {
+	name = "messagelog_window"
+	sample_width = 560
+	omit = { log_bg }
+	enter = { kind = slide from = { 0 190 } as = @motion.come_card fade = { from = 0 to = 1 time = 0.12 } }
+	leave = { kind = slide to = { 0 190 } as = @motion.go_card fade = { from = 1 to = 0 time = 0.12 delay = 0.08 } }
+	column = { style = log_drawer width = fill height = "150 + @size.edge" gap = 0
+		row = { width = fill height = 34 pad = { 5 8 5 14 } align = centre gap = 4
+			label = { text = "OPENHOI_HUD_LOG" as = @text.clock width = 52 }
+			use = { template = log_filter button = messagecat_combat sign = combat }
+			use = { template = log_filter button = messagecat_diplomacy sign = diplomacy }
+			use = { template = log_filter button = messagecat_units sign = unit }
+			use = { template = log_filter button = messagecat_provinces sign = province }
+			use = { template = log_filter button = messagecat_events sign = event }
+			use = { template = log_filter button = messagecat_others sign = others }
+			spacer = { width = fill }
+			button = { name = "closebutton" style = sign_switch layers = { sign = { file = "gfx/openhoi/signs/hud/shut_down.png" tint = @colour.lit } } width = 28 height = 24 tooltip = "OPENHOI_HUD_LOG_SHUT_TIP" }
+		}
+		list = { name = "messagelog" draw = own width = fill height = 108 margin = { 2 10 0 12 } scroll = glide uneven = yes gap = 3 border = 0
+			rail = { style = rail thumb = rail_thumb } }
+	}
+}
+
+style = { name = "log_drawer" parent = "hud_plate" shape = { cut = { upper_left = 16 } } layers = { under = { offset = { 0 -2 } } } }
+
+# ---- the outliner: a drawer out of the screen's right edge, as high as its rows -------------------------------------------
+
+style = { name = "outliner_drawer" parent = "hud_plate" shape = { cut = { lower_left = 16 } } }
+
+# A section's switch, its sign lit over a red line while the section is shown.
+style = {
+	name = "section_switch"
+	parent = "sign_switch"
+	layers = {
+		sign = { tint = @colour.off }
+		foot = { kind = line side = bottom width = 2 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { sign = { tint = @colour.dim } }
+	checked = { sign = { tint = @colour.rest } foot = { colour = "alpha(@colour.lit, 0.85)" } }
+}
+
+# A row: a card, as every list's, marked red at its open edge under the pointer.
+style = { name = "outliner_row" parent = "row_card" }
+
+# A figure at a row's head, right in its column; what it stands for; both by the theme's own colours.
+style = { name = "outliner_figure" text = { as = @text.small_figure align = right fit = shrink least = 12 lines = 1 codes = theme } }
+style = { name = "outliner_words" text = { as = @text.small align = left fit = ellipsis lines = 1 codes = theme } }
+
+# A unit's units shown or hidden; nothing for a unit that has none.
+style = {
+	name = "unfold"
+	layers = {
+		edge = { kind = line side = all width = 1 colour = @colour.hairline }
+		sign = { kind = picture file = "gfx/openhoi/signs/hud/more.png" fit = none tint = @colour.rest }
+	}
+	hover = { edge = { colour = @colour.gleam_strong } sign = { tint = @colour.white } }
+	when = { frame = 2 sign = { file = "gfx/openhoi/signs/hud/less.png" } }
+	disabled = { edge = { kind = none } sign = { kind = none } }
+	transition = @motion.state
+}
+
+template = {
+	name = "section_switch"
+	params = { button sign }
+	checkbox = { name = "$button$" style = section_switch layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } width = 24 height = 26 }
+}
+
+# Its key stands in its head, at the right end (the bar's topbar_outlinerbutton); the rows are cards on the drawer's own dark.
+window = {
+	name = "outliner"
+	tilt = with_hud
+	omit = { outliner_top }
+	place = { left = "screen.right - 366" top = 124 width = "366 + @size.edge" }
+	enter = { kind = slide from = { 380 0 } as = @motion.come_card fade = { from = 0 to = 1 time = 0.12 } }
+	leave = { kind = slide to = { 380 0 } as = @motion.go_card fade = { from = 1 to = 0 time = 0.12 delay = 0.08 } }
+	column = { style = outliner_drawer width = fill pad = { 7 0 14 10 } gap = 5
+		row = { height = 28 gap = 6 align = centre
+			use = { template = section_switch button = outliner_view_landunits sign = unit }
+			use = { template = section_switch button = outliner_view_airunits sign = wing }
+			use = { template = section_switch button = outliner_view_navalunits sign = fleet }
+			use = { template = section_switch button = outliner_view_landcombat sign = combat }
+			use = { template = section_switch button = outliner_view_aircombat sign = aircombat }
+			use = { template = section_switch button = outliner_view_navalcombat sign = navalcombat }
+			use = { template = section_switch button = outliner_view_bombonus sign = bombus }
+			use = { template = section_switch button = outliner_view_bombonthem sign = bombthem }
+			use = { template = section_switch button = outliner_view_ao sign = province }
+		}
+		list = { name = "outliner_list" draw = own width = 348 most_height = "screen.bottom - 400" scroll = glide uneven = yes gap = 2 border = 0
+			rail = { style = rail thumb = rail_thumb } }
+	}
+}
+
+# A section's name, with the same room over it as under it.
+window = {
+	name = "outliner_header_entry"
+	sample_width = 344
+	height = 26
+	omit = { outliner_header }
+	row = { width = fill height = fill align = centre gap = 8 pad = { 0 0 0 2 }
+		rule = { style = pick_mark width = 12 height = 2 }
+		text = { name = "entry_text" draw = face as = @text.label colour = @colour.white width = fill fit = shrink least = 12 lines = 1 }
+	}
+}
+
+style = { name = "pick_mark" layers = { body = { kind = fill colour = @colour.lit } } }
+
+window = {
+	name = "outliner_province_entry"
+	sample_width = 344
+	height = 23
+	stack = { width = fill height = fill
+		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
+		row = { width = fill height = fill pad = { 0 6 0 28 } gap = 9 align = centre hit = none
+			text = { name = "occupied" sample = "12.5%" draw = face style = outliner_figure width = 62 hit = none }
+			text = { name = "entry_text" draw = face style = outliner_words states_of = "outliner_standard" width = fill hit = none }
+			icon = { name = "siege" draw = own fit = contain width = 14 height = 14 }
+		}
+	}
+}
+
+window = {
+	name = "outliner_combat_entry"
+	sample_width = 344
+	height = 23
+	stack = { width = fill height = fill
+		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
+		row = { width = fill height = fill pad = { 0 6 0 28 } gap = 9 align = centre hit = none
+			text = { name = "info_text" sample = "100.0%" draw = face style = outliner_figure width = 62 hit = none }
+			text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
+		}
+	}
+}
+
+window = {
+	name = "outliner_standard_entry"
+	sample_width = 344
+	height = 23
+	stack = { width = fill height = fill
+		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
+		row = { width = fill height = fill pad = { 0 6 0 28 } gap = 9 align = centre hit = none
+			text = { name = "info_text" sample = "100.0%" draw = face style = outliner_figure width = 62 hit = none }
+			text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
+		}
+	}
+}
+
+window = {
+	name = "outliner_allied_objective_entry"
+	sample_width = 344
+	height = 23
+	stack = { width = fill height = fill
+		button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
+		row = { width = fill height = fill pad = { 0 6 0 24 } align = centre hit = none
+			text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
+		}
+	}
+}
+
+# A unit's row: the row itself, and over it the unit, which its screen puts in further on the deeper it stands (outliner_browser_offset,
+# ten a level) and which ends with the row all the same.
+window = {
+	name = "outliner_unit_entry_bg"
+	sample_width = 344
+	height = 23
+	button = { name = "outliner_standard" style = outliner_row width = fill height = fill }
+}
+
+window = {
+	name = "outliner_top_unit_entry"
+	row = { width = "338 - fact.level * 10" height = 23 pad = { 0 6 0 7 } gap = 0 align = centre
+		button = { name = "expand_button" style = unfold width = 13 height = 13 hit = { grow = 4 } }
+		text = { name = "info_text" sample = "100.0%" draw = face style = outliner_figure width = 62 margin = { 0 9 0 8 } hit = none }
+		text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
+		icon = { name = "movment" draw = own fit = contain width = 14 height = 12 }
+	}
+}
+
+# A message of the log, a card of its own; a press of it goes where it speaks of. Its lines begin alike.
+style = {
+	name = "log_line"
+	parent = "row_card"
+	pad = { 3 8 4 10 }
+	text = { as = @text.small align = left codes = theme fit = wrap }
+	hover = { text = { colour = @colour.white } }
+}
+window = { name = "logtext" sample_width = 520 column = { width = fill button = { name = "messagelogbutton" style = log_line width = fill } } }

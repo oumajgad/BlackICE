@@ -1,0 +1,869 @@
+guiTypes = {
+
+	# Strategic Warfare Manager window
+	windowType = {
+		name = "swm_window"
+		backGround="bg"
+		position = { x = 176 y = 112 }
+		size = { x = 1080 y = 718 }
+		moveable = 1
+		dontRender = ""
+		horizontalBorder= ""
+		verticalBorder= ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+
+		# Background
+		guiButtonType = {
+			name = "bg"
+			position = { x = -16 y = -16 }
+			quadTextureSprite ="GFX_swm_background"
+		}
+
+		# Title
+		instantTextBoxType = {
+			name = "window_title"
+			position = { x = 36 y = 18 }
+			font = "bi_head"
+			text = "SWM_STRATEGIC_WARFARE_OVERVIEW"
+			maxWidth = 760
+			maxHeight = 56
+			format = left
+		}
+
+		# Close button
+		guiButtonType = {
+			name = "close_button"
+			position = { x = 1022 y = 22 }
+			quadTextureSprite = "GFX_bi_pol_close"
+			shortcut = "ESCAPE"
+		}
+
+		# Listbox for countries
+		listboxType = {
+			name ="listbox_countries"
+			position = { x = 826 y = 130 }
+			backGround=""
+			size = { x = 226 y = 456 }
+			Orientation = "UPPER_LEFT"
+			spacing = 1
+			scrollbartype = "standardlistbox_slider"
+			borderSize = {x = 0 y = 0}
+		}
+
+		# TAB - Naval
+		guiButtonType = {
+			name = "tab_naval"
+			position = { x = 20 y = 88 }
+			quadTextureSprite ="GFX_swm_tab_button"
+		}
+		instantTextBoxType = {
+			name = "tab_naval_title"
+			position = { x = 20 y = 94 }
+			textureFile = ""
+			font = "bi_word"
+			borderSize = {x = 0 y = 0}
+			text = "Naval"
+			maxWidth = 118
+			maxHeight = 26
+			format = centre
+			allwaystransparent = yes
+		}
+
+		# TAB - Air
+		guiButtonType = {
+			name = "tab_air"
+			position = { x = 146 y = 88 }
+			quadTextureSprite ="GFX_swm_tab_button"
+		}
+		instantTextBoxType = {
+			name = "tab_air_title"
+			position = { x = 146 y = 94 }
+			textureFile = ""
+			font = "bi_word"
+			borderSize = {x = 0 y = 0}
+			text = "Air"
+			maxWidth = 118
+			maxHeight = 26
+			format = centre
+			allwaystransparent = yes
+		}
+
+		# TAB - Land
+		guiButtonType = {
+			name = "tab_land"
+			position = { x = 272 y = 88 }
+			quadTextureSprite ="GFX_swm_tab_button"
+		}
+		instantTextBoxType = {
+			name = "tab_land_title"
+			position = { x = 272 y = 94 }
+			textureFile = ""
+			font = "bi_word"
+			borderSize = {x = 0 y = 0}
+			text = "Land"
+			maxWidth = 118
+			maxHeight = 26
+			format = centre
+			allwaystransparent = yes
+		}
+
+		# Selection buttons (All,Present,None)
+		guiButtonType = {
+			name = "select_all"
+			position = { x = 826 y = 652 }
+			quadTextureSprite ="GFX_swm_small_button"
+			buttonText = "SWM_SELECT_ALL"
+			buttonFont = "bi_mono"
+		}
+		guiButtonType = {
+			name = "select_present"
+			position = { x = 903 y = 652 }
+			quadTextureSprite ="GFX_swm_small_button"
+			buttonText = "SWM_SELECT_PRESENT"
+			buttonFont = "bi_mono"
+		}
+		guiButtonType = {
+			name = "select_none"
+			position = { x = 980 y = 652 }
+			quadTextureSprite ="GFX_swm_small_button"
+			buttonText = "SWM_SELECT_NONE"
+			buttonFont = "bi_mono"
+		}
+
+		# Duration buttons (last month,last year,entire conflict)
+		guiButtonType = {
+			name = "duration_1"
+			position = { x = 410 y = 88 }
+			quadTextureSprite ="GFX_swm_btn_duration"
+		}
+		instantTextBoxType = {
+			name = "duration_1_title"
+			position = { x = 410 y = 95 }
+			textureFile = ""
+			font = "bi_fx_m"
+			borderSize = {x = 0 y = 0}
+			text = "SWM_DURATION_1"
+			maxWidth = 128
+			maxHeight = 26
+			format = centre
+			allwaystransparent = yes
+		}
+		guiButtonType = {
+			name = "duration_2"
+			position = { x = 544 y = 88 }
+			quadTextureSprite ="GFX_swm_btn_duration"
+		}
+		instantTextBoxType = {
+			name = "duration_2_title"
+			position = { x = 544 y = 95 }
+			textureFile = ""
+			font = "bi_fx_m"
+			borderSize = {x = 0 y = 0}
+			text = "SWM_DURATION_2"
+			maxWidth = 128
+			maxHeight = 26
+			format = centre
+			allwaystransparent = yes
+		}
+		guiButtonType = {
+			name = "duration_3"
+			position = { x = 678 y = 88 }
+			quadTextureSprite ="GFX_swm_btn_duration"
+		}
+		instantTextBoxType = {
+			name = "duration_3_title"
+			position = { x = 678 y = 95 }
+			textureFile = ""
+			font = "bi_fx_m"
+			borderSize = {x = 0 y = 0}
+			text = "SWM_DURATION_3"
+			maxWidth = 128
+			maxHeight = 26
+			format = centre
+			allwaystransparent = yes
+		}
+
+		# Inner window - TAB NAVAL
+		windowType = {
+			name = "sub_naval"
+			backGround=""
+			position = { x = 20 y = 140 }
+			size = { x = 786 y = 558 }
+			moveable = 0
+			dontRender = ""
+			horizontalBorder= ""
+			verticalBorder= ""
+			fullScreen = no
+			Orientation = "UPPER_LEFT"
+
+			# Background of subwindow
+			iconType = {
+				name ="bg"
+				spriteType = "GFX_swm_background_naval"
+				position = { x = 0 y = 0 }
+				Orientation = "UPPER_LEFT"
+			}
+
+			# Line charts
+			iconType = {
+				name = "linechart_our_convoy_ic"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 22 y = 106 }
+			}
+			iconType = {
+				name = "linechart_our_enemy_ic"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 304 y = 106 }
+			}
+			iconType = {
+				name = "linechart_our_convoy_cargo"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 554 y = 106 }
+			}
+			iconType = {
+				name = "linechart_their_convoy_ic"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 304 y = 376 }
+			}
+			iconType = {
+				name = "linechart_their_enemy_ic"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 22 y = 376 }
+			}
+			iconType = {
+				name = "linechart_their_convoy_cargo"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 554 y = 376 }
+			}
+
+			# Comparators
+			iconType = {
+				name = "comparator_our"
+				spriteType = "GFX_swm_comparators"
+				position = { x = 248 y = 141 }
+			}
+			iconType = {
+				name = "comparator_their"
+				spriteType = "GFX_swm_comparators"
+				position = { x = 248 y = 411 }
+			}
+			###
+			instantTextBoxType = {
+				name = "our_defender_avg_ic"
+				position = { x = 24 y = 222 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_AVG_VAL"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "our_attacker_avg_ic"
+				position = { x = 306 y = 222 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_AVG_VAL"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "their_defender_avg_ic"
+				position = { x = 306 y = 492 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_AVG_VAL"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "their_attacker_avg_ic"
+				position = { x = 24 y = 492 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_AVG_VAL"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+				allwaystransparent = yes
+			}
+
+			# Line chart descriptions
+			instantTextBoxType = {
+				name = "our_graph_ic_max"
+				position = { x = 382 y = 32 }
+				font = "bi_mono_s"
+				text = "SWM_GRAPH_MAX_IC_VAL"
+				maxWidth = 190
+				maxHeight = 32
+				format = right
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "our_cargo_max"
+				position = { x = 582 y = 32 }
+				font = "bi_mono_s"
+				text = "SWM_GRAPH_MAX_TONS_VAL"
+				maxWidth = 190
+				maxHeight = 32
+				format = right
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "their_graph_ic_max"
+				position = { x = 382 y = 302 }
+				font = "bi_mono_s"
+				text = "SWM_GRAPH_MAX_IC_VAL"
+				maxWidth = 190
+				maxHeight = 32
+				format = right
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "their_cargo_max"
+				position = { x = 582 y = 302 }
+				font = "bi_mono_s"
+				text = "SWM_GRAPH_MAX_TONS_VAL"
+				maxWidth = 190
+				maxHeight = 32
+				format = right
+				allwaystransparent = yes
+			}
+
+			# Line chart headers
+			instantTextBoxType = {
+				name = "header_our"
+				position = { x = 24 y = 2 }
+				font = "bi_word"
+				text = "SWM_GRAPH_HEADER_US"
+				maxWidth = 226
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "header_their"
+				position = { x = 306 y = 2 }
+				font = "bi_word"
+				text = "SWM_GRAPH_HEADER_THEM"
+				maxWidth = 226
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "our_header_convoy"
+				position = { x = 24 y = 79 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_HEADER_CONVOYS"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "our_header_attacker"
+				position = { x = 306 y = 79 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_HEADER_NAVIES"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "their_header_convoy"
+				position = { x = 306 y = 349 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_HEADER_CONVOYS"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "their_header_attacker"
+				position = { x = 24 y = 349 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_HEADER_NAVIES"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+			}
+
+			# Cargo descriptions
+			instantTextBoxType = {
+				name = "cargo_desc_our"
+				position = { x = 560 y = 224 }
+				font = "bi_fx"
+				text = ""
+				maxWidth = 202
+				maxHeight = 56
+				format = left
+			}
+			instantTextBoxType = {
+				name = "cargo_desc_their"
+				position = { x = 560 y = 494 }
+				font = "bi_fx"
+				text = ""
+				maxWidth = 202
+				maxHeight = 56
+				format = left
+			}
+		}
+
+		# Inner window - TAB AIR
+		windowType = {
+			name = "sub_air"
+			backGround=""
+			position = { x = 20 y = 140 }
+			size = { x = 786 y = 558 }
+			moveable = 0
+			dontRender = ""
+			horizontalBorder= ""
+			verticalBorder= ""
+			fullScreen = no
+			Orientation = "UPPER_LEFT"
+
+			# Background of subwindow
+			iconType = {
+				name ="bg"
+				spriteType = "GFX_swm_background_air"
+				position = { x = 0 y = 0 }
+				Orientation = "UPPER_LEFT"
+			}
+
+			# Line charts
+			iconType = {
+				name = "linechart_our_bombers"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 304 y = 106 }
+			}
+			iconType = {
+				name = "linechart_our_province"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 22 y = 106 }
+			}
+			iconType = {
+				name = "linechart_their_bombers"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 22 y = 376 }
+			}
+			iconType = {
+				name = "linechart_their_province"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 304 y = 376 }
+			}
+
+			# Line chart descriptions
+			instantTextBoxType = {
+				name = "our_province_title"
+				position = { x = 24 y = 79 }
+				font = "bi_fx_m"
+				text = "SWM_LOSSES_PROVINCE"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "our_bombers_title"
+				position = { x = 306 y = 79 }
+				font = "bi_fx_m"
+				text = "SWM_LOSSES_BOMBERS"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "their_bombers_title"
+				position = { x = 24 y = 349 }
+				font = "bi_fx_m"
+				text = "SWM_LOSSES_BOMBERS"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "their_province_title"
+				position = { x = 306 y = 349 }
+				font = "bi_fx_m"
+				text = "SWM_LOSSES_PROVINCE"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+			}
+
+			# Line chart max values
+			instantTextBoxType = {
+				name = "our_province_total_dam"
+				position = { x = 24 y = 222 }
+				font = "bi_fx_m"
+				text = "SWM_MAX_DAMAGE"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "our_bombers_total_dam"
+				position = { x = 306 y = 222 }
+				font = "bi_fx_m"
+				text = "SWM_MAX_DAMAGE"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "their_province_total_dam"
+				position = { x = 306 y = 492 }
+				font = "bi_fx_m"
+				text = "SWM_MAX_DAMAGE"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "their_bombers_total_dam"
+				position = { x = 24 y = 492 }
+				font = "bi_fx_m"
+				text = "SWM_MAX_DAMAGE"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+				allwaystransparent = yes
+			}
+
+			# Line chart max IC
+			instantTextBoxType = {
+				name = "our_graph_ic_max"
+				position = { x = 582 y = 32 }
+				font = "bi_mono_s"
+				text = "SWM_GRAPH_MAX_IC_VAL"
+				maxWidth = 190
+				maxHeight = 32
+				format = right
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "their_graph_ic_max"
+				position = { x = 582 y = 302 }
+				font = "bi_mono_s"
+				text = "SWM_GRAPH_MAX_IC_VAL"
+				maxWidth = 190
+				maxHeight = 32
+				format = right
+				allwaystransparent = yes
+			}
+
+			# Line chart headers
+			instantTextBoxType = {
+				name = "header_our"
+				position = { x = 24 y = 2 }
+				font = "bi_word"
+				text = "SWM_GRAPH_HEADER_US"
+				maxWidth = 226
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "header_their"
+				position = { x = 306 y = 2 }
+				font = "bi_word"
+				text = "SWM_GRAPH_HEADER_THEM"
+				maxWidth = 226
+				maxHeight = 24
+				format = left
+			}
+
+			# Descriptions
+			instantTextBoxType = {
+				name = "our_province_desc"
+				position = { x = 560 y = 82 }
+				font = "bi_fx"
+				text = ""
+				maxWidth = 204
+				maxHeight = 74
+				format = left
+			}
+			instantTextBoxType = {
+				name = "our_bombers_desc"
+				position = { x = 560 y = 170 }
+				font = "bi_fx"
+				text = ""
+				maxWidth = 204
+				maxHeight = 74
+				format = left
+			}
+			instantTextBoxType = {
+				name = "their_bombers_desc"
+				position = { x = 560 y = 352 }
+				font = "bi_fx"
+				text = ""
+				maxWidth = 204
+				maxHeight = 74
+				format = left
+			}
+			instantTextBoxType = {
+				name = "their_province_desc"
+				position = { x = 560 y = 440 }
+				font = "bi_fx"
+				text = ""
+				maxWidth = 204
+				maxHeight = 74
+				format = left
+			}
+		}
+
+		# Inner window - TAB LAND
+		windowType = {
+			name = "sub_land"
+			backGround=""
+			position = { x = 20 y = 140 }
+			size = { x = 786 y = 558 }
+			moveable = 0
+			dontRender = ""
+			horizontalBorder= ""
+			verticalBorder= ""
+			fullScreen = no
+			Orientation = "UPPER_LEFT"
+
+			# Background of subwindow
+			iconType = {
+				name ="bg"
+				spriteType = "GFX_swm_background_land"
+				position = { x = 0 y = 0 }
+				Orientation = "UPPER_LEFT"
+			}
+
+			# Line charts
+			iconType = {
+				name = "linechart_ic_loss_to_us"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 22 y = 106 }
+			}
+			iconType = {
+				name = "linechart_ic_loss_to_them"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 304 y = 106 }
+			}
+			iconType = {
+				name = "linechart_man_loss_to_us"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 22 y = 376 }
+			}
+			iconType = {
+				name = "linechart_man_loss_to_them"
+				spriteType = "GFX_swm_linechart"
+				position = { x = 304 y = 376 }
+			}
+
+			# Line chart max values
+			instantTextBoxType = {
+				name = "ic_loss_max_val"
+				position = { x = 582 y = 32 }
+				font = "bi_mono_s"
+				text = "SWM_GRAPH_MAX_IC_VAL"
+				maxWidth = 190
+				maxHeight = 32
+				format = right
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "man_loss_max_val"
+				position = { x = 582 y = 302 }
+				font = "bi_mono_s"
+				text = "SWM_GRAPH_MAX_MAN_VAL"
+				maxWidth = 190
+				maxHeight = 32
+				format = right
+				allwaystransparent = yes
+			}
+
+			# Line chart avg values
+			instantTextBoxType = {
+				name = "ic_loss_avg_us"
+				position = { x = 24 y = 222 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_AVG_VAL"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "ic_loss_avg_them"
+				position = { x = 306 y = 222 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_AVG_VAL"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "man_loss_avg_us"
+				position = { x = 24 y = 492 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_AVG_VAL"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+				allwaystransparent = yes
+			}
+			instantTextBoxType = {
+				name = "man_loss_avg_them"
+				position = { x = 306 y = 492 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_AVG_VAL"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+				allwaystransparent = yes
+			}
+
+			# Comparators
+			iconType = {
+				name = "comparator_ic"
+				spriteType = "GFX_swm_comparators"
+				position = { x = 248 y = 141 }
+			}
+			iconType = {
+				name = "comparator_man"
+				spriteType = "GFX_swm_comparators"
+				position = { x = 248 y = 411 }
+			}
+
+			# Line chart headers
+			instantTextBoxType = {
+				name = "header_our"
+				position = { x = 24 y = 2 }
+				font = "bi_word"
+				text = "SWM_GRAPH_HEADER_US"
+				maxWidth = 226
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "header_their"
+				position = { x = 306 y = 2 }
+				font = "bi_word"
+				text = "SWM_GRAPH_HEADER_THEM"
+				maxWidth = 226
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "ic_title_us"
+				position = { x = 24 y = 79 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_HEADER_IC"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "ic_title_them"
+				position = { x = 306 y = 79 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_HEADER_IC"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "man_title_us"
+				position = { x = 24 y = 349 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_HEADER_MANPOWER"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+			}
+			instantTextBoxType = {
+				name = "man_title_them"
+				position = { x = 306 y = 349 }
+				font = "bi_fx_m"
+				text = "SWM_GRAPH_HEADER_MANPOWER"
+				maxWidth = 206
+				maxHeight = 24
+				format = left
+			}
+		}
+	}
+
+	# country list entry
+	windowType = {
+		name = "swm_list_entry"
+		backGround=""
+		position = { x=0 y=0 }
+		size = { x = 226 y = 58 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder= ""
+		verticalBorder= ""
+		fullScreen = no
+
+		# Clickable backgrounds (only one is visible at the time)
+		checkboxType = {
+			name = "background_button_present"
+			position = { x = 0 y = 0 }
+			quadTextureSprite ="GFX_swm_list_entry"
+		}
+		checkboxType = {
+			name = "background_button_past"
+			position = { x = 0 y = 0 }
+			quadTextureSprite ="GFX_swm_list_entry_past"
+		}
+
+		# Color icon (white image - color modulated in code)
+		iconType = {
+			name ="color_icon"
+			spriteType = "GFX_swm_list_entry_color"
+			position = { x = 0 y = 0 }
+		}
+
+		# Country name + flag
+		iconType = {
+			name ="country_flag"
+			spriteType = "GFX_flag_tiny"
+			position = { x = 14 y = 9 }
+		}
+		instantTextBoxType = {
+			name = "country"
+			position = { x = 50 y = 6 }
+			textureFile = ""
+			font = "bi_fx_m"
+			borderSize = {x = 0 y = 0}
+			text = "?"
+			maxWidth = 116
+			maxHeight = 24
+			format = left
+			fixedsize = yes
+		}
+
+		# War begin/end dates
+		instantTextBoxType = {
+			name = "date_begin"
+			position = { x = 14 y = 32 }
+			textureFile = ""
+			font = "bi_mono_s"
+			borderSize = {x = 0 y = 0}
+			text = "?"
+			maxWidth = 104
+			maxHeight = 20
+			format = left
+			fixedsize = yes
+		}
+		instantTextBoxType = {
+			name = "date_end"
+			position = { x = 116 y = 32 }
+			textureFile = ""
+			font = "bi_mono_s"
+			borderSize = {x = 0 y = 0}
+			text = "?"
+			maxWidth = 104
+			maxHeight = 20
+			format = left
+			fixedsize = yes
+		}
+	}
+}

@@ -1,0 +1,43 @@
+shade 1
+// A section's plate let into the bar: darker iron in the shadow of the bar's lip, its machined edge dark above and catching the
+// light below, a red mark at its upper left. As the section stands up a red hairline runs out along its top, and a lamp under it
+// catches, flickering, and lights its foot.
+blend mix;
+
+param float cut = 12.0;                    // its two cut corners, as its style has them
+param color red = #B8170FFF;
+param color lamp = #F21F12FF;
+param color run_out = #DB261AFF;          // the hairline that runs out along its top
+param vec3 cut_dark  = vec3(0.0);                   // its machined edge, in the shadow above
+param vec3 cut_light = vec3(0.26, 0.212, 0.197);    // and catching the light below
+
+vec4 surface() {
+	float lit = max(hover, focus);
+	float fine = hash(floor(at.x) + 3.0);
+	float wide = hash(floor(at.x / 4.0) + 29.0);
+	vec3 c = base.rgb * (0.8 + 0.25 * fine + 0.15 * wide);
+	c *= mix(0.35, 1.0, smoothstep(0.0, 10.0, at.y));
+	c *= mix(0.6, 1.0, smoothstep(0.0, 4.0, at.x));
+	float flicker = mix(step(0.45, hash(vec2(floor(time * 24.0), seed * 97.0))), 1.0, smoothstep(0.55, 0.95, lit));
+	c += lamp.rgb * 0.3 * lit * flicker * smoothstep(0.1, 1.0, uv.y);
+	float a = 0.95;
+	float low = size.y - at.y;
+	float right = size.x - at.x;
+	if (at.y < 1.2 || at.x < 1.2 || at.x + at.y < cut + 1.7) {
+		c = cut_dark;
+		a = 1.0;
+	} else if (low < 1.4 || right < 1.4 || right + low < cut + 1.7) {
+		c = cut_light;
+		a = 1.0;
+	}
+	if (at.x >= 5.0 && at.x < 8.0 && at.y >= cut && at.y < cut + 26.0) {
+		c = red.rgb * (0.8 + 0.7 * lit);
+		a = 1.0;
+	}
+	float run = (size.x - cut - 6.0) * lit;
+	if (at.y >= 1.0 && at.y < 2.2 && at.x > cut && at.x < cut + run) {
+		c = mix(c, run_out.rgb, 0.95 * (1.0 - (at.x - cut) / max(size.x - cut, 1.0)));
+		a = 1.0;
+	}
+	return vec4(c, a * base.a);
+}

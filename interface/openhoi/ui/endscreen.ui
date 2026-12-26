@@ -1,0 +1,173 @@
+# The end of the game (interface/backend.gui's back_end), over smoke drifting through the dark: the country and its result struck in,
+# then the three factions as columns of iron rising one after another - the faction's sign, its name and its members, its conditions
+# met of those chosen, each a row ticked and dated where it was met, its points run up and its share of the three's filling a bar -
+# the winner's column lit, and last the way out. Whose victory it is the screen says (the fact `winner`). Drawn by OpenHOI3
+# (docs/mechanics/uilanguage.md).
+
+requires = { box_glide glide list_gap state }
+
+material = { name = "bi_war_smoke" shader = "interface/openhoi/ui/shaders/war_smoke.shade" params = { glow = @colour.smoke_glow smoke = @colour.smoke } fallback = @colour.night }
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+style = { name = "end_dark" layers = { night = { kind = fill colour = @colour.night } } }
+style = { name = "end_smoke" layers = { smoke = { kind = fill material = bi_war_smoke colour = @colour.night } } }
+
+style = {
+	name = "end_result"
+	pad = { 0 20 6 20 }
+	layers = { strike = { kind = line side = bottom width = 2 colour = "alpha(@colour.accent, 0.9)" } }
+}
+
+style = {
+	name = "end_column"
+	shape = { cut = { lower_right = 18 } }
+	layers = {
+		under = { kind = shadow offset = { 0 8 } colour = @colour.shade }
+		body = { kind = fill colour = @colour.end_column }
+		top = { kind = line side = top width = 1 colour = @colour.hairline }
+		mark = { kind = bar side = left width = 3 ends = 10 colour = "alpha(@colour.accent, 0.5)" }
+	}
+}
+style = { name = "end_winner" parent = "end_column" layers = { body = { colour = @colour.end_winner } mark = { colour = "alpha(@colour.lit, 0.9)" } } }
+# The winner's edge, which swells.
+style = { name = "end_ring" shape = { cut = { lower_right = 18 } } layers = { ring = { kind = line side = all width = 2 colour = @colour.lit } } }
+# The word beside the winner's name: words and a line, no plate that looks like a key.
+style = { name = "end_badge" layers = { foot = { kind = line side = bottom width = 2 colour = @colour.lit } } pad = { 0 2 } text = { as = @text.label spacing = 1.5 colour = @colour.lit align = centre valign = centre } }
+style = { name = "end_sign" shape = { cut = { lower_right = 6 } } layers = { body = { kind = fill colour = @colour.end_sign } top = { kind = line side = top width = 2 colour = @colour.shade_groove } } }
+
+style = {
+	name = "end_exit"
+	shape = { cut = { lower_right = 8 } }
+	layers = {
+		under = { kind = shadow offset = { 0 4 } colour = @colour.shade }
+		light = { kind = glow side = bottom reach = 14 colour = "alpha(@colour.lit, 0)" }
+		body = { kind = fill colour = @colour.order }
+		top = { kind = line side = top width = 1 colour = @colour.order_top }
+	}
+	text = { as = @text.title size = 28 spacing = 4 case = upper colour = @colour.white align = centre valign = centre }
+	hover = { lift = 2 body = { colour = @colour.order_lit } light = { colour = "alpha(@colour.lit, 0.3)" } top = { colour = @colour.order_top_lit } }
+	held = { lift = -1 }
+	transition = @motion.state
+}
+
+# A condition, a card: brighter where it is met.
+style = {
+	name = "end_row"
+	parent = "row_still"
+	layers = { body = { colour = @colour.row_off } }
+	when = { frame = 2 body = { colour = @colour.row } }
+}
+style = {
+	name = "end_condition"
+	text = { as = @text.nation colour = @colour.caption codes = strip fit = shrink least = 13 lines = 1 }
+	when = { of = "background" frame = 2 text = { colour = @colour.white } }
+}
+
+# How the plate under the result comes, where a theme gives it one: here there is none, and nothing to fade.
+animation = { name = end_result_in kind = fade from = 1 to = 1 time = 0.01 }
+
+# ---- a faction's column ----------------------------------------------------------------------------------------------
+
+template = {
+	name = "end_side"
+	params = { side delay points }
+	stack = {
+		width = fill  height = fill
+		animate = { on = shown delay = $delay$ together = { fade = { time = 0.5 ease = out_cubic } rise = { from = 30 time = 0.5 ease = out_cubic } } }
+		rule = { style = end_column width = fill height = fill when = { not = { fact = { winner = $side$ } } } }
+		rule = { style = end_winner width = fill height = fill when = { fact = { winner = $side$ } } }
+		rule = { style = end_ring width = fill height = fill when = { fact = { winner = $side$ } } animate = { kind = pulse layer = ring from = 0.35 to = 0.6 time = 2.86 } }
+		column = {
+			width = fill  height = fill  pad = { 16 18 14 18 }
+			row = { width = fill  gap = 12
+				stack = { style = end_sign  width = 66  height = 66  pad = 4
+					button = { name = "$side$_icon" draw = own fit = contain width = fill height = fill hit = none } }
+				column = { width = fill  gap = 4
+					row = { width = fill  gap = 10  align = centre
+						text = { name = "$side$_label" draw = face as = @text.title size = @number.end_side spacing = 2.5 case = upper colour = @colour.white codes = strip width = fill fit = shrink least = 16 lines = 1 }
+						label = { text = "OPENHOI_END_WINNER" style = end_badge height = 26 margin = { 0 12 0 0 } lines = 1 when = { fact = { winner = $side$ } } }
+					}
+					box = { name = "$side$_members" from = left width = fill height = "@size.end_member + 5" scroll = glide gap = 4 rail = { style = rail_thin thumb = rail_thin_thumb width = 2 gap = 3 } }
+				}
+			}
+			text = { name = "$side$_vc" draw = face as = @text.label colour = @colour.rest codes = strip width = fill height = 38 margin = { 0 6 } valign = centre fit = shrink least = 12 lines = 1 hit = none }
+			stack = { style = desk_well  width = fill  height = fill  pad = @size.row_pad
+				list = { name = "$side$_goals" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } } }
+			row = { width = fill  height = @size.end_points  align = centre  pad = { 0 6 }  gap = 12
+				label = { text = "OPENHOI_END_POINTS" as = @text.label spacing = 1.5 colour = @colour.caption width = fill fit = shrink least = 12 lines = 1 }
+				label = { text = "[fact.$side$_points]" sample = "1234" as = @text.title size = @number.end_points spacing = 2 colour = @colour.rest align = right lines = 1
+					when = { fact = { winner = $side$ } colour = @colour.white }
+					animate = { on = shown kind = sweep delay = $points$ time = 1.3 ease = out_cubic } }
+			}
+			icon = { name = "$side$_progress" as = meter width = fill height = 14 margin = { 4 6 0 6 } colours = { @colour.accent @colour.groove_deep }
+				when = { fact = { winner = $side$ } colours = { @colour.lit @colour.groove_deep } }
+				animate = { on = shown kind = sweep delay = $points$ time = 1.3 ease = out_cubic } }
+		}
+	}
+}
+
+window = {
+	name = "back_end"
+	facts = { winner = none }
+	omit = { loser_background allies_won axis_won comintern_won factions allies_vp axis_vp comintern_vp }
+	stack = {
+		width = fill  height = fill
+		rule = { style = end_dark width = fill height = fill }
+		rule = { style = end_smoke width = fill height = fill animate = { on = shown kind = fade time = 1.4 ease = out_cubic } }
+		column = {
+			width = fill  height = fill  align = centre  justify = centre  pad = { 14 30 22 30 }
+			column = {
+				align = centre
+				animate = { on = shown delay = 0.15 together = { fade = { time = 0.45 ease = out_cubic } rise = { from = 10 time = 0.45 ease = out_cubic } } }
+				label = { text = "OPENHOI_END_KICK" as = @text.kicker spacing = 3 lines = 1 }
+				icon = { name = "player_shield" draw = own fit = contain width = @size.end_shield height = @size.end_shield margin = { 8 0 0 0 } hit = none }
+				text = { name = "country_value" draw = face as = @text.title size = @number.end_country spacing = 4 case = upper colour = @colour.white codes = strip most_width = "screen.right - 260" fit = shrink least = 24 lines = 1 align = centre }
+			}
+			stack = {
+				animate = { on = shown use = end_result_in }
+				stack = {
+					style = end_result
+					animate = { on = shown delay = 0.4 kind = sweep layer = strike time = 0.35 ease = out_cubic }
+					text = { name = "result" draw = face as = @text.title size = @number.end_result spacing = 3 case = upper colour = @colour.lit codes = strip most_width = "screen.right - 260" fit = shrink least = 14 lines = 1 align = centre
+						animate = { on = shown delay = 0.4 kind = fade time = 0.35 ease = out_cubic } }
+				}
+			}
+			row = {
+				width = fill  height = fill  most_width = 1720  most_height = @size.end_high  gap = @size.end_gap  margin = { 20 0 0 0 }
+				use = { template = end_side side = allies delay = 0.55 points = 1.1 }
+				use = { template = end_side side = axis delay = 0.69 points = 1.22 }
+				use = { template = end_side side = comintern delay = 0.83 points = 1.34 }
+			}
+			button = { name = "Exit" style = end_exit width = 320 height = @size.end_exit margin = { 26 0 0 0 }
+				animate = { on = shown delay = 1.7 kind = fade time = 0.4 ease = out_cubic } }
+		}
+	}
+}
+
+# A member's flag.
+window = {
+	name = "backend_faction_member_entry"
+	width = @size.end_member
+	stack = { width = @size.end_member  height = @size.end_member
+		icon = { name = "flag" draw = own fit = contain tooltip = "[loc:[element:flag.country]]" width = fill height = fill } }
+}
+
+# A condition: hollow until it is met, ticked and dated then. The rows come with their column: each coming by itself, one scrolled to
+# was still to come.
+window = {
+	name = "end_vc_entry"
+	sample_width = 480
+	# As high as the condition is long.
+	stack = { width = fill  least_height = @size.fe_opt
+		icon = { name = "background" style = end_row width = fill height = fill }
+		row = { width = fill  least_height = @size.fe_opt  pad = { 4 @size.row_pad }  gap = 9  align = centre
+			stack = { width = 20  height = 20  hit = none
+				picture = { file = "gfx/openhoi/signs/box.png" fit = none tint = @colour.off width = 20 height = 20 hit = none }
+				picture = { file = "gfx/openhoi/signs/tick_box.png" fit = none tint = @colour.good width = 20 height = 20 hit = none when = { of = "background" frame = 2 } }
+			}
+			text = { name = "name" draw = face style = end_condition width = fill fit = wrap lines = 3 }
+			text = { name = "date" draw = face as = @text.small colour = @colour.good codes = strip lines = 1 }
+		}
+	}
+}

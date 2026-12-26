@@ -1,0 +1,79 @@
+# The menu a finished unit or building is placed from (interface/sidebar.gui's sidebar_deploy), at the screen's left under the tabs:
+# what waits, a card each; then, one chosen, what is being placed by its name with the key back to the list
+# (interface/openhoi/deployment.gui), and the units in the field it may join, while the map shows where it may go. The window says by
+# the fact `placing` what the map waits for: a unit, a building, or a unit with others it may join. The plate runs past the screen's
+# left edge, so that leant with the bar its end never shows. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+requires = { list_gap text_words }
+
+# A building waiting: its sign, as the province view has it.
+style = { name = "waiting_building" layers = { sign = { kind = picture crop = { 19% 14% 25% 14% } fit = contain material = bi_glyph tint = @colour.rest } } }
+
+window = {
+	name = "sidebar_deploy"
+	tilt = with_hud
+	place = { left = 0 top = @size.under_tabs width = @size.dep_w }
+	enter = { together = { fade = { as = @motion.come } slide = { from = -60 as = @motion.come } } }
+	leave = { together = { fade = { as = @motion.go } slide = { to = -60 as = @motion.go } } }
+	omit = { sidebar_view_deploy }
+	stack = { width = fill
+		free = { width = fill  height = fill  stack = { style = side_plate left = -120 right = 0 top = 0 bottom = 0 } }
+		column = { width = fill  pad = { 8 12 14 12 }  gap = 8
+			row = { style = window_head hit = none width = fill  height = 34  pad = { 0 14 0 0 }  gap = 9  align = centre
+				text = { name = "title_view_deploy" text = "[loc:OPENHOI_DEP_TITLE_[fact.placing]]" draw = face as = @text.head codes = strip width = fill fit = shrink least = 14 lines = 1 }
+				button = { name = "close" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
+			}
+			window = { name = "openhoi_deploy_placing" width = fill when = { fact = { placing = none } shown = no } }
+			column = { style = section  width = fill  pad = @size.row_pad
+				scroll = { width = fill  most_height = "min(@size.row_deploy * 10, screen.bottom - @size.under_tabs - 330)"  rail = { style = rail thumb = rail_thumb }
+					list = { name = "deployment_queue" draw = own width = fill scroll = none gap = @size.row_gap border = 0 } }
+			}
+			label = { text = "OPENHOI_DEP_CHOOSE" as = @text.body width = fill when = { not = { fact = { placing = none } } shown = no } }
+			label = { text = "OPENHOI_DEP_UNIT" as = @text.body colour = @colour.warn width = fill when = { not = { fact = { placing = unit } } shown = no } }
+			label = { text = "OPENHOI_DEP_JOIN" as = @text.body colour = @colour.warn width = fill when = { not = { fact = { placing = join } } shown = no } }
+			label = { text = "OPENHOI_DEP_BUILDING" as = @text.body colour = @colour.warn width = fill when = { not = { fact = { placing = building } } shown = no } }
+		}
+	}
+}
+
+window = {
+	name = "openhoi_deploy_placing"
+	sample_width = 300
+	row = { width = fill  height = 40  gap = 8  align = centre
+		row = { style = row_still  width = fill  height = fill  pad = { 0 @size.row_pad }  align = centre  layers = { body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } }
+			text = { name = "placing_name" draw = face as = @text.row codes = strip width = fill fit = shrink least = 13 lines = 1 } }
+		button = { name = "back" style = back_key tooltip = "OPENHOI_DEP_BACK_TIP" width = 92 height = 32 }
+	}
+}
+
+# What waits: a unit with its counter, a building with its sign.
+window = {
+	name = "deployment_entry"
+	sample_width = 300
+	height = @size.row_deploy
+	stack = { width = fill  height = fill
+		button = { name = "select" style = pick_row width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 @size.row_pad }  gap = 10  align = centre  hit = none
+			stack = { width = @size.oob_counter_w  height = @size.oob_counter_h
+				stack = { width = fill  height = fill  when = { not = { shows = "counter_type" } shown = no }  use = { template = marked_counter } }
+				rule = { style = waiting_building layers = { sign = { sprite = "[fact.sign]" } } width = fill height = fill hit = none margin = 5 when = { shows = "counter_type" shown = no } }
+			}
+			text = { name = "name" draw = face style = pick_name states_of = "select" codes = strip width = fill hit = none }
+		}
+	}
+}
+window = {
+	name = "deployment_target_entry"
+	sample_width = 300
+	height = @size.row_deploy
+	stack = { width = fill  height = fill
+		button = { name = "select" style = pick_row width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 @size.row_pad }  gap = 10  align = centre  hit = none
+			stack = { width = @size.oob_counter_w  height = @size.oob_counter_h  use = { template = marked_counter } }
+			column = { width = fill  gap = 0
+				text = { name = "name" draw = face style = pick_name states_of = "select" codes = strip width = fill hit = none }
+				text = { name = "location" draw = face style = pick_about states_of = "select" codes = strip width = fill hit = none }
+			}
+		}
+	}
+}

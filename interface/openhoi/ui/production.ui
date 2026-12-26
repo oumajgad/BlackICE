@@ -1,0 +1,706 @@
+# The production screen (interface/country_production.gui): a page hung from the screens' tabs. At the left the IC and what it is
+# spent on, by six sliders, over the stocks; in the middle the keys that order something new over the build queue; at the right what
+# the theatres need, the convoys, BlackICE's industry and the trades. Compact is a layout of its own, at the end of the page's part.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+requires = { act box_glide format_parts glide list_gap off_tooltip part_tooltip state text_words }
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# The IC's tile: a red mark down its side.
+style = {
+	name = "ic_tile"
+	parent = "tile"
+	layers = {
+		top  = { kind = line side = top width = 1 colour = @colour.gleam_top }
+		mark = { kind = bar side = left width = 3 inset = 0 ends = 6 colour = @colour.accent }
+	}
+}
+
+# A stock's card, a red mark beside it under the pointer.
+style = {
+	name = "stock_tile"
+	parent = "row_still"
+	hover = { mark = { colour = @colour.lit } }
+}
+
+# A large key that orders something new: light comes up from its foot, warmer under the pointer.
+style = {
+	name = "order_key"
+	shape = { cut = { lower_right = 10 } }
+	layers = {
+		under = { kind = shadow offset = { 0 3 } blur = 2 colour = @colour.shade_drop }
+		body  = { kind = fill colour = @colour.key }
+		light = { kind = fill gradient = { from = "alpha(@colour.lit, 0.1)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		top   = { kind = line side = top width = 1 colour = @colour.hairline }
+		foot  = { kind = line side = bottom width = 2 colour = "alpha(@colour.lit, 0.5)" }
+	}
+	hover = { lift = 2 body = { colour = @colour.option_lit } light = { gradient = { from = "alpha(@colour.lit, 0.26)" to = "alpha(@colour.lit, 0)" angle = 0 } }
+		top = { colour = @colour.gleam_ring } foot = { colour = @colour.lit } }
+	held = { lift = 1 }
+	disabled = { lift = 0 body = { colour = @colour.key_off } light = { kind = none } foot = { kind = none } }
+	transition = @motion.state
+}
+
+# One each for the three of them, for a theme that gives each a picture of its own (`size.order_man`: the room it takes at the left); and the small keys under them.
+style = { name = "order_division" parent = "order_key" }
+style = { name = "order_air" parent = "order_key" }
+style = { name = "order_ship" parent = "order_key" }
+style = { name = "order_small" parent = "key" }
+
+# What stands on such a key, going up and down with it: its sign and its words.
+style = {
+	name = "order_sign"
+	layers = { sign = { kind = picture fit = scale_down tint = @colour.rest } }
+	hover = { lift = 2 sign = { tint = @colour.white } }
+	held = { lift = 1 }
+	disabled = { lift = 0 sign = { tint = @colour.off } }
+	transition = @motion.state
+}
+style = {
+	name = "order_words"
+	text = { as = @text.option size = 20 colour = @colour.rest align = left fit = shrink least = 14 lines = 1 }
+	hover = { lift = 2 text = { colour = @colour.white } }
+	held = { lift = 1 }
+	disabled = { lift = 0 text = { colour = @colour.off } }
+	transition = @motion.state
+}
+style = { name = "order_small_sign" parent = "order_sign" hover = { lift = 1.5 } held = { lift = -1 } }
+style = { name = "order_small_words" parent = "order_words" text = { as = @text.key size = 16 spacing = 0.5 least = 12 } hover = { lift = 1.5 } held = { lift = -1 } }
+
+# A line of the build queue: a card, its edge how it stands - it has the IC it asks for, a part of it, or none.
+style = {
+	name = "build_line"
+	parent = "row_still"
+	layers = {
+		mark = { width = 4 colour = @colour.good }
+		glow = { kind = fill gradient = { from = "alpha(@colour.good, 0.1)" to = "alpha(@colour.good, 0)" angle = 90 } }
+	}
+}
+style = { name = "build_line_part" parent = "build_line" layers = { mark = { colour = @colour.warn } glow = { gradient = { from = "alpha(@colour.warn, 0.1)" to = "alpha(@colour.warn, 0)" angle = 90 } } } }
+style = { name = "build_line_none" parent = "build_line" layers = { mark = { colour = @colour.bad } glow = { gradient = { from = "alpha(@colour.bad, 0.12)" to = "alpha(@colour.bad, 0)" angle = 90 } } } }
+
+# A key that moves a line of the queue: green up, red down, as the Sliders AI's.
+style = { name = "line_up" parent = "queue_key" layers = { sign = { tint = @colour.good } } }
+style = { name = "line_down" parent = "queue_key" layers = { sign = { tint = @colour.bad } } }
+
+style = { name = "ai_opener" parent = "sliders_key" pad = { 0 8 0 30 } text = { lines = 1 least = 12 } }
+style = { name = "key_manage" parent = "key_lit" pad = { 0 6 } text = { least = 12 } }
+
+style = {
+	name = "counter_well"
+	shape = { cut = { lower_right = 5 } }
+	layers = { body = { kind = fill colour = "alpha(@colour.slot, 0.6)" } }
+}
+
+# ---- what its parts share --------------------------------------------------------------------------------------------
+
+# A stock's card: its sign, its name, what is held and, in the colour of the way it went, what the day did to it, with its sign.
+# The game's own text of both lies over it, unseen, for its tooltip.
+template = {
+	name = "prod_stock"
+	params = { icon label value }
+	stack = {
+		style = stock_tile  width = fill  height = @size.stock_tile
+		row = { width = fill  height = fill  pad = { 0 4 0 7 }  gap = 7  align = centre  clip = yes
+			icon = { name = "$icon$" draw = own fit = contain width = @size.stock_icon height = "@size.stock_icon * 0.86" }
+			column = { width = fill  gap = 0
+				text = { name = "$label$" draw = face as = @text.kicker spacing = 0 width = fill fit = shrink least = 12 lines = 1 }
+				row = { width = fill  gap = 8  align = centre
+					label = { text = "[element:$value$.plain|before:(]" as = @text.stock size = @number.stock_figure lines = 1 hit = none }
+					label = { text = "[element:$value$.text|change]" as = @text.small size = @number.stock_change colour = "[element:$value$.text|change|ramp:signed]" margin = { 0 5 0 0 } width = fill align = right fit = shrink least = 12 lines = 1 hit = none }
+				}
+			}
+		}
+		text = { name = "$value$" draw = face as = @text.kicker opacity = 0 hit = parent width = fill height = fill fit = clip lines = 1 over = yes }
+	}
+}
+
+template = {
+	name = "prod_order"
+	params = { button title sign tip }
+	defaults = { face = order_key }
+	stack = {
+		width = fill  height = @size.order_key
+		button = { name = "$button$" style = $face$ width = fill height = fill tooltip = "$tip$" }
+		row = { width = fill  height = fill  pad = { 0 10 0 "10 + @size.order_man" }  gap = 10  align = centre  justify = centre  clip = yes  hit = none
+			rule = { style = order_sign states_of = "$button$" layers = { sign = { file = "gfx/openhoi/signs/$sign$.png" } } width = @size.order_sign height = fill }
+			label = { style = order_words states_of = "$button$" text = "$title$" hit = none when = { density = compact size = 17 spacing = 0.5 } }
+		}
+	}
+}
+
+template = {
+	name = "small_order"
+	params = { button title sign tip }
+	stack = {
+		width = fill  height = @size.order_small
+		button = { name = "$button$" style = order_small width = fill height = fill tooltip = "$tip$" }
+		row = { width = fill  height = fill  pad = { 0 6 }  gap = 7  align = centre  justify = centre  clip = yes  hit = none
+			rule = { style = order_small_sign states_of = "$button$" layers = { sign = { file = "gfx/openhoi/signs/$sign$.png" } } width = 26 height = fill }
+			label = { style = order_small_words states_of = "$button$" text = "$title$" hit = none when = { density = compact size = 14 spacing = 0 } }
+		}
+	}
+}
+
+# The ships of a kind no convoy uses, and in green what the queue still has to give: its tooltip says so.
+template = {
+	name = "free_ships"
+	params = { icon value tip }
+	stack = { width = fill  height = @size.convoy_tile
+		row = { style = row_still  width = fill  height = fill  pad = { 0 10 }  gap = 8  align = centre  clip = yes
+			icon = { name = "$icon$" draw = own fit = contain width = 32 height = 24 tooltip = "$tip$" }
+			label = { text = "[element:$value$.plain|before:(]" as = @text.stock size = @number.stock_figure lines = 1 hit = none }
+			label = { text = "[element:$value$.plain|from:(]" as = @text.small_figure colour = @colour.good width = fill fit = shrink least = 12 lines = 1 hit = none }
+		}
+		text = { name = "$value$" draw = face as = @text.kicker opacity = 0 hit = parent width = fill height = fill fit = clip lines = 1 over = yes tooltip = "$tip$" }
+	}
+}
+
+template = {
+	name = "column_word"
+	params = { text }
+	label = { text = "$text$" as = @text.kicker lines = 1 fit = shrink least = 12 }
+}
+
+# A list of cards that glides, its rail beside it; what it says while there is nothing in it.
+template = {
+	name = "prod_list"
+	params = { list }
+	defaults = { none = "OPENHOI_PROD_NONE" uneven = no }
+	stack = { width = fill  height = fill
+		label = { text = "$none$" as = @text.body colour = @colour.dim margin = { 4 6 } lines = 1 when = { not = { of = "$list$" state = empty } shown = no } }
+		list = { name = "$list$" draw = own width = fill height = fill scroll = glide uneven = $uneven$ gap = @size.row_gap border = 0
+			rail = { style = rail thumb = rail_thumb } }
+	}
+}
+
+template = {
+	name = "prod_share_sign"
+	params = { icon tip }
+	icon = { name = "$icon$" draw = own fit = contain width = fill height = @size.prod_share tooltip = "$tip$" }
+}
+
+# The six shares: a card each, its sign, and what the screen makes of it (domesticpanel_slider).
+template = {
+	name = "prod_shares"
+	stack = { width = fill
+		column = { width = fill  gap = @size.row_gap  hit = none
+			rule = { style = row_still width = fill height = @size.prod_share hit = none }
+			rule = { style = row_still width = fill height = @size.prod_share hit = none }
+			rule = { style = row_still width = fill height = @size.prod_share hit = none }
+			rule = { style = row_still width = fill height = @size.prod_share hit = none }
+			rule = { style = row_still width = fill height = @size.prod_share hit = none }
+			rule = { style = row_still width = fill height = @size.prod_share hit = none }
+		}
+		row = { width = fill  pad = { 0 @size.row_pad }  gap = @size.row_pad
+			column = { width = @size.tech_sign  gap = @size.row_gap
+				use = { template = prod_share_sign icon = "slider_icon_upgrades" tip = "OPENHOI_PROD_UPGRADES_TIP" }
+				use = { template = prod_share_sign icon = "slider_icon_reinf" tip = "OPENHOI_PROD_REINFORCE_TIP" }
+				use = { template = prod_share_sign icon = "slider_icon_supplies" tip = "OPENHOI_PROD_SUPPLIES_TIP" }
+				use = { template = prod_share_sign icon = "slider_icon_production" tip = "OPENHOI_PROD_PRODUCTION_TIP" }
+				use = { template = prod_share_sign icon = "slider_icon_cgoods" tip = "OPENHOI_PROD_GOODS_TIP" }
+				use = { template = prod_share_sign icon = "slider_icon_lendlease" tip = "OPENHOI_PROD_LEND_TIP" }
+			}
+			place = { name = "domestic_eco_slider_start" as = column width = fill gap = @size.row_gap item = { width = fill height = @size.prod_share } }
+		}
+	}
+}
+
+# How the sliders are set: by hand, or by the game; the words on two lines where they are long.
+template = {
+	name = "slider_setting"
+	row = { style = slot  width = fill  height = fill  pad = { 0 3 }  gap = 2  align = centre
+		button = { name = "slider_arrow_left" style = key_left width = 26 height = 26 tooltip = "OPENHOI_PROD_SETTING_TIP" }
+		text = { name = "slider_automation_setting" draw = face as = @text.label colour = @colour.white width = fill align = centre fit = wrap leading = 17 lines = 2 tooltip = "OPENHOI_PROD_SETTING_TIP" }
+		button = { name = "slider_arrow_right" style = key_right width = 26 height = 26 tooltip = "OPENHOI_PROD_SETTING_TIP" }
+	}
+}
+
+template = {
+	name = "ic_figure"
+	row = { style = ic_tile  width = @size.ic_wide  height = fill  pad = { 0 10 0 14 }  gap = 6  align = centre  justify = centre  clip = yes
+		text = { name = "ic_value" draw = face as = @text.page size = @number.ic_figure fit = shrink least = 20 lines = 1 tooltip = "OPENHOI_PROD_IC_TIP" }
+		label = { text = "IC" as = @text.head colour = @colour.dim lines = 1 }
+	}
+}
+
+# ---- the page's parts ------------------------------------------------------------------------------------------------
+
+template = {
+	name = "prod_industry"
+	use = { template = section title = "OPENHOI_PROD_INDUSTRY"
+		body = {
+			column = { width = fill  pad = @size.row_pad  gap = 8
+				row = { width = fill  height = @size.ic_high  gap = 8
+					use = { template = ic_figure }
+					column = { width = fill  height = fill  gap = 6
+						use = { template = slider_setting }
+						# BlackICE's key to its Sliders AI, a window of its own.
+						stack = { block = sliders_key  width = fill  height = @size.sliders_key
+							window = { name = "openhoi_blackice_prodsliders_opener" width = fill height = fill } }
+					}
+				}
+				use = { template = prod_shares }
+			}
+		}
+	}
+}
+
+template = {
+	name = "prod_resources"
+	use = { template = section title = "OPENHOI_PROD_RESOURCES"
+		body = {
+			column = { width = fill  pad = @size.row_pad  gap = @size.row_gap
+				grid = { columns = 2  width = fill  gap = @size.row_gap
+					use = { template = prod_stock icon = "energy_icon" label = "energy_label" value = "energy_value" }
+					use = { template = prod_stock icon = "metal_icon" label = "metal_label" value = "metal_value" }
+					use = { template = prod_stock icon = "rm_icon" label = "rm_label" value = "rm_value" }
+					use = { template = prod_stock icon = "oil_icon" label = "oil_label" value = "oil_value" }
+					use = { template = prod_stock icon = "supplies_icon" label = "supplies_label" value = "supplies_value" }
+					use = { template = prod_stock icon = "fuel_icon" label = "fuel_label" value = "fuel_value" }
+					use = { template = prod_stock icon = "money_icon" label = "money_label" value = "money_value" }
+					use = { template = prod_stock icon = "nuke_icon" label = "nukes_label" value = "nukes_value" }
+				}
+				text = { name = "strat_resources_label" draw = face as = @text.kicker margin = { 4 0 0 0 } width = fill fit = shrink least = 12 lines = 1 }
+				row = { style = counter_well  width = fill  height = @size.strat  pad = { 4 6 }  align = centre
+					box = { name = "strat_resources" from = left width = fill height = fill scroll = glide gap = 4 rail = { style = rail_thin thumb = rail_thin_thumb width = 3 gap = 3 } } }
+			}
+		}
+	}
+}
+
+template = {
+	name = "prod_orders"
+	use = { template = section title = "OPENHOI_PROD_ORDERS"
+		body = {
+			column = { width = fill  pad = @size.row_pad  gap = 8
+				row = { width = fill  gap = 8
+					use = { template = prod_order button = "build_division_button" face = order_division title = "OPENHOI_PROD_DIVISION" sign = "order_division" tip = "OPENHOI_PROD_DIVISION_TIP" }
+					use = { template = prod_order button = "build_air_button" face = order_air title = "OPENHOI_PROD_AIR" sign = "order_air" tip = "OPENHOI_PROD_AIR_TIP" }
+					use = { template = prod_order button = "build_ship_button" face = order_ship title = "OPENHOI_PROD_FLOTILLA" sign = "order_ship" tip = "OPENHOI_PROD_FLOTILLA_TIP" }
+				}
+				row = { width = fill  gap = 8
+					use = { template = small_order button = "brig_attach" title = "OPENHOI_PROD_BRIGADE" sign = "order_brigade" tip = "OPENHOI_PROD_BRIGADE_TIP" }
+					use = { template = small_order button = "underground" title = "OPENHOI_PROD_RESISTANCE" sign = "order_resistance" tip = "OPENHOI_PROD_RESISTANCE_TIP" }
+					use = { template = small_order button = "convoy" title = "OPENHOI_PROD_TRANSPORTS" sign = "order_transports" tip = "OPENHOI_PROD_TRANSPORTS_TIP" }
+					use = { template = small_order button = "escort" title = "OPENHOI_PROD_ESCORTS" sign = "order_escorts" tip = "OPENHOI_PROD_ESCORTS_TIP" }
+				}
+			}
+		}
+	}
+}
+
+template = {
+	name = "prod_queue"
+	use = { template = section title = "OPENHOI_PROD_QUEUE" height = fill
+		body = {
+			column = { width = fill  height = fill  pad = @size.row_pad  gap = 4
+				# The heads stand over the lines' own columns: a line is as wide as the list less its rail.
+				row = { width = fill  height = 18  pad = { 0 16 0 "@size.build_counter + 24" }  gap = 10  align = centre
+					stack = { width = fill clip = yes use = { template = column_word text = "OPENHOI_PROD_COL_ORDER" } }
+					stack = { width = @size.build_date use = { template = column_word text = "OPENHOI_PROD_COL_DONE" } }
+					label = { text = "OPENHOI_PROD_COL_IC" as = @text.kicker spacing = 0 width = @size.build_ic align = right lines = 1 fit = shrink least = 12 }
+					stack = { width = "5 * @size.build_key + 12" use = { template = column_word text = "OPENHOI_PROD_COL_PRIORITY" } }
+				}
+				use = { template = prod_list list = "build_queue" none = "OPENHOI_PROD_NO_QUEUE" }
+			}
+		}
+	}
+}
+
+template = {
+	name = "prod_needs"
+	use = { template = section title = "OPENHOI_PROD_NEEDS"
+		body = {
+			column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
+				use = { template = prod_list list = "ai_need_queue" uneven = yes }
+				row = { width = fill  height = 30  gap = 10  align = centre
+					button = { name = "theatres_assign_button" style = key_small text = "OPENHOI_PROD_FORCES" width = "46%" height = 30 }
+					text = { name = "auto_deployment_label" draw = face style = lit_words text = "OPENHOI_PROD_DEPLOY" states_of = "auto_deployment_checkbox" width = fill align = right fit = shrink least = 12 lines = 1 tooltip = "OPENHOI_PROD_DEPLOY_TIP" }
+					checkbox = { name = "auto_deployment_checkbox" style = switch width = 40 height = 18 hit = { grow = 2 } tooltip = "OPENHOI_PROD_DEPLOY_TIP" }
+				}
+			}
+		}
+	}
+}
+
+template = {
+	name = "prod_convoys"
+	use = { template = section title = "OPENHOI_PROD_CONVOYS"
+		body = {
+			column = { width = fill  height = fill  pad = @size.row_pad  gap = 6
+				row = { width = fill  gap = 6  align = centre
+					use = { template = free_ships icon = "icon_transport_small" value = "transports_value" tip = "OPENHOI_PROD_FREE_TRANSPORTS" }
+					use = { template = free_ships icon = "icon_escort_small" value = "escorts_value" tip = "OPENHOI_PROD_FREE_ESCORTS" }
+					button = { name = "convoy_button" style = key_manage text = "OPENHOI_PROD_MANAGE" tooltip = "OPENHOI_PROD_MANAGE_TIP" width = "28%" height = @size.convoy_tile }
+				}
+				use = { template = prod_list list = "convoy_queue" }
+			}
+		}
+	}
+}
+
+template = {
+	name = "prod_trade"
+	use = { template = section title = "OPENHOI_PROD_TRADE"
+		# BlackICE's key to its Trade AI, a window of its own.
+		head_more = {
+			stack = { block = trade_key  width = 124  height = 24
+				window = { name = "openhoi_blackice_tradeai_opener" width = fill height = fill } }
+		}
+		body = {
+			column = { width = fill  height = fill  pad = @size.row_pad  gap = 4
+				row = { width = fill  height = 18  pad = { 0 44 0 @size.row_pad }  gap = 6  align = centre
+					text = { name = "trades_label" draw = face text = "OPENHOI_PROD_COL_WITH" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
+					text = { name = "export_label" draw = face as = @text.kicker width = @size.trade_col fit = shrink least = 12 lines = 1 }
+					text = { name = "import_label" draw = face as = @text.kicker width = @size.trade_col fit = shrink least = 12 lines = 1 }
+				}
+				use = { template = prod_list list = "trade_list" none = "OPENHOI_PROD_NO_TRADE" }
+			}
+		}
+	}
+}
+
+# ---- the page --------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "country_production"
+	style = page
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside" top = host.top bottom = "screen.bottom + @size.edge" }
+	enter = page_comes
+	leave = page_goes
+	tooltips = aside
+	prepare = at_load
+	omit = { bg_mainshadow bg_countryskin bg_prod production_topitem theatres_calc_button icon_ic_small available_label convoys_label create_convoy IC_title }
+	column = {
+		width = fill  height = fill  gap = @size.gap
+		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
+		use = { template = page_head headline = "headline_prod" }
+		row = { block = columns
+			width = fill  height = fill  gap = @size.gap  justify = between
+			column = {
+				width = "clamp(@size.prod_left + (screen.right - 1920) * 0.12, @size.prod_left, @size.col_side_most)"  height = fill  gap = @size.gap
+				use = { template = prod_industry }
+				use = { template = prod_resources height = fill }
+			}
+			column = {
+				width = fill  most_width = @size.col_most  height = fill  gap = @size.gap
+				use = { template = prod_orders }
+				use = { template = prod_queue }
+			}
+			column = {
+				width = "clamp(@size.prod_right + (screen.right - 1920) * 0.12, @size.prod_right, @size.col_side_most)"  height = fill  gap = @size.gap
+				use = { template = prod_needs height = fill grow = 26 }
+				use = { template = prod_convoys height = fill grow = 23 }
+				# The debt of IC days and the industry's figures, a page of BlackICE's own.
+				window = { name = "openhoi_bice_industry" width = fill height = @size.prod_industry }
+				use = { template = prod_trade height = fill grow = 20 }
+			}
+		}
+	}
+}
+
+# ---- the keys of BlackICE's automatons, set into the page ------------------------------------------------------------
+
+window = { name = "openhoi_blackice_prodsliders_opener" sample_width = 130 button = { name = "open" style = ai_opener width = fill height = fill } }
+window = { name = "openhoi_blackice_tradeai_opener" sample_width = 130 button = { name = "open" style = ai_opener width = fill height = fill } }
+
+# ---- the rows --------------------------------------------------------------------------------------------------------
+
+# A share: its name and what it wants, a key that sets it there, over the bar and what it has. A padlock while it is locked.
+window = {
+	name = "domesticpanel_slider"
+	sample_width = 330
+	omit = { limit }
+	column = { width = fill  height = fill  gap = 3  justify = centre  clip = yes
+		row = { width = fill  height = 20  gap = 6  align = centre
+			text = { name = "title" draw = face style = lit_words states_of = "actual_slider" width = fill fit = shrink least = 12 lines = 1 when = { density = compact spacing = 0 } }
+			rule = { style = sign_locked width = 11 height = 13 when = { of = "actual_slider" state = disabled } }
+			stack = { height = fill
+				button = { name = "ic_need_button" style = need_key width = fill height = fill tooltip = "OPENHOI_PROD_NEED_TIP" }
+				text = { name = "need" sample = "123.45" draw = face as = @text.chip spacing = 0 margin = { 0 7 0 9 } states_of = "ic_need_button" height = fill valign = centre lines = 1 codes = strip hit = none }
+			}
+		}
+		row = { width = fill  gap = 10  align = centre
+			scrollbar = { name = "actual_slider" tooltip = "OPENHOI_PROD_LEND_SLIDER" style = slider_track fill = slider_fill thick = 7 inset = 3 width = fill height = 20
+				less = { style = slider_less width = 16 } more = { style = slider_more width = 16 } thumb = { style = slider_thumb width = 11 } mark = { style = slider_mark width = 2 } }
+			row = { style = sunk  width = @size.prod_value  height = 24  pad = { 0 6 }  align = centre
+				stack = { width = fill
+					rule = { style = share_way width = fill height = fill hit = none layers = { way = { colour = "[element:value.colour]" } } }
+					text = { name = "value" sample = "123.45" draw = face as = @text.tile width = fill align = right codes = theme fit = shrink least = 13 lines = 1 } } }
+		}
+	}
+}
+
+template = {
+	name = "line_step"
+	params = { button sign way tip }
+	button = { name = "$button$" style = $way$ layers = { sign = { file = "gfx/openhoi/signs/$sign$.png" } } tooltip = "$tip$" width = @size.build_key height = "@size.build_key + 2" hit = { grow = 1 } }
+}
+
+window = {
+	name = "queue_entry"
+	sample_width = 620
+	height = @size.row_build
+	omit = { production_queue_naval production_queue_division production_queue_air production_queue_buildings }
+	stack = { width = fill  height = fill
+		icon = { name = "production_queue_green" draw = face style = build_line width = fill height = fill }
+		icon = { name = "production_queue_orange" draw = face style = build_line_part width = fill height = fill over = yes }
+		icon = { name = "production_queue_red" draw = face style = build_line_none width = fill height = fill over = yes }
+		row = { width = fill  height = fill  pad = { 0 6 0 14 }  gap = 10  align = centre  hit = none
+			# A counter's picture has its art in the upper half of it.
+			stack = { width = @size.build_counter  height = 24  align = centre  valign = centre  hit = none
+				icon = { name = "counter_type" draw = own fit = none width = 34 height = 24 margin = { 8.5 0 0 0 } } }
+			column = { width = fill  gap = 1  clip = yes
+				text = { name = "unit_name" draw = face as = @text.row width = fill fit = shrink least = 13 lines = 1 codes = strip hit = none }
+				row = { width = fill  height = 17  gap = 7  align = centre  shown = no
+					when = { not = { of = "unit_target" state = empty } shown = yes }
+					when = { not = { of = "series_info" state = empty } shown = yes }
+					when = { shows = "original_country" shown = yes }
+					icon = { name = "original_country" as = flag width = 21 height = 14 }
+					text = { name = "series_info" sample = "+12" draw = face as = @text.small_figure colour = @colour.warn lines = 1 }
+					text = { name = "unit_target" sample = "Heeresgruppe Nord" draw = face as = @text.small colour = @colour.caption width = fill fit = ellipsis lines = 1 }
+				}
+			}
+			column = { width = @size.build_date  gap = 3  hit = none  when = { shows = "production_queue_red" tooltip = "OPENHOI_PROD_NO_DAY" }
+				# The day, the month's first letters, the year, as the top bar has them.
+				text = { name = "eta_date" draw = face text = "[element:eta_date.plain|word:3] [element:eta_date.plain|word:2|first:3] [element:eta_date.plain|word:1]" as = @text.small_figure case = upper colour = @colour.white width = fill fit = shrink least = 12 lines = 1 hit = none
+					when = { shows = "production_queue_red" text = "OPENHOI_PROD_NO_IC" colour = @colour.bad } }
+				row = { width = fill  gap = 6  align = centre
+					icon = { name = "prodqueue_progress" as = meter width = fill height = 6 hit = none colours = { @colour.good @colour.shade_groove }
+						when = { shows = "production_queue_orange" colours = { @colour.warn @colour.shade_groove } }
+						when = { shows = "production_queue_red" colours = { @colour.bad @colour.shade_groove } } }
+					label = { text = "[element:prodqueue_progress.value|percent]" as = @text.small_figure size = 13 colour = @colour.caption width = 32 align = right lines = 1 hit = none }
+				}
+			}
+			column = { width = @size.build_ic  gap = 1  hit = none
+				text = { name = "ic_cost" draw = face as = @text.small_figure colour = @colour.white width = fill align = right fit = shrink least = 12 lines = 1 hit = none }
+				text = { name = "production_speed" draw = face as = @text.small_figure size = 13 colour = @colour.good width = fill align = right lines = 1 hit = none
+					when = { shows = "production_queue_orange" colour = @colour.warn }
+					when = { shows = "production_queue_red" colour = @colour.bad } }
+			}
+			row = { gap = 2  align = centre
+				use = { template = line_step button = "max_prio" sign = "to_top" way = line_up tip = "OPENHOI_PROD_TOP" }
+				use = { template = line_step button = "prio" sign = "one_up" way = line_up tip = "OPENHOI_PROD_UP" }
+				use = { template = line_step button = "non_prio" sign = "one_down" way = line_down tip = "OPENHOI_PROD_DOWN" }
+				use = { template = line_step button = "max_non_prio" sign = "to_bottom" way = line_down tip = "OPENHOI_PROD_BOTTOM" }
+				button = { name = "cancel" style = queue_cancel tooltip = "OPENHOI_PROD_CANCEL" width = @size.build_key height = "@size.build_key + 2" margin = { 0 0 0 4 } }
+			}
+		}
+	}
+}
+
+# What a theatre asks for, and the key that shows it a line each, with the order for it.
+window = {
+	name = "ai_need_entry"
+	sample_width = 366
+	omit = { theatre_need_entry build_text }
+	row = { style = row_still  width = fill  least_height = @size.row_need  pad = { 4 6 4 @size.row_pad }  gap = 8  align = centre
+		column = { width = fill  gap = 0  clip = yes
+			text = { name = "name" draw = face as = @text.nation colour = @colour.white width = fill leading = 18 fit = wrap lines = 3 codes = strip }
+			text = { name = "needs" draw = face text = "[element:needs.text|trim:,]" as = @text.small width = fill fit = ellipsis lines = 1
+				when = { of = "build" state = disabled text = "OPENHOI_PROD_NO_NEEDS_S" colour = @colour.dim } }
+		}
+		button = { name = "build" style = key_small text = "OPENHOI_PROD_VIEW" tooltip = "OPENHOI_PROD_VIEW_TIP" off_tooltip = "OPENHOI_PROD_NO_NEEDS" width = 66 height = "@size.row_need - 16" }
+	}
+}
+
+window = {
+	name = "convoy_entry"
+	sample_width = 366
+	height = @size.row_convoy
+	stack = { width = fill  height = fill
+		button = { name = "select" style = row_card width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 @size.row_pad }  gap = 8  align = centre  hit = none
+			text = { name = "convoy_name" draw = face as = @text.nation width = fill codes = theme fit = shrink least = 13 lines = 1 hit = none }
+			text = { name = "lend_lease" draw = face as = @text.small colour = @colour.caption lines = 1 hit = none }
+			row = { gap = 1  align = centre  hit = none
+				icon = { name = "icon_energy_mini" draw = own hit = none }
+				icon = { name = "icon_metal_mini" draw = own hit = none }
+				icon = { name = "icon_raremat_mini" draw = own hit = none }
+				icon = { name = "icon_oil_mini" draw = own hit = none }
+				icon = { name = "icon_supplies_mini" draw = own hit = none }
+				icon = { name = "icon_fuel_mini" draw = own hit = none }
+			}
+			text = { name = "num_convoys" draw = face as = @text.small_figure colour = @colour.white width = 50 align = right codes = theme fit = shrink least = 12 lines = 1 hit = none }
+		}
+	}
+}
+
+# A trade route: the partner, what is given, what is had, the key that ends it. The sign that it stood still comes before that key.
+window = {
+	name = "production_trade_item"
+	sample_width = 366
+	height = @size.row_trade
+	omit = { trade_entry_bg }
+	row = { style = row_still  width = fill  height = fill  pad = { 0 4 0 @size.row_pad }  gap = 6  align = centre
+		text = { name = "name" draw = face as = @text.nation width = fill fit = shrink least = 13 lines = 1 }
+		icon = { name = "inactive_icon" draw = own }
+		box = { name = "purchase_box" from = left width = @size.trade_col height = 18 scroll = glide gap = 2 }
+		box = { name = "sales_box" from = left width = @size.trade_col height = 18 scroll = glide gap = 2 }
+		button = { name = "cancel" style = queue_cancel tooltip = "OPENHOI_PROD_CANCEL_TRADE" width = 24 height = 24 }
+	}
+}
+
+# A good of a route and how much of it a day: the game puts its picture there, the figure stands beside.
+window = {
+	name = "production_trade_goods"
+	sample_width = 78
+	width = @size.trade_col
+	height = 18
+	free = { width = fill  height = fill  hit = none
+		label = { text = "[fact.amount]" as = @text.nation size = 15 left = 25 top = -3 width = "@size.trade_col - 25" height = 22 valign = centre fit = shrink least = 12 lines = 1 hit = none } }
+}
+
+# A strategic resource held.
+window = { name = "production_strat_resource" width = "@size.strat - 14" height = "@size.strat - 14" icon = { name = "strat_icon_in_prod" draw = own fit = contain width = fill height = fill } }
+
+# ---- a theatre's needs -----------------------------------------------------------------------------------------------
+
+window = {
+	name = "openhoi_theatre_needs"
+	place = { left = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - 500) / 2" centre = yes width = 500 }
+	veil = { covers = host dark = @number.veil press = "close" }
+	enter = { together = { fade = { as = @motion.come_quick } rise = { from = 12 as = @motion.come_quick } } }
+	leave = { fade = { as = @motion.go_flick } }
+	stack = { width = fill
+		column = { style = dialog_card  width = fill  pad = { 18 22 22 22 }  gap = 14
+			column = { style = window_head hit = none width = fill  gap = 2  pad = { 0 40 0 0 }
+				label = { text = "OPENHOI_PROD_NEEDS" as = @text.kicker lines = 1 }
+				text = { name = "title" draw = face as = @text.head width = fill codes = strip fit = shrink least = 16 lines = 1 }
+			}
+			# As high as its rows, up to what the screen leaves it.
+			column = { style = section  width = fill  pad = @size.row_pad
+				label = { text = "OPENHOI_PROD_NO_NEEDS" as = @text.body colour = @colour.dim margin = { 8 6 } lines = 1 when = { not = { of = "needs" state = empty } shown = no } }
+				scroll = { width = fill  most_height = "min(520, screen.bottom - 460)"  rail = { style = rail thumb = rail_thumb }
+					list = { name = "needs" draw = own width = fill scroll = none gap = @size.row_gap border = 0 } }
+			}
+			row = { width = fill  justify = centre  gap = 24
+				button = { name = "close" style = key text = "OPENHOI_PROD_CLOSE" width = @size.key_w height = 42 }
+				button = { name = "build" style = key_lit text = "OPENHOI_PROD_BUILD" tooltip = "OPENHOI_PROD_BUILD_TIP" off_tooltip = "OPENHOI_PROD_NO_NEEDS" width = @size.key_w height = 42 }
+			}
+		}
+		use = { template = corner_close press = "close" tip = "OPENHOI_CLOSE" }
+	}
+}
+
+window = {
+	name = "openhoi_theatre_need"
+	sample_width = 440
+	height = 36
+	row = { style = row_still  width = fill  height = fill  pad = { 0 14 0 @size.row_pad }  gap = 12  align = centre
+		stack = { width = 36  height = 24  align = centre  valign = centre
+			icon = { name = "counter_type" draw = own fit = none width = 34 height = 24 margin = { 8.5 0 0 0 } } }
+		text = { name = "name" draw = face as = @text.row width = fill codes = strip fit = shrink least = 13 lines = 1 }
+		text = { name = "count" sample = "12" draw = face as = @text.tile width = 60 align = right lines = 1 }
+	}
+}
+
+# ---- BlackICE's industry, a page of its own set into this one (its window: bice_pages.ui) --------------------------------------------------------
+
+template = {
+	name = "industry_debt"
+	column = { style = sunk  width = "31%"  height = 44  pad = { 2 10 }  gap = 0  justify = centre
+		label = { text = "OPENHOI_BICE_ICDAYS" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
+		label = { text = "[data.icdays.left]" as = @text.stock size = 18 colour = @colour.warn width = fill fit = shrink least = 12 lines = 1 when = { data = "icdays.owes" } }
+		label = { text = "OPENHOI_BICE_NO_DEBT" as = @text.label colour = @colour.good width = fill fit = shrink least = 12 lines = 1 when = { not = { data = "icdays.owes" } } }
+	}
+}
+
+template = {
+	name = "industry_payback"
+	column = { width = fill  gap = 1  when = { data = "icdays" }
+		row = { width = fill  height = 20  gap = 8  align = centre
+			label = { text = "OPENHOI_BICE_PAYBACK" as = @text.kicker spacing = 0 width = fill fit = shrink least = 12 lines = 1 }
+			label = { text = "[fact.payback]%" as = @text.stock lines = 1 }
+		}
+		slider = { name = payback style = slider_track fill = slider_fill thick = 7 inset = 0 width = fill height = 20 thumb = { style = slider_thumb width = 12 }
+			value = "[data.icdays.investment]" least = "[data.icdays.least]" most = "[data.icdays.most]" step = 1
+			press = { act = investment value = "[fact.payback]" sound = "click" } tooltip = "OPENHOI_BICE_PAYBACK_TIP" }
+	}
+}
+
+template = {
+	name = "industry_figure"
+	row = { style = row_still  width = fill  height = @size.row_figure  pad = { 0 8 }  gap = 6  align = centre
+		label = { text = "[item.label]" as = @text.small width = fill fit = shrink least = 12 lines = 1 }
+		label = { text = "[item.value]" as = @text.small_figure colour = @colour.white lines = 1 }
+	}
+}
+
+# ---- compact ---------------------------------------------------------------------------------------------------------
+# Three columns at every size, none squeezed from the page above: the left one the IC and the stocks alone, the orders two thin rows
+# over the queue, BlackICE's industry a strip under it, the right one the three lists.
+
+# A share of the head for the key to the Sliders AI; the IC and the setting on one line, no words said twice.
+template = {
+	name = "prod_industry_dense"
+	use = { template = section title = "OPENHOI_PROD_INDUSTRY"
+		head_more = {
+			stack = { block = sliders_key  width = 124  height = 24
+				window = { name = "openhoi_blackice_prodsliders_opener" width = fill height = fill } }
+		}
+		body = {
+			column = { width = fill  pad = @size.row_pad  gap = 6
+				row = { width = fill  height = @size.ic_high  gap = 6
+					use = { template = ic_figure }
+					use = { template = slider_setting }
+				}
+				use = { template = prod_shares }
+			}
+		}
+	}
+}
+
+patch = {
+	window = "country_production"
+	when = { density = compact }
+	replace = { block = columns
+		row = {
+			width = fill  height = fill  gap = @size.gap  justify = between
+			column = {
+				width = "clamp(@size.prod_left + (screen.right - 1920) * 0.12, @size.prod_left, @size.col_side_most)"  height = fill  gap = @size.gap
+				use = { template = prod_industry_dense }
+				use = { template = prod_resources height = fill }
+			}
+			column = {
+				width = fill  most_width = @size.col_most  height = fill  gap = @size.gap
+				use = { template = prod_orders }
+				use = { template = prod_queue }
+				window = { name = "openhoi_bice_industry" width = fill height = @size.prod_industry }
+			}
+			column = {
+				width = "clamp(@size.prod_right + (screen.right - 1920) * 0.12, @size.prod_right, @size.col_side_most)"  height = fill  gap = @size.gap
+				use = { template = prod_needs height = fill grow = 9 }
+				use = { template = prod_convoys height = fill grow = 10 }
+				use = { template = prod_trade height = fill grow = 9 }
+			}
+		}
+	}
+}
+
+# The industry as a strip: the debt and its payback on one line, the five figures beside each other under it.
+patch = {
+	window = "openhoi_bice_industry"
+	when = { density = compact }
+	replace = { block = body
+		column = { width = fill  height = fill  pad = { 6 @size.row_pad }  gap = 6
+			row = { width = fill  height = 38  gap = 12  align = centre
+				column = { style = sunk  width = "24%"  height = fill  pad = { 0 8 }  justify = centre
+					label = { text = "OPENHOI_BICE_ICDAYS" as = @text.kicker size = 13 spacing = 0 width = fill fit = shrink least = 12 lines = 1 }
+					label = { text = "[data.icdays.left]" as = @text.stock size = 16 colour = @colour.warn width = fill fit = shrink least = 12 lines = 1 when = { data = "icdays.owes" } }
+					label = { text = "OPENHOI_BICE_NO_DEBT" as = @text.label colour = @colour.good width = fill fit = shrink least = 12 lines = 1 when = { not = { data = "icdays.owes" } } }
+				}
+				use = { template = industry_payback }
+			}
+			row = { each = "data.figures" key = "item.label" samples = 5  width = fill  gap = @size.row_gap
+				# None narrower than its words: the others give way to it.
+				column = { style = row_still  width = fill  height = 36  pad = { 1 6 }  gap = 0  justify = centre
+					label = { text = "[item.label]" as = @text.kicker size = 13 leading = 15 spacing = 0 width = fill fit = overflow lines = 1 }
+					label = { text = "[item.value]" as = @text.small_figure colour = @colour.white width = fill fit = shrink least = 12 lines = 1 }
+				}
+			}
+		}
+	}
+}

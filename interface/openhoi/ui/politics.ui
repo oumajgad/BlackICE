@@ -1,0 +1,688 @@
+# The politics screen (interface/country_politics.gui): a page hung from the screens' tabs in three columns. The government,
+# the laws and BlackICE's National Focus at the left; the cabinet, BlackICE's Minister Buildings and the occupied countries in
+# the middle; the parties and strategic warfare at the right. A minister, a law, a policy, a puppet and a country to liberate
+# are chosen on a card over the dimmed page. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+requires = { glide list_gap off_tooltip part_tooltip state }
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# A row that is one key and leads somewhere: a chevron at its right, lit with it.
+style = {
+	name = "law_key"
+	parent = "row_card"
+	layers = { way = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 0.97 0.5 } tint = @colour.dim } }
+	hover = { way = { tint = @colour.lit } }
+	disabled = { way = { tint = @colour.clear } }
+}
+
+# The words on such a row, lit as it is.
+style = { name = "row_kicker" text = { as = @text.kicker spacing = @number.head_spacing } hover = { text = { colour = @colour.rest } } transition = @motion.state }
+style = { name = "row_words" text = { as = @text.nation colour = @colour.white } hover = { text = { colour = @colour.row_words_lit } } transition = @motion.state }
+
+# A minister's card, all of it a key: his party's colour down its left. The one in office stands chosen among those who may have the post.
+style = {
+	name = "minister_card"
+	parent = "row_card"
+	shape = { cut = { lower_right = 10 } }
+	text = { as = @text.chip colour = @colour.clear }
+	layers = { mark = { kind = none } }
+	hover = { mark = { kind = none } }
+	disabled = { body = { colour = @colour.row } }
+}
+style = { name = "minister_card_held" parent = "minister_card" layers = { body = { colour = @colour.row_chosen } } disabled = { body = { colour = @colour.row_chosen } } }
+
+style = { name = "key_portrait" parent = "key_small" pad = { 0 3 } }
+style = { name = "stripe_ground" layers = { body = { kind = fill colour = @colour.off } } }
+style = { name = "party_colour" layers = { body = { kind = fill colour = @colour.clear } } }
+style = { name = "party_shine" layers = { body = { kind = fill gradient = { from = @colour.clear to = @colour.clear angle = 90 } alpha = 0.06 } } }
+
+# A key in a section's head.
+style = { name = "key_head" parent = "key_small" }
+
+# What may be chosen: a law or a policy, the one in force red and marked down its left.
+style = {
+	name = "choice_card"
+	shape = { cut = { lower_right = 8 } }
+	layers = {
+		body = { kind = fill colour = @colour.row }
+		top  = { kind = line side = top width = 1 colour = @colour.gleam_top }
+		mark = { kind = bar side = left width = 3 inset = 0 colour = "alpha(@colour.lit, 0)" }
+	}
+	when = { shows = "current_indicator" body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } }
+}
+
+# What the one in force has in place of its key: words alone, its whole card being red.
+# The key of a choice among several: no order of its own, each card has one.
+style = { name = "key_choice" parent = "key_lit" }
+
+style = { name = "in_force" text = { as = @text.label colour = @colour.white align = right valign = centre lines = 1 } }
+
+# A party's line, lit while the pointer is on it, on its slice of the ring or on its bar.
+style = {
+	name = "party_line"
+	parent = "row_still"
+	when = { fact = { party_pointed = yes } body = { colour = @colour.row_lit } mark = { colour = @colour.lit } }
+}
+
+# The ground the ring lies on.
+style = {
+	name = "ring_ground"
+	shape = { round = "@size.ring / 2" }
+	layers = { body = { kind = shadow spread = 4 colour = @colour.shade_card } }
+}
+
+style = {
+	name = "policy_key"
+	parent = "slot"
+	pad = { 0 26 0 10 }
+	text = { as = @text.label align = left fit = shrink least = 12 lines = 1 codes = strip }
+	layers = { way = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 0.97 0.5 } tint = @colour.rest } }
+	hover = { foot = { colour = @colour.lit } text = { colour = @colour.white } way = { tint = @colour.lit } }
+	transition = @motion.state
+}
+
+# ---- what its parts share --------------------------------------------------------------------------------------------
+
+columns = {
+	name = "parties"
+	col = { name = party width = fill }
+	col = { name = popularity width = @size.party_pop }
+	col = { name = organisation width = @size.party_org }
+}
+
+# A party's organisation as the game's own bar, laid over its line of the table for its tooltip: the line itself draws it, since
+# what a page draws lies under the rows of its lists. Its party's name is laid out here too, unseen: a line is as high as its name needs.
+template = {
+	name = "party_bar"
+	params = { party }
+	stack = { width = fill  least_height = "@size.row_party + 4"
+		grid = {
+			columns = parties  width = fill  pad = { 4 @size.row_pad }  gap = 8  hit = none
+			label = { col = party text = "[fact.party_$party$]" as = @text.nation leading = 18 width = fill fit = wrap margin = { 0 0 0 12 } opacity = 0 hit = none }
+		}
+		grid = {
+			columns = parties  rows = { fill }  width = fill  height = fill  align = centre  pad = { 0 @size.row_pad }  gap = 8
+			icon = { name = "$party$_org" col = organisation draw = face width = fill height = fill margin = { 4 0 } }
+		}
+	}
+}
+
+template = {
+	name = "warfare_tile"
+	params = { sign figure title }
+	column = {
+		style = tile  width = fill  height = @size.warfare  pad = { 8 8 }
+		row = { width = fill  height = fill  gap = 4  align = centre
+			icon = { name = "$sign$" draw = own fit = contain width = 31 height = 36 when = { density = compact width = 26 height = 26 } }
+			text = { name = "$figure$" draw = face as = @text.warfare width = fill align = right codes = theme fit = shrink least = 12 lines = 1 }
+		}
+		label = { text = "$title$" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
+	}
+}
+
+# A choice over the page: its title, the list, Cancel; as high as its rows, the list gliding where they are many.
+template = {
+	name = "choice"
+	params = { title list cancel }
+	column = {
+		width = fill  height = fill  align = centre  pad = { 80 0 0 0 }
+		stack = { width = @size.choice_w
+			column = {
+				style = dialog_card  width = fill  pad = { 20 24 18 24 }  gap = 0
+				block = { name = above }
+				text = { name = "$title$" draw = face as = @text.title width = fill margin = { 0 30 0 0 } fit = shrink least = 18 lines = 1 }
+				block = { name = note }
+				scroll = { style = list_ground  width = fill  most_height = "screen.bottom - @size.page_top - @size.choice_foot - 250"  margin = { 12 0 16 0 }  rail = { style = rail thumb = rail_thumb }
+					list = { name = "$list$" draw = own width = fill scroll = none gap = 6 border = 0 }
+				}
+				row = { width = fill  justify = centre
+					button = { name = "$cancel$" style = key width = @size.key_w height = 42 } }
+			}
+			use = { template = corner_close press = "$cancel$" tip = "OPENHOI_CLOSE" }
+		}
+	}
+}
+
+# A post of the cabinet, or a list of them: one under another, a post's effects beside its minister.
+template = {
+	name = "cabinet_list"
+	params = { list }
+	list = { name = "$list$" draw = own width = fill scroll = none keeps_room = yes gap = 8 border = 0 }
+}
+
+# The heads of the parties' table.
+template = {
+	name = "party_heads"
+	params = { popularity organisation side }
+	grid = { columns = parties  width = fill  height = 22  align = centre  pad = { 0 @size.row_pad }  gap = 8
+		label = { col = party text = "OPENHOI_POL_PARTY" as = @text.kicker width = fill lines = 1 margin = { 0 0 0 12 } }
+		label = { col = popularity text = "$popularity$" as = @text.kicker width = fill align = $side$ fit = shrink least = 12 lines = 1 tooltip = "OPENHOI_POL_POP_TIP" }
+		label = { col = organisation text = "$organisation$" as = @text.kicker width = fill align = $side$ fit = shrink least = 12 lines = 1 tooltip = "OPENHOI_POL_ORG_TIP" }
+	}
+}
+
+# ---- the page --------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "country_politics"
+	style = page
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside" top = host.top bottom = "screen.bottom + @size.edge" }
+	enter = page_comes_late
+	leave = page_goes
+	tooltips = aside
+	prepare = at_load
+	omit = { bg_mainshadow bg_countryskin bg_politics bi_pol_ring_hole "100" "80" "60" "40" "20" "0" popularity_label organization_label policies_label }
+	column = {
+		width = fill  height = fill  gap = @size.gap
+		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
+		use = { template = page_head headline = "headline_politics" }
+		row = {
+			width = fill  height = fill  gap = @size.gap  justify = between
+			column = {
+				width = "clamp(@size.pol_left + (screen.right - 1920) * 0.12, min(@size.pol_left, screen.right * 0.21), @size.col_side_most)"  height = fill  gap = @size.gap
+				use = { template = section title = "OPENHOI_POL_GOVERNMENT" height = @size.government
+					body = {
+						column = { width = fill  height = fill  pad = "@size.row_pad + 1"
+							column = { width = fill  height = fill  gap = 2
+								row = { width = fill  height = 38  gap = 10  align = centre
+									text = { name = "government_type" draw = face as = @text.government width = fill fit = shrink least = 16 lines = 1 codes = strip }
+									icon = { name = "faction_symbol_icon" draw = own fit = contain width = 44 height = 38 }
+								}
+								text = { name = "government_desc" draw = face as = @text.prose width = fill lines = 2 codes = strip }
+							}
+							row = { style = well  width = fill  height = 32  pad = { 0 10 }  gap = 10  align = centre
+								icon = { name = "ruling_ideology_icon" style = party_colour width = 4 height = 20
+									layers = { body = { colour = "[element:ruling_ideology_icon.colour|lift:unseen:0.16]" } } }
+								label = { text = "OPENHOI_POL_RULING" as = @text.kicker }
+								text = { name = "ruling_ideology" draw = face as = @text.nation width = fill fit = shrink least = 11 lines = 1 codes = strip
+									colour = "[element:ruling_ideology_icon.colour|lift:unseen:0.16|mix:white:0.45]" }
+							}
+							spacer = { height = 6 }
+								stack = { width = fill  height = "@size.head + 3"
+								button = { name = "mobilize" style = key_lit width = fill height = fill }
+								button = { name = "demobilize" style = key width = fill height = fill over = yes }
+								button = { name = "revolt" style = key_lit width = fill height = fill over = yes }
+							}
+						}
+					}
+				}
+				use = { template = section title = "OPENHOI_POL_LAWS" height = fill
+					body = {
+						column = { width = fill  height = fill  pad = @size.row_pad
+							list = { name = "laws_listbox" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
+								rail = { style = rail thumb = rail_thumb } }
+						}
+					}
+				}
+				window = { name = "openhoi_bice_focus" width = fill height = @size.pol_focus }
+			}
+			column = {
+				width = fill  most_width = "@size.col_most + 80"  height = fill  gap = @size.gap
+				use = { template = section title = "OPENHOI_POL_CABINET" height = fill
+					body = {
+						scroll = { width = fill  height = fill  margin = @size.row_pad
+							rail = { style = rail thumb = rail_thumb }
+							column = { block = cabinet  width = fill  gap = 8
+								use = { template = cabinet_list list = "minister_list1" }
+								use = { template = cabinet_list list = "minister_list2" }
+							}
+						}
+					}
+				}
+				window = { name = "openhoi_bice_buildings" width = fill }
+				use = { template = section title = "OPENHOI_POL_OCCUPATION" height = "@size.head + @size.line + @size.row_pad * 2 + @size.row_policy * 2 - 3"
+					head_more = {
+						button = { name = "liberate_country" style = key_head width = "min(@size.pol_key, screen.right * 0.122)" height = "@size.head - 6" }
+						button = { name = "create_puppet" style = key_head width = "min(@size.pol_key, screen.right * 0.122)" height = "@size.head - 6" }
+					}
+					body = {
+						stack = { width = fill  height = fill  pad = @size.row_pad
+							list = { name = "policies_listbox" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
+								rail = { style = rail thumb = rail_thumb } }
+							label = { text = "OPENHOI_POL_NONE_OCCUPIED" as = @text.body colour = @colour.dim width = fill hit = none
+								when = { of = "policies_listbox" rows_over = 0 opacity = 0 } }
+						}
+					}
+				}
+			}
+			column = {
+				width = "clamp(@size.pol_parties + (screen.right - 1920) * 0.12, min(@size.pol_parties, screen.right * 0.255), 500)"  height = fill  gap = @size.gap
+				use = { template = section title = "OPENHOI_POL_PARTIES" height = fill
+					body = {
+						column = { width = fill  height = fill  pad = { 14 12 10 12 }
+							row = { width = fill  height = @size.ring  gap = @size.ring_gap
+								stack = { width = @size.ring  height = @size.ring  align = centre  valign = centre
+									rule = { style = ring_ground width = fill height = fill }
+									icon = { name = "political_popularity_chart" as = ring hole = 0.6 raise = 6 sweep = yes lift = @colour.unseen width = fill height = fill }
+									column = { width = "@size.ring * 0.5"  align = centre  hit = none
+										label = { text = "[fact.party_share]%" as = @text.figure colour = "[fact.party_colour|lift:unseen:0.16|mix:white:0.35]" lines = 1 hit = none }
+										label = { text = "OPENHOI_POL_RULING" as = @text.kicker spacing = 0 width = fill align = centre fit = shrink least = 12 lines = 2 hit = none
+											when = { fact = { party_pointed = yes } text = "OPENHOI_POL_POPULARITY" } }
+									}
+								}
+								column = { width = fill  height = fill  pad = { 18 4 0 0 }  gap = 8
+									row = { width = fill  gap = 10
+										rule = { style = party_colour width = 4 height = 46 layers = { body = { colour = "[fact.party_colour|lift:unseen:0.16]" } } }
+										label = { text = "[fact.party_name]" as = @text.nation colour = @colour.white width = fill height = 46 fit = shrink least = 12 lines = 2 valign = centre }
+									}
+									spacer = { height = 14 }
+									row = { width = fill  align = centre
+										label = { text = "OPENHOI_POL_POPULARITY" as = @text.kicker spacing = 0.3 width = fill fit = shrink least = 12 lines = 1 tooltip = "OPENHOI_POL_POP_TIP" }
+										label = { text = "[fact.party_share]%" as = @text.small_figure colour = @colour.warn }
+									}
+									row = { width = fill  align = centre
+										label = { text = "OPENHOI_POL_ORGANISATION" as = @text.kicker spacing = 0.3 width = fill fit = shrink least = 12 lines = 1 tooltip = "OPENHOI_POL_ORG_TIP" }
+										label = { text = "[fact.party_organisation]%" as = @text.small_figure colour = @colour.warn }
+									}
+								}
+							}
+							spacer = { height = 6 }
+							column = { block = party_heads  width = fill
+								use = { template = party_heads popularity = "OPENHOI_POL_POPULARITY" organisation = "OPENHOI_POL_ORGANISATION" side = left }
+							}
+							spacer = { height = 4 }
+							scroll = { width = fill  height = fill  rail = { style = rail thumb = rail_thumb }
+								stack = { width = fill
+									list = { name = "political_legend" draw = own width = fill scroll = none uneven = yes gap = @size.row_gap border = 0 }
+									window = { name = "org_chart" width = fill over = yes }
+								}
+							}
+						}
+					}
+				}
+				use = { template = section title = "OPENHOI_POL_WARFARE"
+					body = {
+						column = { width = fill  pad = { 10 12 12 12 }
+							window = { name = "strat_warfare" width = fill }
+						}
+					}
+				}
+			}
+		}
+	}
+	window = { name = "minister_select_win" width = fill height = fill over = yes }
+	window = { name = "law_selection_window" width = fill height = fill over = yes }
+	window = { name = "policy_selection_window" width = fill height = fill over = yes }
+	window = { name = "puppet_select" width = fill height = fill over = yes }
+	window = { name = "liberate_select" width = fill height = fill over = yes }
+}
+
+# The parties' organisation, a bar a party, over the lines of the table: in the order of common/ideologies.txt, as those are.
+window = {
+	name = "org_chart"
+	sample_width = 396
+	column = {
+		width = fill  gap = @size.row_gap
+		use = { template = party_bar party = "national_socialist" }
+		use = { template = party_bar party = "fascistic" }
+		use = { template = party_bar party = "paternal_autocrat" }
+		use = { template = party_bar party = "social_conservative" }
+		use = { template = party_bar party = "market_liberal" }
+		use = { template = party_bar party = "social_liberal" }
+		use = { template = party_bar party = "social_democrat" }
+		use = { template = party_bar party = "left_wing_radical" }
+		use = { template = party_bar party = "leninist" }
+		use = { template = party_bar party = "stalinist" }
+	}
+}
+
+window = {
+	name = "strat_warfare"
+	sample_width = 396
+	omit = { label }
+	column = { width = fill
+		row = {
+			block = tiles  width = fill  gap = 8
+			use = { template = warfare_tile sign = "convoys_icon" figure = "convoys_val" title = "OPENHOI_POL_CONVOYS" }
+			use = { template = warfare_tile sign = "allies_icon" figure = "allies_val" title = "OPENHOI_POL_ALLIES" }
+			use = { template = warfare_tile sign = "bombs_icon" figure = "bombs_val" title = "OPENHOI_POL_BOMBING" }
+		}
+	}
+}
+
+# ---- the rows --------------------------------------------------------------------------------------------------------
+
+# A post of the cabinet: who holds it, his personality, every effect; the whole card replaces him. What he builds is its tooltip.
+template = {
+	name = "minister_portrait"
+	row = { height = fill  hit = none
+		stack = { style = stripe_ground  width = 4  height = fill  hit = none
+			icon = { name = "legend_color" style = party_colour width = fill height = fill over = yes
+				layers = { body = { colour = "[element:legend_color.colour|lift:unseen:0.16]" } } }
+		}
+		rule = { style = party_shine width = 36 height = fill hit = none margin = { 0 -36 0 0 }
+			layers = { body = { gradient = { from = "[element:legend_color.colour|lift:unseen:0.16]" to = @colour.clear angle = 90 } } } }
+		column = { width = "@size.photo_col + 4"  height = fill  pad = { 8 0 7 8 }  gap = 4
+			stack = { style = photo_well  width = fill  height = fill  most_height = 96  pad = 2  hit = none
+				icon = { name = "photo" draw = own fit = contain width = fill height = fill hit = none } }
+			label = { text = "[element:replace_minister.plain]" style = key_portrait states_of = "replace_minister" width = fill height = 22 hit = none }
+		}
+	}
+}
+
+# Who he is: his post, his name, his personality.
+template = {
+	name = "minister_words"
+	column = { width = fill  gap = 3  hit = none
+		text = { name = "title" draw = face as = @text.post spacing = 0.3 colour = @colour.lit width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none }
+		text = { name = "name" draw = face as = @text.minister width = fill fit = shrink least = 14 lines = 1 codes = strip hit = none
+			when = { not = { shows = "legend_color" } colour = @colour.off } }
+		text = { name = "personality" draw = face as = @text.trait leading = 18 width = fill fit = wrap lines = 2 codes = strip hit = none }
+	}
+}
+
+window = {
+	name = "minister_entry"
+	sample_width = 600
+	# As high as five effects need.
+	height = "@size.card_minister + 4"
+	when = { density = compact not = { density = small } height = 180 }
+	when = { density = small height = 128 }
+	stack = {
+		width = fill  height = fill
+		button = { name = "replace_minister" style = minister_card tooltip = "[fact.minister_note]" width = fill height = fill }
+		row = { block = card  width = fill  height = fill  hit = none
+			use = { template = minister_portrait }
+			column = { width = fill  height = fill  grow = 42  pad = { 10 4 8 12 }  gap = 3
+				use = { template = minister_words } }
+			column = { width = fill  height = fill  grow = 58  pad = { 11 8 4 10 }  gap = 3
+				label = { text = "OPENHOI_POL_EFFECTS" as = @text.kicker hit = none }
+				text = { name = "ability" draw = face as = @text.effect width = fill height = fill valign = top lines = @number.minister_effects codes = theme hit = none }
+			}
+		}
+	}
+}
+
+# A minister who may take the post: the whole row chooses him. The one who has it stands chosen, with nothing to press.
+window = {
+	name = "minister_select_entry"
+	sample_width = 610
+	height = 128
+	omit = { bg_replace_minister }
+	stack = {
+		width = fill  height = fill
+		button = { name = "replace_minister" style = minister_card tooltip = "[fact.minister_note]" width = fill height = fill
+			when = { fact = { in_office = yes } style = minister_card_held } }
+		row = { width = fill  height = fill  hit = none
+			stack = { style = stripe_ground  width = 4  height = fill  hit = none
+				icon = { name = "legend_color" style = party_colour width = fill height = fill over = yes
+					layers = { body = { colour = "[element:legend_color.colour|lift:unseen:0.16]" } } }
+			}
+			column = { width = 84  height = fill  pad = { 8 0 8 8 }
+				stack = { style = photo_well  width = fill  height = fill  pad = 2  hit = none
+					icon = { name = "photo" draw = own fit = contain width = fill height = fill hit = none } }
+			}
+			column = { width = fill  height = fill  pad = { 9 12 6 12 }  gap = 3
+				row = { width = fill  gap = 14
+					column = { width = fill  gap = 2
+						text = { name = "name" draw = face as = @text.minister width = fill fit = shrink least = 14 lines = 1 codes = strip hit = none }
+						text = { name = "personality" draw = face as = @text.trait width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none }
+					}
+					label = { text = "[element:replace_minister.plain]" style = key_choice states_of = "replace_minister" width = 120 height = 32 hit = none
+						when = { fact = { in_office = yes } style = in_force text = "OPENHOI_POL_IN_OFFICE" } }
+				}
+				text = { name = "ability" draw = face as = @text.effect_small width = fill height = fill valign = top text_columns = 2 lines = 3 codes = theme hit = none }
+			}
+		}
+	}
+}
+
+window = {
+	name = "current_law_entry"
+	sample_width = 360
+	height = "@size.row_law - 4"
+	stack = {
+		width = fill  height = fill
+		button = { name = "select_button" style = law_key width = fill height = fill }
+		column = { width = fill  height = fill  pad = { 0 26 0 "@size.row_pad + 2" }  gap = 1  justify = centre  hit = none
+			text = { name = "category" draw = face style = row_kicker states_of = "select_button" width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none }
+			text = { name = "which" draw = face style = row_words states_of = "select_button" width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none }
+		}
+	}
+}
+
+# A law or a policy that may be chosen: its name, its key, every effect. The one in force says so where the others have their key.
+template = {
+	name = "law_choice"
+	params = { word off }
+	column = {
+		style = choice_card  states_of = "select_button"  width = fill  height = fill  pad = { 12 14 8 18 }  gap = 4
+		row = { width = fill  height = 36  gap = 14  align = centre
+			text = { name = "name" draw = face as = @text.law width = fill fit = shrink least = 13 lines = 1 codes = strip hit = none }
+			stack = { width = 128  height = 34
+				button = { name = "select_button" style = key_choice text = "$word$" off_tooltip = "$off$" width = fill height = fill when = { shows = "current_indicator" shown = no } }
+				icon = { name = "current_indicator" style = in_force draw = face width = fill height = fill hit = none }
+				label = { text = "OPENHOI_POL_IN_FORCE" style = in_force width = fill height = fill hit = none when = { not = { shows = "current_indicator" } shown = no } }
+			}
+		}
+		text = { name = "effect" draw = face as = @text.effect_small width = fill height = fill valign = top text_columns = 2 lines = 4 codes = theme hit = none }
+	}
+}
+
+window = {
+	name = "possible_law_entry"
+	sample_width = 610
+	height = 142
+	omit = { possible_indicator }
+	use = { template = law_choice word = "OPENHOI_POL_ENACT" off = "" }
+}
+
+window = {
+	name = "possible_policy_entry"
+	sample_width = 610
+	height = 142
+	omit = { possible_indicator }
+	use = { template = law_choice word = "OPENHOI_POL_APPLY" off = "OPENHOI_POL_NOT_POSSIBLE" }
+}
+
+# An occupied country, its flag and its policy; the policy is a key.
+window = {
+	name = "current_policy_entry"
+	sample_width = 590
+	height = "@size.row_policy - 4"
+	row = {
+		style = row_card  states_of = "select_button"  width = fill  height = fill  pad = { 0 @size.row_pad }  gap = 12  align = centre
+		stack = { style = flag_mount  width = 48  height = 32
+			picture = { flag_of = "country_icon" width = fill height = fill }
+			button = { name = "country_icon" style = over_flag width = fill height = fill over = yes }
+		}
+		text = { name = "country" draw = face style = row_name states_of = "select_button" colour = @colour.white width = fill }
+		stack = { width = fill  most_width = 300  height = 30
+			button = { name = "select_button" style = policy_key width = fill height = fill }
+			text = { name = "which" draw = face as = @text.label width = fill height = fill margin = { 0 26 0 10 } fit = shrink least = 12 lines = 1 codes = strip hit = none }
+		}
+	}
+}
+
+# A party's line of the table: its name, how many stand behind it and how strong it is built up, a bar for each.
+template = {
+	name = "party_name"
+	stack = { width = fill  valign = centre
+		icon = { name = "legend_color" style = party_colour width = 4 height = fill
+			layers = { body = { colour = "[element:legend_color.colour|lift:unseen:0.16]" } } }
+		# A long name goes on a second line, in the same letters, and its line of the table is as much higher (party_bar lays it out alike).
+		text = { name = "title" draw = face as = @text.nation leading = 18 width = fill margin = { 0 0 0 12 } fit = wrap codes = strip hit = none
+			when = { fact = { party_pointed = yes } colour = @colour.white } }
+	}
+}
+
+window = {
+	name = "political_legend_item"
+	sample_width = 396
+	stack = { style = party_line  width = fill  least_height = "@size.row_party + 4"  valign = centre
+	grid = {
+		columns = parties  width = fill  align = centre  pad = { 4 @size.row_pad }  gap = 8
+		row = { col = party  width = fill  align = centre
+			use = { template = party_name } }
+		row = { block = popularity  col = popularity  width = fill  gap = 6  align = centre
+			meter = { value = "[fact.party_share|range:0:100]" colours = { "[element:legend_color.colour|lift:unseen:0.16]" @colour.shade_lip } width = fill height = 8 }
+			label = { text = "[fact.party_share]%" as = @text.small_figure width = 38 align = right lines = 1 hit = none }
+		}
+		row = { block = organisation  col = organisation  width = fill  gap = 6  align = centre
+			meter = { value = "[fact.party_organisation|range:0:100]" colours = { "[element:legend_color.colour|lift:unseen:0.16|mix:rest:0.3]" @colour.shade_lip } width = fill height = 8 }
+			label = { text = "[fact.party_organisation]%" as = @text.small_figure width = 38 align = right lines = 1 hit = none }
+		}
+	}
+	}
+}
+
+# A country to make a puppet of, or to liberate: the whole row a key.
+template = {
+	name = "country_row"
+	params = { button }
+	stack = {
+		width = fill  height = fill
+		button = { name = "$button$" style = law_key width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 40 0 13 }  gap = 14  align = centre  hit = none
+			stack = { style = flag_mount  width = 63  height = 42  hit = none
+				picture = { flag_of = "$button$" width = fill height = fill } }
+			column = { width = fill  gap = 3  hit = none
+				text = { name = "name" draw = face as = @text.law width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none }
+				block = { name = under }
+			}
+		}
+	}
+}
+
+window = {
+	name = "puppet_entry"
+	sample_width = 610
+	height = 62
+	omit = { create_puppet_entry }
+	use = { template = country_row button = "vassal_selection_button"
+		under = { text = { name = "provinces" draw = face as = @text.effect_small width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none } } }
+}
+
+window = {
+	name = "liberate_entry"
+	sample_width = 610
+	height = 62
+	omit = { create_puppet_entry }
+	use = { template = country_row button = "selection_button"
+		under = { label = { text = "[fact.returns]" as = @text.effect_small width = fill fit = shrink least = 12 lines = 1 hit = none } } }
+}
+
+# ---- the choices -----------------------------------------------------------------------------------------------------
+
+window = {
+	name = "minister_select_win"
+	sample_width = 1530
+	veil = { covers = view dark = @number.veil press = "cancel" }
+	enter = { together = { fade = { as = @motion.come_sheet } rise = { from = 36 as = @motion.come_sheet } } }
+	leave = { together = { fade = { as = @motion.go_panel } rise = { to = 36 as = @motion.go_panel } } }
+	tooltips = aside
+	omit = { bg_selectnewminister }
+	use = { template = choice title = "minister_position" list = "minister_list_select_new" cancel = "cancel" }
+}
+
+window = {
+	name = "law_selection_window"
+	sample_width = 1530
+	veil = { covers = view dark = @number.veil press = "cancel" }
+	enter = { together = { fade = { as = @motion.come_sheet } rise = { from = 36 as = @motion.come_sheet } } }
+	leave = { together = { fade = { as = @motion.go_panel } rise = { to = 36 as = @motion.go_panel } } }
+	tooltips = aside
+	omit = { bg }
+	use = { template = choice title = "category" list = "law_list" cancel = "cancel" }
+}
+
+window = {
+	name = "policy_selection_window"
+	sample_width = 1530
+	veil = { covers = view dark = @number.veil press = "cancel" }
+	enter = { together = { fade = { as = @motion.come_sheet } rise = { from = 36 as = @motion.come_sheet } } }
+	leave = { together = { fade = { as = @motion.go_panel } rise = { to = 36 as = @motion.go_panel } } }
+	tooltips = aside
+	omit = { bg }
+	use = { template = choice above = { label = { text = "OPENHOI_POL_K_POLICY" as = @text.kicker } } title = "category" list = "policy_list" cancel = "cancel" }
+}
+
+window = {
+	name = "puppet_select"
+	sample_width = 1530
+	veil = { covers = view dark = @number.veil press = "back_button" }
+	enter = { together = { fade = { as = @motion.come_sheet } rise = { from = 36 as = @motion.come_sheet } } }
+	leave = { together = { fade = { as = @motion.go_panel } rise = { to = 36 as = @motion.go_panel } } }
+	tooltips = aside
+	omit = { bg_puppet }
+	use = { template = choice title = "label_puppet" list = "select_list" cancel = "back_button"
+		note = { text = { name = "description" draw = face as = @text.prose width = fill lines = 2 codes = strip } } }
+}
+
+window = {
+	name = "liberate_select"
+	sample_width = 1530
+	veil = { covers = view dark = @number.veil press = "back_button" }
+	enter = { together = { fade = { as = @motion.come_sheet } rise = { from = 36 as = @motion.come_sheet } } }
+	leave = { together = { fade = { as = @motion.go_panel } rise = { to = 36 as = @motion.go_panel } } }
+	tooltips = aside
+	omit = { bg_liberate }
+	use = { template = choice title = "label_liberate" list = "select_list" cancel = "back_button"
+		note = { text = { name = "description" draw = face as = @text.prose width = fill lines = 2 codes = strip } } }
+}
+
+# ---- compact: a layout of its own ----------------------------------------------------------------------------------------
+
+# The cabinet two by two, a minister's effects under his name; where the screen is too narrow for that, one under another.
+patch = {
+	window = "country_politics"
+	when = { density = compact not = { density = small } }
+	replace = { block = cabinet
+		row = { width = fill  gap = 8
+			use = { template = cabinet_list list = "minister_list1" }
+			use = { template = cabinet_list list = "minister_list2" }
+		}
+	}
+}
+
+patch = {
+	window = "minister_entry"
+	when = { density = compact not = { density = small } }
+	replace = { block = card
+		row = { width = fill  height = fill  hit = none
+			use = { template = minister_portrait }
+			column = { width = fill  height = fill  pad = { 8 8 6 12 }  gap = 2
+				use = { template = minister_words }
+				spacer = { height = 2 }
+				text = { name = "ability" draw = face as = @text.effect width = fill height = fill valign = top lines = @number.minister_effects codes = theme hit = none }
+			}
+		}
+	}
+}
+
+# The parties without bars: the room is their names'.
+patch = {
+	window = "country_politics"
+	when = { density = compact }
+	replace = { block = party_heads
+		column = { width = fill
+			use = { template = party_heads popularity = "OPENHOI_POL_POP_S" organisation = "OPENHOI_POL_ORG_S" side = right }
+		}
+	}
+}
+
+patch = {
+	window = "political_legend_item"
+	when = { density = compact }
+	replace = { block = popularity
+		label = { col = popularity text = "[fact.party_share]%" as = @text.small_figure width = fill align = right lines = 1 hit = none } }
+}
+patch = {
+	window = "political_legend_item"
+	when = { density = compact }
+	replace = { block = organisation
+		label = { col = organisation text = "[fact.party_organisation]%" as = @text.small_figure width = fill align = right lines = 1 hit = none } }
+}
+
+patch = {
+	window = "strat_warfare"
+	when = { density = compact }
+	replace = { block = tiles
+		row = { width = fill  gap = 6
+			use = { template = warfare_tile sign = "convoys_icon" figure = "convoys_val" title = "OPENHOI_POL_CONVOYS_S" }
+			use = { template = warfare_tile sign = "allies_icon" figure = "allies_val" title = "OPENHOI_POL_ALLIES_S" }
+			use = { template = warfare_tile sign = "bombs_icon" figure = "bombs_val" title = "OPENHOI_POL_BOMBING" }
+		}
+	}
+}

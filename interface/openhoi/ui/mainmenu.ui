@@ -1,0 +1,228 @@
+# The main menu (interface/temp_frontend.gui's mainmenu_panel, and the two sections of interface/openhoi/mainmenu.gui): over the
+# burning city - a scene of layers, frontend.txt's - the searchlights and the guns that stay on its picture, snow about Christmas, and
+# along the foot of the screen a bar of iron lying back from the player, its six sections let into it: Continue, the four entries,
+# Credits. The section pointed at, or chosen with the arrows, stands up off the bar. It comes on with the scene's first strike,
+# goes under the lightning as Continue is pressed, and slides down out of the screen, solid, while the rest of the menu fades into the
+# lobby - and up again as that is left. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+requires = { animation_back animation_stay group_sway raise season sound_leave }
+
+material = { name = "bi_menu_iron" shader = "interface/openhoi/ui/shaders/menu_iron.shade" params = { line = @colour.accent fire = @colour.fire } fallback = @colour.panel }
+material = { name = "bi_menu_inset" shader = "interface/openhoi/ui/shaders/menu_inset.shade" params = { red = @colour.accent lamp = @colour.lamp run_out = @colour.lamp_line } fallback = "alpha(@colour.menu_inset, 0.949)" }
+material = { name = "bi_menu_bolts" shader = "interface/openhoi/ui/shaders/menu_bolts.shade" fallback = @colour.clear }
+material = { name = "bi_menu_haze" shader = "interface/openhoi/ui/shaders/menu_haze.shade" params = { fire = @colour.fire } fallback = @colour.clear }
+material = { name = "bi_menu_sign" shader = "interface/openhoi/ui/shaders/menu_sign.shade" params = { rest = @colour.menu_sign red = @colour.lit gear = @colour.gear_lit dark = @colour.menu_edge } fallback = @colour.clear }
+material = { name = "bi_snow" shader = "interface/openhoi/ui/shaders/snow.shade" fallback = @colour.clear }
+material = {
+	name = "bi_searchlights"
+	shader = "interface/openhoi/ui/shaders/searchlights.shade"
+	params = { light = @colour.searchlight photo = "gfx/openhoi/frontend/backdrop.jpg" letters = "gfx/openhoi/frontend/logo.png" }
+	fallback = @colour.clear
+}
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+# The guns of the city's picture, for a theme with another picture to have otherwise, or with `rate = 0` not at all.
+effect = { name = menu_flashes kind = horizon_flashes rate = 0.625 reach = 120 opens = yes behind = "gfx/openhoi/frontend/logo.png" }
+effect = { name = menu_tracers kind = tracers rate = 0.5 opens = yes behind = "gfx/openhoi/frontend/logo.png" }
+effect = { name = menu_flak kind = flak rate = 0.32 opens = yes behind = "gfx/openhoi/frontend/logo.png" }
+
+style = { name = "menu_searchlights" layers = { light = { kind = fill material = bi_searchlights photo_high = "[fact.scene_high]" colour = @colour.gleam } } }
+style = { name = "menu_snow" layers = { snow = { kind = fill material = bi_snow colour = @colour.gleam } } }
+style = { name = "menu_embers" layers = { embers = { kind = fill material = bi_embers many = 60 colour = @colour.gleam } } }
+style = { name = "menu_haze" layers = { haze = { kind = fill material = bi_menu_haze colour = @colour.gleam } } }
+style = { name = "menu_iron" layers = { body = { kind = fill material = bi_menu_iron colour = @colour.menu_iron } } }
+style = { name = "menu_bolts" layers = { bolts = { kind = fill material = bi_menu_bolts colour = @colour.gleam } } }
+
+# A section's plate: lying in the bar, and stood up off it by the pointer or the keyboard, its shadow and a red glow on the bar round it.
+style = {
+	name = "menu_plate"
+	shape = { cut = { upper_left = 16 upper_right = 16 } }
+	layers = {
+		under = { kind = shadow blur = 40 spread = 4 colour = @colour.clear }
+		glow  = { kind = shadow blur = 60 colour = "alpha(@colour.lit, 0)" }
+	}
+	hover = { raise = 1 under = { colour = @colour.shade_lifted } glow = { colour = "alpha(@colour.lit, 0.22)" } }
+	focus = { raise = 1 under = { colour = @colour.shade_lifted } glow = { colour = "alpha(@colour.lit, 0.22)" } }
+	sound = { hover = @sound.lift leave = "sound/openhoi/menu_settle.wav" volume = 0.36 }
+	transition = { approach = 11 }
+}
+style = {
+	name = "menu_inset"
+	shape = { cut = { upper_left = 12 lower_right = 12 } }
+	layers = { body = { kind = fill material = bi_menu_inset colour = @colour.menu_inset } }
+	hover = { opacity = 1 }
+	focus = { opacity = 1 }
+	transition = { approach = 11 }
+}
+style = { name = "menu_press" layers = { body = { kind = fill colour = @colour.clear } } sound = { press = "click" } }
+style = {
+	name = "menu_name"
+	text = { as = @text.title size = @number.menu_name spacing = 0 colour = @colour.rest align = centre valign = centre fit = shrink least = 15 lines = 1 }
+	hover = { text = { colour = @colour.white } }
+	focus = { text = { colour = @colour.white } }
+	transition = { approach = 11 }
+}
+style = {
+	name = "menu_sign"
+	layers = { sign = { kind = fill material = bi_menu_sign which = 0 colour = @colour.gleam } }
+	hover = { opacity = 1 }
+	focus = { opacity = 1 }
+	transition = { approach = 11 }
+}
+style = { name = "menu_sign_stack" parent = "menu_sign" layers = { sign = { material = bi_menu_sign which = 1 } } }
+style = { name = "menu_sign_gear" parent = "menu_sign" layers = { sign = { material = bi_menu_sign which = 2 } } }
+style = { name = "menu_sign_flag" parent = "menu_sign" layers = { sign = { material = bi_menu_sign which = 3 } } }
+
+# The bar in the dark while something is open over the menu.
+style = {
+	name = "menu_dim"
+	layers = { dark = { kind = fill colour = @colour.clear } }
+	when = { fact = { dimmed = yes } dark = { colour = @colour.shade } }
+	transition = { time = 0.4 ease = out_cubic }
+}
+style = { name = "menu_credits_ground" layers = { dark = { kind = none } } }
+style = { name = "menu_corner" layers = { body = { kind = fill colour = @colour.menu_corner } } }
+
+# ---- what they share -------------------------------------------------------------------------------------------------
+
+# How far everything goes into the dark as Continue is pressed: with the scene behind it.
+animation = { name = menu_away kind = fade from = 1 to = 0 time = 1.4 ease = in_quad stay = yes }
+
+# The way to the lobby and back: what lies on the scene fades with it, as long as frontend.txt's lobby has the menu fade.
+animation = { name = menu_fades on = away back = yes kind = fade from = 1 to = 0 time = 0.62 ease = in_out_sine }
+
+# A section: its plate as deep as the bar, the part let into it, what it says and what is pressed.
+template = {
+	name = "menu_section"
+	params = { plate wide }
+	stack = { name = "$plate$"  style = menu_plate  width = $wide$  height = fill
+		rule = { style = menu_inset states_of = "$plate$" width = fill height = fill margin = { "@size.menu_bar * 0.16" 0 "@size.menu_bar * 0.04" 0 } hit = none }
+		block = { name = says }
+	}
+}
+
+template = {
+	name = "menu_key"
+	params = { key sign }
+	use = { template = menu_section plate = "$key$_plate" wide = "min(@size.menu_key, (screen.right - 2 * (@size.menu_side + 20) - 5 * @size.menu_gap) / 4)" says = {
+		button = { name = "$key$_button" style = menu_press text = "" width = fill height = fill }
+		column = { width = fill  height = fill  pad = { "@size.menu_bar * 0.27" 14 "@size.menu_bar * 0.08" 14 }  align = centre  justify = centre  gap = "@size.menu_bar * 0.06"  hit = none
+			rule = { style = $sign$ states_of = "$key$_plate" width = 130 height = "@size.menu_bar * 0.225" hit = none }
+			label = { text = "[element:$key$_button.plain]" style = menu_name states_of = "$key$_plate" width = fill hit = none }
+		}
+	} }
+}
+
+template = { name = "menu_gap" rule = { style = menu_bolts width = @size.menu_gap height = fill hit = none } }
+
+# ---- the menu --------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "mainmenu_panel"
+	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
+	facts = { entered = no dimmed = no leaving = no away = no continuable = no credits = no scene_high = 1 }
+	omit = { bi_menu_bar nudge_button tutorial_button credits_button gg_micro_button homepage_button forum_button facebook_button twitter_button toggle_quick_normal }
+	free = { width = fill  height = fill
+		# what stays on the city's picture as the scene creeps in: its searchlights, the guns
+		group = { effect = with_scene  when = { fact = { entered = yes } }
+			left = "window:openhoi_menu_scene.left" top = "window:openhoi_menu_scene.top" right = "screen.right - window:openhoi_menu_scene.right" bottom = "screen.bottom - window:openhoi_menu_scene.bottom"
+			animate = { on = leaving use = menu_away } animate = { use = menu_fades }
+			free = { width = fill  height = fill
+				rule = { style = menu_searchlights left = 0 right = 0 top = 0 bottom = 0 hit = none }
+				# the guns behind the name, which is as high as the screen on any width, in the middle of the photograph
+				free = { over = yes  width = "screen.bottom * 16 / 9"  height = "screen.bottom"
+					left = "(window:openhoi_menu_scene.right - window:openhoi_menu_scene.left - screen.bottom * 16 / 9) / 2"
+					top = "(window:openhoi_menu_scene.bottom - window:openhoi_menu_scene.top - screen.bottom) / 2"
+					effect = { use = menu_flashes left = 4% right = 4% top = 94.5% height = 20 }
+					effect = { use = menu_tracers left = 6% right = 6% top = 50% bottom = 5.5% over = yes }
+					effect = { use = menu_flak left = 11% right = 11% top = 19% bottom = 48% over = yes }
+				}
+			}
+		}
+		rule = { style = menu_snow left = 0 right = 0 top = 0 bottom = 0 hit = none over = yes when = { season = { from = { 12 1 } to = { 1 6 } } fact = { entered = yes } }
+			animate = { on = leaving use = menu_away } animate = { use = menu_fades } }
+
+		# the red marks beside the two corner labels
+		rule = { style = menu_corner left = 11 top = 13 width = 3 height = 12 hit = none over = yes animate = { use = menu_fades } }
+		rule = { style = menu_corner right = 11 top = 13 width = 3 height = 12 hit = none over = yes animate = { use = menu_fades } }
+
+		rule = { style = menu_embers left = 0 right = 0 bottom = "@size.menu_bar * 0.72" height = 190 hit = none over = yes when = { fact = { entered = yes } }
+			animate = { on = shown delay = 0.31 kind = fade time = 0.6 ease = out_cubic } animate = { on = leaving use = menu_away } animate = { use = menu_fades } }
+
+		# under the credits while they roll, for a theme whose scene is bright; this one's is dark enough by itself
+		rule = { style = menu_credits_ground left = 0 right = 0 top = 0 bottom = 0 hit = none over = yes animate = { use = menu_fades } }
+
+		# the bar: lying back, up from the foot and into its lean as it comes
+		group = { effect = lean about = bottom angle = @number.menu_lean distance = 6000 dim = @number.menu_dim raise_by = 18 raise_turn = 0.55 raise_near = 0.07 raise_edge = @colour.menu_edge raise_lip = @colour.menu_lip
+			when = { fact = { entered = yes } }
+			left = -140 right = -140 bottom = 0 height = @size.menu_bar over = yes
+			animate = { on = shown delay = 0.31 together = { fade = { time = 0.35 ease = out_cubic } rise = { from = 160 time = 0.5 ease = out_cubic } lean = { from = 33 to = 0 time = 0.6 ease = out_back } } }
+			animate = { on = leaving delay = 0.18 stay = yes together = { fade = { from = 1 to = 0 delay = 0.22 time = 0.7 } rise = { from = 0 to = 300 time = 0.9 ease = in_quad } lean = { from = 0 to = 33 time = 0.9 ease = in_quad } } }
+			# to the lobby: down out of the screen with whatever stands up off it, a breath taken before; and back the same way
+			animate = { on = away back = yes together = { rise = { from = 0 to = "@size.menu_bar * 1.25" time = 0.45 ease = in_quad } lean = { from = 0 to = 33 time = 0.45 ease = in_back } } }
+			stack = { width = fill  height = fill
+				rule = { style = menu_iron width = fill height = fill hit = none }
+				row = { width = fill  height = fill  pad = { 0 160 }  walk = yes
+					stack = { width = @size.menu_side  height = fill
+						use = { template = menu_section plate = "continue_plate" wide = fill when = { fact = { continuable = yes } } says = { window = { name = "openhoi_menu_continue" width = fill height = fill } } } }
+					stack = { width = fill  least_width = @size.menu_gap  height = fill  align = centre  use = { template = menu_gap } }
+					use = { template = menu_key key = single_player sign = menu_sign }
+					use = { template = menu_gap }
+					use = { template = menu_key key = multi_player sign = menu_sign_stack }
+					use = { template = menu_gap }
+					use = { template = menu_key key = settings sign = menu_sign_gear }
+					use = { template = menu_gap }
+					use = { template = menu_key key = exit sign = menu_sign_flag }
+					stack = { width = fill  least_width = @size.menu_gap  height = fill  align = centre  use = { template = menu_gap } }
+					use = { template = menu_section plate = "credits_plate" wide = @size.menu_side says = { window = { name = "openhoi_menu_credits" width = fill height = fill } } }
+				}
+				rule = { style = menu_dim width = fill height = fill hit = none over = yes }
+			}
+		}
+		rule = { style = menu_haze left = 0 right = 0 bottom = "@size.menu_bar * 0.69" height = 80 hit = none over = yes when = { fact = { entered = yes } }
+			animate = { on = shown delay = 0.31 kind = fade time = 0.6 ease = out_cubic } animate = { on = leaving use = menu_away } animate = { use = menu_fades } }
+
+		# Continue pressed: the lobby's strike and its thunder
+		use = { template = lightning_strike }
+	}
+}
+
+# Continue the last save: its country's flag, its name and the day it stands at. Its words as the section is pointed at are a style's, for a theme whose plate changes under them.
+style = { name = "continue_head" text = { as = @text.kicker } }
+style = { name = "continue_name" text = { as = @text.setting size = 25 colour = @colour.continue_words } }
+style = { name = "continue_day" text = { as = @text.small } }
+window = {
+	name = "openhoi_menu_continue"
+	sample_width = 236
+	stack = { width = fill  height = fill
+		button = { name = "continue_button" style = menu_press text = "" width = fill height = fill }
+		row = { width = fill  height = fill  pad = { "@size.menu_bar * 0.12" 10 0 14 }  gap = 10  align = centre  hit = none
+			# the flag drawn by the window and not by its icon, so that it goes dark with the rest
+			stack = { style = flag_mount  width = "@size.menu_side * 0.23"  height = "@size.menu_side * 0.155"
+				icon = { name = "continue_flag" draw = face width = fill height = fill hit = none }
+				picture = { flag_of = "continue_flag" width = fill height = fill hit = none }
+			}
+			column = { width = fill  gap = 2  hit = none
+				label = { text = "OPENHOI_CONTINUE_LAST" style = continue_head states_of = "continue_button" width = fill fit = wrap leading = 16 lines = 2 }
+				text = { name = "continue_country" sample = "United Kingdom" draw = face style = continue_name states_of = "continue_button" codes = strip width = fill fit = shrink least = 14 lines = 1 hit = none }
+				text = { name = "continue_date" sample = "8:00 1 January, 1936" draw = face style = continue_day states_of = "continue_button" codes = strip width = fill fit = shrink least = 12 lines = 1 hit = none }
+			}
+		}
+		use = { template = menu_side_dim }
+	}
+}
+
+# A side section in the dark with the rest of the bar: it is a window of its own, over what the bar draws.
+template = { name = "menu_side_dim" rule = { style = menu_side_dim width = fill height = fill hit = none over = yes } }
+style = { name = "menu_side_dim" parent = "menu_dim" shape = { cut = { upper_left = 16 upper_right = 16 } } }
+
+window = {
+	name = "openhoi_menu_credits"
+	sample_width = 236
+	stack = { width = fill  height = fill
+		button = { name = "credits_key" style = menu_press text = "" width = fill height = fill }
+		label = { text = "[element:credits_key.plain]" style = menu_name states_of = "credits_key" size = @number.menu_credits width = fill height = fill margin = { "@size.menu_bar * 0.12" 12 0 12 } hit = none }
+		use = { template = menu_side_dim }
+	}
+}

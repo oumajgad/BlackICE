@@ -1,0 +1,22 @@
+shade 1
+// Cold War's indicator lamp at the left of a line that can be chosen: a small amber window, dull while it is off; under the pointer it comes on, and its light lies on the
+// enamel about it. Drawn over the whole of the line, clear where the lamp's light does not reach.
+blend mix;
+
+param float at_x = 15.5;                     // its middle, from the line's left edge; how wide and high it is, in units
+param float wide = 9.0;
+param float high = 22.0;
+param float rest = 0.0 : 0..1;             // how bright it is while nothing points at it
+param color off = #6A4318FF;
+param color on  = #FFB553FF;
+
+vec4 surface() {
+	float lit = clamp(max(max(hover, chosen), rest), 0.0, 1.0) * (1.0 - disabled);
+	vec2 out_of = max(abs(at - vec2(at_x, size.y * 0.5)) - vec2(wide, high) * 0.5, vec2(0.0));
+	float far = length(out_of);
+	float window = 1.0 - smoothstep(0.0, max(pixel, 0.75), far);
+	vec2 in_it = (at - vec2(at_x, size.y * 0.5)) / vec2(wide, high);
+	vec3 glass = mix(off.rgb * (1.0 - 0.6 * dot(in_it, in_it)), on.rgb * (1.18 - 0.9 * dot(in_it, in_it)), lit);
+	float glow = lit * mix(0.55, 0.34, step(0.01, rest)) * exp(-far / mix(9.0, 5.0, step(0.01, rest)));
+	return vec4(mix(on.rgb, glass, window), max(window, glow));
+}

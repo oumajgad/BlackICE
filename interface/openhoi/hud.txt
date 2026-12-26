@@ -1,0 +1,23 @@
+# How the in-game interface writes its figures under OpenHOI3 (its docs/mechanics/topbar.md, section 15). The original
+# never opens this folder, and writes them its own way.
+
+# The top bar's manpower in men, short - 2.58M, 850K - not in the thousands the original writes (2580)
+short_manpower = yes
+
+# The map's tooltip over the minimap's corner as the original puts it, moved up past the map modes and the keys BlackICE
+# lays about the minimap, and past the right edge, which brings the box back flush with it (canvas units; it stands above
+# its point)
+map_tooltip_offset = { 600 -40 }
+
+# The interface leaning with the map's camera, as one plane through the screen's middle: how far it turns, in radians, about
+# the screen's horizontal line as the camera comes down (pitch) and as it moves up or down the map (pitch_sway), and about its
+# vertical line as it moves across (yaw_sway), how much nearer it comes as the camera does, a share of its size (push), and
+# how many units it is moved against the camera (sway) - each at the camera's full speed. The windows that lean say so
+# (tilt = with_hud, interface/openhoi/ui/). The player's options take a share of it all.
+plane = {
+	pitch = 0.085
+	pitch_sway = 0.045
+	yaw_sway = 0.06
+	push = 0.012
+	sway = 7
+}

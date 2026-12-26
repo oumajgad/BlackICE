@@ -1,0 +1,103 @@
+# What a right click on a map mode's button lists (interface/openhoi/mapmodes.gui) - the game's own mode, then what else the map may be
+# shaded by -, over the map modes' keys and as high as its rows; and the legend that stands under the tabs while one of those is up,
+# dragged by its head - the factions' own legend where the map is coloured by them. The colours of the steps are the map's own. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+requires = { list_gap }
+
+window = {
+	name = "openhoi_mapmode_list"
+	place = { left = "fact.button_right - 280" bottom = "node:menubar/mapmode_1.top - 16" width = 280 keep = { 62 8 8 8 } }
+	enter = { together = { fade = { time = 0.18 ease = out_cubic } rise = { from = 14 time = 0.18 ease = out_cubic } } }
+	leave = { fade = { time = 0.12 ease = in_cubic } }
+	omit = { background }
+	column = { style = panel  width = fill  pad = { 8 10 16 10 }  gap = 8
+		row = { style = window_head hit = none width = fill  height = 32  pad = { 0 0 0 4 }  gap = 9  align = centre
+			label = { text = "OPENHOI_MAPMODE_SHADE_BY" as = @text.section width = fill fit = shrink least = 13 lines = 1 }
+			button = { name = "close" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
+		}
+		scroll = { style = list_ground  width = fill  most_height = "min(@size.row_menu * 14, screen.bottom * 0.5)"  rail = { style = rail thumb = rail_thumb }
+			list = { name = "list" draw = own width = fill scroll = none gap = @size.row_gap border = 0 } }
+	}
+}
+window = {
+	name = "openhoi_mapmode_entry"
+	sample_width = 230
+	height = "@size.row_menu - 2"
+	button = { name = "pick" style = row_key width = fill height = fill }
+}
+
+# A step of the scale: its colour, the amount it starts at under it.
+template = {
+	name = "shade_step"
+	params = { n }
+	column = { width = fill  gap = 4
+		icon = { name = "swatch_$n$" draw = own fit = stretch width = fill height = 18 }
+		text = { name = "under_$n$" sample = "1250" draw = face as = @text.small_figure codes = strip align = centre width = fill fit = shrink least = 12 lines = 1 }
+	}
+}
+
+window = {
+	name = "openhoi_mapmode_legend"
+	place = { left = "(screen.right - @size.legend_w) / 2" top = "@size.under_tabs + 8" width = @size.legend_w keep = { 62 8 8 8 } }
+	grip = legend_head
+	remember = legend
+	enter = { together = { fade = { as = @motion.come } drop = { from = -16 as = @motion.come } } }
+	leave = { together = { fade = { time = 0.15 ease = in_cubic } drop = { to = -16 time = 0.15 ease = in_cubic } } }
+	omit = { background title_bar swatch_frame }
+	stack = { style = panel width = fill
+		column = { width = fill  pad = { 8 12 12 14 }  gap = 8  over = yes  hit = none
+			row = { style = window_head name = "legend_head"  width = fill  height = 32  gap = 9  align = centre
+				text = { name = "title" draw = face as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 hit = none }
+				button = { name = "palette" style = key_small tooltip = "OPENHOI_MAPMODE_PALETTE_TIP" width = 210 height = 28 }
+				button = { name = "display" style = key_small tooltip = "OPENHOI_MAPMODE_DISPLAY_TIP" width = 250 height = 28 }
+				button = { name = "close" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
+			}
+			row = { width = fill  gap = 2
+				use = { template = shade_step n = 1 }
+				use = { template = shade_step n = 2 }
+				use = { template = shade_step n = 3 }
+				use = { template = shade_step n = 4 }
+				use = { template = shade_step n = 5 }
+				use = { template = shade_step n = 6 }
+				use = { template = shade_step n = 7 }
+				use = { template = shade_step n = 8 }
+				use = { template = shade_step n = 9 }
+				use = { template = shade_step n = 10 }
+			}
+			label = { text = "OPENHOI_MAPMODE_NO_SUPPLY_YET" as = @text.small colour = @colour.warn width = fill hit = none when = { not = { fact = { shows = no_supply } } shown = no } }
+			label = { text = "OPENHOI_MAPMODE_NONE_HAS_ANY" as = @text.small colour = @colour.warn width = fill hit = none when = { not = { fact = { shows = none } } shown = no } }
+		}
+	}
+}
+
+# A faction: its colour on the map, its name under it. The engine puts away what no faction needs; the last is the land of none.
+template = {
+	name = "faction_step"
+	params = { n }
+	column = { width = fill  gap = 4  when = { not = { shows = "swatch_$n$" } shown = no }
+		icon = { name = "swatch_$n$" draw = own fit = stretch width = fill height = 18 }
+		text = { name = "under_$n$" sample = "Comintern" draw = face as = @text.small codes = strip align = centre width = fill fit = shrink least = 12 lines = 1 }
+	}
+}
+
+window = {
+	name = "openhoi_mapmode_faction_legend"
+	place = { left = "(screen.right - @size.faction_legend_w) / 2" top = "@size.under_tabs + 8" width = @size.faction_legend_w keep = { 62 8 8 8 } }
+	grip = legend_head
+	remember = legend_factions
+	enter = { together = { fade = { as = @motion.come } drop = { from = -16 as = @motion.come } } }
+	leave = { together = { fade = { time = 0.15 ease = in_cubic } drop = { to = -16 time = 0.15 ease = in_cubic } } }
+	omit = { background title_bar }
+	column = { style = panel  width = fill  pad = { 8 12 12 14 }  gap = 8
+		row = { style = window_head name = "legend_head"  width = fill  height = 32  gap = 9  align = centre
+			text = { name = "title" draw = face as = @text.section codes = strip tooltip = "OPENHOI_MAPMODE_FACTIONS_DESC" width = fill fit = shrink least = 13 lines = 1 }
+			button = { name = "close" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
+		}
+		row = { width = fill  gap = 2
+			use = { template = faction_step n = 1 }
+			use = { template = faction_step n = 2 }
+			use = { template = faction_step n = 3 }
+			use = { template = faction_step n = 4 }
+		}
+	}
+}

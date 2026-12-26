@@ -1,0 +1,258 @@
+# The battle window (interface/combat.gui's combat) at the screen's lower left, for a battle on land, at sea or in the air: its
+# name between Retreat and the close key, its course as one bar, the attacker's share from the left; the province's picture
+# between the two sides' flags, the modifiers under it; then a column for each side, the attacker's at the left and the
+# defender's at the right - his tactic or his word, his leader, his units. The screen hangs a side's window where left_pos and
+# right_pos stand, and says which side it is (the fact `side`) and which battle (the fact `battle`): one layout does for all,
+# the defender's turned about. Compact leaves the picture out and has the signs of what weighs on the battle between the flags. A battle
+# at sea or in the air, which the game has no picture of, has a photograph of its kind (gfx/openhoi/battle). Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+requires = { glide list_gap part_tooltip state text_words }
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+style = {
+	name = "side_bar"
+	shape = { cut = { lower_right = 5 } }
+	layers = { body = { kind = fill colour = @colour.attacker_plate } foot = { kind = line side = bottom width = 2 colour = @colour.attacker } }
+	when = { fact = { side = defender } body = { colour = @colour.defender_plate } foot = { colour = @colour.defender } }
+}
+style = { name = "side_mark" layers = { body = { kind = fill colour = @colour.attacker } } when = { fact = { side = defender } body = { colour = @colour.defender } } }
+
+style = { name = "battle_divide" layers = { body = { kind = fill colour = "alpha(@colour.lit, 0.55)" } } }
+style = {
+	name = "width_ring"
+	shape = { round = 31 }
+	layers = { ring = { kind = shadow spread = 1 colour = @colour.lit } body = { kind = fill colour = @colour.width_ring } }
+}
+
+style = {
+	name = "key_retreat"
+	parent = "key"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/retreat.png" fit = none tint = @colour.rest } }
+	hover = { sign = { tint = @colour.lit } }
+	disabled = { sign = { tint = @colour.off } }
+}
+
+# A unit's counter off the game's 64-pixel picture: the patch its sign fills.
+style = { name = "unit_counter" layers = { sign = { kind = picture source = own fit = contain crop = { 15 16 32 17 } } } }
+style = { name = "battle_photo" layers = { photo = { kind = picture fit = cover } } }
+style = { name = "own_picture" layers = { photo = { kind = picture source = own fit = contain } } }
+
+# ---- what the sides share --------------------------------------------------------------------------------------------
+
+template = {
+	name = "side_leader"
+	column = { width = fill
+		row = { width = fill  height = @size.bt_pictures  pad = { @size.bt_flag_top 6 0 6 }  align = start  when = { fact = { side = defender } reverse = yes justify = end }
+			column = { width = @size.bt_flag_w  gap = 5
+				icon = { name = "shield" as = flag draw = both style = flag_mount width = fill height = @size.bt_flag_h }
+				rule = { style = side_mark width = fill height = 3 }
+			}
+		}
+		row = { style = side_bar  width = fill  height = 30  pad = { 0 9 2 9 }  gap = 6  align = centre  when = { fact = { side = defender } reverse = yes justify = end }
+			block = { name = head }
+		}
+		row = { width = fill  height = @size.bt_leader  margin = { 8 0 0 0 }  pad = { 0 8 }  gap = 10  align = centre  when = { fact = { side = defender } reverse = yes justify = end }
+			stack = { style = photo_well  width = "@size.bt_leader * 0.8"  height = fill
+				icon = { name = "leader_photo" style = own_picture width = fill height = fill } }
+			block = { name = tactic }
+		}
+		stack = { width = fill  height = 26  pad = { 2 8 0 8 }
+			text = { name = "leader_name" draw = face as = @text.nation colour = @colour.white width = fill fit = shrink least = 13 lines = 1 when = { fact = { side = defender } align = right } }
+			label = { text = "OPENHOI_BT_NO_LEADER" as = @text.nation colour = @colour.dim width = fill lines = 1 hit = none
+				when = { not = { of = "leader_name" state = empty } shown = no } when = { fact = { side = defender } align = right } }
+		}
+	}
+}
+
+template = {
+	name = "side_units"
+	params = { label words list share }
+	column = { style = list_ground  width = fill  height = fill  grow = $share$  gap = 4  pad = { 4 0 0 0 }
+		row = { width = fill  height = 22  gap = 6  align = centre
+			rule = { style = side_mark width = 3 height = 16 }
+			text = { name = "$label$" text = "$words$" draw = face as = @text.small colour = @colour.white codes = strip width = fill fit = shrink least = 12 lines = 1 }
+		}
+		list = { name = "$list$" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
+	}
+}
+
+# A side's word where it has no tactic: the attacker, the defender.
+template = {
+	name = "side_word"
+	stack = { width = fill
+		label = { text = "OPENHOI_BT_ATTACKER" as = @text.nation colour = @colour.white width = fill fit = shrink least = 13 lines = 1 when = { fact = { side = defender } shown = no } }
+		label = { text = "OPENHOI_BT_DEFENDER" as = @text.nation colour = @colour.white align = right width = fill fit = shrink least = 13 lines = 1 when = { fact = { side = attacker } shown = no } }
+	}
+}
+
+template = {
+	name = "side_on_land"
+	column = { width = fill  height = fill
+		use = { template = side_leader
+			head = {
+				text = { name = "tactic_name" draw = face as = @text.nation colour = @colour.white codes = strip width = fill fit = shrink least = 13 lines = 1 when = { fact = { side = defender } align = right } }
+				icon = { name = "initiative_indicator" draw = own fit = contain width = 18 height = 18 tooltip = "OPENHOI_BT_INITIATIVE" }
+			}
+			tactic = { stack = { style = picture_frame  width = @size.bt_tactic  height = "@size.bt_leader - 14"
+				icon = { name = "tactic_picture" style = own_picture width = fill height = fill } } }
+		}
+		use = { template = side_units label = "committed_label" words = "[fact.front] [loc:OPENHOI_BT_UNITS_[fact.front_many]], [fact.front_width] [loc:OPENHOI_BT_OF_WIDTH]" list = "committed" share = 56 }
+		use = { template = side_units label = "reserves_label" words = "[fact.reserve] [loc:OPENHOI_BT_UNITS_[fact.reserve_many]] [loc:OPENHOI_BT_IN_RESERVE]" list = "reserves" share = 44 }
+	}
+}
+
+template = {
+	name = "side_at_sea"
+	column = { width = fill  height = fill
+		use = { template = side_leader
+			head = { stack = { width = fill
+				text = { name = "positioning" text = "[loc:OPENHOI_BT_POSITIONING] [element:positioning.plain]" draw = face as = @text.small colour = @colour.white codes = strip width = fill fit = shrink least = 12 lines = 1 when = { fact = { side = defender } align = right } when = { of = "positioning" state = empty shown = no } }
+				column = { width = fill  when = { not = { of = "positioning" state = empty } shown = no }  use = { template = side_word } }
+			} }
+		}
+		use = { template = side_units label = "ships_label" words = "[fact.count] [loc:OPENHOI_BT_SHIPS_[fact.many]]" list = "ships" share = 1 }
+	}
+}
+
+# Strength and organisation as two upright bars.
+template = {
+	name = "unit_bars"
+	row = { height = fill  gap = 3
+		icon = { name = "str_bar" as = meter axis = up width = 6 height = fill colours = { @colour.good @colour.shade_deep } }
+		icon = { name = "org_bar" as = meter axis = up width = 6 height = fill colours = { @colour.warn @colour.shade_deep } keeps_room = yes }
+	}
+}
+
+# How wide the ground is that is fought on, and which tactic counters which, on the line between the two sides.
+template = {
+	name = "battle_width"
+	params = { start }
+	stack = { width = 62  height = fill  align = centre  margin = { "$start$" 0 0 0 }
+		rule = { style = battle_divide width = 2 height = fill }
+		column = { width = 62  gap = 7  align = centre  margin = { "36 + (@size.bt_leader - 62) / 2" 0 0 0 }  when = { not = { fact = { battle = land } } shown = no }
+			column = { style = width_ring  width = 62  height = 62  align = centre  justify = centre  gap = 0
+				text = { name = "combat_width" draw = face as = @text.figure size = 17 codes = strip width = 54 align = centre fit = shrink least = 13 lines = 1 }
+				label = { text = "OPENHOI_BT_WIDTH" as = @text.kicker spacing = 0 lines = 1 }
+			}
+			icon = { name = "combat_attack_indicator" draw = own fit = contain width = 40 height = 22 }
+		}
+	}
+}
+
+# ---- the window ------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "combat"
+	tilt = with_hud
+	place = { left = "screen.left - 120" top = "max(@size.under_tabs, screen.bottom - @size.bt_h)" bottom = "screen.bottom + 140" width = "@size.bt_w + 120" }
+	enter = { together = { fade = { as = @motion.come_panel } rise = { from = 90 as = @motion.come_panel } } }
+	leave = { together = { fade = { as = @motion.go_card } drop = { to = 90 as = @motion.go_card } } }
+	omit = { combat_bg combat_naval_bg combat_air_bg combat_terrain_frame combat_width_icon }
+	column = { style = side_plate  width = fill  height = fill  pad = { 0 0 150 120 }
+		row = { style = window_head hit = none width = fill  height = 48  pad = { 0 30 0 12 }  gap = 10  align = centre
+			button = { name = "retreat_button" style = key_retreat width = 46 height = 32 }
+			text = { name = "label_battlename" draw = face as = @text.head size = 24 width = fill align = centre fit = shrink least = 14 lines = 1 }
+			button = { name = "closebutton" style = key_close width = @size.close height = @size.close }
+		}
+		icon = { name = "combat_progress" as = meter tip = @colour.white width = fill height = 9 margin = { 0 14 } colours = { @colour.combat_theirs @colour.combat_ours } }
+		stack = { width = fill  height = fill
+			# What stands between the columns and over them.
+			column = { block = middle  width = fill  height = fill  align = centre  margin = { 7 0 0 0 }
+				stack = { style = picture_frame  width = @size.bt_photo_w  height = @size.bt_photo_h
+					rule = { style = battle_photo layers = { photo = { file = "gfx/openhoi/battle/sea.png" } } width = fill height = fill tooltip = "OPENHOI_BT_NAVAL" when = { not = { fact = { battle = sea } } shown = no } }
+					rule = { style = battle_photo layers = { photo = { file = "gfx/openhoi/battle/air.png" } } width = fill height = fill tooltip = "OPENHOI_BT_AIR" when = { not = { fact = { battle = air } } shown = no } }
+					icon = { name = "combat_terrain" style = province_photo width = fill height = fill over = yes }
+				}
+				box = { name = "combat_modifiers" from = centre width = fill height = 32 margin = { 8 0 0 0 } }
+				use = { template = battle_width start = "@size.bt_pictures - @size.bt_photo_h - 42" }
+			}
+			row = { width = fill  height = fill  pad = { 5 8 0 8 }  over = yes
+				place = { name = "left_pos" as = stack width = @size.bt_col height = fill item = { width = fill height = fill } }
+				spacer = { }
+				place = { name = "right_pos" as = stack width = @size.bt_col height = fill item = { width = fill height = fill } }
+			}
+		}
+	}
+}
+
+# Compact: the flags alone, the signs of what weighs on the battle between them.
+patch = {
+	window = "combat"
+	when = { density = compact }
+	replace = { block = middle
+		column = { width = fill  height = fill  align = centre
+			box = { name = "combat_modifiers" from = centre width = "@size.bt_w - @size.bt_flag_w * 2 - 48" height = 32 margin = { "(@size.bt_pictures - 40) / 2" 0 0 0 } }
+			use = { template = battle_width start = "@size.bt_pictures - (@size.bt_pictures - 40) / 2 - 34" }
+		}
+	}
+}
+
+window = { name = "combat_side_l" sample_width = 206 use = { template = side_on_land } }
+window = { name = "combat_side_r" sample_width = 206 use = { template = side_on_land } }
+window = { name = "naval_l_combat_side" sample_width = 206 use = { template = side_at_sea } }
+window = { name = "naval_r_combat_side" sample_width = 206 use = { template = side_at_sea } }
+window = {
+	name = "air_combat_side"
+	sample_width = 206
+	column = { width = fill  height = fill
+		use = { template = side_leader head = { use = { template = side_word } } }
+		use = { template = side_units label = "planes_label" words = "[fact.count] [loc:OPENHOI_BT_WINGS_[fact.many]]" list = "planes" share = 1 }
+	}
+}
+
+# ---- the rows --------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "division_option"
+	sample_width = 196
+	height = @size.bt_row
+	omit = { combat_unit_bg }
+	row = { style = row_still  width = fill  height = fill  pad = { 3 5 3 6 }  gap = 5  align = centre
+		# Its counter, and under it how much of the ground's width it takes, so that the place has the line to itself.
+		column = { width = @size.bt_counter  gap = 3  align = centre
+			icon = { name = "counter_type" style = unit_counter width = fill height = 24 }
+			row = { gap = 3  align = centre  tooltip = "OPENHOI_BT_UNIT_WIDTH"
+				icon = { name = "unit_cw_strip" style = width_sign draw = face width = 14 height = 10 when = { density = compact shown = no } }
+				label = { text = "[fact.width]" as = @text.small_figure size = 13 leading = 14 colour = @colour.white lines = 1 hit = none }
+			}
+		}
+		column = { width = fill  gap = 0
+			text = { name = "name" draw = face as = @text.nation size = 15 leading = 17 colour = @colour.white width = fill fit = wrap lines = 2 }
+			text = { name = "location" draw = face as = @text.small colour = @colour.caption size = 14 leading = 16 width = fill fit = ellipsis lines = 1 }
+		}
+		use = { template = unit_bars }
+	}
+}
+
+template = {
+	name = "ship_row"
+	row = { style = row_still  width = fill  height = fill  pad = { 3 6 3 8 }  gap = 6  align = centre
+		column = { width = fill  gap = 1
+			text = { name = "name" draw = face as = @text.nation size = 15 colour = @colour.white width = fill fit = shrink least = 13 lines = 1 }
+			icon = { name = "ship_icon" draw = own fit = contain width = 96 height = 17 over = yes }
+		}
+		use = { template = unit_bars }
+	}
+}
+window = { name = "ship_l_option" sample_width = 196 height = 44 omit = { name_bg } use = { template = ship_row } }
+window = { name = "ship_r_option" sample_width = 196 height = 44 omit = { name_bg } use = { template = ship_row } }
+
+window = {
+	name = "wing_option"
+	sample_width = 196
+	height = 46
+	omit = { combat_air_unit_bg }
+	row = { style = row_still  width = fill  height = fill  pad = { 3 5 3 6 }  gap = 5  align = centre
+		stack = { width = @size.bt_counter  height = 26
+			icon = { name = "counter_type" style = unit_counter width = fill height = fill }
+			icon = { name = "produce" draw = own fit = contain width = fill height = fill over = yes }
+			icon = { name = "pool" draw = own fit = contain width = fill height = fill over = yes }
+		}
+		text = { name = "name" draw = face as = @text.nation size = 15 leading = 17 colour = @colour.white width = fill fit = wrap lines = 2 }
+		use = { template = unit_bars }
+	}
+}
+
+# What weighs on the battle, by the game's own sign of it.
+window = { name = "combat_modifier" width = 36 height = 32 when = { density = compact width = 29 } icon = { name = "combat_mod_icon" draw = own fit = contain width = "100% - 5" height = fill } }

@@ -8,14 +8,14 @@
 # OPENHOI_MODIFIER_EXPIRES and OPENHOI_MODIFIER_PERMANENT; the date is drawn orange within a month and red within a
 # week. See OpenHOI3's docs/mechanics/strategiceffects.md, section 7.
 #
-# In both views a row's values stand in a list of their own in modifier_effect's place, a value a row, with the
-# list's scrollbar where they do not all fit: openhoi_modifier_effects is put into each modifier_entry and
-# openhoi_modifier_effect_line is a row of its list, as high as a line of its font. See section 8.
+# A row's values are modifier_effect's own words, the row as high as they need (interface/openhoi/ui/desk.ui); the list
+# OpenHOI3 offers for them, openhoi_modifier_effects, is for a row that cannot grow (section 8).
 #
 # openhoi_modifier_search is put into modifier_window as the tabs are: a box to type in, right of the event tab. While
 # something is typed in search_text, either view keeps only the rows whose name or one of whose values holds it,
-# capitals and accents aside. search_hint, OPENHOI_MODIFIER_SEARCH_HINT, is shown while the box is empty. Without the
-# window there is no search. See section 9.
+# capitals and accents aside. search_hint, OPENHOI_MODIFIER_SEARCH_HINT, is shown while the box is empty. Its two keys,
+# only_active and only_inactive, list the effects in force alone or those that are not, and all again as the one that is
+# lit is pressed. Without the window there is no search. See section 9.
 guiTypes = {
 	windowType = {
 		name = "openhoi_modifier_tabs"
@@ -31,12 +31,12 @@ guiTypes = {
 		guiButtonType = {
 			name = "strategic_tab"
 			position = { x = 14 y = 8 }
-			quadTextureSprite = "GFX_bp_tab_current"
+			quadTextureSprite = "GFX_bi_bp_tab"
 		}
 		instantTextBoxType = {
 			name = "strategic_tab_title"
 			position = { x = 20 y = 17 }
-			font = "Arial12_bold"
+			font = "bi_btl_b"
 			borderSize = { x = 0 y = 0 }
 			text = "MODIFIERS_ACHIEVMENTS"
 			maxWidth = 115
@@ -46,12 +46,12 @@ guiTypes = {
 		guiButtonType = {
 			name = "event_tab"
 			position = { x = 146 y = 8 }
-			quadTextureSprite = "GFX_bp_tab_current"
+			quadTextureSprite = "GFX_bi_bp_tab"
 		}
 		instantTextBoxType = {
 			name = "event_tab_title"
 			position = { x = 152 y = 17 }
-			font = "Arial12_bold"
+			font = "bi_btl_b"
 			borderSize = { x = 0 y = 0 }
 			text = "OPENHOI_MODIFIERS_EVENT"
 			maxWidth = 115
@@ -82,7 +82,9 @@ guiTypes = {
 			maxHeight = 22
 			format = left
 		}
-		editBoxType = { name = "search_text" position = { x = 0 y = -1 } font = "Arial12_black" borderSize = { x = 4 y = 3 } size = { x = 248 y = 22 } text = "" orientation = "UPPER_LEFT" }
+		editBoxType = { name = "search_text" position = { x = 0 y = -1 } font = "bi_btl_b" borderSize = { x = 4 y = 3 } size = { x = 248 y = 22 } text = "" orientation = "UPPER_LEFT" }
+		guiButtonType = { name = "only_active" position = { x = 0 y = 24 } built_in = { style = button size = { x = 120 y = 22 } } buttonText = "OPENHOI_SE_IN_FORCE" buttonFont = "Arial12_bold" }
+		guiButtonType = { name = "only_inactive" position = { x = 124 y = 24 } built_in = { style = button size = { x = 120 y = 22 } } buttonText = "OPENHOI_SE_NOT_IN_FORCE" buttonFont = "Arial12_bold" }
 	}
 	windowType = {
 		name = "openhoi_modifier_expiry"
@@ -98,7 +100,7 @@ guiTypes = {
 		instantTextBoxType = {
 			name = "modifier_expires_label"
 			position = { x = 0 y = 0 }
-			font = "Arial12_black"
+			font = "bi_btl"
 			borderSize = { x = 0 y = 0 }
 			text = ""
 			maxWidth = 130
@@ -108,54 +110,11 @@ guiTypes = {
 		instantTextBoxType = {
 			name = "modifier_expires_date"
 			position = { x = 0 y = 15 }
-			font = "Arial12_bold_black"
+			font = "bi_btl_b"
 			borderSize = { x = 0 y = 0 }
 			text = ""
 			maxWidth = 130
 			maxHeight = 16
-			format = left
-		}
-	}
-	windowType = {
-		name = "openhoi_modifier_effects"
-		backGround = ""
-		position = { x = 206 y = 4 }
-		size = { x = 405 y = 94 }
-		moveable = 0
-		dontRender = ""
-		horizontalBorder = ""
-		verticalBorder = ""
-		fullScreen = no
-		Orientation = "UPPER_LEFT"
-		listboxType = {
-			name = "modifier_effect_list"
-			position = { x = 0 y = 0 }
-			backGround = ""
-			size = { x = 385 y = 94 }
-			orientation = "UPPER_LEFT"
-			spacing = 0
-			scrollbartype = "standardlistbox_slider"
-			borderSize = { x = 0 y = 0 }
-		}
-	}
-	windowType = {
-		name = "openhoi_modifier_effect_line"
-		backGround = ""
-		position = { x = 0 y = 0 }
-		size = { x = 385 y = 14 }
-		moveable = 0
-		dontRender = ""
-		horizontalBorder = ""
-		verticalBorder = ""
-		fullScreen = no
-		instantTextBoxType = {
-			name = "modifier_effect_line"
-			position = { x = 0 y = 0 }
-			font = "Arial12"
-			borderSize = { x = 0 y = 0 }
-			text = ""
-			maxWidth = 385
-			maxHeight = 14
 			format = left
 		}
 	}

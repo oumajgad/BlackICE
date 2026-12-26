@@ -1,0 +1,17 @@
+shade 1
+// A row of blocks with a light running through them, over and over: something is being read, and nobody can say how much is left.
+blend mix;
+
+param float count = 28.0 : 2..80;
+param float gap   = 4.0 : 0..20;
+param float pace  = 14.0 : 0..60;      // blocks a second
+param color light = #ED291FFF;
+
+vec4 surface() {
+	float pitch = (size.x + gap) / count;
+	float block = floor(at.x / pitch);
+	float inside = step(at.x - block * pitch, pitch - gap);
+	float head = mod(time * pace, count + 8.0) - 4.0;
+	float hot = clamp(1.0 - abs(block - head) / 4.0, 0.0, 1.0);
+	return vec4(mix(base.rgb, light.rgb, hot), base.a * inside);
+}

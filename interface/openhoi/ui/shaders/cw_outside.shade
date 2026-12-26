@@ -1,0 +1,35 @@
+shade 1
+// Cold War: what lies beyond the glass of a page. The whole screen under a page is the dark of the room; in the space the page leaves at its right one looks out of it, at the place the page has to do
+// with: a photograph of the time, sharp, in the menu's cold light (gfx/openhoi/cold_war/places). Its left side goes down into the dark before the page begins, so that nothing of it is ever
+// under a word. As the page opens its light comes up, once, there alone; at rest nothing moves.
+blend mix;
+
+param float room   = 390.0;                  // what the page leaves free at its right, in units; under 120 in all there is nothing to see
+param float beside = 0.0;                    // and the share of what the screen is wider by than 1920 that it leaves too
+param float past   = 16.0;                   // how far the page begins before the screen's left edge
+param float wide   = 1.5;                    // the photograph, so many times as wide as high
+param float centre = 0.5 : 0..1;             // the middle of what it is about, shares of its width and height: it stands in the middle of the space as far as the photograph's edges allow
+param float middle = 0.5 : 0..1;
+param float closer = 1.0 : 1..4;             // so many times larger than what fills the space
+param float melt   = 0.42 : 0.02..1;         // the share of the space over which it comes out of the dark
+param float light  = 1.0 : 0..2;
+param float comes  = 0.35 : 0.01..3;         // seconds
+
+vec4 surface() {
+	float free = room + max(size.x - past - 1920.0, 0.0) * beside;
+	float edge_x = size.x - free;
+	vec3 sheet = tint.rgb;
+	if (free > 120.0 && at.x > edge_x) {
+		float high = max(size.y, free / wide) * closer;
+		float across = high * wide;
+		vec2 from = vec2(clamp(edge_x + free * 0.5 - across * centre, size.x - across, edge_x), clamp(size.y * 0.5 - high * middle, size.y - high, 0.0));
+		vec3 seen = picture(clamp((at - from) / vec2(across, high), vec2(0.001), vec2(0.999))).rgb;
+		float along = (at.x - edge_x) / free;
+		float out_of = smoothstep(0.0, melt, along);
+		out_of *= 1.0 - 0.45 * smoothstep(0.55, 1.0, abs(at.y / size.y - 0.5) * 2.0);
+		float up = clamp(woken_for / comes, 0.0, 1.0);
+		sheet = mix(sheet, seen * light, out_of * up * up * (3.0 - 2.0 * up));
+		sheet += (hash(floor(at / max(pixel, 0.75))) - 0.5) * 0.006;
+	}
+	return vec4(sheet, tint.a);
+}

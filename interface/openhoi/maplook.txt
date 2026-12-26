@@ -1,0 +1,750 @@
+# How OpenHOI3 draws BlackICE's map (OpenHOI3's docs/mechanics/mapdraw.md, section 9); the original never opens this
+# folder and draws the map as map/default.map says.
+map_look = {
+	# The near view's ground, relief and sea at every height, so the map keeps one look from the closest zoom to the
+	# farthest - the original takes a flatter far view above 500.
+	near_at_every_height = yes
+	# And the land borders, provinces' too, drawn as high as the camera goes, where default.map stops them at 500.
+	border_cutoff = 3000
+	# The camera leaning back as it comes down, like a strategy game's of today: straight down above 220, leant 0.6 of
+	# a radian (about 34 degrees) at 60 and under, eased between - the player's Legacy map off.
+	tilt_close = 0.6
+	tilt_from = 220
+	tilt_to = 60
+	# And swaying a little as it moves: leaning up to an eighth more going north or coming down, less going south or
+	# rising, settling as it stops.
+	tilt_sway = 0.12
+	# And turning a little the way it goes east or west, up to a fifth of a radian, settling as it stops.
+	turn_sway = 0.2
+	# Day and night by the game's hour, the towns lit at night; and where the map's longitudes and latitudes are, measured
+	# from London, Tokyo, Quito, Cape Town and Murmansk on its map: Greenwich's column, the equator's row (counted from the
+	# south, as positions.txt counts), and the map pixels a degree is across and up.
+	# The top of the screen blurred as the camera leans its most (mipmap levels), like a photograph of a table.
+	tilt_shift = 1.4
+	# The map graded as the menu is: the screen's corners darkened, a light film grain, cold shadows and warm lights.
+	vignette = 0.35
+	grain = 0.035
+	grade = 0.45
+	# The province names, the country names and the counters fading in and out as the zoom crosses the heights that
+	# show them, where the original shows and hides them at once (seconds).
+	layer_fade = 0.45
+	# The sea provinces' names in a pale tone of the sea, where their font's black is lost on it; the land's stay black.
+	# Every theme's names of the sea are so where its own look below does not say otherwise.
+	province_name_colour_sea = { 0.74 0.84 0.93 }
+	# Behind a country screen, in place of the old picture, the map and what lies over it - the log, the minimap, the
+	# outliner, all kept up - blurred (mipmap levels) and darkened, easing in and out with the screen.
+	screens_blur = 3.0
+	screens_dark = 0.4
+	# The unit counters travelling to where they come to stand, their pointers turning, coming out and going in, and a
+	# counter fading as it comes or goes, instead of being there at once: the seconds each takes, cut by itself as the
+	# game runs faster. touch: a counter answering as it is selected. way: over a longer way than so many map pixels
+	# nothing travels - it goes here and appears there. Only what is drawn: the game knows nothing of it. The player's
+	# box "Units glide on the map" in the options switches it off (unit_motion in openhoi_settings.txt).
+	openhoi_counter_motion = {
+		move = 0.30
+		turn = 0.24
+		fade = 0.18
+		touch = 0.22
+		way = 160
+	}
+	# The player's battles shown on the ground between the counters: tracers and shells to and fro, smoke, burning
+	# vehicles, ships, bombers and fighters, by who is winning and by day and night. most: so many at once, the largest of
+	# those in view. light_day, light_night: how strong the fire's light is; smoke: how thick; paused: what is left of the
+	# fires' light while the game is paused. Colours are red, green and blue from 0 to 1: a flash and a flame, what they
+	# throw on the ground, the player's tracers and the enemy's, the smoke, the earth a shell throws up, and
+	# water: thrown up, churned, and the light on the rim of ships and of aircraft over the sea. The player's
+	# box "Battle effects on the map" in the options switches it off (battle_effects in openhoi_settings.txt).
+	openhoi_battle_effects = {
+		most = 24
+		light_day = 0.55
+		light_night = 1
+		smoke = 1
+		paused = 0.7
+		fire = { 1 0.54 0.20 }
+		glow = { 1 0.40 0.14 }
+		own_tracer = { 1 0.84 0.50 }
+		enemy_tracer = { 1 0.34 0.20 }
+		smoke_colour = { 0.27 0.27 0.28 }
+		dust = { 0.52 0.47 0.40 }
+		water = { 0.92 0.97 1 }
+	}
+	day_night = yes
+	globe_greenwich = 2758
+	globe_equator = 833
+	globe_degree_x = 15.6
+	globe_degree_y = 17.8
+	# --- country colours begin (made by script of common/countries/'s)
+	country_colours = {
+		AFG = { 128 159 161 }
+		ALB = { 134 114 169 }
+		ARG = { 121 130 186 }
+		AST = { 167 120 75 }
+		AUS = { 123 119 119 }
+		BBU = { 49 113 148 }
+		BEL = { 158 156 93 }
+		BHU = { 157 123 120 }
+		BOL = { 145 114 80 }
+		BRA = { 91 131 83 }
+		BUL = { 50 141 148 }
+		CAN = { 138 76 67 }
+		CGX = { 45 130 130 }
+		CHC = { 178 112 106 }
+		CHI = { 79 117 164 }
+		CHL = { 152 98 104 }
+		COL = { 93 120 171 }
+		COS = { 129 88 87 }
+		CRO = { 89 109 161 }
+		CSX = { 102 157 116 }
+		CUB = { 169 107 88 }
+		CXB = { 77 119 103 }
+		CYN = { 132 150 113 }
+		CZE = { 86 108 132 }
+		DEN = { 99 127 86 }
+		DOM = { 133 147 94 }
+		ECU = { 184 124 97 }
+		EGY = { 170 150 100 }
+		ENG = { 157 138 108 }
+		EST = { 68 137 169 }
+		ETH = { 125 124 161 }
+		FIN = { 142 152 175 }
+		FRA = { 95 126 173 }
+		GER = { 86 109 95 }
+		GRE = { 81 146 181 }
+		GUA = { 147 147 147 }
+		HAI = { 108 150 157 }
+		HOL = { 163 99 89 }
+		HON = { 125 99 95 }
+		HUN = { 148 137 159 }
+		ICL = { 58 126 151 }
+		IDC = { 115 156 106 }
+		IND = { 184 142 91 }
+		INO = { 91 111 140 }
+		IRE = { 75 137 102 }
+		IRQ = { 166 103 88 }
+		ISR = { 82 117 165 }
+		ITA = { 110 151 102 }
+		JAP = { 168 140 80 }
+		JOR = { 157 156 102 }
+		KOR = { 90 122 171 }
+		LAT = { 179 113 124 }
+		LEB = { 103 149 103 }
+		LIB = { 168 103 95 }
+		LIT = { 156 157 93 }
+		LUX = { 56 147 151 }
+		MAN = { 192 135 101 }
+		MEN = { 171 151 89 }
+		MEX = { 167 144 83 }
+		MON = { 121 129 172 }
+		MTA = { 157 92 89 }
+		NEP = { 123 78 61 }
+		NIC = { 113 139 158 }
+		NJG = { 145 144 101 }
+		NOR = { 100 124 168 }
+		NZL = { 152 92 70 }
+		OMG = { 156 92 84 }
+		OMN = { 164 111 107 }
+		PAK = { 70 123 84 }
+		PAL = { 128 156 167 }
+		PAN = { 82 125 79 }
+		PAP = { 144 144 168 }
+		PAR = { 152 153 146 }
+		PER = { 140 95 116 }
+		PHI = { 58 143 128 }
+		POL = { 165 119 73 }
+		POR = { 72 133 98 }
+		PRU = { 152 142 164 }
+		REB = { 77 77 77 }
+		RKK = { 152 121 64 }
+		RKM = { 136 106 48 }
+		RKO = { 159 128 71 }
+		RKU = { 177 144 87 }
+		ROM = { 126 157 155 }
+		RSI = { 101 150 106 }
+		RUR = { 171 139 81 }
+		SAF = { 123 119 119 }
+		SAL = { 73 124 86 }
+		SAU = { 172 150 89 }
+		SCH = { 137 90 87 }
+		SIA = { 99 107 145 }
+		SIK = { 142 142 142 }
+		SLO = { 130 132 159 }
+		SOV = { 134 72 69 }
+		SPA = { 163 122 71 }
+		SPR = { 164 154 90 }
+		SWE = { 90 116 167 }
+		SYR = { 132 160 149 }
+		TAN = { 161 112 119 }
+		TIB = { 126 150 128 }
+		TUR = { 115 140 95 }
+		URU = { 107 111 166 }
+		USA = { 107 129 72 }
+		VEN = { 119 131 71 }
+		VIC = { 132 147 168 }
+		YEM = { 152 152 152 }
+		YUG = { 90 92 146 }
+	}
+	# --- country colours end
+}
+
+# The Military theme's map: a lamp over the map table. The nation's own land lies in its light and the rest of the world in
+# the dusk; the far view is a staff chart. What is not written here is as in the look above.
+map_look = {
+	theme = military
+	# The lamp's edge, beginning farther out than the other look's and never taking a province from who plays at the edge.
+	vignette = 0.40
+	vignette_from = 0.52
+	# Warm throughout: no cold shadows.
+	grade = 0.6
+	grade_shadows = { 1.03 1.0 0.90 }
+	grade_lights = { 1.045 1.0 0.92 }
+	screens_dark = 0.5
+	# Fire in lamplight: warmer, its smoke browner.
+	openhoi_battle_effects = {
+		light_day = 0.62
+		fire = { 1 0.60 0.24 }
+		glow = { 1 0.48 0.17 }
+		own_tracer = { 1 0.80 0.42 }
+		enemy_tracer = { 1 0.40 0.20 }
+		smoke_colour = { 0.33 0.30 0.26 }
+		dust = { 0.60 0.50 0.35 }
+		water = { 0.98 0.95 0.86 }
+	}
+	# The countries' names in the lamp's cream, where some of the game's own are navy and black.
+	name_colour = { 0.93 0.88 0.74 }
+	# And the name of the country the lamp is on, which its light would drown.
+	name_colour_lit = { 0.10 0.075 0.035 }
+	# The sea provinces' names in the lamp's cream too, a little quieter, with an edge of the sea's own dark where they come over the coast's glow.
+	province_name_colour_sea = { 0.87 0.83 0.71 }
+	province_name_edge_sea = { 0.070 0.085 0.085 }
+	minimap = { dark = { 0.05 0.045 0.03 } light = { 0.80 0.74 0.58 } }
+	# The light on the political map: whole on what the nation holds, less on its friends' land and on what it sees across
+	# a border, run out over so many map pixels.
+	lamp = { allies = 0.75 seen = 0.4 spread = 22 time = 0.7 }
+	# Figures of gfx/FX/terrain_2_0.fx, water_include.h and river.fx.
+	effect_figures = {
+		# The land in the light and the land in the dusk; how far the brightest is held down.
+		OpenhoiLamplight = 1
+		OpenhoiLamp = { 1.36 1.31 1.18 }
+		OpenhoiLampKnee = 0.9
+		OpenhoiDusk = { 0.80 0.765 0.69 }
+		OpenhoiDuskGrey = 0.04
+		# The ground, how much of a country's colour lies on it, and land little is known of.
+		OpenhoiGroundTone = { 1.05 1.0 0.88 }
+		OpenhoiInner = 0.58
+		OpenhoiInnerClose = 0.48
+		OpenhoiReliefContrast = 0.8
+		OpenhoiGhostGrey = 0.05
+		OpenhoiGhostDark = 1
+		OpenhoiFogColour = { 0.36 0.34 0.29 }
+		OpenhoiFogAmount = 0.10
+		# The sea a grey blue green, the coast's glow cream, weaker in the dusk; from far off the sea is the chart's paper.
+		OpenhoiSeaDeep = { 0.092 0.118 0.122 }
+		OpenhoiSeaShallow = { 0.195 0.240 0.240 }
+		OpenhoiShelf = { 0.42 0.39 0.30 }
+		OpenhoiShelfStrength = 0.42
+		OpenhoiShelfDusk = 0.55
+		OpenhoiFoamColour = { 1.1 1.0 0.8 }
+		OpenhoiGlint = 0.15
+		OpenhoiChart = 0.9
+		OpenhoiChartFrom = 0.9
+		OpenhoiChartTo = 1.8
+		OpenhoiRiver = { 0.20 0.24 0.22 }
+		# Night, the chosen province and the fronts.
+		OpenhoiNightTone = { 0.76 0.74 0.72 }
+		OpenhoiSelectionColour = { 1.0 0.84 0.50 }
+		OpenhoiFrontColour = { 1.0 0.42 0.16 }
+	}
+	# --- military's country colours begin (made by script of common/countries/'s)
+	country_colours = {
+		AFG = { 58 82 86 }
+		ALB = { 135 109 113 }
+		ARG = { 132 158 162 }
+		AST = { 139 161 113 }
+		AUS = { 111 60 58 }
+		BBU = { 111 60 58 }
+		BEL = { 58 82 86 }
+		BHU = { 140 156 158 }
+		BOL = { 89 77 24 }
+		BRA = { 111 60 58 }
+		BUL = { 191 138 119 }
+		CAN = { 87 73 75 }
+		CGX = { 94 70 73 }
+		CHC = { 148 94 90 }
+		CHI = { 122 134 108 }
+		CHL = { 187 141 109 }
+		COL = { 58 82 86 }
+		COS = { 126 152 156 }
+		CRO = { 97 123 118 }
+		CSX = { 132 158 162 }
+		CUB = { 160 116 101 }
+		CXB = { 93 74 24 }
+		CYN = { 51 87 51 }
+		CZE = { 51 87 51 }
+		DEN = { 132 158 162 }
+		DOM = { 153 157 105 }
+		ECU = { 141 114 118 }
+		EGY = { 93 74 24 }
+		ENG = { 168 134 106 }
+		EST = { 79 104 108 }
+		ETH = { 84 79 26 }
+		FIN = { 102 140 101 }
+		FRA = { 104 129 136 }
+		GER = { 100 101 74 }
+		GRE = { 100 88 36 }
+		GUA = { 120 146 150 }
+		HAI = { 96 122 126 }
+		HOL = { 161 105 101 }
+		HON = { 111 86 90 }
+		HUN = { 159 155 102 }
+		ICL = { 96 122 123 }
+		IDC = { 125 164 124 }
+		IND = { 125 92 50 }
+		INO = { 91 116 120 }
+		IRE = { 102 140 101 }
+		IRQ = { 51 87 51 }
+		ISR = { 136 83 79 }
+		ITA = { 118 134 104 }
+		JAP = { 176 142 80 }
+		JOR = { 66 80 82 }
+		KOR = { 108 134 138 }
+		LAT = { 89 77 24 }
+		LEB = { 125 164 124 }
+		LIB = { 148 94 90 }
+		LIT = { 132 163 118 }
+		LUX = { 176 148 101 }
+		MAN = { 51 87 51 }
+		MEN = { 168 151 110 }
+		MEX = { 191 138 119 }
+		MON = { 191 138 119 }
+		MTA = { 149 103 99 }
+		NEP = { 132 158 162 }
+		NIC = { 168 133 91 }
+		NJG = { 146 142 100 }
+		NOR = { 77 91 93 }
+		NZL = { 141 99 84 }
+		OMG = { 148 104 94 }
+		OMN = { 146 159 109 }
+		PAK = { 73 110 73 }
+		PAL = { 85 122 84 }
+		PAN = { 104 68 31 }
+		PAP = { 132 158 162 }
+		PAR = { 90 128 89 }
+		PER = { 141 114 118 }
+		PHI = { 110 134 127 }
+		POL = { 94 70 73 }
+		POR = { 66 84 40 }
+		PRU = { 125 164 124 }
+		REB = { 77 75 70 }
+		RKK = { 147 125 87 }
+		RKM = { 135 113 75 }
+		RKO = { 153 131 92 }
+		RKU = { 172 149 110 }
+		ROM = { 132 158 162 }
+		RSI = { 118 150 117 }
+		RUR = { 166 143 104 }
+		SAF = { 122 106 108 }
+		SAL = { 80 109 67 }
+		SAU = { 101 70 27 }
+		SCH = { 191 138 119 }
+		SIA = { 106 101 50 }
+		SIK = { 159 155 102 }
+		SLO = { 116 140 133 }
+		SOV = { 140 80 62 }
+		SPA = { 157 129 94 }
+		SPR = { 109 64 41 }
+		SWE = { 184 143 105 }
+		SYR = { 94 70 73 }
+		TAN = { 117 113 61 }
+		TIB = { 74 99 102 }
+		TUR = { 139 161 113 }
+		URU = { 51 87 51 }
+		USA = { 112 118 78 }
+		VEN = { 129 116 65 }
+		VIC = { 127 153 148 }
+		YEM = { 132 158 162 }
+		YUG = { 58 82 86 }
+	}
+	# --- military's country colours end
+}
+
+# The Cold War theme's map: the situation board behind the glass. The land is dark, each country's edge an engraved line with
+# light in it, the nation's own land lit from within.
+map_look = {
+	theme = cold_war
+	vignette = 0.46
+	vignette_from = 0.40
+	grain = 0.022
+	grade = 0.5
+	grade_shadows = { 0.86 1.0 1.06 }
+	grade_lights = { 0.98 1.02 0.96 }
+	screens_blur = 3.4
+	screens_dark = 0.30
+	# Fire on a dark board: small, orange, its smoke lost in the dark.
+	openhoi_battle_effects = {
+		light_day = 1
+		smoke = 0.7
+		smoke_colour = { 0.20 0.25 0.27 }
+		own_tracer = { 0.86 1 0.62 }
+		enemy_tracer = { 1 0.44 0.24 }
+		dust = { 0.34 0.40 0.40 }
+		water = { 0.80 0.96 1 }
+	}
+	name_colour = { 0.80 0.92 0.86 }
+	name_colour_lit = { 0.94 1.0 0.90 }
+	# And the provinces', which are black elsewhere and would be lost here.
+	province_name_colour = { 0.68 0.84 0.80 }
+	province_name_colour_sea = { 0.68 0.84 0.80 }
+	minimap = { dark = { 0.01 0.04 0.05 } light = { 0.60 0.80 0.72 } }
+	# In the lobby the board is as dark as in the game, until a country is chosen and lit.
+	lamp = { allies = 0.55 seen = 0.2 spread = 6 time = 0.7 nobody = 0 }
+	effect_figures = {
+		OpenhoiBoard = 1
+		OpenhoiBoardLight = { 0.79 0.95 0.86 }
+		OpenhoiBoardOwn = 0.62
+		OpenhoiBoardReach = 9
+		OpenhoiBoardProvinces = 0.11
+		# The terrain's view is a photograph taken from very high up.
+		OpenhoiBoardPhoto = 0.76
+		OpenhoiBoardPhotoGain = 0.90
+		OpenhoiBoardPhotoLight = { 0.62 0.74 0.73 }
+		OpenhoiBoardCut = 0.13
+		OpenhoiLamplight = 1
+		OpenhoiLamp = { 0.98 1.04 1.00 }
+		OpenhoiLampKnee = 0.6
+		OpenhoiDusk = { 0.62 0.65 0.65 }
+		OpenhoiDuskGrey = 0.25
+		OpenhoiGroundTone = { 0.80 0.89 0.86 }
+		OpenhoiGroundSaturation = 0.3
+		OpenhoiGroundLight = 0.62
+		OpenhoiLight = 0.62
+		OpenhoiInner = 0.72
+		OpenhoiInnerClose = 0.60
+		OpenhoiReliefContrast = 0.7
+		OpenhoiRimDark = 0.9
+		OpenhoiBandDark = 0.8
+		OpenhoiGhostGrey = 0.30
+		OpenhoiGhostDark = 0.96
+		OpenhoiFogColour = { 0.20 0.30 0.33 }
+		OpenhoiFogAmount = 0.12
+		OpenhoiSeaDeep = { 0.010 0.030 0.038 }
+		OpenhoiSeaShallow = { 0.030 0.075 0.088 }
+		OpenhoiShelf = { 0.22 0.46 0.44 }
+		OpenhoiShelfStrength = 0.38
+		OpenhoiShelfWidth = 5
+		OpenhoiShelfDusk = 0.8
+		OpenhoiFoamColour = { 0.7 1.0 0.9 }
+		OpenhoiWaveLight = 0.06
+		OpenhoiGlint = 0.04
+		OpenhoiRiver = { 0.10 0.24 0.27 }
+		OpenhoiNightTone = { 0.78 0.84 0.90 }
+		OpenhoiLightsColour = { 1.0 0.72 0.36 }
+		OpenhoiLightsStrength = 0.52
+		OpenhoiSelectionColour = { 1.0 0.78 0.42 }
+		# A front is a drawn line; occupied land thin even hatching in its owner's colour.
+		OpenhoiFrontColour = { 1.0 0.46 0.30 }
+		OpenhoiBoardFront = 0.9
+		OpenhoiStripeEvery = 3.2
+		OpenhoiStripeShare = 0.24
+	}
+	# --- cold war's country colours begin (made by script of common/countries/'s)
+	country_colours = {
+		AFG = { 154 184 185 }
+		ALB = { 156 132 196 }
+		ARG = { 137 147 211 }
+		AST = { 194 139 87 }
+		AUS = { 144 139 139 }
+		BBU = { 23 115 149 }
+		BEL = { 141 138 65 }
+		BHU = { 232 153 147 }
+		BOL = { 171 123 65 }
+		BRA = { 75 111 52 }
+		BUL = { 29 145 153 }
+		CAN = { 152 82 72 }
+		CGX = { 39 152 152 }
+		CHC = { 198 122 116 }
+		CHI = { 70 128 196 }
+		CHL = { 169 109 115 }
+		COL = { 103 123 158 }
+		COS = { 164 103 103 }
+		CRO = { 103 126 186 }
+		CSX = { 105 169 122 }
+		CUB = { 190 119 97 }
+		CXB = { 68 116 98 }
+		CYN = { 116 146 82 }
+		CZE = { 88 125 168 }
+		DEN = { 113 154 94 }
+		DOM = { 144 161 92 }
+		ECU = { 209 139 108 }
+		EGY = { 169 135 66 }
+		ENG = { 192 168 128 }
+		EST = { 77 157 194 }
+		ETH = { 153 141 207 }
+		FIN = { 168 177 198 }
+		FRA = { 95 152 202 }
+		GER = { 96 117 104 }
+		GRE = { 99 175 215 }
+		GUA = { 152 152 152 }
+		HAI = { 107 163 173 }
+		HOL = { 179 104 100 }
+		HON = { 123 106 104 }
+		HUN = { 183 172 193 }
+		ICL = { 58 146 178 }
+		IDC = { 145 192 134 }
+		IND = { 180 128 74 }
+		INO = { 106 130 164 }
+		IRE = { 98 139 114 }
+		IRQ = { 191 118 101 }
+		ISR = { 67 106 160 }
+		ITA = { 118 175 123 }
+		JAP = { 181 156 85 }
+		JOR = { 176 184 111 }
+		KOR = { 92 129 185 }
+		LAT = { 210 133 146 }
+		LEB = { 101 163 115 }
+		LIB = { 212 135 126 }
+		LIT = { 176 176 102 }
+		LUX = { 71 177 180 }
+		MAN = { 229 158 126 }
+		MEN = { 186 163 91 }
+		MEX = { 139 113 40 }
+		MON = { 139 148 201 }
+		MTA = { 179 104 100 }
+		NEP = { 129 88 72 }
+		NIC = { 107 159 196 }
+		NJG = { 156 155 112 }
+		NOR = { 120 152 212 }
+		NZL = { 177 108 83 }
+		OMG = { 178 105 95 }
+		OMN = { 180 132 132 }
+		PAK = { 76 138 92 }
+		PAL = { 138 163 174 }
+		PAN = { 90 120 88 }
+		PAP = { 157 157 172 }
+		PAR = { 171 172 164 }
+		PER = { 162 98 136 }
+		PHI = { 59 159 142 }
+		POL = { 184 125 78 }
+		POR = { 38 122 89 }
+		PRU = { 163 154 174 }
+		REB = { 90 92 92 }
+		RKK = { 170 134 67 }
+		RKM = { 157 122 54 }
+		RKO = { 176 140 73 }
+		RKU = { 196 158 92 }
+		ROM = { 130 159 157 }
+		RSI = { 111 169 117 }
+		RUR = { 189 152 85 }
+		SAF = { 120 115 115 }
+		SAL = { 82 145 98 }
+		SAU = { 142 127 86 }
+		SCH = { 143 97 94 }
+		SIA = { 108 109 171 }
+		SIK = { 134 134 134 }
+		SLO = { 148 151 172 }
+		SOV = { 160 58 56 }
+		SPA = { 184 136 77 }
+		SPR = { 165 154 80 }
+		SWE = { 98 117 152 }
+		SYR = { 140 165 155 }
+		TAN = { 173 125 132 }
+		TIB = { 140 192 153 }
+		TUR = { 110 130 93 }
+		URU = { 101 103 165 }
+		USA = { 125 151 85 }
+		VEN = { 140 155 84 }
+		VIC = { 146 160 179 }
+		YEM = { 177 177 177 }
+		YUG = { 96 97 159 }
+	}
+	# --- cold war's country colours end
+}
+
+# The Propaganda Poster theme's map: a printed map. One even ink for the sea, its coasts sprayed; every country flat and in its own colour, the nation's own land the brightest.
+map_look = {
+	theme = poster
+	vignette = 0
+	grain = 0.05
+	grade = 0
+	screens_dark = 0.35
+	name_colour = { 0.102 0.090 0.071 }
+	name_colour_lit = { 0.102 0.090 0.071 }
+	province_name_colour_lit = { 0.102 0.090 0.071 }
+	# The sea's names light, in the tone of its sprayed coast; the edge is the sea's own ink, seen only where a name comes over the spray.
+	province_name_colour_sea = { 0.76 0.87 0.82 }
+	province_name_edge_sea = { 0.067 0.216 0.251 }
+	minimap = { dark = { 0.06 0.17 0.20 } light = { 0.93 0.87 0.72 } }
+	lamp = { allies = 0.72 seen = 0 spread = 0 time = 0.7 nobody = 0 }
+	openhoi_battle_effects = {
+		light_day = 0.25
+		light_night = 0.35
+		fire = { 0.92 0.36 0.14 }
+		glow = { 0.95 0.45 0.20 }
+		own_tracer = { 0.98 0.93 0.80 }
+		enemy_tracer = { 0.82 0.20 0.10 }
+		smoke_colour = { 0.11 0.10 0.09 }
+		dust = { 0.62 0.55 0.42 }
+		water = { 0.95 0.93 0.84 }
+	}
+	effect_figures = {
+		OpenhoiPrint = 1
+		OpenhoiSeaPrint = 1
+		OpenhoiPrintDark = { 0.36 0.45 0.38 }
+		OpenhoiPrintMiddle = { 0.64 0.63 0.51 }
+		OpenhoiPrintLight = { 0.77 0.72 0.59 }
+		OpenhoiPrintLow = 0.15
+		OpenhoiPrintHigh = 0.52
+		OpenhoiFlat = 1
+		OpenhoiFlatHill = 0.90
+		OpenhoiFlatFrom = 0.975
+		OpenhoiFlatGrain = 0.05
+		OpenhoiFold = 0.05
+		OpenhoiCounterFlat = 1
+		OpenhoiCounterLight = 0.88
+		OpenhoiLamplight = 1
+		OpenhoiLamp = { 1.20 1.17 1.08 }
+		OpenhoiDusk = { 0.86 0.85 0.83 }
+		OpenhoiDuskGrey = 0.0
+		OpenhoiInner = 0.96
+		OpenhoiInnerClose = 0.90
+		OpenhoiTintFloor = 0.90
+		OpenhoiTintGain = 0.16
+		OpenhoiLight = 1
+		OpenhoiReliefContrast = 0.8
+		OpenhoiReliefLow = 0.8
+		OpenhoiReliefHigh = 1.12
+		OpenhoiRim = 0
+		OpenhoiBandDark = 0.52
+		OpenhoiProvinceDark = 0.80
+		OpenhoiGhostGrey = 0
+		OpenhoiGhostDark = 1
+		OpenhoiFogColour = { 0.86 0.82 0.70 }
+		OpenhoiFogAmount = 0.14
+		OpenhoiSeaDeep = { 0.078 0.251 0.290 }
+		OpenhoiSeaShallow = { 0.106 0.294 0.333 }
+		OpenhoiShelf = { 0.525 0.690 0.651 }
+		OpenhoiShelfWidth = 8
+		OpenhoiShelfStrength = 1
+		OpenhoiShelfCurve = 2.2
+		OpenhoiFoam = 0
+		OpenhoiWaveLight = 0
+		OpenhoiGlint = 0
+		OpenhoiRiver = { 0.30 0.31 0.30 }
+		OpenhoiNightTone = { 0.86 0.86 0.88 }
+		OpenhoiLightsStrength = 0
+		OpenhoiSelectionColour = { 0.95 0.45 0.20 }
+		OpenhoiFrontColour = { 0.847 0.196 0.110 }
+		OpenhoiFrontStrength = 0.45
+		OpenhoiSeaGrain = 0.55
+		OpenhoiLampKnee = 0.3
+	}
+	# Made by inks.py (blackice-art, runs/poster2/tools): each country in its own hue of common/countries, a flat strong ink of it; two that touch part by lightness.
+	country_colours = {
+		AFG = { 122 168 170 }
+		ALB = { 165 132 200 }
+		ARG = { 133 155 225 }
+		AST = { 205 129 47 }
+		AUS = { 152 136 136 }
+		BBU = { 70 160 203 }
+		BEL = { 166 163 80 }
+		BHU = { 178 138 135 }
+		BOL = { 168 133 93 }
+		BRA = { 103 156 94 }
+		BUL = { 53 166 181 }
+		CAN = { 184 84 71 }
+		CGX = { 62 158 151 }
+		CHC = { 207 122 116 }
+		CHI = { 85 149 225 }
+		CHL = { 183 120 127 }
+		COL = { 105 139 205 }
+		COS = { 165 116 116 }
+		CRO = { 103 128 195 }
+		CSX = { 105 177 125 }
+		CUB = { 191 118 96 }
+		CXB = { 109 162 146 }
+		CYN = { 148 166 123 }
+		CZE = { 134 162 190 }
+		DEN = { 122 151 102 }
+		DOM = { 142 157 96 }
+		ECU = { 203 127 93 }
+		EGY = { 133 111 54 }
+		ENG = { 171 145 102 }
+		EST = { 69 161 203 }
+		ETH = { 145 144 187 }
+		FIN = { 144 158 190 }
+		FRA = { 94 138 204 }
+		GER = { 108 136 119 }
+		GRE = { 72 160 204 }
+		GUA = { 163 158 145 }
+		HAI = { 103 200 217 }
+		HOL = { 196 114 101 }
+		HON = { 159 120 115 }
+		HUN = { 169 149 188 }
+		ICL = { 93 170 201 }
+		IDC = { 122 175 111 }
+		IND = { 200 147 79 }
+		INO = { 127 151 186 }
+		IRE = { 78 159 114 }
+		IRQ = { 191 118 101 }
+		ISR = { 112 163 217 }
+		ITA = { 105 154 96 }
+		JAP = { 183 138 15 }
+		JOR = { 158 164 104 }
+		KOR = { 100 141 204 }
+		LAT = { 205 121 136 }
+		LEB = { 107 166 107 }
+		LIB = { 196 114 104 }
+		LIT = { 164 164 81 }
+		LUX = { 38 169 173 }
+		MAN = { 211 139 95 }
+		MEN = { 181 157 81 }
+		MEX = { 185 155 74 }
+		MON = { 137 146 195 }
+		MTA = { 186 104 100 }
+		NEP = { 160 107 87 }
+		NIC = { 131 163 187 }
+		NJG = { 163 162 113 }
+		NOR = { 101 120 172 }
+		NZL = { 184 108 80 }
+		OMG = { 186 105 95 }
+		OMN = { 192 131 126 }
+		PAK = { 79 149 98 }
+		PAL = { 126 165 182 }
+		PAN = { 92 147 87 }
+		PAP = { 155 154 189 }
+		PAR = { 158 160 146 }
+		PER = { 165 113 137 }
+		PHI = { 44 161 142 }
+		POL = { 193 121 37 }
+		POR = { 78 159 114 }
+		PRU = { 166 151 183 }
+		REB = { 120 116 106 }
+		RKK = { 173 133 55 }
+		RKM = { 163 124 45 }
+		RKO = { 182 142 65 }
+		RKU = { 192 151 75 }
+		ROM = { 112 171 168 }
+		RSI = { 105 166 112 }
+		RUR = { 192 151 75 }
+		SAF = { 152 136 136 }
+		SAL = { 103 194 128 }
+		SAU = { 183 156 74 }
+		SCH = { 170 114 111 }
+		SIA = { 124 126 172 }
+		SIK = { 163 158 145 }
+		SLO = { 143 146 180 }
+		SOV = { 178 77 75 }
+		SPA = { 174 127 68 }
+		SPR = { 153 142 72 }
+		SWE = { 123 158 225 }
+		SYR = { 128 169 154 }
+		TAN = { 189 131 139 }
+		TIB = { 107 130 102 }
+		TUR = { 136 171 105 }
+		URU = { 118 112 182 }
+		USA = { 114 148 49 }
+		VEN = { 137 148 67 }
+		VIC = { 139 160 190 }
+		YEM = { 163 158 145 }
+		YUG = { 111 112 192 }
+	}
+}

@@ -1,0 +1,277 @@
+# What the country screens share: a page hung from the screens' tabs, its head, its sections, its rows and small keys. Each
+# screen's own file (diplomacy.ui, politics.ui) says what stands in them. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+style = {
+	name = "page"
+	shape = { cut = { lower_right = 26 } }
+	layers = {
+		under = { kind = shadow offset = { 0 4 } blur = 24 colour = @colour.shade_page }
+		body  = { kind = fill material = brushed colour = @colour.page foot = 0 }
+		edge  = { kind = line side = all width = 1 colour = @colour.gleam_edge }
+	}
+}
+
+# How the country screens' pages and the builders come and go, by name, for a theme whose pages do not fall from above: here they do.
+animation = { name = page_comes kind = sequence drop = { from = top as = @motion.come_slow } sweep = { time = 0.35 ease = out_cubic } }
+animation = { name = page_comes_late kind = sequence drop = { from = top as = @motion.come_slow } sweep = { time = 0.45 ease = out_cubic } }
+animation = { name = page_goes kind = drop to = top as = @motion.go_sheet }
+animation = { name = builder_comes kind = sequence drop = { from = top as = @motion.come_sheet } sweep = { as = @motion.come_sheet } }
+animation = { name = builder_part_comes kind = drop from = top as = @motion.come_sheet }
+animation = { name = builder_goes kind = drop to = top time = 0.22 ease = in_cubic }
+
+# A small key and a well that stand in the head of a part, whose head a theme may print solid: as any other.
+style = { name = "key_in_head" parent = "key_small" }
+style = { name = "sunk_in_head" parent = "sunk" }
+# What lies over a page's plate and under all that is on it, and what it does as the page opens, for a theme: here nothing. A node of its own, with nothing in it: what plays on
+# a node paints all that stands in it anew each frame.
+style = { name = "page_waking" }
+# The whole screen under and beside a page, from the tabs to its foot, for a theme that has a picture there: here nothing.
+style = { name = "page_sheet" }
+style = { name = "page_sheet_bice" parent = "page_sheet" }     # under the BICE screen and under the builders, for a theme with a picture for each
+style = { name = "page_sheet_builder" parent = "page_sheet" }
+animation = { name = sheet_comes kind = fade layer = first time = 0 }
+animation = { name = lamp_wakes kind = fade layer = waking time = 0 }
+template = {     # in the stack of a page's head, first
+	name = "page_light"
+	params = { }
+	defaults = { sheet = page_sheet }
+	free = { width = fill height = fill hit = none
+		rule = { style = $sheet$ hit = none left = "0 - @size.margin - @size.edge" right = "0 - @size.margin - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - @size.edge" top = "0 - @size.page_in - @size.page_top + @size.rail - 6" height = "screen.bottom - @size.rail + 6 + @size.edge" animate = { on = shown use = sheet_comes } }
+		rule = { style = page_waking hit = none left = "0 - @size.margin - @size.edge" right = "0 - @size.margin" top = "0 - @size.page_in" height = "screen.bottom - @size.page_top + @size.edge" animate = { on = shown use = lamp_wakes } } }
+}
+
+# A part of a page: a sunk well, its title over a red line.
+style = {
+	name = "section"
+	shape = { cut = { lower_right = 12 } }
+	layers = {
+		body = { kind = fill colour = @colour.well }
+		edge = { kind = line side = all width = 1 colour = @colour.faint }
+	}
+}
+
+# The heads' own rows, for a theme to paint a band under them (and to say what ink stands on it): of a page, of a part of one, of a window,
+# of a part of the menus, of an event's card. This theme draws nothing there.
+style = { name = "page_head" }
+style = { name = "section_head" }
+style = { name = "section_head_bare" parent = "section_head" }     # one with no margin of its own, in a narrow window
+style = { name = "group_head" }     # a small head within a part, never a band
+style = { name = "window_head" }
+style = { name = "menu_head" }
+style = { name = "card_head" }
+# What the rows of a list lie on in a plate over the map (the unit panel, a battle, a province): nothing here, for a theme to lay its well there.
+style = { name = "list_ground" }
+
+style = { name = "head_rule" layers = { body = { kind = fill colour = "alpha(@colour.lit, 0.55)" } } }
+
+style = {
+	name = "key_left"
+	parent = "key"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/arrow_left.png" fit = none tint = @colour.rest } }
+	hover = { sign = { tint = @colour.white } }
+}
+
+style = {
+	name = "key_right"
+	parent = "key"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/arrow_right.png" fit = none tint = @colour.rest } }
+	hover = { sign = { tint = @colour.white } }
+}
+
+# A small key of a set of them, the one pressed last staying lit: a filter, a continent, a part of the dossier.
+style = {
+	name = "chip"
+	pad = { 0 @size.chip_pad }
+	text = { as = @text.chip align = centre fit = shrink least = 11 lines = 1 codes = strip }
+	layers = {
+		body = { kind = fill colour = @colour.chip }
+		foot = { kind = line side = bottom width = 1 colour = "alpha(@colour.lit, 0.25)" }
+	}
+	hover = { body = { colour = @colour.key_hover } foot = { colour = "alpha(@colour.lit, 0.8)" } text = { colour = @colour.white } }
+	chosen = { body = { colour = @colour.key_lit } foot = { colour = @colour.lit } text = { colour = @colour.white } }
+	transition = @motion.state
+}
+
+# The iron key in small words: a tab, a faction, what a press of a whole card does.
+style = { name = "key_small" parent = "key" pad = { 0 6 } text = { as = @text.chip align = centre fit = shrink least = 11 lines = 1 codes = strip } }
+
+# A row's name, lit as its key is; a flag that can be pressed, a thin light round it under the pointer.
+style = { name = "nation_words" text = { as = @text.nation } hover = { text = { colour = @colour.white } } chosen = { text = { colour = @colour.white } } transition = @motion.state }
+style = { name = "over_flag" layers = { edge = { kind = line side = all width = 1 colour = @colour.gleam_off } } hover = { edge = { colour = @colour.gleam_full } } transition = @motion.state }
+
+style = {
+	name = "key_words"
+	text = { as = @text.key colour = @colour.white align = centre fit = shrink least = 9 lines = 1 }
+	disabled = { text = { colour = @colour.off } }
+}
+
+# The head of a column a list is sorted by.
+style = {
+	name = "sort_head"
+	text = { as = @text.kicker align = left codes = strip lines = 1 fit = shrink least = 12 }
+	hover = { text = { colour = @colour.white } }
+}
+style = { name = "sort_head_mid" parent = "sort_head" text = { align = centre } }
+
+style = {
+	name = "tile"
+	shape = { cut = { lower_right = 6 } }
+	layers = {
+		body = { kind = fill colour = @colour.tile }
+		foot = { kind = line side = bottom width = 1 colour = @colour.faint }
+	}
+}
+
+# A part of a page: its title over a red line, its body. `index` is taken and not shown - no part is numbered.
+template = {
+	name = "section"
+	params = { title }
+	defaults = { index = "" }
+	column = {
+		style = section
+		width = fill  gap = 0
+		row = { style = section_head hit = none width = fill  height = @size.head  pad = { 0 12 }  gap = 10  align = centre
+			label = { text = "$title$" as = @text.section width = fill fit = shrink least = 13 lines = 1 }
+			block = { name = head_more }
+		}
+		rule = { style = head_rule sweep = yes height = @size.line }
+		block = { name = body }
+	}
+}
+
+# The top of a page: its name, the automation's steps - `automation = { }` where the screen has none - its close key. In compact the
+# name stands in the middle: the alerts lie at the head's left (hud.ui).
+template = {
+	name = "page_head"
+	params = { headline }
+	stack = { style = page_head hit = none width = fill  height = @size.page_head
+		use = { template = page_light }
+		text = { name = "$headline$" draw = face as = @text.page width = fill height = fill valign = centre fit = shrink least = 20 lines = 1 when = { density = compact align = centre } }
+		row = { width = fill  height = fill  gap = 12  align = centre  justify = end
+			block = { name = automation
+				row = { gap = 12  align = centre
+					label = { text = "OPENHOI_DIP_AUTOMATION" as = @text.kicker }
+					row = { style = slot  height = 32  pad = { 0 3 }  align = centre
+						button = { name = "mode_arrow_left" style = key_left tooltip = "OPENHOI_AUTOMATION_TIP" width = 26 height = 26 }
+						text = { name = "automation_setting" draw = face as = @text.label width = 140 align = centre lines = 1 }
+						button = { name = "mode_arrow_right" style = key_right tooltip = "OPENHOI_AUTOMATION_TIP" width = 26 height = 26 }
+					}
+					spacer = { width = 2 height = 1 }
+				}
+			}
+			button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 34 height = 34 }
+		}
+	}
+}
+
+# ---- sliders and queues ---------------------------------------------------------------------------------------------
+
+style = {
+	name = "sunk"
+	shape = { cut = { lower_right = 7 } }
+	layers = {
+		body = { kind = fill colour = @colour.slot }
+		top  = { kind = line side = top width = 2 colour = @colour.shade_groove }
+	}
+}
+
+style = { name = "sign_lock" layers = { sign = { kind = picture file = "gfx/openhoi/signs/lock.png" fit = contain tint = @colour.lock } } }
+style = { name = "sign_locked" parent = "sign_lock" layers = { sign = { tint = @colour.warn } } }
+style = { name = "legend_mark" layers = { body = { kind = fill colour = @colour.warn } } }
+
+# A slider: its groove, the share of it set, the iron that is moved, the two ends; grey where it is locked.
+style = {
+	name = "slider_track"
+	layers = {
+		under = { kind = shadow spread = 1 colour = @colour.slot }
+		body  = { kind = fill colour = @colour.slot }
+		top   = { kind = line side = top width = 2 colour = @colour.shade_groove }
+	}
+}
+
+style = {
+	name = "slider_fill"
+	layers = {
+		body = { kind = fill colour = @colour.accent }
+		top  = { kind = line side = top width = 1 colour = @colour.gleam_ring }
+	}
+	hover = { body = { colour = @colour.lit } }
+	disabled = { body = { colour = @colour.off } }
+	transition = @motion.state
+}
+
+style = {
+	name = "slider_thumb"
+	layers = {
+		under = { kind = shadow offset = { 0 2 } blur = 1 colour = @colour.shade_card }
+		body  = { kind = fill colour = @colour.iron_block }
+		top   = { kind = line side = top width = 1 colour = @colour.gleam_bright }
+		mark  = { kind = bar side = left width = 2 inset = 4 ends = 4 colour = @colour.lit }
+	}
+	hover = { body = { colour = @colour.slider_thumb_lit } }
+	held = { lift = 1.5 }
+	disabled = { mark = { colour = @colour.dim } }
+	transition = @motion.state
+}
+
+style = {
+	name = "slider_less"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/hud/slower.png" fit = none tint = @colour.dim } }
+	hover = { sign = { tint = @colour.white } }
+	disabled = { sign = { tint = @colour.off } }
+	transition = @motion.state
+}
+
+style = { name = "slider_more" parent = "slider_less" layers = { sign = { file = "gfx/openhoi/signs/hud/faster.png" } } }
+
+# What a share wants, a key that sets it there.
+style = {
+	name = "need_key"
+	shape = { cut = { lower_right = 5 } }
+	layers = {
+		body = { kind = fill colour = "alpha(@colour.slot, 0.8)" }
+		mark = { kind = bar side = left width = 2 inset = 0 ends = 4 colour = "alpha(@colour.warn, 0.6)" }
+	}
+	hover = { body = { colour = @colour.key_hover } mark = { colour = @colour.warn } }
+	transition = @motion.state
+}
+
+style = { name = "lit_words" text = { as = @text.label } hover = { text = { colour = @colour.white } } transition = @motion.state }
+
+style = {
+	name = "queue_key"
+	parent = "key"
+	pad = 0
+	layers = { sign = { kind = picture fit = none tint = @colour.dim } }
+	hover = { sign = { tint = @colour.white } }
+	disabled = { sign = { tint = @colour.off } }
+}
+style = { name = "queue_cancel" parent = "queue_key" layers = { sign = { file = "gfx/openhoi/signs/close.png" fit = scale_down tint = "alpha(@colour.bad, 0.7)" } } hover = { sign = { tint = @colour.cancel_lit } } }
+
+# A value marked on a slider: what it may not go past.
+style = { name = "slider_mark" layers = { body = { kind = bar side = left width = 2 inset = 0 ends = 2 colour = @colour.warn } } }
+
+style = {
+	name = "sliders_key"
+	parent = "key"
+	pad = { 0 32 }
+	text = { as = @text.chip align = centre }
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/hud/ic_days.png" fit = none at = { 0.02 0.5 } tint = @colour.warn } }
+	hover = { sign = { tint = @colour.white } }
+}
+
+template = {
+	name = "queue_step"
+	params = { button sign }
+	button = { name = "$button$" style = queue_key layers = { sign = { file = "gfx/openhoi/signs/$sign$.png" } } width = @size.queue_key height = @size.queue_key hit = { grow = 1 } }
+}
+
+template = {
+	name = "legend"
+	params = { text colour }
+	row = { gap = 5  align = centre
+		rule = { style = legend_mark width = 3 height = 11 layers = { body = { colour = $colour$ } } }
+		label = { text = "$text$" as = @text.kicker colour = @colour.rest lines = 1 }
+	}
+}
+
