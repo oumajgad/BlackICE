@@ -103,6 +103,11 @@ theme = {
 	# The posts of the cabinet, written in the lamp's colour in the other themes.
 	ground = { name = cabinet tokens = { colour = { lit = @colour.caption warn = @colour.rest } } }
 
+	# The options, the multiplayer menu and the game menu have a man behind their glass: there the rows let him through, and the figures are of the first letter.
+	ground = { name = front_sheet tokens = {
+		colour = { well = "#02080B80" slot = "#01060AE6" tile = "#13252BC7" row = "#122329CC" row_lit = "#25474EE6" row_chosen = "#214951F2" row_off = "#0B181C99" gleam_frame = "alpha(@colour.gleam, 0.3804)" }
+		font = { mono = { file = "gfx/fonts/bi_mono.ttf" } mono_small = { file = "gfx/fonts/bi_mono_s.ttf" } } } }
+
 	# On a key whose window is lit from behind the legend is dark.
 	ground = {
 		name = lamp
@@ -363,7 +368,7 @@ theme = {
 	style = { name = "menu_name" parent = "menu_name" hover = { text = { colour = @colour.ink } transition = { time = 0.03 } } focus = { text = { colour = @colour.ink } transition = { time = 0.03 } } }
 
 	# The options, the multiplayer menu and the game menu: one sheet of the glass, a man on its other side; APPLY and HOST have the small lamp.
-	style = { name = "menu_slab" parent = "menu_slab" layers = { behind = { kind = picture file = "gfx/openhoi/cold_war/man_writes.jpg" fit = stretch material = cw_behind amount = 0.36 rings = 0.45 x = 1.02 y = 0.62 under = 0 man_x = 0.66 man_y = 0.55 far_x = 0.66 far_y = 0.55 high = 1150 } } }
+	style = { name = "menu_slab" parent = "menu_slab" ground = front_sheet layers = { behind = { kind = picture file = "gfx/openhoi/cold_war/man_writes.jpg" fit = stretch material = cw_behind amount = 0.36 rings = 0.45 x = 1.02 y = 0.62 under = 0 man_x = 0.66 man_y = 0.55 far_x = 0.66 far_y = 0.55 high = 1150 } } }
 	style = { name = "menu_apply" parent = "menu_apply" pad = { 0 15 0 24 } layers = { body = { material = cw_enamel colour = @colour.key } foot = { colour = "#00000080" } lamp = { kind = fill material = cw_lamp at_x = 14 wide = 6 high = 20 rest = 0.9 } } hover = { body = { colour = @colour.amber_lamp_lit lit = 1 } foot = { colour = @colour.clear } text = { colour = @colour.ink } } }
 
 	# The lobby: its parts panes of glass, PLAY the largest lamp there is.
