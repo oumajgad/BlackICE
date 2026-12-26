@@ -7,7 +7,8 @@ param picture letters;                       // the name, a mask, 2.004 times as
 param color paper = #F3E7CBFF;
 param float wide  = 1.183;
 param float melt  = 150.0;
-param float bar   = 156.0;                   // what the menu's bar covers at the foot
+param float bar   = 156.0;                   // what the menu's bar covers at the foot: that much of the sheet is
+param color foot  = #C23619FF;               // this ink alone, there before the bar's entries come up on it
 param float margin = 72.0;
 param float name_most = 860.0;               // the name's greatest width
 
@@ -30,5 +31,6 @@ vec4 surface() {
 	float inside = step(0.0, place.x) * step(place.x, 1.0) * step(0.0, place.y) * step(place.y, 1.0);
 	float letter = smoothstep(0.35, 0.65, letters(clamp(place, vec2(0.001), vec2(0.999))).a) * inside;
 	sheet = mix(sheet, paper.rgb * (1.0 + 0.04 * cloud + 0.04 * (grain - 0.5)), letter);
+	sheet = mix(sheet, foot.rgb * (1.0 + 0.05 * cloud), smoothstep(size.y - bar - pixel, size.y - bar, at.y));
 	return vec4(sheet, tint.a);
 }

@@ -188,7 +188,10 @@ window = {
 	}
 }
 
-# Continue the last save: its country's flag, its name and the day it stands at.
+# Continue the last save: its country's flag, its name and the day it stands at. Its words as the section is pointed at are a style's, for a theme whose plate changes under them.
+style = { name = "continue_head" text = { as = @text.kicker } }
+style = { name = "continue_name" text = { as = @text.setting size = 25 colour = @colour.continue_words } }
+style = { name = "continue_day" text = { as = @text.small } }
 window = {
 	name = "openhoi_menu_continue"
 	sample_width = 236
@@ -201,9 +204,9 @@ window = {
 				picture = { flag_of = "continue_flag" width = fill height = fill hit = none }
 			}
 			column = { width = fill  gap = 2  hit = none
-				label = { text = "OPENHOI_CONTINUE_LAST" as = @text.kicker width = fill fit = wrap leading = 16 lines = 2 }
-				text = { name = "continue_country" sample = "United Kingdom" draw = face as = @text.setting size = 25 colour = @colour.continue_words codes = strip width = fill fit = shrink least = 14 lines = 1 hit = none }
-				text = { name = "continue_date" sample = "8:00 1 January, 1936" draw = face as = @text.small codes = strip width = fill fit = shrink least = 12 lines = 1 hit = none }
+				label = { text = "OPENHOI_CONTINUE_LAST" style = continue_head states_of = "continue_button" width = fill fit = wrap leading = 16 lines = 2 }
+				text = { name = "continue_country" sample = "United Kingdom" draw = face style = continue_name states_of = "continue_button" codes = strip width = fill fit = shrink least = 14 lines = 1 hit = none }
+				text = { name = "continue_date" sample = "8:00 1 January, 1936" draw = face style = continue_day states_of = "continue_button" codes = strip width = fill fit = shrink least = 12 lines = 1 hit = none }
 			}
 		}
 		use = { template = menu_side_dim }
