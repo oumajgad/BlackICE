@@ -473,7 +473,7 @@ template = {
 window = {
 	name = "country_technology"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = host.top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside" top = host.top bottom = "screen.bottom + @size.edge" }
 	enter = page_comes
 	leave = page_goes
 	tooltips = aside
@@ -962,7 +962,7 @@ window = {
 window = {
 	name = "tech_details"
 	layer = top
-	place = { left = "(screen.right - @size.right_room - @size.tech_modal) / 2" centre = yes width = @size.tech_modal height = @size.tech_modal_h keep = { 90 20 20 20 } }
+	place = { left = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - @size.tech_modal) / 2" centre = yes width = @size.tech_modal height = @size.tech_modal_h keep = { 90 20 20 20 } }
 	veil = { covers = host dark = @number.veil press = "close" }
 	enter = { together = { fade = { time = 0.16 } scale = { from = 0.96 to = 1 as = @motion.come_quick } } }
 	leave = { fade = { time = 0.12 } }

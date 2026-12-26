@@ -32,7 +32,7 @@ animation = { name = lamp_wakes kind = fade layer = waking time = 0 }
 template = {     # in the stack of a page's head, first
 	name = "page_light"
 	free = { width = fill height = fill hit = none
-		rule = { style = page_sheet hit = none left = "0 - @size.margin - @size.edge" right = "0 - @size.margin - @size.right_room - @size.edge" top = "0 - @size.page_in - @size.page_top + @size.rail - 6" height = "screen.bottom - @size.rail + 6 + @size.edge" animate = { on = shown use = sheet_comes } }
+		rule = { style = page_sheet hit = none left = "0 - @size.margin - @size.edge" right = "0 - @size.margin - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - @size.edge" top = "0 - @size.page_in - @size.page_top + @size.rail - 6" height = "screen.bottom - @size.rail + 6 + @size.edge" animate = { on = shown use = sheet_comes } }
 		rule = { style = page_waking hit = none left = "0 - @size.margin - @size.edge" right = "0 - @size.margin" top = "0 - @size.page_in" height = "screen.bottom - @size.page_top + @size.edge" animate = { on = shown use = lamp_wakes } } }
 }
 
