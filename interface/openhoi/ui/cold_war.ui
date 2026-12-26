@@ -93,6 +93,8 @@ theme = {
 		number = { room_beside = 0.6 }
 		motion = { state = { approach = 16 } }
 	}
+	# Where the lines stand closer the rows' edges are more to a page: there they step less.
+	density = { name = compact tokens = { colour = { well = "#0F2027" } } }
 
 	# In a black window a bad figure is a deeper red than on a row: beside the good one it is the darker, for who cannot tell the two by their hue.
 	ground = { name = window tokens = { colour = { bad = "#FF6F5A" good = "#9BEB8E" } } }
@@ -214,7 +216,7 @@ theme = {
 	style = { name = "queue_key" parent = "queue_key" layers = { under = { colour = @colour.clear } body = { colour = "alpha(@colour.key, 0)" } top = { colour = @colour.clear } foot = { colour = @colour.clear } } hover = { under = { colour = @colour.shade_key } body = { colour = @colour.key_hover } } disabled = { body = { colour = "alpha(@colour.key, 0)" } } }
 	style = { name = "key_manage" parent = "key" pad = { 0 6 } text = { least = 12 } }
 	# An order that can be given: a window lit from behind, a bulb in its middle, the enamel's frame round it.
-	style = { name = "key_order" parent = "key_order" ground = lamp layers = { body = { material = cw_bulb } top = { kind = none } foot = { kind = none } rim = { kind = none } light = { kind = none } } }
+	style = { name = "key_order" parent = "key_order" ground = lamp layers = { body = { material = cw_bulb } top = { kind = none } foot = { kind = none } rim = { kind = none } light = { kind = none } } disabled = { transition = { time = 0.01 } } }     # a builder opens with its key not yet to be pressed: its lamp must not burn for a moment first
 	style = { name = "key_research" parent = "key_research" ground = lamp layers = { body = { material = cw_bulb colour = @colour.amber_lamp } lamp = { kind = none } top = { kind = none } foot = { kind = none } rim = { kind = none } } hover = { body = { colour = @colour.amber_lamp_lit } } }
 	style = { name = "key_accept" parent = "key_accept" ground = lamp layers = { body = { material = cw_bulb } top = { kind = none } foot = { kind = none } rim = { kind = none } } }
 	style = { name = "chip" parent = "chip" layers = { body = { material = cw_key } foot = { colour = "#00000080" } } hover = { foot = { colour = @colour.glass_light } } }
