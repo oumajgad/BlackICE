@@ -673,14 +673,6 @@ float OpenhoiBoardPhoto = 0.0;
 float3 OpenhoiBoardPhotoDark = float3( 0.03, 0.07, 0.09 );
 float3 OpenhoiBoardPhotoLight = float3( 0.80, 0.92, 0.90 );
 float OpenhoiBoardPhotoGain = 0.8;
-// The land the lamp is on printed in one ink, whatever its country's colour (the share of it; 0 none): the land of who plays, and his friends' as far as the light is on it. Occupied land keeps its owner's stripes.
-float OpenhoiInkShare = 0.0;
-float3 OpenhoiInk = float3( 0.2, 0.2, 0.2 );
-// ... or in a deep print of its own colour, so that a country is known by it (1; the figure above then says nothing): how light that is, by how much lighter a yellow is kept, and how strong.
-float OpenhoiInkOwn = 0.0;
-float OpenhoiInkLight = 0.33;
-float OpenhoiInkYellow = 0.16;
-float OpenhoiInkStrong = 2.0;
 // The map printed (the share of it; 0 none): its hills one flat tone cut into the land and not shaded, its night sprayed on, its fronts a solid band with a cut edge, a little grain of the paper, and the folds of a wall map.
 float OpenhoiFlat = 0.0;
 float OpenhoiFlatHill = 0.90;
@@ -1148,30 +1140,6 @@ sampler_state
 };
 float OpenhoiLightShare;
 
-// A holder's colour, printed in the one ink as far as the light is on it: the province's own light alone, so that the ink ends at the border.
-float3 OpenhoiInked( float3 holder, float2 province )
-{
-	float2 own = tex2D( OpenhoiLightOfProvince, province ).rg;
-	float lit = lerp( own.x, own.y, OpenhoiLightShare );
-	float3 ink = OpenhoiInk;
-	if ( OpenhoiInkOwn > 0.0 )
-	{
-		float grey = max( dot( holder, GREYIFY ), 0.05 );
-		float yellow = saturate( ( min( holder.r, holder.g ) - holder.b ) / max( max( holder.r, holder.g ), 0.05 ) * 2.4 );
-		ink = saturate( ( OpenhoiInkLight + OpenhoiInkYellow * yellow ) * ( 1.0 + ( holder / grey - 1.0 ) * OpenhoiInkStrong ) );
-		// no ink brighter in any of its colours than this, or a red one shines
-		ink *= min( 1.0, 0.58 / max( max( ink.r, max( ink.g, ink.b ) ), 0.01 ) );
-	}
-	return lerp( holder, ink, smoothstep( 0.45, 1.0, lit ) * OpenhoiInkShare );
-}
-
-// 1 where a province's owner is another than its holder, told by their colours.
-float OpenhoiOccupied( float3 holder, float3 owner )
-{
-	float3 apart = abs( holder - owner );
-	return step( 0.012, max( apart.r, max( apart.g, apart.b ) ) );
-}
-
 float3 OpenhoiLampOn( float3 colour, float2 world, float2 province )
 {
 	if ( OpenhoiLamplight > 0.0 )
@@ -1285,14 +1253,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 
 #ifdef OPENHOI3_MAP_COLOURS
 	float2 World = v.vTexCoord0.xy;
-	float4 Holder = Color1;
-	float4 Owner = Color2;
-	if ( OpenhoiInkShare > 0.0 )
-	{
-		Holder.rgb = OpenhoiInked( Color1.rgb + 0.7, vProvinceUV ) - 0.7;
-		Owner.rgb = lerp( Holder.rgb, Color2.rgb, OpenhoiOccupied( Color1.rgb, Color2.rgb ) );
-	}
-	float4 Mixed = lerp( Holder, Owner, OpenhoiStripe( World ) ) + 0.7;
+	float4 Mixed = lerp( Color1, Color2, OpenhoiStripe( World ) ) + 0.7;
 	float Px = 0.5 * ( fwidth( World.x ) + fwidth( World.y ) );
 	float4 Field = OpenhoiBorders( World );
 	// the coast smooth: the land given up where it runs past the smoothed line between land and sea
@@ -1504,14 +1465,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color = lerp(y1, Color, 0.3);
 	Color.rgb *= COLOR_LIGHTNESS;
 #ifdef OPENHOI3_MAP_COLOURS
-	float4 Holder = Color1;
-	float4 Owner = Color2;
-	if ( OpenhoiInkShare > 0.0 )
-	{
-		Holder.rgb = OpenhoiInked( Color1.rgb, borderoffset );
-		Owner.rgb = lerp( Holder.rgb, Color2.rgb, OpenhoiOccupied( Color1.rgb, Color2.rgb ) );
-	}
-	float4 Mixed = lerp( Holder, Owner, OpenhoiStripe( v.vTexCoordBase ) );
+	float4 Mixed = lerp( Color1, Color2, OpenhoiStripe( v.vTexCoordBase ) );
 	float2 World = v.vTexCoordBase;
 	float Px = 0.5 * ( fwidth( World.x ) + fwidth( World.y ) );
 	float4 Field = OpenhoiBorders( World );

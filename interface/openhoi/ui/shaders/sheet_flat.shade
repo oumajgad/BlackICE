@@ -6,10 +6,11 @@ param float uneven = 1.0 : 0..3;
 param float falloff = 0.0 : 0..400;
 param float lip    = 0.0 : 0..8;
 param float foot   = 0.0 : 0..1;
+param color hairline = #00000000;
 
 vec4 surface() {
 	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
 	float cloud = noise(at / 120.0) * 0.6 + noise(at / 31.0) * 0.4 - 0.5;
-	float unused = (falloff + lip + foot) * 0.0;
+	float unused = (falloff + lip + foot + hairline.a) * 0.0;
 	return vec4(base.rgb * (1.0 + uneven * (0.05 * grain + 0.05 * cloud)) + unused, base.a);
 }

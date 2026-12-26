@@ -172,7 +172,7 @@ template = {
 	params = { title }
 	row = { width = fill
 		column = { gap = 7
-			label = { text = "$title$" as = @text.title size = @number.opt_title spacing = 3 lines = 1 }
+			label = { text = "$title$" as = @text.title size = @number.opt_title spacing = @number.menu_spacing lines = 1 }
 			row = { width = fill  align = centre
 				rule = { style = red_rule width = 64 height = 4 }
 				rule = { style = head_rule opacity = 0.45 width = fill height = @size.line }
@@ -322,7 +322,7 @@ template = {
 window = {
 	name = "menu_settings"
 	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
-	veil = { covers = screen dark = 0.55 blur = 14 }
+	veil = { covers = screen dark = @number.menu_veil blur = @number.menu_blur }
 	enter = menu_in  leave = menu_out
 	omit = { bi_veil settings_bg settings_label gamesettings_label videosettings_label audiosettings_label controlssettings_label }
 	use = { template = options }
