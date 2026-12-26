@@ -13,7 +13,7 @@ theme = {
 	name = "poster"
 	title = "OPENHOI_THEME_POSTER"
 	parent = "black_ice"
-	prepare = { "gfx/openhoi/sheets/production.jpg" "gfx/openhoi/sheets/intelligence.jpg" "gfx/openhoi/sheets/theatres.jpg" "gfx/openhoi/sheets/technology.jpg" "gfx/openhoi/sheets/politics.jpg" "gfx/openhoi/sheets/diplomacy.jpg" }
+	prepare = { "gfx/openhoi/sheets/production.jpg" "gfx/openhoi/sheets/intelligence.jpg" "gfx/openhoi/sheets/theatres.jpg" "gfx/openhoi/sheets/technology.jpg" "gfx/openhoi/sheets/politics.jpg" "gfx/openhoi/sheets/diplomacy.jpg" "gfx/openhoi/sheets/bice.jpg" "gfx/openhoi/sheets/builders.jpg" }
 	tokens = {
 		colour = {
 			# THE INKS. ink: the ground of everything; ink_deep: wells for figures, the top bar; ink_part: a part of a page; ink_row: rows and tiles; ink_key: solid blocks, keys and heads; ink_lit: a key
@@ -22,13 +22,13 @@ theme = {
 			spot = "#C23619"  spot_lit = "#CE3E23"  paper = "#EBDFBE"  sun = "#F3B63F"  on_spot = "#FFF9E9"
 
 			# Words.
-			rest = "#F5ECD3"  white = "#FFF9E9"  caption = "#DAD2B6"  dim = "#D0CAB3"  quiet = "#B9B6A6"  off = "#98A1BA"  unseen = "#8E97B0"
+			rest = "#F5ECD3"  white = "#FFF9E9"  caption = "#DAD2B6"  dim = "#D0CAB3"  quiet = "#B9B6A6"  off = "#A2AABF"  unseen = "#8E97B0"
 			good = "#B4DE92"  bad = "#FFAF98"  warn = "#F9CB5E"  away = "#B5DAFA"  lit = @colour.sun  accent = @colour.spot
 			row_words_lit = "#FFF9E9"  continue_words = "#FFF9E9"  occupier_lit = @colour.sun  stock_light = "#FFF9E98C"  lock = "#B9B6A6"
 
 			# Grounds.
 			page = @colour.ink  panel = @colour.ink  card = @colour.ink  well = @colour.ink_part  slot = @colour.ink_deep  strip = @colour.ink_part  slab = @colour.ink_part  recess = @colour.ink_deep  recess_lit = @colour.ink_row
-			tile = @colour.ink_row  row = @colour.ink_row  row_lit = "#29497D"  row_chosen = "#2D5089"  row_off = "#1A2F57"  chip = "#28477A"
+			tile = @colour.ink_row  row = @colour.ink_row  row_lit = "#29497D"  row_chosen = "#2C4D84"  row_off = "#1A2F57"  chip = "#28477A"
 			groove_deep = @colour.ink_deep  loading_well = @colour.ink_deep  desk_well = @colour.ink_part  side_tally = @colour.ink_part  side_tally_own = @colour.ink_row  under_strip = @colour.ink_row  leader_tag = @colour.ink_deep
 			current_choice = @colour.ink_key  switch_row_lit = "#29497D"  oob_row_off = "#1A2F57"  oob_tab_lit = @colour.ink_lit  width_ring = @colour.ink_part  mp_well = @colour.ink_part
 			end_column = @colour.ink_part  end_winner = @colour.ink_key  end_sign = @colour.ink_deep  triangle_ground = @colour.ink_deep  photo_foot = "#0D1933BF"
@@ -91,13 +91,15 @@ theme = {
 		number = { room_beside = 0.8 menu_veil = 0.2 menu_blur = 0 menu_spacing = -0.6 menu_lean = 0 menu_dim = 0 opt_title = 64 code_line_R = 1.5 }
 		motion = { state = { approach = 24 } }
 		# Beside a page hangs its poster; on a screen wider than 1920 most of what it is wider by is the poster's.
-		size = { cut = 0 cut_key = 0 head = 36 page_head = 54 band_in = 0 menu_bar = 156 menu_side = 290 event_photo_out = @size.event_pad event_title_in = 14 }
+		size = { cut = 0 cut_key = 0 head = 36 page_head = 54 band_in = 8 bice_tab = 48 pv_suppression = 50 menu_bar = 156 menu_side = 290 event_photo_out = @size.event_pad event_title_in = 14 }
 	}
 	density = {
 		name = "compact"
 		tokens = { text = { page = { size = 36 } section = { size = 19 } nation_title = { size = 34 } nation_name = { size = 30 } tab = { size = 18 } key = { size = 14.5 } act = { size = 14.5 } option = { size = 16 } event_title = { size = 29 leading = 30 } event_body = { size = 18 leading = 24 } event_option = { size = 17 } }
-			number = { un_head_text = 16 un_head_small = 14 } size = { head = 28 page_head = 42 menu_bar = 128 menu_side = 244 } }
+			number = { un_head_text = 16 un_head_small = 14 } size = { head = 28 page_head = 42 bice_tab = 36 menu_bar = 128 menu_side = 244 } }
 	}
+
+	density = { name = "small" tokens = { text = { act = { size = 13.5 } } } }
 
 	# The bare paper, and what is printed on it.
 	ground = {
@@ -118,17 +120,19 @@ theme = {
 
 	# ---- a page: the red band with its name, its parts under solid heads, its poster hung beside it ----------------------------------------------
 	style = { name = "page" parent = "page" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } body = { material = sheet_flat colour = @colour.ink } edge = { kind = none } } }
-	# `room` is what the page leaves at its right; `centre` the middle of what the picture is about, a share of its width (gfx/openhoi/sheets).
+	# Which picture is told by what the page itself shows, not by the screen open: a page going away keeps its own. `room` is what the page leaves at its right; `centre` the middle of what the picture is about, a share of its width (gfx/openhoi/sheets).
 	style = {
 		name = "page_sheet"
 		parent = "page_sheet"
-		layers = { sheet = { kind = picture file = "gfx/openhoi/sheets/production.jpg" fit = stretch material = sheet_page tint = @colour.ink band = @colour.spot room = @size.right_room beside = @number.room_beside past = @size.edge band_foot = "@size.page_top - @size.rail + 6 + @size.page_in + @size.page_head + @size.gap * 0.5" wide = 0.7444 centre = 0.74 } }
-		when = { screen_open = intelligence sheet = { file = "gfx/openhoi/sheets/intelligence.jpg" wide = 0.9639 centre = 0.68 } }
-		when = { screen_open = theatres sheet = { file = "gfx/openhoi/sheets/theatres.jpg" wide = 0.8352 centre = 0.39 } }
-		when = { screen_open = politics sheet = { file = "gfx/openhoi/sheets/politics.jpg" wide = 0.7713 centre = 0.63 } }
-		when = { screen_open = technology sheet = { file = "gfx/openhoi/sheets/technology.jpg" wide = 0.7583 centre = 0.55 } }
-		when = { screen_open = diplomacy sheet = { file = "gfx/openhoi/sheets/diplomacy.jpg" wide = 1.112 centre = 0.5 } }
+		layers = { sheet = { kind = picture file = "gfx/openhoi/sheets/production.jpg" fit = stretch material = sheet_page tint = @colour.ink band = @colour.spot room = @size.right_room beside = @number.room_beside past = @size.edge band_foot = "@size.page_top - @size.rail + 6 + @size.page_in + @size.page_head + @size.gap * 0.5" wide = 0.7442 centre = 0.73 middle = 0.1 } }
+		when = { shows = "headline_espionage" sheet = { file = "gfx/openhoi/sheets/intelligence.jpg" wide = 0.9642 centre = 0.68 middle = 0 } }
+		when = { shows = "headline_theatres" sheet = { file = "gfx/openhoi/sheets/theatres.jpg" wide = 0.8067 centre = 0.39 middle = 0 } }
+		when = { shows = "headline_politics" sheet = { file = "gfx/openhoi/sheets/politics.jpg" wide = 0.7717 centre = 0.63 middle = 0 } }
+		when = { shows = "headline_tech" sheet = { file = "gfx/openhoi/sheets/technology.jpg" wide = 0.8233 centre = 0.30 middle = 0.3 } }
+		when = { shows = "headline_diplo" sheet = { file = "gfx/openhoi/sheets/diplomacy.jpg" wide = 0.8042 centre = 0.42 middle = 0.3 } }
 	}
+	style = { name = "page_sheet_bice" parent = "page_sheet_bice" layers = { sheet = { kind = picture file = "gfx/openhoi/sheets/bice.jpg" fit = stretch material = sheet_page tint = @colour.ink band = @colour.spot room = @size.right_room beside = @number.room_beside past = @size.edge band_foot = "@size.page_top - @size.rail + 6 + @size.page_in + @size.page_head + @size.gap * 0.5" wide = 0.7900 centre = 0.62 middle = 0 } } }
+	style = { name = "page_sheet_builder" parent = "page_sheet_builder" layers = { sheet = { kind = picture file = "gfx/openhoi/sheets/builders.jpg" fit = stretch material = sheet_page tint = @colour.ink band = @colour.spot room = @size.right_room beside = @number.room_beside past = @size.edge band_foot = "@size.page_top - @size.rail + 6 + @size.page_in + @size.page_head + @size.gap * 0.5" wide = 0.9842 centre = 0.63 middle = 0 } } }
 	style = { name = "section" parent = "section" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } } }
 	style = { name = "section_head" parent = "section_head" layers = { band = { kind = fill colour = @colour.ink_key } } }
 	style = { name = "section_head_bare" parent = "section_head_bare" layers = { band = { kind = none } } }
@@ -151,10 +155,24 @@ theme = {
 	style = { name = "tab_hue" parent = "tab_hue" layers = { wash = { kind = none } mark = { kind = none } } hover = { lift = 0 } }
 	style = { name = "well_seam" parent = "well_seam" layers = { body = { colour = @colour.clear } } }
 
+	# ---- tabs within a page: solid blocks, the open one red, or on the red band itself the bare paper --------------------------------------------
+	style = { name = "part_line" parent = "part_line" layers = { body = { colour = @colour.clear } } }
+	style = { name = "part_tab" parent = "part_tab" shape = { cut = { upper_right = 0 } } layers = { warm = { kind = none } top = { kind = none } edge = { kind = none } } text = { colour = @colour.rest } }
+	style = { name = "bice_part_on" parent = "bice_part_on" layers = { body = { colour = @colour.paper } } text = { colour = @colour.ink } hover = { body = { colour = @colour.paper } text = { colour = @colour.ink } } }
+	style = { name = "branch_hue" parent = "branch_hue" layers = { wash = { alpha = 0 } mark = { width = 4 ends = 0 } } hover = { wash = { alpha = 0 } } chosen = { wash = { alpha = 0 } } }
+	style = { name = "branch_lamp" parent = "branch_lamp" layers = { foot = { width = 6 } } chosen = { lamp = { alpha = 0 } } }
+	style = { name = "branch_strip" parent = "branch_strip" layers = { body = { colour = @colour.ink_row } top = { kind = none } foot = { kind = none } } }
+	style = { name = "tech_card" parent = "tech_card" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } glow = { kind = none } edge = { colour = "alpha(@colour.paper, 0)" } top = { kind = none } } hover = { lift = 0 edge = { colour = @colour.paper } } held = { lift = 0 } when = { shows = "tech_status_researching" edge = { colour = "alpha(@colour.paper, 0)" } } when = { fact = { looked_at = yes } edge = { colour = @colour.paper } } }
+	style = { name = "tech_card_done" parent = "tech_card_done" layers = { glow = { kind = none } edge = { colour = "alpha(@colour.paper, 0)" } } }
+	style = { name = "tech_card_locked" parent = "tech_card_locked" layers = { glow = { kind = none } edge = { colour = "alpha(@colour.paper, 0)" } } }
+	style = { name = "tree_panel" parent = "tree_panel" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } mark = { kind = none } } }
+	style = { name = "skill_ground" parent = "skill_ground" shape = { cut = { lower_right = 0 } } layers = { glow = { kind = none } } }
+
 	# ---- keys ------------------------------------------------------------------------------------------------------------------------------------
 	style = { name = "key" parent = "key" ground = none shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } top = { kind = none } foot = { kind = none } } hover = { lift = 0 } held = { lift = 0 body = { colour = @colour.spot } } }
 	style = { name = "alarm" parent = "alarm" shape = { cut = { lower_right = 0 } } layers = { body = { colour = @colour.spot } } text = { colour = @colour.on_spot } }
-	style = { name = "covops_key" parent = "covops_key" layers = { body = { colour = @colour.ink_key } } hover = { body = { colour = "#345E9E" } } }
+	style = { name = "covops_key" parent = "covops_key" layers = { body = { colour = @colour.ink_key } } hover = { body = { colour = "#32599A" } } when = { shows = "cov_ops" body = { colour = @colour.ink_deep } } chosen = { body = { colour = @colour.ink_deep } } }
+	style = { name = "stance_key" parent = "stance_key" hover = { body = { colour = "#325A98" } } chosen = { body = { colour = @colour.ink_deep } } }
 	style = { name = "key_research" parent = "key_research" shape = { cut = { lower_right = 0 } } hover = { body = { colour = @colour.spot_lit } } }
 	style = { name = "slider_thumb" parent = "slider_thumb" layers = { under = { kind = none } body = { colour = @colour.paper } top = { kind = none } mark = { kind = none } } hover = { body = { colour = "#FFF9E9" } } held = { lift = 0 } }
 	# The signs of a row stand on the row itself, a block only under the pointer: a list of solid keys is a chequer.
@@ -181,7 +199,7 @@ theme = {
 			shine = { kind = none }
 		}
 	}
-	style = { name = "card_head" parent = "card_head" ground = none }
+	style = { name = "card_head" parent = "card_head" ground = none layers = { band = { kind = fill colour = @colour.spot } } }
 	style = { name = "title_mark" parent = "title_mark" layers = { body = { colour = @colour.clear } } }
 	style = { name = "event_strip" parent = "event_strip" ground = paper shape = { cut = { lower_right = 0 } } layers = { under = { offset = { 0 3 } blur = 8 colour = "#0A142880" } edge = { kind = none } top = { colour = @colour.spot width = 4 } shine = { kind = none } } }
 	style = { name = "event_photo" parent = "event_photo" layers = { mount = { kind = none } } }
@@ -231,7 +249,7 @@ theme = {
 	style = {
 		name = "menu_credits_ground"
 		parent = "menu_credits_ground"
-		layers = { sheet = { kind = picture file = "gfx/openhoi/sheets/menu_soldier.jpg" fit = stretch material = sheet_menu tint = @colour.ink bar = @size.menu_bar } night = { kind = fill colour = "alpha(@colour.ink_deep, 0)" } }     # a layer of its own: the parent's `dark` lies under the sheet
+		layers = { sheet = { kind = picture file = "gfx/openhoi/sheets/menu_soldier.jpg" fit = stretch material = sheet_menu tint = @colour.ink bar = @size.menu_bar foot = @colour.spot } night = { kind = fill colour = "alpha(@colour.ink_deep, 0)" } }     # a layer of its own: the parent's `dark` lies under the sheet
 		when = { fact = { credits = yes } night = { colour = "alpha(@colour.ink_deep, 0.88)" } }
 		when = { fact = { leaving = yes } night = { colour = @colour.ink_deep } }
 		transition = { time = 0.6 ease = out_cubic }
@@ -241,11 +259,16 @@ theme = {
 	style = { name = "menu_bolts" parent = "menu_bolts" layers = { bolts = { kind = none } } }
 	style = { name = "menu_plate" parent = "menu_plate" shape = { cut = 0 } layers = { under = { kind = none } glow = { kind = none } body = { kind = fill colour = "alpha(@colour.paper, 0)" } }
 		hover = { raise = 0 body = { colour = @colour.paper } } focus = { raise = 0 body = { colour = @colour.paper } } transition = { approach = 26 } }
+	style = { name = "menu_press" parent = "menu_press" hover = { body = { colour = @colour.paper } } focus = { body = { colour = @colour.paper } } transition = { approach = 26 } }
 	style = { name = "menu_inset" parent = "menu_inset" shape = { cut = 0 } layers = { body = { kind = none } } }
 	style = { name = "menu_name" parent = "menu_name" text = { colour = @colour.on_spot } hover = { text = { colour = @colour.ink } } focus = { text = { colour = @colour.ink } } transition = { approach = 26 } }
+	style = { name = "continue_head" parent = "continue_head" text = { colour = @colour.rest } hover = { text = { colour = @colour.ink } } }
+	style = { name = "continue_name" parent = "continue_name" text = { as = @text.section size = 24 colour = @colour.on_spot } hover = { text = { colour = @colour.ink } } }
+	style = { name = "continue_day" parent = "continue_day" text = { colour = @colour.rest } hover = { text = { colour = @colour.ink } } }
 	material = { name = "bi_menu_sign" params = { rest = @colour.on_spot red = @colour.on_spot gear = @colour.on_spot dark = @colour.spot lit_ink = @colour.ink cloth_ink = @colour.ink } }
 
 	# The menus beside it: the ink at the left, the poster left as it is at the right (`number.menu_veil`, `menu_blur`); its words set close.
+	style = { name = "menu_dim" parent = "menu_dim" when = { fact = { dimmed = yes } dark = { colour = @colour.clear } } }
 	style = { name = "menu_side_dim" parent = "menu_side_dim" shape = { cut = 0 } when = { fact = { dimmed = yes } dark = { colour = @colour.clear } } }
 	style = { name = "option_tab" parent = "option_tab" text = { spacing = 0 } layers = { foot = { width = 5 } } }
 	style = { name = "message_tab" parent = "message_tab" text = { spacing = 0 } layers = { foot = { width = 5 } } }
@@ -258,6 +281,8 @@ theme = {
 	style = { name = "lobby_play" parent = "lobby_play" shape = { cut = { lower_right = 0 } } layers = { lamp = { kind = none } under = { kind = none } top = { kind = none } foot = { kind = none } } hover = { lift = 0 } held = { lift = 0 } when = { fact = { leaving = yes } lift = 0 } }
 	style = { name = "lobby_word" parent = "lobby_word" text = { spacing = 1 } hover = { lift = 0 } held = { lift = 0 } when = { fact = { leaving = yes } lift = 0 } }
 	style = { name = "lobby_cut_word" parent = "lobby_cut_word" text = { spacing = 1 colour = @colour.clear } }
+	style = { name = "lobby_embers" parent = "lobby_embers" layers = { embers = { kind = none } } }
+	style = { name = "lobby_veil" parent = "lobby_veil" layers = { veil = { kind = none } } }
 	style = { name = "lobby_breath" parent = "lobby_breath" layers = { lamp = { kind = none } } }
 	style = { name = "lobby_key" parent = "lobby_key" shape = { cut = { lower_right = 0 } } text = { size = 24 spacing = 0 } layers = { under = { kind = none } foot = { kind = none } } hover = { lift = 0 } }
 
@@ -275,7 +300,6 @@ theme = {
 	style = { name = "side_bar" parent = "side_bar" shape = { cut = { lower_right = 0 } } }
 	style = { name = "width_ring" parent = "width_ring" layers = { ring = { kind = none } } }
 	style = { name = "warning_lamp" parent = "warning_lamp" layers = { mount = { kind = none } } }
-	style = { name = "part_tab" parent = "part_tab" shape = { cut = { upper_right = 0 } } layers = { warm = { kind = none } top = { kind = none } edge = { kind = none } } }
 	style = { name = "focus_tile" parent = "focus_tile" shape = { cut = { lower_right = 0 } } hover = { lift = 0 } }
 	style = { name = "topic_photo" parent = "topic_photo" layers = { edge = { kind = none } } }
 	style = { name = "flag_mount" parent = "flag_mount" layers = { ring = { kind = none } mount = { kind = none } } }
@@ -376,7 +400,6 @@ theme = {
 	style = { name = "add_key" parent = "add_key" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } } }
 	style = { name = "table_head" parent = "table_head" layers = { foot = { kind = none } } }
 	style = { name = "chart_well" parent = "chart_well" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
-	style = { name = "branch_strip" parent = "branch_strip" layers = { top = { kind = none } foot = { kind = none } } }
 	style = { name = "branch_panel" parent = "branch_panel" shape = { cut = { lower_right = 0 } } layers = { glow = { kind = none } edge = { kind = none } } }
 	style = { name = "title_line" parent = "title_line" layers = { body = { kind = none } } }
 	style = { name = "title_line_right" parent = "title_line_right" layers = { body = { kind = none } } }
@@ -385,12 +408,9 @@ theme = {
 	style = { name = "folder_sign" parent = "folder_sign" hover = { lift = 0 } held = { lift = 0 } }
 	style = { name = "folder_words" parent = "folder_words" hover = { lift = 0 } held = { lift = 0 } }
 	style = { name = "folder_line" parent = "folder_line" hover = { lift = 0 } held = { lift = 0 } }
-	style = { name = "tree_panel" parent = "tree_panel" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } } }
-	style = { name = "tech_card" parent = "tech_card" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } glow = { kind = none } top = { kind = none } } hover = { lift = 0 } held = { lift = 0 } }
 	style = { name = "old_photo" parent = "old_photo" layers = { edge = { kind = none } } }
 	style = { name = "skill_card" parent = "skill_card" layers = { edge = { kind = none } } }
 	style = { name = "research_line" parent = "research_line" layers = { glow = { kind = none } } }
-	style = { name = "skill_ground" parent = "skill_ground" shape = { cut = { lower_right = 0 } } }
 	style = { name = "odds_chip" parent = "odds_chip" shape = { cut = { lower_right = 0 } } }
 	style = { name = "recess" parent = "recess" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
 	style = { name = "front_card" parent = "front_card" shape = { cut = { lower_right = 0 } } layers = { top = { kind = none } } }
