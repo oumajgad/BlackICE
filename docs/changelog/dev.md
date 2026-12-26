@@ -34,9 +34,11 @@ line is added to it, is in [README.md](README.md).
   - Level I gives +2% combined arms and level II +3% more, 5% in all
   - On the original game only the traits' other effects remain, so Tank Buster keeps only its naval attack penalty and Battle Expert no longer gives combined arms
 - The training law is split into three, one each for land, air and naval forces; on OpenHOI3 each gives starting experience to its own service only
-  - The land law keeps the old law's effects on recruitment, reinforcement, officers, money and manpower, and its organisation and combat movement bonuses
+  - Each law speeds or slows the building of its own service's units, where the old law changed every unit's
+  - On OpenHOI3 each law speeds or slows the reinforcement of its own service only
+  - The land law keeps the old law's effects on officers, money and manpower, and its organisation and combat movement bonuses
   - The air and naval laws give their service's organisation and starting experience, and cost money from Advanced Training up
-  - On the original game the training laws no longer give starting experience
+  - On the original game the training laws no longer give starting experience or change reinforcement speed
 
 #### Models/Graphics/Sounds
 

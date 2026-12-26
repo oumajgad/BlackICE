@@ -143,9 +143,11 @@ for the land forces, `air_units_training_laws` and `naval_units_training_laws` -
 `decisions/Training_laws_count.txt` and rewarded by its own triggered modifiers, `..._training_active_...`,
 `..._training_air_active_...` and `..._training_naval_active_...`. Their experience is OpenHOI3's three kinds of
 modifier `land_starting_experience`, `naval_starting_experience` and `air_starting_experience`, each added to
-`unit_start_experience` for a new brigade of its service and for the men reinforcement brings it. The original logs
-the three as unknown and drops them, so there the training laws give no starting experience; their other effects
-count on both. The AI sets its air and naval laws to the level of its land law (`script/ai_politics_minister.lua`).
+`unit_start_experience` for a new brigade of its service and for the men reinforcement brings it; their speed of
+reinforcement is `land_unit_repair`, `naval_unit_repair` and `air_unit_repair`, each added to `unit_repair` for a
+unit of its service. The original logs the six as unknown and drops them, so there the training laws give no
+starting experience and leave reinforcement as it is. Their build time is the original's own `land_build_speed`
+(with `tank_build_speed`), `naval_build_speed` and `air_build_speed`, and counts on both, as do their other effects. The AI sets its air and naval laws to the level of its land law (`script/ai_politics_minister.lua`).
 
 **Three more, each one choice** under `with` in `common/openhoi_enhanced.txt` - not named, the original's rule:
 

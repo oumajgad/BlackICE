@@ -401,8 +401,9 @@ Check for OpenHOI3 too* in the window - makes them known; BlackICE's checkout ha
   (BV105) with the switch on too.
 
 What is OpenHOI3's is marked `"engine": "openhoi"` in the schemas: the modifier kinds
-`corps_unit_limit`, `army_unit_limit` and `army_group_unit_limit`, and `land_starting_experience`,
-`naval_starting_experience` and `air_starting_experience` (`modifier_names.json`),
+`corps_unit_limit`, `army_unit_limit` and `army_group_unit_limit`, `land_starting_experience`,
+`naval_starting_experience` and `air_starting_experience`, and `land_unit_repair`, `naval_unit_repair` and
+`air_unit_repair` (`modifier_names.json`),
 `built_in` on an icon or a button and `openhoi_unscaled` at a file's top level (`gui.json`),
 and the whole of `openhoi_enhanced.json`, whose `without` names the fixes the mod goes
 without - the names are not checked here; OpenHOI3's log reports one it does not have - and
