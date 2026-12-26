@@ -1,14 +1,10 @@
 shade 1
-// Poster paper: cheap stock, a little uneven, its fibres seen only close by; folded once where it is large (`fold`), its edge not quite straight where it was torn off the pad
-// (`torn`: the side it was torn along, 1 the foot). `shade` darkens it to its foot, for a sheet that hangs.
+// Poster paper: cheap stock, a little uneven, its fibres seen only close by; folded in four where it is large (`fold`).
 blend mix;
 
 param float fibre = 1.0 : 0..3;
 param float fold  = 0.0 : 0..1;
 param float fold_at = 0.5 : 0..1;
-param float shade_foot = 0.0 : 0..1;
-param float torn  = 0.0 : 0..1;
-param color core  = #F6EEDAFF;               // the paper's own white where it is torn
 param float falloff = 0.0 : 0..400;         // the names the engine's `brushed` has: a style that gives them keeps them here
 param float lip = 0.0 : 0..8;
 param float foot = 0.0 : 0..1;
@@ -18,19 +14,12 @@ vec4 surface() {
 	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
 	float cloud = noise(at / 95.0) * 0.6 + noise(at / 27.0) * 0.4 - 0.5;
 	float threads = noise(vec2(at.x / 2.3, at.y / 14.0)) * noise(vec2(at.x / 12.0, at.y / 2.1)) - 0.25;
-	vec3 sheet = base.rgb * (1.0 + fibre * (0.030 * grain + 0.028 * cloud + 0.035 * threads) - shade_foot * uv.y);
+	vec3 sheet = base.rgb * (1.0 + fibre * (0.030 * grain + 0.028 * cloud + 0.035 * threads));
 	if (fold > 0.0) {
 		float line = (at.y - size.y * fold_at + 1.4 * (noise(vec2(at.x / 60.0, 4.0)) - 0.5)) / 1.8;
 		sheet *= 1.0 + fold * (0.05 * exp(-line * line) - 0.10 * exp(-(line - 1.6) * (line - 1.6)));
 		float across = (at.x - size.x * 0.5) / 1.8;
 		sheet *= 1.0 + fold * (0.04 * exp(-across * across) - 0.07 * exp(-(across - 1.6) * (across - 1.6)));
 	}
-	float a = base.a;
-	if (torn > 0.0) {
-		float ragged = 5.0 * noise(vec2(at.x / 23.0, 1.0)) + 3.0 * noise(vec2(at.x / 7.0, 5.0)) + 1.2 * noise(vec2(at.x / 2.0, 9.0));
-		float off = (size.y - at.y) - ragged * torn;
-		a *= smoothstep(0.0, max(pixel, 0.7), off);
-		sheet = mix(core.rgb, sheet, smoothstep(1.0, 3.2, off - 2.0 * noise(at / 5.0)));
-	}
-	return vec4(mix(sheet, hairline.rgb, hairline.a * 0.0) + (falloff + lip + foot) * 0.0, a);
+	return vec4(sheet + (falloff + lip + foot + hairline.a) * 0.0, base.a);
 }
