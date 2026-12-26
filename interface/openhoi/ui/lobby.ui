@@ -49,6 +49,9 @@ style = {
 	}
 }
 
+# The line of its chat typed into: cut as the well is.
+style = { name = "typing_lobby" parent = "typing" shape = { cut = { lower_right = 10 } } }
+
 # A tab over the campaign's well: a plate of iron, or the one shown - of a piece with the well, lit along its top.
 style = {
 	name = "lobby_tab"
@@ -409,9 +412,12 @@ window = {
 				use = { template = lobby_part words = "OPENHOI_LOBBY_COMMS" tall = "@size.fe_comms + @size.lobby_head + 5"
 					body = {
 						stack = { style = lobby_well  width = fill  height = fill  pad = { 8 6 8 10 }  use = { template = lobby_list of = "chatlog" each = yes } }
-						row = { style = lobby_well  width = fill  height = 36  pad = { 0 8 0 12 }  gap = 8  align = centre  when = { not = { shows = "lobby_chat_edit" } shown = no }
-							label = { text = ">" as = @text.figure size = 16 colour = @colour.lit lines = 1 hit = none }
-							edit = { name = "lobby_chat_edit" style = typed typed_in = "bi_fx_m" draw = both width = fill height = 30 margin = { 0 0 0 -16 } }     # its own border puts the line further in
+						stack = { style = lobby_well  width = fill  height = 36  when = { not = { shows = "lobby_chat_edit" } shown = no }
+							use = { template = typing of = "lobby_chat_edit" look = typing_lobby }
+							row = { width = fill  height = fill  pad = { 0 8 0 12 }  gap = 8  align = centre
+								label = { text = ">" as = @text.figure size = 16 colour = @colour.lit lines = 1 hit = none }
+								edit = { name = "lobby_chat_edit" style = typed typed_in = "bi_fx_m" draw = both width = fill height = 30 margin = { 0 0 0 -16 } }     # its own border puts the line further in
+							}
 						}
 					} }
 			}

@@ -283,17 +283,31 @@ template = {
 	checkbox = { name = "$key$" style = unit_key layers = { sign = { file = "gfx/openhoi/signs/unit/$sign$.png" } } width = fill height = fill }
 }
 
-# A box to type what is looked for in: the sign, and the words in it until something is typed.
+# That a box is typed into now: first in the box's stack, over its ground (the style `typing`). `of` is the edit box in it.
+template = {
+	name = "typing"
+	params = { of }
+	defaults = { look = typing }
+	rule = { style = $look$ states_of = "$of$" width = fill height = fill hit = none }
+}
+
+# A box to type what is looked for in: the sign, and the words in it until it is typed into. `past` is the room at its right for a key.
 template = {
 	name = "find_box"
 	params = { hint }
+	defaults = { past = 6 }
 	stack = { style = slot  width = fill  height = fill
-		row = { width = fill  height = fill  pad = { 0 6 0 30 }  align = centre
+		use = { template = typing of = "search_text" }
+		row = { width = fill  height = fill  pad = { 0 $past$ 0 30 }  align = centre
 			edit = { name = "search_text" style = typed typed_in = "bi_fx_m" draw = both width = fill height = 26 } }
 		row = { width = fill  height = fill  pad = { 0 8 0 9 }  gap = 10  align = centre  hit = none
-			picture = { file = "gfx/openhoi/signs/search.png" fit = none tint = @colour.caption width = 18 height = 20 }
-			label = { text = "$hint$" as = @text.prose colour = @colour.caption width = fill fit = ellipsis lines = 1 when = { not = { of = "search_text" state = empty } shown = no } }
+			picture = { file = "gfx/openhoi/signs/search.png" fit = none tint = @colour.caption width = 18 height = 20
+				when = { of = "search_text" state = focus tint = @colour.lit } }
+			label = { text = "$hint$" as = @text.prose colour = @colour.caption width = fill fit = shrink least = 12 lines = 1
+				when = { not = { of = "search_text" state = empty } shown = no }
+				when = { of = "search_text" state = focus shown = no } }
 		}
+		block = { name = key }
 	}
 }
 
@@ -439,6 +453,8 @@ window = {
 			button = { name = "leader_button" style = leader_key text = "OPENHOI_UP_LEADER" off_tooltip = "OPENHOI_UP_LEADER_OFF" width = fill height = fill over = yes }
 		}
 		# A field's words begin a margin in, by its file.
+		rule = { style = typing states_of = "unitname" hit = none left = "@size.un_photo_w + 11" top = 7 width = "100% - (@size.un_photo_w + 11) - 48" height = 25
+			when = { fact = { row = yes } shown = no } }
 		edit = { name = "unitname" style = typed draw = both over = yes left = "@size.un_photo_w + 7" top = 5 width = "100% - (@size.un_photo_w + 7) - 44" height = 28
 			when = { fact = { row = yes } left = "@size.un_count_w + 1" top = 1 width = "100% - (@size.un_count_w + 1) - 104" height = 24 } }
 		button = { name = "remove_unit_from_selection_button" style = key_close left = "100% - 40" top = 6 width = 32 height = "@size.un_kind_top - 4"
