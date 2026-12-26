@@ -1,0 +1,27 @@
+shade 1
+// The Propaganda Poster's page: a real poster at the screen's right edge, as its painter left it, on the theme's one ink. Its left side is sprayed out into that ink, grain by grain, so the
+// ink the words stand on is the poster's own ground going on. Nothing is laid over the picture: no tint, no cut, no light.
+blend mix;
+
+param float wide  = 0.8;                     // the picture, so many times as wide as high
+param float past  = 0.0;                     // how far it runs past the right edge, in units
+param float grown = 1.0 : 0.2..3;            // its height, of the sheet's
+param float down  = 0.0;                     // and its head, so far under the sheet's, in units
+param float melt  = 260.0;                   // over how many units its left side is sprayed out
+param float foot  = 0.0 : 0..1;              // how far up from its foot it goes into the ink
+param float shine = 1.0 : 0..2;
+
+vec4 surface() {
+	float high = size.y * grown;
+	float left = size.x + past - high * wide;
+	vec2 on = vec2((at.x - left) / (high * wide), (at.y - down) / high);
+	vec4 seen = picture(vec2(clamp(on.x, 0.002, 0.998), clamp(on.y, 0.002, 0.998)));
+	vec2 dot_at = floor(at / max(pixel, 0.75));
+	float grain = hash(dot_at) * 0.6 + hash(floor(dot_at / 2.0) + vec2(7.0, 3.0)) * 0.4;
+	float there = smoothstep(0.0, melt, at.x - left) * step(left, at.x);
+	there *= 1.0 - smoothstep(1.0 - foot, 1.0, on.y) * step(0.001, foot);
+	float cover = smoothstep(grain - 0.16, grain + 0.16, there * 1.32 - 0.16);
+	float cloud = noise(at / 130.0) * 0.6 + noise(at / 37.0) * 0.4 - 0.5;
+	vec3 ink = tint.rgb * (1.0 + 0.06 * cloud + 0.05 * (hash(dot_at + vec2(3.0, 9.0)) - 0.5));
+	return vec4(mix(ink, seen.rgb * shine, cover), tint.a);
+}
