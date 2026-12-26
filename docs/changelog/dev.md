@@ -38,3 +38,4 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, the dry seasons of Australia and India rain far less often, month by month.
 - On OpenHOI3, western Europe's years differ more from one another, and the tropics' less, as they really did.
 - On OpenHOI3, temperatures match the real daily highs and lows of 1936-1950 weather stations: North Africa's winters are warmer, and afternoons everywhere no longer fall short.
+- On OpenHOI3, Australia, India, the Middle East, California, Mexico and the oceans have weather closer to the 1936-1950 records.
