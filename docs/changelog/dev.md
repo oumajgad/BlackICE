@@ -39,6 +39,7 @@ line is added to it, is in [README.md](README.md).
   - The land law keeps the old law's effects on officers, money and manpower, and its organisation and combat movement bonuses
   - The air and naval laws give their service's organisation and starting experience, and cost money from Advanced Training up
   - On the original game the training laws no longer give starting experience or change reinforcement speed
+- OpenHOI3: purges, Operation Zet, veteran expertise and other single-service effects change starting experience for that service only
 
 #### Models/Graphics/Sounds
 
