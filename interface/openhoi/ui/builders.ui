@@ -114,7 +114,7 @@ template = {
 	name = "sort_key"
 	params = { stat count }
 	button = { name = "sort_$stat$" draw = both style = stat_head fit = contain height = 28
-		width = "(screen.right - @size.right_room - 2 * @size.margin - 2 * @size.row_pad - 10 - @size.build_name) / $count$" }
+		width = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - 2 * @size.margin - 2 * @size.row_pad - 10 - @size.build_name) / $count$" }
 }
 
 template = {
@@ -122,7 +122,7 @@ template = {
 	params = { stat count }
 	defaults = { of = select }
 	text = { name = "$stat$" draw = face style = type_figure states_of = "$of$" height = fill valign = centre hit = none
-		width = "(screen.right - @size.right_room - 2 * @size.margin - 2 * @size.row_pad - 10 - @size.build_name) / $count$" }
+		width = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - 2 * @size.margin - 2 * @size.row_pad - 10 - @size.build_name) / $count$" }
 }
 
 # A design's total of a figure: its element, or what the engine tells of it where the original has none.
@@ -130,13 +130,13 @@ template = {
 	name = "total_stat"
 	params = { stat }
 	defaults = { count = 20 }
-	text = { name = "$stat$_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "(screen.right - @size.right_room - 2 * @size.margin - 2 * @size.row_pad - 10 - @size.build_name) / $count$" }
+	text = { name = "$stat$_value" draw = face style = type_figure colour = @colour.white height = fill valign = centre width = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - 2 * @size.margin - 2 * @size.row_pad - 10 - @size.build_name) / $count$" }
 }
 template = {
 	name = "total_fact"
 	params = { fact }
 	defaults = { count = 20 }
-	label = { text = "[fact.$fact$]" style = type_figure colour = @colour.white height = fill valign = centre width = "(screen.right - @size.right_room - 2 * @size.margin - 2 * @size.row_pad - 10 - @size.build_name) / $count$" }
+	label = { text = "[fact.$fact$]" style = type_figure colour = @colour.white height = fill valign = centre width = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - 2 * @size.margin - 2 * @size.row_pad - 10 - @size.build_name) / $count$" }
 }
 
 # The page a builder stands on, and what lies over it in a window of its own: the same rooms at the same places. In compact it begins
@@ -314,7 +314,7 @@ template = {
 window = {
 	name = "ship_builder_window"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside" top = @size.page_top bottom = "screen.bottom + @size.edge" }
 	enter = builder_comes
 	leave = builder_goes
 	tooltips = aside
@@ -355,7 +355,7 @@ window = {
 window = {
 	name = "air_builder_window"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside" top = @size.page_top bottom = "screen.bottom + @size.edge" }
 	enter = builder_comes
 	leave = builder_goes
 	tooltips = aside
@@ -388,7 +388,7 @@ window = {
 window = {
 	name = "brigade_builder_window"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside" top = @size.page_top bottom = "screen.bottom + @size.edge" }
 	enter = builder_comes
 	leave = builder_goes
 	tooltips = aside
@@ -766,7 +766,7 @@ template = {
 window = {
 	name = "division_designer"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside" top = @size.page_top bottom = "screen.bottom + @size.edge" }
 	enter = builder_comes
 	leave = builder_goes
 	tooltips = aside
@@ -869,7 +869,7 @@ window = {
 # The designer's table, a window of the original's own over the page: the columns' heads and the lines, in the rooms the page keeps.
 window = {
 	name = "brigade_picker"
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room" top = @size.page_top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside" top = @size.page_top bottom = "screen.bottom + @size.edge" }
 	enter = builder_part_comes
 	leave = builder_goes
 	tooltips = aside

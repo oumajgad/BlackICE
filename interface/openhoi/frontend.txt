@@ -79,7 +79,7 @@ loading_slideshow = {
 # Under the theme "Propaganda Poster" (interface/openhoi/ui/poster.ui): twelve posters made of twelve of those photographs, each one thing cut out and laid flat on a plain sky, in inks that are no
 # country's; printed beforehand into their files, so that nothing is done to them as they are shown.
 loading_slideshow = {
-	theme = poster_new
+	theme = poster
 	folder = "gfx/loadingscreens/openhoi_sheets"
 	hold = 4.04
 	fade = 0.30
@@ -93,27 +93,6 @@ loading_slideshow = {
 		italy = { soldier }
 		soviet_union = { factory }
 		usa = { harvest }
-	}
-}
-
-loading_slideshow = {
-	theme = poster
-	folder = "gfx/loadingscreens/openhoi_poster"
-	# One poster pasted over the last, quickly: two at once are neither.
-	hold = 4.04
-	fade = 0.30
-	order = shuffled
-	carry_on = yes
-	groups = {
-		britain = { kittyhawk }
-		china = { chinese_walk }
-		france = { french_car }
-		germany = { fw189 }
-		italy = { italian_gun }
-		japan = { zero yamato }
-		poland = { polish_bomber }
-		soviet_union = { soviet_gun soviet_bomber soviet_tank }
-		usa = { commander }
 	}
 }
 
@@ -305,8 +284,8 @@ main_menu = {
 		}
 	}
 
-	# Under the theme "Propaganda Poster": the plain ink of its sheet, on which the menu's panel prints the whole picture (interface/openhoi/ui/shaders/poster_menu.shade). It stands still: no
-	# push, no lift, and no lightning but the entrance's, which lights the lamp.
+	# Under the theme "Propaganda Poster": a small picture of its ink alone, over which the menu's panel prints the poster (interface/openhoi/ui/shaders/sheet_menu.shade). It stands still: no push,
+	# no lift, no lightning.
 	scene = {
 		theme = poster
 		darken = 0
@@ -316,26 +295,7 @@ main_menu = {
 		push_time = 60
 		rise = 0
 
-		layer = { texture = "gfx/openhoi/poster/ground.png" }
-
-		lightning = {
-			every = { 3000 3600 }
-			flashes = { 1 1 }
-			flash = 0.3
-			gap = 0
-			afterglow = 0.3
-		}
-	}
-	scene = {
-		theme = poster_new
-		darken = 0
-		grain = 0
-		vignette = 0
-		push = 1
-		push_time = 60
-		rise = 0
-
-		layer = { texture = "gfx/openhoi/poster/ground.png" }
+		layer = { texture = "gfx/openhoi/sheets/ground.png" }
 
 		lightning = {
 			every = { 3000 3600 }
