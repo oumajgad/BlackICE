@@ -186,9 +186,10 @@ theme = {
 	style = { name = "tooltip" parent = "tooltip" shape = { cut = { lower_right = 0 } } layers = { body = { material = sheet_flat colour = @colour.ink_deep } edge = { kind = line side = all width = 2 colour = @colour.paper } } }
 
 	style = { name = "order_card" parent = "order_card" shape = { cut = { lower_right = 0 upper_right = 0 } } layers = { top = { kind = none } head = { kind = line side = top width = "@size.or_head + 10" colour = @colour.spot } } }
-	# On the red itself, or close under it, what is taken is the bare paper.
+	# On the red itself what is taken is the bare paper: the second view of the order of battle, the tabs of the effects.
 	style = { name = "key_views" parent = "key_views" when = { frame = 2 body = { colour = @colour.paper } sign = { tint = @colour.ink } } }
-	style = { name = "desk_tab" parent = "desk_tab" chosen = { body = { colour = @colour.paper } text = { colour = @colour.ink } } }
+	style = { name = "channel_key" parent = "channel_key" chosen = { body = { colour = @colour.ink_deep } foot = { kind = none } } }     # its name is yellow by the escape it comes with, which paper would drown
+	style = { name = "desk_tab" parent = "desk_tab" when = { frame = 1 shows = "strategic_tab" body = { colour = @colour.paper } text = { colour = @colour.ink } } }
 
 	# ---- the top bar: the deep ink, plain; the screens' names on a red band, the open one the bare paper -------------------------------------------
 	style = { name = "hud_plate" parent = "hud_plate" layers = { under = { kind = none } body = { material = sheet_flat colour = @colour.ink_deep } } }
@@ -300,7 +301,7 @@ theme = {
 		when = { fact = { leaving = yes } night = { colour = @colour.ink_deep } }
 		transition = { time = 0.6 ease = out_cubic }
 	}
-	style = { name = "credits_head" text = { as = @text.credits colour = @colour.sun } }
+	style = { name = "credits_head" text = { as = @text.section size = 21 case = upper colour = @colour.sun } }
 	style = { name = "menu_iron" parent = "menu_iron" layers = { body = { material = sheet_flat colour = @colour.spot } } }
 	style = { name = "menu_bolts" parent = "menu_bolts" layers = { bolts = { kind = none } } }
 	style = { name = "menu_plate" parent = "menu_plate" shape = { cut = 0 } layers = { under = { kind = none } glow = { kind = none } body = { kind = fill colour = "alpha(@colour.paper, 0)" } }
