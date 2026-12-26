@@ -34,12 +34,9 @@ float OpenhoiChartFrom = 1.2;
 float OpenhoiChartTo = 2.6;
 float OpenhoiShelfDusk = 1.0;
 float OpenhoiBoard = 0.0;	// a situation board, as the land's (terrain_2_0.fx): a map mode's grey leaves the sea dark
-// The sea printed (the share of it; 0 none): one flat ink, a hard line of the paper along the coasts (as wide as OpenhoiShelfWidth says, never under two of the screen's), and on it, thinner and
-// thinner, the lines an engraver rules round a coast; the night sprayed on.
+// The sea printed (the share of it; 0 none): one flat ink with no line at its coasts, the shelf laid on with a spray gun, one tint into the other; the night sprayed on.
 float OpenhoiFlat = 0.0;
-float OpenhoiSeaLines = 0.5;
-float OpenhoiSeaSoft = 0.0;	// of a printed sea (OpenhoiFlat): 0 the ruled coast above, 1 no line at all, the shelf laid on with a spray gun, one tint into the other
-float OpenhoiSeaGrain = 0.0;	// and how far that spray is seen as grains of the one tint or of the other
+float OpenhoiSeaGrain = 0.0;	// how far that spray is seen as grains of the one tint or of the other
 float OpenhoiSeaPrint = 0.0;	// a map mode's colours on the sea: 0 all of them, 1 only those that are a colour - a grey or a black leaves the sea as it is
 #endif
 
@@ -325,15 +322,6 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 	color = lerp( color, float3( OpenhoiShelf ), shelf * OpenhoiShelfStrength );
 	if ( OpenhoiFlat > 0.0 )
 	{
-		float edge = max( OpenhoiShelfWidth, 2.0 * px );
-		float rule = 0.55 * px;
-		float gap = max( 2.2, 6.0 * px );
-		float near1 = 1.0 - smoothstep( rule, rule + px, abs( shore - edge - gap ) );
-		float near2 = 1.0 - smoothstep( rule, rule + px, abs( shore - edge - 2.3 * gap ) );
-		float near3 = 1.0 - smoothstep( rule, rule + px, abs( shore - edge - 4.0 * gap ) );
-		float lines = max( near1, max( near2 * 0.62, near3 * 0.36 ) ) * OpenhoiSeaLines;
-		float line0 = 1.0 - smoothstep( edge - 0.5 * px, edge + 0.5 * px, shore );
-		float3 printed = lerp( float3( OpenhoiSeaDeep ), float3( OpenhoiShelf ), max( line0, lines ) );
 		float2 worldS = IN.WorldTexture * float2( 5616.0, 2160.0 );
 		float cellS = exp2( floor( log2( max( 0.5 * ( fwidth( worldS.x ) + fwidth( worldS.y ) ), 0.0001 ) ) + 0.5 ) );
 		float2 atS = floor( worldS / cellS );
@@ -341,8 +329,7 @@ float4 PixelShader_Water( VS_OUTPUT_WATER IN ) : COLOR
 		float sprayed = shelf * OpenhoiShelfStrength;
 		sprayed = lerp( sprayed, step( grainS, sprayed ), OpenhoiSeaGrain );
 		float3 soft = lerp( lerp( float3( OpenhoiSeaDeep ), float3( OpenhoiSeaShallow ), pow( shallow, 1.2 ) ), float3( OpenhoiShelf ), sprayed );
-		printed = lerp( printed, soft * ( 1.0 + ( grainS - 0.5 ) * 0.5 * OpenhoiSeaGrain ), OpenhoiSeaSoft );
-		color = lerp( color, printed, OpenhoiFlat );
+		color = lerp( color, soft * ( 1.0 + ( grainS - 0.5 ) * 0.5 * OpenhoiSeaGrain ), OpenhoiFlat );
 	}
 	// the shore's foam rising and falling, as waves lap at it
 	float lap = 0.55 + 0.45 * sin( shore * 1.7 - Time * 1.3 );
