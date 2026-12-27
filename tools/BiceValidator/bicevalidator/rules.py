@@ -267,7 +267,8 @@ _RULES = [
          "Two events share an id, so one of them can never be fired by it."),
     Rule("BV203", "missing-oob", ERROR, REFERENCES, "confirmed",
          "Order of battle file not found",
-         "`load_oob` names a file that is not in `history/units/`."),
+         "`load_oob`, or the `file` of OpenHOI3's `load_oob_openhoi`, names a file that is not "
+         "in `history/units/`."),
     Rule("BV204", "unknown-tag", ERROR, REFERENCES, "confirmed",
          "Country tag that does not exist",
          "The tag is not declared in `common/countries.txt`."),
@@ -337,6 +338,9 @@ _RULES = [
          "or the same on whatever fires the event, back through the chain. A test under "
          "`not` does not count, and under `or` only a province every branch tests. Each "
          "load is checked on its own, so a fallback file needs tests of its own provinces. "
+         "In OpenHOI3's `load_oob_openhoi` a `relocate` with `from = <id>` settles that "
+         "province too, and `from = any` every one, unless it has a trigger that does not "
+         "ask for the `controller`. "
          "What the game does with a unit in a province someone else holds is the "
          "maintainer's account; the rule's own reading is of the files."),
     Rule("BV218", "queued-model-out-of-place", WARNING, REFERENCES, "confirmed",

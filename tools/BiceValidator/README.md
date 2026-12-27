@@ -216,6 +216,9 @@ Validator server*.
   province every branch tests. Each load is checked on its own, so a fallback file needs
   its own tests. Units in a file's `unit_deployment` go to the pool and are not placed.
   Hovering the file name after `load_oob =` lists its provinces, each marked tested or not.
+  OpenHOI3's `load_oob_openhoi` is checked the same way: a `relocate` with `from = <id>` counts
+  as a test of that province, and `from = any` as one of them all, unless its `trigger` does not
+  ask for the `controller`.
 
   **Variables** (BV215, BV216) are matched without case, as the game matches them
   ([`FINDINGS-negatives.md`](../../../hoi3-reversing/findings/FINDINGS-negatives.md),
@@ -452,6 +455,12 @@ unknown effect (BV101) with the hint that it is OpenHOI3's; so are a variable's 
 
 The repair modifiers `repair_rate` - outside a technology - and `local_repair_speed_modifier`, and
 an order of battle's `fixed_build_cost` and `fixed_build_time`, are marked in the schemas.
+
+**`load_oob_openhoi`**, that engine's effect (`docs/openhoi/README.md`), is in `schema.py`'s
+`OPENHOI_EFFECT_KEYS` with the keys of its blocks. Off, it is an unknown effect (BV101) with
+the hint that it is OpenHOI3's and that the original misreads the file from there on. On, its
+`file` has to be in `history/units/` (BV203), its provinces have to exist (BV205), a missing
+`file`, `from` or `to` is reported (BV111), and its triggers are read as any other condition.
 
 In VS Code all of these are coloured, explained on hover and suggested like the original's.
 

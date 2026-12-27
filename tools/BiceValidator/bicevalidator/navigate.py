@@ -20,7 +20,8 @@ from .checks.references import FLAG_KEY, NAMED_VALUES, OPENHOI_NAMES, VARIABLE_K
     named_variable, openhoi_name, own_variable
 from .declarations import Kinds
 from .index import MODIFIER_USES, ON_ACTIONS, Source
-from .guards import guards_of, path_flags, path_guards, resolve, unit_places
+from .guards import guards_of, loads_oob, path_flags, path_guards, placed_by_name, resolve, \
+    unguarded, unit_places
 from .leaders import date_text, rank_phrase
 from .models import Models, queued_brigades, queued_country
 from .pictures import PictureError
@@ -183,6 +184,8 @@ def block_chain(parsed, line, col):
 # top levels and "category" a decision category.
 # OWN_FIELDS is a block of OpenHOI3's, of an effect or a decision's target, that holds keys and no script.
 OWN_FIELDS = "own_fields"
+# OOB_FIELDS is a block of OpenHOI3's `load_oob_openhoi`, its triggers left out.
+OOB_FIELDS = "oob_fields"
 
 
 def child_kind(kind, node):
@@ -214,9 +217,14 @@ def child_kind(kind, node):
         return C.TRIGGER
     if kind == OWN_FIELDS:
         return C.TRIGGER if low == "limit" else None
+    if kind == OOB_FIELDS:
+        return C.TRIGGER if low == "trigger" else \
+            OOB_FIELDS if S.openhoi_load_oob_keys(node) is not None else None
     if kind in (C.RANDOM, C.EFFECT):
         if low in S.OPENHOI_EFFECT_BLOCKS:
             return OWN_FIELDS
+        if low == S.OPENHOI_LOAD_OOB:
+            return OOB_FIELDS
         if low == "limit":
             return C.TRIGGER
         if low == "random":
@@ -396,7 +404,7 @@ class Navigator:
             return Target(EVENT, value, token, node)
         if low in ("title", "desc", "name") and self.loc.has(value):
             return Target(LOC, value, token, node)
-        if low == "load_oob":
+        if loads_oob(node):
             return Target(OOB, value, token, node)
         if low == "picture" and parent is not None and parent.lkey in S.EVENT_TYPES:
             return Target(PICTURE, value, token, node)
@@ -822,15 +830,15 @@ class Navigator:
         places = unit_places(parser.parse(lexer.read(self.session.root, rel).text).root)
         if not places or target.node is None:
             return text
-        guarded = self._load_guards(target.node)
+        unchecked = {i for i, _ in unguarded(places, self._load_guards(target.node))}
         rows = []
         for ident, line in places[:_PLACES_SHOWN]:
             name = plain(self.loc.text("PROV" + ident) or "") or "province"
-            mark = "✓" if ident in guarded else "✗ nothing checks who holds it"
+            mark = "✗ nothing checks who holds it" if ident in unchecked else "✓"
             rows.append("- %s (%s) %s" % (name, ident, mark))
         if len(places) > _PLACES_SHOWN:
             rows.append("- and %d more" % (len(places) - _PLACES_SHOWN))
-        open_ = sum(1 for ident, _ in places if ident not in guarded)
+        open_ = len(unchecked)
         text += "\n\nPuts units in %d province%s, %s:\n\n" % (
             len(places), "" if len(places) == 1 else "s",
             "each one's controller tested on every way here" if not open_ else
@@ -841,7 +849,7 @@ class Navigator:
         """The provinces whose controller is sure where \\p node, a `load_oob`, runs: the
         limits around it, and what guards its event - back through the chain - or its
         decision."""
-        guards = set(path_guards(node))
+        guards = set(path_guards(node) | placed_by_name(node))
         top = node
         while top.parent is not None and top.parent.key is not None:
             top = top.parent
@@ -1681,6 +1689,9 @@ class Navigator:
             return [Completion(name, "keyword", "",
                                insert=_shaped(name, S.ANY if isinstance(shape, tuple) else shape))
                     for name, shape in sorted(own.items())]
+        if kind == OOB_FIELDS:
+            return [Completion(name, "keyword", "", insert=_shaped(name, shape))
+                    for name, shape in sorted(S.openhoi_load_oob_keys(block).items())]
         if kind == C.FIELDS or kind == C.RANDOM_LIST:
             return []
         checker = self.session.checker
@@ -1770,7 +1781,7 @@ class Navigator:
         if key in S.VARIABLE_VALUES.get(parent, ()) and self.session.checker.openhoi:
             return [Completion(n, "value", "variable")
                     for n in self.index.variable_names()], False
-        if key == "load_oob":
+        if key == "load_oob" or (key == "file" and parent == S.OPENHOI_LOAD_OOB):
             return self._oob_values(low)
         if key == "picture" and kind == C.EVENT:
             return self._picture_values(low)

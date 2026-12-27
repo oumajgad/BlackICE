@@ -237,7 +237,9 @@ OPENHOI_BATTLE_KEYS = ("openhoi_has_brigade", "openhoi_has_carrier", "openhoi_ha
 # OpenHOI3's effects, for an event or a decision (that engine's docs/mechanics/effects.md,
 # section 10, and the mod's docs/openhoi/README.md), and what each does. The original has none
 # of them and does not step over a block it does not know here.
+OPENHOI_LOAD_OOB = "load_oob_openhoi"
 OPENHOI_EFFECT_KEYS = {
+    OPENHOI_LOAD_OOB: "loads a file as `load_oob` does, and can put its units in other provinces",
     "if": "does its effects where its limit holds, those of its `else` where not",
     "multiply_variable": "multiplies a variable",
     "cap_variable": "keeps a variable between a least and a most",
@@ -315,6 +317,25 @@ VARIABLE_VALUES = {
 # What `check_variable` takes there beside the original's two keys (docs/mechanics/triggers.md,
 # section 9).
 OPENHOI_CHECK_KEYS = ("min", "max")
+# load_oob_openhoi's own keys, those of a `relocate` and those of a `to` written as a block.
+OPENHOI_LOAD_OOB_KEYS = {"file": ANY, "relocate": BLOCK}
+OPENHOI_RELOCATE_KEYS = {"from": "a province id or `any`", "trigger": BLOCK, "to": "a province id or a block"}
+OPENHOI_TO_KEYS = {"province": PROVINCE, "trigger": BLOCK}
+
+
+def openhoi_load_oob_keys(node):
+    """The keys of \p node, a block of `load_oob_openhoi`: the effect's own, a `relocate`'s or a
+    `to`'s; None for any other block, a `trigger` among them."""
+    if node.lkey == OPENHOI_LOAD_OOB:
+        return OPENHOI_LOAD_OOB_KEYS
+    parent = node.parent
+    if node.lkey == "relocate" and parent is not None and parent.lkey == OPENHOI_LOAD_OOB:
+        return OPENHOI_RELOCATE_KEYS
+    if node.lkey == "to" and parent is not None and parent.lkey == "relocate":
+        return OPENHOI_TO_KEYS
+    return None
+
+
 OPTION_KEYS = {"name": ANY, "ai_chance": BLOCK}
 MTTH_KEYS = {"days": NUMBER, "months": NUMBER, "years": NUMBER, "modifier": BLOCK}
 CHANCE_KEYS = {"factor": NUMBER, "modifier": BLOCK}

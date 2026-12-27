@@ -47,6 +47,7 @@ GOOD = """
     change_law = war_economy
     add_nukes = 2
     add_convoys = { transports = 10 escorts = 5 }
+    load_oob_openhoi = { file = real_oob.txt relocate = { from = any trigger = { openhoi_days_sieged = 1 } to = 2 } }
 """
 
 
@@ -82,7 +83,7 @@ class EffectsTest(unittest.TestCase):
     def test_every_block_has_its_keys_and_every_key_its_block(self):
         self.assertEqual(set(schema.OPENHOI_EFFECT_KEYS),
                          set(schema.OPENHOI_EFFECT_BLOCKS) | set(schema.OPENHOI_EFFECT_VALUES)
-                         | {"if"})
+                         | {"if", schema.OPENHOI_LOAD_OOB})
         for fields, needs in schema.OPENHOI_EFFECT_BLOCKS.values():
             self.assertLessEqual({k for group in needs for k in group}, set(fields))
 

@@ -113,6 +113,31 @@ class ScriptTest(unittest.TestCase):
         found = self.events("country_event = {\n\tid = 1\n\tid = 2\n}\nevent = { id = 3 }\n")
         self.assertEqual(sorted(d.rule for d in found), ["BV106", "BV107", "BV108", "BV112"])
 
+    def test_openhoi3s_load_oob(self):
+        def messages(block):
+            return [(d.rule, d.message) for d in
+                    self.events(self.wrap(option="load_oob_openhoi = { %s }" % block))]
+        clean = ("file = real_oob.txt relocate = { from = any from = 1 trigger = { ai = yes } "
+                 "to = 2 to = { province = 1 trigger = { controller = { ai = yes } } } }")
+        (off,) = self.events(self.wrap(option="load_oob_openhoi = { %s }" % clean))
+        self.assertEqual(off.rule, "BV101")
+        self.assertIn("is OpenHOI3's", off.hint)
+        self.checker.openhoi = True
+        try:
+            self.assertEqual(messages(clean), [])
+            self.assertEqual(messages("file = real_oob.txt"), [])
+            self.assertEqual(messages("relocate = { to = here } places = 1"), [
+                ("BV111", "`places` is not expected in `load_oob_openhoi`"),
+                ("BV111", "`load_oob_openhoi` has no `file`, so it does nothing"),
+                ("BV111", "`relocate` has no `from`, so it does nothing"),
+                ("BV105", "`to` expects a province id or a block"),
+            ])
+            self.assertEqual([rule for rule, _ in messages(
+                "file = a relocate = { from = all to = { trigger = { nonsense_key = 1 } } }")],
+                ["BV105", "BV101", "BV111"])
+        finally:
+            self.checker.openhoi = False
+
     def test_not_is_left_alone(self):
         # `not` is a NOR in the engine (reversing/findings/FINDINGS-triggereval.md), so
         # several conditions under one are not a fault.

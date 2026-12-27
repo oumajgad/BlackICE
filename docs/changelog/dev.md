@@ -31,6 +31,7 @@ line is added to it, is in [README.md](README.md).
 - Two German events no longer give levels of the small arms factory and submarine shipyard bonuses
 - OpenHOI3: the news that a famous ship is lost comes in the hour it sinks, and no longer for one that is refitted or renamed
 - OpenHOI3: Hiryu and Soryu are mourned also while Japan is at war with China, Andrea Doria and Caio Duilio in any war
+- Soviet divisions formed in Moscow from November 1942 to January 1943 appear in Kuybyshev or Sverdlovsk while Moscow is surrounded
 - BlackICE no longer supports the original game: it is played on OpenHOI3
 
 #### Units and combat balance

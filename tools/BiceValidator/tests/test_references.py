@@ -389,6 +389,60 @@ class GuardsTest(unittest.TestCase):
         self.assertEqual(found, ["in_one.txt puts units in 1 province nothing checks the "
                                  "controller of: 1"])
 
+    def test_openhoi3s_load_oob(self):
+        # Its file and its provinces exist or are reported; `from = 1` settles province 1,
+        # `from = any` every one, unless its trigger does not ask who holds them.
+        mod = TinyMod()
+        try:
+            mod.write("events/g.txt", dedent("""
+                country_event = {
+                    id = 60
+                    is_triggered_only = yes
+                    option = {
+                        name = A
+                        load_oob_openhoi = {
+                            file = in_both.txt
+                            relocate = { from = 1 to = 2 to = { province = 998 } }
+                            relocate = { from = 997 to = 996 }
+                        }
+                        load_oob_openhoi = {
+                            file = in_one.txt
+                            relocate = { from = any trigger = { openhoi_days_sieged = 1 } to = 2 }
+                        }
+                        load_oob_openhoi = {
+                            file = in_both.txt
+                            relocate = {
+                                from = any
+                                trigger = { or = { openhoi_days_sieged = 1
+                                                   controller = { not = { tag = this } } } }
+                                to = 2
+                            }
+                        }
+                        load_oob_openhoi = {
+                            file = in_one.txt
+                            relocate = { from = any to = 2 }
+                        }
+                        load_oob_openhoi = { file = missing_oob.txt }
+                    }
+                }
+                """))
+            mod.write("history/units/in_one.txt", 'corps = { name = "C" location = 1 }\n')
+            mod.write("history/units/in_both.txt", 'corps = { name = "C" location = 1 }\n'
+                                                   'corps = { name = "D" location = 2 }\n')
+            result = runner.run(mod.root, [rules.REFERENCES], workers=1)
+            found = [(d.rule, d.message) for d in result.diagnostics
+                     if d.rule in ("BV203", "BV205", "BV217")]
+        finally:
+            mod.close()
+        self.assertEqual(sorted(found), [
+            ("BV203", "No file history/units/missing_oob.txt"),
+            ("BV205", "Province 996 does not exist"),
+            ("BV205", "Province 997 does not exist"),
+            ("BV205", "Province 998 does not exist"),
+            ("BV217", "in_both.txt puts units in 1 province nothing checks the controller of: 2"),
+            ("BV217", "in_one.txt puts units in 1 province nothing checks the controller of: 1"),
+        ])
+
     def test_the_hover_marks_each_province(self):
         from bicevalidator.session import Session
         session = Session(self.mod.root)
