@@ -16,7 +16,8 @@ from dataclasses import dataclass, field
 from . import lexer, parser, schema as S
 from .checks import script as C
 from .checks.data import RANK_WANTED, UNIT_ARMS
-from .checks.references import FLAG_KEY, NAMED_VALUES, VARIABLE_KEYS
+from .checks.references import FLAG_KEY, NAMED_VALUES, OPENHOI_NAMES, VARIABLE_KEYS, \
+    named_variable, openhoi_name
 from .declarations import Kinds
 from .index import MODIFIER_USES, ON_ACTIONS, Source
 from .guards import guards_of, path_flags, path_guards, resolve, unit_places
@@ -180,6 +181,10 @@ def block_chain(parsed, line, col):
 # What a block is read as, from the block around it and its key. This follows
 # ScriptChecker's walk (checks/script.py); "events" and "decisions" are the files'
 # top levels and "category" a decision category.
+# OWN_FIELDS is a block of an effect of OpenHOI3's that holds keys and no script.
+OWN_FIELDS = "own_fields"
+
+
 def child_kind(kind, node):
     low = node.lkey
     if low is None:
@@ -206,7 +211,11 @@ def child_kind(kind, node):
         if low in S.BLOCK_FIELDS:
             return C.FIELDS
         return C.TRIGGER
+    if kind == OWN_FIELDS:
+        return C.TRIGGER if low == "limit" else None
     if kind in (C.RANDOM, C.EFFECT):
+        if low in S.OPENHOI_EFFECT_BLOCKS:
+            return OWN_FIELDS
         if low == "limit":
             return C.TRIGGER
         if low == "random":
@@ -369,6 +378,12 @@ class Navigator:
             return Target(LEADER, value, token, node, rel=rel)
         if low == "which" and parent is not None and parent.lkey in VARIABLE_KEYS:
             return Target(VARIABLE, value, token, node)
+        if named_variable(node):
+            return Target(VARIABLE, value, token, node)
+        named = openhoi_name(node)
+        if named is not None:
+            return Target(DECLARED, value, token, node, named[0]) \
+                if self.decl.has(named[0], value) else None
         if low == "historical_model" and value.isdigit() and parent is not None \
                 and parent.parent is not None \
                 and parent.parent.lkey == "military_construction":
@@ -754,7 +769,8 @@ class Navigator:
         for site in sites:
             counts[site.verb] = counts.get(site.verb, 0) + 1
         parts = []
-        for verb, word in (("set", "set"), ("change", "changed"), ("check", "tested"),
+        for verb, word in (("set", "set"), ("change", "changed"), ("alter", "altered"),
+                           ("check", "tested"), ("read", "used as a figure"),
                            ("lua", "named in Lua")):
             if counts.get(verb):
                 parts.append("%s %d time%s" % (word, counts[verb],
@@ -1507,7 +1523,7 @@ class Navigator:
         if after_equals:
             key = tokens[index - 1].text.lower()
             return self._values(rel, kind, key, chain, prefix)
-        return self._keys(rel, kind, prefix, line), kind in (C.TRIGGER, C.EFFECT, C.OPTION,
+        return self._keys(rel, kind, prefix, line, chain[-1]), kind in (C.TRIGGER, C.EFFECT, C.OPTION,
                                                         C.MODIFIER, C.RANDOM)
 
     def _data_context(self, rel, chain):
@@ -1627,7 +1643,7 @@ class Navigator:
                                   sort="%04d" % order))
         return out, len(found) > _LIMIT
 
-    def _keys(self, rel, kind, prefix, line):
+    def _keys(self, rel, kind, prefix, line, block):
         if kind is None:
             return []
         out = []
@@ -1652,6 +1668,10 @@ class Navigator:
         if fields is not None:
             return [Completion(name, "keyword", "", insert=_shaped(name, shape))
                     for name, shape in sorted(fields.items())]
+        if kind == OWN_FIELDS:
+            return [Completion(name, "keyword", "",
+                               insert=_shaped(name, S.ANY if isinstance(shape, tuple) else shape))
+                    for name, shape in sorted(S.OPENHOI_EFFECT_BLOCKS[block.lkey][0].items())]
         if kind == C.FIELDS or kind == C.RANDOM_LIST:
             return []
         checker = self.session.checker
@@ -1677,6 +1697,12 @@ class Navigator:
             extra["chance"] = S.NUMBER
         for name in sorted(S.GENERIC_SCOPES):
             extra.setdefault(name.upper() if name in ("this", "from") else name, S.BLOCK)
+        if checker.openhoi and names is checker.effect_keys:
+            for name, what in S.OPENHOI_EFFECT_KEYS.items():
+                out.append(Completion(name, "keyword", "OpenHOI3's effect", what,
+                                      _shaped(name, S.OPENHOI_EFFECT_VALUES.get(name, S.BLOCK))))
+            if block is not None and block.lkey == "if":
+                extra["else"] = S.BLOCK
         for name, shape in extra.items():
             out.append(Completion(name, "keyword", "", insert=_shaped(name, shape)))
         if len(prefix) >= 2:
@@ -1719,6 +1745,15 @@ class Navigator:
             for kind_ in NAMED_VALUES[key]:
                 out += self._names(kind_)
             return out, False
+        own = OPENHOI_NAMES.get((parent, key)) or OPENHOI_NAMES.get((key, None))
+        if own is not None:
+            return self._names(own[0]) + [Completion(w, "keyword", "") for w in own[1]], False
+        words = S.OPENHOI_EFFECT_BLOCKS.get(parent, ({},))[0].get(key)
+        if isinstance(words, tuple):
+            return [Completion(w, "value", "") for w in words], False
+        if key in S.VARIABLE_VALUES.get(parent, ()) and self.session.checker.openhoi:
+            return [Completion(n, "value", "variable")
+                    for n in self.index.variable_names()], False
         if key == "load_oob":
             return self._oob_values(low)
         if key == "picture" and kind == C.EVENT:

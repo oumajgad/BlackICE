@@ -189,6 +189,19 @@ military_construction = {
 Note the two levels of `name`: the one directly under `military_construction` is the
 division's, the one inside a subunit block is that brigade's.
 
+### A fixed price
+
+**OpenHOI3 only.** A line's `cost` is worked out again from the country's laws, practicals and technologies, so the one in
+the file does not last. These two do:
+
+| Key | What it does |
+| --- | --- |
+| `fixed_build_cost` | IC a day, for the whole of the build |
+| `fixed_build_time` | days in all, from nothing |
+
+Either may stand alone, in a `military_construction` or a `building_construction`; a line of several is that price for each.
+`progress` still says how many of the days are done.
+
 ### Saying which model is being built
 
 Either a model number, or a list of technology levels. A subunit uses one or the other:

@@ -93,16 +93,24 @@ def _switch_flag(node):
     return None
 
 
+def _limits_around(node):
+    """Every `limit` that holds where \\p node runs: of each block it sits in, out to the event
+    or decision. The limit of an `if` of OpenHOI3's does not hold in its `else`."""
+    inside, parent = node, node.parent
+    while parent is not None and parent.key is not None:
+        if not (inside.lkey == "else" and parent.lkey == "if"):
+            for child in parent.children:
+                if child.lkey == "limit" and child.is_block and child is not node:
+                    yield child
+        inside, parent = parent, parent.parent
+
+
 def path_flags(node):
     """The country flags the `limit`s around \\p node require to be set - plainly, not
     under an `or` or a `not`."""
     out = set()
-    parent = node.parent
-    while parent is not None and parent.key is not None:
-        for child in parent.children:
-            if child.lkey == "limit" and child.is_block and child is not node:
-                out |= _set_flags(child)
-        parent = parent.parent
+    for limit in _limits_around(node):
+        out |= _set_flags(limit)
     return frozenset(out)
 
 
@@ -141,12 +149,8 @@ def path_guards(node):
     """The guards of every `limit` around \\p node: of each block it sits in, out to the
     event or decision - the conditions that hold wherever it runs."""
     out = set()
-    parent = node.parent
-    while parent is not None and parent.key is not None:
-        for child in parent.children:
-            if child.lkey == "limit" and child.is_block and child is not node:
-                out |= guards_of(child)
-        parent = parent.parent
+    for limit in _limits_around(node):
+        out |= guards_of(limit)
     return frozenset(out)
 
 

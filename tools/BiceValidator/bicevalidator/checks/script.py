@@ -273,6 +273,93 @@ class ScriptChecker:
                          hint="OpenHOI3 reports it and takes nothing from it, and the original "
                               "does not step over a block it does not know here.")
 
+    def _openhoi_effect(self, node, what):
+        """An effect of OpenHOI3's: known where the mod is played there too, and otherwise the
+        original's finding, said to be that engine's."""
+        if not self.openhoi:
+            self._report("BV101", node, "`%s` is not an effect keyword of the original" % node.key,
+                         hint="`%s` is OpenHOI3's: its enhanced mode reads it - it %s. The original "
+                              "does not, and reads the rest of the file wrongly after a block it "
+                              "does not know here. Where the mod is played on OpenHOI3 alone, set "
+                              "`\"openhoi\": true` in validator.json and it is known."
+                              % (node.key, what))
+            return
+        low = node.lkey
+        if low in S.OPENHOI_EFFECT_VALUES:
+            if node.is_block:
+                self._report("BV105", node, "`%s` expects one value, not a block" % node.key)
+            else:
+                self._check_value(node, S.OPENHOI_EFFECT_VALUES[low])
+        elif not self._expect_block(node):
+            return
+        elif low == "if":
+            if node.child("limit") is None:
+                self._report("BV111", node, "`if` has no `limit`, so its effects always happen")
+            others = [c for c in node.children if c.lkey == "else"]
+            for second in others[1:]:
+                self._report("BV106", second, "`else` given twice",
+                             related=[Related("first one", self.path, others[0].line,
+                                              others[0].col)])
+            self._block(node, EFFECT)
+        else:
+            self._own_effect(node, *S.OPENHOI_EFFECT_BLOCKS[low])
+
+    def _own_effect(self, block, fields, needs):
+        """The keys of a block of OpenHOI3's, each as \\p fields says, and those of \\p needs -
+        groups of which one is enough - it lacks."""
+        self._bare(block)
+        for child in block.children:
+            low = child.lkey
+            if child.op is None and low is not None:
+                continue
+            if low not in fields:
+                self._report("BV111", child, "`%s` is not expected in `%s`"
+                             % (child.key or "{", block.key))
+            elif fields[low] == S.BLOCK:
+                if self._expect_block(child):
+                    self._block(child, TRIGGER)
+            elif child.is_block:
+                self._report("BV105", child, "`%s` expects one value, not a block" % child.key)
+            elif isinstance(fields[low], tuple):
+                if (child.value or "").lower() not in fields[low]:
+                    self._report("BV105", child, "`%s` expects one of %s, not `%s`"
+                                 % (child.key, ", ".join(fields[low]), child.value), at_value=True)
+            else:
+                self._check_value(child, fields[low])
+        for group in needs:
+            if all(block.child(key) is None for key in group):
+                self._report("BV111", block, "`%s` has no %s, so it does nothing"
+                             % (block.key, " or ".join("`%s`" % key for key in group)))
+
+    def _enhanced_block(self, node):
+        """What OpenHOI3 takes beyond the original in a block both read: a variable's name as a
+        figure, and the `days` after which an event comes."""
+        low = node.lkey
+        if low in ("set_variable", "change_variable"):
+            value = node.child("value")
+            if value is None:
+                return
+            if self.openhoi:
+                self._check_value(value, S.NUMBER_OR_VARIABLE)
+            elif value.value is not None and not _NUMBER.match(value.value):
+                self._report("BV105", value, "`value` expects a number, not `%s`" % value.value,
+                             hint="OpenHOI3's enhanced mode reads the name of a variable here; the "
+                                  "original does not. Where the mod is played on OpenHOI3 alone, "
+                                  "set `\"openhoi\": true` in validator.json and it is known.",
+                             at_value=True)
+        elif low in S.EVENT_TYPES:
+            days = node.child("days")
+            if days is None:
+                return
+            if self.openhoi:
+                self._check_value(days, S.NUMBER)
+            else:
+                self._report("BV111", days, "`days` is not expected in `%s`" % node.key,
+                             hint="OpenHOI3's enhanced mode reads it - the event comes that many "
+                                  "days later. The original does not. Where the mod is played on "
+                                  "OpenHOI3 alone, set `\"openhoi\": true` in validator.json and "
+                                  "it is known.")
+
     def _misplaced(self, child, where, kind):
         if child.key is None:
             self._report("BV104", child, "A block with no key directly in %s" % where)
@@ -373,6 +460,18 @@ class ScriptChecker:
         if kind == TRIGGER and low in S.OPENHOI_TRIGGER_KEYS:
             self._openhoi_condition(node, S.OPENHOI_TRIGGER_KEYS[low])
             return
+        if kind == EFFECT and low in S.OPENHOI_EFFECT_KEYS:
+            self._openhoi_effect(node, S.OPENHOI_EFFECT_KEYS[low])
+            return
+        if kind == EFFECT and low == "else" and self.openhoi:
+            if node.parent is not None and node.parent.lkey == "if":
+                if self._expect_block(node):
+                    self._block(node, EFFECT)
+            else:
+                self._report("BV104", node, "`else` outside an `if`",
+                             hint="It stands inside the `if` it belongs to: "
+                                  "`if = { limit = { ... } ... else = { ... } }`.")
+            return
         if low in S.GENERIC_SCOPES or low == "limit":
             if self._expect_block(node):
                 self._block(node, TRIGGER if (kind == TRIGGER or low == "limit") else EFFECT)
@@ -447,6 +546,8 @@ class ScriptChecker:
                          hint="Write `not = { has_strategic_resource = yes }` instead "
                               "(docs/script/triggers.md).")
         if node.is_block:
+            if kind == EFFECT:
+                self._enhanced_block(node)
             if kind == TRIGGER and (low in TRIGGER_GROUPS or low in self.trigger_scope_keys):
                 self._block(node, TRIGGER)
             elif kind == EFFECT and low in self.effect_scope_keys:
@@ -481,6 +582,8 @@ class ScriptChecker:
             ok = value.lower() in ("yes", "no")
         elif value_type == S.NUMBER:
             ok = bool(_NUMBER.match(value))
+        elif value_type == S.NUMBER_OR_VARIABLE:
+            ok = bool(_NUMBER.match(value)) or not re.match(r"[+-]?[\d.]", value)
         elif value_type == S.PROVINCE:
             ok = value.isdigit()
         elif value_type == "province or tag":
@@ -498,6 +601,7 @@ class ScriptChecker:
 
 def _a(value_type):
     return {S.BOOL: "yes or no", S.NUMBER: "a number", S.PROVINCE: "a province id",
+            S.NUMBER_OR_VARIABLE: "a number or a variable's name",
             S.BLOCK: "a block", S.TAG: "a country tag", "date": "a date like 1939.5.1",
             "province or tag": "a province id or a country", "number or tag": "a number or a country"
             }.get(value_type, value_type)

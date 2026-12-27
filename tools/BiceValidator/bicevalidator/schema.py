@@ -219,6 +219,63 @@ OPENHOI_TRIGGER_KEYS = {
     "openhoi_has_carrier": "a fleet of the side has a carrier",
     "openhoi_has_capital": "a fleet of the side has a capital ship that is not a carrier",
 }
+
+# OpenHOI3's effects, for an event or a decision (that engine's docs/mechanics/effects.md,
+# section 10, and the mod's docs/openhoi/README.md), and what each does. The original has none
+# of them and does not step over a block it does not know here.
+OPENHOI_EFFECT_KEYS = {
+    "if": "does its effects where its limit holds, those of its `else` where not",
+    "multiply_variable": "multiplies a variable",
+    "cap_variable": "keeps a variable between a least and a most",
+    "count_buildings": "counts a building's levels in the controlled provinces into a variable",
+    "damage_building": "damages a province's building, which is then repaired",
+    "damage_stockpile": "takes a share of the country's stockpile",
+    "damage_units": "damages the units standing in a province",
+    "remove_unit": "takes the unit of that name out of the game",
+    "convert_brigade": "makes the brigade of that name another type at once",
+    "upgrade_brigade": "begins the upgrade of the brigade of that name to another type",
+    "set_technology": "puts a technology at a level",
+    "add_leader_trait": "gives a leader a trait",
+    "remove_leader_trait": "takes a trait from a leader",
+    "change_leader_skill": "changes a leader's skill",
+    "change_law": "puts a law in force",
+    "add_nukes": "gives nuclear bombs",
+    "add_convoys": "gives transports and escorts",
+}
+# A figure, or the name of a variable of the country read as the effect runs.
+NUMBER_OR_VARIABLE = "number or variable"
+# What those that are one value take; the rest are blocks.
+OPENHOI_EFFECT_VALUES = {"remove_unit": ANY, "change_law": ANY, "add_nukes": NUMBER}
+# The keys of each block, and what it does nothing without: of each group, one at least. `if`
+# holds effects and is not here. A tuple is the words a key may be.
+_BRIGADE = {"name": ANY, "type": ANY, "new_name": ANY}
+_REACH = {"which": ANY, "value": NUMBER_OR_VARIABLE}
+OPENHOI_EFFECT_BLOCKS = {
+    "multiply_variable": (_REACH, (("which",), ("value",))),
+    "cap_variable": ({"which": ANY, "min": NUMBER_OR_VARIABLE, "max": NUMBER_OR_VARIABLE},
+                     (("which",), ("min", "max"))),
+    "count_buildings": ({"which": ANY, "building": ANY, "limit": BLOCK},
+                        (("which",), ("building",))),
+    "damage_building": ({"building": ANY, "damage": NUMBER, "share": NUMBER},
+                        (("building",), ("damage", "share"))),
+    "damage_stockpile": ({"resource": ("supplies", "fuel", "money", "crude_oil", "metal",
+                                       "energy", "rare_materials", "all"), "share": NUMBER},
+                         (("resource",), ("share",))),
+    "damage_units": ({"strength": NUMBER, "organisation": NUMBER},
+                     (("strength", "organisation"),)),
+    "convert_brigade": (_BRIGADE, (("name",), ("type",))),
+    "upgrade_brigade": ({**_BRIGADE, "progress": NUMBER}, (("name",), ("type",))),
+    "set_technology": ({"name": ANY, "level": NUMBER_OR_VARIABLE}, (("name",), ("level",))),
+    "add_leader_trait": ({"leader": NUMBER, "trait": ANY}, (("leader",), ("trait",))),
+    "remove_leader_trait": ({"leader": NUMBER, "trait": ANY}, (("leader",), ("trait",))),
+    "change_leader_skill": ({"leader": NUMBER, "value": NUMBER}, (("leader",), ("value",))),
+    "add_convoys": ({"transports": NUMBER, "escorts": NUMBER}, (("transports", "escorts"),)),
+}
+# The keys whose value may name a variable, by the block they stand in.
+VARIABLE_VALUES = {
+    "set_variable": ("value",), "change_variable": ("value",), "multiply_variable": ("value",),
+    "cap_variable": ("min", "max"), "set_technology": ("level",),
+}
 OPTION_KEYS = {"name": ANY, "ai_chance": BLOCK}
 MTTH_KEYS = {"days": NUMBER, "months": NUMBER, "years": NUMBER, "modifier": BLOCK}
 CHANCE_KEYS = {"factor": NUMBER, "modifier": BLOCK}

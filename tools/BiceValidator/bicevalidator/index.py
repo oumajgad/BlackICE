@@ -21,7 +21,7 @@ from . import lexer, parser, schema as S
 from .chains import Chains
 from .guards import guards_of, path_flags, path_guards
 from .checks.references import FLAG_KEY, LUA_MIDDLE, LUA_PREFIX, LUA_SUFFIX, MODIFIER_KEYS, \
-    VARIABLE_KEYS, VARIABLE_TEXT, VARIABLE_WHICH
+    VARIABLE_KEYS, VARIABLE_TEXT, VARIABLE_WHICH, named_variable
 
 # Which files the index reads: events, decisions, and the one file in common/ that fires
 # events.
@@ -223,6 +223,11 @@ def _names(out, rel, top, source):
                 if name is not None and name.value:
                     out.modifiers.append((name.value.lower(),
                                           _value_site(rel, name, low.split("_", 1)[0])))
+            continue
+        if named_variable(node):
+            site = _value_site(rel, node, "read")
+            site.name = node.value
+            out.variables.append((node.value.lower(), site))
             continue
         match = FLAG_KEY.match(low)
         if match:

@@ -242,6 +242,89 @@ they join; `Gurkha_brigade`, `Fuhrer_hq`, `HQDEF_brigade`, `partisan_brigade`, `
 targets; and the thirteen Italian alpine and mountain divisions of `veteran_division_HQ_unit_type` with a full
 brigade's `combat_width` (`ita_first_alpine` and the like) - probably leftovers, and kept as they are.
 
+## Effects of OpenHOI3's own
+
+For events and decisions, beside the [91 of the original](../script/effects.md). **An event or decision file that uses one
+is for OpenHOI3 alone**: the original does not know them, and reads the rest of the file wrongly after a block it does not
+know there. BiceValidator knows them all.
+
+**A figure marked `v` may be the name of a variable** of the country in scope, read as the effect runs.
+
+### The flow of a script
+
+```
+if = {
+	limit = { controls = 1409 }
+	dissent = -2
+	else = { dissent = 2 }
+}
+country_event = { id = 12345 days = 30 }
+```
+
+- `if` does its effects where its `limit` holds, and those of its `else` where not. The limit is asked as the script gets
+  there, so it sees what the effects above it did. For a third case put an `if` in the `else`.
+- `country_event` and `province_event` with `days`: the event comes that many days later, also after a save and a load. Its
+  trigger is asked on that day. FROM is the country that fired it, as without `days`.
+
+### Variables
+
+| Effect | What it does |
+| --- | --- |
+| `set_variable = { which = X value = v }`, `change_variable` | the original's; the value may be another variable here |
+| `multiply_variable = { which = X value = v }` | multiplies X, to three decimals |
+| `cap_variable = { which = X min = v max = v }` | X no lower than `min` and no higher than `max`; either may be left out |
+| `count_buildings = { which = X building = industry limit = { ... } }` | sets X to the levels of the building in the provinces the country controls, damaged ones too. The `limit` is asked of each province, and may be left out |
+
+### Damage
+
+| Effect | Scope | What it does |
+| --- | --- | --- |
+| `damage_building = { building = industry damage = 2 }` | a province | takes working levels, which are **repaired day by day** - where `industry = -2` takes the levels for good. `share = 0.5` in place of `damage` is a share of what is built; `building = all` is every building that is repaired |
+| `damage_units = { strength = 0.3 organisation = 0.5 }` | a province | every unit there, whoever's, loses that share of its full strength and organisation. Air units only at their own base |
+| `damage_stockpile = { resource = fuel share = 0.25 }` | a country | takes that share of the stockpile: `supplies`, `fuel`, `money`, `crude_oil`, `metal`, `energy`, `rare_materials` or `all` |
+
+In an event of `on_nuke_dropped`, FROM is the country that was hit: `from = { damage_stockpile = { ... } }`.
+
+How fast the damage is repaired is moddable too: `repair_rate` in any modifier of a country, not only in a technology,
+and `local_repair_speed_modifier` in a province's ([modifiers](../script/modifiers.md#provinces)).
+
+### Units, by their names
+
+```
+remove_unit = "6. Armee"
+convert_brigade = { name = "1. Kavallerie-Regiment" type = armor_brigade new_name = "1. Panzer-Regiment" }
+upgrade_brigade = { name = "2. Kavallerie-Regiment" type = armor_brigade progress = 0.5 }
+```
+
+- `remove_unit` takes a whole unit with all its brigades, as `remove_brigade` takes one brigade.
+- `convert_brigade` makes a brigade another type at once and for nothing. It keeps its experience, its share of strength
+  and organisation, and its level of every technology both types have; the rest it gets at the country's level.
+- `upgrade_brigade` does it through the production queue, at the usual price and in the usual time. `progress` is the share
+  already done. **None of the usual checks is made**: not whether the one type may become the other, nor whether the unit is in
+  battle.
+- Both stay within land, sea and air. `new_name` may be left out.
+- **A unit or brigade the player has renamed is not found, and one moved to another unit goes with that unit.**
+
+### Leaders, technologies, laws, bombs and convoys
+
+| Effect | What it does |
+| --- | --- |
+| `add_leader_trait = { leader = 1001 trait = panzer_leader }`, `remove_leader_trait` | the leader by his number. He has to be in the country's service on that day |
+| `change_leader_skill = { leader = 1001 value = 1 }` | up or down, between 0 and 12 |
+| `set_technology = { name = infantry_activation level = v }` | puts the level there, up or down, whatever the year and the requirements |
+| `change_law = war_economy` | puts the law in force, free and without asking its `allow`. One the country may not have can be taken back by the game |
+| `add_nukes = 2` | nuclear bombs; below nought takes some away |
+| `add_convoys = { transports = 10 escorts = 5 }` | the same for convoys. Either may be left out |
+
+The lines these write in an option's tooltip are `OPENHOI_EFFECT_...` in `localisation/openhoi/texts.csv`; one that would
+change nothing writes none. The arithmetic of variables is never shown. OpenHOI3's `docs/mechanics/effects.md`, section 10,
+has every rule.
+
+### A fixed price in an order of battle
+
+`fixed_build_cost` and `fixed_build_time` in a `military_construction` or a `building_construction`:
+[Units in the production queue](../script/oob.md#a-fixed-price).
+
 ## Lines the engine writes, in the mod's words
 
 What BiceLib adds to the original's tooltips in hard-coded English, OpenHOI3's enhanced mode writes from

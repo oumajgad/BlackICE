@@ -35,6 +35,25 @@ NAMED_VALUES = {
     "leave_faction": (Kinds.FACTION,),
 }
 
+# Where an effect of OpenHOI3's names one: the effect and its key - no key for an effect that is
+# one value - with the kind and the words of its own it may be instead. A leader's trait is not
+# here: it is declared to the data files' schemas alone, and OpenHOI3's log reports a wrong one.
+OPENHOI_NAMES = {
+    ("damage_building", "building"): (Kinds.BUILDING, ("all",)),
+    ("count_buildings", "building"): (Kinds.BUILDING, ()),
+    ("convert_brigade", "type"): (Kinds.UNIT, ()),
+    ("upgrade_brigade", "type"): (Kinds.UNIT, ()),
+    ("set_technology", "name"): (Kinds.TECH, ()),
+    ("change_law", None): (Kinds.LAW, ()),
+}
+
+
+def openhoi_name(node):
+    """(kind, words) of what \\p node's value names in an effect of OpenHOI3's, or None."""
+    parent = node.parent.lkey if node.parent is not None else None
+    return OPENHOI_NAMES.get((parent, node.lkey)) or OPENHOI_NAMES.get((node.lkey, None))
+
+
 # Adding or testing a modifier nobody declared is a fault; removing one is harmless, and
 # the mod does it routinely to clear a set of alternatives, so `remove_*` is not checked.
 MODIFIER_KEYS = {"add_country_modifier", "has_country_modifier",
@@ -57,7 +76,19 @@ LOC_KEY = re.compile(r"^[A-Za-z0-9_.\-]+$")
 # The three keywords that name a variable, each `{ which = <name> value = <number> }`, and
 # what each does with it. A variable is a country's, and its name is matched without case
 # (reversing/findings/FINDINGS-negatives.md, section 7).
-VARIABLE_KEYS = {"set_variable": "set", "change_variable": "change", "check_variable": "check"}
+VARIABLE_KEYS = {"set_variable": "set", "change_variable": "change", "check_variable": "check",
+                 # OpenHOI3's. The two of arithmetic start from what the variable is, so
+                 # neither counts as setting one.
+                 "count_buildings": "set", "multiply_variable": "alter", "cap_variable": "alter"}
+
+
+def named_variable(node):
+    """Whether \\p node's value is a variable's name standing for a figure (OpenHOI3)."""
+    return node.value is not None and node.parent is not None \
+        and node.lkey in S.VARIABLE_VALUES.get(node.parent.lkey, ()) \
+        and not re.match(r"[+-]?[\d.]", node.value)
+
+
 VARIABLE_TEXT = re.compile(r"(set|change|check)_variable\s*=\s*\{([^{}]*)\}", re.IGNORECASE)
 VARIABLE_WHICH = re.compile(r"\bwhich\s*=\s*\"?([\w.\-]+)", re.IGNORECASE)
 
@@ -131,6 +162,8 @@ class _Collector:
         self.flag_tested = defaultdict(dict)
         self.variable_set = {}                # lower name -> (file, `which` node)
         self.variable_tested = {}             # lower name -> (file, `which` node, block)
+        self.variable_read = {}               # lower name -> (file, node): used as a figure
+        self.variable_altered = {}            # lower name -> (file, `which` node): OpenHOI3's sums
         self.picture_spelling = None          # lower name -> as the file spells it
 
     def picture_names(self):
@@ -281,6 +314,8 @@ def _node(c, rel, node, tag_keys, province_keys, root):
             name = which.value.lower()
             if VARIABLE_KEYS[low] == "check":
                 c.variable_tested.setdefault(name, (rel, which, node))
+            elif VARIABLE_KEYS[low] == "alter":
+                c.variable_altered.setdefault(name, (rel, which))
             else:
                 c.variable_set.setdefault(name, (rel, which))
         return
@@ -293,6 +328,17 @@ def _node(c, rel, node, tag_keys, province_keys, root):
                 c.report("BV207", rel, name, "Modifier `%s` is not declared" % name.value)
         return
     vlow = value.lower()
+
+    if named_variable(node):
+        c.variable_read.setdefault(vlow, (rel, node))
+        return
+
+    named = openhoi_name(node)
+    if named is not None:
+        kind, words = named
+        if vlow not in words and not decl.has(kind, value):
+            c.report("BV211", rel, node, "`%s` is not a declared %s" % (value, kind))
+        return
 
     if low == "load_oob":
         target = os.path.join(root, "history", "units", value)
@@ -554,8 +600,14 @@ def _variables(c, root, lua, pieces):
             hint += "."
         c.report("BV215", rel, which, "Variable `%s` is tested but never set" % which.value,
                  hint=hint + " Often a typo in one of the two names.")
+    for name, (rel, node) in sorted({**c.variable_altered, **c.variable_read}.items()):
+        if name in c.variable_tested or name in c.variable_set or name in set_elsewhere \
+                or in_lua(name):
+            continue
+        c.report("BV215", rel, node, "Variable `%s` is used but never set" % node.value,
+                 hint="It is 0 where nothing has set it. Often a typo in one of the two names.")
     for name, (rel, which) in sorted(c.variable_set.items()):
-        if name in c.variable_tested or name in tested_elsewhere or in_lua(name):
+        if name in c.variable_tested or name in c.variable_read or name in tested_elsewhere or in_lua(name):
             continue
         c.report("BV216", rel, which, "Variable `%s` is set but never tested" % which.value)
 

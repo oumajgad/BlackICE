@@ -68,7 +68,7 @@ def grammar(pages_dir):
     structure = set(STRUCTURE)
     scopes = (s.names("scope") | set(schema.GENERIC_SCOPES)) - structure
     conditions = (s.names("trigger") | s.names("combat")) - structure - scopes
-    effects = s.names("effect") - structure - scopes - conditions
+    effects = (s.names("effect") | set(schema.OPENHOI_EFFECT_KEYS) | {"else"}) - structure - scopes - conditions
     both = (s.names("trigger") | s.names("combat")) & s.names("effect") - structure - scopes
 
     def keys(words, scope):

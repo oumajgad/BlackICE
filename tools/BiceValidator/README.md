@@ -423,6 +423,22 @@ decision names is not checked. For it the validator reads `interface/openhoi/**/
 well as the `.gui` and `.gfx` files; another `.txt` there has no schema and is read for its
 brackets and encoding alone.
 
+**The effects OpenHOI3 adds** (`docs/openhoi/README.md`, *Effects of OpenHOI3's own*) are in
+`schema.py`: `OPENHOI_EFFECT_KEYS` with the keys of each block and what it does nothing without.
+They are not in `docs/script/effects.md`'s table, which is the original's 91. Off, each is an
+unknown effect (BV101) with the hint that it is OpenHOI3's; so are a variable's name as the
+`value` of `set_variable` (BV105) and `days` in a `country_event` (BV111). On:
+
+- a wrong or a missing key is reported (BV111), and an `else` outside an `if` (BV104);
+- the building, unit type, technology or law named has to be declared (BV211). A leader's trait
+  and a unit's name are not checked;
+- a variable used as a figure or altered has to be set somewhere (BV215), and one used as a
+  figure counts as tested;
+- the `limit` of an `if` guards a `load_oob` in it (BV217) and not one in its `else`.
+
+The repair modifiers `repair_rate` - outside a technology - and `local_repair_speed_modifier`, and
+an order of battle's `fixed_build_cost` and `fixed_build_time`, are marked in the schemas.
+
 ## In the release build
 
 `installer/buildInstaller.py` runs the code mode before it builds. A **new** finding of a
