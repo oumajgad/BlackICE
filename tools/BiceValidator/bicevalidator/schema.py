@@ -248,6 +248,7 @@ NUMBER_OR_VARIABLE = "number or variable"
 OPENHOI_EFFECT_VALUES = {"remove_unit": ANY, "change_law": ANY, "add_nukes": NUMBER}
 # The keys of each block, and what it does nothing without: of each group, one at least. `if`
 # holds effects and is not here. A tuple is the words a key may be.
+_TRAIT = {"leader": NUMBER, "trait": ANY, "include_inactive": BOOL}
 _BRIGADE = {"name": ANY, "type": ANY, "new_name": ANY}
 _REACH = {"which": ANY, "value": NUMBER_OR_VARIABLE}
 OPENHOI_EFFECT_BLOCKS = {
@@ -266,9 +267,10 @@ OPENHOI_EFFECT_BLOCKS = {
     "convert_brigade": (_BRIGADE, (("name",), ("type",))),
     "upgrade_brigade": ({**_BRIGADE, "progress": NUMBER}, (("name",), ("type",))),
     "set_technology": ({"name": ANY, "level": NUMBER_OR_VARIABLE}, (("name",), ("level",))),
-    "add_leader_trait": ({"leader": NUMBER, "trait": ANY}, (("leader",), ("trait",))),
-    "remove_leader_trait": ({"leader": NUMBER, "trait": ANY}, (("leader",), ("trait",))),
-    "change_leader_skill": ({"leader": NUMBER, "value": NUMBER}, (("leader",), ("value",))),
+    "add_leader_trait": (_TRAIT, (("leader",), ("trait",))),
+    "remove_leader_trait": (_TRAIT, (("leader",), ("trait",))),
+    "change_leader_skill": ({"leader": NUMBER, "value": NUMBER, "include_inactive": BOOL},
+                            (("leader",), ("value",))),
     "add_convoys": ({"transports": NUMBER, "escorts": NUMBER}, (("transports", "escorts"),)),
 }
 # The keys whose value may name a variable, by the block they stand in.

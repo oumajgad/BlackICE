@@ -38,7 +38,7 @@ GOOD = """
     set_technology = { name = infantry_theory_tech level = sum }
     add_leader_trait = { leader = 1001 trait = logistics_wizard }
     remove_leader_trait = { leader = 1001 trait = logistics_wizard }
-    change_leader_skill = { leader = 1001 value = -1 }
+    change_leader_skill = { leader = 1001 value = -1 include_inactive = yes }
     change_law = war_economy
     add_nukes = 2
     add_convoys = { transports = 10 escorts = 5 }
@@ -101,6 +101,8 @@ class EffectsTest(unittest.TestCase):
         self.assertEqual(self.one("set_variable = { which = x value = 1.2.3 }"),
                          ("BV105", "`value` expects a number or a variable's name, not `1.2.3`"))
         self.assertEqual(self.one("remove_unit = { name = x }")[0], "BV105")
+        self.assertEqual(self.one("change_leader_skill = { leader = 1 value = 1 include_inactive = 2 }"),
+                         ("BV105", "`include_inactive` expects yes or no, not `2`"))
         self.assertEqual(self.one("country_event = { id = 1 days = soon }")[0], "BV105")
 
     def test_script_inside_an_if_is_read(self):

@@ -309,8 +309,8 @@ upgrade_brigade = { name = "2. Kavallerie-Regiment" type = armor_brigade progres
 
 | Effect | What it does |
 | --- | --- |
-| `add_leader_trait = { leader = 1001 trait = panzer_leader }`, `remove_leader_trait` | the leader by his number. He has to be in the country's service on that day |
-| `change_leader_skill = { leader = 1001 value = 1 }` | up or down, between 0 and 12 |
+| `add_leader_trait = { leader = 1001 trait = panzer_leader }`, `remove_leader_trait` | the leader by his number. He has to be in the country's service on that day, unless the block says `include_inactive = yes`: then any leader of the country is found, and one still to come has the change when he does |
+| `change_leader_skill = { leader = 1001 value = 1 }` | up or down, between 0 and 12. `include_inactive` as above |
 | `set_technology = { name = infantry_activation level = v }` | puts the level there, up or down, whatever the year and the requirements |
 | `change_law = war_economy` | puts the law in force, free and without asking its `allow`. One the country may not have can be taken back by the game |
 | `add_nukes = 2` | nuclear bombs; below nought takes some away |
