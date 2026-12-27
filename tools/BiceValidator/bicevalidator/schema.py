@@ -266,7 +266,7 @@ OPENHOI_EFFECT_BLOCKS = {
                          (("resource",), ("share",))),
     "damage_units": ({"strength": NUMBER, "organisation": NUMBER},
                      (("strength", "organisation"),)),
-    "convert_brigade": (_BRIGADE, (("name",), ("type",))),
+    "convert_brigade": ({**_BRIGADE, "strength": NUMBER}, (("name",), ("type",))),
     "upgrade_brigade": ({**_BRIGADE, "progress": NUMBER}, (("name",), ("type",))),
     "set_technology": ({"name": ANY, "level": NUMBER_OR_VARIABLE}, (("name",), ("level",))),
     "add_leader_trait": (_TRAIT, (("leader",), ("trait",))),

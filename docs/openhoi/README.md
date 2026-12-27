@@ -299,9 +299,10 @@ upgrade_brigade = { name = "2. Kavallerie-Regiment" type = armor_brigade progres
 - `remove_unit` takes a whole unit with all its brigades, as `remove_brigade` takes one brigade.
 - `convert_brigade` makes a brigade another type at once and for nothing. It keeps its experience, its share of strength
   and organisation, and its level of every technology both types have; the rest it gets at the country's level.
+  `strength = 0.5` gives it that share of its full strength instead, without touching the manpower pool.
 - `upgrade_brigade` does it through the production queue, at the usual price and in the usual time. `progress` is the share
   already done. **None of the usual checks is made**: not whether the one type may become the other, nor whether the unit is in
-  battle.
+  battle. The brigade is out of its unit until it is done, and comes back **at full strength and with no organisation**.
 - Both stay within land, sea and air. `new_name` may be left out.
 - **A unit or brigade the player has renamed is not found, and one moved to another unit goes with that unit.**
 

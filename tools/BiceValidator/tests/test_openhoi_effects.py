@@ -33,7 +33,7 @@ GOOD = """
         damage_units = { strength = 0.3 organisation = 0.5 }
     }
     remove_unit = "1. Infanterie-Division"
-    convert_brigade = { name = "A" type = infantry_brigade new_name = "B" }
+    convert_brigade = { name = "A" type = infantry_brigade new_name = "B" strength = 0.5 }
     upgrade_brigade = { name = "A" type = infantry_brigade progress = 0.5 }
     set_technology = { name = infantry_theory_tech level = sum }
     add_leader_trait = { leader = 1001 trait = logistics_wizard }
@@ -105,6 +105,7 @@ class EffectsTest(unittest.TestCase):
         self.assertEqual(self.one("remove_unit = { name = x }")[0], "BV105")
         self.assertEqual(self.one("change_leader_skill = { leader = 1 value = 1 include_inactive = 2 }"),
                          ("BV105", "`include_inactive` expects yes or no, not `2`"))
+        self.assertEqual(self.one('upgrade_brigade = { name = "A" type = infantry_brigade strength = 1 }')[0], "BV111")
         self.assertEqual(self.one("change_leader_skill = { leader = every value = 1 }"),
                          ("BV105", "`leader` expects a number or `all`, not `every`"))
         self.assertEqual(self.one("country_event = { id = 1 days = soon }")[0], "BV105")
