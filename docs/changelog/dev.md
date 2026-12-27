@@ -41,3 +41,4 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, Australia, India, the Middle East, California, Mexico, the Horn of Africa and the oceans have weather closer to the 1936-1950 records.
 - On OpenHOI3, Libya and Egypt stay warm into the autumn, and Egypt's winter nights are milder.
 - On OpenHOI3, autumns and springs everywhere match the 1936-1950 weather stations; October is no longer several degrees too cold.
+- On OpenHOI3, Southeast Asia is warmer by day, India's dry season cloudier, and the Andes and Guyana wetter in their wet season.
