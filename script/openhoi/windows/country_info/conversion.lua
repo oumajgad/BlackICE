@@ -55,8 +55,9 @@ local function number(edit, field, label, tip)
 	tooltip(tip)
 end
 
--- One conversion: the checkbox, its three numbers and Apply.
-local function section(player, which, setting, texts)
+-- One conversion: the checkbox, its three numbers and Apply. More a day than most, what the country may convert
+-- today, is brought down to it on Apply; where most is 0 nothing converts yet, and the number is kept for later.
+local function section(player, which, setting, most, texts)
 	local edit = edits[which]
 	local settling = edit ~= nil and edit.sent ~= nil and os.clock() - edit.sent < SETTLE
 	if edit == nil or not (edit.dirty or settling) then
@@ -89,7 +90,12 @@ local function section(player, which, setting, texts)
 
 	ImGui.BeginDisabled(not edit.dirty)
 	if ImGui.Button(L("OPENHOI_WIN_APPLY")) then
-		OpenHOI3.SetConversion(player, which, edit.own, edit.per_day, edit.keep, edit.target)
+		local per_day = edit.per_day
+		if most > 0 and per_day > most then
+			per_day = most
+			edit.per_day = whole(most)
+		end
+		OpenHOI3.SetConversion(player, which, edit.own, per_day, edit.keep, edit.target)
 		edit.dirty = false
 		edit.sent = os.clock()
 	end
@@ -129,7 +135,7 @@ return {
 			ENERGY = whole(data.energy), CRUDE = whole(data.crude_oil), FUEL = whole(data.fuel),
 		}))
 
-		section(player, "energy", data.energy_conversion, {
+		section(player, "energy", data.energy_conversion, data.energy_cap, {
 			title = "OPENHOI_WIN_CONV_ENERGY",
 			own_tip = "OPENHOI_WIN_CONV_ENERGY_OWN_TIP",
 			per_day = "OPENHOI_WIN_CONV_ENERGY_PER_DAY",
@@ -152,7 +158,7 @@ return {
 			}))
 		end
 
-		section(player, "crude_oil", data.crude_oil_conversion, {
+		section(player, "crude_oil", data.crude_oil_conversion, data.crude_cap, {
 			title = "OPENHOI_WIN_CONV_CRUDE",
 			own_tip = "OPENHOI_WIN_CONV_CRUDE_OWN_TIP",
 			per_day = "OPENHOI_WIN_CONV_CRUDE_PER_DAY",
