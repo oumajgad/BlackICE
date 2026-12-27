@@ -112,6 +112,10 @@ unit panel and in a list of selected units - lists every ship or wing with its s
 where the original lists only the damaged ones. Its heading is `OPENHOI_UW_FOLLOWING_UNITS` in
 `localisation/openhoi/texts.csv`. BlackICE names it.
 
+**`outliner_hierarchy`**: the outliner's fleets and air units stand under their theatres and headquarters, as its land
+units do; a top-level unit with none is left out, and each shows its number of ships or wings. The original lists every
+fleet and air unit by itself. BlackICE names it.
+
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
 
@@ -229,7 +233,7 @@ one of whose types held what its file says (`reversing/findings/FINDINGS-unknown
 engineering repository). BiceValidator knows the keys where its `validator.json` has `"openhoi": true`.
 
 **Left alone on purpose**: `kamikaze_brigade`, `flying_bomb`, `flying_rocket` and `air_commando_brigade`; the six USAAF
-groups and wings, `flying_dutchman`, `santa_clausewitz` and `training_target_fighter`; `escort_carrier` and
+groups and wings, `flying_dutchman` and `santa_clausewitz`; `escort_carrier` and
 `seaplane_tender`, which carry no aircraft and would be taken for fleet carriers. Of the land: the support brigades -
 artillery, anti-tank, anti-air, engineers, recon, tank destroyers, assault guns, railway artillery - which Their
 Finest Hour's AI takes for "something else" in its own files too; `commando_brigade`, `ss_commando_brigade` and

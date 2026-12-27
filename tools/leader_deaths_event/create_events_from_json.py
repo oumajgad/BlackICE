@@ -19,15 +19,27 @@ country_event = {{
     desc = "Some of our leaders have died of natural causes or retired."
     picture = "politics2"
     option = {{
-        name = "Unfortunate"{textA}
+        name = "{nameA}"{textA}
         set_country_flag = "{country_flag}"
     }}
     option = {{
-        name = "Let me keep them"{textB}
+        name = "{nameB}"{textB}
         set_country_flag = "{country_flag}"
     }}
 }}
 """
+
+# Option texts rotate by event id, so neighbouring events read differently.
+names_accept = [
+    "Thank them for their service", "Time for new blood", "They earned their rest", "A loss to the army",
+    "Fill their posts", "Let them go", "Promote their juniors", "Make way for younger men",
+    "Honour their service", "The army moves on", "Pay our respects", "So be it",
+]
+names_keep = [
+    "Keep them on", "Persuade them to stay", "We still need them", "Pay them to stay",
+    "Recall them to duty", "Find them a desk", "One more campaign", "Experience is priceless",
+    "Hold them a while longer", "Extend their service", "They are too valuable", "Keep the old guard",
+]
 
 leader_deaths: dict[str,dict[str,list[int]]]
 with open("tools\leader_deaths_event\leader_deaths_sorted.json", "r") as f:
@@ -70,8 +82,10 @@ for tag, dates in leader_deaths.items():
             event_id=event_id, 
             tag=tag, 
             date=date_str, 
-            country_flag=f"leader_deaths_{date_str.replace('.','')}", 
-            textA=event_lines, 
+            country_flag=f"leader_deaths_{date_str.replace('.','')}",
+            nameA=names_accept[event_id % len(names_accept)],
+            nameB=names_keep[(event_id * 7 + 3) % len(names_keep)],
+            textA=event_lines,
             textB=f"\n        officer_pool = -{len(leaders)*1000}\n        money = -{len(leaders)*200}"
         )
         event_id += 1

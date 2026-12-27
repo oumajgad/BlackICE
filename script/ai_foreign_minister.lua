@@ -88,7 +88,7 @@ function ForeignMinister_EvaluateDecision(minister, voDecisions, voScope)
 			Score = liScore,
 			Decision = voDecisions}
 
-		--local lbDataFilled = Fill_ForeignMinisterData(minister, false)
+		-- ForeignMinisterData is this country's own: ForeignMinister_Tick fills it before the decisions are judged
 		liScore = loFunRef(loDecision, ForeignMinisterData)
 	end
 
@@ -118,10 +118,16 @@ function ForeignMinister_Tick(minister)
 		OMGMinisterHandler("ForeignMinister_Tick", minister)
 	end
 
+	local lbDataFilled = false
+
+	-- A country that judges its decisions itself reads ForeignMinisterData, which still holds the last country's here:
+	-- filled once, before them all, and kept for the rest of the tick
+	if Utils.HasCountryAIFunction(minister:GetCountryTag(), "ForeignMinister_EvaluateDecision") then
+		lbDataFilled = Fill_ForeignMinisterData(minister, lbDataFilled)
+	end
+
 	-- Execute Decisions
 	minister:ExecuteDiploDecisions()
-
-	local lbDataFilled = false
 
 	if benchmarkLUA then
 		Utils.addTime("ExecuteDiploDecisions", os.clock() - t, isOMG)

@@ -220,7 +220,7 @@ bottom of [triggers.md](triggers.md#keys-that-do-not-work).
 
 The fall-through is why `industry = 3` works in an event even though `industry` is in
 neither switch. It is a **building**, declared in `common/buildings.txt`, and the lookup
-finds it there. The same is true of `divisonal_command_structure = 1` as a condition -
+finds it there. The same is true of `divisional_command_structure = 1` as a condition -
 that one is a technology, misspelling and all.
 
 So the rule is not "it must be a keyword". It is "it must be a keyword **or** the name of

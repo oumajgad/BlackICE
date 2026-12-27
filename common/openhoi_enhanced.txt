@@ -57,6 +57,9 @@
 #                            model does not name, so no level lands on the
 #                            technology before it.
 #                            BiceLib: ComplexPatches.fixQueuedHistoricalModel
+#   queue_prices_current     every line of the production queue is priced again
+#                            each day; the original keeps a line's price until
+#                            something in the queue is finished or a law changes.
 #   debt_repaid              a payment on a debt comes off the debt, so it is
 #                            paid off after YEARS_TO_REPAY_DEBT years of peace;
 #                            the original never lowers a debt and never pays
@@ -124,6 +127,11 @@
 #                            taken out of the game. The original leaves it on
 #                            the water for good - as when a load_oob puts units
 #                            at sea whose way ashore is then shut.
+#   allied_access_attacks    a land unit may attack out of the land of an ally
+#                            that is not in the war, also where it has military
+#                            access there; the original refuses it for the
+#                            access. The decision that ends access between
+#                            members of a faction is needed on the original.
 #
 # --- The AI
 #
@@ -135,6 +143,11 @@
 #                            unit in no battle, made for the battle it weighs;
 #                            the original reads what the unit's last battle
 #                            left, nothing before its first.
+#   ai_odds_as_battle        the AI's odds of an attack count hits by the two
+#                            chances to avoid one, as a battle does; the
+#                            original takes toughness as a per cent off the
+#                            damage, so figures as large as BlackICE's read as
+#                            no danger and it storms the Maginot Line.
 #   ai_terrain_neighbour     the AI's terrain figure for a unit beside an enemy
 #                            reads the enemy's ground for its attack and
 #                            movement; the original reads the unit's own ground
@@ -183,6 +196,13 @@
 #                            own eight air types alone, so the mod's light
 #                            bombers and flying boats are joined and split
 #                            again for the whole game.
+#   unbuildable_ships_transfer
+#                            a ship may be moved between fleets though its type
+#                            is not buildable, as the convoy raider's is not,
+#                            and the AI does not split a fleet on loan. The
+#                            original refuses both moves but has the AI make a
+#                            new fleet for the ship first, which stays empty,
+#                            is disbanded and is made again for the whole game.
 #   multi_role_intercepts    the AI sends an air group of multi-role wings and
 #                            nothing else to intercept, as it sends a group of
 #                            interceptors; the original has no place for such
@@ -284,6 +304,10 @@
 #                            wheel, or Alt and the Up or Down key.
 #                            BiceLib: EffectTexts.activateTriggerScroll, which
 #                            scrolls a requirement's alone.
+#   invite_alert_puppets     the alert that countries can be invited to your
+#                            faction passes over puppets. The original names
+#                            them too, though the diplomacy screen refuses to
+#                            invite a puppet.
 #   popups_on_screen         a message popup is kept on the screen: one that
 #                            would cross the edge is moved back, and one with
 #                            more text than the screen is high shows the lines
@@ -449,6 +473,11 @@
 #                            every ship or wing with its strength, those at full
 #                            strength too, under OPENHOI_UW_FOLLOWING_UNITS; the
 #                            original lists only the damaged ones.
+#   outliner_hierarchy       the outliner's fleets and air units stand in the
+#                            order of battle, as its land units do, under those
+#                            top-level units alone that have one, each with its
+#                            number of ships or wings; the original lists every
+#                            fleet and air unit by itself.
 #   weighted_songs          the next song is drawn by its chance; the original
 #                            always takes the heaviest, so a factor of 2 beats
 #                            every factor of 1.
@@ -469,4 +498,5 @@ with = {
 	ctrl_unassign_selected sealift_line_need sea_terrain_combat garrisons_by_sea land_cold_from_threshold
 	land_heat_by_degrees no_rebel_independence air_reserve_rebase simplified_terrain_sea strength_lists_all
 	stranded_land_blocks smooth_seasons southern_seasons
+	stranded_land_blocks outliner_hierarchy southern_seasons
 }

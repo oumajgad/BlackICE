@@ -198,7 +198,7 @@ function BiceData.Techs.PlayerLevel(key)
 
     local ok, level = pcall(function()
         -- Not every key that looks like a tech is one: unit model definitions carry
-        -- marker keys such as divisonal_command_structure_hidden. GetLevel(nil)
+        -- marker keys such as divisional_command_structure_hidden. GetLevel(nil)
         -- dereferences the null inside the game's own code, which pcall cannot catch,
         -- so the lookup has to be checked rather than attempted.
         local technology = CTechnologyDataBase.GetTechnology(key)

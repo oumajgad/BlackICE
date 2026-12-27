@@ -49,8 +49,10 @@ VersionInfoVersion=1.0.0.0
 VersionInfoDescription={#ModName} {#ModVersion} installer
 
 ; The mod lives inside the game folder, so the directory page picks the game
-; rather than a fresh install location. DisableDirPage stays off - that page is
-; the whole point.
+; rather than a fresh install location. DisableDirPage has to be set to no: its
+; default is auto, which skips the page once an earlier install is found, and
+; leaving that page is what checks the folder and looks for other versions.
+DisableDirPage=no
 DefaultDirName={code:GuessDefaultDir}
 DirExistsWarning=no
 AppendDefaultDirName=no
@@ -281,12 +283,12 @@ procedure InitializeWizard();
 begin
   SteamWarned := False;
 
-  // Only shown when an older version is actually there; the checkboxes are
+  // Only shown when another version is actually there; the checkboxes are
   // added once the game folder is known. See ScanOldVersions.
   OldVersionPage := CreateInputOptionPage(wpSelectTasks,
-    'Older versions found', 'Remove the versions you no longer want',
-    'These older BlackICE versions are still in the game folder. Removing one '
-    + 'deletes only its files.' + #13#10 + #13#10
+    'Other versions found', 'Tick the versions you no longer want',
+    'These other BlackICE versions are in the game folder. A ticked one is '
+    + 'deleted, with any changes you made to its files. The rest are kept.' + #13#10 + #13#10
     + 'Your saved games are not touched. They are not kept in the game folder '
     + 'at all, but in Documents\Paradox Interactive\Hearts of Iron III\, one '
     + 'folder per version, so you can reinstall a version later and carry on.',
@@ -383,8 +385,8 @@ begin
   for Index := 0 to OldVersionCount - 1 do
   begin
     OldVersionPage.Add(OldVersionCaption(Index));
-    // Ticked by default: keeping an old version is the unusual choice.
-    OldVersionPage.Values[Index] := True;
+    // Unticked: nothing is deleted that the player did not ask for.
+    OldVersionPage.Values[Index] := False;
   end;
 
   if IsSteamFolder(WizardDirValue) and not SteamWarned then
@@ -467,7 +469,7 @@ begin
     end;
   end;
   if Removed > 0 then
-    Summary := Summary + 'Older versions' + #13#10 +
+    Summary := Summary + 'Other versions' + #13#10 +
                Format('  Removed %d, freeing %s.', [Removed, DescribeSize(Reclaimed)]) + #13#10 + #13#10;
 
   // Every time, not only after a removal here: it also clears the shortcuts of
@@ -486,6 +488,9 @@ end;
 { Shown on the last page, so a failure is read rather than scrolled past. }
 function UpdateReadyMemo(Space, NewLine, MemoUserInfo, MemoDirInfo, MemoTypeInfo,
   MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
+var
+  Index: Integer;
+  Removals: String;
 begin
   Result := 'Game folder:' + NewLine + Space + WizardDirValue + NewLine + NewLine;
   if MemoComponentsInfo <> '' then
@@ -494,6 +499,13 @@ begin
     Result := Result + MemoTasksInfo + NewLine;
   Result := Result + NewLine + 'The mod goes into:' + NewLine +
             Space + 'tfh\mod\{#ModFolder}' + NewLine;
+
+  Removals := '';
+  for Index := 0 to OldVersionCount - 1 do
+    if OldVersionPage.Values[Index] then
+      Removals := Removals + Space + OldVersionCaption(Index) + NewLine;
+  if Removals <> '' then
+    Result := Result + NewLine + 'Other versions that will be deleted:' + NewLine + Removals;
 end;
 
 procedure DeinitializeSetup();
