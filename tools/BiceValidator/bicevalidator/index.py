@@ -23,9 +23,9 @@ from .guards import guards_of, path_flags, path_guards
 from .checks.references import FLAG_KEY, LUA_MIDDLE, LUA_PREFIX, LUA_SUFFIX, MODIFIER_KEYS, \
     VARIABLE_KEYS, VARIABLE_TEXT, VARIABLE_WHICH, named_variable, own_variable
 
-# Which files the index reads: events, decisions, and the one file in common/ that fires
-# events.
-ON_ACTIONS = "common/on_actions.txt"
+# Which files the index reads: events, decisions, and the files in common/ that fire events:
+# the original's and OpenHOI3's own.
+ON_ACTIONS = ("common/on_actions.txt", "common/openhoi_on_actions.txt")
 # Removing a modifier names it too, so it is a use for "find all references" even though
 # the reference check leaves it alone.
 MODIFIER_USES = MODIFIER_KEYS | {"remove_country_modifier", "remove_province_modifier"}
@@ -160,7 +160,7 @@ def facts(rel, root):
                         guards_of(decision.child("allow"))))
                     _names(out, rel, decision, Source("decision", decision.key, rel,
                                                       decision.line))
-    elif rel == ON_ACTIONS:
+    elif rel in ON_ACTIONS:
         for action in root.children:
             source = Source("on_action", action.key or "", rel, action.line)
             for node in parser.walk(action):
@@ -277,7 +277,7 @@ class ModIndex:
         # Of common/, only the files that fire an event are worth parsing.
         for path in glob.glob(os.path.join(root, "common", "**", "*.txt"), recursive=True):
             rel = os.path.relpath(path, root).replace("\\", "/")
-            if rel == ON_ACTIONS or "_event" in _read_text(path):
+            if rel in ON_ACTIONS or "_event" in _read_text(path):
                 rels.append(rel)
         for rel in sorted(rels):
             self._files[rel] = self._from_disk(rel)

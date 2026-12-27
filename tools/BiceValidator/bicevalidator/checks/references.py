@@ -209,16 +209,20 @@ def check(root, files, decl, schema, pictures=None):
         for node in parser.walk(root_node):
             _node(c, rel, node, tag_keys, province_keys, root)
 
-    on_actions = files.get("common/on_actions.txt")
-    if on_actions is not None:
+    # The original's file, and OpenHOI3's own beside it.
+    on_action_files = ("common/on_actions.txt", "common/openhoi_on_actions.txt")
+    for on_actions_file in on_action_files:
+        on_actions = files.get(on_actions_file)
+        if on_actions is None:
+            continue
         for node in parser.walk(on_actions.result.root):
             if node.is_pair and node.value and node.value.isdigit() \
                     and node.parent is not None and node.parent.key is not None:
-                c.fires.append(("common/on_actions.txt", node, node.value))
+                c.fires.append((on_actions_file, node, node.value))
     # The other files of common/ fire events too: a casus belli's `on_completion`, a
     # covert operation.
     for rel in sorted(files):
-        if rel.startswith("common/") and rel != "common/on_actions.txt":
+        if rel.startswith("common/") and rel not in on_action_files:
             for node in parser.walk(files[rel].result.root):
                 if node.lkey in S.EVENT_TYPES:
                     _fire(c, rel, node)

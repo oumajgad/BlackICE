@@ -76,6 +76,7 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | --- | --- |
 | the file that turns the mode on | `common/openhoi_enhanced.txt` |
 | how the tool's headless games are set up | `common/openhoi_headless.txt` |
+| events for a province that is cut off | `common/openhoi_on_actions.txt` |
 | other data files for the engine | `common/openhoi_*.txt` |
 | Lua for the engine | `script/openhoi/`, required with a slash: `require('openhoi/x')` |
 | interface elements for the engine | `interface/openhoi/*.gui` |
@@ -410,6 +411,19 @@ a `NOT`. OpenHOI3's `docs/mechanics` has every rule: `triggers.md`, section 9; `
 
 `fixed_build_cost` and `fixed_build_time` in a `military_construction` or a `building_construction`:
 [Units in the production queue](../script/oob.md#a-fixed-price).
+
+## Events for a province that is cut off
+
+`common/openhoi_on_actions.txt` fires a `province_event` for such a province on its first day and every seven days
+after, in two kinds, each with a condition that says for how many days at least it has lasted:
+
+| on_action | condition | the province |
+| --- | --- | --- |
+| `openhoi_on_province_encircled` | `openhoi_days_encircled = 14` | it is connected to no supply depot and its pocket has no working port, whatever its troops still carry: `on_encirclement`'s test, repeated |
+| `openhoi_on_province_sieged` | `openhoi_days_sieged = 14` | enemies hold the land around it and nothing beside it is its own side's; a port or a capital too |
+
+THIS is the country that holds the province, FROM the enemy that holds most of the land around it. The conditions can be
+used in any trigger. The file itself says the rest, and OpenHOI3's `docs/mechanics/events.md`, section 8.2, all of it.
 
 ## Lines the engine writes, in the mod's words
 
