@@ -584,6 +584,8 @@ class ScriptChecker:
             ok = bool(_NUMBER.match(value))
         elif value_type == S.NUMBER_OR_VARIABLE:
             ok = bool(_NUMBER.match(value)) or not re.match(r"[+-]?[\d.]", value)
+        elif value_type == S.NUMBER_OR_ALL:
+            ok = bool(_NUMBER.match(value)) or value.lower() == "all"
         elif value_type == S.PROVINCE:
             ok = value.isdigit()
         elif value_type == "province or tag":
@@ -602,6 +604,7 @@ class ScriptChecker:
 def _a(value_type):
     return {S.BOOL: "yes or no", S.NUMBER: "a number", S.PROVINCE: "a province id",
             S.NUMBER_OR_VARIABLE: "a number or a variable's name",
+            S.NUMBER_OR_ALL: "a number or `all`",
             S.BLOCK: "a block", S.TAG: "a country tag", "date": "a date like 1939.5.1",
             "province or tag": "a province id or a country", "number or tag": "a number or a country"
             }.get(value_type, value_type)

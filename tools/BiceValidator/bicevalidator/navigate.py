@@ -1751,6 +1751,8 @@ class Navigator:
         words = S.OPENHOI_EFFECT_BLOCKS.get(parent, ({},))[0].get(key)
         if isinstance(words, tuple):
             return [Completion(w, "value", "") for w in words], False
+        if words == S.NUMBER_OR_ALL:
+            return [Completion("all", "value", "every leader")], False
         if key in S.VARIABLE_VALUES.get(parent, ()) and self.session.checker.openhoi:
             return [Completion(n, "value", "variable")
                     for n in self.index.variable_names()], False
