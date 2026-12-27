@@ -33,7 +33,7 @@ GOOD = """
         damage_units = { strength = 0.3 organisation = 0.5 }
     }
     remove_unit = "1. Infanterie-Division"
-    convert_brigade = { name = "A" type = infantry_brigade new_name = "B" strength = 0.5 }
+    convert_brigade = { name = "A" type = infantry_brigade new_name = "B" strength = 0.5 organisation = 1 }
     upgrade_brigade = { name = "A" type = infantry_brigade progress = 0.5 }
     set_technology = { name = infantry_theory_tech level = sum }
     add_leader_trait = { leader = 1001 trait = logistics_wizard }
