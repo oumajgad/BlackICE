@@ -15,6 +15,7 @@ from ..diagnostic import Diagnostic, Related
 from ..context import describe
 from ..declarations import Kinds
 from .. import parser, schema as S
+from ..guards import loads_oob
 
 _SCOPE_WORDS = {"this", "from", "root", "prev", "all", "random", "none"}
 # `exists = yes` is written 157 times; whether the engine reads it as the scope's own
@@ -353,10 +354,17 @@ def _node(c, rel, node, tag_keys, province_keys, root):
             c.report("BV211", rel, node, "`%s` is not a declared %s" % (value, kind))
         return
 
-    if low == "load_oob":
+    if loads_oob(node):
         target = os.path.join(root, "history", "units", value)
         if not os.path.exists(target):
             c.report("BV203", rel, node, "No file history/units/%s" % value)
+        return
+
+    if node.parent is not None and (node.parent.lkey == "relocate" and low in ("from", "to")
+                                    or node.parent.lkey == "to" and low == "province"):
+        # Provinces of OpenHOI3's load_oob_openhoi; `any` is a word of its own.
+        if value.isdigit() and not decl.has(Kinds.PROVINCE, value):
+            c.report("BV205", rel, node, "Province %s does not exist" % value)
         return
 
     if low in MODIFIER_KEYS:
@@ -470,7 +478,7 @@ def _flags(c, elsewhere):
 def _unguarded_loads(c, root, chains, loads):
     """BV217: a `load_oob` whose file puts units in provinces whose controller nothing on
     the way to it has tested."""
-    from ..guards import unit_places
+    from ..guards import unguarded, unit_places
     from .. import lexer
     places = {}
     names = None
@@ -480,7 +488,7 @@ def _unguarded_loads(c, root, chains, loads):
             places[oob] = unit_places(parser.parse(lexer.read(root, rel).text).root) \
                 if os.path.exists(os.path.join(root, rel)) else []
         guarded = chains.site_guards(site)
-        open_ = [(ident, line) for ident, line in places[oob] if ident not in guarded]
+        open_ = unguarded(places[oob], guarded)
         if not open_:
             continue
         if names is None:

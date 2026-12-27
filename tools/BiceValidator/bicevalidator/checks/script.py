@@ -321,6 +321,8 @@ class ScriptChecker:
                 self._check_value(node, S.OPENHOI_EFFECT_VALUES[low])
         elif not self._expect_block(node):
             return
+        elif low == S.OPENHOI_LOAD_OOB:
+            self._load_oob(node)
         elif low == "if":
             if node.child("limit") is None:
                 self._report("BV111", node, "`if` has no `limit`, so its effects always happen")
@@ -332,6 +334,22 @@ class ScriptChecker:
             self._block(node, EFFECT)
         else:
             self._own_effect(node, *S.OPENHOI_EFFECT_BLOCKS[low])
+
+    def _load_oob(self, node):
+        """`load_oob_openhoi`: its file, and the `relocate` blocks that say where units go."""
+        self._load_oob_fields(node, S.OPENHOI_LOAD_OOB_KEYS, ("file",))
+        for relocate in node.children:
+            if relocate.lkey != "relocate" or not relocate.is_block:
+                continue
+            self._load_oob_fields(relocate, S.OPENHOI_RELOCATE_KEYS, ("from", "to"))
+            for child in relocate.children:
+                if child.lkey == "from" and (child.is_block or not (
+                        (child.value or "").isdigit() or (child.value or "").lower() == "any")):
+                    self._report("BV105", child, "`from` expects a province id or `any`")
+                elif child.lkey == "to" and child.is_block:
+                    self._load_oob_fields(child, S.OPENHOI_TO_KEYS, ("province",))
+                elif child.lkey == "to" and not (child.value or "").isdigit():
+                    self._report("BV105", child, "`to` expects a province id or a block")
 
     def _own_effect(self, block, fields, needs):
         """The keys of a block of OpenHOI3's, each as \\p fields says, and those of \\p needs -
@@ -359,6 +377,29 @@ class ScriptChecker:
             if all(block.child(key) is None for key in group):
                 self._report("BV111", block, "`%s` has no %s, so it does nothing"
                              % (block.key, " or ".join("`%s`" % key for key in group)))
+
+    def _load_oob_fields(self, block, fields, needed):
+        """The keys of a block of `load_oob_openhoi`, each a value or a block as \\p fields says,
+        its `trigger` a block of conditions; and those of \\p needed it lacks."""
+        self._bare(block)
+        for child in block.children:
+            low = child.lkey
+            if child.op is None and low is not None:
+                continue
+            if low not in fields:
+                self._report("BV111", child, "`%s` is not expected in `%s`"
+                             % (child.key or "{", block.key))
+            elif fields[low] == S.BLOCK:
+                if self._expect_block(child) and low == "trigger":
+                    self._block(child, TRIGGER)
+            elif low == "file" and child.is_block:
+                self._report("BV105", child, "`file` expects the name of a file in history/units")
+            else:
+                self._check_value(child, fields[low])
+        for key in needed:
+            if block.child(key) is None:
+                self._report("BV111", block, "`%s` has no `%s`, so it does nothing"
+                             % (block.key, key))
 
     def _enhanced_block(self, node):
         """What OpenHOI3 takes beyond the original in a block both read: a variable's name as a

@@ -10,7 +10,7 @@ Everything is in **[docs/](docs/README.md)**. The main ones:
 | [Triggers](docs/script/triggers.md) · [Effects](docs/script/effects.md) · [Scopes](docs/script/scopes.md) · [Modifiers](docs/script/modifiers.md) | Every keyword the engine accepts - 152 conditions and 91 effects, read out of the game itself |
 | [Orders of battle](docs/script/oob.md) | The unit files in `history/units/` - the land, naval and air hierarchies, and the production queue |
 | [The Lua API](docs/lua/README.md) | The country AI is code, not data: how the files load, where the engine calls in, and what it hands a script |
-| [One mod, two engines](docs/openhoi/README.md) | From version 16 the mod plays on the original game and on [OpenHOI3](https://github.com/Dsafe1/OpenHOI3). What a file read by both may hold, and where the things for OpenHOI3 go |
+| [BlackICE on OpenHOI3](docs/openhoi/README.md) | The mod is made for [OpenHOI3](https://github.com/Dsafe1/OpenHOI3) and no longer supports the original game; the releases of version 16 play on both. Where the things for OpenHOI3 go and what they can do |
 | [Changelog](docs/changelog/README.md) | What changed in each version, one file for each |
 | [Keyboard shortcuts](Shortcuts.txt) | |
 | [The installer](installer/README.md) | How the setup exe is built |

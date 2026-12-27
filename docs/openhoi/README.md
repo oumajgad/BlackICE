@@ -1,6 +1,10 @@
-# One mod, two engines
+# BlackICE on OpenHOI3
 
-From version 16 BlackICE plays on two engines out of one set of files:
+**BlackICE no longer supports the original game. It is made for OpenHOI3, in that engine's enhanced mode.** An event file
+that uses OpenHOI3's effect `load_oob_openhoi` (*Units an event brings*, below) is misread by the original, which loses
+part of the file without a word. A file need no longer stay valid for the original.
+
+The releases of version 16 play on two engines out of one set of files, and much of the mod is still written that way:
 
 | | the original | OpenHOI3 |
 | --- | --- | --- |
@@ -8,10 +12,10 @@ From version 16 BlackICE plays on two engines out of one set of files:
 | who fixes the game's faults | BiceLib, switched on in `script/bicelib_lua.lua` | the engine's **enhanced mode** |
 | saves | `save games/` | `save games/openhoi/` |
 
-Version 16 is the last made for both. Until then **every file in the mod has to stay valid for the original**,
-whatever it adds for OpenHOI3. This page is how.
+This page says where the things for OpenHOI3 go, what they can do, and - for the files written for both - what the
+original made of them.
 
-The danger is the one the [script guide](../script/README.md) opens with: the original swallows what it does not
+The danger there was the one the [script guide](../script/README.md) opens with: the original swallows what it does not
 understand. It does not report a file made for the other engine - it quietly does something else with it.
 
 ## What turns the enhanced mode on
@@ -424,6 +428,43 @@ after, in two kinds, each with a condition that says for how many days at least 
 
 THIS is the country that holds the province, FROM the enemy that holds most of the land around it. The conditions can be
 used in any trigger. The file itself says the rest, and OpenHOI3's `docs/mechanics/events.md`, section 8.2, all of it.
+
+## Units an event brings
+
+`load_oob` puts every unit where its file says, in a surrounded city too. `load_oob_openhoi` does the same and can put
+them elsewhere:
+
+```
+load_oob_openhoi = {
+	file = SOV/Artillery_Divisions_2-13_1942_Dec.txt
+	relocate = {
+		from = any
+		trigger = {
+			or = {
+				openhoi_days_sieged = 1
+				openhoi_days_encircled = 1
+				controller = { not = { tag = this } }
+			}
+		}
+		to = 6708 # Kuybyshev
+		to = 8211 # Sverdlovsk
+	}
+}
+```
+
+- `from`: the provinces of the file it is about, `any` for all of them or a number such as `1409`. Several may be given.
+- `trigger`: asked of each such province; the country that holds it is asked with `controller = { ... }`. The line
+  `controller = { not = { tag = this } }` is a province the country does not hold: leave it out where the units are meant to
+  appear in an enemy's province. Without a trigger the units are always moved.
+- `to`: where the units go instead, the first that can be used. It has to be held by the country and neither sieged nor
+  encircled; an air unit also needs an air base there. `to = { province = 6708 trigger = { ... } }` asks a trigger of its
+  own in place of that. If none can be used, the units stand where the file says.
+- `relocate` may be given several times, and the first that fits a province counts. Without any, it is a `load_oob`.
+
+Fleets, units aboard ships or planes, units landing on a coast and what the file adds to the build queue are never moved.
+The option's tooltip names the provinces the units would really stand in. The events that form Soviet units in
+Moscow from November 1942 to January 1943 use it, in `events/Soviet_Events.txt`. OpenHOI3's `docs/mechanics/units.md`,
+*load_oob_openhoi*, has the rest, and BiceValidator checks the file, the provinces and the keys.
 
 ## Lines the engine writes, in the mod's words
 
@@ -901,6 +942,9 @@ always has.
 
 ## What a file read by both engines may hold
 
+**These rules no longer bind**, since the mod is not played on the original any more. They explain why the older files are
+written as they are.
+
 Read off the original's own parser (`reversing/findings/FINDINGS-unknownkeys.md`, in the reverse engineering repository). The rules are not style:
 each one is a way the original breaks.
 
@@ -980,15 +1024,10 @@ G_OPENHOI_ENHANCED  -- true on OpenHOI3 in its enhanced mode
 OpenHOI3 runs the mod's Lua on LuaJIT; `pairs` walks a table in another order than the original's Lua 5.1.4. Code
 whose result depends on that order was already fragile, and differs between the engines.
 
-## Checking a change on both
+## Checking a change
 
-- **The original**: as always - move the files across and start the game.
-- **OpenHOI3**: start its launcher, tick the mod, Play. Its log, in the mod's folder under Documents, reports every
-  key it did not recognise - the original's silent drops included - which makes it the quicker place to find a typo
-  in either engine's files.
-
-A file meant for OpenHOI3 alone that the original would trip over is the mistake to look for: check the six rules
-above before adding a key to a file that is not under an `openhoi` name.
+Start OpenHOI3's launcher, tick the mod, Play. Its log, in the mod's folder under Documents, reports every key it did not
+recognise, which the original dropped without a word.
 
 **BiceValidator knows OpenHOI3's keys** (2026-11-30): `"openhoi": true` in its `validator.json`, on in this
 checkout, makes the modifier kinds `corps_unit_limit` and its like, `built_in`, `openhoi_unscaled` and
@@ -998,8 +1037,8 @@ it. Switched off, each is reported as the original sees it, with a hint that it 
 
 ## Removal candidates
 
-What serves the original engine alone and has a replacement on OpenHOI3. Each stays for as long as a release still
-plays on the original, and goes with the first release that does not. Each is also marked where it stands.
+What serves the original engine alone and has a replacement on OpenHOI3. Each can go now that the mod is no longer made
+for the original; none has been taken out yet. Each is also marked where it stands.
 
 | what | where | replaced on OpenHOI3 by |
 | --- | --- | --- |
