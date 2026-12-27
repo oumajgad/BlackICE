@@ -448,6 +448,7 @@ weather = {
 	OPENHOI_SPELL_WARMTH = 5, -- OpenHOI3: and a spell of weeks up to 5 degrees warmer or colder than its year
 	OPENHOI_SPELL_WETNESS = 0.6, -- OpenHOI3: and its land up to six tenths wetter or drier
 	OPENHOI_SPELL_DAYS = 42, -- OpenHOI3: a new spell every six weeks
+	OPENHOI_WINTER_WARMTH = 20, -- OpenHOI3: a day 20 degrees colder than its summer swings twice as far from year to year, so winters differ more than summers
 	OPENHOI_WETNESS_CLOUD = 8, -- OpenHOI3: a wet year or spell clouds its land over more readily and draws more rain from passing fronts, a dry one stays clear
 	OPENHOI_EQUATOR = 806, -- OpenHOI3: the equator runs along this row of the map, counted from the bottom, so the southern seasons begin there and not at the map's middle
 	OPENHOI_SEA_RAIN_BAR = 0.85, -- OpenHOI3: the sky over the sea holds this much cloud before it rains, where the original rains above a half, so the oceans are as overcast as they really were
