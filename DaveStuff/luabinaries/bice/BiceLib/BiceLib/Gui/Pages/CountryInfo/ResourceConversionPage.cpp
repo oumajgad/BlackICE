@@ -3,6 +3,7 @@
 #include <Gui/LuaBridge.hpp>
 
 #include <Windows.h>
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <string>
@@ -21,6 +22,12 @@ namespace {
 
     /**@brief how long a posted value waits to show up before it is given up on*/
     const ULONGLONG PENDING_TIMEOUT_MS = 10000;
+
+    /**
+     * The most any box sends. A variable is thousandths in an int32, so from 2,147,484 on it
+     * overflows to a negative one, which the patch reads as none.
+     */
+    const double MOST_VALUE = 2000000.0;
 
     struct Snapshot
     {
@@ -120,8 +127,13 @@ namespace {
         Gui::Lua::endCall();
     }
 
-    /**@brief a row with a whole-number box, sent when the player lets go of it*/
-    void numberRow(const char* label, const std::string& field, const char* tooltip) {
+    /**
+    @brief a row with a whole-number box, sent when the player lets go of it
+
+    More than \p most is brought down to it. 0 means there is no maximum to hold it to: the
+    patch is off, or no energy converts yet and the value is being set for later.
+    */
+    void numberRow(const char* label, const std::string& field, const char* tooltip, double most = 0.0) {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
         ImGui::TextUnformatted(label);
@@ -143,10 +155,8 @@ namespace {
             editing.clear();
         }
         if (ImGui::IsItemDeactivatedAfterEdit()) {
-            if (box < 0) {
-                box = 0;
-            }
-            send(field, box);
+            const double limit = most > 0.0 ? (std::min)(most, MOST_VALUE) : MOST_VALUE;
+            send(field, (std::min)((std::max)(static_cast<double>(box), 0.0), limit));
         }
         if (ImGui::IsItemHovered()) {
             ImGui::SetTooltip("%s", tooltip);
@@ -159,7 +169,7 @@ namespace {
 
     /**@brief one conversion: the switch, then its three values*/
     void drawConversion(const char* title, const char* uses, const char* switchTooltip,
-        const char* perDayLabel, const char* perDay, const char* perDayTooltip,
+        const char* perDayLabel, const char* perDay, const char* perDayTooltip, double perDayMost,
         const char* keep, const char* keepTooltip,
         const char* targetLabel, const char* target, const char* targetTooltip) {
         ImGui::SeparatorText(title);
@@ -184,7 +194,7 @@ namespace {
                 ImGui::CalcTextSize("0000000").x + 16.0f);
             ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed,
                 ImGui::CalcTextSize("...").x);
-            numberRow(perDayLabel, perDay, perDayTooltip);
+            numberRow(perDayLabel, perDay, perDayTooltip, perDayMost);
             numberRow("Keep at least", keep, keepTooltip);
             numberRow(targetLabel, target, targetTooltip);
             ImGui::EndTable();
@@ -238,6 +248,7 @@ namespace {
             "energy as crude oil.\nOn: the values below decide, within what our IC allows.",
             "Energy a day", "energyPerDay",
             "Energy to spend each day. More than our IC allows is cut to it.",
+            snapshot.energyCap,
             "energyKeep",
             "Never take energy below this. What industry needs today is never converted "
             "whatever this says.",
@@ -267,6 +278,7 @@ namespace {
             "within what our IC allows.",
             "Crude oil a day", "crudePerDay",
             "Crude oil to refine each day. More than our IC allows is cut to it.",
+            snapshot.crudeCap,
             "crudeKeep",
             "Never take crude oil below this.",
             "Stop at fuel", "fuelTarget",

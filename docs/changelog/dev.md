@@ -45,3 +45,4 @@ line is added to it, is in [README.md](README.md).
 - The "Port Strike Ready to Launch!" event no longer comes back every day until the strike is launched
 - Spelling corrected in a number of event, decision, trait and tech texts, among them "Expeditionary Force", "Gotterdammerung", "Messerschmitt", "Military Virtue", "Air Liaison" and the spy messages' "acquired"
 - OpenHOI3: convoy raiders can be moved between fleets, and the AI no longer makes empty fleets for them
+- Resource Conversion page: a daily amount above the maximum is now set to the maximum
