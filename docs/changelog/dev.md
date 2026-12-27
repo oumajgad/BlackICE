@@ -15,7 +15,7 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, each climate has its own rain, cloud and wind, matched to real 1936-1950 weather.
 - On OpenHOI3, frozen land clouds over and snows in winter instead of staying clear for weeks.
 - On OpenHOI3, temperatures change gradually across climate borders instead of in one sharp step.
-- On OpenHOI3, mud dries within a few days in warm weather, so land without roads is no longer muddy all year.
+- On OpenHOI3, heavy rain makes mud more slowly, so land without roads is no longer muddy all year; the monsoon and the wet tropics are muddy in their rains.
 - On OpenHOI3, frozen ground turns to mud only when it thaws above 0°C.
 - On OpenHOI3, China, Korea, Japan and Indochina get monsoon weather: wet summers and drier winters.
 - On OpenHOI3, a mild, rainy winter no longer leaves the ground muddy for months.
