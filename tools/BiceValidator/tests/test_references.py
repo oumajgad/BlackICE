@@ -140,6 +140,8 @@ class ChainsTest(unittest.TestCase):
             }
             """))
         cls.mod.write("common/on_actions.txt", "on_war = {\n\t10 = 15\n}\n")
+        cls.mod.write("common/openhoi_on_actions.txt",
+                      "openhoi_on_province_sieged = {\n\t10 = 15\n\t10 = 405\n}\n")
         cls.mod.write("common/cb_types.txt", dedent("""
             my_cb = {
                 on_completion = { country_event = 16 country_event = 404 }
@@ -156,6 +158,7 @@ class ChainsTest(unittest.TestCase):
     def test_what_never_happens(self):
         self.assertEqual(self.found, [
             ("BV201", "Event 404 does not exist"),
+            ("BV201", "Event 405 does not exist"),
             ("BV213", "Event 12 is triggered only, and nothing fires it"),
             ("BV214", "Event 13 is fired only by event 12, which never happens"),
             ("BV214", "Event 17 is fired only by event 18, which never happens"),

@@ -217,7 +217,7 @@ OPENHOI_DECISION_BLOCKS = {
     "target": ("offers the decision against each other country its `limit` holds for",
                {"limit": BLOCK}),
 }
-# OpenHOI3's conditions of a battle, for a gainable trait's or a tactic's trigger: each one line,
+# OpenHOI3's conditions: of a battle, for a gainable trait's or a tactic's trigger, and of a province: each one line,
 # which the original logs as a key it does not know and steps over.
 OPENHOI_TRIGGER_KEYS = {
     "openhoi_has_brigade": "a unit of the side - the leader's own, for a gainable trait - holds a "
@@ -226,6 +226,9 @@ OPENHOI_TRIGGER_KEYS = {
     "openhoi_has_capital": "a fleet of the side has a capital ship that is not a carrier",
     # Not of a battle, but of an on_unit_lost's event (docs/mechanics/events.md, section 8.1).
     "lost_unit": "the brigade, ship or wing of that name is the one an on_unit_lost is fired for",
+    # Of a province, in any trigger (OpenHOI3's docs/mechanics/events.md, section 8.2).
+    "openhoi_days_encircled": "the province has been encircled (no supply depot, no port in its pocket) for at least that many days",
+    "openhoi_days_sieged": "the province has been sieged (enemies around it, no land of its own side beside it) for at least that many days",
 }
 
 # Those of them that ask about a battle, and mean nothing in an event's or a decision's trigger.

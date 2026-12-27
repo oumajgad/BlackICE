@@ -1,0 +1,30 @@
+# For OpenHOI3 only: the original never opens this file.
+#
+# Events fired for a province that is cut off: on the first day, and every seven days after for as long as it lasts
+# (days 1, 8, 15, 22, ...). Written as in on_actions.txt: the first province_event of a list whose trigger holds fires,
+# and the number before it is not read.
+#
+# In the event:   province = the province cut off
+#                 THIS     = the country that holds it, which also answers the event
+#                 FROM     = the enemy that holds most of the land around it
+#
+# How long it has lasted, in any trigger - "at least so many days", the first day being 1:
+#                 openhoi_days_encircled = 14
+#                 openhoi_days_sieged = 14
+# They start again when the province changes hands.
+#
+# Neither asks whether troops are there: use units_in_province or country_units_in_province.
+
+# Encircled: it is connected to no supply depot and there is no working port in its pocket, the same test as
+# on_encirclement in on_actions.txt. It says nothing about the troops there, who may still have supplies left.
+# At peace too, so ask for war = yes. Never a pocket with a port, nor a capital with industry, which feed themselves.
+openhoi_on_province_encircled =
+{
+}
+
+# Sieged: enemies hold the land around it and no land beside it is its own side's - a port or a capital too, supplied
+# or not (tell them apart with port, is_blockaded and is_capital). Only the province itself: in a pocket of two or more
+# provinces each still touches its own side's land, and none is sieged.
+openhoi_on_province_sieged =
+{
+}

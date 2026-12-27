@@ -1134,7 +1134,7 @@ class Navigator:
         if rel.startswith("common/"):
             for node in parsed.root.children:
                 if node.key and node.line <= line <= _last_line(node):
-                    kind = "on_action" if rel == ON_ACTIONS else "block"
+                    kind = "on_action" if rel in ON_ACTIONS else "block"
                     return self.source_item(Source(kind, node.key, rel, node.line))
         return None
 
