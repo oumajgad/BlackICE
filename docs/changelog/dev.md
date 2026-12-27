@@ -22,3 +22,4 @@ line is added to it, is in [README.md](README.md).
 - Missing spaces added in a number of interface texts, the supply map's tooltip among them
 - Resource Conversion page: a daily amount above the maximum is now set to the maximum
 - OpenHOI3: the alert that countries can be invited to your faction no longer names puppets, which cannot be invited
+- Aircraft names and other texts corrected, and two missing Australian decision descriptions added
