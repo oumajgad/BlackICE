@@ -29,6 +29,8 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: any country that holds a uranium province can sell its uranium, not only 27 of them
 - OpenHOI3: the production bonuses from shipyards and factories follow the number a country holds at once, up and down
 - Two German events no longer give levels of the small arms factory and submarine shipyard bonuses
+- OpenHOI3: the news that a famous ship is lost comes in the hour it sinks, and no longer for one that is refitted or renamed
+- OpenHOI3: Hiryu and Soryu are mourned also while Japan is at war with China, Andrea Doria and Caio Duilio in any war
 
 #### Units and combat balance
 
