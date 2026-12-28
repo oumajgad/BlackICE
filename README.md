@@ -45,13 +45,12 @@ one with `hoi3_tfh.exe` in it) - there is nothing to extract and no zip inside a
 zip.
 
 Start it from the **Actions** tab, pick **Build installer**, and press **Run
-workflow**. Three options:
+workflow**. Two options:
 
 | Option | What it does |
 | --- | --- |
 | **version** | Stamped into the build. Leave it as `GitHub` for a test version, or give a release number like `15.2`. |
 | **engine** | Which OpenHOI3 engine the installer ships. Leave it as `auto`: a test version takes the engine's newest build, any other version the engine release the mod names. `named` and `latest` force one or the other. |
-| **bundle_runtimes** | Includes the Microsoft runtimes (C++, DirectX) so the installer can fix a machine that is missing them. Adds about 56 MB and a few minutes. Untick it for a quicker test build. |
 
 When it finishes, download the artifact from the run's summary page. It is kept
 for 30 days. The screenshots below show where to start an action and where the
@@ -63,13 +62,9 @@ public repositories on GitHub's standard runners.
 ![First](https://github.com/oumajgad/BlackICE/blob/master/DaveStuff/action1.png?raw=true "How to start an action")
 ![Second](https://github.com/oumajgad/BlackICE/blob/master/DaveStuff/action2.png?raw=true "Where to download the file")
 
-The installer also patches `hoi3_tfh.exe` for 4 GB of memory, moves the unused
-3D sprites aside and installs any missing runtimes - all the steps that used to
-be done by hand after extracting the zip. From version 16 it installs the
-OpenHOI3 engine and its launcher inside the mod's folder as well, and makes two
-shortcuts: one that starts the mod on OpenHOI3, one on the original game. The mod
-no longer supports the original, so use the first; the second is still made for
-now.
+The installer puts the mod, the OpenHOI3 engine and its launcher into the mod's
+folder and makes a shortcut that starts them. It changes nothing of the original
+game. It needs a 64 bit Windows 10 or later.
 
 To build one locally instead, see [installer/README.md](installer/README.md).
 

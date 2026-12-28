@@ -54,8 +54,7 @@ SAVE_COMPATIBLE = ["16.0.3", "16.0.2", "16.0.1", "16.0"]
 TEST_VERSION = "GitHub"
 
 # Where the engine and its launcher go inside the mod's folder. Their own
-# subfolders, like everything the mod holds for OpenHOI3: the original game
-# never looks in either.
+# subfolders, like everything the mod holds for OpenHOI3.
 ENGINE_FOLDER = "engine"
 LAUNCHER_FOLDER = "launcher"
 
@@ -133,25 +132,22 @@ def modFileName(version):
     return "BlackICE %s.mod" % version
 
 
-def writeModFile(version, destination, engine=True):
+def writeModFile(version, destination, engine=ENGINE_VERSION):
     """Write the versioned .mod next to \p destination, returning its path.
 
     The template in 'Mod File' carries the GitHub name and paths; only the three
     lines that name the version change, and a fourth is added: the engine.
 
     'engine = "..."' tells the OpenHOI3 launcher which engine this version of
-    the mod was made for. The original game passes over a key it does not know
-    when it is written as key = value, so the same .mod serves both. The
+    the mod was made for. The
     template deliberately has no such line: a working copy is played on
     whatever engine its developer has built, and naming a released one there
-    would make the launcher refuse to start it on any other. Pass engine=False
-    for an installer built without the engine, and the version itself - what
-    the engine.txt of the engine shipped says - where that is not the release
-    the mod names: a test build on the engine's rolling build.
+    would make the launcher refuse to start it on any other. Pass the version
+    the engine.txt of the engine shipped says where that is not the release the
+    mod names: a test build on the engine's rolling build.
 
     A line 'openhoi_save_compat = "BlackICE <v>"' follows for each version of
-    SAVE_COMPATIBLE: scalar lines, which the original passes over as it does
-    'engine', where a block would close the file early there. Then a line
+    SAVE_COMPATIBLE. Then a line
     'openhoi_settings_from = "BlackICE <v>"' for each of settingsVersions: the
     first start of this version on OpenHOI3 takes the player's settings over
     from the one of them played last.
@@ -175,10 +171,9 @@ def writeModFile(version, destination, engine=True):
         else:
             out.append(line)
 
-    if engine:
-        if out and not out[-1].endswith("\n"):
-            out[-1] += "\n"
-        out.append('engine = "%s"\n' % (engine if isinstance(engine, str) else ENGINE_VERSION))
+    if out and not out[-1].endswith("\n"):
+        out[-1] += "\n"
+    out.append('engine = "%s"\n' % engine)
 
     for earlier in SAVE_COMPATIBLE:
         if earlier == version:

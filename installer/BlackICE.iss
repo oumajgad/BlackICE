@@ -1,16 +1,9 @@
 ; ===========================================================================
 ; BlackICE installer.
 ;
-; Replaces the self extracting archive and the ten step forum post. Everything
-; installInstructions.txt used to ask the player to do by hand happens here:
-;
-;   old step 4    pick the base folder      - checked, and guessed where it can be
-;   old step 5    extract, say yes to all   - just happens
-;   old step 6    download Podcat's LAA exe - gone, the patch produces that exe
-;   old step 7    run zDsafe_ExePatcher     - done here, with a backup
-;   old steps 8-10 remove sprites in game   - done here, no game restart
-;   optional      unpack dxvk.rar by hand   - a checkbox
-;   redistributables                        - detected and installed
+; Puts the mod and the OpenHOI3 engine it is played on into the game's folder,
+; with shortcuts that start it, and offers to remove other versions. Nothing of
+; the original game is changed: OpenHOI3 only reads the install.
 ;
 ; Build with installer/buildInstaller.py, which stamps the version and calls
 ; ISCC. Do not compile this file directly: ModVersion has no default on purpose,
@@ -19,6 +12,9 @@
 
 #ifndef ModVersion
   #error ModVersion is not set. Build with: python installer/buildInstaller.py <version>
+#endif
+#ifndef EngineVersion
+  #error EngineVersion is not set. Build with: python installer/buildInstaller.py <version>
 #endif
 
 #define ModName    "BlackICE"
@@ -76,7 +72,7 @@ OutputBaseFilename={#ModName} {#ModVersion} Setup
 SetupIconFile=assets\BlackICE.ico
 #endif
 
-; Writing into the game folder and installing runtimes both need elevation.
+; Writing into the game folder needs elevation.
 #ifdef FastBuild
 ; Test builds run unelevated so the wizard and the post install steps can be
 ; exercised against a scratch folder without a UAC prompt. Never shipped:
@@ -85,7 +81,14 @@ PrivilegesRequired=lowest
 #else
 PrivilegesRequired=admin
 #endif
-ArchitecturesAllowed=x86compatible x64compatible
+; The engine is a 64 bit program, and what it is built on (.NET 8) wants this
+; Windows 10 or later. It brings everything else it needs with it.
+;
+; Setup itself stays in 32 bit mode - no ArchitecturesInstallIn64BitMode: that
+; would move the uninstall entry to the other registry view, and an install made
+; by an earlier installer would no longer be found.
+ArchitecturesAllowed=x64compatible
+MinVersion=10.0.14393
 
 ; 2.4 GB of mod files come down to roughly 800 MB like this, against 1.5 GB for
 ; the old deflate zip. Inno refuses to build a single file installer above
@@ -117,64 +120,44 @@ UninstallDisplayIcon={app}\hoi3_tfh.exe
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
-[Messages]
-; The finished page's text, with the antivirus line added. inc\antivirus.iss
-; has why; the system check page carries the full path.
-FinishedLabel=Setup has finished installing [name] on your computer. The mod may be launched by selecting the installed shortcuts.%n%nIf your antivirus program blocks the game or removes BiceLib.dll, add an exception for the mod folder, tfh\mod\{#ModFolder}.
-FinishedLabelNoIcons=Setup has finished installing [name] on your computer.%n%nIf your antivirus program blocks the game or removes BiceLib.dll, add an exception for the mod folder, tfh\mod\{#ModFolder}.
-
-[Types]
-Name: "full";   Description: "Recommended - everything the mod needs"
-Name: "custom"; Description: "Custom"; Flags: iscustom
-
-[Components]
-Name: "mod";      Description: "{#ModName} {#ModVersion} game files"; Types: full custom; Flags: fixed
-Name: "runtimes"; Description: "Missing Microsoft runtimes (C++, DirectX, .NET)"; Types: full custom
-Name: "dxvk";     Description: "DXVK - lower memory use, needs a Vulkan 1.3 GPU"; Types: custom
-; Needs two edits afterwards to actually switch on - fullScreen=no in the mod's
-; settings.txt, and borderless=1 in v2winfix.ini - so the description says so
-; rather than leaving people with a file that appears to do nothing.
-Name: "border";   Description: "Borderless window (needs settings.txt edited afterwards - see the readme it installs)"; Types: custom
-
 [Tasks]
-Name: "patchexe";  Description: "Patch hoi3_tfh.exe so the game can use 4 GB of memory"; GroupDescription: "Fixes applied to the game:"
-Name: "sprites";   Description: "Move the unused 3D unit sprites aside (frees ~300 MB)"; GroupDescription: "Fixes applied to the game:"
-Name: "crashdumps"; Description: "Let Windows keep a crash dump if the game crashes (up to 5, in %LOCALAPPDATA%\CrashDumps)"; GroupDescription: "Crash reporting:"
-; Ticked by default. Unticked, the dumps are mini dumps (~40 MB each), which say where the
-; game crashed but rarely why. inc\crashdumps.iss has the sizes.
-Name: "crashdumps\full"; Description: "Full memory dumps - what we need to explain a crash. Up to 4 GB each, so up to ~20 GB of disk for the 5 kept, used only when the game crashes"; GroupDescription: "Crash reporting:"
-Name: "desktop";   Description: "Create desktop shortcuts that launch {#ModName} directly"; GroupDescription: "Shortcuts:"
+Name: "desktop";   Description: "Create a desktop shortcut that starts {#ModName}"; GroupDescription: "Shortcuts:"
 Name: "startmenu"; Description: "Create a Start menu entry"; GroupDescription: "Shortcuts:"
+
+[InstallDelete]
+; What an earlier installer left of this same version: the original game's
+; shortcuts and files. Only a version installed again has any - a test build.
+Type: files;          Name: "{group}\{#ModName} {#ModVersion} (original game).lnk"
+Type: files;          Name: "{autodesktop}\{#ModName} {#ModVersion} (original game).lnk"
+Type: files;          Name: "{app}\tfh\mod\{#ModFolder}\script\*.dll"
+Type: filesandordirs; Name: "{app}\tfh\mod\{#ModFolder}\utility"
 
 [Files]
 ; --- the mod itself -------------------------------------------------------
 ; Every folder in releaseCommon.MOD_FOLDERS. recursesubdirs picks up the tree;
-; createallsubdirs keeps folders that exist but hold nothing.
-Source: "{#RepoRoot}\battleplans\*";  DestDir: "{app}\tfh\mod\{#ModFolder}\battleplans";  Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\cgm\*";          DestDir: "{app}\tfh\mod\{#ModFolder}\cgm";          Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\common\*";       DestDir: "{app}\tfh\mod\{#ModFolder}\common";       Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\decisions\*";    DestDir: "{app}\tfh\mod\{#ModFolder}\decisions";    Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\events\*";       DestDir: "{app}\tfh\mod\{#ModFolder}\events";       Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\history\*";      DestDir: "{app}\tfh\mod\{#ModFolder}\history";      Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\localisation\*"; DestDir: "{app}\tfh\mod\{#ModFolder}\localisation"; Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\map\*";          DestDir: "{app}\tfh\mod\{#ModFolder}\map";          Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\interface\*";    DestDir: "{app}\tfh\mod\{#ModFolder}\interface";    Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\music\*";        DestDir: "{app}\tfh\mod\{#ModFolder}\music";        Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\script\*";       DestDir: "{app}\tfh\mod\{#ModFolder}\script";       Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\sound\*";        DestDir: "{app}\tfh\mod\{#ModFolder}\sound";        Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\technologies\*"; DestDir: "{app}\tfh\mod\{#ModFolder}\technologies"; Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\units\*";        DestDir: "{app}\tfh\mod\{#ModFolder}\units";        Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\gfx\*";          DestDir: "{app}\tfh\mod\{#ModFolder}\gfx";          Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
+; createallsubdirs keeps folders that exist but hold nothing. The DLLs in script
+; are left out: BiceLib, lfs and wx are 32 bit and the original game's alone.
+Source: "{#RepoRoot}\battleplans\*";  DestDir: "{app}\tfh\mod\{#ModFolder}\battleplans";  Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\cgm\*";          DestDir: "{app}\tfh\mod\{#ModFolder}\cgm";          Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\common\*";       DestDir: "{app}\tfh\mod\{#ModFolder}\common";       Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\decisions\*";    DestDir: "{app}\tfh\mod\{#ModFolder}\decisions";    Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\events\*";       DestDir: "{app}\tfh\mod\{#ModFolder}\events";       Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\history\*";      DestDir: "{app}\tfh\mod\{#ModFolder}\history";      Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\localisation\*"; DestDir: "{app}\tfh\mod\{#ModFolder}\localisation"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\map\*";          DestDir: "{app}\tfh\mod\{#ModFolder}\map";          Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\interface\*";    DestDir: "{app}\tfh\mod\{#ModFolder}\interface";    Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\music\*";        DestDir: "{app}\tfh\mod\{#ModFolder}\music";        Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\script\*";       DestDir: "{app}\tfh\mod\{#ModFolder}\script";       Excludes: "*.dll"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\sound\*";        DestDir: "{app}\tfh\mod\{#ModFolder}\sound";        Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\technologies\*"; DestDir: "{app}\tfh\mod\{#ModFolder}\technologies"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\units\*";        DestDir: "{app}\tfh\mod\{#ModFolder}\units";        Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#RepoRoot}\gfx\*";          DestDir: "{app}\tfh\mod\{#ModFolder}\gfx";          Flags: recursesubdirs createallsubdirs ignoreversion
 
 ; The .mod file the launcher reads. Generated by buildInstaller.py.
-Source: "staging\{#ModFolder}.mod"; DestDir: "{app}\tfh\mod"; Components: mod; Flags: ignoreversion
+Source: "staging\{#ModFolder}.mod"; DestDir: "{app}\tfh\mod"; Flags: ignoreversion
 
-; Utility resources and the statistics tool, as zipperRelease.py placed them.
-Source: "{#RepoRoot}\tools\wxWidget\projects\tfh\mod\BlackICE-utility-resources\*"; DestDir: "{app}\tfh\mod\{#ModFolder}\utility"; Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "{#RepoRoot}\tools\visualizeStatistics\visualizeStatisticCLI.exe";          DestDir: "{app}\tfh\mod\{#ModFolder}\stats";   Components: mod; Flags: ignoreversion
-
-; The Lua the game loads out of the base folder, not the mod folder.
-Source: "{#RepoRoot}\DaveStuff\luabinaries\lua5.1.dll"; DestDir: "{app}"; Components: mod; Flags: ignoreversion
+; The plotting tool: it reads the files the Statistics page writes out.
+Source: "{#RepoRoot}\tools\visualizeStatistics\visualizeStatisticCLI.exe"; DestDir: "{app}\tfh\mod\{#ModFolder}\stats"; Flags: ignoreversion
 
 ; --- the OpenHOI3 engine and its launcher ----------------------------------
 ; The engine this version of the mod is made for, and the launcher that starts
@@ -185,92 +168,40 @@ Source: "{#RepoRoot}\DaveStuff\luabinaries\lua5.1.dll"; DestDir: "{app}"; Compon
 ; the engine's newest build, which is what is unpacked). The launcher takes the engine folder beside
 ; its own as its own engine, so this one copy also plays the base game.
 ;
-; Part of the mod component, not one of its own: the engine is a core part of a
-; release. It is a 64 bit program where the game is 32 bit, so on a 32 bit
-; Windows these are left out and the mod is installed for the original alone -
-; the system check page says so.
-;
-; WithEngine is passed by buildInstaller.py; without it (--no-engine) the
-; installer is for the original game alone.
-#ifdef WithEngine
-Source: "openhoi\engine\*";   DestDir: "{app}\tfh\mod\{#ModFolder}\engine";   Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion; Check: IsWin64
-Source: "openhoi\launcher\*"; DestDir: "{app}\tfh\mod\{#ModFolder}\launcher"; Components: mod; Flags: recursesubdirs createallsubdirs ignoreversion; Check: IsWin64
-#endif
-
-; --- optional extras ------------------------------------------------------
-; Unpacked at build time, so nobody has to find "extract here" in a context menu.
-; uninsneveruninstall: Inno must NOT delete these on uninstall. Both are worth
-; keeping even without the mod - DXVK and the borderless fix help plain HoI3
-; just as much - so the uninstaller asks rather than taking them away. Their
-; removal is handled in extras.iss instead.
-Source: "staging\dxvk\*";       DestDir: "{app}"; Components: dxvk;   Flags: ignoreversion uninsneveruninstall
-Source: "staging\borderless\*"; DestDir: "{app}"; Components: border; Flags: ignoreversion uninsneveruninstall
-
-; --- runtimes -------------------------------------------------------------
-; Extracted to {tmp} only when that component is selected, and deleted after.
-Source: "redist\*"; DestDir: "{tmp}\redist"; Components: runtimes; Flags: recursesubdirs createallsubdirs deleteafterinstall skipifsourcedoesntexist
+; A core part of a release, so there is no installer without it.
+Source: "openhoi\engine\*";   DestDir: "{app}\tfh\mod\{#ModFolder}\engine";   Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "openhoi\launcher\*"; DestDir: "{app}\tfh\mod\{#ModFolder}\launcher"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-; -mod= launches straight into BlackICE, which skips the launcher entirely and
-; with it the "pick the mod in the launcher" step and the .NET dependency.
-;
-; The mod path must NOT be quoted, even though it contains spaces. This is the
-; form the game's own launcher uses, read off a running hoi3_tfh.exe:
-;     "hoi3_tfh.exe"  -mod=mod/BlackICE 1.0.0.mod
-; Quoting it the way a command line normally would stops the game finding the
-; mod. The path is relative to tfh\, while WorkingDir is the base folder.
-;
-; With the engine there are two ways to play one install of the mod, so there
-; are two shortcuts and each says which it is. The OpenHOI3 one starts the
-; launcher the mod ships, told which game folder and which mod: it comes up with
-; this version ticked and Play starts it on the engine beside it. Unlike the
-; original's, these values ARE quoted - they are the launcher's own switches.
-#ifdef WithEngine
-  #define OriginalSuffix " (original game)"
-  #define OpenHoiLauncher "{app}\tfh\mod\" + ModFolder + "\launcher\OpenHOI3.Launcher.exe"
-  ; Single quoted for the preprocessor, so that the doubled quotes reach the
-  ; Parameters value as they are - where a doubled quote is one quote.
-  #define OpenHoiParameters '--install=""{app}"" --mod=""mod/' + ModFolder + '.mod""'
-Name: "{group}\{#ModName} {#ModVersion} (OpenHOI3)"; Filename: "{#OpenHoiLauncher}"; Parameters: "{#OpenHoiParameters}"; WorkingDir: "{app}\tfh\mod\{#ModFolder}\launcher"; Tasks: startmenu; Check: IsWin64
-Name: "{autodesktop}\{#ModName} {#ModVersion} (OpenHOI3)"; Filename: "{#OpenHoiLauncher}"; Parameters: "{#OpenHoiParameters}"; WorkingDir: "{app}\tfh\mod\{#ModFolder}\launcher"; Tasks: desktop; Check: IsWin64
-#else
-  #define OriginalSuffix ""
-#endif
-Name: "{group}\{#ModName} {#ModVersion}{#OriginalSuffix}"; Filename: "{app}\hoi3_tfh.exe"; Parameters: "-mod=mod/{#ModFolder}.mod"; WorkingDir: "{app}"; Tasks: startmenu
-Name: "{group}\Hearts of Iron 3 launcher"; Filename: "{app}\launcher.exe"; WorkingDir: "{app}"; Tasks: startmenu
+; Starts the launcher the mod ships, told which game folder and which mod: it
+; comes up with this version ticked and Play starts it on the engine beside it.
+; The name says OpenHOI3 still, so that it is not taken for a shortcut of an
+; earlier version that started the original game.
+#define OpenHoiLauncher "{app}\tfh\mod\" + ModFolder + "\launcher\OpenHOI3.Launcher.exe"
+; Single quoted for the preprocessor, so that the doubled quotes reach the
+; Parameters value as they are - where a doubled quote is one quote.
+#define OpenHoiParameters '--install=""{app}"" --mod=""mod/' + ModFolder + '.mod""'
+Name: "{group}\{#ModName} {#ModVersion} (OpenHOI3)"; Filename: "{#OpenHoiLauncher}"; Parameters: "{#OpenHoiParameters}"; WorkingDir: "{app}\tfh\mod\{#ModFolder}\launcher"; Tasks: startmenu
+Name: "{autodesktop}\{#ModName} {#ModVersion} (OpenHOI3)"; Filename: "{#OpenHoiLauncher}"; Parameters: "{#OpenHoiParameters}"; WorkingDir: "{app}\tfh\mod\{#ModFolder}\launcher"; Tasks: desktop
 Name: "{group}\Uninstall {#ModName}"; Filename: "{uninstallexe}"; Tasks: startmenu
-Name: "{autodesktop}\{#ModName} {#ModVersion}{#OriginalSuffix}"; Filename: "{app}\hoi3_tfh.exe"; Parameters: "-mod=mod/{#ModFolder}.mod"; WorkingDir: "{app}"; Tasks: desktop
 
 [Run]
-#ifdef WithEngine
-Filename: "{#OpenHoiLauncher}"; Parameters: "{#OpenHoiParameters}"; WorkingDir: "{app}\tfh\mod\{#ModFolder}\launcher"; Description: "Launch {#ModName} {#ModVersion} on OpenHOI3 now"; Flags: nowait postinstall skipifsilent unchecked; Check: IsWin64
-#endif
-Filename: "{app}\hoi3_tfh.exe"; Parameters: "-mod=mod/{#ModFolder}.mod"; WorkingDir: "{app}"; Description: "Launch {#ModName} {#ModVersion}{#OriginalSuffix} now"; Flags: nowait postinstall skipifsilent unchecked
+Filename: "{#OpenHoiLauncher}"; Parameters: "{#OpenHoiParameters}"; WorkingDir: "{app}\tfh\mod\{#ModFolder}\launcher"; Description: "Launch {#ModName} {#ModVersion} now"; Flags: nowait postinstall skipifsilent unchecked
 
 [UninstallDelete]
-; The mod tree, plus what the game writes into it while running.
+; The mod tree, plus what is written into it while playing.
 Type: filesandordirs; Name: "{app}\tfh\mod\{#ModFolder}"
 Type: files;          Name: "{app}\tfh\mod\{#ModFolder}.mod"
 
-#include "inc\bytes.iss"
 #include "inc\gamefolder.iss"
-#include "inc\basefiles.iss"
-#include "inc\exepatch.iss"
-#include "inc\sprites.iss"
-#include "inc\extras.iss"
-#include "inc\crashdumps.iss"
+#include "inc\originalgame.iss"
 #include "inc\oldversions.iss"
 #include "inc\uninstallpick.iss"
-#include "inc\redist.iss"
-#include "inc\antivirus.iss"
 
 [Code]
 
 var
-  CheckPage: TOutputMsgMemoWizardPage;
   OldVersionPage: TInputOptionWizardPage;
-  SteamWarned: Boolean;
-  Summary: String;
 
 function GuessDefaultDir(Param: String): String;
 begin
@@ -281,8 +212,6 @@ end;
 
 procedure InitializeWizard();
 begin
-  SteamWarned := False;
-
   // Only shown when another version is actually there; the checkboxes are
   // added once the game folder is known. See ScanOldVersions.
   OldVersionPage := CreateInputOptionPage(wpSelectTasks,
@@ -293,72 +222,11 @@ begin
     + 'at all, but in Documents\Paradox Interactive\Hearts of Iron III\, one '
     + 'folder per version, so you can reinstall a version later and carry on.',
     False, False);
-
-  // A read only page rather than a set of checkboxes: it reports, the install
-  // acts. Filled in on the fly because it depends on the folder just chosen.
-  CheckPage := CreateOutputMsgMemoPage(OldVersionPage.ID,
-    'System check', 'What this installer found on your machine',
-    'This is what the game and the mod need, and what is already here. ' +
-    'Anything missing is installed for you when you continue.',
-    '');
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;
 begin
   Result := (PageID = OldVersionPage.ID) and (OldVersionCount = 0);
-end;
-
-procedure CurPageChanged(CurPageID: Integer);
-var
-  Report: String;
-  Files: Integer;
-  Bytes: Int64;
-begin
-  if CurPageID <> CheckPage.ID then
-    Exit;
-
-  Report := 'Game folder' + #13#10;
-  Report := Report + '   ' + WizardDirValue + #13#10 + #13#10;
-
-  Report := Report + 'hoi3_tfh.exe' + #13#10;
-  Report := Report + '   ' + DescribeExe(AddBackslash(WizardDirValue) + 'hoi3_tfh.exe') + #13#10 + #13#10;
-
-  CountSprites(WizardDirValue, Files, Bytes);
-  Report := Report + '3D unit sprites' + #13#10;
-  if Files = 0 then
-    Report := Report + '   already moved aside' + #13#10 + #13#10
-  else
-    Report := Report + Format('   %d files, %d MB that the mod never draws', [Files, Bytes div 1048576]) + #13#10 + #13#10;
-
-  Report := Report + 'Windows crash dumps' + #13#10;
-  Report := Report + '   ' + DescribeCrashDumps() + #13#10 + #13#10;
-
-  Report := Report + 'Antivirus' + #13#10;
-  Report := Report + DescribeAntivirus(WizardDirValue, '{#ModFolder}') + #13#10;
-
-#ifdef WithEngine
-  Report := Report + 'OpenHOI3 engine' + #13#10;
-  if IsWin64 then
-    Report := Report + '   {#EngineVersion}, with its launcher, in the mod''s own folder' + #13#10 + #13#10
-  else
-    Report := Report + '   left out: it needs a 64 bit Windows, and this one is 32 bit.' + #13#10 +
-              '   The mod is installed for the original game alone.' + #13#10 + #13#10;
-#endif
-
-  Report := Report + 'Runtimes' + #13#10;
-  Report := Report + RuntimeReport();
-
-  if MissingRuntimeCount() > 0 then
-  begin
-    Report := Report + #13#10;
-    if WizardIsComponentSelected('runtimes') then
-      Report := Report + 'The missing ones are installed when you press Install.' + #13#10
-    else
-      Report := Report + 'You cleared the runtimes component, so these are left alone.' + #13#10 +
-                'If the game does not start, that is the first thing to look at.' + #13#10;
-  end;
-
-  CheckPage.RichEditViewer.Text := Report;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -388,71 +256,16 @@ begin
     // Unticked: nothing is deleted that the player did not ask for.
     OldVersionPage.Values[Index] := False;
   end;
-
-  if IsSteamFolder(WizardDirValue) and not SteamWarned then
-  begin
-    SteamWarned := True;
-    if MsgBox('This is a Steam copy of the game.' + #13#10 + #13#10 +
-              'BlackICE patches hoi3_tfh.exe. Steam replaces files it owns whenever ' +
-              'it verifies the install, which would undo that patch and, with it, the ' +
-              '4 GB memory fix.' + #13#10 + #13#10 +
-              'It will work now. If the game later becomes unstable again, move the ' +
-              'game folder out of Steam and install here once more.' + #13#10 + #13#10 +
-              'Continue with this folder?',
-              mbConfirmation, MB_YESNO) = IDNO then
-      Result := False;
-  end;
 end;
 
 { The custom steps, run after the files are in place. }
 procedure CurStepChanged(CurStep: TSetupStep);
 var
-  Message: String;
   Index, Removed: Integer;
   Reclaimed: Int64;
 begin
-  if CurStep = ssInstall then
-  begin
-    // Before any file is copied: the game ships its own lua5.1.dll and the mod
-    // replaces it, so the original has to be set aside while it is still there.
-    BackupBaseFiles(WizardDirValue);
-    Exit;
-  end;
-
   if CurStep <> ssPostInstall then
     Exit;
-
-  Summary := '';
-
-  if WizardIsComponentSelected('runtimes') then
-  begin
-    WizardForm.StatusLabel.Caption := 'Checking Microsoft runtimes...';
-    Summary := Summary + 'Runtimes' + #13#10 + InstallMissingRuntimes() + #13#10;
-  end;
-
-  if WizardIsTaskSelected('patchexe') then
-  begin
-    WizardForm.StatusLabel.Caption := 'Patching hoi3_tfh.exe...';
-    Message := '';
-    ApplyLargeAddressAware(WizardDirValue, Message);
-    Summary := Summary + 'Memory patch' + #13#10 + '  ' + Message + #13#10 + #13#10;
-  end;
-
-  if WizardIsTaskSelected('sprites') then
-  begin
-    WizardForm.StatusLabel.Caption := 'Moving the 3D unit sprites aside...';
-    Message := '';
-    MoveSpritesAside(WizardDirValue, Message);
-    Summary := Summary + 'Unit sprites' + #13#10 + '  ' + Message + #13#10 + #13#10;
-  end;
-
-  if WizardIsTaskSelected('crashdumps') then
-  begin
-    WizardForm.StatusLabel.Caption := 'Switching on Windows crash dumps...';
-    Message := '';
-    EnableCrashDumps(WizardIsTaskSelected('crashdumps\full'), Message);
-    Summary := Summary + 'Crash dumps' + #13#10 + '  ' + Message + #13#10 + #13#10;
-  end;
 
   // Last, so that a failed install never costs anyone the version they had.
   Removed := 0;
@@ -469,23 +282,14 @@ begin
     end;
   end;
   if Removed > 0 then
-    Summary := Summary + 'Other versions' + #13#10 +
-               Format('  Removed %d, freeing %s.', [Removed, DescribeSize(Reclaimed)]) + #13#10 + #13#10;
+    Log(Format('Other versions: removed %d, freeing %s', [Removed, DescribeSize(Reclaimed)]));
 
   // Every time, not only after a removal here: it also clears the shortcuts of
   // versions removed before the installer knew to take them (oldversions.iss).
   RemoveStaleShortcuts(WizardDirValue);
-
-  // At the very end, so an antivirus that scans the new files has had all the
-  // steps above to act before we look.
-  WizardForm.StatusLabel.Caption := 'Checking BiceLib.dll...';
-  if not CheckBiceLibPresent(WizardDirValue, '{#ModFolder}') then
-    Summary := Summary + 'BiceLib.dll' + #13#10 + '  Missing after the install - removed by an antivirus program?' + #13#10 + #13#10;
-
-  Log('Summary:' + #13#10 + Summary);
 end;
 
-{ Shown on the last page, so a failure is read rather than scrolled past. }
+{ What the page before the install lists. }
 function UpdateReadyMemo(Space, NewLine, MemoUserInfo, MemoDirInfo, MemoTypeInfo,
   MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
 var
@@ -493,12 +297,12 @@ var
   Removals: String;
 begin
   Result := 'Game folder:' + NewLine + Space + WizardDirValue + NewLine + NewLine;
-  if MemoComponentsInfo <> '' then
-    Result := Result + MemoComponentsInfo + NewLine;
   if MemoTasksInfo <> '' then
     Result := Result + MemoTasksInfo + NewLine;
   Result := Result + NewLine + 'The mod goes into:' + NewLine +
-            Space + 'tfh\mod\{#ModFolder}' + NewLine;
+            Space + 'tfh\mod\{#ModFolder}' + NewLine + NewLine +
+            'Played on OpenHOI3, which goes there with it:' + NewLine +
+            Space + '{#EngineVersion}' + NewLine;
 
   Removals := '';
   for Index := 0 to OldVersionCount - 1 do
@@ -506,11 +310,6 @@ begin
       Removals := Removals + Space + OldVersionCaption(Index) + NewLine;
   if Removals <> '' then
     Result := Result + NewLine + 'Other versions that will be deleted:' + NewLine + Removals;
-end;
-
-procedure DeinitializeSetup();
-begin
-  // Nothing to clean up: deleteafterinstall handles the runtime payload.
 end;
 
 { ----------------------------- uninstall ------------------------------- }
@@ -535,8 +334,8 @@ var
   GameDir: String;
 begin
   // usPostUninstall, not usUninstall: Inno deletes the files it installed
-  // between the two, and lua5.1.dll is one of them. Restoring earlier would put
-  // the game's original back only for Inno to delete it a moment later.
+  // between the two, and an earlier version's lua5.1.dll may be one of them.
+  // Restoring the game's own any sooner would only have it deleted again.
   if CurUninstallStep <> usPostUninstall then
     Exit;
 
@@ -548,28 +347,30 @@ begin
   // leave the game as it was found.
   if UninstallSilent() then
   begin
-    Log('Uninstall: silent, so everything is undone without asking');
-    RestoreSprites(GameDir);
-    RestoreStockExe(GameDir);
-    RestoreBaseFiles(GameDir);
-    DisableCrashDumps();
-    RemoveExtras(GameDir);
+    if OriginalGameChanged(GameDir) then
+    begin
+      Log('Uninstall: silent, so everything is undone without asking');
+      RestoreOriginalGame(GameDir);
+      RemoveExtras(GameDir);
+    end;
     Exit;
   end;
 
-  if MsgBox('Put the game back the way it was before BlackICE?' + #13#10 + #13#10 +
-            'This restores:' + #13#10 +
-            '   - the original hoi3_tfh.exe (undoing the 4 GB patch)' + #13#10 +
-            '   - the 3D unit sprites in gfx\anims' + #13#10 +
-            '   - the game''s own lua5.1.dll' + #13#10 +
-            '   - the Windows crash dump setting, if this installer switched it on' + #13#10 + #13#10 +
-            'Choose No to leave all of that as it is and only remove the mod files.',
-            mbConfirmation, MB_YESNO) = IDYES then
+  // Only where an earlier version of BlackICE changed the game: this one does not.
+  if OriginalGameChanged(GameDir) then
   begin
-    RestoreSprites(GameDir);
-    RestoreStockExe(GameDir);
-    RestoreBaseFiles(GameDir);
-    DisableCrashDumps();
+    if MsgBox('Put the original game back the way it was before BlackICE?' + #13#10 + #13#10 +
+              'An earlier version of BlackICE changed it. This restores, where changed:' + #13#10 +
+              '   - the original hoi3_tfh.exe (undoing the 4 GB patch)' + #13#10 +
+              '   - the 3D unit sprites in gfx\anims' + #13#10 +
+              '   - the game''s own lua5.1.dll' + #13#10 +
+              '   - the Windows crash dump setting' + #13#10 + #13#10 +
+              'Choose No to leave all of that as it is and only remove the mod files.',
+              mbConfirmation, MB_YESNO) = IDYES then
+      RestoreOriginalGame(GameDir)
+    else if not FileExists(AddBackslash(GameDir) + 'lua5.1.dll') then
+      // The mod's copy went with its files, and the game does not start without one.
+      RestoreOriginal(GameDir, 'lua5.1.dll');
   end;
 
   // Asked separately, and only when they are actually there. These are not

@@ -114,12 +114,13 @@ def notes(version, installer=None, tag=None):
     tag = tag or ("v" + version)
     out = []
     if isRelease(version):
-        out.append("BlackICE %s, for Hearts of Iron 3: Their Finest Hour." % version)
+        out.append("BlackICE %s, for Hearts of Iron 3: Their Finest Hour, played on OpenHOI3." % version)
     else:
         out.append("**A test build of BlackICE, version %s - not a release.**" % version)
     out.append("")
     out.append("**To install**: download the `Setup.exe` below, run it, and point it at your Hearts of Iron 3 "
-               "folder - the one with `hoi3_tfh.exe` in it. Saved games of other versions are not touched.")
+               "folder - the one with `hoi3_tfh.exe` in it. It needs a 64 bit Windows 10 or later. Saved games of "
+               "other versions are not touched.")
 
     name = changelogFile(version)
     if name:
@@ -130,9 +131,10 @@ def notes(version, installer=None, tag=None):
                 % (name, _SERVER, _REPOSITORY, tag, name)]
 
     engineSource = "%s/tree/%s" % (releaseCommon.ENGINE_REPOSITORY, releaseCommon.engineTag())
-    out += ["", "## Two engines", "",
-            "One install plays on the original game and on [OpenHOI3](%s), each from a shortcut of its own. "
-            "The engine shipped is `%s`. OpenHOI3 is under the GNU General Public License, version 3; the "
+    out += ["", "## The engine", "",
+            "BlackICE is played on [OpenHOI3](%s), which the installer brings along, and no longer on the original "
+            "game, whose files it leaves as they are. The engine shipped is `%s`. "
+            "OpenHOI3 is under the GNU General Public License, version 3; the "
             "source of the engine shipped is %s"
             % (releaseCommon.ENGINE_REPOSITORY, releaseCommon.ENGINE_VERSION, engineSource)]
 

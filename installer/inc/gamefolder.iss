@@ -7,10 +7,6 @@
 // single thing people got wrong most often with the old self extracting archive,
 // which happily unpacked a mod tree into whatever folder it was pointed at and
 // gave no sign that it was the wrong one.
-//
-// The Steam check only warns. Steam can revert the patched exe when it verifies
-// files, but that is a thing that may happen later, not a reason to refuse to
-// install now.
 // ---------------------------------------------------------------------------
 
 { Everything a base game folder must have. }
@@ -61,15 +57,6 @@ begin
                 'It is the folder that contains hoi3_tfh.exe and the "tfh" folder.';
     Exit;
   end;
-end;
-
-{ Steam reverts files it owns when it verifies, including the patched exe. }
-function IsSteamFolder(const Path: String): Boolean;
-var
-  Lower: String;
-begin
-  Lower := Lowercase(Path);
-  Result := (Pos('\steamapps\', Lower) > 0) or (Pos('\steam\', Lower) > 0);
 end;
 
 { Look in the usual places so most people never have to browse. }

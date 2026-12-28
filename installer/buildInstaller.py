@@ -7,15 +7,10 @@ afterwards, including when the compile fails.
     python installer/buildInstaller.py 15.2
 
 The mod folders are read straight out of the repo by BlackICE.iss, so nothing
-is copied twice; only the generated .mod and the unpacked dxvk/borderless
-payloads are staged.
+is copied twice; only the generated .mod is staged.
 
-Run installer/fetchRedists.py once first, or pass --no-redist to build an
-installer that detects missing runtimes but does not carry them.
-
-Run installer/fetchEngine.py once first too. The OpenHOI3 engine and its
-launcher are a core part of a release, so without them the build stops;
---no-engine builds an installer for the original game alone, for testing.
+Run installer/fetchEngine.py once first. The mod is played on the OpenHOI3
+engine, so without it and its launcher the build stops.
 
 A release ships the engine the mod names, releaseCommon.ENGINE_VERSION, and
 stops where another is unpacked. A test build - the version "GitHub" - ships
@@ -40,27 +35,12 @@ import fetchEngine  # noqa: E402  - beside this file
 
 STAGING = os.path.join(HERE, "staging")
 OUTPUT = os.path.join(HERE, "output")
-REDIST = os.path.join(HERE, "redist")
 ISS = os.path.join(HERE, "BlackICE.iss")
 
 # Inno refuses to build a single file installer past this, and asks for disk
 # spanning instead. Measured payload is around 800 MB, so there is room, but a
 # build that creeps up on it should say so rather than fail at the last minute.
 INNO_SINGLE_FILE_LIMIT = 2100000000
-
-ARCHIVES = [
-    # (archive, staging subfolder, what it is)
-    (os.path.join(REPO, "dxvk.rar"), "dxvk", "DXVK d3d9/dxgi"),
-
-    # The stretching build rather than plain borderless.rar. Both drop the same
-    # dinput8.dll into the game folder so only one can be installed, and this
-    # one is a superset: borderless=1 alone behaves exactly like the plain
-    # build, and the [dsafe] section additionally allows stretching the window
-    # with the cursor still lining up. It is also the newer of the two.
-    (os.path.join(REPO, "DaveStuff", "borderless_window_v2winfix",
-                  "borderlessWithStretching.rar"),
-     "borderless", "borderless window"),
-]
 
 
 def _isccFromRegistry():
@@ -112,38 +92,6 @@ def findIscc():
     return shutil.which("ISCC")
 
 
-def findSevenZip():
-    for candidate in (r"C:\Program Files\7-Zip\7z.exe",
-                      r"C:\Program Files (x86)\7-Zip\7z.exe"):
-        if os.path.exists(candidate):
-            return candidate
-    return shutil.which("7z")
-
-
-def stageArchives():
-    """Unpack dxvk.rar and borderless.rar so the installer places real files.
-
-    The old instructions asked the player to right click a .rar and pick
-    "extract here", which is one more thing to get wrong for no benefit.
-    """
-    sevenZip = findSevenZip()
-    for archive, folder, what in ARCHIVES:
-        target = os.path.join(STAGING, folder)
-        os.makedirs(target, exist_ok=True)
-
-        if not os.path.exists(archive):
-            print("  WARN  %s not found, %s will be empty" % (archive, what))
-            continue
-        if sevenZip is None:
-            print("  WARN  7-Zip not found, cannot unpack %s" % os.path.basename(archive))
-            continue
-
-        subprocess.run([sevenZip, "x", "-y", "-o" + target, archive],
-                       check=True, stdout=subprocess.DEVNULL)
-        names = sorted(os.listdir(target))
-        print("  stage %-12s %s" % (folder, ", ".join(names)))
-
-
 def checkIssCoverage():
     """Every folder the mod is made of must have a Source line in the .iss.
 
@@ -186,41 +134,21 @@ def emptyStaging():
     os.makedirs(STAGING, exist_ok=True)
 
 
-def reportRedist(useRedist):
-    if not useRedist:
-        print("  --no-redist: runtimes will be detected but not bundled.")
-        return
-    if not os.path.isdir(REDIST) or not os.listdir(REDIST):
-        print("  WARN  installer/redist is empty. Run:")
-        print("          python installer/fetchRedists.py")
-        print("        Building anyway; the installer will report missing runtimes")
-        print("        instead of installing them.")
-        return
-    total = 0
-    for root, _dirs, files in os.walk(REDIST):
-        total += sum(os.path.getsize(os.path.join(root, f)) for f in files)
-    print("  redist bundled: %.1f MB" % (total / 1048576))
-
-
-def checkEngine(useEngine, anyEngine=False):
+def checkEngine(anyEngine=False):
     """Whether the build may go on, and the engine it ships.
 
     Returns (True, version) with the version of the engine unpacked in
-    installer/openhoi, (True, None) where the engine is left out on purpose,
-    and (False, None) where the build must stop: no engine is unpacked, or one
-    that is not the release the mod names while \p anyEngine does not allow it.
+    installer/openhoi, and (False, None) where the build must stop: no engine is
+    unpacked, or one that is not the release the mod names while \p anyEngine
+    does not allow it.
     """
-    if not useEngine:
-        print("  --no-engine: this installer is for the original game alone. Not a release.")
-        return True, None
     found = fetchEngine.fetchedVersion()
     if found is None:
         print("\nThe OpenHOI3 engine is not in installer/openhoi.")
-        print("It is a core part of a release. Fetch it with:")
+        print("The mod is played on it. Fetch it with:")
         print("    python installer/fetchEngine.py            the release the mod names, %s"
               % releaseCommon.ENGINE_VERSION)
         print("    python installer/fetchEngine.py --latest   the engine's newest build, for a test build")
-        print("or build an installer for the original game alone with --no-engine.")
         return False, None
     if found != releaseCommon.ENGINE_VERSION and not anyEngine:
         print("\nThe OpenHOI3 engine in installer/openhoi is %s, and the mod names %s."
@@ -247,7 +175,7 @@ def validateMod():
     return release.check(REPO)
 
 
-def build(version, useRedist, fast, validate=True, useEngine=True, anyEngine=False):
+def build(version, fast, validate=True, anyEngine=False):
     iscc = findIscc()
     if iscc is None:
         print("Inno Setup 6 was not found.")
@@ -275,25 +203,18 @@ def build(version, useRedist, fast, validate=True, useEngine=True, anyEngine=Fal
 
     # A test build ships whatever engine is unpacked - the engine's newest build,
     # where fetchEngine.py --latest unpacked it - and a release only the one it names.
-    engineOk, engineVersion = checkEngine(useEngine, anyEngine or releaseCommon.isTestBuild(version))
+    engineOk, engineVersion = checkEngine(anyEngine or releaseCommon.isTestBuild(version))
     if not engineOk:
         return 1
 
     emptyStaging()
-    # The .mod names the engine only when the installer carries it: a .mod that
-    # names an engine which is not in its folder cannot be started by the launcher.
-    # It names the engine shipped, by what that engine's own engine.txt says.
-    releaseCommon.writeModFile(version, STAGING, engine=engineVersion if useEngine else False)
+    # The .mod names the engine shipped, by what that engine's own engine.txt says.
+    releaseCommon.writeModFile(version, STAGING, engine=engineVersion)
     print("  stage %-12s %s" % ("mod file", releaseCommon.modFileName(version)))
-    stageArchives()
-    reportRedist(useRedist)
 
     os.makedirs(OUTPUT, exist_ok=True)
 
-    command = [iscc, "/DModVersion=" + version]
-    if useEngine:
-        # Switches on the engine's [Files] and [Icons] lines in BlackICE.iss.
-        command += ["/DWithEngine=1", "/DEngineVersion=" + engineVersion]
+    command = [iscc, "/DModVersion=" + version, "/DEngineVersion=" + engineVersion]
     if fast:
         # Switches the [Setup] compression directives; ISCC has no way to
         # override those from the command line.
@@ -344,14 +265,10 @@ def build(version, useRedist, fast, validate=True, useEngine=True, anyEngine=Fal
 def main():
     parser = argparse.ArgumentParser(description="Build the BlackICE installer.")
     parser.add_argument("version", nargs="?", help="e.g. 15.2")
-    parser.add_argument("--no-redist", action="store_true",
-                        help="do not bundle the Microsoft runtimes")
     parser.add_argument("--fast", action="store_true",
                         help="skip compression, for testing the wizard only")
     parser.add_argument("--skip-validation", action="store_true",
                         help="build even if BICE Validator finds a file the game cannot read")
-    parser.add_argument("--no-engine", action="store_true",
-                        help="leave out the OpenHOI3 engine and launcher: the original game alone, not a release")
     parser.add_argument("--any-engine", action="store_true",
                         help="ship whatever engine is unpacked, not only the release the mod names; "
                              "a test build (version '%s') does so anyway" % releaseCommon.TEST_VERSION)
@@ -364,9 +281,8 @@ def main():
         print("No version given.")
         return 1
 
-    return build(version, not arguments.no_redist, arguments.fast,
+    return build(version, arguments.fast,
                  validate=not arguments.skip_validation,
-                 useEngine=not arguments.no_engine,
                  anyEngine=arguments.any_engine)
 
 

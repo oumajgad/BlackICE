@@ -13,7 +13,7 @@ name: Build installer
 #                                 test build, or a trial of a release.
 #
 # A release ships the OpenHOI3 engine the mod names (releaseCommon.ENGINE_VERSION)
-# and the Microsoft runtimes, and wants the version's changelog with the day of
+# and wants the version's changelog with the day of
 # the release in it (installer/releaseNotes.py --check, run before the long
 # build). A tag with anything after the number - v16.1rc1 - is published as a
 # pre-release and asked nothing of the changelog.
@@ -34,10 +34,6 @@ on:
           - named
           - latest
         default: auto
-      bundle_runtimes:
-        description: 'Bundle the Microsoft runtimes (C++, DirectX). Adds ~56 MB and a few minutes.'
-        type: boolean
-        default: true
 
 permissions:
   # To make the release of a tag. A run started by hand publishes nothing.
@@ -71,7 +67,7 @@ jobs:
 
       - name: Say what is built
         # A tag says it all: its version is the tag without the v, on the engine
-        # the mod names, with the runtimes. A run by hand says it in its inputs.
+        # the mod names. A run by hand says it in its inputs.
         #
         # The engine: a test build - the version "GitHub" - ships the engine's
         # rolling build, the release "latest" that OpenHOI3's own pipeline makes
@@ -84,7 +80,6 @@ jobs:
         env:
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_ENGINE: ${{ inputs.engine }}
-          INPUT_RUNTIMES: ${{ inputs.bundle_runtimes }}
         run: |
           if ($env:GITHUB_EVENT_NAME -eq 'push') {
             if ($env:GITHUB_REF_NAME -notmatch '^v(\d[0-9A-Za-z.]*)$') {
@@ -92,7 +87,6 @@ jobs:
             }
             $version = $Matches[1]
             $engine = 'named'
-            $runtimes = 'true'
             $publish = 'true'
           }
           else {
@@ -104,14 +98,12 @@ jobs:
             if ($engine -eq 'auto') {
               $engine = if ($version -eq 'GitHub') { 'latest' } else { 'named' }
             }
-            $runtimes = $env:INPUT_RUNTIMES
             $publish = 'false'
           }
           $prerelease = if ($version -match '^\d+(\.\d+)*$') { 'false' } else { 'true' }
-          "Version $version, the engine $engine, the runtimes $runtimes, published $publish, a pre-release $prerelease"
+          "Version $version, the engine $engine, published $publish, a pre-release $prerelease"
           "version=$version" >> $env:GITHUB_OUTPUT
           "engine=$engine" >> $env:GITHUB_OUTPUT
-          "runtimes=$runtimes" >> $env:GITHUB_OUTPUT
           "publish=$publish" >> $env:GITHUB_OUTPUT
           "prerelease=$prerelease" >> $env:GITHUB_OUTPUT
 
@@ -134,18 +126,10 @@ jobs:
         run: |
           python -c "import sys; sys.path.insert(0, 'installer'); import buildInstaller; p = buildInstaller.findIscc(); print('ISCC:', p or 'NOT FOUND'); sys.exit(0 if p else 1)"
 
-      - name: Fetch the Microsoft runtimes
-        if: ${{ steps.what.outputs.runtimes == 'true' }}
-        # Downloaded from Microsoft, not committed. Without this step the build
-        # still succeeds; the installer then reports what is missing on the
-        # system check page instead of installing it.
-        run: python installer/fetchRedists.py
-
       - name: Fetch the OpenHOI3 engine
         # From that project's GitHub releases, checked against the release's
-        # SHA256SUMS.txt. Not committed either - about 100 MB to download. A
-        # core part of a release, so unlike the runtimes there is no switch for
-        # leaving it out here, and the build below stops without it.
+        # SHA256SUMS.txt. Not committed - about 100 MB to download. The mod
+        # is played on it, so the build below stops without it.
         shell: pwsh
         run: |
           if ('${{ steps.what.outputs.engine }}' -eq 'latest') {

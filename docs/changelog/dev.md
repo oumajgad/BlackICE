@@ -33,6 +33,8 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: Hiryu and Soryu are mourned also while Japan is at war with China, Andrea Doria and Caio Duilio in any war
 - Soviet divisions formed in Moscow from November 1942 to January 1943 appear in Kuybyshev or Sverdlovsk while Moscow is surrounded
 - BlackICE no longer supports the original game: it is played on OpenHOI3
+- The installer sets up the mod for OpenHOI3 only and leaves the original game as it is: no memory patch, removed sprites, Microsoft runtimes, crash dumps, DXVK or borderless window, and no shortcut for the original
+- The installer needs a 64-bit Windows 10 or later
 
 #### Units and combat balance
 
