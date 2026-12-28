@@ -124,6 +124,12 @@ where the original lists only the damaged ones. Its heading is `OPENHOI_UW_FOLLO
 units do; a top-level unit with none is left out, and each shows its number of ships or wings. The original lists every
 fleet and air unit by itself. BlackICE names it.
 
+**`front_sectors`**: the AI gives each army group, army and corps its own stretch of the front and keeps the divisions of
+a corps together there, its headquarters behind them. How many divisions a province gets stays as it was. The original
+never asks which corps a division is of when it places it. BlackICE names it, and leaves the defines that go with it
+(`OPENHOI_CORPS_STICKY_...`, `OPENHOI_SECTOR_...`) at the engine's own figures. A game saved before keeps the rules it was
+made with, so it takes a new game, or the utility window's Rule Choices page.
+
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
 
