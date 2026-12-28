@@ -32,6 +32,7 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: the news that a famous ship is lost comes in the hour it sinks, and no longer for one that is refitted or renamed
 - OpenHOI3: Hiryu, Soryu, Andrea Doria and Caio Duilio loss events no longer depend on any state of war
 - Soviet divisions formed in Moscow from November 1942 to January 1943 appear in Kuybyshev or Sverdlovsk while Moscow is surrounded
+- OpenHOI3: the AI keeps its corps, armies and army groups together, each on its own stretch of the front, with their headquarters behind them
 
 #### Units and combat balance
 
