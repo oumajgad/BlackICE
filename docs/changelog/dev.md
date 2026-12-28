@@ -24,6 +24,7 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: the southern hemisphere has seasons now, half a year apart from the north's, instead of summer all year
 - OpenHOI3: a new version takes over the battle plans you saved in an earlier version
 - OpenHOI3: new corps, armies, army groups, fleets and air units are named in their country's own way, such as "XIII. A.K.", "First Army" or "20-y Strelkovyy Korpus" instead of "1st Corps"
+- The Strategic Effects window has one entry each for IC days investment, the finance ministry and US mobilisation, in place of one for every level. Their values are the same as before.
 
 #### Units and combat balance
 
