@@ -20,6 +20,7 @@
 #                      trait, terrain, province_temperature, with AND, OR and NOT - and at sea alone:
 #                        is_night = yes          it is night in the sea zone
 #                        has_torpedoes = yes     a surface ship of the side carries torpedoes
+#                        only_submarines = yes   every ship of the side is a submarine
 #                        technology = { name = level ... }        the side's countries hold any one of them
 #                        enemy_technology = { name = level ... }  the other side's countries hold any one of them
 #   attacker           what it adds to the damage of the attacking side's hits, guns and torpedoes alike, whichever
@@ -41,14 +42,14 @@
 # LINE OF BATTLE - the gunnery duel on parallel courses. The default: the most likely, and no figures.
 
 naval_line_of_battle_att = {
-	trigger = { is_attacker = yes }
+	trigger = { is_attacker = yes only_submarines = no }
 	base = 30
 	picture = naval_line_of_battle
 	countered_by = naval_smoke_screen_def
 }
 
 naval_line_of_battle_def = {
-	trigger = { is_attacker = no }
+	trigger = { is_attacker = no only_submarines = no }
 	base = 30
 	picture = naval_line_of_battle
 	countered_by = naval_smoke_screen_att
@@ -58,7 +59,7 @@ naval_line_of_battle_def = {
 # CROSSING THE T - every gun of the line brought to bear on the head of the enemy's. Wants the better admiral.
 
 naval_crossing_the_t_att = {
-	trigger = { is_attacker = yes skill_advantage = 1 }
+	trigger = { is_attacker = yes skill_advantage = 1 only_submarines = no }
 	base = 5
 	picture = naval_crossing_the_t
 	attacker = 0.3
@@ -66,7 +67,7 @@ naval_crossing_the_t_att = {
 }
 
 naval_crossing_the_t_def = {
-	trigger = { is_attacker = no skill_advantage = 1 }
+	trigger = { is_attacker = no skill_advantage = 1 only_submarines = no }
 	base = 5
 	picture = naval_crossing_the_t
 	defender = 0.3
@@ -77,7 +78,7 @@ naval_crossing_the_t_def = {
 # EVADE - turning away together from the enemy's guns and torpedoes. Fires less, is hit less.
 
 naval_evade_att = {
-	trigger = { is_attacker = yes }
+	trigger = { is_attacker = yes only_submarines = no }
 	base = 10
 	aggressiveness = -0.5
 	picture = naval_evade
@@ -87,7 +88,7 @@ naval_evade_att = {
 }
 
 naval_evade_def = {
-	trigger = { is_attacker = no }
+	trigger = { is_attacker = no only_submarines = no }
 	base = 10
 	aggressiveness = -0.5
 	picture = naval_evade
@@ -98,9 +99,10 @@ naval_evade_def = {
 
 
 # TORPEDO ATTACK - destroyers and cruisers sent in with torpedoes. The one tactic under which surface ships fire them.
+# A side of submarines alone (a wolfpack) fights by this tactic and no other.
 
 naval_torpedo_attack_att = {
-	trigger = { is_attacker = yes has_torpedoes = yes }
+	trigger = { is_attacker = yes OR = { has_torpedoes = yes only_submarines = yes } }
 	base = 30
 	aggressiveness = 0.5
 	picture = naval_torpedo_attack
@@ -110,7 +112,7 @@ naval_torpedo_attack_att = {
 }
 
 naval_torpedo_attack_def = {
-	trigger = { is_attacker = no has_torpedoes = yes }
+	trigger = { is_attacker = no OR = { has_torpedoes = yes only_submarines = yes } }
 	base = 30
 	aggressiveness = 0.5
 	picture = naval_torpedo_attack
@@ -126,6 +128,7 @@ naval_torpedo_attack_def = {
 
 naval_smoke_screen_att = {
 	trigger = {
+		only_submarines = no
 		is_attacker = yes
 		NOT = { technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 } }
 		OR = {
@@ -145,6 +148,7 @@ naval_smoke_screen_att = {
 
 naval_smoke_screen_def = {
 	trigger = {
+		only_submarines = no
 		is_attacker = no
 		NOT = { technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 } }
 		OR = {
@@ -168,6 +172,7 @@ naval_smoke_screen_def = {
 
 naval_radar_smoke_screen_att = {
 	trigger = {
+		only_submarines = no
 		is_attacker = yes
 		technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 }
 		OR = {
@@ -186,6 +191,7 @@ naval_radar_smoke_screen_att = {
 
 naval_radar_smoke_screen_def = {
 	trigger = {
+		only_submarines = no
 		is_attacker = no
 		technology = { small_warship_surface_radar = 3 mediumwarship_surface_radar = 3 largewarship_surface_radar = 3 }
 		OR = {
@@ -205,7 +211,7 @@ naval_radar_smoke_screen_def = {
 # CONCENTRATED FIRE - every ship on one target at a time.
 
 naval_concentrated_fire_att = {
-	trigger = { is_attacker = yes }
+	trigger = { is_attacker = yes only_submarines = no }
 	base = 10
 	aggressiveness = 0.5
 	picture = naval_concentrated_fire
@@ -214,7 +220,7 @@ naval_concentrated_fire_att = {
 }
 
 naval_concentrated_fire_def = {
-	trigger = { is_attacker = no }
+	trigger = { is_attacker = no only_submarines = no }
 	base = 10
 	aggressiveness = 0.5
 	picture = naval_concentrated_fire
@@ -226,7 +232,7 @@ naval_concentrated_fire_def = {
 # HIT AND RUN - the raider's way: a few salvoes and away before the enemy finds the range. For a cautious admiral.
 
 naval_hit_and_run_att = {
-	trigger = { is_attacker = yes }
+	trigger = { is_attacker = yes only_submarines = no }
 	base = 8
 	aggressiveness = -1
 	picture = naval_hit_and_run
@@ -236,7 +242,7 @@ naval_hit_and_run_att = {
 }
 
 naval_hit_and_run_def = {
-	trigger = { is_attacker = no }
+	trigger = { is_attacker = no only_submarines = no }
 	base = 8
 	aggressiveness = -1
 	picture = naval_hit_and_run
@@ -250,6 +256,7 @@ naval_hit_and_run_def = {
 
 naval_starshells_att = {
 	trigger = {
+		only_submarines = no
 		is_attacker = yes
 		is_night = yes
 		NOT = { technology = { small_warship_surface_radar = 2 mediumwarship_surface_radar = 2 largewarship_surface_radar = 2 } }
@@ -262,6 +269,7 @@ naval_starshells_att = {
 
 naval_starshells_def = {
 	trigger = {
+		only_submarines = no
 		is_attacker = no
 		is_night = yes
 		NOT = { technology = { small_warship_surface_radar = 2 mediumwarship_surface_radar = 2 largewarship_surface_radar = 2 } }
