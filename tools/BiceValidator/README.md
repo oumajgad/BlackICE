@@ -271,7 +271,7 @@ marked `confirmed`, and their unknown keys are BV301 or BV308. A block whose loa
 not been read is built from how the mod and the game write it and marked `inferred`, and
 its unknown keys are the softer BV302. Hover a key in VS Code to see which it is. The
 format is in the docstring of `bicevalidator/schemas/__init__.py`. To try a schema before
-putting it in that folder, set `BICEVALIDATOR_SCHEMAS` to the folder it is in. The 51
+putting it in that folder, set `BICEVALIDATOR_SCHEMAS` to the folder it is in. The 52
 schemas, by how much of each rests on a loader read out of the game (each file's
 `source` says which):
 
@@ -387,8 +387,9 @@ removes the entries for findings that have since been fixed.
 
 ## OpenHOI3
 
-BlackICE is played on OpenHOI3 as well, in that engine's enhanced mode, which reads keys and
-files the original does not. **`"openhoi": true` in `validator.json`** - *File >
+BlackICE is played on OpenHOI3, in that engine's enhanced mode, which reads keys and files
+the original does not. The mod no longer supports the original game.
+**`"openhoi": true` in `validator.json`** - *File >
 Check for OpenHOI3 too* in the window - makes them known; BlackICE's checkout has it on.
 
 - **Off**, each is reported as the original sees it - dropped, BV308, or BV301 for a block -
@@ -413,8 +414,8 @@ without - the names are not checked here; OpenHOI3's log reports one it does not
 the whole of `openhoi_headless.json`, the set-up of the savegame tool's games with nobody
 playing: `player` a country's tag, `decisions` a list of names, `answers` event ids given an
 option's name or place. The decisions' and events' names are not checked either; that tool
-reports one it cannot find. So are `openhoi_quiet_fronts.json` and
-`openhoi_prepared_fronts.json`, the files of those names under `common/`: a front's
+reports one it cannot find. So are `openhoi_on_actions.json`, `openhoi_quiet_fronts.json`
+and `openhoi_prepared_fronts.json`, the files of those names under `common/`: a front's
 regions, provinces and countries have to exist, and it needs its `no_attack_into` or
 `facing`. The defines OpenHOI3 adds need nothing: the validator does not check
 `common/defines.lua`'s

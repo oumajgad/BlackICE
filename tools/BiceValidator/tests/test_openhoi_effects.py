@@ -260,7 +260,8 @@ class DecisionAndConditionTest(unittest.TestCase):
         nav.session.checker.openhoi = True
         for body, wanted in (("\nTHERE\n", "target"), ("target = {\nTHERE\n}", "limit"),
                              ("target = {\nlimit = {\nTHERE\n}\n}", "check_variable"),
-                             ("allow = {\nTHERE\n}", "lost_unit")):
+                             ("allow = {\nTHERE\n}", "lost_unit"),
+                             ("allow = {\nTHERE\n}", "openhoi_days_sieged")):
             text = decision(body)
             line, col = place(text, "THERE", 0)
             found = nav.completions("decisions/a.txt", nav.session.parse(text), line, col)

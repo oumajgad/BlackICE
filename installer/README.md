@@ -224,8 +224,10 @@ Update, and says so plainly if that fails.
 
 ### The OpenHOI3 engine
 
-From version 16 one install of the mod plays on two engines: the original game
-with `BiceLib.dll`, and [OpenHOI3](https://github.com/Dsafe1/OpenHOI3). The
+The mod is played on [OpenHOI3](https://github.com/Dsafe1/OpenHOI3) and no longer
+supports the original game. The releases of version 16 play on both, and the
+installer still sets up both: it ships `BiceLib.dll` and makes the original's
+shortcut too. The
 engine is a core part of a release, not a component the player can untick.
 
 The mod is made for **one release** of the engine, named in
@@ -284,7 +286,8 @@ link, and the engine's own licences travel inside the two folders.
 
 ### The shortcuts
 
-Two, each saying which engine it starts:
+Two, each saying which engine it starts. The mod no longer supports the original
+game, so the second one is left over from version 16:
 
 ```
 BlackICE 16.0 (OpenHOI3)        tfh\mod\BlackICE 16.0\launcher\OpenHOI3.Launcher.exe

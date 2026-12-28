@@ -67,7 +67,9 @@ The installer also patches `hoi3_tfh.exe` for 4 GB of memory, moves the unused
 3D sprites aside and installs any missing runtimes - all the steps that used to
 be done by hand after extracting the zip. From version 16 it installs the
 OpenHOI3 engine and its launcher inside the mod's folder as well, and makes two
-shortcuts: one that starts the mod on OpenHOI3, one on the original game.
+shortcuts: one that starts the mod on OpenHOI3, one on the original game. The mod
+no longer supports the original, so use the first; the second is still made for
+now.
 
 To build one locally instead, see [installer/README.md](installer/README.md).
 

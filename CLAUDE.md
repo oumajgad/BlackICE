@@ -21,7 +21,7 @@ The mod is one of three that work together, normally checked out beside each oth
 | --- | --- |
 | this one | the mod's content, and `DaveStuff/luabinaries/bice/BiceLib`, the injected DLL |
 | `GitHub/hoi3-reversing` | the reverse engineering of `hoi3_tfh.exe` - the fact base the DLL's offsets come from |
-| `GitHub/OpenHOI3` | a separate rewrite, in the spirit of the original. Nothing here depends on it |
+| `GitHub/OpenHOI3` | the engine the mod is played on, in its enhanced mode. The mod no longer supports the original game; `docs/openhoi/README.md` says what the engine adds |
 
 **The fact base used to live inside this repository**, at
 `DaveStuff/luabinaries/bice/BiceLib/reversing`. It moved out on 2026-10-07, so a reference to
