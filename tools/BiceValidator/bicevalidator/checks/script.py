@@ -53,6 +53,7 @@ SINGLE_KEYS = {
 }
 
 _NUMBER = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)$")
+_WHOLE = re.compile(r"^[+-]?\d+(\.0*)?$")
 _DATE = re.compile(r"^\d{1,4}\.\d{1,2}\.\d{1,2}(\.\d{1,2})?$")
 _TAG_SHAPE = re.compile(r"^[A-Za-z0-9]{3}$")
 _SCOPE_WORDS = {"this", "from", "root", "prev"}
@@ -355,6 +356,10 @@ class ScriptChecker:
                                  % (child.key, ", ".join(fields[low]), child.value), at_value=True)
             else:
                 self._check_value(child, fields[low])
+        self._needs(block, needs)
+
+    def _needs(self, block, needs):
+        """Report each group of \\p needs of which \\p block has no key."""
         for group in needs:
             if all(block.child(key) is None for key in group):
                 self._report("BV111", block, "`%s` has no %s, so it does nothing"
@@ -366,6 +371,8 @@ class ScriptChecker:
         low = node.lkey
         if low in ("set_variable", "change_variable"):
             value = node.child("value")
+            if self.openhoi:
+                self._needs(node, (("which",), ("value",)))
             if value is None:
                 return
             if self.openhoi:
@@ -389,16 +396,18 @@ class ScriptChecker:
                                       "the original does not. Where the mod is played on OpenHOI3 "
                                       "alone, set `\"openhoi\": true` in validator.json and it is "
                                       "known.", at_value=True)
+            if self.openhoi and node.child("which") is None:
+                self._report("BV111", node, "`check_variable` has no `which`, so it asks about no "
+                             "variable")
             if self.openhoi and all(node.child(n) is None for n in S.VARIABLE_VALUES[low]):
                 self._report("BV111", node, "`check_variable` has no `value`, `min` or `max`, so it "
                              "only asks whether the variable is 0 or more")
         elif low in S.EVENT_TYPES:
-            days = node.child("days")
-            if days is None:
-                return
             if self.openhoi:
-                self._check_value(days, S.NUMBER)
-            else:
+                self._own_effect(node, S.OPENHOI_EVENT_KEYS, (("id",),))
+                return
+            days = node.child("days")
+            if days is not None:
                 self._report("BV111", days, "`days` is not expected in `%s`" % node.key,
                              hint="OpenHOI3's enhanced mode reads it - the event comes that many "
                                   "days later. The original does not. Where the mod is played on "
@@ -634,10 +643,12 @@ class ScriptChecker:
             ok = value.lower() in ("yes", "no")
         elif value_type == S.NUMBER:
             ok = bool(_NUMBER.match(value))
+        elif value_type == S.WHOLE:
+            ok = bool(_WHOLE.match(value))
         elif value_type == S.NUMBER_OR_VARIABLE:
             ok = bool(_NUMBER.match(value)) or not re.match(r"[+-]?[\d.]", value)
         elif value_type == S.NUMBER_OR_ALL:
-            ok = bool(_NUMBER.match(value)) or value.lower() == "all"
+            ok = bool(_WHOLE.match(value)) or value.lower() == "all"
         elif value_type == S.PROVINCE:
             ok = value.isdigit()
         elif value_type == "province or tag":
@@ -656,6 +667,7 @@ class ScriptChecker:
 def _a(value_type):
     return {S.BOOL: "yes or no", S.NUMBER: "a number", S.PROVINCE: "a province id",
             S.NUMBER_OR_VARIABLE: "a number or a variable's name",
+            S.WHOLE: "a whole number",
             S.NUMBER_OR_ALL: "a number or `all`",
             S.BLOCK: "a block", S.TAG: "a country tag", "date": "a date like 1939.5.1",
             "province or tag": "a province id or a country", "number or tag": "a number or a country"

@@ -1,0 +1,51 @@
+{
+  "kind": "openhoi_quiet_fronts",
+  "title": "OpenHOI3's quiet fronts",
+  "engine": "openhoi",
+  "files": [
+    "common/openhoi_quiet_fronts.txt"
+  ],
+  "doc": "docs/openhoi/README.md",
+  "source": "OpenHOI3's CQuietFrontReader (lib/OpenHOI3.Content/Script) and docs/mechanics/moving.md, section 11.7",
+  "root": "file",
+  "blocks": {
+    "file": {
+      "confidence": "confirmed",
+      "desc": "stretches of front the AI does not attack into for a time",
+      "patterns": [
+        {
+          "match": "any",
+          "value": "block:quiet_front",
+          "repeat": true,
+          "desc": "a front; its name is only for its reader"
+        }
+      ]
+    },
+    "quiet_front": {
+      "confidence": "confirmed",
+      "desc": "a front; OpenHOI3 reports any other key",
+      "keys": {
+        "no_attack_into": {
+          "value": "place",
+          "repeat": true,
+          "required": true,
+          "desc": "a region of map/region.txt or a land province's id, one a line"
+        },
+        "trigger": {
+          "value": "triggers",
+          "desc": "asked of the country that would attack"
+        },
+        "unless_defenders_below": {
+          "value": "integer",
+          "least": 0,
+          "desc": "the front is open all the same while fewer enemy divisions stand there"
+        },
+        "max_divisions": {
+          "value": "integer",
+          "least": 0,
+          "desc": "the most divisions the country lines up in a province facing it, the rest in reserve"
+        }
+      }
+    }
+  }
+}

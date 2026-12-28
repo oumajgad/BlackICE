@@ -36,8 +36,7 @@ NAMED_VALUES = {
 }
 
 # Where an effect of OpenHOI3's names one: the effect and its key - no key for an effect that is
-# one value - with the kind and the words of its own it may be instead. A leader's trait is not
-# here: it is declared to the data files' schemas alone, and OpenHOI3's log reports a wrong one.
+# one value - with the kind and the words of its own it may be instead.
 OPENHOI_NAMES = {
     ("damage_building", "building"): (Kinds.BUILDING, ("all",)),
     ("count_buildings", "building"): (Kinds.BUILDING, ()),
@@ -45,6 +44,9 @@ OPENHOI_NAMES = {
     ("upgrade_brigade", "type"): (Kinds.UNIT, ()),
     ("set_technology", "name"): (Kinds.TECH, ()),
     ("change_law", None): (Kinds.LAW, ()),
+    # Declared by the schema of common/traits.txt.
+    ("add_leader_trait", "trait"): ("trait", ()),
+    ("remove_leader_trait", "trait"): ("trait", ()),
 }
 
 
@@ -222,6 +224,8 @@ def check(root, files, decl, schema, pictures=None):
             for node in parser.walk(files[rel].result.root):
                 if node.lkey in S.EVENT_TYPES:
                     _fire(c, rel, node)
+                elif node.lkey == "scale_by" and node.value:
+                    c.variable_read.setdefault(node.value.lower(), (rel, node))
 
     for path, node, ident in c.fires:
         if ident not in c.events:
