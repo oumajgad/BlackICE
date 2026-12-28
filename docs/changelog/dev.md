@@ -22,6 +22,7 @@ line is added to it, is in [README.md](README.md).
 - In 1941 Germany calls its allies into its war once the Axis holds Belgrade, not from July on
 - Hungary joins Germany's war within days of the attack on Yugoslavia
 - OpenHOI3: the southern hemisphere has seasons now, half a year apart from the north's, instead of summer all year
+- OpenHOI3: a new version takes over the battle plans you saved in an earlier version
 
 #### Units and combat balance
 
