@@ -23,6 +23,7 @@ line is added to it, is in [README.md](README.md).
 - Hungary joins Germany's war within days of the attack on Yugoslavia
 - OpenHOI3: the southern hemisphere has seasons now, half a year apart from the north's, instead of summer all year
 - OpenHOI3: a new version takes over the battle plans you saved in an earlier version
+- OpenHOI3: new corps, armies, army groups, fleets and air units are named in their country's own way, such as "XIII. A.K.", "First Army" or "20-y Strelkovyy Korpus" instead of "1st Corps"
 
 #### Units and combat balance
 
