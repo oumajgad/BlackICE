@@ -1,106 +1,22 @@
 # OpenHOI3 only, in an enhanced game: a technology's effects on some unit types that count only while a condition
 # holds for the country. The original never opens this folder; a block inside the technology's own file would break it
-# there. Under a technology's name:
+# there. Either under a technology's name:
 #   trigger   what must hold for the country, as a technology's allow block is written
 #   text      a localisation key, said in the technology's tooltip above the types below
 #   <type>    what a level adds to that unit type, as in the technology's own file
+# or under a name of our own, shared by several technologies:
+#   technologies = { ... }   the technologies it is for
+#   trigger, text            as above
+#   like = <type>            each technology gives the types below what its own file gives this type
+#   types = { ... }          those types
+#   <type>                   figures added for every one of the technologies, as above
 # While the trigger holds, the country's ships of those types are refitted to the technology as to any other; once it
 # does not, they lose it at their next refit.
 
-torpedo_upgrade = {
+torpedo_cruisers = {
+	technologies = { torpedo_upgrade electric_powered_torpedo pure_oxygen_powered_torpedo acoustic_torpedo }
 	trigger = { torpedo_cruisers = 1 }
 	text = OPENHOI_TORPEDO_CRUISERS
-	heavy_cruiser = {
-		openhoi_torpedo_attack = 1
-		openhoi_torpedo_distance = 0.01
-	}
-	light_cruiser = {
-		openhoi_torpedo_attack = 1
-		openhoi_torpedo_distance = 0.01
-	}
-	pocket_battleship = {
-		openhoi_torpedo_attack = 1
-		openhoi_torpedo_distance = 0.01
-	}
-	PBB_Adm_Scheer = {
-		openhoi_torpedo_attack = 1
-		openhoi_torpedo_distance = 0.01
-	}
-	PBB_Deutschland = {
-		openhoi_torpedo_attack = 1
-		openhoi_torpedo_distance = 0.01
-	}
-	PBB_Graf_Spee = {
-		openhoi_torpedo_attack = 1
-		openhoi_torpedo_distance = 0.01
-	}
-}
-
-electric_powered_torpedo = {
-	trigger = { torpedo_cruisers = 1 }
-	text = OPENHOI_TORPEDO_CRUISERS
-	heavy_cruiser = {
-		openhoi_torpedo_distance = -0.01
-	}
-	light_cruiser = {
-		openhoi_torpedo_distance = -0.01
-	}
-	pocket_battleship = {
-		openhoi_torpedo_distance = -0.01
-	}
-	PBB_Adm_Scheer = {
-		openhoi_torpedo_distance = -0.01
-	}
-	PBB_Deutschland = {
-		openhoi_torpedo_distance = -0.01
-	}
-	PBB_Graf_Spee = {
-		openhoi_torpedo_distance = -0.01
-	}
-}
-
-pure_oxygen_powered_torpedo = {
-	trigger = { torpedo_cruisers = 1 }
-	text = OPENHOI_TORPEDO_CRUISERS
-	heavy_cruiser = {
-		openhoi_torpedo_distance = 0.1
-	}
-	light_cruiser = {
-		openhoi_torpedo_distance = 0.1
-	}
-	pocket_battleship = {
-		openhoi_torpedo_distance = 0.1
-	}
-	PBB_Adm_Scheer = {
-		openhoi_torpedo_distance = 0.1
-	}
-	PBB_Deutschland = {
-		openhoi_torpedo_distance = 0.1
-	}
-	PBB_Graf_Spee = {
-		openhoi_torpedo_distance = 0.1
-	}
-}
-
-acoustic_torpedo = {
-	trigger = { torpedo_cruisers = 1 }
-	text = OPENHOI_TORPEDO_CRUISERS
-	heavy_cruiser = {
-		openhoi_torpedo_hit_chance = 3
-	}
-	light_cruiser = {
-		openhoi_torpedo_hit_chance = 3
-	}
-	pocket_battleship = {
-		openhoi_torpedo_hit_chance = 3
-	}
-	PBB_Adm_Scheer = {
-		openhoi_torpedo_hit_chance = 3
-	}
-	PBB_Deutschland = {
-		openhoi_torpedo_hit_chance = 3
-	}
-	PBB_Graf_Spee = {
-		openhoi_torpedo_hit_chance = 3
-	}
+	like = destroyer_actual
+	types = { heavy_cruiser light_cruiser pocket_battleship PBB_Adm_Scheer PBB_Deutschland PBB_Graf_Spee }
 }
