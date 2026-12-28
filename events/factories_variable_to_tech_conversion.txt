@@ -1,6 +1,21 @@
-# OpenHOI3 only: puts the factory technologies at the level of the factories a country has now, up or down.
-# Level 1 with the first factory, and one more at every third (3, 6, 9 ...); 0.334 is a third, rounded up so that they are reached.
-# The counts come from BuildingsCount in script/ai_variable.lua.
+# OpenHOI3 only: gives every country the level of its 11 factory technologies that fits the factories it has now, up or down.
+# Fired once a day by factories_variable_to_tech_conversion_decision in decisions/OMG_Decisions.txt.
+#
+# The level: 0 without a factory, 1 with the first one, and one more at every third (3, 6, 9 ...).
+#
+#   factories   0   1   2   3   4   5   6   ...   9
+#   level       0   1   1   2   2   2   3   ...   4
+#
+# The four steps, the same for each technology:
+#   1. Copy the number of factories into factory_tech_level, a variable used only for this sum.
+#      The number (<building>_count) comes from BuildingsCount in script/ai_variable.lua.
+#   2. Divide it by three. 0.334 and not 0.333, or three factories would give 0.999, which counts as 0.
+#   3. Add 1, but only if there is at least one factory. This is the level the first factory gives.
+#      Without the "if", a country with no factory at all would get level 1 too.
+#   4. Set the technology to the result. Decimals are cut off: 2.67 is level 2.
+#
+# Example, 5 factories: 5 -> 1.67 -> 2.67 -> level 2.   No factory: 0 -> 0 -> (no 1 added) -> level 0.
+
 country_event = {
 	id = 90250
 	title = "buildings tech variable based event"
@@ -13,14 +28,20 @@ country_event = {
 	option = {
 		name = "OK"
 		any_country = {
+			# small_ship_shipyard
+			# 1. the number of factories
 			set_variable = { which = factory_tech_level value = small_ship_shipyard_count }
+			# 2. a third of it
 			multiply_variable = { which = factory_tech_level value = 0.334 }
+			# 3. plus 1, if there is at least one factory
 			if = {
 				limit = { check_variable = { which = small_ship_shipyard_count value = 1 } }
 				change_variable = { which = factory_tech_level value = 1 }
 			}
+			# 4. set the technology to that level
 			set_technology = { name = Small_Ship_Building_Technologies level = factory_tech_level }
 
+			# medium_ship_shipyard
 			set_variable = { which = factory_tech_level value = medium_ship_shipyard_count }
 			multiply_variable = { which = factory_tech_level value = 0.334 }
 			if = {
@@ -29,6 +50,7 @@ country_event = {
 			}
 			set_technology = { name = Medium_Ship_Building_Technologies level = factory_tech_level }
 
+			# capital_ship_shipyard
 			set_variable = { which = factory_tech_level value = capital_ship_shipyard_count }
 			multiply_variable = { which = factory_tech_level value = 0.334 }
 			if = {
@@ -37,6 +59,7 @@ country_event = {
 			}
 			set_technology = { name = Capital_Ship_Building_Technologies level = factory_tech_level }
 
+			# submarine_shipyard
 			set_variable = { which = factory_tech_level value = submarine_shipyard_count }
 			multiply_variable = { which = factory_tech_level value = 0.334 }
 			if = {
@@ -45,6 +68,7 @@ country_event = {
 			}
 			set_technology = { name = submarine_construction_technologies level = factory_tech_level }
 
+			# heavy_aircraft_factory
 			set_variable = { which = factory_tech_level value = heavy_aircraft_factory_count }
 			multiply_variable = { which = factory_tech_level value = 0.334 }
 			if = {
@@ -53,6 +77,7 @@ country_event = {
 			}
 			set_technology = { name = large_aircraft_production level = factory_tech_level }
 
+			# medium_aircraft_factory
 			set_variable = { which = factory_tech_level value = medium_aircraft_factory_count }
 			multiply_variable = { which = factory_tech_level value = 0.334 }
 			if = {
@@ -61,6 +86,7 @@ country_event = {
 			}
 			set_technology = { name = medium_aircraft_production level = factory_tech_level }
 
+			# light_aircraft_factory
 			set_variable = { which = factory_tech_level value = light_aircraft_factory_count }
 			multiply_variable = { which = factory_tech_level value = 0.334 }
 			if = {
@@ -69,6 +95,7 @@ country_event = {
 			}
 			set_technology = { name = small_aircraft_production level = factory_tech_level }
 
+			# smallarms_factory
 			set_variable = { which = factory_tech_level value = smallarms_factory_count }
 			multiply_variable = { which = factory_tech_level value = 0.334 }
 			if = {
@@ -77,6 +104,7 @@ country_event = {
 			}
 			set_technology = { name = small_arms_manufacturing level = factory_tech_level }
 
+			# automotive_factory
 			set_variable = { which = factory_tech_level value = automotive_factory_count }
 			multiply_variable = { which = factory_tech_level value = 0.334 }
 			if = {
@@ -85,6 +113,7 @@ country_event = {
 			}
 			set_technology = { name = automotive_construction_industry level = factory_tech_level }
 
+			# tank_factory
 			set_variable = { which = factory_tech_level value = tank_factory_count }
 			multiply_variable = { which = factory_tech_level value = 0.334 }
 			if = {
@@ -93,6 +122,7 @@ country_event = {
 			}
 			set_technology = { name = tank_production_industry level = factory_tech_level }
 
+			# artillery_factory
 			set_variable = { which = factory_tech_level value = artillery_factory_count }
 			multiply_variable = { which = factory_tech_level value = 0.334 }
 			if = {
