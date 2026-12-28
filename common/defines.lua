@@ -195,6 +195,16 @@ military = {
 	NAVAL_COMBAT_SUB_SURPRISE_ROUNDS = 2, -- Combat rounds that the sub surprise chance lasts
 	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_FREE_SUBS = 3, -- OpenHOI3 enhanced: attacking subs that cost the surprise chance nothing
 	OPENHOI_NAVAL_COMBAT_SUB_SURPRISE_MIN = 2, -- OpenHOI3 enhanced: the least the surprise chance drops to
+	-- OpenHOI3's enhanced engine alone: manoeuvre at sea, each rule a choice in common/openhoi_enhanced.txt.
+	OPENHOI_NAVAL_SPEED_POSITIONING_PER_KNOT = 0.01, -- speed_positioning: positioning per knot the faster side's surface ships are faster
+	OPENHOI_NAVAL_SPEED_POSITIONING_MAX = 0.1, -- speed_positioning: the most it gives
+	OPENHOI_NAVAL_SCREEN_WITHDRAW_SHARE = 0.75, -- naval_roles: share of its reach a torpedo screen pulls back to once its torpedoes are spent
+	OPENHOI_NAVAL_CAPITAL_HOLD_SHARE = 0.5, -- naval_roles: share of its reach a capital ship closes to (0.5 = the original's)
+	OPENHOI_NAVAL_DAMAGE_SLOWDOWN = 0.5, -- damage_slows_ships: speed lost for all strength lost (half strength = 3/4 speed)
+	OPENHOI_NAVAL_NIGHT_START_DISTANCE = 0.5, -- sighting_sets_distance: share of the distance a battle starts at by night
+	OPENHOI_NAVAL_RADAR_START_DETECTION = 0.6, -- sighting_sets_distance: a fleet with a ship of this surface_detection sees at night (0 = never)
+	OPENHOI_NAVAL_RAIN_START_DISTANCE = -0.5, -- sighting_sets_distance: what rain takes off the starting distance, as FIRINGRANGEMODIFIER
+	OPENHOI_NAVAL_LEAST_START_DISTANCE = 0.25, -- sighting_sets_distance: the least share a battle starts at
 	-- OpenHOI3's enhanced engine alone: torpedoes and armour at sea. A ship's openhoi_torpedo_attack,
 	-- openhoi_torpedo_defence and openhoi_torpedo_distance, and its naval_ap_attack and naval_armor_value, are in its unit file
 	-- and raised by technologies like any figure; these tune how they fight. 0 everywhere for now.
