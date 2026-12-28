@@ -51,7 +51,29 @@ class DataChecker:
             self._oob_leaders(root_node, leaders)
         elif leaders is not None and schema.kind == "leaders":
             self._leader_ranks(root_node, leaders)
+        if schema.kind == "openhoi_prepared_fronts":
+            self._prepared_fronts(root_node)
         return self.out
+
+    def _prepared_fronts(self, root_node):
+        """The fronts OpenHOI3 leaves out, whose figures say nothing or contradict each other."""
+        def figure(front, name):
+            node = front.child(name)
+            return int(node.value) if node is not None and _INTEGER.match(node.value or "") else 0
+        for front in root_node.children or ():
+            if not front.is_block or front.key is None:
+                continue
+            least, most = figure(front, "min_divisions"), figure(front, "max_divisions")
+            if least <= 0 and most <= 0:
+                self._report("BV304", front, "`%s` has neither `min_divisions` nor "
+                             "`max_divisions`, so it is left out" % front.key)
+            elif 0 < most < least:
+                self._report("BV303", front, "`%s` has a `max_divisions` under its "
+                             "`min_divisions`, so it is left out" % front.key)
+            allies, count = front.child("from_allies"), front.child("count_allies")
+            if count is not None and (count.value or "").lower() == "yes" \
+                    and (allies is None or (allies.value or "").lower() != "yes"):
+                self._report("BV308", count, "`count_allies` does nothing without `from_allies = yes`")
 
     # --- reporting ---------------------------------------------------------------------
 
@@ -98,8 +120,14 @@ class DataChecker:
                 self._points(child, node)
                 continue
             self._value(child, spec)
+        scale = node.child("scale_by") if block.points and self.registry.openhoi else None
+        if scale is not None and not any(
+                c.is_block and c.lkey not in ("potential", "trigger") for c in node.children):
+            self._report("BV308", scale, "`scale_by` in %s has no value that goes with it" % where,
+                         hint="One is written as points: `global_ic = { 1 = 0.05 10 = 0.2 }`. "
+                              "`global_ic = 0.1` is the same at every figure of the variable.")
         for name, spec in block.keys.items():
-            if spec.required and name not in seen:
+            if spec.required and node.child(name) is None:
                 self._report("BV304", node, "%s has no `%s`" % (_cap(where), spec.name),
                              hint=spec.desc)
 
@@ -259,8 +287,16 @@ class DataChecker:
             return
         if node.value is None:
             return      # `key =` with nothing after it is the syntax check's (BV004)
-        if self._scalar(node, kind, node.value, spec.describe()) and spec.all_digits:
+        if not self._scalar(node, kind, node.value, spec.describe()):
+            return
+        if spec.all_digits:
             self._decimals(node)
+        if spec.least is not None and float(node.value) < spec.least:
+            self._report("BV303", node, "`%s` cannot be less than %s" % (node.key, spec.least),
+                         at_value=True)
+        elif spec.above is not None and float(node.value) <= spec.above:
+            self._report("BV303", node, "`%s` has to be more than %s" % (node.key, spec.above),
+                         at_value=True)
 
     def _scalar(self, node, kind, value, described, at_value=True):
         """Check one value; False if its shape is wrong."""
@@ -288,6 +324,13 @@ class DataChecker:
             self._report("BV303", node, "`%s` expects %s, not `%s`"
                          % (node.key or value, described, value), at_value=at_value)
             return False
+        if kind in ("place", "place or tag"):
+            known = self.decl.has("province id", value) if value.isdigit() else \
+                self.decl.has("region", value) \
+                or kind == "place or tag" and self.decl.has("country tag", value)
+            if not known:
+                self._report("BV306", node, "`%s` is not %s" % (value, described), at_value=at_value)
+            return True
         if kind == "oob file":
             if self.root and not os.path.exists(os.path.join(self.root, "history", "units",
                                                              value)):

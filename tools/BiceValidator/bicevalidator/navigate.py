@@ -331,7 +331,8 @@ class Navigator:
             if parent is not None and parent.lkey == "random_list":
                 return None
             return Target(PROVINCE, name, token, node)
-        if low in self.schema.keywords:
+        if low in self.schema.keywords \
+                or self.session.checker.openhoi and S.openhoi_keyword(low) is not None:
             return Target(KEYWORD, name, token, node)
         if low in self.session.checker.bad_keys:
             return Target(BAD_KEY, name, token, node)
@@ -478,7 +479,7 @@ class Navigator:
     def _hover_keyword(self, target):
         low = target.name.lower()
         parts = []
-        for entry in self.schema.keywords[low]:
+        for entry in self.schema.keywords.get(low, ()):
             text = "**`%s`** — %s" % (entry.name, _KIND_NAMES.get(entry.kind, entry.kind))
             text += "\n\n" + entry.description
             if entry.syntax:
@@ -487,6 +488,9 @@ class Navigator:
             if place is not None:
                 text += "\n\n" + self.link(place)
             parts.append(text)
+        own = S.openhoi_keyword(low)
+        if own is not None:
+            parts.append("**`%s`** — OpenHOI3's %s: %s.\n\ndocs/openhoi/README.md has the rest." % (low, *own))
         if low in C.DOES_NOTHING:
             parts.append("**Does nothing:** " + C.DOES_NOTHING[low])
         return "\n\n---\n\n".join(parts)
@@ -1209,7 +1213,8 @@ class Navigator:
     def definitions(self, target):
         what = target.what
         if what == KEYWORD:
-            places = [self.keyword_place(e) for e in self.schema.keywords[target.name.lower()]]
+            places = [self.keyword_place(e)
+                      for e in self.schema.keywords.get(target.name.lower(), ())]
             return [p for p in places if p is not None]
         if what == EVENT:
             return [Place(e.file, e.id_site.line, e.id_site.col, e.id_site.end)
@@ -1719,8 +1724,10 @@ class Navigator:
             if block is not None and block.lkey == "if":
                 extra["else"] = S.BLOCK
         if checker.openhoi and names is checker.trigger_keys:
-            out.append(Completion("lost_unit", "keyword", "OpenHOI3's condition",
-                                  S.OPENHOI_TRIGGER_KEYS["lost_unit"], _shaped("lost_unit", S.ANY)))
+            for name, what in S.OPENHOI_TRIGGER_KEYS.items():
+                if name not in S.OPENHOI_BATTLE_KEYS:
+                    out.append(Completion(name, "keyword", "OpenHOI3's condition", what,
+                                          _shaped(name, S.ANY)))
         for name, shape in extra.items():
             out.append(Completion(name, "keyword", "", insert=_shaped(name, shape)))
         if len(prefix) >= 2:

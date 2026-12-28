@@ -231,6 +231,9 @@ OPENHOI_TRIGGER_KEYS = {
     "openhoi_days_sieged": "the province has been sieged (enemies around it, no land of its own side beside it) for at least that many days",
 }
 
+# Those of them that ask about a battle, and mean nothing in an event's or a decision's trigger.
+OPENHOI_BATTLE_KEYS = ("openhoi_has_brigade", "openhoi_has_carrier", "openhoi_has_capital")
+
 # OpenHOI3's effects, for an event or a decision (that engine's docs/mechanics/effects.md,
 # section 10, and the mod's docs/openhoi/README.md), and what each does. The original has none
 # of them and does not step over a block it does not know here.
@@ -255,8 +258,22 @@ OPENHOI_EFFECT_KEYS = {
     "add_nukes": "gives nuclear bombs",
     "add_convoys": "gives transports and escorts",
 }
+
+
+def openhoi_keyword(low):
+    """(what it is, what it does) of a keyword of OpenHOI3's, or None. `target` and `else` are
+    left out: they are that only in their place."""
+    if low in OPENHOI_EFFECT_KEYS:
+        return "effect", OPENHOI_EFFECT_KEYS[low]
+    if low in OPENHOI_TRIGGER_KEYS:
+        return "condition", OPENHOI_TRIGGER_KEYS[low]
+    return None
+
+
 # A figure, or the name of a variable of the country read as the effect runs.
 NUMBER_OR_VARIABLE = "number or variable"
+# A number whose decimals the engine cuts off.
+WHOLE = "whole number"
 # A leader's number, or the word for every one.
 NUMBER_OR_ALL = "number or all"
 # What those that are one value take; the rest are blocks.
@@ -285,10 +302,12 @@ OPENHOI_EFFECT_BLOCKS = {
     "set_technology": ({"name": ANY, "level": NUMBER_OR_VARIABLE}, (("name",), ("level",))),
     "add_leader_trait": (_TRAIT, (("leader",), ("trait",))),
     "remove_leader_trait": (_TRAIT, (("leader",), ("trait",))),
-    "change_leader_skill": ({"leader": NUMBER_OR_ALL, "value": NUMBER, "include_inactive": BOOL},
+    "change_leader_skill": ({"leader": NUMBER_OR_ALL, "value": WHOLE, "include_inactive": BOOL},
                             (("leader",), ("value",))),
-    "add_convoys": ({"transports": NUMBER, "escorts": NUMBER}, (("transports", "escorts"),)),
+    "add_convoys": ({"transports": WHOLE, "escorts": WHOLE}, (("transports", "escorts"),)),
 }
+# The keys of an event fired by a block, `country_event = { id = 1 days = 30 }`.
+OPENHOI_EVENT_KEYS = {"id": WHOLE, "days": WHOLE}
 # The keys whose value may name a variable, by the block they stand in.
 VARIABLE_VALUES = {
     "set_variable": ("value",), "change_variable": ("value",), "multiply_variable": ("value",),

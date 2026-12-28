@@ -35,6 +35,7 @@ A key's entry:
 | `value` | what its value is - see VALUES below |
 | `repeat` | true when the key may be given more than once and each one counts |
 | `required` | true when leaving it out is a fault |
+| `least`, `above` | the least a number may be, or what it has to be more than |
 | `confidence` | `confirmed` when read out of the game, `inferred` when taken from how the mod writes it. A block takes the confidence of its keys unless it gives its own |
 | `desc` | one line for hover and completion |
 
@@ -90,6 +91,8 @@ VALUES = {
     "yes/no": "yes or no",
     "date": "a date like 1936.1.1",
     "province": "a province id",
+    "place": "a region of map/region.txt or a province id",
+    "place or tag": "a region of map/region.txt, a province id or a country tag",
     "tag": "a country tag",
     "unit type": "a unit type from units/",
     "technology": "a technology",
@@ -189,6 +192,8 @@ class Key:
         self.desc = data.get("desc", "")
         self.all_digits = bool(data.get("all_digits", block.all_digits))
         self.match = data.get("match")          # for a pattern
+        self.least = data.get("least")          # the least a number may be
+        self.above = data.get("above")          # what a number has to be more than
         self.target = None                      # the Block a block:<name> value is
         self.engine = data.get("engine")        # "openhoi": a key only OpenHOI3 reads
         self.files = [p.replace("\\", "/") for p in data.get("files", ())]  # where it does

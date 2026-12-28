@@ -1,0 +1,59 @@
+{
+  "kind": "openhoi_prepared_fronts",
+  "title": "OpenHOI3's prepared fronts",
+  "engine": "openhoi",
+  "files": [
+    "common/openhoi_prepared_fronts.txt"
+  ],
+  "doc": "docs/openhoi/README.md",
+  "source": "OpenHOI3's CPreparedFrontReader (lib/OpenHOI3.Content/Script) and docs/mechanics/moving.md, section 11.8",
+  "root": "file",
+  "blocks": {
+    "file": {
+      "confidence": "confirmed",
+      "desc": "borders the AI lines up along before a war, or keeps fewer divisions on",
+      "patterns": [
+        {
+          "match": "any",
+          "value": "block:prepared_front",
+          "repeat": true,
+          "desc": "a front; its name is only for its reader"
+        }
+      ]
+    },
+    "prepared_front": {
+      "confidence": "confirmed",
+      "desc": "a front; OpenHOI3 reports any other key",
+      "keys": {
+        "facing": {
+          "value": "place or tag",
+          "repeat": true,
+          "required": true,
+          "desc": "a region of map/region.txt, a land province's id, or a country's tag for all it holds across the border, one a line"
+        },
+        "trigger": {
+          "value": "triggers",
+          "desc": "asked of the country that lines up"
+        },
+        "min_divisions": {
+          "value": "integer",
+          "least": 0,
+          "desc": "at least so many divisions along the whole of it"
+        },
+        "max_divisions": {
+          "value": "integer",
+          "least": 0,
+          "desc": "it counts for no more than so many in what the country's theatres ask for"
+        },
+        "from_allies": {
+          "value": "yes/no",
+          "desc": "the borders of its faction members count too, at war or at peace"
+        },
+        "count_allies": {
+          "value": "yes/no",
+          "desc": "with `from_allies`: the divisions of members at war fill places there too"
+        }
+      }
+    }
+  }
+}

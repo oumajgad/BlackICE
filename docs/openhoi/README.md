@@ -1,8 +1,9 @@
 # BlackICE on OpenHOI3
 
-**BlackICE no longer supports the original game. It is made for OpenHOI3, in that engine's enhanced mode.** An event file
-that uses OpenHOI3's effect `load_oob_openhoi` (*Units an event brings*, below) is misread by the original, which loses
-part of the file without a word. A file need no longer stay valid for the original.
+**BlackICE no longer supports the original game. It is made for OpenHOI3, in that engine's enhanced mode.** Its events
+and decisions use effects of that engine's own (*Effects of OpenHOI3's own* and *Units an event brings*, below), and the
+original misreads a file with one of them: it loses part of the file without a word. A file need no longer stay valid for
+the original.
 
 The releases of version 16 play on two engines out of one set of files, and much of the mod is still written that way:
 
@@ -81,6 +82,8 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | the file that turns the mode on | `common/openhoi_enhanced.txt` |
 | how the tool's headless games are set up | `common/openhoi_headless.txt` |
 | events for a province that is cut off | `common/openhoi_on_actions.txt` |
+| fronts the AI leaves quiet for a time, such as the Maginot Line | `common/openhoi_quiet_fronts.txt`, explained in the file |
+| fronts the AI lines up along before a war | `common/openhoi_prepared_fronts.txt`, explained in the file |
 | other data files for the engine | `common/openhoi_*.txt` |
 | Lua for the engine | `script/openhoi/`, required with a slash: `require('openhoi/x')` |
 | interface elements for the engine | `interface/openhoi/*.gui` |
@@ -254,8 +257,8 @@ brigade's `combat_width` (`ita_first_alpine` and the like) - probably leftovers,
 further down.
 
 For events and decisions, beside the [91 of the original](../script/effects.md). **An event or decision file that uses one
-is for OpenHOI3 alone**: the original does not know them, and reads the rest of the file wrongly after a block it does not
-know there. BiceValidator knows them all.
+is for OpenHOI3 alone**, which is fine now that the mod is: the original does not know them, and reads the rest of the
+file wrongly after a block it does not know there. BiceValidator knows them all.
 
 **A figure marked `v` may be the name of a variable** of the country in scope, read as the effect runs. `FROM.name` is that
 variable of FROM's country and `THIS.name` of the country the script started in:
@@ -406,6 +409,8 @@ original's fire only the first:
 - Give an `on_province_captured` event a trigger that narrows it down, `province_id = 1409` say: **without one it fires
   thousands of times in a war**.
 - The events are `is_triggered_only = yes`, as those of every on_action.
+- Two more, for a province that is surrounded, are in a file of their own:
+  [Events for a province that is cut off](#events-for-a-province-that-is-cut-off).
 
 A condition's line in a tooltip is `OPENHOI_CONDITION_...` in `localisation/openhoi/texts.csv`, with `_NOT` after it inside
 a `NOT`. OpenHOI3's `docs/mechanics` has every rule: `triggers.md`, section 9; `events.md`, sections 8.1 and 9.1;
@@ -1015,7 +1020,7 @@ G_OPENHOI_ENHANCED  -- true on OpenHOI3 in its enhanced mode
   `common/openhoi_enhanced.txt` says now, and a fix switched on the Engine Fixes page from the next call on. So ask it
   where the script decides, not once as the scripts load - a value kept from then is the file's.
 - A parameter both engines need may be **declared twice** for as long as both are served: once for BiceLib in Lua,
-  once for the enhanced mode in data. That duplication ends with version 16.
+  once for the enhanced mode in data. That is no longer needed: a new one is declared for the enhanced mode alone.
 - **Debug output goes through `Utils.LUA_DEBUGOUT`**, on both engines: it appends to `lua_output.txt` as it always
   has, and on OpenHOI3 it also hands the line to `OpenHOI3.Log(text)`, which the Logs page shows under Script (the
   Debug tab, above). That holds for every script - the AI's, a country's, a page's - and in a faithful game too.
@@ -1029,10 +1034,11 @@ whose result depends on that order was already fragile, and differs between the 
 Start OpenHOI3's launcher, tick the mod, Play. Its log, in the mod's folder under Documents, reports every key it did not
 recognise, which the original dropped without a word.
 
-**BiceValidator knows OpenHOI3's keys** (2026-11-30): `"openhoi": true` in its `validator.json`, on in this
-checkout, makes the modifier kinds `corps_unit_limit` and its like, `built_in`, `openhoi_unscaled` and
-`common/openhoi_enhanced.txt` known - a block key of OpenHOI3's only under `interface/openhoi/`, where rule 1 allows
-it. Switched off, each is reported as the original sees it, with a hint that it is OpenHOI3's
+**BiceValidator knows what this page describes**: OpenHOI3's effects, conditions and on_actions, its keys in decisions,
+modifiers, orders of battle and interface files, and its files under `common/`. It reports a wrong or missing key, a
+name nothing declares and a variable nothing sets. `"openhoi": true` in its `validator.json`, on in this checkout,
+switches that on; off, each is reported as the original sees it, with a hint that it is OpenHOI3's. **What it does not
+check** are the names under `with` and `without`: OpenHOI3's log reports a wrong one
 (`tools/BiceValidator/README.md`, *OpenHOI3*).
 
 ## Removal candidates
@@ -1044,9 +1050,9 @@ for the original; none has been taken out yet. Each is also marked where it stan
 | --- | --- | --- |
 | the resource conversion's events and covert operation | events 1553 to 1555 in `events/covert_ops_events.txt`; `set_resource_conversion` in `common/covert_ops.txt`; their texts in `localisation/BiceLib_conversion.csv` | the Resource Conversion page, `script/openhoi/windows/country_info/conversion.lua` |
 | the unit limits' Lua | `CheckOobUnitLimitTechnologyStatus` in `script/ai_variable.lua` and its calls; `G_BASE_COC_LIMIT` in `script/ai_globals.lua`; the three `set...UnitLimit` calls in `script/bicelib_lua.lua` | `OPENHOI_..._UNIT_LIMIT` in `common/defines.lua` and the `unit_limit_...` entries of `common/triggered_modifiers.txt` |
-| eight of BiceLib's switches | in `script/bicelib_lua.lua`: `historicalModelLogicFix`, `fixQueuedHistoricalModel`, `enablePlacingNonResearchedBuildings`, `activateOobLeaderRanks`, `activateHistoryLeaderRanks`, `disableWarExhaustionNeutralityReset`, `disableInterAiExpeditionaries`; `Events.rebuildCandidates` in `script/ai_omg_handlers.lua` | the fixes `historical_model_choice`, `queued_historical_model`, `place_unresearched_building`, `oob_leader_ranks`, `history_leader_ranks` and `saved_event_candidates`, and the defines `OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY` and `OPENHOI_AI_LENDS_UNITS` |
-| ten of BiceLib's display switches | in `script/bicelib_lua.lua`: `activateLeaderListShowMaxSkill`, `activateCtrlUnassignSelected`, `activateKillLeaderVariables`, `activateLoadOobDetails`, `activateTriggerScroll`, `activateManpowerBreakdown`, `activateCombatUnitStats`, `activateParadropLine`, `activateCombinedArmsLine` | `localisation/openhoi/texts.csv`, and the fixes `ctrl_unassign_selected` and `tooltip_scroll` |
+| eight of BiceLib's switches | in `script/bicelib_lua.lua`: `historicalModelLogicFix`, `fixQueuedHistoricalModel`, `enablePlacingNonResearchedBuildings`, `activateOobLeaderRanks`, `activateHistoryLeaderRanks`, `disableWarExhaustionNeutralityReset`, `disableInterAiExpeditionaries`; `Events.rebuildCandidates` in `script/ai_omg_handlers.lua` | the fixes `historical_model_choice`, `queued_historical_model`, `oob_leader_ranks`, `history_leader_ranks` and `saved_event_candidates`, and the choices `place_unresearched_building`, `no_exhaustion_to_neutrality` and `ai_lends_no_units` |
+| ten of BiceLib's display switches | in `script/bicelib_lua.lua`: `activateLeaderListShowMaxSkill`, `activateCtrlUnassignSelected`, `activateKillLeaderVariables`, `activateLoadOobDetails`, `activateTriggerScroll`, `activateManpowerBreakdown`, `activateCombatUnitStats`, `activateParadropLine`, `activateCombinedArmsLine` | `localisation/openhoi/texts.csv`, the choice `ctrl_unassign_selected` and the fix `tooltip_scroll` |
 | the two start-up warnings | "Failed to load BiceLib.dll." and "You should delete sprites.": events 1108 and 1109 in `events/omg_events.txt`, the decisions `bicelib_load_status` and `sprite_deletion_status` in `decisions/OMG_Decisions.txt`, `DetermineBiceLibLoadStatus` and `DetermineSpriteDeletionStatus` in `script/utility-extras.lua` with their two calls in `script/ai_omg_handlers.lua`, and the texts `EVTDESC1108` and `EVTDESC1109` | nothing: OpenHOI3 needs no DLL and loads no sprite models. Both functions return at once where `G_OPENHOI` is set, so neither event comes up there |
 
-On OpenHOI3 the events still come up and their options change nothing: the `zzDsafe_...` conversion variables they
-set are not read there. They cannot be hidden on one engine until a gate exists (rule 6 above).
+Until the first row is taken out, its events still come up on OpenHOI3 and their options change nothing: the
+`zzDsafe_...` conversion variables they set are not read there.

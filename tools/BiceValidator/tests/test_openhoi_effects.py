@@ -1,6 +1,9 @@
 """OpenHOI3's effects in events and decisions: the mod's docs/openhoi/README.md, *Effects of
 OpenHOI3's own*."""
 
+import importlib.util
+import os
+import re
 import unittest
 
 from bicevalidator import lexer, parser, rules, runner, schema
@@ -111,6 +114,21 @@ class EffectsTest(unittest.TestCase):
                          ("BV105", "`leader` expects a number or `all`, not `every`"))
         self.assertEqual(self.one("country_event = { id = 1 days = soon }")[0], "BV105")
 
+    def test_a_block_that_lacks_a_key(self):
+        for option, message in (
+                ("country_event = { days = 3 }", "`country_event` has no `id`, so it does nothing"),
+                ("country_event = { id = 1 hours = 3 }", "`hours` is not expected in `country_event`"),
+                ("set_variable = { which = x }", "`set_variable` has no `value`, so it does nothing"),
+                ("change_variable = { value = 1 }", "`change_variable` has no `which`, so it does nothing")):
+            self.assertEqual(self.one(option), ("BV111", message))
+
+    def test_whole_numbers(self):
+        for option in ("country_event = { id = 1 days = 3.5 }", "add_convoys = { escorts = 1.5 }",
+                       "change_leader_skill = { leader = 1 value = 0.5 }"):
+            rule, message = self.one(option)
+            self.assertEqual(rule, "BV105")
+            self.assertIn("a whole number, not", message)
+
     def test_script_inside_an_if_is_read(self):
         text = "if = { limit = { ai = yes made_up = 1 } dissent = 1 else = { made_up_too = 1 } }"
         self.assertEqual([d.message.split("`")[1] for d in self.find(self.on, text)],
@@ -138,8 +156,11 @@ class EffectReferencesTest(unittest.TestCase):
             1 = { damage_building = { building = all share = 1 } }
             1 = { damage_building = { building = no_such_building share = 1 } }
             change_law = no_such_law
+            add_leader_trait = { leader = 1 trait = brave }
+            remove_leader_trait = { leader = 1 trait = no_such_trait }
             """)) + event("set_variable = { which = lonely value = 1 }", 2)
         cls.mod.write("events/a.txt", cls.text)
+        cls.mod.write("common/traits.txt", "brave = { attack = 0.1 }\n")
         result = runner.run(cls.mod.root, [rules.REFERENCES], workers=1, openhoi=True)
         cls.found = {(d.rule, d.message) for d in result.diagnostics}
 
@@ -158,7 +179,8 @@ class EffectReferencesTest(unittest.TestCase):
         self.assertEqual(self.of("BV211"), {"`no_such_tech` is not a declared technology",
                                             "`no_such_brigade` is not a declared unit type",
                                             "`no_such_building` is not a declared building",
-                                            "`no_such_law` is not a declared law"})
+                                            "`no_such_law` is not a declared law",
+                                            "`no_such_trait` is not a declared trait"})
 
     def test_variables_used_as_figures(self):
         self.assertEqual(self.of("BV215"), {"Variable `never_set` is used but never set",
@@ -172,6 +194,11 @@ class EffectReferencesTest(unittest.TestCase):
         line, col = place(self.text, "value = counted", 9)
         target = nav.target("events/a.txt", parsed, line, col)
         self.assertEqual((target.what, target.name), ("variable", "counted"))
+        nav.session.checker.openhoi = True
+        line, col = place(self.text, "convert_brigade", 1)
+        target = nav.target("events/a.txt", parsed, line, col)
+        self.assertIn(schema.OPENHOI_EFFECT_KEYS["convert_brigade"], nav.hover(target))
+        self.assertEqual(nav.definitions(target), [])
         line, col = place(self.text, "no_such_building", 1)
         self.assertIsNone(nav.target("events/a.txt", parsed, line, col))
 
@@ -218,6 +245,7 @@ class DecisionAndConditionTest(unittest.TestCase):
             self.assertEqual(self.asks(self.on, "check_variable = { %s }" % good), [])
         self.assertEqual(self.asks(self.on, "check_variable = { which = a max = 1.2.3 }")[0][0], "BV105")
         self.assertEqual(self.asks(self.on, "check_variable = { which = a }")[0][0], "BV111")
+        self.assertEqual(self.asks(self.on, "check_variable = { min = 1 }")[0][0], "BV111")
         self.assertEqual(self.asks(self.off, "check_variable = { which = a min = 1 }"),
                          [("BV111", "`min` is not expected in `check_variable`")])
         self.assertEqual(self.asks(self.off, "check_variable = { which = a value = other }"),
@@ -232,7 +260,8 @@ class DecisionAndConditionTest(unittest.TestCase):
         nav.session.checker.openhoi = True
         for body, wanted in (("\nTHERE\n", "target"), ("target = {\nTHERE\n}", "limit"),
                              ("target = {\nlimit = {\nTHERE\n}\n}", "check_variable"),
-                             ("allow = {\nTHERE\n}", "lost_unit")):
+                             ("allow = {\nTHERE\n}", "lost_unit"),
+                             ("allow = {\nTHERE\n}", "openhoi_days_sieged")):
             text = decision(body)
             line, col = place(text, "THERE", 0)
             found = nav.completions("decisions/a.txt", nav.session.parse(text), line, col)
@@ -277,6 +306,102 @@ class ScalingTest(unittest.TestCase):
         found = self.run_on("x = {\nscale_by = counted\nglobal_ic = { 1 = 0.1 1 = 0.2 lots = 1 }\n}\n")
         self.assertEqual(sorted(r for r, _ in found), ["BV303", "BV305"])
         self.assertIn("BV304", [r for r, _ in self.run_on("x = {\nglobal_ic = { 1 = 0.1 }\n}\n")])
+
+
+    def test_a_scale_with_nothing_to_scale(self):
+        self.assertEqual(self.run_on("x = {\nscale_by = counted\nglobal_ic = 0.1\n}\n"),
+                         [("BV308", "`scale_by` in `x` has no value that goes with it")])
+
+    def test_a_scale_by_a_variable_nothing_sets(self):
+        mod = TinyMod()
+        self.addCleanup(mod.close)
+        mod.write("common/triggered_modifiers.txt", "x = {\nscale_by = typo\nglobal_ic = { 1 = 0.1 }\n}\n")
+        result = runner.run(mod.root, [rules.REFERENCES], workers=1, openhoi=True)
+        self.assertIn(("BV215", "Variable `typo` is used but never set"),
+                      [(d.rule, d.message) for d in result.diagnostics])
+
+
+class RepairAndPriceTest(unittest.TestCase):
+    ORDER = """
+        military_construction = {
+            country = GER
+            cost = 1
+            duration = 10
+            fixed_build_cost = %s
+            fixed_build_time = %s
+            infantry_brigade = { name = "A" }
+        }
+        """
+
+    def run_on(self, rel, text, openhoi=True):
+        mod = TinyMod()
+        self.addCleanup(mod.close)
+        mod.write(rel, dedent(text))
+        return [d.message for d in runner.run(mod.root, workers=1, openhoi=openhoi).diagnostics
+                if d.file == rel]
+
+    def test_repair_modifiers(self):
+        text = "real_modifier = { repair_rate = 0.2 local_repair_speed_modifier = 0.1 }\n"
+        self.assertEqual(self.run_on("common/event_modifiers.txt", text), [])
+        self.assertEqual(len(self.run_on("common/event_modifiers.txt", text, openhoi=False)), 2)
+
+    def test_a_fixed_price(self):
+        rel = "history/units/GER_1936.txt"
+        self.assertEqual(self.run_on(rel, self.ORDER % (0, 20)), [])
+        self.assertEqual(self.run_on(rel, self.ORDER % (-1, 0)),
+                         ["`fixed_build_cost` cannot be less than 0",
+                          "`fixed_build_time` has to be more than 0"])
+        self.assertEqual(len(self.run_on(rel, self.ORDER % (1, 20), openhoi=False)), 2)
+
+
+class FrontsTest(unittest.TestCase):
+    run_on = RepairAndPriceTest.run_on
+    QUIET = "common/openhoi_quiet_fronts.txt"
+    PREPARED = "common/openhoi_prepared_fronts.txt"
+
+    def test_written_right(self):
+        self.assertEqual(self.run_on(self.QUIET, """
+            line = {
+                no_attack_into = test_region
+                no_attack_into = 2
+                trigger = { tag = GER }
+                unless_defenders_below = 10
+                max_divisions = 2
+            }
+            """), [])
+        self.assertEqual(self.run_on(self.PREPARED, """
+            plan = {
+                facing = test_region
+                facing = ENG
+                from_allies = yes
+                count_allies = yes
+                trigger = { tag = GER }
+                min_divisions = 10
+                max_divisions = 20
+            }
+            """), [])
+
+    def test_written_wrong(self):
+        self.assertEqual(self.run_on(self.QUIET, "line = {\nno_attack_into = nowhere\nmin = 1\n}\n"),
+                         ["`nowhere` is not a region of map/region.txt or a province id",
+                          "`min` is not a key of `line`"])
+        self.assertEqual(self.run_on(self.PREPARED, "a = {\nfacing = ENG\ncount_allies = yes\n}\n"
+                                     "b = {\nfacing = 1\nmin_divisions = 5\nmax_divisions = 2\n}\n"),
+                         ["`a` has neither `min_divisions` nor `max_divisions`, so it is left out",
+                          "`count_allies` does nothing without `from_allies = yes`",
+                          "`b` has a `max_divisions` under its `min_divisions`, so it is left out"])
+
+
+class ColouringTest(unittest.TestCase):
+    def test_the_editor_colours_every_keyword_of_openhoi3s(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vscode", "build.py")
+        spec = importlib.util.spec_from_file_location("vscode_build", path)
+        build = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(build)
+        named = [re.compile(p["match"]) for p in build.grammar(DOCS)["patterns"]
+                 if "captures" in p and p["captures"]["1"]["name"] != "variable.other.property.blackice-script"]
+        for word in [*schema.OPENHOI_EFFECT_KEYS, *schema.OPENHOI_TRIGGER_KEYS, "else"]:
+            self.assertTrue(any(p.search(word + " = 1") for p in named), word)
 
 
 class GuardTest(unittest.TestCase):
