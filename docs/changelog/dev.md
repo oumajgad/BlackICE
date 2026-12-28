@@ -41,9 +41,15 @@ line is added to it, is in [README.md](README.md).
 ### Fixed
 
 - OpenHOI3: the AI no longer storms the Maginot Line and the Westwall at hopeless odds
-- The German recon battalion "Aufklärungs-Abteilung 11" sent to Finland for Barbarossa no longer shows a garbled name
-- The "Port Strike Ready to Launch!" event no longer comes back every day until the strike is launched
 - Spelling corrected in a number of event, decision, trait and tech texts, among them "Expeditionary Force", "Gotterdammerung", "Messerschmitt", "Military Virtue", "Air Liaison" and the spy messages' "acquired"
 - OpenHOI3: convoy raiders can be moved between fleets, and the AI no longer makes empty fleets for them
+- The Soviet Union's winter modifier "Attrition Fight" works now
+- The "Very Easy" and "Easy" Soviet AI settings now count as easy everywhere, not as average
+- Many units left out of technologies now get their bonuses, among them the Luftwaffe, NKVD, Gurkha and SS-Polizei brigades and the battleship California
+- Choosing a new focus for your spies now ends the domestic one as well
+- Japan's "Chinese Rebels" event no longer waits until Japan holds Zhenjiang
+- Ministers corrected for Belgium, Luxembourg, Iceland and Uruguay
+- Units without a counter have one now, and unique units show their own
+- Missing spaces added in a number of interface texts, the supply map's tooltip among them
 - Resource Conversion page: a daily amount above the maximum is now set to the maximum
 - OpenHOI3: the alert that countries can be invited to your faction no longer names puppets, which cannot be invited
