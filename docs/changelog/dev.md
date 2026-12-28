@@ -50,6 +50,7 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, the seas are as overcast as they really were without raining as often, above all the North Pacific and the southern oceans.
 - On OpenHOI3, northern Russia turns muddy in September, ahead of the rest, as it really did.
 - On OpenHOI3, Britain's and France's temperatures differ much less from year to year, as they really did; their rain still varies.
+- On OpenHOI3, about one winter in five is a winter of the century, far colder than usual over half a continent, and about one summer in five a scorching one.
 ### Added
 
 #### Units and combat balance
