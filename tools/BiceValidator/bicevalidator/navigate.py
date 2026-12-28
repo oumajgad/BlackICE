@@ -17,7 +17,7 @@ from . import lexer, parser, schema as S
 from .checks import script as C
 from .checks.data import RANK_WANTED, UNIT_ARMS
 from .checks.references import FLAG_KEY, NAMED_VALUES, OPENHOI_NAMES, VARIABLE_KEYS, \
-    named_variable, openhoi_name
+    named_variable, openhoi_name, own_variable
 from .declarations import Kinds
 from .index import MODIFIER_USES, ON_ACTIONS, Source
 from .guards import guards_of, path_flags, path_guards, resolve, unit_places
@@ -380,7 +380,7 @@ class Navigator:
         if low == "which" and parent is not None and parent.lkey in VARIABLE_KEYS:
             return Target(VARIABLE, value, token, node)
         if named_variable(node):
-            return Target(VARIABLE, value, token, node)
+            return Target(VARIABLE, own_variable(value), token, node)
         named = openhoi_name(node)
         if named is not None:
             return Target(DECLARED, value, token, node, named[0]) \

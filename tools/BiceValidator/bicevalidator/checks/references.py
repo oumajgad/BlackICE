@@ -82,6 +82,12 @@ VARIABLE_KEYS = {"set_variable": "set", "change_variable": "change", "check_vari
                  "count_buildings": "set", "multiply_variable": "alter", "cap_variable": "alter"}
 
 
+def own_variable(name):
+    """The variable a figure names: `FROM.name` and `THIS.name` are another country's
+    variable of that name."""
+    return re.sub(r"^(from|this)\.", "", name, flags=re.IGNORECASE)
+
+
 def named_variable(node):
     """Whether \\p node's value is a variable's name standing for a figure (OpenHOI3)."""
     return node.value is not None and node.parent is not None \
@@ -333,7 +339,7 @@ def _node(c, rel, node, tag_keys, province_keys, root):
     vlow = value.lower()
 
     if named_variable(node):
-        c.variable_read.setdefault(vlow, (rel, node))
+        c.variable_read.setdefault(own_variable(vlow), (rel, node))
         return
 
     named = openhoi_name(node)

@@ -212,7 +212,8 @@ class DecisionAndConditionTest(unittest.TestCase):
 
     def test_check_variable(self):
         for good in ("which = a value = 1", "which = a min = 1 max = 5.5", "which = a max = other",
-                     "which = a value = other"):
+                     "which = a value = other", "which = a value = FROM.other",
+                     "which = a min = this.other"):
             self.assertEqual(self.asks(self.on, "check_variable = { %s }" % good), [])
         self.assertEqual(self.asks(self.on, "check_variable = { which = a max = 1.2.3 }")[0][0], "BV105")
         self.assertEqual(self.asks(self.on, "check_variable = { which = a }")[0][0], "BV111")

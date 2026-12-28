@@ -252,7 +252,9 @@ For events and decisions, beside the [91 of the original](../script/effects.md).
 is for OpenHOI3 alone**: the original does not know them, and reads the rest of the file wrongly after a block it does not
 know there. BiceValidator knows them all.
 
-**A figure marked `v` may be the name of a variable** of the country in scope, read as the effect runs.
+**A figure marked `v` may be the name of a variable** of the country in scope, read as the effect runs. `FROM.name` is that
+variable of FROM's country and `THIS.name` of the country the script started in:
+`set_variable = { which = pending_trade_wants_to_buy_from value = FROM.country_number }`. Conditions take them too.
 
 ### The flow of a script
 

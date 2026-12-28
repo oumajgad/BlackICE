@@ -1220,12 +1220,25 @@ function CalculateMinisters()
 	end
 end
 
+-- Each country's index in G_CountryListAll as its variable country_number, which the decisions that buy a resource
+-- give to pending_trade_wants_to_buy_from. Set once for a game, and again only where the list has changed.
+function SetCountryNumbers()
+	for number, tag in ipairs(G_CountryListAll) do
+		local countryTag = GetCountryIterCacheDict()[tag]
+		if countryTag ~= nil and countryTag:GetCountry():GetVariables():GetVariable(CString("country_number")):Get() ~= number then
+			CCurrentGameState.Post(CSetVariableCommand(countryTag, CString("country_number"), CFixedPoint(number)))
+		end
+	end
+end
+
 GlobalTradesData = {}
 InitTradingDataDone = false
 function InitTradingData()
 	if InitTradingDataDone then
 		return
 	end
+
+	SetCountryNumbers()
 
 	for k, v in pairs(GetCountryIterCacheDict()) do
 		local countryTag = v

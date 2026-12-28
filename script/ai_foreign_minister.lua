@@ -63,8 +63,12 @@ function ForeignMinister_EvaluateDecision(minister, voDecisions, voScope)
 			-- Utils.LUA_DEBUGOUT(tostring(minister:GetCountryTag():GetTag()) .. " - " .. tostring(voDecisions:GetKey()) .. " - BOUGHT")
 			liScore = 100
 			-- Get the seller's TAG from the decision (the word after "_from_"; the resource name may
-			-- itself contain an underscore, as mass_livestock does), and check for embargo
+			-- itself contain an underscore, as mass_livestock does), or for a decision offered against
+			-- each seller from the scope, and check for embargo
 			local sellerTag = string.match(tostring(voDecisions:GetKey()), "_from_(%a+)$")
+			if sellerTag == nil and voScope.GetTarget then
+				sellerTag = tostring(voScope:GetTarget())
+			end
 			if sellerTag then
 				local seller = CCountryDataBase.GetTag(sellerTag):GetCountry():GetCountryTag()
 				local buyer = minister:GetCountryTag()
