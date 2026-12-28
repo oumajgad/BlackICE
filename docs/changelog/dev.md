@@ -27,6 +27,8 @@ line is added to it, is in [README.md](README.md).
 - The Strategic Effects window has one entry each for IC days investment, the finance ministry and US mobilisation, in place of one for every level. Their values are the same as before.
 - OpenHOI3: the list of strategic resource trades no longer offers to buy from your own country, and the Philippines can sell chromite once independent
 - OpenHOI3: any country that holds a uranium province can sell its uranium, not only 27 of them
+- OpenHOI3: the production bonuses from shipyards and factories follow the number a country holds at once, up and down
+- Two German events no longer give levels of the small arms factory and submarine shipyard bonuses
 
 #### Units and combat balance
 
