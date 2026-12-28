@@ -49,6 +49,7 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, how hard it rains differs by place and month, so Russia, Europe, the monsoon lands, southern China, the Amazon and West Africa are muddy for closer to as long as they really were.
 - On OpenHOI3, the seas are as overcast as they really were without raining as often, above all the North Pacific and the southern oceans.
 - On OpenHOI3, northern Russia turns muddy in September, ahead of the rest, as it really did.
+- On OpenHOI3, Britain's and France's temperatures differ much less from year to year, as they really did; their rain still varies.
 ### Added
 
 #### Units and combat balance
