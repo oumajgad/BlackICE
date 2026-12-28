@@ -94,11 +94,41 @@ class DataChecker:
                                  "takes effect" % (child.key, where))
                 else:
                     seen[low] = child
+            if block.points and child.is_block and spec.value == "number":
+                self._points(child, node)
+                continue
             self._value(child, spec)
         for name, spec in block.keys.items():
             if spec.required and name not in seen:
                 self._report("BV304", node, "%s has no `%s`" % (_cap(where), spec.name),
                              hint=spec.desc)
+
+    def _points(self, node, entry):
+        """OpenHOI3's `kind = { figure = value ... }` in \\p entry, a triggered modifier whose
+        values go with a variable: its docs/mechanics/modifiers.md, section 5.1."""
+        if not self.registry.openhoi:
+            self._report("BV303", node, "`%s` expects a number, not a block" % node.key,
+                         hint="OpenHOI3's enhanced mode reads a block of points here, for a value "
+                              "that goes with a variable; the original does not. Where the mod is "
+                              "played on OpenHOI3 alone, set `\"openhoi\": true` in validator.json "
+                              "and it is known.")
+            return
+        seen = {}
+        for point in node.children or ():
+            if point.key is None or point.value is None or not _NUMBER.match(point.key) \
+                    or not _NUMBER.match(point.value):
+                self._report("BV303", point, "`%s` in `%s` expects points, as `10 = 0.2` is"
+                             % (point.key or "{", node.key))
+            elif float(point.key) in seen:
+                self._report("BV305", point, "`%s` gives the value at %s twice; the first one "
+                             "stands" % (node.key, point.key))
+            else:
+                seen[float(point.key)] = point
+        if not node.children:
+            self._report("BV303", node, "`%s` has no points, so it gives nothing" % node.key)
+        if entry.child("scale_by") is None:
+            self._report("BV304", node, "`%s` goes with a variable, and `%s` has no `scale_by` "
+                         "naming it" % (node.key, entry.key))
 
     def _unknown(self, child, block, where, engine=None):
         """Report \\p child, a key \\p block does not take; \\p engine, where it is a key

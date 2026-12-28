@@ -244,6 +244,10 @@ brigade's `combat_width` (`ita_first_alpine` and the like) - probably leftovers,
 
 ## Effects of OpenHOI3's own
 
+[Conditions](#conditions), [decisions against a country](#a-decision-against-a-country),
+[modifiers that go with a variable](#modifiers-that-go-with-a-variable) and [on_actions](#more-on_actions) of its own are
+further down.
+
 For events and decisions, beside the [91 of the original](../script/effects.md). **An event or decision file that uses one
 is for OpenHOI3 alone**: the original does not know them, and reads the rest of the file wrongly after a block it does not
 know there. BiceValidator knows them all.
@@ -321,6 +325,84 @@ upgrade_brigade = { name = "2. Kavallerie-Regiment" type = armor_brigade progres
 The lines these write in an option's tooltip are `OPENHOI_EFFECT_...` in `localisation/openhoi/texts.csv`; one that would
 change nothing writes none. The arithmetic of variables is never shown. OpenHOI3's `docs/mechanics/effects.md`, section 10,
 has every rule.
+
+### Conditions
+
+| Condition | What it asks |
+| --- | --- |
+| `check_variable = { which = X value = v }` | the original's, at least that much; the value may be another variable here |
+| `check_variable = { which = X min = v max = v }` | from `min` to `max`, **both included**; either may be left out. In place of a check for the one and a `NOT` around a check for the other |
+| `lost_unit = "Bismarck"` | in an event of `on_unit_lost` alone: whether the brigade, ship or wing lost has this name, upper and lower case and all |
+
+### A decision against a country
+
+One decision in place of a copy for each country. It is listed once for every country it may be taken against:
+
+```
+buy_metal = {
+	potential = { NOT = { has_country_flag = no_trade } }
+	target = { limit = { metal = 2000 NOT = { war_with = THIS } } }
+	allow = { money = 50 }
+	effect = {
+		metal = 500
+		money = -50
+		FROM = { metal = -500 money = 50 }
+	}
+}
+```
+
+    buy_metal_title;Buy metal from $FROMCOUNTRY$;;;;;;;;;;;;;x
+
+- **`potential`** is asked once, of the country that takes the decision, before any target is looked for. There is no `FROM` in it.
+- **`target`'s `limit`** is asked of every other country that owns a province, in that country's scope. `THIS` in it is the
+  country that takes the decision.
+- **In `allow`, in the effects and in the texts the target is `FROM`**: `$FROMCOUNTRY$` in `_title` and `_desc`.
+- **The AI** is asked about each target separately: in `ForeignMinister_EvaluateDecision(minister, decision, scope)`,
+  `scope:GetTarget()` is the target's tag. A country's AI script that scores by the decision's name gives every target the same.
+- Taking the decision out of the alert does so for all its targets.
+- A country's history and `common/openhoi_headless.txt` cannot take such a decision.
+- **Keep most countries out with a cheap `potential`**: the `limit` is asked of about a hundred countries, for each country,
+  every day.
+
+### Modifiers that go with a variable
+
+In `common/triggered_modifiers.txt`, one modifier in place of a ladder of them:
+
+```
+research_labs = {
+	potential = { check_variable = { which = research_lab_count value = 1 } }
+	trigger = { always = yes }
+	scale_by = research_lab_count
+	research_efficiency = { 1 = 0.02 10 = 0.20 50 = 0.65 }
+	icon = 3
+}
+```
+
+- Each pair is a figure of the variable and the value there. **Between two the value lies on the straight line**: 0.10 at
+  5 labs here. Above the last figure it stays at the last value.
+- **At 0 it is worth nothing**, unless a pair gives 0 a value.
+- A modifier with one number, `ic = 0.05`, may stand beside and does not change with the variable.
+- `scale_by` goes in this file alone, and not in event modifiers.
+- The Strategic Effects window shows what the country has at the moment.
+
+### More on_actions
+
+In `common/on_actions.txt`, written as the others are. **Each fires every event of its list whose trigger holds**, where the
+original's fire only the first:
+
+| on_action | When | Scope |
+| --- | --- | --- |
+| `on_unit_lost` | a brigade, a ship or an air wing is destroyed - not disbanded, merged or removed by an event | its owner, in the province where it was |
+| `on_province_captured` | a province is taken by force | who took it, in the province; `FROM` is who held it |
+| `on_monthly` | at the start of each month, for every country that owns a province | the country |
+
+- Give an `on_province_captured` event a trigger that narrows it down, `province_id = 1409` say: **without one it fires
+  thousands of times in a war**.
+- The events are `is_triggered_only = yes`, as those of every on_action.
+
+A condition's line in a tooltip is `OPENHOI_CONDITION_...` in `localisation/openhoi/texts.csv`, with `_NOT` after it inside
+a `NOT`. OpenHOI3's `docs/mechanics` has every rule: `triggers.md`, section 9; `events.md`, sections 8.1 and 9.1;
+`modifiers.md`, section 5.1.
 
 ### A fixed price in an order of battle
 

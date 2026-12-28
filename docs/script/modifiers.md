@@ -18,6 +18,8 @@ ministers, ideologies, governments, occupation policies, strategic resources. An
 is dropped without a word. The BICE Validator checks every such block against the list
 (`tools/BiceValidator/bicevalidator/schemas/modifier_names.json`).
 
+On OpenHOI3 a triggered modifier's values may [go with a variable](../openhoi/README.md#modifiers-that-go-with-a-variable).
+
 This page is a guide to what the mod uses, grouped as the old notes grouped it, and not the
 whole list. Two of its sections are not modifier keys at all - **Technology** and
 **Unit leaders** list a technology's and a trait's own keys - and say so below.

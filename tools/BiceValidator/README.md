@@ -398,7 +398,8 @@ Check for OpenHOI3 too* in the window - makes them known; BlackICE's checkout ha
   it stands in (`docs/openhoi/README.md`, *What a file read by both engines may hold*).
   Anywhere else it is still reported, with a hint naming where it belongs. A key of
   OpenHOI3's in a decision is one word for the same reason: as a block it is reported
-  (BV105) with the switch on too.
+  (BV105) with the switch on too - but for `target`, which is a block and makes the file one
+  for OpenHOI3 alone, as its effects do.
 
 What is OpenHOI3's is marked `"engine": "openhoi"` in the schemas: the three modifier kinds
 `corps_unit_limit`, `army_unit_limit` and `army_group_unit_limit` (`modifier_names.json`),
@@ -411,6 +412,12 @@ option's name or place. The decisions' and events' names are not checked either;
 reports one it cannot find. The
 defines OpenHOI3 adds need nothing: the validator does not check `common/defines.lua`'s
 entries.
+
+**What its events and decisions have beyond the original's** is in `schema.py` as well: the
+effects (`OPENHOI_EFFECT_...`), a decision's `target` (`OPENHOI_DECISION_BLOCKS`), `min`, `max`
+and a variable's name in `check_variable`, and the condition `lost_unit`. The three on_actions
+and `scale_by` are in their schemas, and `"points": true` on a block lets its numbers be
+written as points, `{ 1 = 0.02 10 = 0.2 }`.
 
 Two things of the decision list's groups are known too (0.3.18). **`openhoi_category` in a
 decision**, the group it is listed under: decisions are checked by the script check and not

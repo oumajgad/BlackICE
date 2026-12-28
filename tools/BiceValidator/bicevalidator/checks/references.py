@@ -90,6 +90,7 @@ def named_variable(node):
 
 
 VARIABLE_TEXT = re.compile(r"(set|change|check)_variable\s*=\s*\{([^{}]*)\}", re.IGNORECASE)
+SCALE_BY = re.compile(r"\bscale_by\s*=\s*\"?([\w.\-]+)", re.IGNORECASE)
 VARIABLE_WHICH = re.compile(r"\bwhich\s*=\s*\"?([\w.\-]+)", re.IGNORECASE)
 
 
@@ -143,11 +144,13 @@ def _variables_elsewhere(root):
                             ("history", "countries/*.txt"), ("units", "*.txt")):
         for path in glob.glob(os.path.join(root, folder, pattern), recursive=True):
             text = _read_text(path)
-            if "_variable" not in text:
+            if "_variable" not in text and "scale_by" not in text:
                 continue
             for verb, body in VARIABLE_TEXT.findall(_strip_comments(text)):
                 for name in VARIABLE_WHICH.findall(body):
                     (tested if verb.lower() == "check" else set_).add(name.lower())
+            # OpenHOI3's: the variable a triggered modifier's values go with.
+            tested.update(name.lower() for name in SCALE_BY.findall(_strip_comments(text)))
     return set_, tested
 
 
@@ -594,7 +597,9 @@ def _variables(c, root, lua, pieces):
         hint = ("`check_variable` on a variable nothing has set finds nothing, makes it at 0 "
                 "and compares 0 with `value`")
         number = _number(value.value) if value is not None else 0.0
-        if number is not None:
+        if any(block.child(name) is not None for name in S.OPENHOI_CHECK_KEYS):
+            hint = "It is 0 where nothing has set it."
+        elif number is not None:
             hint += ", so this test is always %s." % ("true" if number <= 0 else "false")
         else:
             hint += "."

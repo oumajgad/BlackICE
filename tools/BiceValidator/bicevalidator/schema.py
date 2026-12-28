@@ -211,6 +211,12 @@ DECISION_KEYS = {"potential": BLOCK, "allow": BLOCK, "effect": BLOCK, "ai_will_d
 OPENHOI_DECISION_KEYS = {
     "openhoi_category": "the group of the decision list it is shown under",
 }
+# And what it reads there as a block, which the original does not step over
+# (its docs/mechanics/events.md, section 9.1): each with what it is for and the keys in it.
+OPENHOI_DECISION_BLOCKS = {
+    "target": ("offers the decision against each other country its `limit` holds for",
+               {"limit": BLOCK}),
+}
 # OpenHOI3's conditions of a battle, for a gainable trait's or a tactic's trigger: each one line,
 # which the original logs as a key it does not know and steps over.
 OPENHOI_TRIGGER_KEYS = {
@@ -218,6 +224,8 @@ OPENHOI_TRIGGER_KEYS = {
                            "brigade of that type or unit_group",
     "openhoi_has_carrier": "a fleet of the side has a carrier",
     "openhoi_has_capital": "a fleet of the side has a capital ship that is not a carrier",
+    # Not of a battle, but of an on_unit_lost's event (docs/mechanics/events.md, section 8.1).
+    "lost_unit": "the brigade, ship or wing of that name is the one an on_unit_lost is fired for",
 }
 
 # OpenHOI3's effects, for an event or a decision (that engine's docs/mechanics/effects.md,
@@ -280,7 +288,11 @@ OPENHOI_EFFECT_BLOCKS = {
 VARIABLE_VALUES = {
     "set_variable": ("value",), "change_variable": ("value",), "multiply_variable": ("value",),
     "cap_variable": ("min", "max"), "set_technology": ("level",),
+    "check_variable": ("value", "min", "max"),
 }
+# What `check_variable` takes there beside the original's two keys (docs/mechanics/triggers.md,
+# section 9).
+OPENHOI_CHECK_KEYS = ("min", "max")
 OPTION_KEYS = {"name": ANY, "ai_chance": BLOCK}
 MTTH_KEYS = {"days": NUMBER, "months": NUMBER, "years": NUMBER, "modifier": BLOCK}
 CHANCE_KEYS = {"factor": NUMBER, "modifier": BLOCK}

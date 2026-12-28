@@ -48,7 +48,8 @@ SINGLE_KEYS = {
     EVENT: {"id", "title", "desc", "picture", "is_triggered_only", "fire_only_once", "major",
             "trigger", "mean_time_to_happen"},
     OPTION: {"name", "ai_chance"},
-    DECISION: {"potential", "allow", "effect", "ai_will_do"} | set(S.OPENHOI_DECISION_KEYS),
+    DECISION: {"potential", "allow", "effect", "ai_will_do"} | set(S.OPENHOI_DECISION_KEYS)
+              | set(S.OPENHOI_DECISION_BLOCKS),
 }
 
 _NUMBER = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)$")
@@ -238,6 +239,8 @@ class ScriptChecker:
                 self._check_value(child, S.DECISION_KEYS[low])
             elif low in S.OPENHOI_DECISION_KEYS:
                 self._openhoi_key(child, S.OPENHOI_DECISION_KEYS[low])
+            elif low in S.OPENHOI_DECISION_BLOCKS:
+                self._openhoi_decision_block(child, S.OPENHOI_DECISION_BLOCKS[low][0])
             else:
                 self._misplaced(child, "a decision", DECISION)
 
@@ -259,8 +262,34 @@ class ScriptChecker:
                          hint="OpenHOI3 reports it and takes nothing from it, and the "
                               "original does not step over a block it does not know here.")
 
+    def _openhoi_decision_block(self, child, what):
+        """A block of OpenHOI3's in a decision, whose conditions stand in its `limit`."""
+        if not self.openhoi:
+            self._report("BV104", child, "`%s` directly in a decision" % child.key,
+                         hint="`%s` is OpenHOI3's: its enhanced mode reads it - it %s. The original "
+                              "does not, and does not step over a block it does not know here. "
+                              "Where the mod is played on OpenHOI3 alone, set `\"openhoi\": true` in "
+                              "validator.json and it is known." % (child.key, what))
+            return
+        if not self._expect_block(child):
+            return
+        self._bare(child)
+        for inner in child.children:
+            if inner.op is None and inner.lkey is not None:
+                continue
+            if inner.lkey != "limit":
+                self._report("BV111", inner, "`%s` is not expected in `%s`"
+                             % (inner.key or "{", child.key),
+                             hint="Its conditions go in its `limit`: `%s = { limit = { ... } }`."
+                                  % child.key)
+            elif self._expect_block(inner):
+                self._block(inner, TRIGGER)
+        if child.child("limit") is None:
+            self._report("BV111", child, "`%s` has no `limit`, so the decision is offered against "
+                         "every other country" % child.key)
+
     def _openhoi_condition(self, node, what):
-        """A condition of OpenHOI3's in a battle's trigger: known where the mod is played there
+        """A condition of OpenHOI3's: known where the mod is played there
         too, and otherwise the original's finding, said to be that engine's."""
         if not self.openhoi:
             self._report("BV101", node, "`%s` is not a condition keyword of the original" % node.key,
@@ -347,6 +376,22 @@ class ScriptChecker:
                                   "original does not. Where the mod is played on OpenHOI3 alone, "
                                   "set `\"openhoi\": true` in validator.json and it is known.",
                              at_value=True)
+        elif low == "check_variable":
+            for name in S.VARIABLE_VALUES[low]:
+                value = node.child(name)
+                if value is None:
+                    continue
+                if self.openhoi:
+                    self._check_value(value, S.NUMBER_OR_VARIABLE)
+                elif name == "value" and value.value is not None and not _NUMBER.match(value.value):
+                    self._report("BV105", value, "`value` expects a number, not `%s`" % value.value,
+                                 hint="OpenHOI3's enhanced mode reads the name of a variable here; "
+                                      "the original does not. Where the mod is played on OpenHOI3 "
+                                      "alone, set `\"openhoi\": true` in validator.json and it is "
+                                      "known.", at_value=True)
+            if self.openhoi and all(node.child(n) is None for n in S.VARIABLE_VALUES[low]):
+                self._report("BV111", node, "`check_variable` has no `value`, `min` or `max`, so it "
+                             "only asks whether the variable is 0 or more")
         elif low in S.EVENT_TYPES:
             days = node.child("days")
             if days is None:
@@ -546,7 +591,7 @@ class ScriptChecker:
                          hint="Write `not = { has_strategic_resource = yes }` instead "
                               "(docs/script/triggers.md).")
         if node.is_block:
-            if kind == EFFECT:
+            if kind == EFFECT or low == "check_variable":
                 self._enhanced_block(node)
             if kind == TRIGGER and (low in TRIGGER_GROUPS or low in self.trigger_scope_keys):
                 self._block(node, TRIGGER)
@@ -560,8 +605,15 @@ class ScriptChecker:
                 fields = S.BLOCK_FIELDS[low]
                 for child in node.children:
                     if child.key is not None and child.lkey not in fields:
+                        ours = low == "check_variable" and child.lkey in S.OPENHOI_CHECK_KEYS
+                        if ours and self.openhoi:
+                            continue
                         self._report("BV111", child, "`%s` is not expected in `%s`"
-                                     % (child.key, node.key))
+                                     % (child.key, node.key),
+                                     hint="OpenHOI3's enhanced mode reads it; the original drops it. "
+                                          "Where the mod is played on OpenHOI3 alone, set "
+                                          "`\"openhoi\": true` in validator.json and it is known."
+                                          if ours else "")
             elif entry is not None and entry.value in (S.BOOL, S.NUMBER, S.PROVINCE, "date"):
                 self._report("BV105", node, "`%s` expects %s, not a block"
                              % (node.key, _a(entry.value)))

@@ -181,7 +181,7 @@ def block_chain(parsed, line, col):
 # What a block is read as, from the block around it and its key. This follows
 # ScriptChecker's walk (checks/script.py); "events" and "decisions" are the files'
 # top levels and "category" a decision category.
-# OWN_FIELDS is a block of an effect of OpenHOI3's that holds keys and no script.
+# OWN_FIELDS is a block of OpenHOI3's, of an effect or a decision's target, that holds keys and no script.
 OWN_FIELDS = "own_fields"
 
 
@@ -200,7 +200,8 @@ def child_kind(kind, node):
                 "mean_time_to_happen": C.MTTH}.get(low)
     if kind == C.DECISION:
         return {"potential": C.TRIGGER, "allow": C.TRIGGER, "effect": C.EFFECT,
-                "ai_will_do": C.CHANCE}.get(low)
+                "ai_will_do": C.CHANCE, **{name: OWN_FIELDS for name in S.OPENHOI_DECISION_BLOCKS}
+                }.get(low)
     if kind in (C.MTTH, C.CHANCE):
         return C.MODIFIER if low == "modifier" else None
     if kind == C.RANDOM_LIST:
@@ -1664,14 +1665,17 @@ class Navigator:
                   C.CHANCE: S.CHANCE_KEYS}.get(kind)
         if kind == C.DECISION and self.session.checker.openhoi:
             # OpenHOI3's own keys of a decision, where the mod is played there too.
-            fields = {**fields, **{name: S.ANY for name in S.OPENHOI_DECISION_KEYS}}
+            fields = {**fields, **{name: S.ANY for name in S.OPENHOI_DECISION_KEYS},
+                      **{name: S.BLOCK for name in S.OPENHOI_DECISION_BLOCKS}}
         if fields is not None:
             return [Completion(name, "keyword", "", insert=_shaped(name, shape))
                     for name, shape in sorted(fields.items())]
         if kind == OWN_FIELDS:
+            own = S.OPENHOI_DECISION_BLOCKS[block.lkey][1] if block.lkey in S.OPENHOI_DECISION_BLOCKS \
+                else S.OPENHOI_EFFECT_BLOCKS[block.lkey][0]
             return [Completion(name, "keyword", "",
                                insert=_shaped(name, S.ANY if isinstance(shape, tuple) else shape))
-                    for name, shape in sorted(S.OPENHOI_EFFECT_BLOCKS[block.lkey][0].items())]
+                    for name, shape in sorted(own.items())]
         if kind == C.FIELDS or kind == C.RANDOM_LIST:
             return []
         checker = self.session.checker
@@ -1703,6 +1707,9 @@ class Navigator:
                                       _shaped(name, S.OPENHOI_EFFECT_VALUES.get(name, S.BLOCK))))
             if block is not None and block.lkey == "if":
                 extra["else"] = S.BLOCK
+        if checker.openhoi and names is checker.trigger_keys:
+            out.append(Completion("lost_unit", "keyword", "OpenHOI3's condition",
+                                  S.OPENHOI_TRIGGER_KEYS["lost_unit"], _shaped("lost_unit", S.ANY)))
         for name, shape in extra.items():
             out.append(Completion(name, "keyword", "", insert=_shaped(name, shape)))
         if len(prefix) >= 2:

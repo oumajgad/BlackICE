@@ -58,6 +58,8 @@ Two more things a schema may say:
 
 A value `exactly:a|b` is `one of:` compared with case, for a loader that compares exactly.
 A block with `"skips_unknown": true` has a loader that drops an unknown key's block whole.
+A block with `"points": true` is one where OpenHOI3 takes `{ 1 = 0.02 10 = 0.2 }` - figures of a
+variable and the value at each - for a key of its patterns that is a number.
 A block or a key with `"all_digits": true` has its numbers read by the engine's
 TokenToFixedPoint, which keeps every digit after the point, so a figure of more than three
 decimals is read ten and more times too large (BV314). A key keeps its block's flag when
@@ -238,6 +240,9 @@ class Block:
         # does, instead of reading its contents as its own keys.
         self.skips_unknown = bool(data.get("skips_unknown", False))
         self.list = data.get("list")
+        # True where OpenHOI3 takes, for a key of the patterns that is a number, a block of
+        # points instead: `{ 1 = 0.02 10 = 0.2 }`.
+        self.points = bool(data.get("points", False))
         # True where the loader reads its numbers with TokenToFixedPoint, which keeps every
         # digit after the point: `0.3375` is 3.375 (BV314). A key may say so itself.
         self.all_digits = bool(data.get("all_digits", False))
