@@ -44,6 +44,10 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, Southeast Asia is warmer by day, India's dry season cloudier, and the Andes and Guyana wetter in their wet season.
 - On OpenHOI3, winters differ far more from year to year, so hard winters and mild ones come as they really did, and the seas' weather is steadier from one year to the next.
 - On OpenHOI3, Denmark, southern Sweden and southern Norway rain less often, and are less muddy in spring and late autumn.
+- On OpenHOI3, rain and cloud are closer to the 1936-1950 records nearly everywhere, above all in Germany, Poland, Ukraine, Turkey, Japan, the East Indies and the oceans.
+- On OpenHOI3, mountains are colder than the lowlands beside them, so the Alps, the Balkans, Anatolia and others freeze more in winter.
+- On OpenHOI3, how hard it rains differs by place and month, so Russia, Europe, the monsoon lands, southern China, the Amazon and West Africa are muddy for closer to as long as they really were.
+- On OpenHOI3, the seas are as overcast as they really were without raining as often, above all the North Pacific and the southern oceans.
 ### Added
 
 #### Units and combat balance
