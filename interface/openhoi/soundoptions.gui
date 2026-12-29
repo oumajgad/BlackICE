@@ -1,0 +1,253 @@
+# How loud each sound of the game is, on the options' Audio tab under the three volumes: a list of groups, each opened to its
+# sounds. Read by OpenHOI3 alone: the original never opens interface/openhoi/. See docs/openhoi/README.md.
+#
+# OpenHOI3 makes the first window below as a part of menu_settings_AUDIO (interface/settings.gui) and fills its list: a row
+# openhoi_sound_group_entry for each sound_group of interface/openhoi/sounds.txt, and under it, while it is open, a row
+# openhoi_sound_entry for each of its sounds. The elements are found by their names:
+#
+#   openhoi_sounds_list          the list
+#   openhoi_sounds_reset_all     every sound at 100% again
+#   openhoi_sounds_note          said where a sound tried cannot be heard (ui/options.ui shows it then)
+#   name                         a row's words: the group's title, or OPENHOI_WIN_SOUND_ and the sound's name in capitals
+#   volume_slider, volume_value  how loud, 0 to 100%; a group's sets all of its sounds
+#   reset                        back to 100%
+#   open                         a group's: shows its sounds, or puts them away
+#   try                          a sound's: plays it, or stops it
+#
+# A volume is heard at once and kept as sound_volumes in openhoi_settings.txt, the same the utility's Sound Volumes page
+# (script/openhoi/windows/options/sounds.lua) sets; leaving the options without Apply puts back what they were.
+
+guiTypes = {
+	windowType = {
+		name = "openhoi_sound_options"
+		backGround=""
+		position = { x= 0 y = 140 }
+		size = { x = 1100 y = 460 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder= ""
+		verticalBorder= ""
+		fullScreen = no
+		instantTextBoxType={
+			position = { x = 150 y = 0 }
+			name = "openhoi_sounds_label"
+			font = "bi_row"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 440
+			maxHeight = 30
+			text = "OPENHOI_OPT_SOUNDS"
+			orientation = "UPPER_LEFT"
+			format = left
+		}
+		guiButtonType = {
+			name = "openhoi_sounds_reset_all"
+			position = { x = 750 y = 2 }
+			built_in = { style = button size = { x = 120 y = 26 } }
+			buttonText = "OPENHOI_WIN_SOUNDS_RESET_ALL"
+			buttonFont = "bi_val"
+		}
+		instantTextBoxType={
+			position = { x = 150 y = 26 }
+			name = "openhoi_sounds_note"
+			font = "bi_row"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 600
+			maxHeight = 30
+			text = "OPENHOI_WIN_SOUNDS_SILENT"
+			orientation = "UPPER_LEFT"
+			format = left
+		}
+		listboxType = {
+			name = "openhoi_sounds_list"
+			position = { x = 150 y = 56 }
+			backGround = ""
+			size = { x = 726 y = 400 }
+			horizontal = 0
+			spacing = 0
+			scrollbartype = "standardlistbox_slider"
+			borderSize = { x = 0 y = 0 }
+		}
+	}
+	windowType = {
+		name = "openhoi_sound_group_entry"
+		backGround=""
+		position = { x= 0 y = 0 }
+		size = { x = 700 y = 32 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder= ""
+		verticalBorder= ""
+		fullScreen = no
+		guiButtonType = {
+			name = "open"
+			position = { x = 0 y = 2 }
+			built_in = { style = button size = { x = 470 y = 26 } }
+			buttonText = ""
+			buttonFont = "bi_val"
+		}
+		instantTextBoxType={
+			position = { x = 30 y = 0 }
+			name = "name"
+			font = "bi_row"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 400
+			maxHeight = 30
+			text = ""
+			orientation = "UPPER_LEFT"
+			format = left
+		}
+		scrollbarType = {
+			name = "volume_slider"
+			slider = "landslider_SliderButton"
+			track= "landslider_TrackButton"
+			leftbutton = "landslider_upButton"
+			rightbutton = "landslider_downButton"
+			size = { x = 240 y = 16 }
+			position = { x = 480 y = 5 }
+			priority = 100
+			borderSize = {x =16 y = 16}
+			maxValue = 100
+			minValue = 0
+			stepSize = 1
+			startValue = 100
+			horizontal = 1
+			guiButtonType = {
+				name = "landslider_SliderButton"
+				quadTextureSprite = "GFX_bi_slider_knob"
+				tooltip = ""
+				tooltipText =""
+				delayedTooltipText = ""
+				position = { x=0 y =0}
+			}
+			guiButtonType = {
+				name = "landslider_TrackButton"
+				quadTextureSprite = "GFX_bi_slider_track"
+				position = { x=0 y =20}
+				tooltip = ""
+				tooltipText =""
+				delayedTooltipText = ""
+			}
+			guiButtonType = {
+				# parent = "landslider_SliderButton"
+				name = "landslider_upButton"
+				quadTextureSprite = "GFX_bi_slider_minus"
+				position = { x=0 y =0}
+			}
+			guiButtonType = {
+				# parent = "landslider_SliderButton"
+				name = "landslider_downButton"
+				quadTextureSprite = "GFX_bi_slider_plus"
+				position = { x=0 y =120}
+			}
+		}
+		instantTextBoxType={
+			position = { x = 400 y = 0 }
+			name = "volume_value"
+			font = "bi_row"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 70
+			maxHeight = 30
+			text = ""
+			orientation = "UPPER_LEFT"
+			format = right
+		}
+		guiButtonType = {
+			name = "reset"
+			position = { x = 640 y = 2 }
+			built_in = { style = button size = { x = 60 y = 26 } }
+			buttonText = "OPENHOI_WIN_RESET"
+			buttonFont = "bi_val"
+		}
+	}
+	windowType = {
+		name = "openhoi_sound_entry"
+		backGround=""
+		position = { x= 0 y = 0 }
+		size = { x = 700 y = 32 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder= ""
+		verticalBorder= ""
+		fullScreen = no
+		instantTextBoxType={
+			position = { x = 30 y = 0 }
+			name = "name"
+			font = "bi_row"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 340
+			maxHeight = 30
+			text = ""
+			orientation = "UPPER_LEFT"
+			format = left
+		}
+		scrollbarType = {
+			name = "volume_slider"
+			slider = "landslider_SliderButton"
+			track= "landslider_TrackButton"
+			leftbutton = "landslider_upButton"
+			rightbutton = "landslider_downButton"
+			size = { x = 240 y = 16 }
+			position = { x = 480 y = 5 }
+			priority = 100
+			borderSize = {x =16 y = 16}
+			maxValue = 100
+			minValue = 0
+			stepSize = 1
+			startValue = 100
+			horizontal = 1
+			guiButtonType = {
+				name = "landslider_SliderButton"
+				quadTextureSprite = "GFX_bi_slider_knob"
+				tooltip = ""
+				tooltipText =""
+				delayedTooltipText = ""
+				position = { x=0 y =0}
+			}
+			guiButtonType = {
+				name = "landslider_TrackButton"
+				quadTextureSprite = "GFX_bi_slider_track"
+				position = { x=0 y =20}
+				tooltip = ""
+				tooltipText =""
+				delayedTooltipText = ""
+			}
+			guiButtonType = {
+				# parent = "landslider_SliderButton"
+				name = "landslider_upButton"
+				quadTextureSprite = "GFX_bi_slider_minus"
+				position = { x=0 y =0}
+			}
+			guiButtonType = {
+				# parent = "landslider_SliderButton"
+				name = "landslider_downButton"
+				quadTextureSprite = "GFX_bi_slider_plus"
+				position = { x=0 y =120}
+			}
+		}
+		instantTextBoxType={
+			position = { x = 400 y = 0 }
+			name = "volume_value"
+			font = "bi_row"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 70
+			maxHeight = 30
+			text = ""
+			orientation = "UPPER_LEFT"
+			format = right
+		}
+		guiButtonType = {
+			name = "try"
+			position = { x = 330 y = 2 }
+			built_in = { style = button size = { x = 60 y = 26 } }
+			buttonText = "OPENHOI_WIN_SOUNDS_PLAY"
+			buttonFont = "bi_val"
+		}
+		guiButtonType = {
+			name = "reset"
+			position = { x = 640 y = 2 }
+			built_in = { style = button size = { x = 60 y = 26 } }
+			buttonText = "OPENHOI_WIN_RESET"
+			buttonFont = "bi_val"
+		}
+	}
+}

@@ -144,7 +144,8 @@ lit under it for each step so far, so that the whole picture is seen. Each font 
 `.fnt` and `.tga` the original reads, made from the typeface, and the `.ttf` OpenHOI3 draws.
 
 The game options window, both the front end's and the in-game one, is laid out anew in the same look
-(`interface/settings.gui`, and `interface/openhoi/videooptions.gui` and `gameoptions.gui` for OpenHOI3's own rows):
+(`interface/settings.gui`, and `interface/openhoi/gameoptions.gui`, `videooptions.gui`, `interfaceoptions.gui`,
+`soundoptions.gui` and `accessibility.gui` for OpenHOI3's own rows):
 560 by 700, centred, the title and tabs in the stencil capitals, each row a name on the left and its control on the
 right, with pictures of its own (`GFX_bi_*` in `interface/settings.gfx`) so the sliders, boxes and arrows the other
 screens share keep theirs, and four fonts of its own (`bi_title`, `bi_tab`, `bi_label`, `bi_value`). Under OpenHOI3
@@ -217,7 +218,7 @@ from the edges - on the song's beat, the fade one beat, the camera three and a h
 
 The map's colours, under OpenHOI3: `gfx/FX/terrain_2_0.fx` draws the countries rich, the ground's relief laid over
 them as light and shade, in a part under `#ifdef OPENHOI3_MAP_COLOURS` - a name only OpenHOI3 defines, and only while
-the player's *Legacy map* (Game tab, `openhoi_legacy_*` in `gameoptions.gui`) is off. On, or in the
+the player's *Original map colours* (Accessibility tab, `openhoi_legacy_*` in `accessibility.gui`) is off. On, or in the
 original, the lines after `#else` draw the colours as they always were. With it, the ground is the terrain's own picture,
 muted, and each country's colour a tint over it - light within the country, strongest along its border - and every
 border drawn as a smooth line: a country's a darker shade of each side's own colour, a province's a faint one that
@@ -829,16 +830,24 @@ What the player chooses is kept in `openhoi_settings.txt`, not in `settings.txt`
 rewrites. Below them is the multiplayer port, an edit box that takes digits; it is kept as `openhoi3_port` in
 `settings.txt`, a key of OpenHOI3's that the original passes over.
 
-The Video tab has three rows of the same kind: `interface/openhoi/videooptions.gui` declares the window
+The Video tab has a row of the same kind: `interface/openhoi/videooptions.gui` declares the window
 `openhoi_video_options`. Under the refresh rate is "Display", the display the game is on, stepped round the displays
 by its arrows - "1: 2560x1440" and so on, from `OPENHOI_OPT_ADAPTER_PRIMARY` and `_OTHER` - and kept as `adapter` in
-`settings.txt`, the original's own key, which it reads as it starts and no window of its sets. Then a slider for the
-size the interface is drawn at, 50% to 150%. OpenHOI3 makes it as a part of
-the Video tab and puts the "Use Counters" box away for it - a setting it does not take, since it always shows
-counters; without the file the box stays, greyed. Its heading is `OPENHOI_OPT_UI_SCALE` in
-`localisation/openhoi/options.csv`, and the choice is kept as `ui_scale` in `openhoi_settings.txt`. Below the tab's
-last box is the second row, "Game cursors": ticked for the original's own mouse cursors, unticked for the system's
-arrow, kept as `game_cursors` in `openhoi_settings.txt`.
+`settings.txt`, the original's own key, which it reads as it starts and no window of its sets. The interface's theme is
+under it (`interfaceoptions.gui`).
+
+**The Accessibility tab** is OpenHOI3's own, a fifth beside the original's four: `interface/openhoi/accessibility.gui` declares
+its key and its window, and every row that helps somebody who sees badly or cannot bear motion stands there and nowhere else.
+How large the interface is drawn, 50% to 150% (`ui_scale` in `openhoi_settings.txt`; with that slider declared the
+Video tab's "Use Counters" box is put away, a setting OpenHOI3 does not take, since it always shows counters), how close its rows stand, the map
+in the original's colours, the game's mouse cursors or the system's arrow (`game_cursors`). Then what moves:
+**"Interface animations"** (`interface_animations`), which unticked stands the whole interface still - nothing in our `.ui` and
+`.shade` files has to say or do anything for it: OpenHOI3 ends every declared motion as it begins, stands the shaders' `time`, and
+leaves a `pulse` lit at its brightest (its `docs/mechanics/uilanguage.md`, section 14.2) - and the sway, the camera's
+lean, the units' travel, the battles on the map and the allies'.
+
+**The Audio tab** has under its three volumes each sound of the game by itself (`soundoptions.gui`), in the groups
+`interface/openhoi/sounds.txt` gives, each opened to its sounds - the same volumes the utility's Sound Volumes page sets.
 
 To make room for these rows, `interface/settings.gui` stands the options box 24 pixels higher than it was, in both its
 windows - the in-game menu's and the main menu's - puts the Video tab's rows from the window mode on 40 further down,
