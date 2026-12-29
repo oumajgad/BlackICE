@@ -15,8 +15,10 @@ line is added to it, is in [README.md](README.md).
 
 #### General
 
-- OpenHOI3: a "Phony War" - the AI's France and Germany leave the Westwall and the Maginot Line quiet until the campaign in the west begins
-- OpenHOI3: during the "Phony War" the AI mans the Westwall and the Maginot Line with a limited force and keeps the rest behind them as a reserve
+- BlackICE no longer supports the original game: it is played on OpenHOI3
+- The installer no longer ships patches, files, etc for the original game
+- The installer needs a 64-bit Windows 10 or later
+- OpenHOI3: "Phony War" - France and Germany leave the Westwall and the Maginot Line quiet until the campaign in the west begins
 - OpenHOI3: Germany lines up for Weserubung, Fall Gelb, Yugoslavia and Barbarossa beforehand, France behind the Belgian border
 - OpenHOI3: the outliner groups fleets and air units under their theatres and headquarters, as it does the land units
 - In 1941 Germany calls its allies into its war once the Axis holds Belgrade, not from July on
@@ -27,14 +29,9 @@ line is added to it, is in [README.md](README.md).
 - The Strategic Effects window has one entry each for IC days investment, the finance ministry and US mobilisation, in place of one for every level. Their values are the same as before.
 - OpenHOI3: the list of strategic resource trades no longer offers to buy from your own country, and the Philippines can sell chromite once independent
 - OpenHOI3: any country that holds a uranium province can sell its uranium, not only 27 of them
-- OpenHOI3: the production bonuses from shipyards and factories follow the number a country holds at once, up and down
-- Two German events no longer give levels of the small arms factory and submarine shipyard bonuses
 - OpenHOI3: the news that a famous ship is lost comes in the hour it sinks, and no longer for one that is refitted or renamed
-- OpenHOI3: Hiryu and Soryu are mourned also while Japan is at war with China, Andrea Doria and Caio Duilio in any war
+- OpenHOI3: Hiryu, Soryu, Andrea Doria and Caio Duilio loss events no longer depend on any state of war
 - Soviet divisions formed in Moscow from November 1942 to January 1943 appear in Kuybyshev or Sverdlovsk while Moscow is surrounded
-- BlackICE no longer supports the original game: it is played on OpenHOI3
-- The installer sets up the mod for OpenHOI3 only and leaves the original game as it is: no memory patch, removed sprites, Microsoft runtimes, crash dumps, DXVK or borderless window, and no shortcut for the original
-- The installer needs a 64-bit Windows 10 or later
 
 #### Units and combat balance
 
@@ -44,7 +41,6 @@ line is added to it, is in [README.md](README.md).
   - Commando, Paratrooper and Marine give a combined arms bonus to divisions with commandos or elite light infantry, paratroopers or airlanding infantry, marines or naval infantry
   - Winter Specialist loses its arctic terrain bonuses and instead takes 5% a level off the attack penalty of cold weather
   - Level I gives +2% combined arms and level II +3% more, 5% in all
-  - On the original game only the traits' other effects remain, so Tank Buster keeps only its naval attack penalty and Battle Expert no longer gives combined arms
 
 #### Models/Graphics/Sounds
 
