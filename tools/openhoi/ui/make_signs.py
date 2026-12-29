@@ -80,6 +80,13 @@ def moving(out):
     return draw
 
 
+def shut(d, k):
+    """The pile, and a cross beside it: all of it closed."""
+    d.rectangle([1 * k, 6 * k, 13 * k, 14 * k], fill=0, outline=140, width=k)
+    d.rectangle([3 * k, 3 * k, 15 * k, 11 * k], fill=0, outline=255, width=k)
+    lines([[(18, 4), (24, 10)], [(18, 10), (24, 4)]], 1.6)(d, k)
+
+
 def lock(d, k):
     d.arc([5 * k, 1.5 * k, 19 * k, 17 * k], 180, 360, fill=255, width=int(3 * k))
     d.rectangle([5 * k, 9 * k, 8 * k, 13 * k], fill=255)
@@ -261,6 +268,7 @@ SIGNS = {
     'one_down': ((18, 16), lines([[(3, 5), (9, 11), (15, 5)]], 2)),
     'card_out': ((26, 18), moving(True)),
     'card_in': ((26, 18), moving(False)),
+    'cards_close': ((26, 18), shut),
     'cards_behind': ((26, 20), cards(False)),
     'cards_front': ((26, 20), cards(True)),
     'close': ((16, 16), lines([[(3, 3), (13, 13)], [(3, 13), (13, 3)]], 2)),

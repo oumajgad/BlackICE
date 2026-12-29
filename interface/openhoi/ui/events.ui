@@ -1,10 +1,12 @@
 # The event windows (interface/eventwindow.gui, event_province_window.gui) and the message popups (eu3dialog.gui's DefaultPopup
 # and CombatStartPopup) as cards of two decks: the events', and the messages'. The top card is read and answered; those
 # under it show a strip each, and come up when it is pressed. A card answered is stamped shut on the option taken; the key
-# at its upper right, with the count of the deck on it, puts it at the back. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md,
+# at its upper right, with the count of the deck on it, puts it at the back; the one at the left of the three asks whether the
+# whole deck is to close, and those that wait for a choice stay. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md,
 # sections 11.8 and 14).
 
 requires = { glide list_gap state yields }
+masks = { "gfx/openhoi/signs/cards_close.png" }
 
 # ---- how a card moves ----------------------------------------------------------------------------------------------
 
@@ -51,6 +53,9 @@ animation = {
 	slide = { from = { 0 0 } to = { 0 34 } as = @motion.go_quick }
 	shade = { to = 0.4 as = @motion.go_quick }
 }
+
+# As the whole deck is closed the cards under others fade where they stand, while the top one is shut as ever: no page of them comes up.
+animation = { name = card_clear kind = fade from = 1 to = 0 as = @motion.go_quick }
 
 # ---- the looks -----------------------------------------------------------------------------------------------------
 
@@ -126,6 +131,17 @@ style = {
 	name = "deck_in"
 	parent = "deck_out"
 	layers = { sign = { file = "gfx/openhoi/signs/card_in.png" } }
+}
+# All of the pile closed. Dark where every card in it waits for a choice: read, not pressed.
+style = {
+	name = "deck_close"
+	parent = "deck_out"
+	layers = { sign = { file = "gfx/openhoi/signs/cards_close.png" } }
+}
+style = {
+	name = "deck_close_off"
+	parent = "deck_close"
+	layers = { sign = { alpha = 0.3 } foot = { kind = none } }
 }
 
 # The event's photograph, filling its frame.
@@ -214,8 +230,13 @@ template = {
 template = {
 	name = "card_head"
 	params = { kind }
+	defaults = { all = "BI_EV_CLOSE_REPORTS" }
 	row = { style = card_head hit = none width = fill  height = @size.event_head  align = centre  gap = 9
 		label = { text = "$kind$" as = @text.event_kind width = fill }
+		# The whole pile closed, once a yes has been said to it.
+		key = { name = "close_all" style = deck_close width = 34 height = 28 tooltip = "$all$" press = { deck = close }
+			when = { fact = { deck_many = yes deck_place = top } not = { fact = { deck_closes = 0 } } } }
+		rule = { style = deck_close_off width = 34 height = 28 tooltip = "BI_EV_CLOSE_NONE" when = { fact = { deck_many = yes deck_place = top deck_closes = 0 } } }
 		# Out of the pile, to stand beside it by itself; once there, back on top of it.
 		key = { name = "take_out" style = deck_out width = 34 height = 28 tooltip = "BI_EV_OUT" press = { deck = out }
 			when = { fact = { deck_many = yes deck_place = top } } }
@@ -292,7 +313,7 @@ window = {
 	name = "EventWindow"
 	# In the middle of the screen, or at its left where the player has events there (`at_left`).
 	place = { left = "(1 - fact.at_left) * (screen.width - @size.event_w) / 2" top = host.top width = @size.event_w keep = { "@size.under_tabs + 8" 12 12 12 } }
-	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
+	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back clear = card_clear }
 	grip = "card"
 	enter = card_in
 	leave = event_out
@@ -302,7 +323,7 @@ window = {
 		when = { not = { fact = { deck_place = under } } }
 		rule = { style = card_shade width = fill height = fill hit = none animate = { on = shown use = card_lands } }
 		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
-			use = { template = card_head kind = "BI_EV_EVENT" }
+			use = { template = card_head kind = "BI_EV_EVENT" all = "BI_EV_CLOSE_EVENTS" }
 			column = { block = body  width = fill
 				use = { template = event_photo }
 				spacer = { height = 18 }
@@ -323,7 +344,7 @@ window = {
 window = {
 	name = "Event_Province_Window"
 	place = { left = "(screen.width - @size.event_w) / 2" top = host.top width = @size.event_w keep = { "@size.under_tabs + 8" 12 12 12 } }
-	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
+	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back clear = card_clear }
 	grip = "card"
 	enter = card_in
 	leave = event_out
@@ -333,7 +354,7 @@ window = {
 		when = { not = { fact = { deck_place = under } } }
 		rule = { style = card_shade width = fill height = fill hit = none animate = { on = shown use = card_lands } }
 		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
-			use = { template = card_head kind = "BI_EV_EVENT" }
+			use = { template = card_head kind = "BI_EV_EVENT" all = "BI_EV_CLOSE_EVENTS" }
 			column = { block = body  width = fill
 				use = { template = event_photo }
 				spacer = { height = 18 }
@@ -406,7 +427,7 @@ template = {
 window = {
 	name = "DefaultPopup"
 	place = { left = "(1 - fact.at_left) * (screen.width - @size.popup_w) / 2" top = "host.top + 50" width = @size.popup_w keep = { "@size.under_tabs + 8" 12 12 12 } }
-	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
+	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back clear = card_clear }
 	grip = "card"
 	enter = card_in
 	leave = popup_out
@@ -429,7 +450,7 @@ window = {
 window = {
 	name = "CombatStartPopup"
 	place = { left = "(1 - fact.at_left) * (screen.width - @size.popup_w) / 2" top = "host.top + 50" width = @size.popup_w keep = { "@size.under_tabs + 8" 12 12 12 } }
-	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
+	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back clear = card_clear }
 	grip = "card"
 	enter = card_in
 	leave = popup_out
@@ -494,7 +515,7 @@ window = {
 window = {
 	name = "ElectionResultPopup"
 	place = { left = "(1 - fact.at_left) * (screen.width - @size.election_w) / 2" top = "screen.height / 2 - @size.election_h / 2" width = @size.election_w keep = { "@size.under_tabs + 8" 12 @size.un_low 12 } }
-	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back }
+	deck = { name = "messages" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back clear = card_clear }
 	grip = "card"
 	enter = card_in
 	leave = popup_out
