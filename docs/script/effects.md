@@ -38,7 +38,7 @@ Their description is inferred from the class the loader builds.
 | `casus_belli` | A casus belli against the target. As a trigger it tests for one; as an effect it grants one. Takes the type, e.g. `conquer`. | `casus_belli = ...` | 202 |
 | `change_controller` | Change the controller of a province. | `change_controller = tag` | 178 |
 | `change_manpower` | Increase/decrease the manpower available in a certain province. | `change_manpower = x  # (x = +-1..)` | 98 |
-| `change_province_name` | Changes the name of the current province. | `change_province_name = <new name>` | 1 |
+| `change_province_name` | Changes the name of the current province. OpenHOI3 keeps it in the save. | `change_province_name = <new name>` | 1 |
 | `change_variable` | Increases or decreases the value of an existing variable. | `change_variable =  {` | 1540 |
 | `clr_country_flag` | Removes the specified country flag. | `clr_country_flag = <name of flag>` | 9056 |
 | `clr_global_flag` | Removes the specified global flag. | `clr_global_flag = <name of flag>` | 80 |
