@@ -199,7 +199,7 @@ def child_kind(kind, node):
     if kind == "category":
         return C.DECISION
     if kind == C.EVENT:
-        return {"option": C.OPTION, "trigger": C.TRIGGER,
+        return {"option": C.OPTION, "trigger": C.TRIGGER, "immediate": C.EFFECT,
                 "mean_time_to_happen": C.MTTH}.get(low)
     if kind == C.DECISION:
         return {"potential": C.TRIGGER, "allow": C.TRIGGER, "effect": C.EFFECT,
@@ -402,7 +402,7 @@ class Navigator:
             return Target(EVENT, value, token, node)
         if low == "id" and parent is not None and parent.lkey in S.EVENT_TYPES:
             return Target(EVENT, value, token, node)
-        if low in ("title", "desc", "name") and self.loc.has(value):
+        if low in ("title", "subtitle", "desc", "name") and self.loc.has(value):
             return Target(LOC, value, token, node)
         if loads_oob(node):
             return Target(OOB, value, token, node)

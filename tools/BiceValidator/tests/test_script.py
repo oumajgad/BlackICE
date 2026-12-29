@@ -113,6 +113,17 @@ class ScriptTest(unittest.TestCase):
         found = self.events("country_event = {\n\tid = 1\n\tid = 2\n}\nevent = { id = 3 }\n")
         self.assertEqual(sorted(d.rule for d in found), ["BV106", "BV107", "BV108", "BV112"])
 
+    def test_immediate_holds_effects(self):
+        # What the game runs as the event fires, beside the options (CEvent::LoadKey reads it).
+        text = ("province_event = {\n\tid = 1\n\tis_triggered_only = yes\n\tsubtitle = A\n"
+                "\timmediate = {\n\t\t%s\n\t}\n\toption = { name = A }\n}\n")
+        self.assertEqual(self.rules(text % "industry = -1\n\t\tFROM = { dissent = 1 }"), [])
+        self.assertEqual(self.rules(text % "has_country_flag = x"), [("BV103", 6)])
+        self.assertEqual(self.rules(text % "option = { name = B }")[0][0], "BV101")
+        value = "province_event = {\n\tid = 1\n\tis_triggered_only = yes\n\timmediate = yes\n" \
+                "\toption = { name = A }\n}\n"
+        self.assertEqual(len(self.rules(value)), 1)
+
     def test_openhoi3s_load_oob(self):
         def messages(block):
             return [(d.rule, d.message) for d in

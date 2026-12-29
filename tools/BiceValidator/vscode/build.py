@@ -50,11 +50,11 @@ def build_server():
 
 
 # Keys that shape the files rather than doing anything - coloured as structure.
-STRUCTURE = ["country_event", "province_event", "option", "trigger", "mean_time_to_happen",
-             "ai_chance", "ai_will_do", "potential", "allow", "effect", "limit", "modifier",
+STRUCTURE = ["country_event", "province_event", "option", "immediate", "trigger",
+             "mean_time_to_happen", "ai_chance", "ai_will_do", "potential", "allow", "effect", "limit", "modifier",
              "diplomatic_decisions", "political_decisions", "economic_decisions",
-             "random_list", "random", "and", "or", "not", "id", "title", "desc", "picture",
-             "name", "is_triggered_only", "fire_only_once", "major", "factor", "days",
+             "random_list", "random", "and", "or", "not", "id", "title", "subtitle",
+             "desc", "picture", "name", "is_triggered_only", "fire_only_once", "major", "factor", "days",
              "months", "years"]
 
 

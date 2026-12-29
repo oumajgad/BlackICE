@@ -45,8 +45,8 @@ TRIGGER_GROUPS = {"and", "or", "not"}
 # far `any_nearby_province` looks (CAnyNearbyProvinceEffect, docs/script/effects.md).
 SCOPE_SETTINGS = {"any_nearby_province": {"distance": S.NUMBER}}
 SINGLE_KEYS = {
-    EVENT: {"id", "title", "desc", "picture", "is_triggered_only", "fire_only_once", "major",
-            "trigger", "mean_time_to_happen"},
+    EVENT: {"id", "title", "subtitle", "desc", "picture", "is_triggered_only", "fire_only_once",
+            "major", "trigger", "mean_time_to_happen"},
     OPTION: {"name", "ai_chance"},
     DECISION: {"potential", "allow", "effect", "ai_will_do"} | set(S.OPENHOI_DECISION_KEYS)
               | set(S.OPENHOI_DECISION_BLOCKS),
@@ -193,6 +193,9 @@ class ScriptChecker:
             elif low == "mean_time_to_happen":
                 if self._expect_block(child):
                     self._block(child, MTTH)
+            elif low == "immediate":
+                if self._expect_block(child):
+                    self._block(child, EFFECT)
             elif low in S.EVENT_KEYS:
                 if low == "is_triggered_only" and (child.value or "").lower() == "yes":
                     triggered_only = True
@@ -459,8 +462,8 @@ class ScriptChecker:
         if child.key is None:
             self._report("BV104", child, "A block with no key directly in %s" % where)
             return
-        allowed = {EVENT: "id, title, desc, picture, is_triggered_only, fire_only_once, "
-                          "major, trigger, mean_time_to_happen, option",
+        allowed = {EVENT: "id, title, subtitle, desc, picture, is_triggered_only, fire_only_once, "
+                          "major, trigger, mean_time_to_happen, immediate, option",
                    DECISION: "potential, allow, effect, ai_will_do, major"}[kind]
         what = self._what_is(child.key)
         hint = "Only %s belong here." % allowed

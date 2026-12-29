@@ -194,12 +194,15 @@ VALUE_OVERRIDES = {
 GENERIC_SCOPES = {"this", "from", "owner", "controller", "capital_scope"}
 
 # The structure of the files themselves, which the keyword pages do not cover. Inferred
-# from how the mod writes them: every key here is used hundreds of times in files that work.
+# from how the mod writes them: every key here is used hundreds of times in files that work,
+# but for `subtitle` and `immediate`, which the mod does not use and the game reads all the same
+# (CEvent::LoadKey, reversing/findings/FINDINGS-eventfiles.md).
 EVENT_TYPES = {"country_event", "province_event"}
 EVENT_KEYS = {
-    "id": NUMBER, "title": ANY, "desc": ANY, "picture": ANY, "is_triggered_only": BOOL,
+    "id": NUMBER, "title": ANY, "subtitle": ANY, "desc": ANY, "picture": ANY,
+    "is_triggered_only": BOOL,
     "fire_only_once": BOOL, "major": BOOL, "trigger": BLOCK, "mean_time_to_happen": BLOCK,
-    "option": BLOCK,
+    "immediate": BLOCK, "option": BLOCK,
 }
 DECISION_CATEGORIES = {"diplomatic_decisions", "political_decisions", "economic_decisions"}
 DECISION_KEYS = {"potential": BLOCK, "allow": BLOCK, "effect": BLOCK, "ai_will_do": BLOCK,

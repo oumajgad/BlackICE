@@ -259,7 +259,7 @@ def _event_definitions(c, rel, root_node, loc):
                                           first.line, first.col)])
             else:
                 c.events[ident.value] = (rel, ident)
-        for key in ("title", "desc"):
+        for key in ("title", "subtitle", "desc"):
             _loc_value(c, rel, event.child(key), loc)
         _picture(c, rel, event.child("picture"))
         for option in event.children:
