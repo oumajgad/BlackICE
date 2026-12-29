@@ -130,6 +130,9 @@ never asks which corps a division is of when it places it. BlackICE names it, an
 (`OPENHOI_CORPS_STICKY_...`, `OPENHOI_SECTOR_...`) at the engine's own figures. A game saved before keeps the rules it was
 made with, so it takes a new game, or the utility window's Rule Choices page.
 
+**`battle_sound_stops`**: the sound of a battle stops as its window is closed. The original plays the one it has begun
+to its end, which with BlackICE's sounds is up to 48 seconds. BlackICE names it.
+
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
 
@@ -720,7 +723,7 @@ province, and `BiceLib.Leaders.getLeaderDetails` on the original.
 | Inspector | OOB Browser, OOB Report, Combat Reports, Active Flags, Global Flags, Active Variables, Active Event Modifiers, Province Buildings |
 | Setup | Country, Misc |
 | Stats | Setup, Statistics |
-| Options | Utility Options |
+| Options | Utility Options, Sound Volumes |
 | Help | Misc, Ministers + Buildings, National Focus |
 | Debug | Engine Profiler, Memory, Engine Fixes, Rule Choices, Random Seed, Logs, UI Fonts |
 
@@ -862,7 +865,15 @@ in no province. Not carried over: the Auto boxes.
 - **Custom Mapmode** will not be a page either. It goes into the engine: a right click on a map mode's button
   opens a small list to choose from, as the unit upgrade selection does.
 
-**The Options tab is one page on OpenHOI3.** Utility Options sets the window itself, through `OpenHOI3.Window`
+**Sound Volumes** (`script/openhoi/windows/options/sounds.lua`), under the Options tab, sets how loud each sound effect
+is, one by one or a group at a time, with a button to hear it. It is a page for OpenHOI3 alone and reads and sets the
+volumes through `OpenHOI3.Sounds` as it draws; the engine keeps them in `openhoi_settings.txt`. They come on top of the
+effects volume of the game's own options and of the `volume` a sound has in `interface/sound.sfx`, which is where the mod
+itself makes a sound quieter for everybody. Its texts are `localisation/openhoi/sounds.csv`: a sound's name is
+`OPENHOI_WIN_SOUND_` and its name in capitals. **A sound added to `sound.sfx` shows up by itself**, under Other until the
+page's list of groups names it. `buzzbeep`, `ding` and `nuke` are left out: the game never plays them.
+
+**Utility Options** sets the window itself, through `OpenHOI3.Window`
 while the page draws: `Key()` / `CaptureKey()` / `CancelCapture()` / `Capturing()` for the key that opens it,
 `Theme()` / `Themes()` / `SetTheme(name)` for its look, `Scale()` / `SetScale(factor)` for its text size and
 `ResetLayout()`. OpenHOI3 keeps the key and the look in `openhoi_settings.txt`; the text size is not kept. The
