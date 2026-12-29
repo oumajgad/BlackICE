@@ -1,11 +1,11 @@
 # The lobby (interface/lobby.gui): two slabs of iron either side of the map, their inner edges lit by the fires out there, turned a
 # few degrees towards the player and swaying as the map's camera moves; between them a plate hung from the top with the start's
 # name, and the start's major nations over the foot. On the left slab the starts and the saved games, the players and the chat; on
-# the right the chosen nation, its flag waving, the options, the game's rules and its replay keys, and Victory Conditions, Play and
-# Back. The options (interface/options.gui), the rules, the replay keys and the key to the folder of saves
-# (interface/openhoi/lobbyrules.gui, lobbyreplay.gui, lobbysavefolder.gui, lobbysavecompat.gui) are windows OpenHOI3 puts in it. All of it comes in
+# the right the chosen nation, its flag waving, the options, the game's rules, its replay keys and the key of an observer game, and
+# Victory Conditions, Play and Back. The options (interface/options.gui), the rules, the replay keys, the observer's and the key to the folder of saves
+# (interface/openhoi/lobbyrules.gui, lobbyreplay.gui, lobbyobserver.gui, lobbysavefolder.gui, lobbysavecompat.gui) are windows OpenHOI3 puts in it. All of it comes in
 # from the sides as the main menu fades, and goes with lightning as Play is pressed. A save being read veils the map and says so.
-# Then the drawer the victory conditions are chosen in (interface/victory_conditions.gui). Drawn by OpenHOI3
+# Then the drawer the victory conditions are chosen in (interface/victory_conditions.gui), and the window an observer game is set up in. Drawn by OpenHOI3
 # (docs/mechanics/uilanguage.md).
 
 requires = { animation_back animation_stay format_tidy glide group_sway item_text list_gap state text_verbatim text_words }
@@ -440,6 +440,7 @@ window = {
 						window = { name = "option_window" width = fill }
 						window = { name = "openhoi_lobby_rules" width = fill }
 						window = { name = "openhoi_lobby_replay" width = fill }
+						window = { name = "openhoi_lobby_observer" width = fill }
 					}
 				}
 				column = { width = fill  gap = 5
@@ -623,6 +624,58 @@ window = {
 		button = { name = "watch_replay" text = "OPENHOI_LOBBY_WATCH" style = key_small width = fill height = fill }
 		button = { name = "export_replay" text = "OPENHOI_LOBBY_EXPORT" style = key_small width = fill height = fill }
 		button = { name = "import_replay" text = "OPENHOI_LOBBY_IMPORT" style = key_small width = fill height = fill }
+	}
+}
+
+# ---- a game nobody plays --------------------------------------------------------------------------------------------------
+
+window = {
+	name = "openhoi_lobby_observer"
+	sample_width = 380
+	omit = { background }
+	row = { width = fill  height = 30  pad = { 0 @size.row_pad }
+		button = { name = "observe" text = "OPENHOI_LOBBY_OBSERVE" style = key_small width = fill height = fill }
+	}
+}
+# What is asked before it starts: how strong the AI of each country is to be, a card for each, its choice stepped as the lobby's options are.
+window = {
+	name = "openhoi_observer_setup"
+	place = { centre = yes width = 720 }
+	veil = { covers = screen dark = @number.veil blur = 6 }
+	enter = { together = { fade = { as = @motion.come_panel } rise = { from = 30 as = @motion.come_panel } } }
+	leave = { together = { fade = { as = @motion.go_quick } rise = { to = 30 as = @motion.go_quick } } }
+	omit = { background title_bar }
+	stack = { width = fill
+		column = { style = dialog_card  width = fill  pad = @size.card_pad  gap = 0
+			text = { name = "title" draw = face width = fill as = @text.title align = centre codes = strip fit = shrink least = 18 lines = 1 margin = { 0 40 } hit = none }
+			spacer = { height = 12 }
+			text = { name = "about" draw = face width = fill as = @text.body align = centre codes = strip fit = wrap hit = none }
+			spacer = { height = 18 }
+			scroll = { style = list_ground  width = fill  most_height = "screen.bottom - 330"  rail = { style = rail thumb = rail_thumb }
+				list = { name = "list" draw = own width = fill scroll = none gap = @size.row_gap border = 0 }
+			}
+			spacer = { height = 26 }
+			row = { width = fill  justify = between
+				button = { name = "back" style = key width = @size.key_w height = @size.key_h }
+				button = { name = "reset" style = key width = "@size.key_w + 44" height = @size.key_h }
+				button = { name = "start" style = key_yes width = @size.key_w height = @size.key_h }
+			}
+		}
+		use = { template = corner_close press = "back" tip = "OPENHOI_CLOSE" }
+	}
+}
+window = {
+	name = "openhoi_observer_setup_entry"
+	sample_width = 600
+	height = "@size.fe_opt + 4"
+	omit = { option_bg }
+	row = { name = "strip"  style = row_card  width = fill  height = fill  align = centre  gap = 10  pad = { 0 5 0 @size.row_pad }
+		text = { name = "event" sample = "The Allied Minors AI Difficulty setting" draw = face style = lobby_words states_of = "strip" width = fill }
+		row = { style = option_slot  width = "@size.fe_opt_step + 60"  height = "@size.fe_opt - 3"  align = centre
+			button = { name = "previous" style = option_prev text = "" width = 32 height = fill }
+			text = { name = "option" sample = "Very Hard Allies" draw = face style = lobby_value width = fill }
+			button = { name = "next" style = option_next text = "" width = 32 height = fill }
+		}
 	}
 }
 
