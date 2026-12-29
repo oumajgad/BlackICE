@@ -87,7 +87,6 @@ G_LUA_SCHEDULE = {
 		CheckCountryWantsToChangeCustomTradeAi,
 		CountryModifiers,
 		ICDaysSpentCalculation,
-		CalculateMinisters,
 	},
 	-- 17:00
 	["PoliticsMinister_Tick"] = {
