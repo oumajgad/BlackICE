@@ -13,6 +13,7 @@ line is added to it, is in [README.md](README.md).
 
 #### Units and combat balance
 
+- OpenHOI3: the division designer shows the next division's name, and its Edit button sets up names of your own such as "#. Sturm-Division"
 - New leader trait Artillery Specialist: OpenHOI3 gives divisions with artillery more combined arms bonus, and it is earned in combined arms battles with medium or heavy artillery
 
 #### Models/Graphics/Sounds
