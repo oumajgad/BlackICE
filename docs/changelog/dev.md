@@ -7,6 +7,10 @@ line is added to it, is in [README.md](README.md).
 
 ### Added
 
+#### General
+
+- OpenHOI3: "Observer game" in the lobby starts a game nobody plays, with the difficulty of each AI chosen first
+
 #### Units and combat balance
 
 - New leader trait Artillery Specialist: OpenHOI3 gives divisions with artillery more combined arms bonus, and it is earned in combined arms battles with medium or heavy artillery

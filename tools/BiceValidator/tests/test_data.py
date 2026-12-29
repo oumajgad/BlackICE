@@ -214,6 +214,8 @@ class OpenHoiTest(unittest.TestCase):
                 not_an_id = "Normal"
                 50180 = { Normal }
             }
+            watch = GER
+            choices = { 50179 48957 }
             answer = { 1 = 1 }
             """))
         cls.mod.write("decisions/grouped.txt", dedent("""

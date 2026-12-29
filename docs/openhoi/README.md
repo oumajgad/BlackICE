@@ -63,14 +63,15 @@ The `.mod` file of a release also carries `engine = "openhoi3-<x>"`, which names
 names that build's own version, `openhoi3-<date>-<commit>`. The working copy's `.mod` has no
 such line, so a developer plays it on whatever engine they have built.
 
-## How a headless game is set up
+## How a game nobody plays is set up
 
-`common/openhoi_headless.txt` (since 2026-12-04) sets up the games OpenHOI3's savegame tool plays with nobody at the
-keyboard, as a person would by hand. Without it `Black_ICE`, which has `ai = no`, is never taken there: no difficulty,
-no AI modifiers, no great-power unlocks. With it Bolivia is played by the AI in a person's place, takes `Black_ICE`
-before the first hour and answers the difficulty events "Normal". Neither the original nor OpenHOI3's client reads
-the file, so a game somebody plays is never touched by it, and it does not turn the enhanced mode on. Its comments
-give the three keys; the tool's `player=`, `decision=`, `answer=` and `setup=` override it for one run.
+`common/openhoi_headless.txt` sets up the games nobody plays, as a person would by hand: the observer games started in
+OpenHOI3's lobby, and the headless ones of its savegame tool. Without it `Black_ICE`, which has `ai = no`, is never taken
+there: no difficulty, no AI modifiers, no great-power unlocks. With it Bolivia is played by the AI in a person's place,
+takes `Black_ICE` before the first hour and answers the difficulty events "Normal" - or, in an observer game, as the
+player chose for the events listed under `choices`, in the window of `interface/openhoi/lobbyobserver.gui`. A game
+somebody plays is never touched by it, and it does not turn the enhanced mode on. Its comments give the keys; the tool's
+`player=`, `decision=`, `answer=` and `setup=` override it for one run.
 
 ## Where things for OpenHOI3 go
 
@@ -80,7 +81,7 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | what | where |
 | --- | --- |
 | the file that turns the mode on | `common/openhoi_enhanced.txt` |
-| how the tool's headless games are set up | `common/openhoi_headless.txt` |
+| how observer games and the tool's headless games are set up | `common/openhoi_headless.txt` |
 | events for a province that is cut off | `common/openhoi_on_actions.txt` |
 | fronts the AI leaves quiet for a time, such as the Maginot Line | `common/openhoi_quiet_fronts.txt`, explained in the file |
 | fronts the AI lines up along before a war | `common/openhoi_prepared_fronts.txt`, explained in the file |

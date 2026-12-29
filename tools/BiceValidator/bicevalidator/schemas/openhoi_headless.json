@@ -6,12 +6,12 @@
     "common/openhoi_headless.txt"
   ],
   "doc": "docs/openhoi/README.md",
-  "source": "OpenHOI3's CHeadlessFile (lib/OpenHOI3.Content/Headless) and docs/mechanics/headless.md, section 6: read only by the savegame tool's games with nobody playing, never by the client or the original. `player` a country's tag; `decisions` bare names, taken at the start in order, two lists read one after the other; `answers` an event's id given an option's name or its place from 1, a later answer to one event keeping. Every other entry is reported and ignored whole. The decisions' and events' names are not checked here - that tool reports one it cannot find.",
+  "source": "OpenHOI3's CHeadlessFile (lib/OpenHOI3.Content/Headless) and docs/mechanics/headless.md, section 6: read by the games nobody plays - the savegame tool's and the lobby's observer games - and never by the original. `player` a country's tag; `decisions` bare names, taken at the start in order, two lists read one after the other; `answers` an event's id given an option's name or its place from 1, a later answer to one event keeping; `watch` a country's tag and `choices` event ids, both the observer games' alone (docs/mechanics/observer.md). Every other entry is reported and ignored whole. The decisions' and events' names are not checked here - that tool reports one it cannot find.",
   "root": "file",
   "blocks": {
     "file": {
       "confidence": "confirmed",
-      "desc": "how OpenHOI3's savegame tool sets up a game nobody plays, as a person would by hand",
+      "desc": "how OpenHOI3 sets up a game nobody plays, as a person would by hand",
       "skips_unknown": true,
       "keys": {
         "player": {
@@ -29,6 +29,17 @@
           "value": "block:answers",
           "repeat": true,
           "desc": "the stand-in's own events answered as listed: event id = option name or its place from 1",
+          "confidence": "confirmed"
+        },
+        "watch": {
+          "value": "tag",
+          "desc": "the country an observer game is first looked at through, the map over its capital",
+          "confidence": "confirmed"
+        },
+        "choices": {
+          "value": "list:integer",
+          "repeat": true,
+          "desc": "the events an observer game's window asks the answers to before the start, by id, in this order",
           "confidence": "confirmed"
         }
       }
