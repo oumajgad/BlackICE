@@ -205,7 +205,7 @@ def rows(g):
 def window(folder):
     n = folder['columns']
     out = ['window = {', '\tname = "openhoi_techtree_%s_folder"' % folder['name'],
-           '\tsample_width = 1030', '\tcolumn = { width = "clamp(screen.right - @size.right_room - 2 * @size.margin - @size.gap - @size.tech_right - 2 * @size.tech_pad - 22, 700, @size.tech_tree_most)"',
+           '\tsample_width = 1030', '\tcolumn = { width = "clamp(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - 2 * @size.margin - @size.gap - @size.tech_right - 2 * @size.tech_pad - 22, 700, @size.tech_tree_most)"',
            '\tfree = { width = fill']
     by = {g.name: g for g in folder['groups']}
     for g in folder['groups']:
