@@ -297,10 +297,10 @@ end
 -- The conversion's figures as the player has stepped them, by what is converted, until Apply gives them to the mod.
 local edits = {}
 
--- Their words are those of the Insert key's page (windows.csv): what a figure is of, and what it does.
+-- Their words are those of the Insert key's page (windows.csv): what a figure is of, and what it does. The cap is what we may convert today.
 local CONVERSIONS = {
-	{ which = 'energy', setting = 'energy_conversion', title = 'OPENHOI_BICE_ENERGY', words = 'OPENHOI_WIN_CONV_ENERGY_' },
-	{ which = 'crude_oil', setting = 'crude_oil_conversion', title = 'OPENHOI_BICE_CRUDE', words = 'OPENHOI_WIN_CONV_CRUDE_' },
+	{ which = 'energy', setting = 'energy_conversion', cap = 'energy_cap', title = 'OPENHOI_BICE_ENERGY', words = 'OPENHOI_WIN_CONV_ENERGY_' },
+	{ which = 'crude_oil', setting = 'crude_oil_conversion', cap = 'crude_cap', title = 'OPENHOI_BICE_CRUDE', words = 'OPENHOI_WIN_CONV_CRUDE_' },
 }
 
 local FIELDS = {
@@ -328,17 +328,45 @@ local function conversionOf(which, player)
 	return nil
 end
 
+-- The most we may convert today, 0 where nothing converts yet; and the whole of what is known of it.
+local function mostOf(which, player)
+	local settings = OpenHOI3.Conversion ~= nil and OpenHOI3.Conversion(player) or nil
+	for _, conversion in ipairs(CONVERSIONS) do
+		if conversion.which == which and type(settings) == 'table' then
+			return tonumber(settings[conversion.cap]) or 0, settings
+		end
+	end
+	return 0, {}
+end
+
+-- What the card says of that: how much, and why; that energy cannot be turned into oil yet; that more was asked for than may be.
+local function limitOf(which, now, player)
+	local most, settings = mostOf(which, player)
+	local rate = tonumber(settings.oil_rate) or 0
+	if which == 'energy' and rate <= 0 then
+		return { note = Bice.Words('OPENHOI_WIN_CONV_ENERGY_SHUT_TITLE'), warns = true,
+			tip = Bice.Words('OPENHOI_WIN_CONV_ENERGY_SHUT', { RATE = Bice.Figure(rate, 2) }) .. ' ' .. Bice.Words('OPENHOI_WIN_CONV_ENERGY_SHUT_HOW') }
+	end
+	-- As the figures are written, whole: 38 of the 37.6 we may is no more than what stands here.
+	local over = now.own and most > 0 and now.per_day > math.floor(most + 0.5)
+	return { note = Bice.Words(over and 'OPENHOI_BICE_CONV_OVER' or 'OPENHOI_BICE_CONV_MOST', { CAP = Bice.Figure(most, 0) }), warns = over,
+		tip = which == 'energy' and Bice.Words('OPENHOI_WIN_CONV_ENERGY_TODAY', { CAP = Bice.Figure(most, 2), RATE = Bice.Figure(rate, 2), FLOOR = Bice.Figure(tonumber(settings.energy_floor) or 0, 0) })
+			or Bice.Words('OPENHOI_WIN_CONV_CRUDE_TODAY', { CAP = Bice.Figure(most, 0) }) }
+end
+
 local function conversions(shown, player)
 	local rows = {}
 	for _, conversion in ipairs(CONVERSIONS) do
 		local now = conversionOf(conversion.which, player)
 		if now ~= nil then
+			local limit = limitOf(conversion.which, now, player)
 			local fields = {}
 			for i, field in ipairs(FIELDS) do
 				fields[i] = { on = now.own, label = field.label or conversion.words .. field.word, tip = Bice.Words(conversion.words .. field.word .. '_TIP'), figure = Bice.Figure(now[field.key], 0),
 					less = conversion.which .. ':' .. field.key .. ':-' .. field.step, more = conversion.which .. ':' .. field.key .. ':' .. field.step }
 			end
-			rows[#rows + 1] = { which = conversion.which, title = conversion.title, own = now.own, own_tip = Bice.Words(conversion.words .. 'OWN_TIP'), fields = fields, changed = edits[conversion.which] ~= nil }
+			rows[#rows + 1] = { which = conversion.which, title = conversion.title, own = now.own, own_tip = Bice.Words(conversion.words .. 'OWN_TIP'), fields = fields, changed = edits[conversion.which] ~= nil,
+				limit = limit.note, limit_tip = limit.tip, limit_warns = limit.warns }
 		end
 	end
 	shown.conversions = rows
@@ -407,6 +435,11 @@ return {
 		elseif action == 'conversion' then
 			local now = edits[value]
 			if now ~= nil then
+				-- More a day than we may convert today is brought down to that; where nothing converts yet the figure is kept for later.
+				local most = mostOf(value, player)
+				if most > 0 and now.per_day > most then
+					now.per_day = most
+				end
 				OpenHOI3.SetConversion(player, value, now.own, now.per_day, now.keep, now.target)
 				edits[value] = nil
 			end

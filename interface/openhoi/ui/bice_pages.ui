@@ -355,7 +355,9 @@ template = {
 		column = { each = "item.fields" key = "item.label" samples = 3  width = fill  gap = 6
 			use = { template = conversion_field }
 		}
-		row = { width = fill  justify = end  margin = { 4 0 0 0 }
+		row = { width = fill  gap = 12  align = centre  margin = { 4 0 0 0 }
+			# The most that may be converted a day: a figure above it is brought down to it as it is given.
+			label = { text = "[item.limit]" as = @text.small colour = @colour.caption width = fill fit = wrap lines = 2 tooltip = "[item.limit_tip]" when = { data = "item.limit_warns" colour = @colour.warn } }
 			key = { name = "apply" style = press_key_on text = "OPENHOI_BICE_APPLY" width = 150 height = @size.bice_key press = { act = conversion value = "[item.which]" }
 				when = { not = { data = "item.changed" } style = press_key_off hit = none } }
 		}
