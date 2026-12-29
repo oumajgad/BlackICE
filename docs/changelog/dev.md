@@ -11,6 +11,10 @@ line is added to it, is in [README.md](README.md).
 
 - New leader trait Artillery Specialist: OpenHOI3 gives divisions with artillery more combined arms bonus, and it is earned in combined arms battles with medium or heavy artillery
 
+#### Models/Graphics/Sounds
+
+- OpenHOI3: a new page of the Utility, Options > Sound Volumes, sets how loud each sound effect is
+
 ### Changed
 
 #### General
@@ -46,6 +50,8 @@ line is added to it, is in [README.md](README.md).
 #### Models/Graphics/Sounds
 
 - 1,359 American generals now show their real photograph instead of the Army or Air Force emblem
+- The sounds of battles and bombing are quieter, close to the base game's
+- OpenHOI3: the sound of a battle stops when you close its window
 
 ### Fixed
 
