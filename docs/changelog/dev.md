@@ -17,7 +17,7 @@ line is added to it, is in [README.md](README.md).
 
 #### Models/Graphics/Sounds
 
-- OpenHOI3: a new page of the Utility, Options > Sound Volumes, sets how loud each sound effect is
+- OpenHOI3: a new page of the Utility, Options > Sound Volumes, to configure how loud each sound effect is
 
 ### Changed
 
