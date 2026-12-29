@@ -18,6 +18,7 @@ line is added to it, is in [README.md](README.md).
 #### Models/Graphics/Sounds
 
 - OpenHOI3: a new page of the Utility, Options > Sound Volumes, to configure how loud each sound effect is
+- OpenHOI3: mission dates are quicker to set: Alt, Ctrl or Shift moves them by 5, 10 or 100, the mouse wheel works on them, and setting one unticks "continuous"
 
 ### Changed
 

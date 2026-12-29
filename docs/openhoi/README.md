@@ -134,6 +134,10 @@ made with, so it takes a new game, or the utility window's Rule Choices page.
 **`battle_sound_stops`**: the sound of a battle stops as its window is closed. The original plays the one it has begun
 to its end, which with BlackICE's sounds is up to 48 seconds. BlackICE names it.
 
+**`quick_mission_dates`**: in the orders windows an arrow of a date moves it by 5 with Alt held, 10 with Ctrl and 100 with
+Shift, the mouse wheel over a date turns the figure under the pointer, and setting a date of an air mission clears
+"continuous". The original's arrows move by one and are off until "continuous" is cleared by hand. BlackICE names it.
+
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
 
