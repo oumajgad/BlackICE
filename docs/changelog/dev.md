@@ -69,3 +69,4 @@ line is added to it, is in [README.md](README.md).
 - The buildings ministers bring go by the ministers in office on the day, no longer by those of up to five days before
 - OpenHOI3: events you have not answered yet come up again after loading a save or a multiplayer sync
 - OpenHOI3: a province an event renames, such as Abrene to Pytalovo, keeps its new name after loading a save
+- Germany's "Don't ask more than planned" for Poland takes the provinces it claims, Katowice among them, and no longer leaves provinces cut off
