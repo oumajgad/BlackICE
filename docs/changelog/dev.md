@@ -63,3 +63,6 @@ line is added to it, is in [README.md](README.md).
 - Many units left out of technologies now get their bonuses, among them the Luftwaffe, NKVD, Gurkha and SS-Polizei brigades and the battleship California
 - Ministers corrected for Belgium, Luxembourg, Iceland and Uruguay
 - Units without a counter have one now, and unique units show their own
+- War exhaustion now goes by the head of state, the foreign minister and the minister of security as intended, such as +7.5 a month at war under a Prince of Terror
+- The buildings ministers bring go by the ministers in office on the day, no longer by those of up to five days before
+- OpenHOI3: events you have not answered yet come up again after loading a save or a multiplayer sync

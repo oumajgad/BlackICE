@@ -352,6 +352,7 @@ has every rule.
 | --- | --- |
 | `check_variable = { which = X value = v }` | the original's, at least that much; the value may be another variable here |
 | `check_variable = { which = X min = v max = v }` | from `min` to `max`, **both included**; either may be left out. In place of a check for the one and a `NOT` around a check for the other |
+| `minister_of_security = prince_of_terror` | whether the minister in that post is of this type, a name of `common/minister_types.txt`; for any post of `common/government_positions.txt`. A number is a minister's id, as in the original |
 | `lost_unit = "Bismarck"` | in an event of `on_unit_lost` alone: whether the brigade, ship or wing lost has this name, upper and lower case and all |
 
 ### A decision against a country
