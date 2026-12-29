@@ -70,3 +70,4 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: events you have not answered yet come up again after loading a save or a multiplayer sync
 - OpenHOI3: a province an event renames, such as Abrene to Pytalovo, keeps its new name after loading a save
 - Germany's "Don't ask more than planned" for Poland takes the provinces it claims, Katowice among them, and no longer leaves provinces cut off
+- Germany can form the XXII. A.K.(mot), and so bring Ewald von Kleist back, after retiring him
