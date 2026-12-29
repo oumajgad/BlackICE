@@ -1,0 +1,71 @@
+name: Latest installer
+
+# Keeps the release "latest": the newest state of master on the newest build of
+# the OpenHOI3 engine, for trying what is not released yet.
+#
+#   master is pushed   -> built again, where the push changed something the installer ships
+#   once an hour       -> built again, where the engine has a newer build than the release
+#   started by hand    -> the same check; with "force" built in any case
+#
+# installer/latestBuild.py decides, and waits first while OpenHOI3 is building
+# its own "latest". The installer itself is built and published by the Build
+# installer action, which this one calls.
+on:
+  push:
+    branches: [master]
+  schedule:
+    # Not on the hour, when GitHub's runners are busiest and runs are dropped.
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Build even where the release is up to date.'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # One at a time, and never cut short: a run stopped while it replaces the
+  # installer would leave the release without one. Of the runs waiting GitHub
+  # keeps the newest, and each looks at master as it is when its turn comes.
+  group: latest-installer
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # Only ever from master: a run by hand can be started on any branch.
+    if: ${{ github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      # To see whether this commit has failed already.
+      actions: read
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+      commit: ${{ steps.check.outputs.commit }}
+    steps:
+      - name: Check out the scripts
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: installer
+
+      - name: Wait for the engine, and see what is new
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 installer/latestBuild.py ${{ inputs.force && '--force' || '' }}
+
+  build:
+    needs: check
+    if: ${{ needs.check.outputs.build == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build-installer.yml
+    with:
+      version: latest
+      engine: latest
+      commit: ${{ needs.check.outputs.commit }}
+      publish: true

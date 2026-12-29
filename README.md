@@ -68,6 +68,11 @@ game. It needs a 64 bit Windows 10 or later.
 
 To build one locally instead, see [installer/README.md](installer/README.md).
 
+### The newest state of the mod
+The release [latest](https://github.com/oumajgad/BlackICE/releases/tag/latest) is
+made again by itself at every change to the mod or to OpenHOI3, and always has
+the newest of both. It installs as `BlackICE latest`, beside the version you play.
+
 ### How a release is made
 Pushing a tag `v<version>` runs the same action for that version and publishes
 the installer as the tag's release on GitHub: the tag `v16.1` gives the release

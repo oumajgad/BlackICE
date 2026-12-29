@@ -27,6 +27,32 @@ Or run it on a runner: the **Build installer** action
 tab and uploads the exe as the run's artifact. It takes a version, which engine
 to ship (`auto`, `named` or `latest`; see *The OpenHOI3 engine* below). See the [root README](../README.md).
 
+### The release "latest"
+
+**The release `latest` is always the newest state of `master` on the newest
+build of the engine**, the *Latest installer* action
+(`.github/workflows/build-latest.yml`) sees to it. It is a pre-release, its
+installer is always at
+`https://github.com/oumajgad/BlackICE/releases/download/latest/BlackICE.latest.Setup.exe`,
+and its notes name the commit and the engine built and carry what `dev.md` has so
+far.
+
+- **It is checked at every push to `master` and once an hour**
+  (`latestBuild.py`): the push for a change of the mod, the hour for a change of
+  the engine, whose repository cannot start an action of this one. Built only
+  where something the installer ships has changed, or the engine has.
+- **It waits for the engine**: while OpenHOI3 is building its own `latest` the
+  check waits, up to 40 minutes, so a change pushed to both is not shipped on the
+  engine from before it. If the engine's build fails, its last good one is taken.
+- **A build that failed is not tried again by the hour**, only by the next push,
+  by a new engine or by hand - *Run workflow*, with `force` to build in any case.
+- **It installs as `BlackICE latest`**, beside the numbered versions and with
+  saves of its own, and not as `BlackICE GitHub`: that folder is where a
+  developer's working copy is, and this installer empties the mod's folders
+  before it fills them, so that a file the mod no longer has does not stay. The
+  player's `stats` are kept.
+- **The tag is not moved** with each build; the notes say which commit it is.
+
 ### Publishing a release
 
 **Push a tag `v<version>` and the same action builds that version and publishes
@@ -72,7 +98,7 @@ the `ISCC` environment variable to override.
 ### Flags
 
 - `--any-engine` — ship whatever engine is unpacked in `installer/openhoi`, not
-  only the release the mod names. A test build (the version `GitHub`) does so
+  only the release the mod names. A test build (the version `GitHub` or `latest`) does so
   anyway; this is for a build under another version, a release candidate on an
   engine not yet released. Such an installer is no release.
 - `--skip-validation` — build even when BICE Validator finds a file the game cannot
@@ -143,7 +169,7 @@ which it makes again at every change to its main branch. `fetchEngine.py
 --latest` takes that one - its archives are named `...-latest.zip` whatever
 version they hold, and it is fetched again only when the release's
 `SHA256SUMS.txt` has changed - and `buildInstaller.py` ships it where the
-version is `GitHub`, writing into the `.mod` the version that engine's own
+version is `GitHub` or `latest`, writing into the `.mod` the version that engine's own
 `engine.txt` says, `openhoi3-<date>-<commit>`. So nobody names an engine for a
 test build, and a release cannot ship one by accident: under any other version
 the build stops at an engine that is not `ENGINE_VERSION`, unless it is told
@@ -151,7 +177,7 @@ the build stops at an engine that is not `ENGINE_VERSION`, unless it is told
 the named release - a build between two releases - takes it the same way.
 
 On GitHub, *Build installer* has an `engine` input: `auto` (the default) is
-`latest` for the version `GitHub` and `named` for any other; `latest` and
+`latest` for the versions `GitHub` and `latest`, and `named` for any other; `latest` and
 `named` say it outright.
 
 Both go **inside the mod's own folder**, with every version of the mod:
@@ -244,7 +270,8 @@ the last point at which the uninstall can still be called off:
 
 #### What counts as a version
 
-Only `BlackICE ` followed by a **digit**. `BlackICE 15.0` yes, `BlackICE GitHub`
+Only `BlackICE ` followed by a **digit**, and the rolling build `BlackICE latest`,
+which only an installer makes. `BlackICE 15.0` yes, `BlackICE GitHub`
 no — that last one is a working copy someone develops against, and offering it
 for deletion would be a disaster. Anything else sharing the
 folder, such as `HoI3PosEd release`, is likewise untouched.
@@ -318,6 +345,7 @@ installer/
     uninstallpick.iss which versions to remove, asked on the way out
   fetchEngine.py      downloads the OpenHOI3 engine and launcher: the release the mod names, or the newest build
   releaseNotes.py     the notes of a release on GitHub, and the check that a version's changelog is ready for one
+  latestBuild.py      whether the release "latest" has to be built again, for the Latest installer action
   buildInstaller.py   stamps the version, runs ISCC
   openhoi/            gitignored, filled by fetchEngine.py: engine/ and launcher/
   staging/            gitignored, the generated .mod
