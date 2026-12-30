@@ -7,6 +7,7 @@ requires = { widens }
 # ---- its looks -----------------------------------------------------------------------------------------------------------------------------------------
 
 # The page's head: darker along its top, the department's old picture faint at its right, a white line under it.
+style = { name = "rst_none_strip" layers = { body = { kind = fill colour = "#B07068" } } }
 style = { name = "rst_head" layers = {
 	dark = { kind = fill gradient = { from = "#00000000" to = "#0000006E" angle = 0 } }
 	shine = { kind = fill gradient = { from = "#F3ECC81F" to = "#F3ECC800" angle = 0 } }
@@ -192,8 +193,10 @@ patch = {
 						column = { name = "prod_trade" widens = panel_widens wide_style = wide_ground  width = fill  height = fill  grow = 24  gap = 0
 							row = { style = rst_strip  width = fill  height = "@size.rst_convoy + 2"  pad = { 1 2 1 10 }  gap = 6  align = centre
 								text = { name = "trades_label" draw = face as = @text.rst_strip codes = strip width = fill fit = shrink least = 12 lines = 1 }
-								text = { name = "export_label" draw = face as = @text.rst_strip codes = strip width = @size.trade_col fit = shrink least = 12 lines = 1 }
-								text = { name = "import_label" draw = face as = @text.rst_strip codes = strip width = @size.trade_col fit = shrink least = 12 lines = 1 }
+								row = { width = @size.trade_col  gap = 3  align = centre  picture = { file = "gfx/openhoi/signs/up.png" fit = contain tint = "#8E1F10" width = 12 height = 12 hit = none }
+									text = { name = "export_label" draw = face as = @text.rst_strip codes = strip width = fill fit = shrink least = 11 lines = 1 } }
+								row = { width = @size.trade_col  gap = 3  align = centre  picture = { file = "gfx/openhoi/signs/down.png" fit = contain tint = "#4B483C" width = 12 height = 12 hit = none }
+									text = { name = "import_label" draw = face as = @text.rst_strip codes = strip width = fill fit = shrink least = 11 lines = 1 } }
 								spacer = { width = 2 }          # the two words keep over their columns
 								use = { template = rst_widen panel = prod_trade }
 							}
@@ -336,9 +339,11 @@ patch = {
 				icon = { name = "production_queue_red" draw = face style = rst_line_none width = fill height = fill over = yes }
 				column = { width = fill  height = fill  pad = 1  hit = none
 					stack = { width = fill  height = "@size.rst_line_q * 0.48"
+						# the paler red the old row has under its words, which are black
+						rule = { style = rst_none_strip width = fill height = fill hit = none when = { not = { shows = "production_queue_red" } shown = no } }
 						icon = { name = "prodqueue_progress" as = meter width = fill height = fill hit = none colours = { @colour.built @colour.clear }
 							when = { shows = "production_queue_orange" colours = { @colour.part @colour.clear } }
-							when = { shows = "production_queue_red" colours = { @colour.none @colour.clear } } }
+							when = { shows = "production_queue_red" colours = { @colour.built @colour.clear } } }     # green on red, as it was
 						rule = { style = rst_done width = fill height = fill hit = none }
 						row = { width = fill  height = fill  pad = { 0 8 }  gap = 8  align = centre
 							text = { name = "eta_date" draw = face as = @text.rst_strip colour = "#10150C" width = fill fit = shrink least = 12 lines = 1 codes = strip when = { shows = "production_queue_red" text = "OPENHOI_PROD_NO_IC" } }

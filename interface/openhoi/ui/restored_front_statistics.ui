@@ -15,7 +15,9 @@ style = { name = "fr_led_well" layers = { body = { kind = fill colour = "#8B9C94
 style = { name = "fr_led_row" layers = { body = { kind = fill gradient = { from = "#8DA097" to = "#A3B2AB" angle = 0 } } foot = { kind = line side = bottom width = 1 colour = "#5E6F67" } }
 	hover = { transition = { time = 0.12 } body = { gradient = { from = "#A9BAB2" to = "#BECBC5" angle = 0 } } } chosen = { body = { gradient = { from = "#B9AE76" to = "#D2C98F" angle = 0 } } } transition = { time = 0 } }
 style = { name = "fr_led_row_press" parent = "fr_led_row" layers = { sign = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 1 0.5 } tint = "#2B2B22" } } }
-style = { name = "fr_led_top" text = { as = @text.o_arial12_headline } layers = { body = { kind = fill colour = "#5A6A63" } foot = { kind = line side = bottom width = 1 colour = "#2F3934" } } hover = { body = { colour = "#6C7E76" } } }
+# Its gold is gold: the page's ground, which has words in ink, is not the heads' nor the page's name.
+style = { name = "fr_led_top" ground = none text = { as = @text.o_arial12_headline } layers = { body = { kind = fill colour = "#46534D" } foot = { kind = line side = bottom width = 1 colour = "#2F3934" } } hover = { body = { colour = "#5A6A63" } } }
+style = { name = "fr_led_name" ground = none text = { as = @text.o_arial_17 } }
 style = { name = "fr_led_names" text = { as = @text.o_arial12_bold_black codes = strip } }
 style = { name = "fr_led_words" text = { as = @text.o_arial12_black codes = strip } }
 style = { name = "fr_led_group" parent = "old_key_o_arial_17" when = { fact = { chosen = yes } text = { colour = "#FFE08A" } } }
@@ -26,7 +28,7 @@ style = { name = "fr_led_chip" text = { as = @text.o_arial12_bold align = centre
 window = {
 	name = "ledger"  theme = restored
 	style = fr_led_page
-	place = { left = "(screen.right - 1280 * @size.u) / 2"  top = "host.top + @size.page_down"  width = "1280 * @size.u"  height = "720 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
+	place = { left = "(screen.right - 1280 * @size.u) / 2"  top = "@size.page_top + @size.page_down"  width = "1280 * @size.u"  height = "720 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
 	enter = page_comes  leave = page_goes  prepare = at_load
 	veil = { covers = screen dark = 0 press = "close_button" }     # nothing darkens; it lies over the outliner by it
 	omit = { bi_led_veil bg_mainshadow bg_countryskin headline_statistics bg_statistics ledger_overlay header page_number checkbox_autosend textbox_autosend
@@ -41,12 +43,13 @@ window = {
 			button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = "31 * @size.u" height = "31 * @size.u" }
 		}
 		column = { width = fill  height = fill  pad = { "6 * @size.u" "8 * @size.u" "8 * @size.u" "8 * @size.u" }  gap = "5 * @size.u"
-			place = { name = "openhoi_ledger_pages" as = flow width = fill gap = "4 * @size.u" line_gap = "3 * @size.u" }
-			label = { text = "[fact.page_title]" as = @text.o_arial_17 codes = strip width = fill align = centre fit = shrink least = 13 lines = 1 }
+			place = { name = "openhoi_ledger_pages" as = flow width = fill gap = 0 line_gap = "3 * @size.u" }     # the room between two keys is each key's own: one that is hidden takes none
+			label = { text = "[fact.page_title]" style = fr_led_name codes = strip width = fill align = centre fit = shrink least = 13 lines = 1 }
 			stack = { style = fr_led_well  width = fill  height = fill  pad = 2
 				table = { name = "openhoi_ledger_table" width = fill height = fill when = { fact = { page_kind = pies } shown = no }
-					row = "24 * @size.u"  gap = 0  head = "24 * @size.u"  cell_pad = "10 * @size.u"  after = 14
-					across = yes  most_names = 330  most_words = 260  most_figures = 130  least_words = 90  justify = between
+					# rows of whole pixels in the small window too, or the line under every fourth is lost
+					row = "4 * round(6 * @size.u)"  gap = 0  head = "30 * @size.u"  picture = "30 * @size.u"  flush = yes  dense = 0  cell_pad = "10 * @size.u"  after = 14
+					across = yes  most_names = 330  most_words = 260  most_figures = 130  least_words = "150 * @size.u"  justify = between
 					head_style = fr_led_top  sort_style = table_way  row_style = fr_led_row  press_style = fr_led_row_press
 					names = fr_led_names  words = fr_led_words  figures = fr_led_words
 					rail = { style = old_rail thumb = old_thumb }
@@ -69,7 +72,7 @@ window = { name = "openhoi_ledger_group"  theme = restored  sample_width = 10  s
 window = {
 	name = "openhoi_ledger_page"  theme = restored
 	sample_width = 120
-	stack = { height = "20 * @size.u"  when = { fact = { open = no } shown = no }
+	stack = { height = "20 * @size.u"  margin = { 0 "4 * @size.u" 0 0 }  when = { fact = { open = no } shown = no }
 		button = { name = "page" style = fr_led_chip text = "" width = fill height = fill }
 		text = { name = "title" draw = face style = fr_led_chip layers = { body = { kind = none } ring = { kind = none } } height = fill hit = none }
 	}
