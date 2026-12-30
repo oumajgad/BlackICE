@@ -3,6 +3,46 @@
 
 requires = { glide list_gap off_tooltip text_words theme_window }
 
+style = {
+	name = "wk_arms_row" parent = "rst_dark"
+	when = { fact = { arms = 1 } body = { gradient = { from = "mix(@colour.arms_1, @colour.night, 0.62)" to = "mix(@colour.arms_1, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 2 } body = { gradient = { from = "mix(@colour.arms_2, @colour.night, 0.62)" to = "mix(@colour.arms_2, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 3 } body = { gradient = { from = "mix(@colour.arms_3, @colour.night, 0.62)" to = "mix(@colour.arms_3, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 4 } body = { gradient = { from = "mix(@colour.arms_4, @colour.night, 0.62)" to = "mix(@colour.arms_4, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 5 } body = { gradient = { from = "mix(@colour.arms_5, @colour.night, 0.62)" to = "mix(@colour.arms_5, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 6 } body = { gradient = { from = "mix(@colour.arms_6, @colour.night, 0.62)" to = "mix(@colour.arms_6, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 7 } body = { gradient = { from = "mix(@colour.arms_7, @colour.night, 0.62)" to = "mix(@colour.arms_7, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 8 } body = { gradient = { from = "mix(@colour.arms_8, @colour.night, 0.62)" to = "mix(@colour.arms_8, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 9 } body = { gradient = { from = "mix(@colour.arms_9, @colour.night, 0.62)" to = "mix(@colour.arms_9, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 10 } body = { gradient = { from = "mix(@colour.arms_10, @colour.night, 0.62)" to = "mix(@colour.arms_10, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 11 } body = { gradient = { from = "mix(@colour.arms_11, @colour.night, 0.62)" to = "mix(@colour.arms_11, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 12 } body = { gradient = { from = "mix(@colour.arms_12, @colour.night, 0.62)" to = "mix(@colour.arms_12, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 13 } body = { gradient = { from = "mix(@colour.arms_13, @colour.night, 0.62)" to = "mix(@colour.arms_13, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 14 } body = { gradient = { from = "mix(@colour.arms_14, @colour.night, 0.62)" to = "mix(@colour.arms_14, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 15 } body = { gradient = { from = "mix(@colour.arms_15, @colour.night, 0.62)" to = "mix(@colour.arms_15, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 16 } body = { gradient = { from = "mix(@colour.arms_16, @colour.night, 0.62)" to = "mix(@colour.arms_16, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 17 } body = { gradient = { from = "mix(@colour.arms_17, @colour.night, 0.62)" to = "mix(@colour.arms_17, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 18 } body = { gradient = { from = "mix(@colour.arms_18, @colour.night, 0.62)" to = "mix(@colour.arms_18, @colour.night, 0.74)" angle = 90 } } }
+	when = { fact = { arms = 19 } body = { gradient = { from = "mix(@colour.arms_19, @colour.night, 0.62)" to = "mix(@colour.arms_19, @colour.night, 0.74)" angle = 90 } } }
+}
+template = {
+	name = "wk_brigade_line"
+	params = { button }
+	stack = { width = fill  height = fill
+		button = { name = "$button$" style = wk_arms_row width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 10 0 10 }  gap = 9  align = centre  hit = none
+			stack = { width = 40  height = 24
+				icon = { name = "counter_type" style = unit_counter width = fill height = fill }
+				icon = { name = "counter_size" style = unit_counter width = fill height = fill over = yes }
+			}
+			text = { name = "name" draw = face as = @text.o_arial14 codes = strip width = fill fit = shrink least = 11 lines = 1 hit = none }
+			text = { name = "count" sample = "12/36" draw = face as = @text.o_arial14 codes = theme align = right hit = none lines = 1 }
+		}
+	}
+}
+window = { name = "openhoi_restructure_entry"  theme = restored  sample_width = 340 height = @size.row_pick use = { template = wk_brigade_line button = "select" } }
+window = { name = "openhoi_restructure_template_entry"  theme = restored  sample_width = 300 height = @size.row_pick use = { template = wk_brigade_line button = "remove" } }
+
 # A figure set by a key at either side.
 template = {
 	name = "wk_set_between"
@@ -62,7 +102,7 @@ window = {
 					most = { button = { name = "units_most" style = wk_brass off_tooltip = "OPENHOI_RES_NO_MORE" width = 58 height = fill } } }
 				column = { style = rst_tray  width = fill  height = fill  pad = { 10 8 10 12 }
 					scroll = { width = fill  height = fill  rail = { style = old_rail thumb = old_thumb }
-						text = { name = "summary" draw = face as = @text.small codes = theme width = fill fit = wrap }
+						text = { name = "summary" draw = face as = @text.o_arial12 size = "11.5 * @size.u" codes = theme width = fill fit = wrap }
 					}
 				}
 				column = { width = fill  gap = 8  when = { not = { shows = "destination" } shown = no }
