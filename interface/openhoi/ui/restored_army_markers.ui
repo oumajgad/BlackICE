@@ -1,0 +1,34 @@
+# The theme "Classic" (restored.ui): a battle's marker on the map as the original has it (mapitems.gfx, `combat_status`): the round pin, green where it goes well for the player, yellow
+# where it is even, red where it goes badly, its point the way the attack goes, the attacker's share written on it. It is the same from near and far.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, sections 8.4 and 11.7).
+
+requires = { theme_marker }
+
+style = { name = "ar_pin" layers = { pic = { kind = picture file = "gfx/mapitems/combat_status.dds" frames = 3 frame = 2 fit = stretch } }
+	when = { data = "good" pic = { frame = 1 } } when = { data = "bad" pic = { frame = 3 } } }
+
+marker = {
+	name = "openhoi_battle_marker"  theme = restored
+	reach = 26
+	enter = { fade = { time = 0.35 ease = out_cubic } }
+	leave = { fade = { time = 0.24 ease = in_cubic } }
+	free = { width = 72  height = 72
+		picture = { over = yes style = ar_pin at = { 0 0 } size = { 72 72 } turn = "[data.turn]" }
+		label = { over = yes text = "[data.percent]" as = @text.o_arial_17_black align = centre valign = centre at = { 16 25 } size = { 40 22 } lines = 1 fit = overflow sample = "100"
+			animate = { on = shown kind = flash colour = "#FFFFFF" time = 0.9 } }
+	}
+}
+
+# A battle of the player's friends, which the original does not mark at all: the same pin, smaller and paler, and a figure on it only where he can tell how it goes.
+marker = {
+	name = "openhoi_allied_battle_marker"  theme = restored
+	reach = 16
+	most = 24
+	fades = { 380 470 }
+	enter = { fade = { time = 0.3 ease = out_cubic } }
+	leave = { fade = { time = 0.24 ease = in_cubic } }
+	free = { width = 46  height = 46
+		picture = { over = yes style = ar_pin at = { 0 0 } size = { 46 46 } opacity = 0.8 }
+		label = { over = yes text = "[data.percent]" as = @text.o_arial12_bold_black align = centre valign = centre at = { 8 15 } size = { 30 16 } lines = 1 fit = overflow sample = "100" }
+	}
+}
