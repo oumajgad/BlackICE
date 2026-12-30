@@ -44,6 +44,7 @@ line is added to it, is in [README.md](README.md).
 - Soviet divisions formed in Moscow from November 1942 to January 1943 appear in Kuybyshev or Sverdlovsk while Moscow is surrounded
 - OpenHOI3: the AI keeps its corps, armies and army groups together, each on its own stretch of the front, with their headquarters behind them
 - OpenHOI3: refineries now decide how much crude oil you can turn into fuel each day, 20 a level, instead of your IC. They no longer make each crude oil yield more fuel; the Oil Refining technology does instead, 60% a level instead of 22%
+- The Soviet AI now favours researching Oil Refining, as the other major powers do
 
 #### Units and combat balance
 

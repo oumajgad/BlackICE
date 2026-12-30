@@ -143,8 +143,9 @@ OpenHOI3 knows: 20 for each level of `oil_refinery` (`common/buildings.txt`) and
 `common/static_modifiers.txt`). The original's is half the country's IC. How much fuel a crude oil makes is still the
 technologies' `refinery_efficiency`; a refinery adds nothing to it any more. The AI's target in
 `script/ai_production_minister.lua` has the 20 written in it, so change both together. A game saved before keeps the rules
-it was made with, and its refineries do nothing until the choice is switched on, on the utility window's Rule Choices
-page. BlackICE names it.
+it was made with: until the choice is switched on, on the utility window's Rule Choices page, it refines by its IC and its
+refineries do nothing, while `oil_refining` gives its 60% a level at once. So a country with many refineries makes less
+fuel than before and one with few makes more. BlackICE names it.
 
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:

@@ -399,6 +399,7 @@ function P.IndustrialTechs(voTechnologyData)
 		"industry_tech",
 		"mass_events",
 		"supply_production",
+		"oil_refining",
 		"steel_production",
 		"rares_refining_techniques",
 		"steel_casting_capability",
