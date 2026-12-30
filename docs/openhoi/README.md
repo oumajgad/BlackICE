@@ -147,6 +147,10 @@ it was made with: until the choice is switched on, on the utility window's Rule 
 refineries do nothing, while `oil_refining` gives its 60% a level at once. So a country with many refineries makes less
 fuel than before and one with few makes more. BlackICE names it.
 
+**`coloured_plan_texts`**: a text sign on a battle plan takes the colour chosen in the battle plans window, red until another
+is picked, and the colours tool recolours a selected one. Labels on arrows stay as they are. In the original every text is
+black. BlackICE names it.
+
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
 
