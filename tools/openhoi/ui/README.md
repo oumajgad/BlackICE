@@ -14,6 +14,7 @@ Python 3; the scripts that draw need Pillow.
 | --- | --- |
 | `make_signs.py` | the small tinted signs of the windows |
 | `make_hud_signs.py` | the signs of the in-game interface: the bar's keys, the alerts, the map modes, the tools, the log's and the outliner's switches, BlackICE's readouts and its emblem |
+| `make_theme_cursors.py` | the mouse cursors of the themes "Military", "Cold War" and "Propaganda Poster"; each theme names its folder of `gfx/openhoi/cursors/` |
 | `make_desk_signs.py` | the battle plans' signs: its acts, its tools, a plan seen or shared |
 | `make_tech_signs.py` | the Technology screen's signs: BlackICE's own figures off its folder buttons, smoothed and enlarged, and those too small for it drawn; the trees' arrow heads |
 | `make_tech_trees.py`, `tech_trees.txt` | the technology screen's trees: which technology stands where, in which group, what leads to what. **A technology added to a folder gets its line in the text, and the script run again** (`--check` lists what has none; until then it stands at its folder's foot) |
