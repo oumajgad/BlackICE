@@ -320,30 +320,31 @@ window = {
 		button = { name = "bg_cant" style = wk_tech_cant width = fill height = fill over = yes }
 		button = { name = "bg_finnished" style = wk_tech_had width = fill height = fill over = yes }
 		free = { width = fill  height = fill  over = yes  hit = none
-			rule = { over = yes style = wk_tech_high left = 0 top = "1 * @size.u" right = 0 height = "16 * @size.u" hit = none }
-			icon = { over = yes name = "progress" as = meter left = "1 * @size.u" top = "2 * @size.u" right = "1 * @size.u" height = "14 * @size.u" hit = none colours = { "#F4FBE8A8" "#00000000" } when = { shows = "bg_finnished" shown = no } }
-			# The level keeps its room and the name gives way: in one size, a long one a step smaller, and only then cut. The two are what the screen tells apart of its "Name: 2 / 9".
-			row = { over = yes left = "4 * @size.u" top = "1 * @size.u" right = "4 * @size.u" height = "16 * @size.u"  gap = "4 * @size.u"  align = centre  hit = none when = { shows = "bg_finnished" right = "20 * @size.u" } when = { shows = "tech_status_researching" right = "21 * @size.u" }
-				label = { text = "[fact.technology]" as = @text.o_arial12_black size = "11.5 * @size.u" verbatim = yes width = fill fit = shrink least = 10 step = "1.25 * @size.u" lines = 1 hit = none }
-				label = { text = "[fact.level]" as = @text.o_arial12_black size = "11.5 * @size.u" lines = 1 hit = none when = { shows = "bg_finnished" shown = no } }
+			# The paler half is a little higher than it was, so that a long name has its two lines there: all of them in one size, and whole.
+			rule = { over = yes style = wk_tech_high left = 0 top = "1 * @size.u" right = 0 height = "20 * @size.u" hit = none }
+			icon = { over = yes name = "progress" as = meter left = "1 * @size.u" top = "2 * @size.u" right = "1 * @size.u" height = "18 * @size.u" hit = none colours = { "#F4FBE8A8" "#00000000" } when = { shows = "bg_finnished" shown = no } }
+			# The two are what the screen tells apart of its "Name: 2 / 9".
+			row = { over = yes left = "4 * @size.u" top = 1 right = "4 * @size.u" height = "21 * @size.u"  gap = "4 * @size.u"  align = centre  hit = none when = { shows = "bg_finnished" right = "20 * @size.u" } when = { shows = "tech_status_researching" right = "21 * @size.u" }
+				label = { text = "[fact.technology]" as = @text.o_arial12_black size = "11 * @size.u" leading = "10.4 * @size.u" verbatim = yes width = fill fit = wrap lines = 2 hit = none }
+				label = { text = "[fact.level]" as = @text.o_arial12_black size = "11 * @size.u" lines = 1 hit = none when = { shows = "bg_finnished" shown = no } }
 			}
-			box = { over = yes name = "input_box" at = { "6 * @size.u" "18 * @size.u" } width = "78 * @size.u" height = "16 * @size.u" from = left hit = none }
-			picture = { over = yes file = "gfx/openhoi/signs/works/way.png" fit = contain tint = "#2A2A22B0" at = { "81 * @size.u" "21 * @size.u" } width = "12 * @size.u" height = "10 * @size.u" hit = none }
-			icon = { over = yes name = "icon_finish_type" style = wk_given at = { "96 * @size.u" "18 * @size.u" } width = "20 * @size.u" height = "16 * @size.u" hit = none }
-			rule = { over = yes style = wk_line_under at = { "121 * @size.u" "18 * @size.u" } width = 1 height = "15 * @size.u" hit = none when = { shows = "bg_finnished" shown = no } }
-			stack = { over = yes at = { "129 * @size.u" "17 * @size.u" } width = "18 * @size.u" height = "18 * @size.u" hit = none when = { shows = "bg_finnished" shown = no }
+			box = { over = yes name = "input_box" at = { "6 * @size.u" "21 * @size.u" } width = "76 * @size.u" height = "14 * @size.u" from = left hit = none }
+			picture = { over = yes file = "gfx/openhoi/signs/works/way.png" fit = contain tint = "#2A2A22B0" at = { "82 * @size.u" "23 * @size.u" } width = "11 * @size.u" height = "9 * @size.u" hit = none }
+			icon = { over = yes name = "icon_finish_type" style = wk_given at = { "97 * @size.u" "21 * @size.u" } width = "18 * @size.u" height = "14 * @size.u" hit = none }
+			rule = { over = yes style = wk_line_under at = { "121 * @size.u" "22 * @size.u" } width = 1 height = "12 * @size.u" hit = none when = { shows = "bg_finnished" shown = no } }
+			stack = { over = yes at = { "130 * @size.u" "20 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" hit = none when = { shows = "bg_finnished" shown = no }
 				rule = { style = wk_round width = fill height = fill hit = none }
-				text = { name = "difficulty" draw = face as = @text.o_arial12_bold align = centre codes = theme width = fill height = fill valign = centre fit = shrink least = 10 lines = 1 hit = none } }
-			text = { over = yes name = "year" draw = face as = @text.o_arial_18 align = right codes = strip right = "3 * @size.u" top = "17 * @size.u" width = "47 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 11 lines = 1 hit = none }
-			rule = { over = yes style = wk_had right = "4 * @size.u" top = "3 * @size.u" width = "16 * @size.u" height = "13 * @size.u" hit = none shown = no when = { shows = "bg_finnished" shown = yes } }
+				text = { name = "difficulty" draw = face as = @text.o_arial12_bold size = "10.5 * @size.u" align = centre codes = theme width = fill height = fill valign = centre fit = shrink least = 10 lines = 1 hit = none } }
+			text = { over = yes name = "year" draw = face as = @text.o_arial_18 size = "14 * @size.u" align = right codes = strip right = "3 * @size.u" top = "20 * @size.u" width = "47 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 11 lines = 1 hit = none }
+			rule = { over = yes style = wk_had right = "4 * @size.u" top = "4 * @size.u" width = "16 * @size.u" height = "13 * @size.u" hit = none shown = no when = { shows = "bg_finnished" shown = yes } }
 			icon = { over = yes name = "tech_status_researching" style = old_picture layers = { pic = { file = "gfx/interface/tech_status_researching.dds" } } right = "1 * @size.u" top = "1 * @size.u" width = "20 * @size.u" height = "16 * @size.u" hit = none }
 		}
 	}
 }
 window = {
 	name = "tech_category_entry"  theme = restored
-	width = "18 * @size.u"  height = "16 * @size.u"
-	icon = { name = "tech_icon" style = wk_given width = "16 * @size.u" height = "16 * @size.u" }
+	width = "16 * @size.u"  height = "14 * @size.u"
+	icon = { name = "tech_icon" style = wk_given width = "14 * @size.u" height = "14 * @size.u" }
 }
 
 # ---- the theories and practicals -------------------------------------------------------------------------------------------------------------------------------
