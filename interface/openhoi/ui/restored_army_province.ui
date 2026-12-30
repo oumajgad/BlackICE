@@ -70,6 +70,8 @@ window = {
 	}
 }
 
+material = { name = "ar_spawn" shader = "interface/openhoi/ui/shaders/rst_spawn_key.shade" fallback = @colour.khaki }
+style = { name = "ar_spawn" parent = "old_key" layers = { pic = { material = ar_spawn } } }
 # The underground's strip lies over the head, with the name and the X of its own, as the original has it.
 window = {
 	name = "province_view/underground"  theme = restored
@@ -79,8 +81,8 @@ window = {
 		icon = { over = yes name = "background_topbar_resistance" draw = face style = old_picture layers = { pic = { file = "gfx/interface/prov_window/bg_province_topbar_resistance.dds" } } at = { 0 0 } width = "350 * min(@size.u, 1.1)" height = "62 * min(@size.u, 1.1)" }
 		text = { over = yes name = "text_title" draw = face as = @text.o_arial_18 valign = centre codes = theme at = { "8 * min(@size.u, 1.1)" "12 * min(@size.u, 1.1)" } width = "300 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 }
 		button = { over = yes name = "close_button" style = old_key layers = { pic = { file = "gfx/interface/close_province.dds" } light = { file = "gfx/interface/close_province.dds" } } tooltip = "OPENHOI_CLOSE" at = { "314 * min(@size.u, 1.1)" "9 * min(@size.u, 1.1)" } width = "28 * min(@size.u, 1.1)" height = "28 * min(@size.u, 1.1)" }
-		button = { over = yes name = "spawn_partisan" style = old_key text = "" layers = { pic = { file = "gfx/interface/prov_spawn_partisans.dds" } } at = { "8 * min(@size.u, 1.1)" "35 * min(@size.u, 1.1)" } width = "36 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" }
-		button = { over = yes name = "spawn_underground" style = old_key text = "" layers = { pic = { file = "gfx/interface/prov_spawn_underground.dds" } } at = { "47 * min(@size.u, 1.1)" "35 * min(@size.u, 1.1)" } width = "36 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" }
+		button = { over = yes name = "spawn_partisan" style = ar_spawn text = "" layers = { pic = { file = "gfx/interface/prov_spawn_partisans.dds" } } at = { "8 * min(@size.u, 1.1)" "35 * min(@size.u, 1.1)" } width = "36 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" }
+		button = { over = yes name = "spawn_underground" style = ar_spawn text = "" layers = { pic = { file = "gfx/interface/prov_spawn_underground.dds" } } at = { "47 * min(@size.u, 1.1)" "35 * min(@size.u, 1.1)" } width = "36 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" }
 		row = { over = yes at = { "91 * min(@size.u, 1.1)" "31 * min(@size.u, 1.1)" } width = "62 * min(@size.u, 1.1)" height = "30 * min(@size.u, 1.1)" gap = "2 * min(@size.u, 1.1)" align = centre tooltip = "OPENHOI_PV_SUPPRESSION"
 			icon = { name = "supression_icon" draw = own fit = stretch width = "30 * min(@size.u, 1.1)" height = "30 * min(@size.u, 1.1)" }
 			text = { name = "text_supression" draw = face as = @text.o_arial12 codes = theme width = fill fit = shrink least = 10 lines = 1 } }
