@@ -257,19 +257,13 @@ end
 	Count buildings each country has in controlled core provinces
 	Used for techs based on amount of specific buildings
 
-	_current_count -> Current building count
-	_cumulative_gain_count -> Cumulative gained building
-	_cumulative_loss_count -> Cumulative lost building
-
-	_cumulative_gain_count used for tech bonus
-	_cumulative_loss_count used for tech malus (equal and opposite of tech bonus)
+	<building>_count -> Current building count
+	Read by triggered modifiers and by events/factories_variable_to_tech_conversion.txt
 ]]
 
 
 
 local country_current_count = {}
-local country_cumulative_gain_count = {}
-local country_cumulative_loss_count = {}
 local buildingsData = {}
 local buildingsCountSetupNeeded = true
 
@@ -344,18 +338,10 @@ local function buildingsCountSetup()
 		--Utils.LUA_DEBUGOUT("Building count Country " .. tag)
 		if tag ~= "REB" and tag ~= "OMG" and tag ~= "---" then
 			country_current_count[tag] = {}
-			country_cumulative_gain_count[tag] = {}
-			country_cumulative_loss_count[tag] = {}
 			local countryVars = countryTag:GetCountry():GetVariables()
 			for i, z in pairs(buildings) do
 				-- Current count
 				country_current_count[tag][z] = countryVars:GetVariable(CString(z .. "_count")):Get()
-
-				-- Cumulative gain
-				country_cumulative_gain_count[tag][z] = countryVars:GetVariable(CString(z .. "_count_TECH")):Get()
-
-				-- Cumulative loss
-				country_cumulative_loss_count[tag][z] = countryVars:GetVariable(CString(z .. "_count_TECH_MALUS")):Get()
 			end
 		end
 	end
@@ -423,20 +409,6 @@ function BuildingsCount()
 				--Utils.LUA_DEBUGOUT("Previous count " .. buildingtype .. ":" .. previousBuildings[buildingtype])
 			end
 
-			-- Cumulative gain count
-			local cumulativeGainBuildings = {}
-			for buildingtype, buildingcount in pairs(currentBuildings) do
-				cumulativeGainBuildings[buildingtype] = country_cumulative_gain_count[tag][buildingtype]
-				--Utils.LUA_DEBUGOUT("Cumulative gain " .. buildingtype .. ":" .. cumulativeGainBuildings[buildingtype])
-			end
-
-			-- Cumulative lost count
-			local cumulativeLoseBuildings = {}
-			for buildingtype, buildingcount in pairs(currentBuildings) do
-				cumulativeLoseBuildings[buildingtype] = country_cumulative_loss_count[tag][buildingtype]
-				--Utils.LUA_DEBUGOUT("Cumulative lost " .. buildingtype .. ":" .. cumulativeLoseBuildings[buildingtype])
-			end
-
 			--Utils.LUA_DEBUGOUT("Pre Set")
 
 			for buildingtype, buildingcount in pairs(currentBuildings) do
@@ -454,11 +426,6 @@ function BuildingsCount()
 				-- Variation
 				local variation = buildingcount - previousBuildings[buildingtype]
 				--Utils.LUA_DEBUGOUT("Variation " .. buildingtype .. ":" .. variation)
-				if variation > 0 then
-					cumulativeGainBuildings[buildingtype] = cumulativeGainBuildings[buildingtype] + variation
-				elseif variation < 0 then
-					cumulativeLoseBuildings[buildingtype] = cumulativeLoseBuildings[buildingtype] - variation
-				end
 
 				-- ONLY set things IF we have a Variation
 				-- always on the 4th run because when we skipped the earlier iterations due to the inaccuracies we now have no variaton
@@ -466,8 +433,6 @@ function BuildingsCount()
 				if variation ~= 0 or buildingsCountCount == 4 then
 					-- Update local variables -- set to Variables later
 					country_current_count[tag][buildingtype] = buildingcount
-					country_cumulative_gain_count[tag][buildingtype] = cumulativeGainBuildings[buildingtype]
-					country_cumulative_loss_count[tag][buildingtype] = cumulativeLoseBuildings[buildingtype]
 
 					--Utils.LUA_DEBUGOUT("buildingcount " .. buildingtype .. " : " .. buildingcount)
 					-- Set Variables
@@ -475,12 +440,6 @@ function BuildingsCount()
 					if buildingsCountCount > 3 then
 						--Count for Triggered Effect
 						local command = CSetVariableCommand(countryTag, CString(buildingtype .. "_count"), CFixedPoint(buildingcount))
-						CCurrentGameState.Post(command)
-						--Count for bonus tech
-						local command = CSetVariableCommand(countryTag, CString(buildingtype .. "_count_TECH"), CFixedPoint(cumulativeGainBuildings[buildingtype]))
-						CCurrentGameState.Post(command)
-						--Count for malus tech
-						local command = CSetVariableCommand(countryTag, CString(buildingtype .. "_count_TECH_MALUS"), CFixedPoint(cumulativeLoseBuildings[buildingtype]))
 						CCurrentGameState.Post(command)
 					end
 				end
@@ -543,20 +502,6 @@ function ResourceCountInner(countryTag, tag)
 		--Utils.LUA_DEBUGOUT("Previous count " .. buildingtype .. ":" .. previousBuildings[buildingtype])
 	end
 
-	-- Cumulative gain count
-	local cumulativeGainBuildings = {}
-	for buildingtype, buildingcount in pairs(currentResourceBuildings) do
-		cumulativeGainBuildings[buildingtype] = country_cumulative_gain_count[tag][buildingtype]
-		--Utils.LUA_DEBUGOUT("Cumulative gain " .. buildingtype .. ":" .. cumulativeGainBuildings[buildingtype])
-	end
-
-	-- Cumulative lost count
-	local cumulativeLoseBuildings = {}
-	for buildingtype, buildingcount in pairs(currentResourceBuildings) do
-		cumulativeLoseBuildings[buildingtype] = country_cumulative_loss_count[tag][buildingtype]
-		--Utils.LUA_DEBUGOUT("Cumulative lost " .. buildingtype .. ":" .. cumulativeLoseBuildings[buildingtype])
-	end
-
 	-- Count current buildings
 	for provinceID in countryTag:GetCountry():GetControlledProvinces() do
 
@@ -582,19 +527,12 @@ function ResourceCountInner(countryTag, tag)
 		-- Variation
 		local variation = buildingcount - previousBuildings[buildingtype]
 		--Utils.LUA_DEBUGOUT("Variation " .. buildingtype .. ":" .. variation)
-		if variation > 0 then
-			cumulativeGainBuildings[buildingtype] = cumulativeGainBuildings[buildingtype] + variation
-		elseif variation < 0 then
-			cumulativeLoseBuildings[buildingtype] = cumulativeLoseBuildings[buildingtype] - variation
-		end
 
 		-- Check for Variation and only set Variables if there are.
 		if variation ~= 0 or buildingtype == "rubber_building" then	-- rubber_building needs to get set if synthetic_rubber_building changes, so just set it always
 			-- Update local variables
 
 			country_current_count[tag][buildingtype] = buildingcount
-			country_cumulative_gain_count[tag][buildingtype] = cumulativeGainBuildings[buildingtype]
-			country_cumulative_loss_count[tag][buildingtype] = cumulativeLoseBuildings[buildingtype]
 
 			if buildingtype == "rubber_building" then
 				buildingcount = buildingcount + currentResourceBuildings["synthetic_rubber_building"]
@@ -602,12 +540,6 @@ function ResourceCountInner(countryTag, tag)
 			-- Set Variables
 			--Count for Triggered Effect
 			local command = CSetVariableCommand(countryTag, CString(buildingtype .. "_count"), CFixedPoint(buildingcount))
-			CCurrentGameState.Post(command)
-			--Count for bonus tech
-			local command = CSetVariableCommand(countryTag, CString(buildingtype .. "_count_TECH"), CFixedPoint(cumulativeGainBuildings[buildingtype]))
-			CCurrentGameState.Post(command)
-			--Count for malus tech
-			local command = CSetVariableCommand(countryTag, CString(buildingtype .. "_count_TECH_MALUS"), CFixedPoint(cumulativeLoseBuildings[buildingtype]))
 			CCurrentGameState.Post(command)
 		end
 	end
@@ -1126,96 +1058,13 @@ function CalculateFocuses()
 	end
 end
 
-MinisterListFilled = false
-MinisterTypes = {}
-function CalculateMinisters()
-	local dayOfMonth = CCurrentGameState.GetCurrentDate():GetDayOfMonth()
-	if dayOfMonth ~= 2 and  dayOfMonth ~= 7 and dayOfMonth ~= 12 and dayOfMonth ~= 17 and dayOfMonth ~= 22 and dayOfMonth ~= 27 then
-		return
-	end
-	if MinisterListFilled ~= true then
-		for CMinister in CMinisterTypeDataBase.GetMinisterTypeList() do
-			table.insert(MinisterTypes, tostring(CMinister:GetKey()))
-			MinisterListFilled = true
-		end
-	end
-
-	for tag, countryTag in pairs(GetCountryIterCacheDict()) do
-		local country = countryTag:GetCountry()
-		local cVariables = country:GetVariables()
-		local previousMinisters = {}
-		local removedMinisters = {}
-		local currentMinisters = {}
-		local ministersAdded = 0
-
-
-		if country:Exists() == true then
-			-- Get current ingame ministers
-			local x = 0
-			for curMinister in country:GetMinisters() do
-				if x ~= 0 then -- "0th" minister is always noMinisterType / 0th minister does not exist ingame, it starts at 1 with Head of Government
-					local curMinisterType = tostring(curMinister:GetPersonality(CGovernmentPositionDataBase.GetGovernmentPositionByIndex(x)):GetKey())
-					table.insert(currentMinisters, curMinisterType .. "_minister_" .. x)
-					-- Utils.LUA_DEBUGOUT(tag .. " - Added - " .. curMinisterType .. "_minister_" .. x)
-				end
-				x = x + 1
-			end
-			-- Get already set ministers
-			-- First check if the current ministers are in position because they will most likely still be (Fast!)
-			for i, ministerType in pairs(currentMinisters) do
-				-- No need to continue checking for potential ministers in the variables if we already have 11 counted
-				if ministersAdded == 11 then
-					break
-				end
-				if cVariables:GetVariable(CString(ministerType)):Get() == 1 then
-					ministersAdded = ministersAdded + 1
-					table.insert(previousMinisters, ministerType)
-					-- Utils.LUA_DEBUGOUT(tag .. " - Inserted into previousMinisters: " .. ministerType)
-				end
-			end
-
-			-- Then if we didnt find all ministers, meaning one was replaced, check against the list of all ministertypes (Slow!)
-			for i, ministerType in pairs(MinisterTypes) do
-				-- No need to continue checking for potential ministers in the variables if we already have 11 counted
-				if ministersAdded == 11 then
-					break
-				end
-				for y = 1, 11, 1 do
-					if cVariables:GetVariable(CString(ministerType .. "_minister_" .. y)):Get() == 1 then
-						-- Do not insert a minister again if it was already found by the first faster search and thus is currently still in place
-						if table.getIndex(previousMinisters, ministerType .. "_minister_" .. y) == nil then
-							ministersAdded = ministersAdded + 1
-							table.insert(removedMinisters, ministerType .. "_minister_" .. y)
-							-- Utils.LUA_DEBUGOUT(tag .. " - Inserted into removedMinisters: " .. ministerType .. "_minister_" .. y)
-							break
-						end
-					end
-				end
-			end
-			-- check if the currentMinisters were already set to variables by comparing with the previousMinisters list
-			-- only set set variables if they have not been set yet
-			for i, currentMinister in pairs(currentMinisters) do
-				local ministerAlreadySet = false
-				for j, previousMinister in pairs(previousMinisters) do
-					if previousMinister == currentMinister then
-						-- Utils.LUA_DEBUGOUT("Previous: " .. previousMinister .. " - Current: " .. currentMinister)
-						ministerAlreadySet = true
-						break
-					end
-				end
-				-- No need to set the variable again
-				if ministerAlreadySet == false then
-					-- Utils.LUA_DEBUGOUT(tag .. " - Setting: " .. currentMinister)
-					local command = CSetVariableCommand(countryTag, CString(currentMinister), CFixedPoint(1))
-					CCurrentGameState.Post(command)
-				end
-			end
-			-- Remove the variable for the ministers remaining in removedMinisters
-			for i, removedMinister in pairs(removedMinisters) do
-				-- Utils.LUA_DEBUGOUT(tag .. " - Removing: " .. removedMinister)
-				local command = CSetVariableCommand(countryTag, CString(removedMinister), CFixedPoint(0))
-				CCurrentGameState.Post(command)
-			end
+-- Each country's index in G_CountryListAll as its variable country_number, which the decisions that buy a resource
+-- give to pending_trade_wants_to_buy_from. Set once for a game, and again only where the list has changed.
+function SetCountryNumbers()
+	for number, tag in ipairs(G_CountryListAll) do
+		local countryTag = GetCountryIterCacheDict()[tag]
+		if countryTag ~= nil and countryTag:GetCountry():GetVariables():GetVariable(CString("country_number")):Get() ~= number then
+			CCurrentGameState.Post(CSetVariableCommand(countryTag, CString("country_number"), CFixedPoint(number)))
 		end
 	end
 end
@@ -1226,6 +1075,8 @@ function InitTradingData()
 	if InitTradingDataDone then
 		return
 	end
+
+	SetCountryNumbers()
 
 	for k, v in pairs(GetCountryIterCacheDict()) do
 		local countryTag = v

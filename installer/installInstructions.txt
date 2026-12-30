@@ -1,19 +1,22 @@
+BlackICE is played on OpenHOI3, a new engine for Hearts of Iron 3. The installer
+brings it along. You need:
+
+ - Hearts of Iron 3 with Their Finest Hour installed. OpenHOI3 reads the game's
+   own files, so it has to be there, but nothing in it is changed.
+ - a 64 bit Windows 10 or later
+
+
 Installation:
 
 1) Download the installer and run it.
 2) Point it at your Hearts of Iron 3 folder - the one with hoi3_tfh.exe in it.
    It will usually have found it already. If you pick the wrong folder it tells
    you so instead of installing into it.
-3) Press Install, then launch the game from the BlackICE shortcut it creates.
+3) Press Install, then start the "BlackICE <version> (OpenHOI3)" shortcut it
+   creates. The launcher opens with BlackICE already ticked. Press Play.
 
-That is all. The installer does the rest for you:
- - patches hoi3_tfh.exe so the game can use 4 GB of memory
- - moves the unused 3D unit sprites aside (frees around 300 MB)
- - installs any missing Microsoft runtimes (C++, DirectX 9.0c, .NET 3.5)
- - sets up the mod and a shortcut that launches straight into BlackICE
-
-You no longer need to download Podcat's LAA exe, run the ExePatcher, or press
-"Remove Sprites" in the Utility. Those steps are done during the install.
+That is all. BlackICE no longer runs on the original game: do not pick it in the
+original's own launcher.
 
 
 If you already have an older BlackICE installed:
@@ -25,97 +28,29 @@ ticked to begin with, so your old versions stay unless you say otherwise.
 Your saved games are not touched. They are not kept in the game folder at all,
 but here:
 
-    Documents\Paradox Interactive\Hearts of Iron III\BlackICE <version>\
+    Documents\Paradox Interactive\Hearts of Iron III\BlackICE <version>\save games\openhoi
 
-Each version has its own folder there, holding its saves and its settings.txt.
+Each version has its own folder there, holding its saves and its settings.
 Removing a version from the game folder leaves that alone, so you can reinstall
 it later and carry on where you left off.
 
 Only the newest version appears in Windows' installed apps list. If you want to
 drop an old version later without reinstalling, start the uninstaller: it asks
 which versions to remove, and removing only some of them leaves BlackICE
-installed and the game untouched.
-
-
-Options in the installer:
-
- - DXVK: reduces RAM usage by up to 700 MB, which helps stability a lot. Needs a
-   GPU supporting Vulkan 1.3 - you can look yours up online, and you may need to
-   update your drivers. Off by default.
-
- - Crash reporting: lets Windows keep a crash dump if the game ever crashes, for
-   Hearts of Iron 3 only and at most five of them. On by default. It costs nothing
-   until something goes wrong, and it is the difference between us being able to
-   read a crash report and having to guess. See CRASH-REPORTS.md.
-
- - Borderless window: lets the game run in a window with no border, filling the
-   screen, and fixes the mouse cursor in windowed mode. Off by default.
-
-   Ticking it only puts the file in place. It does nothing until you switch the
-   game to windowed mode and turn it on, which takes two edits:
-
-   1. In your settings.txt, set:
-
-          fullScreen=no
-
-      settings.txt is per version, in
-      Documents\Paradox Interactive\Hearts of Iron III\BlackICE <version>\
-      NOT the settings.txt in the game folder - that one is not the one the
-      game reads.
-
-   2. Start the game once. That creates
-      Documents\Paradox Interactive\v2winfix.ini
-      Open it and set:
-
-          [v2winfix]
-          borderless=1
-
-   Optional, if your monitor is larger than the resolution you play at: the
-   window can be stretched to fill the screen with the cursor still lining up.
-   Add the resolution you play at as "original" and your monitor's as
-   "stretched":
-
-          [dsafe]
-          original_X=1920
-          original_Y=1080
-          stretched_X=2560
-          stretched_Y=1440
-
-   The game still renders at the original resolution, so it may look slightly
-   blurry.
-
-   To turn borderless off again, set borderless=0 in v2winfix.ini.
-
-
-If you use the Steam version:
-
-The installer will warn you and then carry on. It works, but Steam replaces
-files it owns when it verifies the install, which would undo the memory patch.
-If the game becomes unstable again later, move the game folder out of Steam,
-launch it with launcher.exe in future, and run the installer once more.
+installed.
 
 
 Removing it:
 
 Use "BlackICE" in Windows' installed apps list, or the "Uninstall BlackICE"
-entry in the Start menu. It asks you three things:
+entry in the Start menu. If you have more than one version installed, it asks
+which to remove.
 
- - which versions to remove, if you have more than one installed
+The installers up to version 16 also changed the original game. If yours was set
+up by one of them, the uninstaller asks two more things:
+
  - whether to put the original hoi3_tfh.exe, the 3D sprites and the game's own
-   lua5.1.dll back, so the game is exactly as it was before
- - whether to remove DXVK and the borderless window fix, if you installed them
-
-That last one is asked separately because neither is really part of the mod.
-They work just as well on plain Hearts of Iron 3 - DXVK lowers memory use there
-too - so they are only removed if you say so.
-
-The crash dump setting is switched back off as part of the second question, and
-only if the installer was what turned it on in the first place.
-
-
-Troubleshooting:
-
-The installer shows a "System check" page listing what it found and what is
-missing. If the game will not start, that page is the first thing to look at -
-the most common cause is a missing Microsoft runtime, which it will install for
-you.
+   lua5.1.dll back, so the game is as it was before, and to switch off the crash
+   dump setting
+ - whether to remove DXVK and the borderless window fix, if you installed them.
+   Both work on plain Hearts of Iron 3 too, so they stay unless you say so.

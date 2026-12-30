@@ -50,11 +50,11 @@ def build_server():
 
 
 # Keys that shape the files rather than doing anything - coloured as structure.
-STRUCTURE = ["country_event", "province_event", "option", "trigger", "mean_time_to_happen",
-             "ai_chance", "ai_will_do", "potential", "allow", "effect", "limit", "modifier",
+STRUCTURE = ["country_event", "province_event", "option", "immediate", "trigger",
+             "mean_time_to_happen", "ai_chance", "ai_will_do", "potential", "allow", "effect", "limit", "modifier",
              "diplomatic_decisions", "political_decisions", "economic_decisions",
-             "random_list", "random", "and", "or", "not", "id", "title", "desc", "picture",
-             "name", "is_triggered_only", "fire_only_once", "major", "factor", "days",
+             "random_list", "random", "and", "or", "not", "id", "title", "subtitle",
+             "desc", "picture", "name", "is_triggered_only", "fire_only_once", "major", "factor", "days",
              "months", "years"]
 
 
@@ -67,8 +67,9 @@ def grammar(pages_dir):
     s = schema.Schema(pages_dir)
     structure = set(STRUCTURE)
     scopes = (s.names("scope") | set(schema.GENERIC_SCOPES)) - structure
-    conditions = (s.names("trigger") | s.names("combat")) - structure - scopes
-    effects = s.names("effect") - structure - scopes - conditions
+    conditions = (s.names("trigger") | s.names("combat") | set(schema.OPENHOI_TRIGGER_KEYS)) \
+        - structure - scopes
+    effects = (s.names("effect") | set(schema.OPENHOI_EFFECT_KEYS) | {"else"}) - structure - scopes - conditions
     both = (s.names("trigger") | s.names("combat")) & s.names("effect") - structure - scopes
 
     def keys(words, scope):

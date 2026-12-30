@@ -65,7 +65,7 @@ That is the whole syntax. A few things worth knowing:
 | Folder | What lives there |
 | --- | --- |
 | `events/` | events - the bulk of what BlackICE adds |
-| `decisions/` | decisions, which are events the player chooses to fire |
+| `decisions/` | decisions, which are events the player chooses to fire. On OpenHOI3 one may be offered [against each of several countries](../openhoi/README.md#a-decision-against-a-country) |
 | `history/units/` | orders of battle: the units a country starts with, or that an event spawns |
 | `history/provinces/` | what each province starts with |
 | `common/` | countries, ministers, buildings, laws, unit definitions |

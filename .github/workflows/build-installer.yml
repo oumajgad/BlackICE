@@ -11,9 +11,12 @@ name: Build installer
 #   started by hand            -> the installer of the version typed in, kept with
 #                                 the run as its artifact, nothing published: a
 #                                 test build, or a trial of a release.
+#   called by the Latest       -> the installer of master as the version "latest",
+#   installer action              published as the release of that name in place of
+#                                 the one before (build-latest.yml).
 #
 # A release ships the OpenHOI3 engine the mod names (releaseCommon.ENGINE_VERSION)
-# and the Microsoft runtimes, and wants the version's changelog with the day of
+# and wants the version's changelog with the day of
 # the release in it (installer/releaseNotes.py --check, run before the long
 # build). A tag with anything after the number - v16.1rc1 - is published as a
 # pre-release and asked nothing of the changelog.
@@ -34,10 +37,22 @@ on:
           - named
           - latest
         default: auto
-      bundle_runtimes:
-        description: 'Bundle the Microsoft runtimes (C++, DirectX). Adds ~56 MB and a few minutes.'
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      engine:
+        type: string
+        default: auto
+      commit:
+        description: 'The commit to build, as its whole hash.'
+        type: string
+        required: true
+      publish:
+        description: 'Publish it as the release "latest". For the version "latest" alone.'
         type: boolean
-        default: true
+        default: false
 
 permissions:
   # To make the release of a tag. A run started by hand publishes nothing.
@@ -63,6 +78,8 @@ jobs:
           # The working tree is what gets packaged; the history is 2 GB of files
           # we would only throw away.
           fetch-depth: 1
+          # Empty but for a call: then the commit the run is of.
+          ref: ${{ inputs.commit }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -71,7 +88,7 @@ jobs:
 
       - name: Say what is built
         # A tag says it all: its version is the tag without the v, on the engine
-        # the mod names, with the runtimes. A run by hand says it in its inputs.
+        # the mod names. A run by hand says it in its inputs.
         #
         # The engine: a test build - the version "GitHub" - ships the engine's
         # rolling build, the release "latest" that OpenHOI3's own pipeline makes
@@ -84,16 +101,16 @@ jobs:
         env:
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_ENGINE: ${{ inputs.engine }}
-          INPUT_RUNTIMES: ${{ inputs.bundle_runtimes }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
         run: |
-          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+          # Not by the event: a call has the event of the action that calls, which may be a push too.
+          if (-not $env:INPUT_VERSION) {
             if ($env:GITHUB_REF_NAME -notmatch '^v(\d[0-9A-Za-z.]*)$') {
               throw "The tag '$env:GITHUB_REF_NAME' is no version: v16.0, v16.1rc1."
             }
             $version = $Matches[1]
             $engine = 'named'
-            $runtimes = 'true'
-            $publish = 'true'
+            $publish = 'tag'
           }
           else {
             $version = $env:INPUT_VERSION
@@ -102,23 +119,24 @@ jobs:
             }
             $engine = $env:INPUT_ENGINE
             if ($engine -eq 'auto') {
-              $engine = if ($version -eq 'GitHub') { 'latest' } else { 'named' }
+              $engine = if ($version -in 'GitHub', 'latest') { 'latest' } else { 'named' }
             }
-            $runtimes = $env:INPUT_RUNTIMES
-            $publish = 'false'
+            $publish = if ($env:INPUT_PUBLISH -eq 'true') { 'latest' } else { 'no' }
+            if ($publish -eq 'latest' -and $version -ne 'latest') {
+              throw "Only the version 'latest' is published as the release of that name, not '$version'."
+            }
           }
           $prerelease = if ($version -match '^\d+(\.\d+)*$') { 'false' } else { 'true' }
-          "Version $version, the engine $engine, the runtimes $runtimes, published $publish, a pre-release $prerelease"
+          "Version $version, the engine $engine, published $publish, a pre-release $prerelease"
           "version=$version" >> $env:GITHUB_OUTPUT
           "engine=$engine" >> $env:GITHUB_OUTPUT
-          "runtimes=$runtimes" >> $env:GITHUB_OUTPUT
           "publish=$publish" >> $env:GITHUB_OUTPUT
           "prerelease=$prerelease" >> $env:GITHUB_OUTPUT
 
       - name: Check the version is ready to be released
         # Before anything long: a release wants docs/changelog/<version>.md with
         # the day of the release in its heading.
-        if: ${{ steps.what.outputs.publish == 'true' }}
+        if: ${{ steps.what.outputs.publish == 'tag' }}
         env:
           VERSION: ${{ steps.what.outputs.version }}
         run: python installer/releaseNotes.py "$env:VERSION" --check
@@ -134,18 +152,10 @@ jobs:
         run: |
           python -c "import sys; sys.path.insert(0, 'installer'); import buildInstaller; p = buildInstaller.findIscc(); print('ISCC:', p or 'NOT FOUND'); sys.exit(0 if p else 1)"
 
-      - name: Fetch the Microsoft runtimes
-        if: ${{ steps.what.outputs.runtimes == 'true' }}
-        # Downloaded from Microsoft, not committed. Without this step the build
-        # still succeeds; the installer then reports what is missing on the
-        # system check page instead of installing it.
-        run: python installer/fetchRedists.py
-
       - name: Fetch the OpenHOI3 engine
         # From that project's GitHub releases, checked against the release's
-        # SHA256SUMS.txt. Not committed either - about 100 MB to download. A
-        # core part of a release, so unlike the runtimes there is no switch for
-        # leaving it out here, and the build below stops without it.
+        # SHA256SUMS.txt. Not committed - about 100 MB to download. The mod
+        # is played on it, so the build below stops without it.
         shell: pwsh
         run: |
           if ('${{ steps.what.outputs.engine }}' -eq 'latest') {
@@ -173,6 +183,8 @@ jobs:
             Format-Table -AutoSize
 
       - name: Upload the installer
+        # Not where it is published as "latest": the release has it, and there are many of those.
+        if: ${{ steps.what.outputs.publish != 'latest' }}
         uses: actions/upload-artifact@v4
         with:
           name: BlackICE ${{ steps.what.outputs.version }} Setup
@@ -195,7 +207,7 @@ jobs:
         # hand, or by an earlier run of this tag - has its installer replaced
         # and its notes left as they are. GitHub writes the file's name with
         # dots for its spaces: BlackICE.16.0.Setup.exe.
-        if: ${{ steps.what.outputs.publish == 'true' }}
+        if: ${{ steps.what.outputs.publish == 'tag' }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -215,5 +227,34 @@ jobs:
             $arguments = @('release', 'create', $tag, '--verify-tag', '--title', "BlackICE $env:VERSION", '--notes-file', $notes, $installer)
             if ('${{ steps.what.outputs.prerelease }}' -eq 'true') { $arguments += '--prerelease' }
             gh @arguments
+          }
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Publish as latest
+        # The installer replaced first and the notes after it: they say what was
+        # built, which is what the next check goes by (installer/latestBuild.py).
+        # The tag "latest" is not moved: moving one is a push, which a chat's feed
+        # of commits reports as the commit pushed a second time. A pre-release, so
+        # that the page's "latest release" stays the newest numbered one.
+        if: ${{ steps.what.outputs.publish == 'latest' }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          $installer = 'installer/output/BlackICE latest Setup.exe'
+          $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          python installer/releaseNotes.py latest --commit $env:COMMIT --installer $installer --out $notes
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-Content $notes
+          $title = "BlackICE latest ($(Get-Date -Format 'yyyy.MM.dd')-$($env:COMMIT.Substring(0, 7)))"
+          gh release view latest 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload latest $installer --clobber
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            gh release edit latest --title $title --notes-file $notes --prerelease
+          }
+          else {
+            gh release create latest --target $env:COMMIT --prerelease --title $title --notes-file $notes $installer
           }
           if ($LASTEXITCODE -ne 0) { exit 1 }

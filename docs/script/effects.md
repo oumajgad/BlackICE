@@ -10,6 +10,10 @@ one is listed here.
 The same rule as for triggers: an unrecognised key is **silently dropped** and the effect
 quietly does nothing.
 
+**OpenHOI3 has more**: `if` and `else`, events that come later, damage to buildings, units and stockpiles, converting a
+brigade and others, in [BlackICE on OpenHOI3](../openhoi/README.md#effects-of-openhoi3s-own). The original does not have them,
+so they are not in the table below.
+
 Entries marked **(unverified)** are keywords the engine accepts but this mod never uses.
 Their description is inferred from the class the loader builds.
 
@@ -34,7 +38,7 @@ Their description is inferred from the class the loader builds.
 | `casus_belli` | A casus belli against the target. As a trigger it tests for one; as an effect it grants one. Takes the type, e.g. `conquer`. | `casus_belli = ...` | 202 |
 | `change_controller` | Change the controller of a province. | `change_controller = tag` | 178 |
 | `change_manpower` | Increase/decrease the manpower available in a certain province. | `change_manpower = x  # (x = +-1..)` | 98 |
-| `change_province_name` | Changes the name of the current province. | `change_province_name = <new name>` | 1 |
+| `change_province_name` | Changes the name of the current province. OpenHOI3 keeps it in the save. | `change_province_name = <new name>` | 1 |
 | `change_variable` | Increases or decreases the value of an existing variable. | `change_variable =  {` | 1540 |
 | `clr_country_flag` | Removes the specified country flag. | `clr_country_flag = <name of flag>` | 9056 |
 | `clr_global_flag` | Removes the specified global flag. | `clr_global_flag = <name of flag>` | 80 |

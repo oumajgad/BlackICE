@@ -10,7 +10,7 @@ Everything is in **[docs/](docs/README.md)**. The main ones:
 | [Triggers](docs/script/triggers.md) · [Effects](docs/script/effects.md) · [Scopes](docs/script/scopes.md) · [Modifiers](docs/script/modifiers.md) | Every keyword the engine accepts - 152 conditions and 91 effects, read out of the game itself |
 | [Orders of battle](docs/script/oob.md) | The unit files in `history/units/` - the land, naval and air hierarchies, and the production queue |
 | [The Lua API](docs/lua/README.md) | The country AI is code, not data: how the files load, where the engine calls in, and what it hands a script |
-| [One mod, two engines](docs/openhoi/README.md) | From version 16 the mod plays on the original game and on [OpenHOI3](https://github.com/Dsafe1/OpenHOI3). What a file read by both may hold, and where the things for OpenHOI3 go |
+| [BlackICE on OpenHOI3](docs/openhoi/README.md) | The mod is made for [OpenHOI3](https://github.com/Dsafe1/OpenHOI3) and no longer supports the original game; the releases of version 16 play on both. Where the things for OpenHOI3 go and what they can do |
 | [Changelog](docs/changelog/README.md) | What changed in each version, one file for each |
 | [Keyboard shortcuts](Shortcuts.txt) | |
 | [The installer](installer/README.md) | How the setup exe is built |
@@ -45,13 +45,12 @@ one with `hoi3_tfh.exe` in it) - there is nothing to extract and no zip inside a
 zip.
 
 Start it from the **Actions** tab, pick **Build installer**, and press **Run
-workflow**. Three options:
+workflow**. Two options:
 
 | Option | What it does |
 | --- | --- |
 | **version** | Stamped into the build. Leave it as `GitHub` for a test version, or give a release number like `15.2`. |
 | **engine** | Which OpenHOI3 engine the installer ships. Leave it as `auto`: a test version takes the engine's newest build, any other version the engine release the mod names. `named` and `latest` force one or the other. |
-| **bundle_runtimes** | Includes the Microsoft runtimes (C++, DirectX) so the installer can fix a machine that is missing them. Adds about 56 MB and a few minutes. Untick it for a quicker test build. |
 
 When it finishes, download the artifact from the run's summary page. It is kept
 for 30 days. The screenshots below show where to start an action and where the
@@ -63,13 +62,16 @@ public repositories on GitHub's standard runners.
 ![First](https://github.com/oumajgad/BlackICE/blob/master/DaveStuff/action1.png?raw=true "How to start an action")
 ![Second](https://github.com/oumajgad/BlackICE/blob/master/DaveStuff/action2.png?raw=true "Where to download the file")
 
-The installer also patches `hoi3_tfh.exe` for 4 GB of memory, moves the unused
-3D sprites aside and installs any missing runtimes - all the steps that used to
-be done by hand after extracting the zip. From version 16 it installs the
-OpenHOI3 engine and its launcher inside the mod's folder as well, and makes two
-shortcuts: one that starts the mod on OpenHOI3, one on the original game.
+The installer puts the mod, the OpenHOI3 engine and its launcher into the mod's
+folder and makes a shortcut that starts them. It changes nothing of the original
+game. It needs a 64 bit Windows 10 or later.
 
 To build one locally instead, see [installer/README.md](installer/README.md).
+
+### The newest state of the mod
+The release [latest](https://github.com/oumajgad/BlackICE/releases/tag/latest) is
+made again by itself at every change to the mod or to OpenHOI3, and always has
+the newest of both. It installs as `BlackICE latest`, beside the version you play.
 
 ### How a release is made
 Pushing a tag `v<version>` runs the same action for that version and publishes

@@ -1,3 +1,6 @@
+# The "is lost" events are fired by on_unit_lost in common/on_actions.txt (OpenHOI3 only), in the hour the ship is lost.
+# lost_unit asks for the exact name: a ship the player has renamed gives no event.
+
 # Germany #
 # Bismarck is launched event
 country_event = {
@@ -26,41 +29,20 @@ country_event = {
 # Bismarck lost
 country_event = {
 	id = 60800
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = GER
-		war = yes
-		has_country_flag = Bismarck_launch
-		not = {
-			brigade_exist = "Bismarck (BB)"
-			has_country_modifier = Bismarck_build
-			has_country_flag = Bismarck_loss
-			has_country_flag = Bismarck_no
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Bismarck (BB)"
 	}
 	title = "The Bismarck is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Remember the Bismarck"
-		set_country_flag = Bismarck_loss
-		ai_chance = {
-			factor = 100
-		}
 		add_country_modifier = {
 			name = "Bismarck_sunk" # 5% Naval org penalty
 			duration = 30
-		}
-	}
-	option = {
-		name = "No, Bismarck is refitting."
-		set_country_flag = Bismarck_build
-		add_country_modifier = {
-			name = "Bismarck_build"
-			duration = 180
 		}
 	}
 }
@@ -95,41 +77,20 @@ country_event = {
 # Tirpitz
 country_event = {
 	id = 60801
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = GER
-		war = yes
-		has_country_flag = Tirpitzlaunch
-		not = {
-			brigade_exist = "Tirpitz (BB)"
-			has_country_modifier = Tirpitz_build
-			has_country_flag = Tirpitz_loss
-			has_country_flag = Tirpitz_no
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Tirpitz (BB)"
 	}
 	title = "The Tirpitz is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "The Lonely Queen is gone"
-		set_country_flag = Tirpitz_loss
-		ai_chance = {
-			factor = 100
-		}
 		add_country_modifier = {
 			name = "Tirpitz_sunk" # 5% Naval org penalty
 			duration = 30
-		}
-	}
-	option = {
-		name = "No, Tirpitz is refitting."
-		set_country_flag = Tirpitz_build
-		add_country_modifier = {
-			name = "Tirpitz_build"
-			duration = 180
 		}
 	}
 }
@@ -164,41 +125,20 @@ country_event = {
 # Scharnhorst
 country_event = {
 	id = 60802
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = GER
-		has_country_flag = Scharnhorst
-		war = yes
-		not = {
-			brigade_exist = "Scharnhorst (BB)"
-			has_country_flag = Scharnhorst_loss
-			has_country_modifier = Scharnhorst_build
-			has_country_flag = Scharnhorst_Gneisenau_no
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Scharnhorst (BB)"
 	}
 	title = "Scharnhorst is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "She fought to the last"
-		set_country_flag = Scharnhorst_loss
-		ai_chance = {
-			factor = 100
-		}
 		add_country_modifier = {
 			name = "Scharnhorst_sunk" # 2% Naval org penalty
 			duration = 30
-		}
-	}
-	option = {
-		name = "No, Scharnhorst is refitting."
-		set_country_flag = Scharnhorst_build
-		add_country_modifier = {
-			name = "Scharnhorst_build"
-			duration = 180
 		}
 	}
 }
@@ -233,158 +173,80 @@ country_event = {
 # Gneisenau
 country_event = {
 	id = 60803
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = GER
-		war = yes
-		has_country_flag = Gneisenau
-		not = {
-			brigade_exist = "Gneisenau (BB)"
-			has_country_flag = Gneisenau_loss
-			has_country_modifier = Gneisenau_build
-			has_country_flag = Scharnhorst_Gneisenau_no
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Gneisenau (BB)"
 	}
 	title = "Gneisenau is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "A grievous blow"
-		set_country_flag = Gneisenau_loss
-		ai_chance = {
-			factor = 100
-		}
 		add_country_modifier = {
 			name = "Gneisenau_sunk" # 2% Naval org penalty
 			duration = 30
-		}
-	}
-	option = {
-		name = "No, Gneisenau is refitting."
-		set_country_flag = Gneisenau_build
-		add_country_modifier = {
-			name = "Gneisenau_build"
-			duration = 180
 		}
 	}
 }
 # Graf Spee
 country_event = {
 	id = 60804
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = GER
-		war = yes
-		not = {
-			brigade_exist = "Graf Spee (PBB)"
-			has_country_flag = Graf_Spee_loss
-			has_country_modifier = Graf_Spee_build
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Graf Spee (PBB)"
 	}
 	title = "Graf Spee is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Remember the Graf Spee"
-		set_country_flag = Graf_Spee_loss
-		ai_chance = {
-			factor = 100
-		}
 		add_country_modifier = {
 			name = "Graf_Spee_sunk" # 2% Naval org penalty
 			duration = 30
-		}
-	}
-	option = {
-		name = "No, Graf Spee is refitting."
-		set_country_flag = Graf_Spee_build
-		add_country_modifier = {
-			name = "Graf_Spee_build"
-			duration = 180
 		}
 	}
 }
 # Deutschland
 country_event = {
 	id = 60805
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = GER
-		war = yes
-		not = {
-			brigade_exist = "Deutschland (PBB)"
-			has_country_flag = Deutschland_loss
-			has_country_modifier = Deutschland_build
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Deutschland (PBB)"
 	}
 	title = "Deutschland is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Not the Deutschland!"
-		set_country_flag = Deutschland_loss
-		ai_chance = {
-			factor = 100
-		}
 		add_country_modifier = {
 			name = "Deutschland_sunk" # 2% Naval org penalty
 			duration = 30
-		}
-	}
-	option = {
-		name = "No, Deutschland is refitting."
-		set_country_flag = Deutschland_build
-		add_country_modifier = {
-			name = "Deutschland_build"
-			duration = 180
 		}
 	}
 }
 # Admiral Scheer
 country_event = {
 	id = 60806
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = GER
-		war = yes
-		not = {
-			brigade_exist = "Admiral Scheer (PBB)"
-			has_country_flag = Admiral_Scheer_loss
-			has_country_modifier = Admiral_Scheer_build
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Admiral Scheer (PBB)"
 	}
 	title = "Admiral Scheer is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "The Scheer is gone"
-		set_country_flag = Admiral_Scheer_loss
-		ai_chance = {
-			factor = 100
-		}
 		add_country_modifier = {
 			name = "Admiral_Scheer_sunk" # 2% Naval org penalty
 			duration = 30
-		}
-	}
-	option = {
-		name = "No, Admiral Scheer is refitting."
-		set_country_flag = Scharnhorst_build
-		add_country_modifier = {
-			name = "Admiral_Scheer_build"
-			duration = 180
 		}
 	}
 }
@@ -392,24 +254,17 @@ country_event = {
 # Hood
 country_event = {
 	id = 60807
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Hood (BC)"
-			has_country_flag = Hood_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Hood (BC)"
 	}
 	title = "HMS Hood is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "The Mighty Hood is gone"
-		set_country_flag = Hood_loss
 		add_country_modifier = {
 			name = "Hood_sunk" # 2% Naval org penalty
 			duration = 30
@@ -419,24 +274,17 @@ country_event = {
 # Repulse
 country_event = {
 	id = 60808
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Repulse (BC)"
-			has_country_flag = Repulse_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Repulse (BC)"
 	}
 	title = "HMS Repulse is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Avenge the Repulse"
-		set_country_flag = Repulse_loss
 		add_country_modifier = {
 			name = "Repulse_sunk" # 2% Naval org penalty
 			duration = 30
@@ -446,24 +294,17 @@ country_event = {
 # Renown
 country_event = {
 	id = 60809
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Renown (BC)"
-			has_country_flag = Renown_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Renown (BC)"
 	}
 	title = "HMS Renown is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "A sad day for the fleet"
-		set_country_flag = Renown_loss
 		add_country_modifier = {
 			name = "Renown_sunk" # 2% Naval org penalty
 			duration = 30
@@ -499,25 +340,17 @@ country_event = {
 # Ark Royal
 country_event = {
 	id = 60810
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		has_country_flag = Ark_Royal
-		not = {
-			brigade_exist = "HMS Ark Royal (CV)"
-			has_country_flag = Ark_Royal_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Ark Royal (CV)"
 	}
 	title = "HMS Ark Royal is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Not the Ark Royal!"
-		set_country_flag = Ark_Royal_loss
 		add_country_modifier = {
 			name = "Ark_Royal_sunk" # 5% Naval org penalty
 			duration = 30
@@ -527,24 +360,17 @@ country_event = {
 # Furious
 country_event = {
 	id = 60811
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Furious (CV)"
-			has_country_flag = Furious_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Furious (CV)"
 	}
 	title = "HMS Furious is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Mourn the Furious"
-		set_country_flag = Furious_loss
 		add_country_modifier = {
 			name = "Furious_sunk" # 2% Naval org penalty
 			duration = 30
@@ -554,24 +380,17 @@ country_event = {
 # Glorious
 country_event = {
 	id = 60812
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Glorious (CV)"
-			has_country_flag = Glorious_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Glorious (CV)"
 	}
 	title = "HMS Glorious is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Remember the Glorious"
-		set_country_flag = Glorious_loss
 		add_country_modifier = {
 			name = "Glorious_sunk" # 2% Naval org penalty
 			duration = 30
@@ -581,24 +400,17 @@ country_event = {
 # Courageous
 country_event = {
 	id = 60813
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Courageous (CV)"
-			has_country_flag = Courageous_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Courageous (CV)"
 	}
 	title = "HMS Courageous is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Avenge the Courageous"
-		set_country_flag = Courageous_loss
 		add_country_modifier = {
 			name = "Courageous_sunk" # 2% Naval org penalty
 			duration = 30
@@ -608,24 +420,17 @@ country_event = {
 # Barham
 country_event = {
 	id = 60814
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Barham (BB)"
-			has_country_flag = Barham_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Barham (BB)"
 	}
 	title = "HMS Barham is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Gone in minutes"
-		set_country_flag = Barham_loss
 		add_country_modifier = {
 			name = "Barham_sunk" # 2% Naval org penalty
 			duration = 30
@@ -635,24 +440,17 @@ country_event = {
 # Malaya
 country_event = {
 	id = 60815
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Malaya (BB)"
-			has_country_flag = Malaya_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Malaya (BB)"
 	}
 	title = "HMS Malaya is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Malaya will be avenged"
-		set_country_flag = Malaya_loss
 		add_country_modifier = {
 			name = "Malaya_sunk" # 2% Naval org penalty
 			duration = 30
@@ -662,24 +460,17 @@ country_event = {
 # Revenge
 country_event = {
 	id = 60816
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Revenge (BB)"
-			has_country_flag = Revenge_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Revenge (BB)"
 	}
 	title = "HMS Revenge is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Revenge will be had"
-		set_country_flag = Revenge_loss
 		add_country_modifier = {
 			name = "Revenge_sunk" # 2% Naval org penalty
 			duration = 30
@@ -689,24 +480,17 @@ country_event = {
 # Ramillies
 country_event = {
 	id = 60817
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Ramillies (BB)"
-			has_country_flag = Ramillies_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Ramillies (BB)"
 	}
 	title = "HMS Ramillies is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Strike back hard"
-		set_country_flag = Ramillies_loss
 		add_country_modifier = {
 			name = "Ramillies_sunk" # 2% Naval org penalty
 			duration = 30
@@ -716,24 +500,17 @@ country_event = {
 # Resolution
 country_event = {
 	id = 60818
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Resolution (BB)"
-			has_country_flag = Resolution_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Resolution (BB)"
 	}
 	title = "HMS Resolution is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Our resolution holds"
-		set_country_flag = Resolution_loss
 		add_country_modifier = {
 			name = "Resolution_sunk" # 2% Naval org penalty
 			duration = 30
@@ -743,24 +520,17 @@ country_event = {
 # Royal Oak
 country_event = {
 	id = 60819
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Royal Oak (BB)"
-			has_country_flag = Royal_Oak_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Royal Oak (BB)"
 	}
 	title = "HMS Royal Oak is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Avenge the Royal Oak"
-		set_country_flag = Royal_Oak_loss
 		add_country_modifier = {
 			name = "Royal_Oak_sunk" # 2% Naval org penalty
 			duration = 30
@@ -770,24 +540,17 @@ country_event = {
 # Royal Sovereign
 country_event = {
 	id = 60820
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Royal Sovereign (BB)"
-			has_country_flag = Royal_Sovereign_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Royal Sovereign (BB)"
 	}
 	title = "HMS Royal Sovereign is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "God save the King"
-		set_country_flag = Royal_Sovereign_loss
 		add_country_modifier = {
 			name = "Royal_Sovereign_sunk" # 2% Naval org penalty
 			duration = 30
@@ -797,24 +560,17 @@ country_event = {
 # Valiant
 country_event = {
 	id = 60821
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Valiant (BB)"
-			has_country_flag = Valiant_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Valiant (BB)"
 	}
 	title = "HMS Valiant is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Valiant to the end"
-		set_country_flag = Valiant_loss
 		add_country_modifier = {
 			name = "Valiant_sunk" # 2% Naval org penalty
 			duration = 30
@@ -824,24 +580,17 @@ country_event = {
 # Warspite
 country_event = {
 	id = 60822
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Warspite (BB)"
-			has_country_flag = Warspite_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Warspite (BB)"
 	}
 	title = "HMS Warspite is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "The Old Lady is gone"
-		set_country_flag = Warspite_loss
 		add_country_modifier = {
 			name = "Warspite_sunk" # 2% Naval org penalty
 			duration = 30
@@ -851,24 +600,17 @@ country_event = {
 # Queen Elizabeth
 country_event = {
 	id = 60823
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Queen Elizabeth (BB)"
-			has_country_flag = Queen_Elizabeth_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Queen Elizabeth (BB)"
 	}
 	title = "HMS Queen Elizabeth is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Lower the ensign"
-		set_country_flag = Queen_Elizabeth_loss
 		add_country_modifier = {
 			name = "Queen_Elizabeth_sunk" # 2% Naval org penalty
 			duration = 30
@@ -878,24 +620,17 @@ country_event = {
 # Nelson
 country_event = {
 	id = 60824
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Nelson (BB)"
-			has_country_flag = Nelson_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Nelson (BB)"
 	}
 	title = "HMS Nelson is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "England expects revenge"
-		set_country_flag = Nelson_loss
 		add_country_modifier = {
 			name = "Nelson_sunk" # 5% Naval org penalty
 			duration = 30
@@ -905,24 +640,17 @@ country_event = {
 # Rodney
 country_event = {
 	id = 60825
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		not = {
-			brigade_exist = "HMS Rodney (BB)"
-			has_country_flag = Rodney_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Rodney (BB)"
 	}
 	title = "HMS Rodney is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Farewell, Rodney"
-		set_country_flag = Rodney_loss
 		add_country_modifier = {
 			name = "Rodney_sunk" # 5% Naval org penalty
 			duration = 30
@@ -932,25 +660,17 @@ country_event = {
 # Anson
 country_event = {
 	id = 60826
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		has_country_flag = Ansonlaunch
-		not = {
-			brigade_exist = "HMS Anson (BB)"
-			has_country_flag = Anson_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Anson (BB)"
 	}
 	title = "HMS Anson is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Make good the loss"
-		set_country_flag = Anson_loss
 		add_country_modifier = {
 			name = "Anson_sunk" # 2% Naval org penalty
 			duration = 30
@@ -960,25 +680,17 @@ country_event = {
 # Howe
 country_event = {
 	id = 60827
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		has_country_flag = Howelaunch
-		not = {
-			brigade_exist = "HMS Howe (BB)"
-			has_country_flag = Howe_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Howe (BB)"
 	}
 	title = "HMS Howe is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "How could we lose Howe?"
-		set_country_flag = Howe_loss
 		add_country_modifier = {
 			name = "Howe_sunk" # 2% Naval org penalty
 			duration = 30
@@ -988,25 +700,17 @@ country_event = {
 # King George V
 country_event = {
 	id = 60828
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		has_country_flag = KingGeorgeVlaunch
-		not = {
-			brigade_exist = "HMS King George V (BB)"
-			has_country_flag = KGV_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS King George V (BB)"
 	}
 	title = "HMS King George V is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Avenge the King George V"
-		set_country_flag = KGV_loss
 		add_country_modifier = {
 			name = "KGV_sunk" # 5% Naval org penalty
 			duration = 30
@@ -1016,25 +720,17 @@ country_event = {
 # Prince Of Wales
 country_event = {
 	id = 60829
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		has_country_flag = PrinceOfWaleslaunch
-		not = {
-			brigade_exist = "HMS Prince Of Wales (BB)"
-			has_country_flag = POW_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Prince Of Wales (BB)"
 	}
 	title = "HMS Prince of Wales is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Hunt down her killers"
-		set_country_flag = POW_loss
 		add_country_modifier = {
 			name = "POW_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1044,25 +740,17 @@ country_event = {
 # Duke Of York
 country_event = {
 	id = 60830
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ENG
-		war = yes
-		has_country_flag = DukeOfYorklaunch
-		not = {
-			brigade_exist = "HMS Duke Of York (BB)"
-			has_country_flag = DOY_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "HMS Duke Of York (BB)"
 	}
 	title = "HMS Duke of York is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Mourn the Duke of York"
-		set_country_flag = DOY_loss
 		add_country_modifier = {
 			name = "DOY_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1099,26 +787,17 @@ country_event = {
 # Hiryu
 country_event = {
 	id = 60831
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		has_country_flag = Hiryu
-		not = {
-			war_with = CHI
-			brigade_exist = "Hiryu (CV)"
-			has_country_flag = Hiryu_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Hiryu (CV)"
 	}
 	title = "Hiryu is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Hiryu will be avenged"
-		set_country_flag = Hiryu_loss
 		add_country_modifier = {
 			name = "Hiryu_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1154,26 +833,17 @@ country_event = {
 # Soryu
 country_event = {
 	id = 60832
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		has_country_flag = Soryu
-		not = {
-			war_with = CHI
-			brigade_exist = "Soryu (CV)"
-			has_country_flag = Soryu_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Soryu (CV)"
 	}
 	title = "Soryu is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Mourn the Soryu"
-		set_country_flag = Soryu_loss
 		add_country_modifier = {
 			name = "Soryu_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1183,24 +853,17 @@ country_event = {
 # Akagi
 country_event = {
 	id = 60833
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		not = {
-			brigade_exist = "Akagi (CV)"
-			has_country_flag = Akagi_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Akagi (CV)"
 	}
 	title = "Akagi is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Not the Akagi!"
-		set_country_flag = Akagi_loss
 		add_country_modifier = {
 			name = "Akagi_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1210,24 +873,17 @@ country_event = {
 # Kaga
 country_event = {
 	id = 60834
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		not = {
-			brigade_exist = "Kaga (CV)"
-			has_country_flag = Kaga_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Kaga (CV)"
 	}
 	title = "Kaga is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Remember the Kaga"
-		set_country_flag = Kaga_loss
 		add_country_modifier = {
 			name = "Kaga_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1237,24 +893,17 @@ country_event = {
 # Mutsu
 country_event = {
 	id = 60835
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		not = {
-			brigade_exist = "Mutsu (BB)"
-			has_country_flag = Mutsu_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Mutsu (BB)"
 	}
 	title = "Mutsu is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "A grave loss"
-		set_country_flag = Mutsu_loss
 		add_country_modifier = {
 			name = "Mutsu_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1264,24 +913,17 @@ country_event = {
 # Nagato
 country_event = {
 	id = 60836
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		not = {
-			brigade_exist = "Nagato (BB)"
-			has_country_flag = Nagato_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Nagato (BB)"
 	}
 	title = "Nagato is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "The flagship is lost"
-		set_country_flag = Nagato_loss
 		add_country_modifier = {
 			name = "Nagato_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1291,24 +933,17 @@ country_event = {
 # Hyuga
 country_event = {
 	id = 60837
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		not = {
-			brigade_exist = "Hyuga (BB)"
-			has_country_flag = Hyuga_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Hyuga (BB)"
 	}
 	title = "Hyuga is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Steel our resolve"
-		set_country_flag = Hyuga_loss
 		add_country_modifier = {
 			name = "Hyuga_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1318,24 +953,17 @@ country_event = {
 # Ise
 country_event = {
 	id = 60838
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		not = {
-			brigade_exist = "Ise (BB)"
-			has_country_flag = Ise_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Ise (BB)"
 	}
 	title = "Ise is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Honour her crew"
-		set_country_flag = Ise_loss
 		add_country_modifier = {
 			name = "Ise_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1345,24 +973,17 @@ country_event = {
 # Yamashiro
 country_event = {
 	id = 60839
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		not = {
-			brigade_exist = "Yamashiro (BB)"
-			has_country_flag = Yamashiro_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Yamashiro (BB)"
 	}
 	title = "Yamashiro is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Fight on"
-		set_country_flag = Yamashiro_loss
 		add_country_modifier = {
 			name = "Yamashiro_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1372,24 +993,17 @@ country_event = {
 # Fuso
 country_event = {
 	id = 60840
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		not = {
-			brigade_exist = "Fuso (BB)"
-			has_country_flag = Fuso_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Fuso (BB)"
 	}
 	title = "Fuso is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Fuso is no more"
-		set_country_flag = Fuso_loss
 		add_country_modifier = {
 			name = "Fuso_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1399,24 +1013,17 @@ country_event = {
 # Kirishima
 country_event = {
 	id = 60841
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		not = {
-			brigade_exist = "Kirishima (BC)"
-			has_country_flag = Kirishima_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Kirishima (BC)"
 	}
 	title = "Kirishima is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Avenge the Kirishima"
-		set_country_flag = Kirishima_loss
 		add_country_modifier = {
 			name = "Kirishima_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1426,24 +1033,17 @@ country_event = {
 # Haruna
 country_event = {
 	id = 60842
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		not = {
-			brigade_exist = "Haruna (BC)"
-			has_country_flag = Haruna_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Haruna (BC)"
 	}
 	title = "Haruna is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Haruna fought well"
-		set_country_flag = Haruna_loss
 		add_country_modifier = {
 			name = "Haruna_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1480,25 +1080,17 @@ country_event = {
 # Hiei
 country_event = {
 	id = 60843
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		has_country_flag = Hiei
-		not = {
-			brigade_exist = "Hiei (BC)"
-			has_country_flag = Hiei_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Hiei (BC)"
 	}
 	title = "Hiei is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Mourn the Hiei"
-		set_country_flag = Hiei_loss
 		add_country_modifier = {
 			name = "Hiei_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1508,24 +1100,17 @@ country_event = {
 # Kongo
 country_event = {
 	id = 60844
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		not = {
-			brigade_exist = "Kongo (BC)"
-			has_country_flag = Kongo_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Kongo (BC)"
 	}
 	title = "Kongo is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "The old warrior is gone"
-		set_country_flag = Kongo_loss
 		add_country_modifier = {
 			name = "Kongo_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1535,25 +1120,17 @@ country_event = {
 # Yamato
 country_event = {
 	id = 60845
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		has_country_flag = Yamato
-		not = {
-			brigade_exist = "Yamato (SBB)"
-			has_country_flag = Yamato_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Yamato (SBB)"
 	}
 	title = "Yamato is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Not the Yamato!"
-		set_country_flag = Yamato_loss
 		add_country_modifier = {
 			name = "Yamato_sunk" # 5% Naval org penalty
 			duration = 30
@@ -1563,25 +1140,17 @@ country_event = {
 # Musashi
 country_event = {
 	id = 60846
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = JAP
-		war = yes
-		has_country_flag = Musashi
-		not = {
-			brigade_exist = "Musashi (SBB)"
-			has_country_flag = Musashi_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "Musashi (SBB)"
 	}
 	title = "Musashi is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "An unsinkable ship, sunk"
-		set_country_flag = Musashi_loss
 		add_country_modifier = {
 			name = "Musashi_sunk" # 5% Naval org penalty
 			duration = 30
@@ -1619,25 +1188,17 @@ country_event = {
 # Hornet
 country_event = {
 	id = 48713
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		has_country_flag = Hornetlaunch
-		not = {
-			brigade_exist = "USS Hornet (CV-8)"
-			has_country_flag = Hornet_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Hornet (CV-8)"
 	}
 	title = "USS Hornet is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Avenge the Hornet"
-		set_country_flag = Hornet_loss
 		add_country_modifier = {
 			name = "Hornet_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1673,25 +1234,17 @@ country_event = {
 # Yorktown
 country_event = {
 	id = 48715
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		has_country_flag = Yorktownlaunch
-		not = {
-			brigade_exist = "USS Yorktown (CV-5)"
-			has_country_flag = Yorktown_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Yorktown (CV-5)"
 	}
 	title = "USS Yorktown is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Yorktown fought to the end"
-		set_country_flag = Yorktown_loss
 		add_country_modifier = {
 			name = "Yorktown_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1727,25 +1280,17 @@ country_event = {
 # Enterprise
 country_event = {
 	id = 48717
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		has_country_flag = Enterpriselaunch
-		not = {
-			brigade_exist = "USS Enterprise (CV-6)"
-			has_country_flag = Enterprise_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Enterprise (CV-6)"
 	}
 	title = "USS Enterprise is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Not the Big E!"
-		set_country_flag = Enterprise_loss
 		add_country_modifier = {
 			name = "Enterprise_sunk" # 5% Naval org penalty
 			duration = 30
@@ -1755,24 +1300,17 @@ country_event = {
 # Saratoga
 country_event = {
 	id = 48718
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Saratoga (CV-3)"
-			has_country_flag = Saratoga_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Saratoga (CV-3)"
 	}
 	title = "USS Saratoga is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Sister Sara is gone"
-		set_country_flag = Saratoga_loss
 		add_country_modifier = {
 			name = "Saratoga_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1782,24 +1320,17 @@ country_event = {
 # Lexington
 country_event = {
 	id = 48719
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Lexington (CV-2)"
-			has_country_flag = Lexington_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Lexington (CV-2)"
 	}
 	title = "USS Lexington is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Lady Lex is gone"
-		set_country_flag = Lexington_loss
 		add_country_modifier = {
 			name = "Lexington_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1809,24 +1340,17 @@ country_event = {
 # Ranger
 country_event = {
 	id = 48720
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Ranger (CV-4)"
-			has_country_flag = Ranger_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Ranger (CV-4)"
 	}
 	title = "USS Ranger is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Avenge the Ranger"
-		set_country_flag = Ranger_loss
 		add_country_modifier = {
 			name = "Ranger_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1836,24 +1360,17 @@ country_event = {
 # Idaho
 country_event = {
 	id = 47801
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Idaho (BB-42)"
-			has_country_flag = Idaho_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Idaho (BB-42)"
 	}
 	title = "USS Idaho is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Mourn the Idaho"
-		set_country_flag = Idaho_loss
 		add_country_modifier = {
 			name = "Idaho_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1863,24 +1380,17 @@ country_event = {
 # West Virginia
 country_event = {
 	id = 47802
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS West Virginia (BB-48)"
-			has_country_flag = West_Virginia_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS West Virginia (BB-48)"
 	}
 	title = "USS West Virginia is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "The Wee Vee is gone"
-		set_country_flag = West_Virginia_loss
 		add_country_modifier = {
 			name = "West_Virginia_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1890,24 +1400,17 @@ country_event = {
 # Texas
 country_event = {
 	id = 47803
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Texas (BB-35)"
-			has_country_flag = Texas_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Texas (BB-35)"
 	}
 	title = "USS Texas is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "The Texas is gone"
-		set_country_flag = Texas_loss
 		add_country_modifier = {
 			name = "Texas_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1917,24 +1420,17 @@ country_event = {
 # Tennessee
 country_event = {
 	id = 47804
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Tennessee (BB-43)"
-			has_country_flag = Tennessee_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Tennessee (BB-43)"
 	}
 	title = "USS Tennessee is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Mourn the Tennessee"
-		set_country_flag = Tennessee_loss
 		add_country_modifier = {
 			name = "Tennessee_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1944,24 +1440,17 @@ country_event = {
 # Pennsylvania
 country_event = {
 	id = 47805
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Pennsylvania (BB-38)"
-			has_country_flag = Pennsylvania_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Pennsylvania (BB-38)"
 	}
 	title = "USS Pennsylvania is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Avenge the Pennsylvania"
-		set_country_flag = Pennsylvania_loss
 		add_country_modifier = {
 			name = "Pennsylvania_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1971,24 +1460,17 @@ country_event = {
 # Oklahoma
 country_event = {
 	id = 47806
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Oklahoma (BB-37)"
-			has_country_flag = Oklahoma_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Oklahoma (BB-37)"
 	}
 	title = "USS Oklahoma is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Avenge the Oklahoma"
-		set_country_flag = Oklahoma_loss
 		add_country_modifier = {
 			name = "Oklahoma_sunk" # 2% Naval org penalty
 			duration = 30
@@ -1998,24 +1480,17 @@ country_event = {
 # New York
 country_event = {
 	id = 47807
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS New York (BB-34)"
-			has_country_flag = New_York_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS New York (BB-34)"
 	}
 	title = "USS New York is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "New York will be avenged"
-		set_country_flag = New_York_loss
 		add_country_modifier = {
 			name = "New_York_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2025,24 +1500,17 @@ country_event = {
 # New Mexico
 country_event = {
 	id = 47808
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS New Mexico (BB-40)"
-			has_country_flag = New_Mexico_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS New Mexico (BB-40)"
 	}
 	title = "USS New Mexico is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "A hard loss"
-		set_country_flag = New_Mexico_loss
 		add_country_modifier = {
 			name = "New_Mexico_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2052,24 +1520,17 @@ country_event = {
 # Nevada
 country_event = {
 	id = 47809
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Nevada (BB-36)"
-			has_country_flag = Nevada_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Nevada (BB-36)"
 	}
 	title = "USS Nevada is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Remember the Nevada"
-		set_country_flag = Nevada_loss
 		add_country_modifier = {
 			name = "Nevada_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2079,24 +1540,17 @@ country_event = {
 # Mississippi
 country_event = {
 	id = 47810
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Mississippi (BB-41)"
-			has_country_flag = Mississippi_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Mississippi (BB-41)"
 	}
 	title = "USS Mississippi is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Mourn the Mississippi"
-		set_country_flag = Mississippi_loss
 		add_country_modifier = {
 			name = "Mississippi_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2106,24 +1560,17 @@ country_event = {
 # Maryland
 country_event = {
 	id = 47811
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Maryland (BB-46)"
-			has_country_flag = Maryland_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Maryland (BB-46)"
 	}
 	title = "USS Maryland is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Fighting Mary is gone"
-		set_country_flag = Maryland_loss
 		add_country_modifier = {
 			name = "Maryland_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2133,24 +1580,17 @@ country_event = {
 # Colorado
 country_event = {
 	id = 47812
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Colorado (BB-45)"
-			has_country_flag = Colorado_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Colorado (BB-45)"
 	}
 	title = "USS Colorado is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Avenge the Colorado"
-		set_country_flag = Colorado_loss
 		add_country_modifier = {
 			name = "Colorado_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2160,24 +1600,17 @@ country_event = {
 # California
 country_event = {
 	id = 47813
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS California (BB-44)"
-			has_country_flag = California_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS California (BB-44)"
 	}
 	title = "USS California is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "The Prune Barge is gone"
-		set_country_flag = California_loss
 		add_country_modifier = {
 			name = "California_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2187,24 +1620,17 @@ country_event = {
 # Arkansas
 country_event = {
 	id = 47814
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Arkansas (BB-33)"
-			has_country_flag = Arkansas_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Arkansas (BB-33)"
 	}
 	title = "USS Arkansas is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Strike back"
-		set_country_flag = Arkansas_loss
 		add_country_modifier = {
 			name = "Arkansas_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2214,24 +1640,17 @@ country_event = {
 # Arizona
 country_event = {
 	id = 47815
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = USA
-		war = yes
-		not = {
-			brigade_exist = "USS Arizona (BB-39)"
-			has_country_flag = Arizona_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "USS Arizona (BB-39)"
 	}
 	title = "USS Arizona is lost!"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Remember the Arizona"
-		set_country_flag = Arizona_loss
 		add_country_modifier = {
 			name = "Arizona_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2242,24 +1661,17 @@ country_event = {
 # Andrea Doria is lost
 country_event = {
 	id = 33472
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ITA
-		war_with = ENG
-		not = {
-			brigade_exist = "RN Andrea Doria (BB)"
-			has_country_flag = Andrea_Doria_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "RN Andrea Doria (BB)"
 	}
 	title = "EVTNAME33472"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Mourn the Andrea Doria"
-		set_country_flag = Andrea_Doria_loss
 		add_country_modifier = {
 			name = "Andrea_Doria_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2269,24 +1681,17 @@ country_event = {
 # Caio Duilio is lost
 country_event = {
 	id = 33473
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ITA
-		war_with = ENG
-		not = {
-			brigade_exist = "RN Caio Duilio (BB)"
-			has_country_flag = Caio_Duilio_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "RN Caio Duilio (BB)"
 	}
 	title = "EVTNAME33473"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Avenge the Duilio"
-		set_country_flag = Caio_Duilio_loss
 		add_country_modifier = {
 			name = "Caio_Duilio_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2322,25 +1727,17 @@ country_event = {
 # Conte di Cavour is lost
 country_event = {
 	id = 33475
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ITA
-		war = yes
-		has_country_flag = Conte_di_Cavour
-		not = {
-			brigade_exist = "RN Conte di Cavour (BB)"
-			has_country_flag = Conte_di_Cavour_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "RN Conte di Cavour (BB)"
 	}
 	title = "EVTNAME33475"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Remember the Cavour"
-		set_country_flag = Conte_di_Cavour_loss
 		add_country_modifier = {
 			name = "Conte_di_Cavour_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2376,25 +1773,17 @@ country_event = {
 # Giulio Cesare is lost
 country_event = {
 	id = 33477
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ITA
-		war = yes
-		has_country_flag = Giulio_Cesare
-		not = {
-			brigade_exist = "RN Giulio Cesare (BB)"
-			has_country_flag = Giulio_Cesare_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "RN Giulio Cesare (BB)"
 	}
 	title = "EVTNAME33477"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Farewell, Cesare"
-		set_country_flag = Giulio_Cesare_loss
 		add_country_modifier = {
 			name = "Giulio_Cesare_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2430,25 +1819,17 @@ country_event = {
 # Vittorio Veneto is lost
 country_event = {
 	id = 33479
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ITA
-		war = yes
-		has_country_flag = Vittorio_Veneto
-		not = {
-			brigade_exist = "RN Vittorio Veneto (BB)"
-			has_country_flag = Vittorio_Veneto_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "RN Vittorio Veneto (BB)"
 	}
 	title = "EVTNAME33479"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Not the Vittorio Veneto!"
-		set_country_flag = Vittorio_Veneto_loss
 		add_country_modifier = {
 			name = "Vittorio_Veneto_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2484,25 +1865,17 @@ country_event = {
 # Littorio is lost
 country_event = {
 	id = 33481
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ITA
-		war = yes
-		has_country_flag = Littorio
-		not = {
-			brigade_exist = "RN Littorio (BB)"
-			has_country_flag = Littorio_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "RN Littorio (BB)"
 	}
 	title = "EVTNAME33481"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Avenge the Littorio"
-		set_country_flag = Littorio_loss
 		add_country_modifier = {
 			name = "Littorio_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2529,25 +1902,17 @@ country_event = {
 # RN Aquila is lost
 country_event = {
 	id = 33483
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ITA
-		war = yes
-		has_country_flag = Aquilalaunch
-		not = {
-			brigade_exist = "RN Aquila (CV)"
-			has_country_flag = Aquila_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "RN Aquila (CV)"
 	}
 	title = "EVTNAME33483"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Our only carrier, gone"
-		set_country_flag = Aquila_loss
 		add_country_modifier = {
 			name = "Aquila_sunk" # 5% Naval org penalty
 			duration = 30
@@ -2574,25 +1939,17 @@ country_event = {
 # Roma is lost
 country_event = {
 	id = 33486
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ITA
-		war = yes
-		has_country_flag = Roma_launch
-		not = {
-			brigade_exist = "RN Roma (BB)"
-			has_country_flag = RN_Roma_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "RN Roma (BB)"
 	}
 	title = "EVTNAME33486"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "Mourn the Roma"
-		set_country_flag = RN_Roma_loss
 		add_country_modifier = {
 			name = "Roma_sunk" # 2% Naval org penalty
 			duration = 30
@@ -2619,25 +1976,17 @@ country_event = {
 # Impero is lost
 country_event = {
 	id = 33488
+	is_triggered_only = yes
 	major = yes
 	trigger = {
 		tag = ITA
-		war = yes
-		has_country_flag = Impero_launch
-		not = {
-			brigade_exist = "RN Impero (BB)"
-			has_country_flag = RN_Impero_loss
-		}
-	}
-	mean_time_to_happen= {
-		days = 1
+		lost_unit = "RN Impero (BB)"
 	}
 	title = "EVTNAME33488"
 	desc = "Enemy action has accounted for this great ship! Naval morale has slumped with the terrible loss."
 	picture = "sinking"
 	option = {
 		name = "So much for the Impero"
-		set_country_flag = RN_Impero_loss
 		add_country_modifier = {
 			name = "Impero_sunk" # 2% Naval org penalty
 			duration = 30

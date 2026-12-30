@@ -2,6 +2,7 @@
 
     python installer/releaseNotes.py 16.0 --check
     python installer/releaseNotes.py 16.0 --installer "installer/output/BlackICE 16.0 Setup.exe" --out notes.md
+    python installer/releaseNotes.py latest --commit <sha> --installer "installer/output/BlackICE latest Setup.exe"
 
 A release is published by the Build installer action when a tag v<version> is
 pushed (.github/workflows/build-installer.yml): the tag v16.0 builds
@@ -17,6 +18,10 @@ release in its heading. A version with anything after its number - 16.1rc1 -
 is a test build, published as a pre-release: nothing is asked of the
 changelog, and its notes take the Highlights of the version's own file where
 there is one and of dev.md where there is not.
+
+The version "latest" is the rolling build (.github/workflows/build-latest.yml).
+Its notes name the commit built and the engine unpacked in installer/openhoi,
+which is the one shipped, and carry the whole of what dev.md has so far.
 """
 import argparse
 import hashlib
@@ -29,6 +34,7 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, REPO)
 
 import releaseCommon  # noqa: E402  - needs REPO on the path first
+import fetchEngine  # noqa: E402  - beside this file
 
 CHANGELOG = os.path.join(REPO, "docs", "changelog")
 DEV_FILE = "dev.md"
@@ -101,6 +107,12 @@ def highlights(text):
     return "\n".join(taken).strip("\n")
 
 
+def unreleased(text):
+    """What dev.md holds under its heading '## [dev] - Unreleased'."""
+    parts = re.split(r"^## \[dev\].*$", text, maxsplit=1, flags=re.MULTILINE)
+    return parts[1].strip() if len(parts) == 2 else ""
+
+
 def _sha256(path):
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -114,12 +126,13 @@ def notes(version, installer=None, tag=None):
     tag = tag or ("v" + version)
     out = []
     if isRelease(version):
-        out.append("BlackICE %s, for Hearts of Iron 3: Their Finest Hour." % version)
+        out.append("BlackICE %s, for Hearts of Iron 3: Their Finest Hour, played on OpenHOI3." % version)
     else:
         out.append("**A test build of BlackICE, version %s - not a release.**" % version)
     out.append("")
     out.append("**To install**: download the `Setup.exe` below, run it, and point it at your Hearts of Iron 3 "
-               "folder - the one with `hoi3_tfh.exe` in it. Saved games of other versions are not touched.")
+               "folder - the one with `hoi3_tfh.exe` in it. It needs a 64 bit Windows 10 or later. Saved games of "
+               "other versions are not touched.")
 
     name = changelogFile(version)
     if name:
@@ -130,14 +143,48 @@ def notes(version, installer=None, tag=None):
                 % (name, _SERVER, _REPOSITORY, tag, name)]
 
     engineSource = "%s/tree/%s" % (releaseCommon.ENGINE_REPOSITORY, releaseCommon.engineTag())
-    out += ["", "## Two engines", "",
-            "One install plays on the original game and on [OpenHOI3](%s), each from a shortcut of its own. "
-            "The engine shipped is `%s`. OpenHOI3 is under the GNU General Public License, version 3; the "
+    out += ["", "## The engine", "",
+            "BlackICE is played on [OpenHOI3](%s), which the installer brings along, and no longer on the original "
+            "game, whose files it leaves as they are. The engine shipped is `%s`. "
+            "OpenHOI3 is under the GNU General Public License, version 3; the "
             "source of the engine shipped is %s"
             % (releaseCommon.ENGINE_REPOSITORY, releaseCommon.ENGINE_VERSION, engineSource)]
 
     if installer:
         out += ["", "SHA-256 of `%s`:" % os.path.basename(installer), "", "    " + _sha256(installer)]
+    return "\n".join(out) + "\n"
+
+
+def latestNotes(commit, engine, installer=None):
+    """The notes of the release "latest": the build of \\p commit on \\p engine."""
+    site = "%s/%s" % (_SERVER, _REPOSITORY)
+    # A build between two releases is 'openhoi3-<date>-<commit>', a release 'openhoi3-<x>'.
+    build = re.fullmatch(r"openhoi3-[\d.]+-([0-9a-f]+)", engine)
+    source = build.group(1) if build else "v" + engine[len("openhoi3-"):]
+    out = ["**The newest state of BlackICE, made again at every change to the mod or to OpenHOI3 - not a release.**",
+           "It is for trying what is not released yet, and can be broken. To play a campaign take the "
+           "[newest release](%s/releases/latest)." % site,
+           "",
+           "- The mod: [`%s`](%s/tree/%s)" % (commit[:7], site, commit),
+           "- The engine: [`%s`](%s/tree/%s)" % (engine, releaseCommon.ENGINE_REPOSITORY, source),
+           "",
+           "**To install**: download the `Setup.exe` below, run it, and point it at your Hearts of Iron 3 folder - "
+           "the one with `hoi3_tfh.exe` in it. It needs a 64 bit Windows 10 or later. It is installed as "
+           "`BlackICE latest`, beside the version you play and with saves of its own. A newer build is installed "
+           "over it: that replaces the mod's files, with any changes you made to them, and keeps the saves. A save "
+           "may not carry over from one build to the next.",
+           "",
+           "The tag `latest` only names this page's address and is not moved with each build: the commit built is "
+           "the one named here."]
+    text = unreleased(_read(DEV_FILE)) if os.path.isfile(os.path.join(CHANGELOG, DEV_FILE)) else ""
+    if text:
+        out += ["", "## Not released yet", "", text]
+    out += ["", "## The engine", "",
+            "[OpenHOI3](%s) is under the GNU General Public License, version 3; the source of the engine shipped is "
+            "%s/tree/%s" % (releaseCommon.ENGINE_REPOSITORY, releaseCommon.ENGINE_REPOSITORY, source)]
+    if installer:
+        out += ["", "SHA-256 of `%s`:" % os.path.basename(installer), "", "    " + _sha256(installer)]
+    out += ["", releaseCommon.builtLine(commit, engine)]
     return "\n".join(out) + "\n"
 
 
@@ -148,6 +195,7 @@ def main():
                         help="only say whether the changelog is ready for a release of this version")
     parser.add_argument("--installer", help="the built Setup.exe, for its SHA-256")
     parser.add_argument("--tag", help="the tag the release is of; v<version> where not given")
+    parser.add_argument("--commit", help="for the version 'latest': the commit built")
     parser.add_argument("--out", help="write the notes here instead of printing them")
     arguments = parser.parse_args()
 
@@ -164,7 +212,15 @@ def main():
     if arguments.installer and not os.path.isfile(arguments.installer):
         print("NOT THERE: " + arguments.installer)
         return 1
-    text = notes(arguments.version, arguments.installer, arguments.tag)
+    if arguments.version == releaseCommon.LATEST_VERSION:
+        engine = fetchEngine.fetchedVersion()
+        if not engine or not re.fullmatch(r"[0-9a-f]{40}", arguments.commit or ""):
+            print("NOT READY: '%s' wants --commit with the whole hash, and an engine in installer/openhoi."
+                  % arguments.version)
+            return 1
+        text = latestNotes(arguments.commit, engine, arguments.installer)
+    else:
+        text = notes(arguments.version, arguments.installer, arguments.tag)
     if arguments.out:
         with open(arguments.out, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)

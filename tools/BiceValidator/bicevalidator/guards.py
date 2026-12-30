@@ -21,7 +21,7 @@ since it is about some other country.
 
 import re
 
-from . import parser
+from . import parser, schema as S
 
 # Scopes looked into for guards: a country, by tag or by one of these words.
 _COUNTRY_WORDS = {"this", "from", "owner", "controller", "and"}
@@ -93,16 +93,24 @@ def _switch_flag(node):
     return None
 
 
+def _limits_around(node):
+    """Every `limit` that holds where \\p node runs: of each block it sits in, out to the event
+    or decision. The limit of an `if` of OpenHOI3's does not hold in its `else`."""
+    inside, parent = node, node.parent
+    while parent is not None and parent.key is not None:
+        if not (inside.lkey == "else" and parent.lkey == "if"):
+            for child in parent.children:
+                if child.lkey == "limit" and child.is_block and child is not node:
+                    yield child
+        inside, parent = parent, parent.parent
+
+
 def path_flags(node):
     """The country flags the `limit`s around \\p node require to be set - plainly, not
     under an `or` or a `not`."""
     out = set()
-    parent = node.parent
-    while parent is not None and parent.key is not None:
-        for child in parent.children:
-            if child.lkey == "limit" and child.is_block and child is not node:
-                out |= _set_flags(child)
-        parent = parent.parent
+    for limit in _limits_around(node):
+        out |= _set_flags(limit)
     return frozenset(out)
 
 
@@ -141,12 +149,46 @@ def path_guards(node):
     """The guards of every `limit` around \\p node: of each block it sits in, out to the
     event or decision - the conditions that hold wherever it runs."""
     out = set()
-    parent = node.parent
-    while parent is not None and parent.key is not None:
-        for child in parent.children:
-            if child.lkey == "limit" and child.is_block and child is not node:
-                out |= guards_of(child)
-        parent = parent.parent
+    for limit in _limits_around(node):
+        out |= guards_of(limit)
+    return frozenset(out)
+
+
+# Among guards: every province, whatever the file names.
+ANY_PLACE = "any"
+
+
+def unguarded(places, guards):
+    """Those of \\p places, (province, line) pairs of an order of battle, that \\p guards leave open."""
+    return [] if ANY_PLACE in guards else [(i, line) for i, line in places if i not in guards]
+
+
+def loads_oob(node):
+    """Whether \\p node's value is an order of battle file an effect loads: `load_oob = X`, or
+    the `file = X` of OpenHOI3's `load_oob_openhoi`."""
+    if not node.value:
+        return False
+    return node.lkey == "load_oob" or (node.lkey == "file" and node.parent is not None
+                                       and node.parent.lkey == S.OPENHOI_LOAD_OOB)
+
+
+def placed_by_name(node):
+    """The provinces a `relocate` of the `load_oob_openhoi` around \\p node names in a `from`:
+    what becomes of the units there is said whoever holds them. ANY_PLACE where a
+    `from = any` has no trigger, or one that asks for the `controller`: that is all of them."""
+    if node.lkey != "file":
+        return frozenset()
+    out = set()
+    for block in node.parent.children:
+        if block.lkey != "relocate" or not block.is_block:
+            continue
+        trigger = block.child("trigger")
+        asks = trigger is None or any(k.lkey in _CONTROLLER_TESTS for k in parser.walk(trigger))
+        for place in block.children:
+            if place.lkey == "from" and (place.value or "").isdigit():
+                out.add(place.value)
+            elif place.lkey == "from" and (place.value or "").lower() == "any" and asks:
+                out.add(ANY_PLACE)
     return frozenset(out)
 
 

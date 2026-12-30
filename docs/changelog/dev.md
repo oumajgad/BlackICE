@@ -53,22 +53,42 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, about one winter in five is a winter of the century, far colder than usual over half a continent, and about one summer in five a scorching one.
 ### Added
 
+#### General
+
+- OpenHOI3: "Observer game" in the lobby starts a game nobody plays, with the difficulty of each AI chosen first
+
 #### Units and combat balance
 
 - New leader trait Artillery Specialist: OpenHOI3 gives divisions with artillery more combined arms bonus, and it is earned in combined arms battles with medium or heavy artillery
+- OpenHOI3: the division designer shows the next division's name, and its Edit button sets up names of your own such as "#. Sturm-Division"
+
+#### Models/Graphics/Sounds
+
+- OpenHOI3: a new page of the Utility, Options > Sound Volumes, to configure how loud each sound effect is
+- OpenHOI3: mission dates are quicker to set: Alt, Ctrl or Shift moves them by 5, 10 or 100, the mouse wheel works on them, and setting one unticks "continuous"
 
 ### Changed
 
 #### General
 
-- OpenHOI3: a "Phony War" - the AI's France and Germany leave the Westwall and the Maginot Line quiet until the campaign in the west begins
-- OpenHOI3: during the "Phony War" the AI mans the Westwall and the Maginot Line with a limited force and keeps the rest behind them as a reserve
+- BlackICE no longer supports the original game: it is played on OpenHOI3
+- The installer no longer ships patches, files, etc for the original game
+- The installer needs a 64-bit Windows 10 or later
+- OpenHOI3: "Phony War" - France and Germany leave the Westwall and the Maginot Line quiet until the campaign in the west begins
 - OpenHOI3: Germany lines up for Weserubung, Fall Gelb, Yugoslavia and Barbarossa beforehand, France behind the Belgian border
 - OpenHOI3: the outliner groups fleets and air units under their theatres and headquarters, as it does the land units
 - In 1941 Germany calls its allies into its war once the Axis holds Belgrade, not from July on
 - Hungary joins Germany's war within days of the attack on Yugoslavia
-- A Moscow surrounded by the AI is devastated within days, not weeks, and loses its fortress and its stored supplies too
 - OpenHOI3: the southern hemisphere has seasons now, half a year apart from the north's, instead of summer all year
+- OpenHOI3: a new version takes over the battle plans you saved in an earlier version
+- OpenHOI3: new corps, armies, army groups, fleets and air units are named in their country's own way, such as "XIII. A.K.", "First Army" or "20-y Strelkovyy Korpus" instead of "1st Corps"
+- The Strategic Effects window has one entry each for IC days investment, the finance ministry and US mobilisation, in place of one for every level. Their values are the same as before.
+- OpenHOI3: the list of strategic resource trades no longer offers to buy from your own country, and the Philippines can sell chromite once independent
+- OpenHOI3: any country that holds a uranium province can sell its uranium, not only 27 of them
+- OpenHOI3: the news that a famous ship is lost comes in the hour it sinks, and no longer for one that is refitted or renamed
+- OpenHOI3: Hiryu, Soryu, Andrea Doria and Caio Duilio loss events no longer depend on any state of war
+- Soviet divisions formed in Moscow from November 1942 to January 1943 appear in Kuybyshev or Sverdlovsk while Moscow is surrounded
+- OpenHOI3: the AI keeps its corps, armies and army groups together, each on its own stretch of the front, with their headquarters behind them
 
 #### Units and combat balance
 
@@ -78,18 +98,22 @@ line is added to it, is in [README.md](README.md).
   - Commando, Paratrooper and Marine give a combined arms bonus to divisions with commandos or elite light infantry, paratroopers or airlanding infantry, marines or naval infantry
   - Winter Specialist loses its arctic terrain bonuses and instead takes 5% a level off the attack penalty of cold weather
   - Level I gives +2% combined arms and level II +3% more, 5% in all
-  - On the original game only the traits' other effects remain, so Tank Buster keeps only its naval attack penalty and Battle Expert no longer gives combined arms
 
 #### Models/Graphics/Sounds
 
 - 1,359 American generals now show their real photograph instead of the Army or Air Force emblem
+- The sounds of battles and bombing are quieter, close to the base game's
+- OpenHOI3: the sound of a battle stops when you close its window
 
 ### Fixed
 
-- OpenHOI3: the AI no longer storms the Maginot Line and the Westwall at hopeless odds
-- The German recon battalion "Aufklärungs-Abteilung 11" sent to Finland for Barbarossa no longer shows a garbled name
-- The "Port Strike Ready to Launch!" event no longer comes back every day until the strike is launched
 - Spelling corrected in a number of event, decision, trait and tech texts, among them "Expeditionary Force", "Gotterdammerung", "Messerschmitt", "Military Virtue", "Air Liaison" and the spy messages' "acquired"
-- OpenHOI3: convoy raiders can be moved between fleets, and the AI no longer makes empty fleets for them
-- Resource Conversion page: a daily amount above the maximum is now set to the maximum
-- OpenHOI3: the alert that countries can be invited to your faction no longer names puppets, which cannot be invited
+- Many units left out of technologies now get their bonuses, among them the Luftwaffe, NKVD, Gurkha and SS-Polizei brigades and the battleship California
+- Ministers corrected for Belgium, Luxembourg, Iceland and Uruguay
+- Units without a counter have one now, and unique units show their own
+- War exhaustion now goes by the head of state, the foreign minister and the minister of security as intended, such as +7.5 a month at war under a Prince of Terror
+- The buildings ministers bring go by the ministers in office on the day, no longer by those of up to five days before
+- OpenHOI3: events you have not answered yet come up again after loading a save or a multiplayer sync
+- OpenHOI3: a province an event renames, such as Abrene to Pytalovo, keeps its new name after loading a save
+- Germany's "Don't ask more than planned" for Poland takes the provinces it claims, Katowice among them, and no longer leaves provinces cut off
+- Germany can form the XXII. A.K.(mot), and so bring Ewald von Kleist back, after retiring him

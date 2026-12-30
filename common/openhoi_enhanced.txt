@@ -20,7 +20,8 @@
 # a defence avoids a shot at. The lines the engine writes that the original does not - a leader's highest skill,
 # what a load_oob file would do, a unit's figures and damage in a battle, the designer's paradrop and combined
 # arms lines, how a line in the production queue is priced - are switched on by their texts being in
-# localisation/openhoi/texts.csv.
+# localisation/openhoi/texts.csv. What each country calls the corps, armies and fleets the game names by counting is in
+# localisation/openhoi/unitnames.csv.
 #
 # A submod's file takes "with" and "without" each for itself: one that says only one of the two leaves the other
 # as this file has it. A game keeps the rules it was made with, in its saves too. The host may switch a fix or a
@@ -237,6 +238,12 @@
 #                            loaded game fires events from its first day; the
 #                            original's fires none until its month turns.
 #                            BiceLib: Events.rebuildCandidates
+#   saved_open_events        a save keeps the events a player has not answered
+#                            yet, so their windows come up again after a load
+#                            or a multiplayer sync; the original's are gone.
+#   saved_province_names     a save keeps the name change_province_name gave a
+#                            province; in the original the old one is back after
+#                            a load.
 #   key_without_equals       in a province's history and a unit file, a key with
 #                            no "=" takes the word after it: "manpower 0.66" is
 #                            manpower 0.66, where the original gives the key the
@@ -386,6 +393,13 @@
 #                            where it is wanted. The original takes garrisons
 #                            only from the same stretch of land, so they stay
 #                            for good.
+#   front_sectors            the AI gives each army group, army and corps its own
+#                            stretch of the front and keeps the divisions of a
+#                            corps together there, its headquarters behind them.
+#                            How many divisions a province gets is as before.
+#                            The original never asks which corps a division is
+#                            of when it places it, so a corps is spread over
+#                            the whole front.
 #   air_reserve_rebase       an air reserve that moves its unit to another
 #                            airfield costs the unit half its wings'
 #                            organisation on arrival, as a change of base does;
@@ -478,6 +492,14 @@
 #                            top-level units alone that have one, each with its
 #                            number of ships or wings; the original lists every
 #                            fleet and air unit by itself.
+#   battle_sound_stops       the sound of a battle stops as its window is closed;
+#                            the original plays the one begun to its end, up to 48
+#                            seconds with this mod's sounds.
+#   quick_mission_dates      in the orders windows Alt, Ctrl or Shift moves a date
+#                            by 5, 10 or 100 at once, the mouse wheel turns the
+#                            figure under the pointer, and setting a date of an
+#                            air mission clears "continuous"; the original's
+#                            arrows are off until it is cleared by hand.
 #   weighted_songs          the next song is drawn by its chance; the original
 #                            always takes the heaviest, so a factor of 2 beats
 #                            every factor of 1.
@@ -497,5 +519,6 @@ with = {
 	radar_efficiency trait_surprise_chance place_unresearched_building minister_intel weighted_songs
 	ctrl_unassign_selected sealift_line_need sea_terrain_combat garrisons_by_sea land_cold_from_threshold
 	land_heat_by_degrees no_rebel_independence air_reserve_rebase simplified_terrain_sea strength_lists_all
-	stranded_land_blocks outliner_hierarchy smooth_seasons southern_seasons
+	stranded_land_blocks outliner_hierarchy smooth_seasons southern_seasons front_sectors
+	battle_sound_stops quick_mission_dates
 }

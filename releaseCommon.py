@@ -29,7 +29,7 @@ MOD_PARENT = "tfh/mod"
 # "openhoi3-<x>" is what the engine's engine.txt says; the release it comes
 # from is the tag "v<x>" of ENGINE_REPOSITORY, which is also where its source
 # is - the engine is GPL-3.0, and that link is what shipping it asks of us.
-ENGINE_VERSION = "openhoi3-1.1.2"
+ENGINE_VERSION = "openhoi3-1.1.3"
 ENGINE_REPOSITORY = "https://github.com/Dsafe1/OpenHOI3"
 
 # The engine's rolling build: the release of this tag in ENGINE_REPOSITORY, which
@@ -48,21 +48,38 @@ ENGINE_LATEST_TAG = "latest"
 # Nothing chains: list every earlier version a save still carries over from.
 # Set it when a release is made, and empty it again for the next one where that
 # one changes what a save holds - a renamed event, unit type or technology.
-SAVE_COMPATIBLE = ["16.0.2", "16.0.1", "16.0"]
+SAVE_COMPATIBLE = ["16.0.3", "16.0.2", "16.0.1", "16.0"]
 
 # The version a test build is stamped with: what the working copy calls itself.
 TEST_VERSION = "GitHub"
 
+# The version of the rolling build, which the Latest installer action makes again
+# at every change to master or to the engine, and the tag of its release. Not
+# "GitHub": that is the folder a developer's working copy is in, and this
+# installer clears its folder before it fills it.
+LATEST_VERSION = "latest"
+
 # Where the engine and its launcher go inside the mod's folder. Their own
-# subfolders, like everything the mod holds for OpenHOI3: the original game
-# never looks in either.
+# subfolders, like everything the mod holds for OpenHOI3.
 ENGINE_FOLDER = "engine"
 LAUNCHER_FOLDER = "launcher"
 
 
 def isTestBuild(version):
     """Whether a build of this version is a test build and no release."""
-    return version == TEST_VERSION
+    return version in (TEST_VERSION, LATEST_VERSION)
+
+
+def builtLine(commit, engine):
+    """The line in the notes of the release "latest" that says what it was built
+    of, for installer/latestBuild.py. A comment: the page does not show it."""
+    return "<!-- built of %s on %s -->" % (commit, engine)
+
+
+def readBuiltLine(notes):
+    """(commit, engine version) out of a release's notes, or None."""
+    found = re.search(r"<!-- built of ([0-9a-f]{40}) on (\S+) -->", notes)
+    return found.groups() if found else None
 
 
 def engineTag():
@@ -133,25 +150,22 @@ def modFileName(version):
     return "BlackICE %s.mod" % version
 
 
-def writeModFile(version, destination, engine=True):
+def writeModFile(version, destination, engine=ENGINE_VERSION):
     """Write the versioned .mod next to \p destination, returning its path.
 
     The template in 'Mod File' carries the GitHub name and paths; only the three
     lines that name the version change, and a fourth is added: the engine.
 
     'engine = "..."' tells the OpenHOI3 launcher which engine this version of
-    the mod was made for. The original game passes over a key it does not know
-    when it is written as key = value, so the same .mod serves both. The
+    the mod was made for. The
     template deliberately has no such line: a working copy is played on
     whatever engine its developer has built, and naming a released one there
-    would make the launcher refuse to start it on any other. Pass engine=False
-    for an installer built without the engine, and the version itself - what
-    the engine.txt of the engine shipped says - where that is not the release
-    the mod names: a test build on the engine's rolling build.
+    would make the launcher refuse to start it on any other. Pass the version
+    the engine.txt of the engine shipped says where that is not the release the
+    mod names: a test build on the engine's rolling build.
 
     A line 'openhoi_save_compat = "BlackICE <v>"' follows for each version of
-    SAVE_COMPATIBLE: scalar lines, which the original passes over as it does
-    'engine', where a block would close the file early there. Then a line
+    SAVE_COMPATIBLE. Then a line
     'openhoi_settings_from = "BlackICE <v>"' for each of settingsVersions: the
     first start of this version on OpenHOI3 takes the player's settings over
     from the one of them played last.
@@ -175,10 +189,9 @@ def writeModFile(version, destination, engine=True):
         else:
             out.append(line)
 
-    if engine:
-        if out and not out[-1].endswith("\n"):
-            out[-1] += "\n"
-        out.append('engine = "%s"\n' % (engine if isinstance(engine, str) else ENGINE_VERSION))
+    if out and not out[-1].endswith("\n"):
+        out[-1] += "\n"
+    out.append('engine = "%s"\n' % engine)
 
     for earlier in SAVE_COMPATIBLE:
         if earlier == version:

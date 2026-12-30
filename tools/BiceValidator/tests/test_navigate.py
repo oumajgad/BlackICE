@@ -179,6 +179,36 @@ class NavigateTest(unittest.TestCase):
         items, _ = self.nav.completions("events/a.txt", parsed, line, col)
         self.assertEqual([i.label for i in items], ["my_flag"])
 
+    def test_the_blocks_of_openhoi3s_load_oob(self):
+        self.session.checker.openhoi = True
+        text = dedent("""
+            country_event = {
+            	id = 9
+            	option = {
+            		name = A
+            		load_oob_openhoi = {
+            			file = real_oob.txt
+            			relocate = {
+            				from = any
+            				trigger = { ai = yes }
+            			}
+            		}
+            	}
+            }
+            """)
+        parsed = self.session.parse(text)
+
+        def offered(line, col):
+            return [c.label for c in self.nav.completions("events/a.txt", parsed, line, col)[0]]
+        try:
+            self.assertIn("load_oob_openhoi", offered(5, 3))
+            self.assertEqual(offered(6, 4), ["file", "relocate"])
+            self.assertEqual(offered(6, 11), ["real_oob.txt"])
+            self.assertEqual(offered(8, 5), ["from", "to", "trigger"])
+            self.assertIn("war_with", offered(9, 17))
+        finally:
+            self.session.checker.openhoi = False
+
     def test_the_next_free_event_id_follows_the_event_above(self):
         self.assertEqual(self.session.index.next_event_id("events/a.txt", 5), 3)
         self.assertEqual(self.session.index.next_event_id("events/new.txt"), 3)

@@ -1,0 +1,76 @@
+# For OpenHOI3 only: the original never opens this file.
+#
+# Events fired for a province that is cut off: on the first day, and every seven days after for as long as it lasts
+# (days 1, 8, 15, 22, ...). Written as in on_actions.txt: the first province_event of a list whose trigger holds fires,
+# and the number before it is not read.
+#
+# In the event:   province = the province cut off
+#                 THIS     = the country that holds it, which also answers the event
+#                 FROM     = the enemy that holds most of the land around it
+#
+# How long it has lasted, in any trigger - "at least so many days", the first day being 1:
+#                 openhoi_days_encircled = 14
+#                 openhoi_days_sieged = 14
+# They start again when the province changes hands.
+#
+# Neither asks whether troops are there: use units_in_province or country_units_in_province.
+#
+# immediate = { } - what has to happen every time
+#
+# An event can hold effects in two places:
+#   option = { }      runs when the event is answered, with the option that was chosen
+#   immediate = { }   runs by itself the moment the event fires, before any option and whatever is chosen. It is written
+#                     beside the options, takes the same effects, and has the same province, THIS and FROM.
+#
+# For an event that comes back every week the difference matters. A player who has not answered it yet gets no second
+# window, not for the next week and not for another province, so the effects of its options are missed. immediate runs
+# all the same. The AI answers every time, so for the AI both work.
+#
+# Example: every week from the third on, a sieged fortress loses a level of its forts.
+#
+#   In this file:
+#
+#	openhoi_on_province_sieged = {
+#		10 = 12345					# the event's id
+#	}
+#
+#   In a file in events/:
+#
+#	province_event = {
+#		id = 12345
+#		is_triggered_only = yes		# only this file fires it. No fire_only_once: it would come a single time
+#		title = "EVTNAME12345"
+#		desc = "EVTDESC12345"
+#		picture = "RemovalMaginotLine"
+#		trigger = {
+#			openhoi_days_sieged = 15	# day 15 is the third time it fires, then days 22, 29, ...
+#			has_building = land_fort	# it stops when no fort is left
+#		}
+#		immediate = {
+#			land_fort = -1			# every week, answered or not
+#		}
+#		option = {
+#			name = "EVTOPTA12345"		# may be empty: the window is only the news
+#		}
+#	}
+#
+# With two fortresses sieged at once, the player gets one window, for the first, and both lose their level. If the window
+# stays open for three weeks, both have lost three. With land_fort = -1 in the option instead, the first would have lost
+# one level when the player answers, and the second none.
+#
+# The window lists the effects of immediate below the event's text, so the player sees what has happened. Do not write
+# the same effect in the option too, or it runs twice.
+
+# Encircled: it is connected to no supply depot and there is no working port in its pocket, the same test as
+# on_encirclement in on_actions.txt. It says nothing about the troops there, who may still have supplies left.
+# At peace too, so ask for war = yes. Never a pocket with a port, nor a capital with industry, which feed themselves.
+openhoi_on_province_encircled =
+{
+}
+
+# Sieged: enemies hold the land around it and no land beside it is its own side's - a port or a capital too, supplied
+# or not (tell them apart with port, is_blockaded and is_capital). Only the province itself: in a pocket of two or more
+# provinces each still touches its own side's land, and none is sieged.
+openhoi_on_province_sieged =
+{
+}

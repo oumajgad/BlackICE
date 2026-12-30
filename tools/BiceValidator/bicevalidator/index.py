@@ -19,13 +19,13 @@ from dataclasses import dataclass, field
 
 from . import lexer, parser, schema as S
 from .chains import Chains
-from .guards import guards_of, path_flags, path_guards
+from .guards import guards_of, loads_oob, path_flags, path_guards, placed_by_name
 from .checks.references import FLAG_KEY, LUA_MIDDLE, LUA_PREFIX, LUA_SUFFIX, MODIFIER_KEYS, \
-    VARIABLE_KEYS, VARIABLE_TEXT, VARIABLE_WHICH
+    VARIABLE_KEYS, VARIABLE_TEXT, VARIABLE_WHICH, named_variable, own_variable
 
-# Which files the index reads: events, decisions, and the one file in common/ that fires
-# events.
-ON_ACTIONS = "common/on_actions.txt"
+# Which files the index reads: events, decisions, and the files in common/ that fire events:
+# the original's and OpenHOI3's own.
+ON_ACTIONS = ("common/on_actions.txt", "common/openhoi_on_actions.txt")
 # Removing a modifier names it too, so it is a use for "find all references" even though
 # the reference check leaves it alone.
 MODIFIER_USES = MODIFIER_KEYS | {"remove_country_modifier", "remove_province_modifier"}
@@ -160,7 +160,7 @@ def facts(rel, root):
                         guards_of(decision.child("allow"))))
                     _names(out, rel, decision, Source("decision", decision.key, rel,
                                                       decision.line))
-    elif rel == ON_ACTIONS:
+    elif rel in ON_ACTIONS:
         for action in root.children:
             source = Source("on_action", action.key or "", rel, action.line)
             for node in parser.walk(action):
@@ -204,9 +204,9 @@ def _names(out, rel, top, source):
             continue
         if node is not top and _fire(out, rel, node, source):
             continue
-        if low == "load_oob" and node.value:
+        if loads_oob(node):
             site = _value_site(rel, node, "load", source)
-            site.guards = path_guards(node)
+            site.guards = path_guards(node) | placed_by_name(node)
             site.flags = path_flags(node)
             out.loads.append((node.value, site))
             continue
@@ -223,6 +223,11 @@ def _names(out, rel, top, source):
                 if name is not None and name.value:
                     out.modifiers.append((name.value.lower(),
                                           _value_site(rel, name, low.split("_", 1)[0])))
+            continue
+        if named_variable(node):
+            site = _value_site(rel, node, "read")
+            site.name = own_variable(node.value)
+            out.variables.append((site.name.lower(), site))
             continue
         match = FLAG_KEY.match(low)
         if match:
@@ -272,7 +277,7 @@ class ModIndex:
         # Of common/, only the files that fire an event are worth parsing.
         for path in glob.glob(os.path.join(root, "common", "**", "*.txt"), recursive=True):
             rel = os.path.relpath(path, root).replace("\\", "/")
-            if rel == ON_ACTIONS or "_event" in _read_text(path):
+            if rel in ON_ACTIONS or "_event" in _read_text(path):
                 rels.append(rel)
         for rel in sorted(rels):
             self._files[rel] = self._from_disk(rel)
@@ -366,8 +371,8 @@ class ModIndex:
         return self._tables()["fires"].get(ident, [])
 
     def loads(self, oob):
-        """The Sites of every `load_oob` of order of battle \\p oob (as written after
-        `load_oob =`, compared without case)."""
+        """The Sites of every load of order of battle \\p oob (as written after
+        `load_oob =` or load_oob_openhoi's `file =`, compared without case)."""
         return self._tables()["loads"].get(oob.lower(), [])
 
     def chains(self):

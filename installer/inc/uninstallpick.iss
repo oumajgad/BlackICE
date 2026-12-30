@@ -12,8 +12,9 @@
 // Two outcomes, and the distinction matters:
 //
 //   everything ticked  ->  a real uninstall. Inno removes what it installed,
-//                          the entry goes from the apps list, and the usual
-//                          offer to restore the exe and sprites follows.
+//                          the entry goes from the apps list, and the offer to
+//                          put the original game back follows, where an earlier
+//                          version changed it.
 //
 //   only some ticked   ->  housekeeping. Those folders go, BlackICE stays
 //                          installed, and InitializeUninstall returns False so
@@ -24,8 +25,14 @@
 // Saves are never touched either way - they live outside the game folder.
 // ---------------------------------------------------------------------------
 
-{ Point the apps list entry at the newest version still on disk.
-  UninstallRegKey lives in basefiles.iss - the installer needs it too. }
+{ Where this install records itself in the apps list. }
+function UninstallRegKey(): String;
+begin
+  Result := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\'
+            + ExpandConstant('{#SetupSetting("AppId")}') + '_is1';
+end;
+
+{ Point the apps list entry at the newest version still on disk. }
 procedure RelabelUninstallEntry(const GameDir: String);
 var
   Newest: String;
@@ -166,7 +173,7 @@ begin
     end;
 
     // Everything: fall through to the normal uninstall, which also offers to
-    // put the exe and the sprites back.
+    // put the original game back.
     Log(Format('UninstallPick: %d of %d ticked', [Ticked, OldVersionCount]));
     if Ticked = OldVersionCount then
     begin
@@ -194,8 +201,7 @@ begin
 
     Message := Format('Removed %d version(s), freeing %s.', [Removed,
                DescribeSize(Reclaimed)]) + #13#10 + #13#10
-               + 'BlackICE is still installed, so the game has been left exactly '
-               + 'as it is - the memory patch and the moved sprites are untouched.';
+               + 'BlackICE is still installed, and nothing else has been changed.';
     MsgBox(Message, mbInformation, MB_OK);
     Result := False;
   finally
