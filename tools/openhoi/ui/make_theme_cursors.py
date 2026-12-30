@@ -1,8 +1,8 @@
-"""The mouse cursors of the themes "Military", "Cold War" and "Propaganda Poster", drawn from nothing.
+"""The mouse cursors of the themes "Military", "Cold War" and "Propaganda Poster", drawn from nothing but Military's dagger.
 
 Each set is the original's thirteen by its names, in gfx/openhoi/cursors/<theme>/, which the theme names (`cursors`): the size, the
 hot spot, the frames and the timing of the set in gfx/openhoi/cursors/, so that a state means the same under every theme.
-Military: a staff officer's red map pencil, its states drawn beside it with the pencil, a compass while the game is busy. Cold War: a console's
+Military: a commando dagger, out of a photograph, a compass while the game is busy. Cold War: a console's
 lit pointer and marks, a radar's sweep. Propaganda Poster: an arrow cut from two printed papers, a turning gear.
 
 Usage: python3 make_theme_cursors.py <BlackICE checkout>     (needs Pillow)
@@ -12,7 +12,7 @@ import os
 import struct
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 K = 8                                              # drawn eight times as large, then brought down
 SPEEDS = [8, 7, 6, 5, 4, 50, 5, 6, 7, 8, 9]        # the moves' own steps
@@ -125,31 +125,48 @@ class Art:
 
 
 class Military(Art):
-    """A red map pencil, sharpened to its lead; its marks as the pencil makes them."""
-    rim, good, bad, sea, plain = (24, 20, 10), (150, 196, 92), (222, 62, 40), (108, 172, 214), (246, 236, 204)
+    """A commando dagger, its point the hot spot, out of a photograph (dagger.png: cut out, stood upright, its grip made brown); a brass compass while busy."""
+    rim, good, bad, sea, plain = (24, 20, 10), (150, 196, 92), (228, 70, 44), (108, 172, 214), (246, 236, 204)
+    LENGTH, LEAN, WIDER, LAMP = 33, 27, 1.55, 0.25   # in the cursor's pixels; degrees off the upright; how much broader than true, or it were a line; how strong the lamp from the left
 
-    def point(self, img, dim):
-        # Along the diagonal, from the lead at the hot spot: how far on, how wide to either side.
-        def at(t, w):
-            dx, dy = math.sin(0.70), math.cos(0.70)
-            return 1 + dx * t + dy * w, 1 + dy * t - dx * w
-        outline = [at(0, 0), at(7.6, 3.4), at(23, 3.4), at(24.2, 2.2), at(24.2, -2.2), at(23, -3.4), at(7.6, -3.4)]
-        self.shadow(img, outline)
-        d = ImageDraw.Draw(img)
+    def __init__(self):
+        cut = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dagger.png")).convert("RGBA")
+        k = (cut.height - 6) / (self.LENGTH * K)
+        s, c = math.sin(math.radians(self.LEAN)), math.cos(math.radians(self.LEAN))
+        # a point of the canvas, from the hot spot: along the dagger and across it
+        across, along = (c * k / self.WIDER, -s * k / self.WIDER), (s * k, c * k)
+        size = (32 * K, 32 * K)
+        way = across + (cut.width / 2 - K * sum(across),) + along + (-K * sum(along),)
+        self.mask = cut.getchannel("A").transform(size, Image.AFFINE, way, Image.BICUBIC)
+        body = cut.convert("RGB").filter(ImageFilter.GaussianBlur(k * 0.6)).transform(size, Image.AFFINE, way, Image.BICUBIC)
+        lamp = Image.new("L", size)
+        lamp.putdata([int(128 - 127 * max(-1, min(1, ((x - K) * c - (y - K) * s) / (4.5 * K))) * self.LAMP) for y in range(size[1]) for x in range(size[0])])
+        self.body = ImageChops.overlay(body, Image.merge("RGB", (lamp, lamp, lamp)))
 
-        def part(shape, colour):
-            grey = sum(colour) // 3
-            c = tuple((grey + v) // 3 + 24 for v in colour) if dim else colour
-            d.polygon(P(shape), fill=c + (255,))
-        part(outline, self.rim)
-        n = 2.35                                     # the pencil within its dark edge
-        part([at(2.6, 0), at(8, n), at(8, -n)], (236, 206, 152))
-        part([at(1.3, 0), at(4.5, 0.95), at(4.5, -0.95)], (206, 40, 26))
-        part([at(8, n), at(18, n), at(18, -n), at(8, -n)], (190, 40, 26))
-        part([at(8, n), at(18, n), at(18, 0.8), at(8, 0.8)], (236, 96, 72))
-        part([at(8, -1.1), at(18, -1.1), at(18, -n), at(8, -n)], (134, 22, 14))
-        part([at(18, n), at(21, n), at(21, -n), at(18, -n)], (204, 168, 88))
-        part([at(21, n), at(23, n), at(23, -n), at(21, -n)], (238, 226, 190))
+    def pointer(self, mark=None, dim=False):
+        rim = self.mask.filter(ImageFilter.MaxFilter(int(K * 0.95) * 2 + 1))
+        fallen = Image.new("L", rim.size)
+        fallen.paste(rim, (int(1.1 * K), int(1.3 * K)))
+        img = self.canvas()
+        for colour, alpha in (((0, 0, 0), fallen.filter(ImageFilter.GaussianBlur(K * 0.8)).point(lambda a: a // 2)), ((16, 13, 8), rim)):
+            layer = Image.new("RGBA", img.size, colour + (255,))
+            layer.putalpha(alpha)
+            img.alpha_composite(layer)
+        body = self.body.convert("RGBA")
+        body.putalpha(self.mask)
+        img.alpha_composite(body)
+        small = self.down(img)
+        alpha, rgb = small.getchannel("A"), small.convert("RGB").filter(ImageFilter.UnsharpMask(0.8, 110, 0))
+        if dim:
+            rgb = ImageEnhance.Brightness(Image.blend(rgb.convert("L").convert("RGB"), rgb, 0.25)).enhance(0.62)
+            alpha = alpha.point(lambda a: int(a * 0.85))
+        small = rgb.convert("RGBA")
+        small.putalpha(alpha)
+        if mark:
+            img = self.canvas()
+            mark(img)
+            small.alpha_composite(self.down(img))
+        return small
 
     def busy(self, i, n):
         img = self.canvas()
