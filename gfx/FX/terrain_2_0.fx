@@ -656,6 +656,7 @@ float3 OpenhoiGroundTone = float3( 1.0, 1.0, 1.0 );
 // that wants the old map. Nought: the look above.
 float OpenhoiOriginal = 0.0;
 float3 OpenhoiOriginalLine = float3( 0.74, 0.12, 0.10 );
+float OpenhoiOriginalDashes = 0.0;	// 1: the original's own red dashes out of borders.tga and borders2.tga between two countries, in place of that line
 // The factions' map (the political mode's own list) gives the land of no faction this paper. The original's formula, which knows no such map, would make of it the grey the Axis
 // has in the legend, so that land is drawn as the paper it is.
 float3 OpenhoiOriginalPaper = float3( 0.9255, 0.9098, 0.8706 );
@@ -1081,8 +1082,9 @@ float3 OpenhoiRedLine( float3 colour, float4 field, float px )
 	float by = 1.0 - smoothstep( wide + 0.4 * px, wide + 1.6 * px, away );
 	float line = 1.0 - smoothstep( wide - 0.6 * px, wide + 0.4 * px, away );
 	float land = smoothstep( 0.5 * px, 1.5 * px, field.w );
+	float3 before = colour;
 	colour = lerp( colour, colour * 0.45, by * land );
-	return lerp( colour, OpenhoiOriginalLine, line * land * 0.92 );
+	return lerp( before, lerp( colour, OpenhoiOriginalLine, line * land * 0.92 ), 1.0 - OpenhoiOriginalDashes );
 }
 
 // The ground's own colours: the colour map without its shading, which OpenHOI3 gives a land effect by this texture's
@@ -1643,13 +1645,19 @@ float4 PixelShader_Map2_0_Border( VS_BORDER_OUTPUT v ) : COLOR
 	// on a situation board a country's red dashes are a line of the board's light
 	OutColor.rgb = lerp( OutColor.rgb, OpenhoiBoardLight * 0.9, saturate( ( OutColor.r - max( OutColor.g, OutColor.b ) ) * 4.0 ) * saturate( OpenhoiBoard ) );
 	// the political map of the first look has its lines from the distance fields; the original's (OpenhoiOriginal) has the original's own dark ones,
-	// the provinces' thin and the regions' heavier, and only its red dashes left out, where OpenhoiRedLine draws one line on the land
+	// the provinces' thin and the regions' heavier, and its red dashes (OpenhoiOriginalDashes), or in their place the one line OpenhoiRedLine draws on the land
 	if ( OpenhoiOriginal > 0.0 )
 	{
 		// no line past the smooth coast, where the land is given up too: it would hide the sea and leave a grey square there
 		clip( OpenhoiBorders( v.vOpenhoiWorld ).w );
 	}
-	if ( OpenhoiOriginal * OpenhoiPolitical > 0.0 )
+	if ( OpenhoiOriginal * OpenhoiPolitical * OpenhoiOriginalDashes > 0.0 )
+	{
+		// all of the original's lines as they are; at night the dark ones darker, or dark land would swallow them, the red ones as dim as the land
+		float dash = saturate( ( OutColor.r - max( OutColor.g, OutColor.b ) ) * 4.0 );
+		OutColor.rgb *= 1.0 - lerp( 0.8, 0.3, dash ) * OpenhoiNightAt( float2( v.vOpenhoiWorld.x / MapWidth, v.vOpenhoiWorld.y / MapHeight ) );
+	}
+	else if ( OpenhoiOriginal * OpenhoiPolitical > 0.0 )
 	{
 		float red = step( 0.125, BorderTypeColor.a * BorderTypeColor.b );
 		OutColor.rgb = max( ProvinceBorder.rgb * ProvinceBorder.a, DiagBorder.rgb );

@@ -124,8 +124,8 @@ common window is not seen there and has to be made in its own file too: `restore
 `restored_production.ui` and `restored_events.ui` the bar, Production and the events, `restored_front_*.ui` and `restored_popups.ui` the main menu, the lobby, the options, the dialogs and the reports, `restored_state_*.ui`
 Diplomacy, Politics and Intelligence, `restored_works_*.ui` Technology, the builders and BlackICE's page, `restored_army_*.ui` the army. A length is the old one times `@size.u`: 1.2, and 1 in compact, the old size exactly.
 Its map is the old one too (`map_look` with `theme = restored`, `OpenhoiOriginal` in `terrain_2_0.fx`): the provinces' borders are the game's own dark lines out of `borders.tga` and
-`borders2.tga`, heavier between regions, drawn under a height of 500 as the old `map/default.map` has it and not on the grey chart above; the red line between two countries is drawn smooth, and the
-rivers have the pale colour of their picture and fade out as the whole world comes into view. On the map of the factions, which the old game had not, the land of no faction is the pale
+`borders2.tga`, heavier between regions, drawn under a height of 500 as the old `map/default.map` has it and not on the grey chart above; the red dashes between two countries are out of
+the same pictures (`OpenhoiOriginalDashes = 0` in the look draws one smooth dark red line instead), and the rivers have the pale colour of their picture and fade out as the whole world comes into view. On the map of the factions, which the old game had not, the land of no faction is the pale
 paper of its legend (`OpenhoiOriginalPaper`): the old formula would have made it the grey of the Axis.
 Its old pictures are read by their names from the mod's and the game's own files; none was copied. The main menu is St Paul's with the plates under it, the loading pictures are the old ones.
 
