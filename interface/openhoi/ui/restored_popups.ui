@@ -8,6 +8,8 @@ style = { name = "fr_sheet" layers = { pic = { kind = picture sprite = "SandboxF
 # Its shadow, under the sheet itself: the picture has a clear edge of 12 pixels, and a shadow round that would stand off it.
 style = { name = "fr_sheet_under" layers = { under = { kind = shadow offset = { 0 12 } blur = 40 colour = "#000000A0" } body = { kind = fill colour = "#BDB79C" } } }
 style = { name = "fr_band" layers = { pic = { kind = picture file = "gfx/interface/dialog/default_popup_banner.dds" fit = stretch } } }
+# The foot of lines that scroll, laid straight after them: they go under the sheet there.
+style = { name = "fr_foot" layers = { body = { kind = fill gradient = { from = "#BDB79C02" to = "#BDB79C" angle = 180 } } } }
 style = { name = "fr_divide" layers = { body = { kind = fill colour = "#15140E" } } }
 
 # A sheet under others: the head of it that looks out, all of it the key that brings it to the top, with the first words of what it says. As wide as the paper of the sheet over it, whose
@@ -24,11 +26,13 @@ template = {
 		}
 	}
 }
+# Who reports, over the band in the middle as it was, the whole width of the sheet for it; the pile's keys, where there is one, in a row of their own above.
 template = {
 	name = "fr_popup_head"
-	stack = { width = fill
-		column = { width = fill  pad = { 0 "36 * @size.u" 0 "26 * @size.u" }  use = { template = message_head kind = "" } }
-		text = { over = yes name = "Header" draw = face hit = none width = fill height = 36 valign = centre margin = { 0 "36 * @size.u + 152" 0 "34 * @size.u" } as = @text.o_arial12_bold_black size = "11.2 * @size.u" leading = "14 * @size.u" fit = wrap lines = 2 codes = strip }
+	column = { width = fill
+		column = { width = fill  pad = { 0 "34 * @size.u" 0 "34 * @size.u" }  when = { not = { fact = { deck_many = yes } } shown = no }  use = { template = message_head kind = "" } }
+		spacer = { height = "10 * @size.u"  when = { fact = { deck_many = yes } shown = no } }
+		text = { name = "Header" draw = face hit = none width = fill align = centre margin = { 0 "36 * @size.u" "5 * @size.u" "36 * @size.u" } as = @text.o_arial12_bold_black fit = shrink least = 11 lines = 2 codes = strip }
 	}
 }
 template = {
@@ -43,7 +47,7 @@ template = {
 			}
 		}
 		spacer = { height = "12 * @size.u" }
-		scroll = { width = fill  least_height = 60  pad = { 0 "40 * @size.u" }  fade = 24  fade_colour = "#BDB79C"
+		scroll = { width = fill  least_height = "60 + 14 * @size.u"  pad = { 0 "40 * @size.u" "14 * @size.u" "40 * @size.u" }
 			rail = { style = old_rail thumb = old_thumb }
 			text = { name = "Line2" draw = face hit = none width = fill align = centre as = @text.o_arial14_black fit = wrap codes = strip }
 			text = { name = "Line3" draw = face hit = none width = fill align = centre as = @text.o_arial14_black fit = wrap codes = strip }
@@ -51,6 +55,7 @@ template = {
 			text = { name = "Line5" draw = face hit = none width = fill align = centre as = @text.o_arial14_black fit = wrap codes = strip }
 			text = { name = "Line6" draw = face hit = none width = fill align = centre as = @text.o_arial14_black fit = wrap codes = strip }
 		}
+		free = { width = fill  height = 0  hit = none  over = yes  rule = { style = fr_foot left = 20 right = 20 top = -18 height = 18 hit = none } }
 	}
 }
 template = {
@@ -60,7 +65,8 @@ template = {
 }
 template = {
 	name = "fr_popup_keys"
-	row = { name = "keys" width = fill  justify = centre  gap = "24 * @size.u"  pad = { "14 * @size.u" 0 0 0 }
+	defaults = { room = "14 * @size.u" }     # none where the lines straight above have it under them
+	row = { name = "keys" width = fill  justify = centre  gap = "24 * @size.u"  pad = { "$room$" 0 0 0 }
 		use = { template = fr_popup_key key = "DeclineButton" }
 		use = { template = fr_popup_key key = "CenterOK" }
 		use = { template = fr_popup_key key = "AgreeButton" }
@@ -81,7 +87,7 @@ window = {
 		column = { name = "card" style = fr_sheet width = fill margin = { -12 0 0 0 } pad = { "16 * @size.u" 0 "26 * @size.u" 0 }
 			use = { template = fr_popup_head }
 			use = { template = fr_popup_body }
-			use = { template = fr_popup_keys }
+			use = { template = fr_popup_keys room = 0 }
 		}
 	}
 }
@@ -101,7 +107,7 @@ window = {
 		column = { name = "card" style = fr_sheet width = fill margin = { -12 0 0 0 } pad = { "16 * @size.u" 0 "26 * @size.u" 0 }
 			use = { template = fr_popup_head }
 			use = { template = fr_popup_body }
-			column = { width = fill  pad = { "10 * @size.u" "20 * @size.u" 0 "20 * @size.u" }
+			column = { width = fill  pad = { 0 "20 * @size.u" 0 "20 * @size.u" }
 				rule = { style = fr_divide width = fill height = 2 hit = none }
 				row = { width = fill  gap = "10 * @size.u"  align = stretch
 					column = { width = fill  pad = { 8 0 0 4 }  gap = 6

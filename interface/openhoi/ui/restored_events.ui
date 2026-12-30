@@ -30,6 +30,9 @@ template = {
 			item = { style = event_option width = fill fit = wrap animate = { on = shown kind = sweep layer = wait time = 1 } } }
 	}
 }
+# The foot of a text that scrolls, laid straight after it: its lines go under the paper there, and none is cut through. The text has as much free under it, so its last line comes clear.
+style = { name = "rst_foot" layers = { body = { kind = fill gradient = { from = "#E7D9BD02" to = "#E7D9BD" angle = 180 } } } }
+style = { name = "rst_map_foot" layers = { body = { kind = fill gradient = { from = "#EBE2CC02" to = "#EBE2CC" angle = 180 } } } }
 template = {
 	name = "rst_event_card"
 	params = { at }
@@ -41,13 +44,14 @@ template = {
 				use = { template = card_head kind = "" all = "BI_EV_CLOSE_EVENTS" } }
 		}
 		# A short text has the room the old sheet gave it, but not where it would take it from the answers.
-		column = { style = rst_sheet  width = fill  yields = yes  pad = { 16 6 10 20 }  gap = 0
+		column = { style = rst_sheet  width = fill  yields = yes  pad = { 16 6 2 20 }  gap = 0
 			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title margin = { 0 14 0 0 } fit = shrink least = 13 step = 2 lines = 5 codes = strip }
 			spacer = { height = 12 }
-			scroll = { width = fill  least_height = "clamp(screen.height - 560 - fact.options * 40, 72, @size.rst_text)"  fade = 24  fade_colour = @colour.clear
+			scroll = { width = fill  least_height = "clamp(screen.height - 560 - fact.options * 40, 72, @size.rst_text) + 8"  pad = { 0 0 18 0 }
 				rail = { style = old_rail thumb = old_thumb }
 				text = { name = "Description" draw = face hit = none width = fill margin = { 0 14 0 0 } as = @text.event_body fit = wrap codes = theme }
 			}
+			free = { width = fill  height = 0  hit = none  over = yes  rule = { style = rst_foot left = 0 right = 14 top = -22 height = 22 hit = none } }
 		}
 		use = { template = rst_event_answers at = "$at$" }
 	}
@@ -58,16 +62,23 @@ template = {
 		rule = { style = rst_clip right = 22 top = -26 width = 46 height = 92 hit = none animate = { on = shown kind = together fade = { from = 0 to = 1 delay = 0.20 time = 0.05 } drop = { from = -9 delay = 0.20 time = 0.09 ease = out_quad } } }
 	}
 }
-patch = {
-	window = "EventWindow"
-	when = { theme = restored }
-	replace = { block = top
-		stack = { width = fill
-			use = { template = rst_event_card at = "event_option_offset" }
-			use = { template = rst_event_clip }
-		}
+# One taken out of the pile stands so far beside it that a province's sheet, which is wider, may lie on the pile next: its keys and their count stay free.
+window = {
+	name = "EventWindow"  theme = restored
+	place = { left = "(1 - fact.at_left) * (screen.width - @size.event_w) / 2" top = host.top width = @size.event_w keep = { "@size.under_tabs + 8" 12 12 12 } }
+	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = "24 + (660 * @size.u - @size.event_w) / 2" raise = card_raised back = card_back clear = card_clear }
+	grip = "card"
+	enter = card_in
+	leave = event_out
+	omit = { Background bi_ev_frame bi_ev_well event_images_overlay bg_event_clip }
+	use = { template = card_strip kind = "BI_EV_EVENT" title = "Title" }
+	stack = { width = fill
+		when = { not = { fact = { deck_place = under } } }
+		use = { template = rst_event_card at = "event_option_offset" }
+		use = { template = rst_event_clip }
 	}
 }
+
 # What comes from a province: the old sheet of stained map paper (gfx/interface/province_event_background.dds) by itself, the title on it in the middle over a smaller photograph, the
 # text in the letters of a typewriter, the answers free on the paper. As high as the old one, or higher for a long text; the photograph, the text and the answers give way as above.
 style = { name = "rst_map_sheet" ground = paper layers = {
@@ -96,11 +107,12 @@ window = {
 				icon = { name = "event_images" style = rst_map_photo width = fill height = fill hit = none }
 			}
 			spacer = { height = "24 * @size.u" }
-			scroll = { width = fill  least_height = 72  yields = yes
+			scroll = { width = fill  least_height = 88  yields = yes  pad = { 0 0 18 0 }
 				rail = { style = old_rail thumb = old_thumb }
 				text = { name = "Description" draw = face hit = none width = fill margin = { 0 10 0 0 } as = @text.o_courier colour = "#120F08" fit = wrap codes = theme }
 			}
-			spacer = { height = "20 * @size.u" }
+			free = { width = fill  height = 0  hit = none  over = yes  rule = { style = rst_map_foot left = 0 right = 14 top = -20 height = 20 hit = none } }
+			spacer = { height = "4 * @size.u" }
 			spacer = { height = fill }
 			column = { width = "444 * @size.u"  use = { template = rst_event_answers at = "event_province_option_offset" } }
 			spacer = { height = fill  most_height = "100 * @size.u" }
