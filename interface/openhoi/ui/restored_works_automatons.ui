@@ -10,7 +10,12 @@ style = { name = "wk_auto_rule" layers = { dark = { kind = line side = top width
 style = { name = "wk_auto_row" parent = "wk_totals" }
 style = { name = "wk_auto_well" parent = "wk_value" layers = { body = { colour = "#2A251FF0" } } }
 style = { name = "wk_brass" parent = "old_key_o_arial12_bold_black" layers = { pic = { file = "gfx/interface/divdesign_button.tga" } } pad = { 0 6 } }
-style = { name = "wk_brass_apply" parent = "wk_brass" layers = { mark = { kind = bar side = bottom width = 3 inset = 3 ends = 5 colour = "[element:message.colour]" } } }
+# The three long keys: the old brass ones with a screw at either end.
+style = { name = "wk_screwed" parent = "old_key_o_arial12_bold_black" layers = { pic = { file = "gfx/interface/button_128wide.dds" } } pad = { 0 "11 * @size.u" } }
+# The sheet on its four screws as the original's reports have it, its shadow under it (the picture has a clear edge of 12 pixels); the wooden band across it with the window's name.
+style = { name = "wk_sheet" layers = { pic = { kind = picture sprite = "SandboxFloaterBackground" fit = nine } } }
+style = { name = "wk_sheet_under" layers = { under = { kind = shadow offset = { 0 12 } blur = 40 colour = "#000000A0" } body = { kind = fill colour = "#BDB79C" } } }
+style = { name = "wk_wood" layers = { pic = { kind = picture file = "gfx/interface/dialog/default_popup_banner.dds" crop = { 3 20 3 20 } fit = stretch } } }
 style = { name = "wk_prio_up" parent = "old_key" layers = { pic = { file = "gfx/interface/tech_prio_up.dds" fit = contain } } }
 style = { name = "wk_prio_down" parent = "old_key" layers = { pic = { file = "gfx/interface/tech_prio_down.dds" fit = contain } } }
 
@@ -19,19 +24,19 @@ template = {
 	name = "wk_ai_window"
 	params = { words }
 	stack = { width = fill
-		column = { style = wk_auto_plate  width = fill  pad = { 14 20 22 20 }  gap = @size.ai_gap
-			column = { name = "plate_grip"  width = fill  gap = 0
-				row = { hit = none width = fill  height = 38  pad = { 0 82 0 0 }  gap = 10  align = centre
-					text = { name = "title" draw = face text = "$words$" as = @text.o_arial_20 width = fill fit = shrink least = 15 lines = 1 }
+		rule = { style = wk_sheet_under width = fill height = fill margin = 14 hit = none }
+		column = { style = wk_sheet  width = fill  pad = { 28 30 34 30 }  gap = @size.ai_gap
+			stack = { name = "plate_grip"  width = fill  height = "44 * @size.u"
+				rule = { style = wk_wood width = fill height = fill hit = none }
+				row = { width = fill  height = fill  pad = { 0 "14 * @size.u" 0 "18 * @size.u" }  gap = 4  align = centre
+					text = { name = "title" draw = face text = "$words$" as = @text.o_arial_17 width = fill fit = shrink least = 13 lines = 1 hit = none }
+					button = { name = "help" style = wk_brass width = "24 * @size.u" height = "24 * @size.u" }
+					button = { name = "close" style = old_key layers = { pic = { file = "gfx/interface/close_button.dds" } } text = "" tooltip = "OPENHOI_CLOSE" width = "28 * @size.u" height = "28 * @size.u" }
 				}
-				rule = { style = wk_auto_rule width = fill height = 2 }
 			}
 			use = { template = wk_ai_top }
 			block = { name = body }
 		}
-		row = { width = fill  pad = { 11 8 }  gap = 6  justify = end  over = yes
-			button = { name = "help" style = wk_brass width = "28 * @size.u" height = "28 * @size.u" }
-			button = { name = "close" style = old_key layers = { pic = { file = "gfx/interface/close_button.dds" } } text = "" tooltip = "OPENHOI_CLOSE" width = "28 * @size.u" height = "28 * @size.u" } }
 	}
 }
 
@@ -41,15 +46,14 @@ template = {
 	name = "wk_ai_top"
 	column = { width = fill  gap = @size.ai_gap
 		row = { width = fill  height = @size.ai_key  margin = { 4 0 0 0 }  gap = 10  align = centre
-			button = { name = "enable" style = wk_brass width = @size.ai_key_w height = fill }
+			button = { name = "enable" style = wk_screwed width = "94 * @size.u" height = "28 * @size.u" }
 			rule = { style = ai_lamp width = 10 height = 10 margin = { 0 0 0 4 } }
-			text = { name = "state" sample = "Inactive ..." draw = face as = @text.label codes = theme width = fill fit = shrink least = 12 lines = 1 }
-			button = { name = "reload" style = wk_brass width = @size.ai_key_w height = fill }
-			button = { name = "apply" style = wk_brass_apply width = @size.ai_key_w height = fill }
+			text = { name = "state" sample = "Inactive ..." draw = face as = @text.o_arial12_bold_black codes = strip width = fill fit = shrink least = 12 lines = 1 }
+			button = { name = "reload" style = wk_screwed width = "94 * @size.u" height = "28 * @size.u" }
+			button = { name = "apply" style = wk_screwed width = "94 * @size.u" height = "28 * @size.u" }
 		}
-		row = { style = sunk  width = fill  height = 34  pad = { 0 10 0 0 }  gap = 10  align = centre
-			rule = { style = ai_word_mark width = 3 height = 34 }
-			text = { name = "message" sample = "Never configured - showing defaults. Apply to adopt them." draw = face as = @text.body codes = theme width = fill fit = shrink least = 13 lines = 1 }
+		row = { style = wk_olive_well  width = fill  height = "28 * @size.u"  pad = { 0 10 }  align = centre
+			text = { name = "message" sample = "Never configured - showing defaults. Apply to adopt them." draw = face as = @text.o_arial12 codes = theme width = fill fit = shrink least = 13 lines = 1 }
 		}
 	}
 }
@@ -62,7 +66,7 @@ template = {
 		icon = { name = "$ground$" style = wk_auto_well draw = face width = fill height = fill }
 		use = { template = typing of = "$box$" }
 		row = { width = fill  height = fill  pad = { 0 6 0 8 }  align = centre
-			edit = { name = "$box$" style = typed draw = both width = fill height = 26 margin = { 0 0 3 0 } } }
+			edit = { name = "$box$" style = typed typed_in = "Arial16" when = { density = compact typed_in = "Arial12_bold" } draw = both width = fill height = 26 } }
 	}
 }
 
@@ -105,11 +109,11 @@ window = {
 	use = { template = wk_ai_window words = "OPENHOI_AI_SLIDERS"
 		body = { column = { width = fill  gap = @size.ai_gap
 		row = { width = fill  align = end  pad = { 4 10 0 10 }  gap = @size.ai_gap_across
-			text = { name = "head_priority" draw = face as = @text.kicker width = @size.ai_order fit = wrap lines = 2 }
-			text = { name = "head_category" draw = face as = @text.kicker width = fill fit = wrap lines = 2 }
-			text = { name = "head_amount" draw = face as = @text.kicker width = @size.ai_amount fit = wrap lines = 2 }
-			text = { name = "head_mode" draw = face as = @text.kicker width = @size.ai_mode fit = wrap lines = 2 }
-			text = { name = "head_extra" draw = face as = @text.kicker width = @size.ai_extra fit = wrap lines = 2 }
+			text = { name = "head_priority" draw = face as = @text.o_arial12_bold_black width = @size.ai_order fit = wrap lines = 2 }
+			text = { name = "head_category" draw = face as = @text.o_arial12_bold_black width = fill fit = wrap lines = 2 }
+			text = { name = "head_amount" draw = face as = @text.o_arial12_bold_black width = @size.ai_amount fit = wrap lines = 2 }
+			text = { name = "head_mode" draw = face as = @text.o_arial12_bold_black width = @size.ai_mode fit = wrap lines = 2 }
+			text = { name = "head_extra" draw = face as = @text.o_arial12_bold_black width = @size.ai_extra fit = wrap lines = 2 }
 		}
 		column = { width = fill  gap = @size.row_gap
 			use = { template = wk_ai_share n = 1 }
@@ -161,8 +165,8 @@ window = {
 		body = { column = { width = fill  gap = @size.ai_gap
 		row = { width = fill  align = end  pad = { 4 10 0 12 }  gap = @size.ai_gap_across
 			spacer = { }
-			text = { name = "lower_header" sample = "Lower" draw = face as = @text.kicker width = @size.ai_limit fit = wrap lines = 2 }
-			text = { name = "upper_header" sample = "Upper" draw = face as = @text.kicker width = @size.ai_limit fit = wrap lines = 2 }
+			text = { name = "lower_header" sample = "Lower" draw = face as = @text.o_arial12_bold_black width = @size.ai_limit fit = wrap lines = 2 }
+			text = { name = "upper_header" sample = "Upper" draw = face as = @text.o_arial12_bold_black width = @size.ai_limit fit = wrap lines = 2 }
 		}
 		column = { width = fill  gap = @size.row_gap
 			use = { template = wk_ai_between n = 1 words = "OPENHOI_AI_OFFICERS" sprite = "GFX_icon_leadership" unit = "%" }
@@ -171,7 +175,7 @@ window = {
 		}
 		row = { width = fill  height = @size.ai_box  pad = { 0 12 }  gap = 12  align = centre
 			checkbox = { name = "buffer" style = wk_check width = 32 height = 32 }
-			text = { name = "buffer_label" sample = "Buffer NCOs" draw = face as = @text.nation states_of = "buffer" width = fill fit = shrink least = 13 lines = 1 }
+			text = { name = "buffer_label" sample = "Buffer NCOs" draw = face as = @text.o_arial12_bold_black states_of = "buffer" width = fill fit = shrink least = 13 lines = 1 }
 		}
 		} }
 	}
@@ -220,10 +224,10 @@ window = {
 			use = { template = wk_ai_figure box = "deficit" ground = "deficit_bg" wide = @size.ai_wide }
 		}
 		row = { width = fill  align = end  pad = { 4 10 0 12 }  gap = @size.ai_gap_across
-			text = { name = "head_resource" draw = face as = @text.kicker width = fill fit = wrap lines = 2 }
-			text = { name = "head_surplus" draw = face as = @text.kicker width = @size.ai_wide fit = wrap lines = 2 }
-			text = { name = "head_sale" draw = face as = @text.kicker width = @size.ai_wide fit = wrap lines = 2 }
-			text = { name = "head_cancel" draw = face as = @text.kicker width = @size.ai_wide fit = wrap lines = 2 }
+			text = { name = "head_resource" draw = face as = @text.o_arial12_bold_black width = fill fit = wrap lines = 2 }
+			text = { name = "head_surplus" draw = face as = @text.o_arial12_bold_black width = @size.ai_wide fit = wrap lines = 2 }
+			text = { name = "head_sale" draw = face as = @text.o_arial12_bold_black width = @size.ai_wide fit = wrap lines = 2 }
+			text = { name = "head_cancel" draw = face as = @text.o_arial12_bold_black width = @size.ai_wide fit = wrap lines = 2 }
 		}
 		column = { width = fill  gap = @size.row_gap
 			use = { template = wk_ai_trade n = 1 }
