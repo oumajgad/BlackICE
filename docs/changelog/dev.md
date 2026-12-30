@@ -54,12 +54,19 @@ line is added to it, is in [README.md](README.md).
   - Commando, Paratrooper and Marine give a combined arms bonus to divisions with commandos or elite light infantry, paratroopers or airlanding infantry, marines or naval infantry
   - Winter Specialist loses its arctic terrain bonuses and instead takes 5% a level off the attack penalty of cold weather
   - Level I gives +2% combined arms and level II +3% more, 5% in all
+- OpenHOI3: port strikes do twice the damage to ships in harbour
 
 #### Models/Graphics/Sounds
 
 - 1,359 American generals now show their real photograph instead of the Army or Air Force emblem
 - The sounds of battles and bombing are quieter, close to the base game's
 - OpenHOI3: the sound of a battle stops when you close its window
+
+### Removed
+
+#### Units and combat balance
+
+- The Port Strike Mission decisions and their one-day mission efficiency bonus
 
 ### Fixed
 
