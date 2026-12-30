@@ -310,7 +310,10 @@ military = {
 	-- wing's attack gets the bonus for the first so many hours. Without these lines: AIR_COMBAT_NAV_SURPRISE_*.
 	OPENHOI_PORT_STRIKE_SURPRISE_CHANCE = 25,
 	OPENHOI_PORT_STRIKE_SURPRISE_BONUS = 1,
-	OPENHOI_PORT_STRIKE_SURPRISE_ROUNDS = 2
+	OPENHOI_PORT_STRIKE_SURPRISE_ROUNDS = 2,
+	-- The share of that chance land-based bombers roll at, only where no radar of the bombed side covers the port.
+	-- Without this line: a quarter.
+	OPENHOI_PORT_STRIKE_LAND_SURPRISE_SHARE = 0.25
 },
 
 diplomacy = {
