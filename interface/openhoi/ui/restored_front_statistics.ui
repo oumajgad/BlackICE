@@ -1,0 +1,212 @@
+# The theme "Classic": the original's own windows of statistics.ui (restored_parts.ui says how such a file is made).
+
+requires = { theme_window }
+
+# The statistics as they were (interface/hoi3ledger.gui): the window of the country pages in grey green, teal keys for the kinds of pages along its head, Previous and Next in
+# brass, the page's name over a table written in black on pale rows. The pages of a kind, which the original had to be gone through one after the other, stand in a line of small keys.
+style = { name = "fr_led_page" parent = "page" ground = parchment layers = { body = { colour = "#70837B" } } }
+style = { name = "fr_led_head" ground = none layers = {
+	body = { kind = fill material = brushed colour = "#5B563F" lip = 0 }
+	dark = { kind = fill gradient = { from = "#00000000" to = "#0000005A" angle = 0 } }
+	line = { kind = line side = bottom width = 4 colour = "#0B0B09" }
+	white = { kind = line side = bottom width = 2 inset = 1 colour = "#F2F1E9" }
+} }
+style = { name = "fr_led_well" layers = { body = { kind = fill colour = "#8B9C94" } lip = { kind = shadow inner = yes offset = { 0 2 } blur = 6 colour = "#00000060" } edge = { kind = line side = all width = 1 colour = "#3C4842" } } }
+style = { name = "fr_led_row" layers = { body = { kind = fill gradient = { from = "#8DA097" to = "#A3B2AB" angle = 0 } } foot = { kind = line side = bottom width = 1 colour = "#5E6F67" } }
+	hover = { transition = { time = 0.12 } body = { gradient = { from = "#A9BAB2" to = "#BECBC5" angle = 0 } } } chosen = { body = { gradient = { from = "#B9AE76" to = "#D2C98F" angle = 0 } } } transition = { time = 0 } }
+style = { name = "fr_led_row_press" parent = "fr_led_row" layers = { sign = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 1 0.5 } tint = "#2B2B22" } } }
+style = { name = "fr_led_top" text = { as = @text.o_arial12_headline } layers = { body = { kind = fill colour = "#5A6A63" } foot = { kind = line side = bottom width = 1 colour = "#2F3934" } } hover = { body = { colour = "#6C7E76" } } }
+style = { name = "fr_led_names" text = { as = @text.o_arial12_bold_black codes = strip } }
+style = { name = "fr_led_words" text = { as = @text.o_arial12_black codes = strip } }
+style = { name = "fr_led_group" parent = "old_key_o_arial_17" when = { fact = { chosen = yes } text = { colour = "#FFE08A" } } }
+style = { name = "fr_led_chip" text = { as = @text.o_arial12_bold align = centre valign = centre fit = shrink least = 10 lines = 1 } pad = { 0 8 }
+	layers = { body = { kind = fill material = rst_brass colour = "#5C7068" fall = 0.3 } ring = { kind = line side = all width = 1 colour = "#2B3530" } }
+	hover = { transition = { time = 0.2 ease = out_cubic } body = { colour = "#7B938A" } } when = { fact = { chosen = yes } body = { colour = "#C2A862" } text = { colour = "#17130A" } } transition = { time = 0 } }
+
+window = {
+	name = "ledger"  theme = restored
+	style = fr_led_page
+	place = { left = "(screen.right - 1280 * @size.u) / 2"  top = "host.top + @size.page_down"  width = "1280 * @size.u"  height = "720 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
+	enter = page_comes  leave = page_goes  prepare = at_load
+	veil = { covers = screen dark = 0 press = "close_button" }     # nothing darkens; it lies over the outliner by it
+	omit = { bi_led_veil bg_mainshadow bg_countryskin headline_statistics bg_statistics ledger_overlay header page_number checkbox_autosend textbox_autosend
+		ledger_overview ledger_economy ledger_misc ledger_military no_graph_data graph_background }
+	column = { width = fill  height = fill  pad = 5
+		row = { style = fr_led_head  width = fill  height = "56 * @size.u"  pad = { 0 "8 * @size.u" 4 "10 * @size.u" }  gap = "8 * @size.u"  align = centre
+			place = { name = "openhoi_ledger_tabs" as = row gap = "6 * @size.u" height = "34 * @size.u" item = { width = "132 * @size.u" height = fill } }
+			spacer = { width = fill }
+			button = { name = "previous_button" text = "LEDGER_PREVIOUS" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } } width = "110 * @size.u" height = "30 * @size.u" tooltip = "OPENHOI_LED_BEFORE" }
+			button = { name = "next_button" text = "LEDGER_NEXT" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } } width = "110 * @size.u" height = "30 * @size.u" tooltip = "OPENHOI_LED_NEXT" }
+			label = { text = "OPENHOI_LED_TITLE" as = @text.page align = right width = "168 * @size.u" lines = 1 fit = shrink least = 20 }
+			button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = "31 * @size.u" height = "31 * @size.u" }
+		}
+		column = { width = fill  height = fill  pad = { "6 * @size.u" "8 * @size.u" "8 * @size.u" "8 * @size.u" }  gap = "5 * @size.u"
+			place = { name = "openhoi_ledger_pages" as = flow width = fill gap = "4 * @size.u" line_gap = "3 * @size.u" }
+			label = { text = "[fact.page_title]" as = @text.o_arial_17 codes = strip width = fill align = centre fit = shrink least = 13 lines = 1 }
+			stack = { style = fr_led_well  width = fill  height = fill  pad = 2
+				table = { name = "openhoi_ledger_table" width = fill height = fill when = { fact = { page_kind = pies } shown = no }
+					row = "24 * @size.u"  gap = 0  head = "24 * @size.u"  cell_pad = "10 * @size.u"  after = 14
+					across = yes  most_names = 330  most_words = 260  most_figures = 130  least_words = 90  justify = between
+					head_style = fr_led_top  sort_style = table_way  row_style = fr_led_row  press_style = fr_led_row_press
+					names = fr_led_names  words = fr_led_words  figures = fr_led_words
+					rail = { style = old_rail thumb = old_thumb }
+				}
+				place = { name = "openhoi_ledger_pies" as = grid columns = 2 rows = { fill fill } gap = 8 width = fill height = fill item = { width = fill height = fill } when = { fact = { page_kind = table } shown = no } }
+				label = { text = "OPENHOI_LED_NO_ROWS" as = @text.o_arial12_bold_black width = fill height = 120 align = centre valign = centre hit = none when = { not = { fact = { rows = 0 page_kind = table } } shown = no } }
+			}
+		}
+	}
+}
+window = {
+	name = "openhoi_ledger_tab"  theme = restored
+	sample_width = 132
+	stack = { width = fill  height = fill
+		button = { name = "group" style = old_key layers = { pic = { file = "gfx/interface/ledger_top_button.dds" } } text = "" width = fill height = fill }
+		label = { text = "[loc:OPENHOI_LED_GROUP_[fact.group]]" style = fr_led_group layers = { pic = { kind = none } light = { kind = none } } width = fill height = fill hit = none }
+	}
+}
+window = { name = "openhoi_ledger_group"  theme = restored  sample_width = 10  spacer = { width = 0 height = 0 } }
+window = {
+	name = "openhoi_ledger_page"  theme = restored
+	sample_width = 120
+	stack = { height = "20 * @size.u"  when = { fact = { open = no } shown = no }
+		button = { name = "page" style = fr_led_chip text = "" width = fill height = fill }
+		text = { name = "title" draw = face style = fr_led_chip layers = { body = { kind = none } ring = { kind = none } } height = fill hit = none }
+	}
+}
+
+# swm_list_entry, stratwarfaremanager.gui of statistics.ui
+window = {
+	name = "swm_list_entry"  theme = restored
+	height = "46 * @size.u"  sample_width = 426
+	free = { width = fill  height = fill
+		checkbox = { name = "background_button_present" style = old_check layers = { pic = { file = "gfx/interface/swm_list_entry.dds" frames = 2 } tick = { file = "gfx/interface/swm_list_entry.dds" frames = 2 } } at = { 0 "2 * @size.u" } width = "224 * @size.u" height = "48 * @size.u" }
+		checkbox = { over = yes name = "background_button_past" style = old_check layers = { pic = { file = "gfx/interface/swm_list_entry_past.dds" frames = 2 } tick = { file = "gfx/interface/swm_list_entry_past.dds" frames = 2 } } at = { 0 "2 * @size.u" } width = "224 * @size.u" height = "48 * @size.u" }
+		icon = { over = yes hit = none name = "color_icon" style = old_picture layers = { pic = { file = "gfx/interface/swm_list_entry_color.dds" } } at = { "3 * @size.u" "8 * @size.u" } width = "24 * @size.u" height = "36 * @size.u" }
+		icon = { over = yes hit = none name = "country_flag" as = flag at = { "31 * @size.u" "5 * @size.u" } width = "26 * @size.u" height = "15 * @size.u" }
+		text = { over = yes hit = none name = "country" draw = face as = @text.o_arial12_bold_black codes = theme at = { "62 * @size.u" "5 * @size.u" } width = "150 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes hit = none name = "date_begin" draw = face as = @text.o_arial12_black codes = theme at = { "32 * @size.u" "20 * @size.u" } width = "184 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes hit = none name = "date_end" draw = face as = @text.o_arial12_black codes = theme at = { "32 * @size.u" "32 * @size.u" } width = "184 * @size.u" fit = shrink least = 11 lines = 1 }
+	}
+}
+
+# swm_window, stratwarfaremanager.gui of statistics.ui
+window = {
+	name = "swm_window"  theme = restored
+	place = { left = "200 * @size.u"  top = "120 * @size.u"  width = "550 * @size.u"  height = "487 * @size.u"  keep = { 4 4 4 4 } }  enter = old_comes  leave = old_goes
+	omit = { bg }
+	free = { width = fill  height = fill
+		rule = { style = old_picture layers = { pic = { file = "gfx/interface/swm_bg.dds" fit = stretch } } left = 0 top = 0 right = 0 bottom = 0 }     # spritetype
+		text = { over = yes name = "window_title" draw = face as = @text.o_arial_17 align = centre codes = theme at = { "131 * @size.u" "13 * @size.u" } width = "400 * @size.u" fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "close_button" style = key_close at = { "631 * @size.u" "4 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		list = { over = yes name = "listbox_countries" draw = own at = { "417 * @size.u" "115 * @size.u" } width = "223 * @size.u" height = "414 * @size.u" scroll = glide gap = "1 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * @size.u" gap = 0 } }
+		button = { over = yes name = "tab_naval" style = old_key layers = { pic = { file = "gfx/interface/swm_tab_button.dds" frames = 2 } light = { file = "gfx/interface/swm_tab_button.dds" frames = 2 } } at = { "10 * @size.u" "38 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		text = { over = yes hit = none name = "tab_naval_title" draw = face as = @text.o_arial_17 align = centre codes = theme at = { "13 * @size.u" "46 * @size.u" } width = "120 * @size.u" fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "tab_air" style = old_key layers = { pic = { file = "gfx/interface/swm_tab_button.dds" frames = 2 } light = { file = "gfx/interface/swm_tab_button.dds" frames = 2 } } at = { "138 * @size.u" "38 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		text = { over = yes hit = none name = "tab_air_title" draw = face as = @text.o_arial_17 align = centre codes = theme at = { "141 * @size.u" "46 * @size.u" } width = "120 * @size.u" fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "tab_land" style = old_key layers = { pic = { file = "gfx/interface/swm_tab_button.dds" frames = 2 } light = { file = "gfx/interface/swm_tab_button.dds" frames = 2 } } at = { "266 * @size.u" "38 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		text = { over = yes hit = none name = "tab_land_title" draw = face as = @text.o_arial_17 align = centre codes = theme at = { "269 * @size.u" "46 * @size.u" } width = "120 * @size.u" fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "select_all" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/swm_small_button.dds" } light = { file = "gfx/interface/swm_small_button.dds" } } at = { "400 * @size.u" "535 * @size.u" } width = "88 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "select_present" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/swm_small_button.dds" } light = { file = "gfx/interface/swm_small_button.dds" } } at = { "486 * @size.u" "535 * @size.u" } width = "88 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "select_none" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/swm_small_button.dds" } light = { file = "gfx/interface/swm_small_button.dds" } } at = { "572 * @size.u" "535 * @size.u" } width = "88 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "duration_1" style = old_key layers = { pic = { file = "gfx/interface/swm_btn_duration.dds" frames = 2 } light = { file = "gfx/interface/swm_btn_duration.dds" frames = 2 } } at = { "401 * @size.u" "40 * @size.u" } width = "256 * @size.u" height = "24 * @size.u" }
+		text = { over = yes hit = none name = "duration_1_title" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "401 * @size.u" "45 * @size.u" } width = "250 * @size.u" fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "duration_2" style = old_key layers = { pic = { file = "gfx/interface/swm_btn_duration.dds" frames = 2 } light = { file = "gfx/interface/swm_btn_duration.dds" frames = 2 } } at = { "401 * @size.u" "64 * @size.u" } width = "256 * @size.u" height = "24 * @size.u" }
+		text = { over = yes hit = none name = "duration_2_title" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "401 * @size.u" "69 * @size.u" } width = "250 * @size.u" fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "duration_3" style = old_key layers = { pic = { file = "gfx/interface/swm_btn_duration.dds" frames = 2 } light = { file = "gfx/interface/swm_btn_duration.dds" frames = 2 } } at = { "401 * @size.u" "88 * @size.u" } width = "256 * @size.u" height = "24 * @size.u" }
+		text = { over = yes hit = none name = "duration_3_title" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "401 * @size.u" "93 * @size.u" } width = "250 * @size.u" fit = shrink least = 11 lines = 1 }
+		window = { over = yes name = "sub_naval" at = { "7 * @size.u" "68 * @size.u" } }
+		window = { over = yes name = "sub_air" at = { "7 * @size.u" "68 * @size.u" } }
+		window = { over = yes name = "sub_land" at = { "7 * @size.u" "68 * @size.u" } }
+	}
+}
+
+# swm_window/sub_air, stratwarfaremanager.gui of statistics.ui
+window = {
+	name = "swm_window/sub_air"  theme = restored
+	width = "315 * @size.u"  height = "439 * @size.u"
+	free = { width = fill  height = fill
+		icon = { name = "bg" style = old_picture layers = { pic = { file = "gfx/interface/swm_subwin_air.dds" } } at = { 0 0 } width = "388 * @size.u" height = "492 * @size.u" }
+		icon = { over = yes name = "linechart_our_bombers" draw = own fit = stretch at = { "227 * @size.u" "47 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "linechart_our_province" draw = own fit = stretch at = { "13 * @size.u" "47 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "linechart_their_bombers" draw = own fit = stretch at = { "13 * @size.u" "281 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "linechart_their_province" draw = own fit = stretch at = { "227 * @size.u" "281 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		text = { over = yes name = "our_province_title" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "16 * @size.u" "33 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "our_bombers_title" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "230 * @size.u" "33 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "their_bombers_title" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "16 * @size.u" "267 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "their_province_title" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "230 * @size.u" "267 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "our_province_total_dam" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "16 * @size.u" "138 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "our_bombers_total_dam" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "230 * @size.u" "138 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "their_province_total_dam" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "230 * @size.u" "372 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "their_bombers_total_dam" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "16 * @size.u" "372 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "our_graph_ic_max" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "169 * @size.u" "33 * @size.u" } width = "50 * @size.u" height = "28 * @size.u" valign = centre leading = "13 * @size.u" fit = wrap lines = 2 }
+		text = { over = yes name = "their_graph_ic_max" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "169 * @size.u" "267 * @size.u" } width = "50 * @size.u" height = "28 * @size.u" valign = centre leading = "13 * @size.u" fit = wrap lines = 2 }
+		text = { over = yes name = "header_our" draw = face as = @text.o_arial14_black align = centre codes = theme at = { "16 * @size.u" "10 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "header_their" draw = face as = @text.o_arial14_black align = centre codes = theme at = { "230 * @size.u" "10 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "our_province_desc" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "21 * @size.u" "161 * @size.u" } width = "130 * @size.u" height = "62 * @size.u" valign = top fit = wrap lines = 4 }
+		text = { over = yes name = "our_bombers_desc" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "235 * @size.u" "161 * @size.u" } width = "130 * @size.u" height = "62 * @size.u" valign = top fit = wrap lines = 4 }
+		text = { over = yes name = "their_bombers_desc" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "21 * @size.u" "396 * @size.u" } width = "130 * @size.u" height = "62 * @size.u" valign = top fit = wrap lines = 4 }
+		text = { over = yes name = "their_province_desc" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "235 * @size.u" "396 * @size.u" } width = "130 * @size.u" height = "62 * @size.u" valign = top fit = wrap lines = 4 }
+	}
+}
+
+# swm_window/sub_land, stratwarfaremanager.gui of statistics.ui
+window = {
+	name = "swm_window/sub_land"  theme = restored
+	width = "315 * @size.u"  height = "439 * @size.u"
+	free = { width = fill  height = fill
+		icon = { name = "bg" style = old_picture layers = { pic = { file = "gfx/interface/swm_subwin_land.dds" } } at = { 0 0 } width = "388 * @size.u" height = "492 * @size.u" }
+		icon = { over = yes name = "linechart_ic_loss_to_us" draw = own fit = stretch at = { "13 * @size.u" "47 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "linechart_ic_loss_to_them" draw = own fit = stretch at = { "227 * @size.u" "47 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "linechart_man_loss_to_us" draw = own fit = stretch at = { "13 * @size.u" "281 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "linechart_man_loss_to_them" draw = own fit = stretch at = { "227 * @size.u" "281 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		text = { over = yes name = "ic_loss_max_val" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "169 * @size.u" "33 * @size.u" } width = "50 * @size.u" height = "28 * @size.u" valign = centre leading = "13 * @size.u" fit = wrap lines = 2 }
+		text = { over = yes name = "man_loss_max_val" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "169 * @size.u" "267 * @size.u" } width = "50 * @size.u" height = "28 * @size.u" valign = centre leading = "13 * @size.u" fit = wrap lines = 2 }
+		text = { over = yes name = "ic_loss_avg_us" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "16 * @size.u" "138 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "ic_loss_avg_them" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "230 * @size.u" "138 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "man_loss_avg_us" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "16 * @size.u" "372 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "man_loss_avg_them" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "230 * @size.u" "372 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		icon = { over = yes name = "comparator_ic" style = old_picture layers = { pic = { file = "gfx/interface/swm_comparators.dds" frames = 3 frame = "[element:comparator_ic.frame]" } } at = { "181 * @size.u" "80 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
+		icon = { over = yes name = "comparator_man" style = old_picture layers = { pic = { file = "gfx/interface/swm_comparators.dds" frames = 3 frame = "[element:comparator_man.frame]" } } at = { "181 * @size.u" "314 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
+		text = { over = yes name = "header_our" draw = face as = @text.o_arial14_black align = centre codes = theme at = { "16 * @size.u" "10 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "header_their" draw = face as = @text.o_arial14_black align = centre codes = theme at = { "230 * @size.u" "10 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "ic_title_us" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "16 * @size.u" "33 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "ic_title_them" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "230 * @size.u" "33 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "man_title_us" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "16 * @size.u" "267 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "man_title_them" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "230 * @size.u" "267 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+	}
+}
+
+# swm_window/sub_naval, stratwarfaremanager.gui of statistics.ui
+window = {
+	name = "swm_window/sub_naval"  theme = restored
+	width = "315 * @size.u"  height = "439 * @size.u"
+	free = { width = fill  height = fill
+		icon = { name = "bg" style = old_picture layers = { pic = { file = "gfx/interface/swm_subwin_naval.dds" } } at = { 0 0 } width = "388 * @size.u" height = "492 * @size.u" }
+		icon = { over = yes name = "linechart_our_convoy_ic" draw = own fit = stretch at = { "13 * @size.u" "47 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "linechart_our_enemy_ic" draw = own fit = stretch at = { "227 * @size.u" "47 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "linechart_our_convoy_cargo" draw = own fit = stretch at = { "13 * @size.u" "158 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "linechart_their_convoy_ic" draw = own fit = stretch at = { "227 * @size.u" "281 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "linechart_their_enemy_ic" draw = own fit = stretch at = { "13 * @size.u" "281 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "linechart_their_convoy_cargo" draw = own fit = stretch at = { "227 * @size.u" "392 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "comparator_our" style = old_picture layers = { pic = { file = "gfx/interface/swm_comparators.dds" frames = 3 frame = "[element:comparator_our.frame]" } } at = { "181 * @size.u" "80 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
+		icon = { over = yes name = "comparator_their" style = old_picture layers = { pic = { file = "gfx/interface/swm_comparators.dds" frames = 3 frame = "[element:comparator_their.frame]" } } at = { "181 * @size.u" "314 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
+		text = { over = yes name = "our_defender_avg_ic" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "16 * @size.u" "138 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "our_attacker_avg_ic" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "230 * @size.u" "138 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "their_defender_avg_ic" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "230 * @size.u" "372 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "their_attacker_avg_ic" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "16 * @size.u" "372 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "our_graph_ic_max" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "169 * @size.u" "33 * @size.u" } width = "50 * @size.u" height = "28 * @size.u" valign = centre leading = "13 * @size.u" fit = wrap lines = 2 }
+		text = { over = yes name = "our_cargo_max" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "171 * @size.u" "161 * @size.u" } width = "100 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "their_graph_ic_max" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "169 * @size.u" "267 * @size.u" } width = "50 * @size.u" height = "28 * @size.u" valign = centre leading = "13 * @size.u" fit = wrap lines = 2 }
+		text = { over = yes name = "their_cargo_max" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "116 * @size.u" "395 * @size.u" } width = "100 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "header_our" draw = face as = @text.o_arial14_black align = centre codes = theme at = { "16 * @size.u" "10 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "header_their" draw = face as = @text.o_arial14_black align = centre codes = theme at = { "230 * @size.u" "10 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "our_header_convoy" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "16 * @size.u" "33 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "our_header_attacker" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "230 * @size.u" "33 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "their_header_convoy" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "230 * @size.u" "267 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "their_header_attacker" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "16 * @size.u" "267 * @size.u" } width = "140 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "cargo_desc_our" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "173 * @size.u" "190 * @size.u" } width = "100 * @size.u" height = "59 * @size.u" valign = top fit = wrap lines = 4 }
+		text = { over = yes name = "cargo_desc_their" draw = face as = @text.o_arial12_bold_black align = centre codes = theme at = { "118 * @size.u" "424 * @size.u" } width = "100 * @size.u" height = "59 * @size.u" valign = top fit = wrap lines = 4 }
+	}
+}
+

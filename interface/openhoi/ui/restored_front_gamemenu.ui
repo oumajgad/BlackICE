@@ -1,0 +1,106 @@
+# The theme "Classic": the original's own windows of gamemenu.ui (restored_parts.ui says how such a file is made).
+
+requires = { theme_window }
+
+# A row of the message settings: the old black bar, through under its four signs.
+style = { name = "fr_shaded" layers = { body = { kind = fill colour = "#12120F90" } } }
+style = { name = "fr_message" layers = { body = { kind = fill colour = "#000000" } } hover = { transition = { time = 0.16 ease = out_cubic } body = { colour = "#2A2C26" } } transition = { time = 0 } }
+
+# menu, menubar.gui of gamemenu.ui
+#   the original has not: bi_veil
+window = {
+	name = "menu"  theme = restored
+	place = { left = "screen.width / 2 + -256 * @size.u"  top = "screen.height / 2 + -206 * @size.u"  width = "512 * @size.u"  height = "512 * @size.u"  keep = { 4 4 4 4 } }  enter = old_comes  leave = old_goes
+	omit = { bi_veil menu }
+	veil = { covers = screen dark = @number.menu_veil }
+	free = { width = fill  height = fill
+		rule = { hit = none style = old_picture layers = { pic = { file = "gfx/interface/menu.dds" } } at = { "103 * @size.u" "50 * @size.u" } width = "300 * @size.u" height = "532 * @size.u" }
+		window = { over = yes name = "menu_panel" at = { "46 * @size.u" "24 * @size.u" } }
+		window = { over = yes name = "menu_save" at = { 0 0 } }
+		window = { over = yes name = "menu_message_settings" at = { 0 0 } }
+	}
+}
+
+# menu_message_settings, menubar.gui of gamemenu.ui
+window = {
+	name = "menu_message_settings"  theme = restored
+	width = "420 * @size.u"  height = "500 * @size.u"
+	facts = { listed = messagecat_all }
+	free = { width = fill  height = fill
+		icon = { name = "messagesettings_bg" style = old_picture layers = { pic = { file = "gfx/interface/bg_message_settings.dds" } } at = { "-8 * @size.u" "23 * @size.u" } width = "524 * @size.u" height = "420 * @size.u" }
+		text = { over = yes name = "messagesettings_label" text = "MENU_BAR_MESSAGE_SETTINGS" draw = face as = @text.o_arial14 align = centre codes = theme at = { "62 * @size.u" "45 * @size.u" } width = "390 * @size.u" fit = shrink least = 11 lines = 1 }
+		checkbox = { over = yes name = "messagecat_all" style = old_check layers = { pic = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } tick = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } } at = { "20 * @size.u" "72 * @size.u" } width = "66 * @size.u" height = "20 * @size.u" }
+		text = { over = yes hit = none name = "messagecat_text_all" draw = face as = @text.o_arial12_alpha align = centre codes = theme at = { "-143 * @size.u" "77 * @size.u" } width = "390 * @size.u" fit = shrink least = 11 lines = 1 }
+		checkbox = { over = yes name = "messagecat_combat" style = old_check layers = { pic = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } tick = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } } at = { "87 * @size.u" "72 * @size.u" } width = "66 * @size.u" height = "20 * @size.u" }
+		text = { over = yes hit = none name = "messagecat_text_combat" draw = face as = @text.o_arial12_alpha align = centre codes = theme at = { "-76 * @size.u" "77 * @size.u" } width = "390 * @size.u" fit = shrink least = 11 lines = 1 }
+		checkbox = { over = yes name = "messagecat_diplomacy" style = old_check layers = { pic = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } tick = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } } at = { "154 * @size.u" "72 * @size.u" } width = "66 * @size.u" height = "20 * @size.u" }
+		text = { over = yes hit = none name = "messagecat_text_diplomacy" draw = face as = @text.o_arial12_alpha align = centre codes = theme at = { "-9 * @size.u" "77 * @size.u" } width = "390 * @size.u" fit = shrink least = 11 lines = 1 }
+		checkbox = { over = yes name = "messagecat_units" style = old_check layers = { pic = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } tick = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } } at = { "221 * @size.u" "72 * @size.u" } width = "66 * @size.u" height = "20 * @size.u" }
+		text = { over = yes hit = none name = "messagecat_text_units" draw = face as = @text.o_arial12_alpha align = centre codes = theme at = { "58 * @size.u" "77 * @size.u" } width = "390 * @size.u" fit = shrink least = 11 lines = 1 }
+		checkbox = { over = yes name = "messagecat_provinces" style = old_check layers = { pic = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } tick = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } } at = { "288 * @size.u" "72 * @size.u" } width = "66 * @size.u" height = "20 * @size.u" }
+		text = { over = yes hit = none name = "messagecat_text_provinces" draw = face as = @text.o_arial12_alpha align = centre codes = theme at = { "125 * @size.u" "77 * @size.u" } width = "390 * @size.u" fit = shrink least = 11 lines = 1 }
+		checkbox = { over = yes name = "messagecat_events" style = old_check layers = { pic = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } tick = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } } at = { "355 * @size.u" "72 * @size.u" } width = "66 * @size.u" height = "20 * @size.u" }
+		text = { over = yes hit = none name = "messagecat_text_events" draw = face as = @text.o_arial12_alpha align = centre codes = theme at = { "192 * @size.u" "77 * @size.u" } width = "390 * @size.u" fit = shrink least = 11 lines = 1 }
+		checkbox = { over = yes name = "messagecat_others" style = old_check layers = { pic = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } tick = { file = "gfx/interface/message_cat_tab.dds" frames = 2 } } at = { "422 * @size.u" "72 * @size.u" } width = "66 * @size.u" height = "20 * @size.u" }
+		text = { over = yes hit = none name = "messagecat_text_other" draw = face as = @text.o_arial12_alpha align = centre codes = theme at = { "259 * @size.u" "77 * @size.u" } width = "390 * @size.u" fit = shrink least = 11 lines = 1 }
+		list = { over = yes name = "settings" draw = own at = { "20 * @size.u" "100 * @size.u" } width = "482 * @size.u" height = "258 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * @size.u" gap = 0 } }
+		button = { over = yes name = "reset" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "179 * @size.u" "366 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "close" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "179 * @size.u" "398 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+	}
+}
+
+# menu_panel, menubar.gui of gamemenu.ui
+#   the original has not: bi_title
+window = {
+	name = "menu_panel"  theme = restored
+	width = "420 * @size.u"  height = "500 * @size.u"
+	omit = { bi_title }
+	free = { width = fill  height = fill
+		button = { name = "menu_save_button" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_button3.dds" } light = { file = "gfx/interface/frontend_button3.dds" } } at = { "86 * @size.u" "220 * @size.u" } width = "240 * @size.u" height = "44 * @size.u" }
+		button = { over = yes name = "menu_options_button" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_button3.dds" } light = { file = "gfx/interface/frontend_button3.dds" } } at = { "86 * @size.u" "260 * @size.u" } width = "240 * @size.u" height = "44 * @size.u" }
+		button = { over = yes name = "menu_resign_button" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_button3.dds" } light = { file = "gfx/interface/frontend_button3.dds" } } at = { "86 * @size.u" "300 * @size.u" } width = "240 * @size.u" height = "44 * @size.u" }
+		button = { over = yes name = "menu_message_button" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_button3.dds" } light = { file = "gfx/interface/frontend_button3.dds" } } at = { "86 * @size.u" "340 * @size.u" } width = "240 * @size.u" height = "44 * @size.u" }
+		button = { over = yes name = "menu_quit_button" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_button3.dds" } light = { file = "gfx/interface/frontend_button3.dds" } } at = { "86 * @size.u" "380 * @size.u" } width = "240 * @size.u" height = "44 * @size.u" }
+		button = { over = yes name = "menu_close_button" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_button4.dds" } light = { file = "gfx/interface/frontend_button4.dds" } } at = { "116 * @size.u" "430 * @size.u" } width = "180 * @size.u" height = "44 * @size.u" }
+	}
+}
+
+# menu_save, menubar.gui of gamemenu.ui
+#   the original has not: bi_title
+window = {
+	name = "menu_save"  theme = restored
+	width = "420 * @size.u"  height = "500 * @size.u"
+	omit = { bi_title }
+	free = { width = fill  height = fill
+		list = { name = "games" draw = own at = { "139 * @size.u" "220 * @size.u" } width = "244 * @size.u" height = "191 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * @size.u" gap = 0 } }
+		button = { over = yes name = "save" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_button4.dds" } light = { file = "gfx/interface/frontend_button4.dds" } } at = { "162 * @size.u" "455 * @size.u" } width = "180 * @size.u" height = "44 * @size.u" }
+		button = { over = yes name = "cancel" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_button4.dds" } light = { file = "gfx/interface/frontend_button4.dds" } } at = { "162 * @size.u" "490 * @size.u" } width = "180 * @size.u" height = "44 * @size.u" }
+		rule = { style = fr_shaded over = yes hit = none at = { "128 * @size.u" "406 * @size.u" } width = "244 * @size.u" height = "20 * @size.u" }     # the words were lost on the light in the picture
+		text = { over = yes name = "filename_label" draw = face as = @text.o_arial12 align = centre codes = theme at = { "160 * @size.u" "410 * @size.u" } width = "172 * @size.u" fit = shrink least = 11 lines = 1 }
+		edit = { over = yes name = "game_name" style = old_typed typed_in = "Arial16" when = { density = compact typed_in = "Arial12_bold" } draw = both at = { "128 * @size.u" "426 * @size.u" } width = "244 * @size.u" height = "32 * @size.u" }
+	}
+}
+
+# message_entry, menubar.gui of gamemenu.ui
+window = {
+	name = "message_entry"  theme = restored
+	height = "20 * @size.u"  sample_width = 128
+	free = { width = fill  height = fill
+		button = { name = "message" text = "" style = fr_message at = { 0 0 } width = "466 * @size.u" height = "17 * @size.u" hit = { grow = 1 } }
+		text = { over = yes hit = none name = "text" draw = face as = @text.o_arial12_bold codes = theme at = { "3 * @size.u" "2 * @size.u" } width = "382 * @size.u" fit = shrink least = 11 lines = 1 }
+		checkbox = { over = yes name = "messageicon_pause" style = old_check layers = { pic = { file = "gfx/interface/messageicon_pause.dds" frames = 2 } tick = { file = "gfx/interface/messageicon_pause.dds" frames = 2 } } at = { "390 * @size.u" 0 } width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 2 } }
+		checkbox = { over = yes name = "messageicon_log" style = old_check layers = { pic = { file = "gfx/interface/messageicon_log.dds" frames = 2 } tick = { file = "gfx/interface/messageicon_log.dds" frames = 2 } } at = { "410 * @size.u" 0 } width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 2 } }
+		checkbox = { over = yes name = "messageicon_dialog" style = old_check layers = { pic = { file = "gfx/interface/messageicon_dialog.dds" frames = 2 } tick = { file = "gfx/interface/messageicon_dialog.dds" frames = 2 } } at = { "430 * @size.u" 0 } width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 2 } }
+		checkbox = { over = yes name = "messageicon_map" style = old_check layers = { pic = { file = "gfx/interface/messageicon_map.dds" frames = 2 } tick = { file = "gfx/interface/messageicon_map.dds" frames = 2 } } at = { "448 * @size.u" 0 } width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 2 } }
+	}
+}
+
+# save_game_entry, menubar.gui of gamemenu.ui
+window = {
+	name = "save_game_entry"  theme = restored
+	height = "24 * @size.u"  sample_width = 128
+	free = { width = fill  height = fill
+		checkbox = { name = "game" style = old_check layers = { pic = { file = "gfx/interface/save_list_button.dds" } tick = { file = "gfx/interface/save_list_button.dds" } } at = { "-6 * @size.u" 0 } width = "240 * @size.u" height = "24 * @size.u" }
+	}
+}
+

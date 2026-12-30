@@ -100,6 +100,15 @@ loading_slideshow = {
 	}
 }
 
+# Under the theme "Classic" (interface/openhoi/ui/restored.ui): the pictures the game and BlackICE always loaded with, each longer on the screen, as they were.
+loading_slideshow = {
+	theme = restored
+	folder = "gfx/loadingscreens"
+	hold = 9
+	fade = 1.5
+	order = shuffled
+}
+
 # Music by Karl Casey @ White Bat Audio, "The Evil Has Returned". The intro plays while the game loads and fades out with
 # the last picture as the loading ends; the menu comes in on the drop, its hit at 44.56 s. Then the whole song, round and
 # round. The song goes at about 97 beats a minute: a beat is 0.62 s, and the entrance below is counted in them.
@@ -285,6 +294,23 @@ main_menu = {
 			flash = 2.4
 			gap = 0
 			afterglow = 5.5
+		}
+	}
+
+	# Under the theme "Classic": the old menu's picture, which the menu's panel draws, alive, over this one (interface/openhoi/ui/shaders/rst_menu.shade); here it stands still.
+	scene = {
+		theme = restored
+		darken = 0
+		grain = 0
+		vignette = 0
+		push = 1
+		push_time = 60
+		rise = 0
+		layer = {
+			texture = "gfx/interface/frontend/frontend_main_bg.dds"
+			# without the black frame the file has round it
+			crop_start = { 0.0545 0.0935 }
+			crop_end = { 0.9620 0.9100 }
 		}
 	}
 

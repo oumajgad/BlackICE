@@ -1,0 +1,74 @@
+# The theme "Classic": the original's own windows of multiplayer.ui (restored_parts.ui says how such a file is made).
+
+requires = { theme_window }
+
+style = { name = "fr_game" parent = "old_check" text = { align = centre } }
+
+# connection_log_text, temp_frontend.gui of multiplayer.ui
+window = {
+	name = "connection_log_text"  theme = restored
+	height = "18 * @size.u"  sample_width = 200
+	free = { width = fill  height = fill
+		text = { name = "text" draw = face as = @text.o_arial12_bold codes = theme at = { "1 * @size.u" "1 * @size.u" } width = "198 * @size.u" fit = shrink least = 11 lines = 1 }
+	}
+}
+
+# local_game_entry, temp_frontend.gui of multiplayer.ui
+window = {
+	name = "local_game_entry"  theme = restored
+	height = "21 * @size.u"  sample_width = 128
+	free = { width = fill  height = fill
+		checkbox = { name = "game" style = fr_game layers = { pic = { file = "gfx/interface/frontend_localgame_listbutton.dds" } tick = { file = "gfx/interface/frontend_localgame_listbutton.dds" } } at = { "3 * @size.u" 0 } width = "256 * @size.u" height = "20 * @size.u" }
+	}
+}
+
+# multiplayer_connect_menu, temp_frontend.gui of multiplayer.ui
+window = {
+	name = "multiplayer_connect_menu"  theme = restored
+	place = { left = "screen.width / 2 + -21 * @size.u"  top = "screen.height / 2 + -202 * @size.u"  width = "420 * @size.u"  height = "500 * @size.u"  keep = { 4 4 4 4 } }  enter = old_comes  leave = old_goes
+	layer = top
+	veil = { covers = screen dark = @number.menu_veil }
+	free = { width = fill  height = fill
+		icon = { name = "frontend_connectlog_bg" style = old_picture layers = { pic = { file = "gfx/interface/frontend_connectlog_bg.dds" } } at = { "102 * @size.u" "85 * @size.u" } width = "264 * @size.u" height = "288 * @size.u" }
+		list = { over = yes name = "info_list" draw = own at = { "120 * @size.u" "100 * @size.u" } width = "220 * @size.u" height = "260 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * @size.u" gap = 0 } }
+		button = { over = yes name = "back" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_button4.dds" } light = { file = "gfx/interface/frontend_button4.dds" } } at = { "146 * @size.u" "386 * @size.u" } width = "180 * @size.u" height = "44 * @size.u" }
+	}
+}
+
+# multiplayer_menu, temp_frontend.gui of multiplayer.ui
+window = {
+	name = "multiplayer_menu"  theme = restored
+	place = { left = "screen.width / 2 + -71 * @size.u"  top = "screen.height / 2 + -202 * @size.u"  width = "420 * @size.u"  height = "500 * @size.u"  keep = { 4 4 4 4 } }  enter = old_comes  leave = old_goes
+	layer = top
+	veil = { covers = screen dark = @number.menu_veil }
+	free = { width = fill  height = fill
+		icon = { name = "bg_multiplayer_menu" style = old_picture layers = { pic = { file = "gfx/interface/bg_multiplayer_menu.dds" } } at = { "129 * @size.u" "79 * @size.u" } width = "304 * @size.u" height = "176 * @size.u" }
+		list = { over = yes name = "games" draw = own at = { "150 * @size.u" "125 * @size.u" } width = "280 * @size.u" height = "84 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * @size.u" gap = 0 } }
+		button = { over = yes name = "host" style = fr_plate layers = { pic = { file = "gfx/interface/frontend/frontend_button.dds" } light = { file = "gfx/interface/frontend/frontend_button.dds" } } at = { "123 * @size.u" "251 * @size.u" } width = "316 * @size.u" height = "44 * @size.u" }
+		button = { over = yes name = "join" style = fr_plate layers = { pic = { file = "gfx/interface/frontend/frontend_button.dds" } light = { file = "gfx/interface/frontend/frontend_button.dds" } } at = { "123 * @size.u" "294 * @size.u" } width = "316 * @size.u" height = "44 * @size.u" }
+		button = { over = yes name = "join_direct" style = fr_plate layers = { pic = { file = "gfx/interface/frontend/frontend_button.dds" } light = { file = "gfx/interface/frontend/frontend_button.dds" } } at = { "123 * @size.u" "337 * @size.u" } width = "316 * @size.u" height = "44 * @size.u" }
+		button = { over = yes name = "scan" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_button5.dds" } light = { file = "gfx/interface/frontend_button5.dds" } } at = { "260 * @size.u" "207 * @size.u" } width = "156 * @size.u" height = "40 * @size.u" }
+		button = { over = yes name = "metaserver" style = fr_plate layers = { pic = { file = "gfx/interface/frontend/frontend_button.dds" } light = { file = "gfx/interface/frontend/frontend_button.dds" } } at = { "123 * @size.u" "380 * @size.u" } width = "316 * @size.u" height = "44 * @size.u" }
+		button = { over = yes name = "Back" style = fr_plate layers = { pic = { file = "gfx/interface/frontend_button2.dds" } light = { file = "gfx/interface/frontend_button2.dds" } } at = { "123 * @size.u" "431 * @size.u" } width = "316 * @size.u" height = "44 * @size.u" }
+		edit = { over = yes name = "playername" style = old_typed typed_in = "Arial12_headline" draw = both at = { "218 * @size.u" "84 * @size.u" } width = "197 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "name_label" draw = face as = @text.o_arial12_bold codes = theme at = { "141 * @size.u" "92 * @size.u" } width = "192 * @size.u" height = "100 * @size.u" valign = top fit = wrap lines = 7 }
+	}
+}
+
+# naming_window, temp_frontend.gui of multiplayer.ui
+window = {
+	name = "naming_window"  theme = restored
+	place = { left = "screen.width / 2 + -45 * @size.u"  top = "screen.height / 2 + -100 * @size.u"  width = "500 * @size.u"  height = "280 * @size.u"  keep = { 4 4 4 4 } }  enter = old_comes  leave = old_goes
+	omit = { background }
+	layer = top
+	veil = { covers = screen dark = @number.veil }
+	facts = { asks = name }
+	free = { width = fill  height = fill
+		rule = { style = old_picture layers = { pic = { sprite = "SandboxFloaterBackground" fit = nine } } left = 0 top = 0 right = 0 bottom = 0 }     # gfx/interface/dialog/tiles_dialog_type2.tga
+		text = { over = yes name = "Title" draw = face as = @text.o_arial_17 align = centre codes = theme at = { "4 * @size.u" "40 * @size.u" } width = "492 * @size.u" height = "320 * @size.u" valign = top fit = wrap lines = 22 }
+		edit = { over = yes name = "edit" style = old_typed typed_in = "Arial16" when = { density = compact typed_in = "Arial12_bold" } draw = both at = { "108 * @size.u" "104 * @size.u" } width = "284 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "ok_host_button" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_button4.dds" } light = { file = "gfx/interface/frontend_button4.dds" } } at = { "264 * @size.u" "200 * @size.u" } width = "180 * @size.u" height = "44 * @size.u" }
+		button = { over = yes name = "back_button" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_button4.dds" } light = { file = "gfx/interface/frontend_button4.dds" } } at = { "60 * @size.u" "200 * @size.u" } width = "180 * @size.u" height = "44 * @size.u" }
+	}
+}
+
