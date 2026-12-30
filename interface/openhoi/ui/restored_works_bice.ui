@@ -1,0 +1,338 @@
+# The theme "Classic": BlackICE's own page - the strategic resources and their conversion, the trades and the market, the puppets, the help - and its tutorial. The original has no such
+# page: it stands as a page of the original's does - the metal with the nation's men, the head with its keys and the name at the right, lists on tan strips and dark lines - and is made
+# of the original's parts. What the page gathered is `data`, a press asks the page to `act` (bice_pages.ui says what they are). One arrangement for both sizes. Drawn by OpenHOI3
+# (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { act part_tooltip theme_window }
+
+# ---- its looks -----------------------------------------------------------------------------------------------------------------------------------------------
+
+material = { name = "wk_off" shader = "interface/openhoi/ui/shaders/wk_off.shade" fallback = "#8E8E8C" }
+
+# A part of the page, in the head: a brass key, bright while its part is open.
+style = { name = "wk_part" parent = "wk_brass" }
+style = { name = "wk_part_on" parent = "wk_part" layers = { light = { kind = fill colour = "#FFD75A66" } edge = { kind = line side = bottom width = 3 colour = "#FFE9A0" } } }
+style = { name = "wk_strip" parent = "rst_strip" }
+style = { name = "wk_line_dark" parent = "rst_dark" }
+style = { name = "wk_line_on" parent = "wk_line_dark" layers = { body = { gradient = { from = "#7D6A2CF0" to = "#64521BF0" angle = 90 } } gold = { colour = "#F0C95A" } } }
+# One that is only read does not answer the pointer.
+style = { name = "wk_line_still" parent = "wk_line_dark" hover = { gold = { colour = "#F0C95A00" } } }
+style = { name = "wk_line_short" parent = "wk_line_still" layers = { mark = { kind = bar side = left width = 4 inset = 0 colour = "#D2574E" } } }
+style = { name = "wk_key_off" parent = "old_picture" pad = { 0 6 } text = { as = @text.o_arial12_bold_black colour = "#5A5648" align = centre valign = centre fit = shrink least = 9 lines = 1 } layers = { pic = { file = "gfx/interface/divdesign_button.tga" material = wk_off } } }
+style = { name = "wk_key_on" parent = "wk_part_on" }
+style = { name = "wk_minus" parent = "old_key" layers = { pic = { file = "gfx/interface/serial_minus.dds" } } }
+style = { name = "wk_plus" parent = "old_key" layers = { pic = { file = "gfx/interface/serial_plus.dds" } } }
+style = { name = "wk_step_off" parent = "old_picture" layers = { pic = { file = "gfx/interface/serial_minus.dds" material = wk_off } } }
+style = { name = "wk_step_more_off" parent = "wk_step_off" layers = { pic = { file = "gfx/interface/serial_plus.dds" } } }
+style = { name = "wk_tick" layers = { pic = { kind = picture file = "gfx/interface/checkbox_square.dds" frames = 3 frame = 1 fit = contain } } }
+style = { name = "wk_tick_on" parent = "wk_tick" layers = { pic = { frame = 2 } } }
+style = { name = "wk_press" layers = { light = { kind = fill colour = "#FFF3C800" } } hover = { transition = { time = 0.16 } light = { colour = "#FFF3C81E" } } transition = { time = 0 } }
+
+# ---- what its parts share ------------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "wk_bice_tab"
+	params = { part words lamp tip }
+	stack = { width = "112 * @size.u"  height = "28 * @size.u"
+		key = { name = "part_$part$" style = wk_part text = "$words$" width = fill height = fill press = { set = { tab = $part$ } } when = { fact = { tab = $part$ } style = wk_part_on } }
+		row = { width = fill  height = fill  pad = { 5 6 }  justify = end  align = start  hit = none
+			label = { style = warning_lamp width = 8 height = 8 tooltip = "$tip$" when = { not = { data = "$lamp$" } shown = no } } }
+	}
+}
+# A list or a card with its tan strip over it.
+template = {
+	name = "wk_part_box"
+	params = { title }
+	column = { width = fill  height = fill  gap = 0
+		row = { style = wk_strip  width = fill  height = "22 * @size.u"  pad = { 0 "8 * @size.u" 0 "10 * @size.u" }  gap = 8  align = centre  hit = none
+			label = { text = "$title$" as = @text.rst_strip width = fill fit = shrink least = 11 lines = 1 }
+			block = { name = more } }
+		stack = { style = rst_tray  width = fill  height = fill  block = { name = body } }
+	}
+}
+template = {
+	name = "wk_turn"
+	params = { on act value words_on words_off }
+	defaults = { tip = "" }
+	stack = { height = fill
+		key = { name = "turn" style = wk_press width = fill height = fill press = { act = $act$ value = "$value$" } tooltip = "$tip$" }
+		row = { height = fill  gap = 2  align = centre  pad = { 0 6 0 0 }  hit = none
+			rule = { style = wk_tick width = "26 * @size.u" height = "26 * @size.u" hit = none when = { data = "$on$" style = wk_tick_on } }
+			label = { text = "$words_off$" as = @text.o_arial12 lines = 1 hit = none when = { data = "$on$" shown = no } }
+			label = { text = "$words_on$" as = @text.o_arial12_bold lines = 1 hit = none when = { not = { data = "$on$" } shown = no } }
+		}
+	}
+}
+template = { name = "wk_loading" params = { of } label = { text = "OPENHOI_BICE_LOADING" as = @text.o_arial12 margin = 14 when = { data = "$of$" shown = no } } }
+
+# ---- the page -------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "openhoi_bice_window"  theme = restored
+	style = page
+	facts = { tab = resources help = focus }
+	place = { left = "(screen.right - 1280 * @size.u) / 2"  top = "@size.page_top + @size.page_down"  width = "1280 * @size.u"  height = "720 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
+	enter = page_comes_late  leave = page_goes  tooltips = aside
+	free = { width = fill  height = fill
+		rule = { over = yes style = rst_head left = 5 right = 5 top = 5 height = "52 * @size.u" hit = none }
+		row = { over = yes left = "14 * @size.u" top = "17 * @size.u" height = "28 * @size.u"  gap = "6 * @size.u"
+			use = { template = wk_bice_tab part = resources words = "OPENHOI_BICE_TAB_RESOURCES" lamp = short tip = "OPENHOI_BICE_SHORT_LAMP" }
+			use = { template = wk_bice_tab part = trade words = "OPENHOI_BICE_TAB_TRADE" lamp = ending tip = "OPENHOI_BICE_ENDING_LAMP" }
+			use = { template = wk_bice_tab part = puppets words = "OPENHOI_BICE_TAB_PUPPETS" lamp = none tip = "" }
+			use = { template = wk_bice_tab part = help words = "OPENHOI_BICE_TAB_HELP" lamp = none tip = "" }
+		}
+		label = { over = yes text = "OPENHOI_BICE_KEY" as = @text.o_impact align = right left = "1000 * @size.u" top = "8 * @size.u" width = "230 * @size.u" height = "44 * @size.u" valign = centre fit = shrink least = 18 lines = 1 }
+		use = { template = page_close left = "1240 * @size.u" top = "14 * @size.u" }
+		stack = { over = yes left = "10 * @size.u" top = "64 * @size.u" right = "10 * @size.u" bottom = "10 * @size.u"
+			use = { template = wk_loading of = gathered }
+			stack = { width = fill  height = fill  when = { not = { data = "gathered" } shown = no }
+				use = { template = wk_resources when = { not = { fact = { tab = resources } } shown = no } }
+				use = { template = wk_trade when = { not = { fact = { tab = trade } } shown = no } }
+				use = { template = wk_puppets when = { not = { fact = { tab = puppets } } shown = no } }
+				use = { template = wk_help when = { not = { fact = { tab = help } } shown = no } }
+			}
+		}
+	}
+}
+
+# ---- its resources -----------------------------------------------------------------------------------------------------------------------------------------------
+
+columns = {
+	name = "wk_goods"
+	col = { name = icon width = "36 * @size.u" }
+	col = { name = name width = fill }
+	col = { name = balance width = "96 * @size.u" align = right }
+	col = { name = sells width = "88 * @size.u" align = right }
+	col = { name = buys width = "88 * @size.u" align = right }
+	col = { name = sale width = "150 * @size.u" }
+}
+template = {
+	name = "wk_goods_row"
+	grid = { style = wk_line_still columns = wk_goods rows = { fill } width = fill height = fill gap = 8 align = centre pad = { 0 "10 * @size.u" }
+		when = { data = "item.less" style = wk_line_short tooltip = "OPENHOI_BICE_SHORT_TIP" }
+		picture = { col = icon file = "[item.icon]" fit = contain width = fill height = "100% - 8" }
+		label = { col = name text = "[item.name]" as = @text.o_arial14 width = fill fit = shrink least = 11 lines = 1 }
+		label = { col = balance text = "[item.balance]" as = @text.o_arial14 width = fill align = right lines = 1
+			when = { data = "item.more" colour = @colour.good } when = { data = "item.less" colour = @colour.bad } when = { data = "item.unknown" colour = @colour.dim } }
+		label = { col = sells text = "[item.sell]" as = @text.o_arial14 width = fill align = right lines = 1 }
+		label = { col = buys text = "[item.buy]" as = @text.o_arial14 width = fill align = right lines = 1 }
+		use = { template = wk_turn col = sale width = fill margin = { 0 0 0 16 } on = "item.selling" act = sell value = "[item.turned]" words_on = "OPENHOI_BICE_SELLING" words_off = "OPENHOI_BICE_STOPPED" tip = "OPENHOI_BICE_SELL_TIP" }
+	}
+}
+template = {
+	name = "wk_conversion_field"
+	row = { width = fill  height = "26 * @size.u"  gap = 5  align = centre  tooltip = "[item.tip]"
+		label = { text = "[loc:[item.label]]" as = @text.o_arial12 colour = @colour.dim width = fill fit = shrink least = 11 lines = 1 when = { data = "item.on" colour = @colour.white } }
+		key = { name = "less" style = wk_minus width = "24 * @size.u" height = "24 * @size.u" press = { act = step value = "[item.less]" } when = { not = { data = "item.on" } style = wk_step_off hit = none } }
+		row = { style = wk_value  width = "88 * @size.u"  height = "23 * @size.u"  pad = { 0 8 }  align = centre
+			label = { text = "[item.figure]" as = @text.o_arial14 colour = @colour.dim width = fill align = right lines = 1 when = { data = "item.on" colour = @colour.white } } }
+		key = { name = "more" style = wk_plus width = "24 * @size.u" height = "24 * @size.u" press = { act = step value = "[item.more]" } when = { not = { data = "item.on" } style = wk_step_more_off hit = none } }
+	}
+}
+template = {
+	name = "wk_conversion"
+	column = { style = wk_line_still  width = fill  pad = { "8 * @size.u" "12 * @size.u" "10 * @size.u" "12 * @size.u" }  gap = "5 * @size.u"
+		row = { width = fill  height = "28 * @size.u"  gap = 12  align = centre
+			label = { text = "[loc:[item.title]]" as = @text.o_arial12_headline width = fill fit = shrink least = 11 lines = 1 }
+			use = { template = wk_turn on = "item.own" act = own value = "[item.which]" words_on = "OPENHOI_BICE_OWN" words_off = "OPENHOI_BICE_OWN" tip = "[item.own_tip]" }
+		}
+		column = { each = "item.fields" key = "item.label" samples = 3  width = fill  gap = "3 * @size.u"
+			use = { template = wk_conversion_field }
+		}
+		row = { width = fill  gap = 12  align = centre  margin = { 4 0 0 0 }
+			label = { text = "[item.limit]" as = @text.o_arial12 colour = @colour.caption width = fill fit = wrap lines = 2 tooltip = "[item.limit_tip]" when = { data = "item.limit_warns" colour = @colour.warn } }
+			key = { name = "apply" style = wk_brass text = "OPENHOI_BICE_APPLY" width = "124 * @size.u" height = "26 * @size.u" press = { act = conversion value = "[item.which]" }
+				when = { not = { data = "item.changed" } style = wk_key_off hit = none } }
+		}
+	}
+}
+template = {
+	name = "wk_resources"
+	row = { width = fill  height = fill  gap = "10 * @size.u"
+		use = { template = wk_part_box title = "OPENHOI_BICE_STRATEGIC"
+			body = { column = { width = fill  height = fill  pad = "5 * @size.u"  gap = "2 * @size.u"
+				grid = { columns = wk_goods width = fill height = "22 * @size.u" gap = 8 align = centre pad = { 0 "10 * @size.u" }
+					label = { col = name text = "OPENHOI_BICE_GOOD" as = @text.o_arial12_headline lines = 1 }
+					label = { col = balance text = "OPENHOI_BICE_BALANCE" as = @text.o_arial12_headline width = fill align = right fit = shrink least = 10 lines = 1 tooltip = "OPENHOI_BICE_BALANCE_TIP" }
+					label = { col = sells text = "OPENHOI_BICE_SALES" as = @text.o_arial12_headline width = fill align = right fit = shrink least = 10 lines = 1 tooltip = "OPENHOI_BICE_SALES_TIP" }
+					label = { col = buys text = "OPENHOI_BICE_BUYS" as = @text.o_arial12_headline width = fill align = right fit = shrink least = 10 lines = 1 tooltip = "OPENHOI_BICE_BUYS_TIP" }
+					label = { col = sale text = "OPENHOI_BICE_FOR_SALE" as = @text.o_arial12_headline width = fill fit = shrink least = 10 lines = 1 margin = { 0 0 0 16 } tooltip = "OPENHOI_BICE_SELL_TIP" }
+				}
+				column = { each = "data.resources" key = "item.key" samples = 10  width = fill  height = fill  gap = "2 * @size.u"
+					row = { width = fill  height = fill  most_height = "52 * @size.u"
+						use = { template = wk_goods_row } }
+				}
+			} }
+		}
+		column = { width = "420 * @size.u"  height = fill
+			use = { template = wk_part_box title = "OPENHOI_BICE_CONVERSION"
+				body = { column = { each = "data.conversions" key = "item.which"  width = fill  height = fill  pad = "5 * @size.u"  gap = "6 * @size.u"
+					use = { template = wk_conversion }
+				} }
+			}
+		}
+	}
+}
+
+# ---- its trades ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "wk_trade"
+	row = { width = fill  height = fill  gap = "10 * @size.u"
+		column = { width = "480 * @size.u"  height = fill
+			use = { template = wk_part_box title = "OPENHOI_BICE_OUR_TRADES"
+				body = { stack = { width = fill  height = fill
+					label = { text = "OPENHOI_BICE_NO_TRADES" as = @text.o_arial14 colour = @colour.dim margin = 14 when = { data = "trades" shown = no } }
+					scroll = { width = fill  height = fill  pad = "5 * @size.u"  rail = { style = old_rail thumb = old_thumb }
+						column = { each = "data.trades" key = "item.id" samples = 6  width = fill  gap = "2 * @size.u"
+							row = { style = wk_line_still  width = fill  height = "44 * @size.u"  pad = { 0 "10 * @size.u" }  gap = 12  align = centre  when = { data = "item.ending" style = wk_line_short tooltip = "OPENHOI_BICE_ENDING_TIP" }
+								picture = { file = "[item.icon]" fit = contain width = "32 * @size.u" height = "32 * @size.u" }
+								column = { width = fill  gap = 1
+									label = { text = "[item.what]" as = @text.o_arial12_bold width = fill fit = shrink least = 11 lines = 1 }
+									row = { width = fill  gap = 7  align = centre
+										label = { text = "[loc:[item.way]]" as = @text.o_arial12 lines = 1 }
+										picture = { file = "[item.flag]" fit = contain width = "20 * @size.u" height = "13 * @size.u" }
+										label = { text = "[item.who]" as = @text.o_arial12 width = fill fit = shrink least = 10 lines = 1 }
+									}
+								}
+								label = { text = "[item.days]" as = @text.o_arial14 align = right lines = 1 when = { data = "item.soon" colour = @colour.bad } }
+							}
+						}
+					}
+				} }
+			}
+		}
+		use = { template = wk_part_box title = "OPENHOI_BICE_MARKET"
+			body = { row = { width = fill  height = fill  pad = "5 * @size.u"  gap = "12 * @size.u"
+				column = { width = "320 * @size.u"  height = fill  gap = "2 * @size.u"
+					row = { width = fill  height = "22 * @size.u"  pad = { 0 "10 * @size.u" }  gap = 8  align = centre
+						label = { text = "OPENHOI_BICE_GOOD" as = @text.o_arial12_headline width = fill lines = 1 }
+						label = { text = "OPENHOI_BICE_WE_HAVE" as = @text.o_arial12_headline lines = 1 tooltip = "OPENHOI_BICE_BALANCE_TIP" }
+					}
+					column = { each = "data.resources" key = "item.key" samples = 10  width = fill  height = fill  gap = "2 * @size.u"
+						row = { width = fill  height = fill  most_height = "46 * @size.u"
+							stack = { width = fill  height = fill
+								key = { name = "good" style = wk_line_dark width = fill height = fill press = { act = market value = "[item.key]" } tooltip = "[item.market_tip]" when = { data = "item.on_market" style = wk_line_on } }
+								row = { width = fill  height = fill  pad = { 0 "10 * @size.u" 0 "8 * @size.u" }  gap = 8  align = centre  hit = none
+									picture = { file = "[item.icon]" fit = contain width = "28 * @size.u" height = "100% - 8" }
+									label = { text = "[item.name]" as = @text.o_arial14 width = fill fit = shrink least = 11 lines = 1 hit = none }
+									label = { text = "[item.balance]" as = @text.o_arial14 colour = @colour.dim lines = 1 when = { data = "item.more" colour = @colour.good } when = { data = "item.less" colour = @colour.bad } }
+								}
+							}
+						}
+					}
+				}
+				column = { width = fill  height = fill  gap = "2 * @size.u"
+					row = { width = fill  height = "22 * @size.u"  pad = { 0 "10 * @size.u" }  gap = 8  align = centre
+						label = { text = "OPENHOI_BICE_SELLER" as = @text.o_arial12_headline width = fill lines = 1 }
+						label = { text = "OPENHOI_BICE_SPARE" as = @text.o_arial12_headline lines = 1 tooltip = "OPENHOI_BICE_SPARE_TIP" }
+					}
+					stack = { width = fill  height = fill
+						label = { text = "OPENHOI_BICE_NO_SPARE" as = @text.o_arial14 colour = @colour.dim margin = 10 when = { data = "market" shown = no } }
+						scroll = { width = fill  height = fill  restart = "[data.market_key]"  rail = { style = old_rail thumb = old_thumb }
+							column = { each = "data.market" key = "item.tag" samples = 6  width = fill  gap = "2 * @size.u"
+								row = { style = wk_line_still  width = fill  height = "34 * @size.u"  pad = { 0 "10 * @size.u" }  gap = 10  align = centre
+									picture = { file = "[item.flag]" fit = contain width = "28 * @size.u" height = "18 * @size.u" }
+									label = { text = "[item.who]" as = @text.o_arial14 width = fill fit = shrink least = 11 lines = 1 }
+									label = { text = "[item.spare]" as = @text.o_arial14 colour = @colour.dim lines = 1 when = { data = "item.some" colour = @colour.good } }
+								}
+							}
+						}
+					}
+				}
+			} }
+		}
+	}
+}
+
+# ---- its puppets ---------------------------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "wk_puppets"
+	use = { template = wk_part_box title = "OPENHOI_BICE_TAB_PUPPETS"
+		body = { column = { width = fill  height = fill  pad = "5 * @size.u"  gap = "4 * @size.u"
+			row = { width = fill  height = "30 * @size.u"  gap = 16  align = centre  pad = { 0 "10 * @size.u" }
+				label = { text = "OPENHOI_BICE_PUPPETS_SAY" as = @text.o_arial14 width = fill fit = shrink least = 11 lines = 1 when = { not = { data = "puppets" } shown = no } }
+				label = { text = "OPENHOI_BICE_NO_PUPPETS" as = @text.o_arial14 colour = @colour.dim width = fill lines = 1 when = { data = "puppets" shown = no } }
+				use = { template = wk_turn on = "decision" act = puppet_decision value = "[data.decision_turned]" words_on = "OPENHOI_BICE_DECISION" words_off = "OPENHOI_BICE_DECISION" tip = "OPENHOI_BICE_DECISION_TIP" }
+			}
+			scroll = { width = fill  height = fill  rail = { style = old_rail thumb = old_thumb }
+				column = { each = "data.puppets" key = "item.tag" samples = 4  width = fill  gap = "2 * @size.u"
+					row = { style = wk_line_still  width = fill  height = "44 * @size.u"  pad = { 0 "10 * @size.u" }  gap = "8 * @size.u"  align = centre
+						picture = { file = "[item.flag]" fit = contain width = "40 * @size.u" height = "27 * @size.u" }
+						label = { text = "[item.who]" as = @text.o_arial14 width = "170 * @size.u" fit = shrink least = 11 lines = 1 }
+						row = { each = "item.choices" samples = 8  width = fill  gap = "4 * @size.u"
+							key = { name = "choice" style = wk_brass text = "[item.name]" width = fill height = "27 * @size.u" press = { act = puppet value = "[item.value]" } tooltip = "[item.tip]"
+								when = { data = "item.on" style = wk_key_on } }
+						}
+					}
+				}
+			}
+		} }
+	}
+}
+
+# ---- its help --------------------------------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "wk_help_key"
+	params = { part words }
+	key = { name = "help_$part$" style = wk_part text = "$words$" width = "170 * @size.u" height = "26 * @size.u" press = { set = { help = $part$ } } when = { fact = { help = $part$ } style = wk_part_on } }
+}
+template = {
+	name = "wk_help_words"
+	params = { of }
+	stack = { style = rst_tray  width = fill  height = fill
+		use = { template = wk_loading of = "$of$" }
+		scroll = { width = fill  height = fill  pad = "6 * @size.u"  wheel = 110  rail = { style = old_rail thumb = old_thumb }
+			block = { name = body } }
+	}
+}
+template = {
+	name = "wk_help"
+	column = { width = fill  height = fill  gap = "8 * @size.u"
+		row = { gap = "6 * @size.u"
+			use = { template = wk_help_key part = focus words = "OPENHOI_BICE_HELP_FOCUS" }
+			use = { template = wk_help_key part = ministers words = "OPENHOI_BICE_HELP_MINISTERS" }
+			use = { template = wk_help_key part = notes words = "OPENHOI_BICE_HELP_NOTES" }
+		}
+		stack = { width = fill  height = fill
+			use = { template = wk_help_words of = "help.focus" body = { use = { template = help_focus } } when = { not = { fact = { help = focus } } shown = no } }
+			use = { template = wk_help_words of = "help.ministers" body = { use = { template = help_ministers } } when = { not = { fact = { help = ministers } } shown = no } }
+			use = { template = wk_help_words of = "help.notes" body = { use = { template = help_notes } } when = { not = { fact = { help = notes } } shown = no } }
+		}
+	}
+}
+
+# ---- the tutorial ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "openhoi_bice_tutorial"  theme = restored
+	style = dialog_card
+	facts = { topic = 1 }
+	place = { left = "(screen.right - 1100 * @size.u) / 2"  top = "(screen.bottom - 720 * @size.u) / 2 + 20"  width = "1100 * @size.u"  height = "720 * @size.u"  keep = { "@size.under_tabs" 8 8 8 } }
+	veil = { covers = screen dark = @number.veil press = "close" }
+	enter = old_comes  leave = old_goes  tooltips = aside
+	free = { width = fill  height = fill
+		rule = { over = yes style = rst_head left = 5 right = 5 top = 5 height = "46 * @size.u" hit = none }
+		label = { over = yes text = "OPENHOI_BICE_TUTORIAL" as = @text.o_impact left = "18 * @size.u" top = "6 * @size.u" width = "700 * @size.u" height = "42 * @size.u" valign = centre fit = shrink least = 18 lines = 1 }
+		button = { over = yes name = "close" style = old_key layers = { pic = { file = "gfx/interface/close_button.dds" } } text = "" tooltip = "OPENHOI_CLOSE" right = "12 * @size.u" top = "12 * @size.u" width = "28 * @size.u" height = "28 * @size.u" }
+		row = { over = yes left = "12 * @size.u" top = "60 * @size.u" right = "12 * @size.u" bottom = "12 * @size.u"  gap = "12 * @size.u"
+			use = { template = wk_loading of = topics }
+			column = { each = "data.topics" samples = 13  width = "260 * @size.u"  height = fill  gap = "2 * @size.u"  when = { not = { data = "topics" } shown = no }
+				stack = { width = fill  height = fill  most_height = "46 * @size.u"
+					key = { name = "topic" style = wk_line_dark width = fill height = fill press = { set = { topic = "[item.at]" } } when = { fact = { topic = "[item.at]" } style = wk_line_on } }
+					label = { text = "[item.title]" as = @text.o_arial12_bold fit = wrap lines = 2 width = fill height = fill valign = centre margin = { 0 10 0 12 } hit = none }
+				}
+			}
+			stack = { style = rst_tray  width = fill  height = fill  pad = "6 * @size.u"  when = { not = { data = "topics" } shown = no }
+				scroll = { width = fill  height = fill  wheel = 110  restart = "[fact.topic]"  rail = { style = old_rail thumb = old_thumb }
+					column = { width = fill  gap = 16  pad = { 0 0 24 0 }
+						use = { template = topic_photo }
+						use = { template = topic_text }
+					}
+				}
+			}
+		}
+	}
+}

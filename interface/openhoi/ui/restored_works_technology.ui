@@ -1,0 +1,595 @@
+# The theme "Classic": the technology screen as the original has it - the leadership's four sliders in the page's head, the folders' keys at the left in their coloured bands, the tree
+# open in the middle on the old plate, every theory and practical at the foot with its bar, the research at the right and under it what a level does. A technology chosen, its panel
+# stands where the skills do. No home and no second page: the folders' keys are the original's (docs/mechanics/technologyscreen.md, section 8). The trees: restored_works_trees.ui.
+# From country_technology.gui by gui_to_ui.py, its places in the page's own units. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+masks = { "gfx/openhoi/signs/works/down.png" "gfx/openhoi/signs/works/up.png" "gfx/openhoi/signs/works/left.png" "gfx/openhoi/signs/works/right.png" "gfx/openhoi/signs/works/way.png" }
+
+# ---- its looks -----------------------------------------------------------------------------------------------------------------------------------------------
+
+# The old plates let into the page: the light one under the tree and the lists, the bands of the folders, the wine one of what is told.
+style = { name = "wk_plate" layers = {
+	body = { kind = fill colour = "#8C826BC4" }
+	lip = { kind = shadow inner = yes offset = { 0 2 } blur = 7 colour = "#00000070" }
+	edge = { kind = line side = all width = 1 colour = "#0E0D09C0" }
+	foot = { kind = line side = bottom width = 1 colour = "#F3ECC838" }
+} }
+style = { name = "wk_plate_head" parent = "wk_plate" layers = { body = { colour = "#7B6D5AD8" } } }
+style = { name = "wk_wine" parent = "wk_plate" layers = { body = { kind = fill gradient = { from = "#523839F2" to = "#4A3031F6" angle = 180 } } } }
+style = { name = "wk_band" layers = {
+	body = { kind = fill colour = "#946D63C8" }
+	top = { kind = fill gradient = { from = "#00000058" to = "#00000000" angle = 180 } }
+	edge = { kind = line side = top width = 1 colour = "#0E0D0990" }
+} }
+style = { name = "wk_well" layers = {
+	body = { kind = fill gradient = { from = "#503B3AF0" to = "#5E4744F0" angle = 180 } }
+	lip = { kind = shadow inner = yes offset = { 0 2 } blur = 4 colour = "#00000080" }
+	foot = { kind = line side = bottom width = 1 colour = "#F3ECC824" }
+} }
+style = { name = "wk_box" layers = {
+	under = { kind = shadow offset = { 0 0 } blur = 4 colour = "#000000A0" }
+	body = { kind = fill colour = "#635139D8" }
+	edge = { kind = line side = all width = 1 colour = "#0B0B09" }
+	lip = { kind = line side = all width = 1 inset = 1 colour = "#F3ECC81C" }
+} }
+
+# The picture a screen gives an icon, as large as fits.
+style = { name = "wk_given" parent = "old_given" layers = { pic = { fit = contain } } }
+
+# A folder's key: the old picture without its words, on a plate of its own colours; its words in the theme's type.
+style = {
+	name = "wk_folder"
+	layers = {
+		ring = { kind = shadow spread = 1 colour = "#0B0B09" }
+		body = { kind = fill gradient = { from = "#7D9F93" to = "#4E685F" angle = 180 } }
+		pic = { kind = picture fit = stretch frames = 2 frame = 1 crop = { 1 2 13 2 } pad = { 1 2 "13 * @size.u" 2 } }
+		light = { kind = fill colour = "#FFF3C800" }
+		lip = { kind = line side = top width = 1 colour = "#FFFFFF3C" }
+		edge = { kind = line side = all width = 1 colour = "#FFF3C800" }
+	}
+	hover = { transition = { time = 0.2 ease = out_cubic } light = { colour = "#FFF3C830" } edge = { colour = "#FFF3C8B0" } }
+	held = { lift = -1 light = { colour = "#00000028" } }
+	disabled = { light = { colour = "#3A3828A0" } }
+	transition = { time = 0 }
+}
+style = { name = "wk_folder_on" parent = "wk_folder" layers = { body = { gradient = { from = "#E3D533" to = "#998E1D" angle = 180 } } pic = { frame = 2 } } }
+style = { name = "wk_folder_small" parent = "wk_folder" layers = { pic = { crop = { 1 1 12 2 } pad = { 1 1 "12 * @size.u" 2 } } } }
+style = { name = "wk_folder_small_on" parent = "wk_folder_on" layers = { pic = { crop = { 1 1 12 2 } pad = { 1 1 "12 * @size.u" 2 } } } }
+style = { name = "wk_folder_words" text = { as = @text.o_frangoth_bold size = "11 * @size.u" colour = "#FFFFFF" align = centre valign = centre fit = shrink least = 8 lines = 1 } when = { density = small text = { spacing = -0.5 } } }
+style = { name = "wk_folder_words_under" parent = "wk_folder_words" text = { colour = "#000000C0" } }
+
+# The tree: the frames round its groups, the lines from one to another, the words over them (restored_works_trees.ui).
+style = { name = "wk_frame" shape = { round = 3 } layers = {
+	under = { kind = shadow spread = 1 colour = "#1C1A12E0" }
+	line = { kind = line side = all width = 2 colour = "#CDC4B0" }
+	in = { kind = line side = all width = 1 inset = 2 colour = "#1C1A12D0" }
+} }
+style = { name = "wk_frame_black" parent = "wk_frame" layers = { under = { colour = "#000000" } line = { colour = "#050505" width = 3 } in = { colour = "#00000000" } } }
+style = { name = "wk_frame_red" parent = "wk_frame" layers = { line = { colour = "#A93A34" } } }
+style = { name = "wk_frame_dark" shape = { round = 3 } layers = { body = { kind = fill colour = "#00000012" } line = { kind = line side = all width = 1 colour = "#1C1A1290" } } }
+style = { name = "wk_line_under" layers = { under = { kind = shadow spread = 1 colour = "#1C1A12E0" } } }
+style = { name = "wk_line" layers = { body = { kind = fill colour = "#CDC4B0" } } }
+style = { name = "wk_line_black" layers = { body = { kind = fill colour = "#050505" } } }
+style = { name = "wk_line_red" layers = { body = { kind = fill colour = "#C4473F" } } }
+style = { name = "wk_line_yellow" layers = { body = { kind = fill colour = "#E3B437" } } }
+style = { name = "wk_arrow_down" layers = { dark = { kind = picture file = "gfx/openhoi/signs/works/down.png" fit = contain tint = "#1C1A12" } sign = { kind = picture file = "gfx/openhoi/signs/works/down.png" fit = contain pad = 1 tint = "#E2DAC8" } } }
+style = { name = "wk_arrow_down_yellow" parent = "wk_arrow_down" layers = { sign = { tint = "#E3B437" } } }
+style = { name = "wk_arrow_down_red" parent = "wk_arrow_down" layers = { sign = { tint = "#D2574E" } } }
+style = { name = "wk_arrow_up" layers = { dark = { kind = picture file = "gfx/openhoi/signs/works/up.png" fit = contain tint = "#1C1A12" } sign = { kind = picture file = "gfx/openhoi/signs/works/up.png" fit = contain pad = 1 tint = "#E2DAC8" } } }
+style = { name = "wk_arrow_up_yellow" parent = "wk_arrow_up" layers = { sign = { tint = "#E3B437" } } }
+style = { name = "wk_arrow_up_red" parent = "wk_arrow_up" layers = { sign = { tint = "#D2574E" } } }
+style = { name = "wk_arrow_right" layers = { dark = { kind = picture file = "gfx/openhoi/signs/works/right.png" fit = contain tint = "#1C1A12" } sign = { kind = picture file = "gfx/openhoi/signs/works/right.png" fit = contain pad = 1 tint = "#E2DAC8" } } }
+style = { name = "wk_arrow_right_yellow" parent = "wk_arrow_right" layers = { sign = { tint = "#E3B437" } } }
+style = { name = "wk_arrow_right_red" parent = "wk_arrow_right" layers = { sign = { tint = "#D2574E" } } }
+style = { name = "wk_arrow_left" layers = { dark = { kind = picture file = "gfx/openhoi/signs/works/left.png" fit = contain tint = "#1C1A12" } sign = { kind = picture file = "gfx/openhoi/signs/works/left.png" fit = contain pad = 1 tint = "#E2DAC8" } } }
+style = { name = "wk_arrow_left_yellow" parent = "wk_arrow_left" layers = { sign = { tint = "#E3B437" } } }
+style = { name = "wk_arrow_left_red" parent = "wk_arrow_left" layers = { sign = { tint = "#D2574E" } } }
+style = { name = "wk_tree_head" text = { as = @text.o_arial12_headline size = "10.5 * @size.u" spacing = 0.3 colour = "#F4CE1E" lines = 1 fit = overflow } }
+
+# A technology of the tree: its plate in the colour of how it stands, lighter above, where its name is; the year and how hard it is at its right.
+style = {
+	name = "wk_tech"
+	layers = {
+		body = { kind = fill colour = "#7C9274E6" }
+		low = { kind = fill gradient = { from = "#00000028" to = "#00000028" angle = 180 } }
+		lip = { kind = line side = top width = 2 colour = "#E9F2E26E" }
+		left = { kind = line side = left width = 1 colour = "#FFFFFF60" }
+		foot = { kind = line side = bottom width = 2 colour = "#1E261CD8" }
+		right = { kind = line side = right width = 1 colour = "#1E261CB0" }
+		light = { kind = fill colour = "#FFF3C800" }
+		gold = { kind = line side = all width = 1 colour = "#F0C95A00" }
+	}
+	hover = { transition = { time = 0.18 ease = out_cubic } light = { colour = "#FFF3C82C" } gold = { colour = "#F7DE8AE0" } }
+	held = { light = { colour = "#0000001E" } }
+	transition = { time = 0 }
+}
+style = { name = "wk_tech_once" parent = "wk_tech" layers = { body = { colour = "#B9BB8FE6" } } }
+style = { name = "wk_tech_cant" parent = "wk_tech" layers = { body = { colour = "#A3A3A3E8" } } }
+style = { name = "wk_tech_had" parent = "wk_tech" layers = { body = { colour = "#BCAC82F6" } low = { kind = none } } }
+# The lighter half of a plate, where the name stands.
+style = { name = "wk_tech_high" layers = { body = { kind = fill colour = "#FFFFFF26" } } }
+style = { name = "wk_had" layers = { dark = { kind = picture file = "gfx/openhoi/signs/tick.png" fit = contain at = { 0.6 0.7 } tint = "#1C2A16B0" } sign = { kind = picture file = "gfx/openhoi/signs/tick.png" fit = contain pad = 1 tint = "#4FC23A" } } }
+style = { name = "wk_round" shape = { round = "9 * @size.u" } layers = { body = { kind = fill colour = "#26231AF0" } lip = { kind = line side = all width = 1 colour = "#00000060" } } }
+
+# A line of the research: what gets all it asks for, a part of it, nothing.
+style = { name = "wk_line_green" parent = "wk_tech" layers = { ring = { kind = shadow spread = 1 colour = "#000000A0" } body = { colour = "#86A974F0" } } }
+style = { name = "wk_line_orange" parent = "wk_line_green" layers = { body = { colour = "#C19655F0" } } }
+style = { name = "wk_line_none" parent = "wk_line_green" layers = { body = { colour = "#B66765F0" } } }
+style = { name = "wk_need" parent = "rst_need" }
+material = { name = "wk_torn" shader = "interface/openhoi/ui/shaders/wk_torn.shade" fallback = "#4E3937" }
+style = { name = "wk_photo" layers = { photo = { kind = picture source = own fit = stretch material = wk_torn } } }
+style = { name = "wk_detail" layers = { body = { kind = fill colour = "#3E2B2AF4" } edge = { kind = line side = all width = 1 colour = "#00000090" } } }
+style = { name = "wk_detail_band" layers = { body = { kind = fill colour = "#5A3E38" } } }
+style = { name = "wk_start" parent = "old_key_o_arial14" pad = { 0 6 } text = { fit = shrink least = 9 lines = 2 } layers = { pic = { file = "gfx/interface/tech_start_button.dds" } } }
+
+# ---- what its parts share --------------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "wk_folder_key"
+	params = { folder file words w h x y }
+	defaults = { style = wk_folder foot = 14 }
+	stack = { over = yes left = "$x$ * @size.u"  top = "$y$ * @size.u"  width = "$w$ * @size.u"  height = "$h$ * @size.u"
+		button = { name = "techtree_$folder$_folder" style = $style$ layers = { pic = { file = "gfx/interface/technologies/$file$.dds" } } tooltip = "openhoi_techfolder_$folder$_folder" width = fill height = fill
+			when = { fact = { tree_folder = "$folder$_folder" } style = $style$_on } }
+		column = { width = fill  height = fill  justify = end  pad = { 0 1 0 1 }  hit = none
+			label = { style = wk_folder_words_under text = "$words$" width = fill height = "$foot$ * @size.u" hit = none } }
+		column = { width = fill  height = fill  justify = end  pad = { 0 2 1 0 }  hit = none
+			label = { style = wk_folder_words text = "$words$" width = fill height = "$foot$ * @size.u" hit = none } }
+	}
+}
+template = {
+	name = "wk_step"
+	params = { button file }
+	button = { name = "$button$" style = old_key layers = { pic = { file = "gfx/interface/$file$.dds" } } text = "" width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 2 } when = { density = small width = "18 * @size.u" } }
+}
+
+# ---- the page -------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "country_technology"  theme = restored
+	style = page
+	place = { left = "(screen.right - 1280 * @size.u) / 2"  top = "host.top + @size.page_down"  width = "1280 * @size.u"  height = "720 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
+	enter = page_comes  leave = page_goes  tooltips = aside  prepare = at_load
+	omit = { bg_mainshadow bg_technology
+		bg_tech_nation_folder
+		bg_tech_construction_folder
+		bg_tech_special_folder
+		bg_tech_industry_folder
+		bg_tech_theory_folder
+		bg_tech_secretweapon_folder
+		bg_tech_infantry_folder
+		bg_tech_special_forces_folder
+		bg_tech_armour_folder
+		bg_tech_armourII_folder
+		bg_tech_artillery_folder
+		bg_tech_antitank_folder
+		bg_tech_division_increase_folder
+		bg_tech_division_decrease_folder
+		bg_tech_command_structure_folder
+		bg_tech_submarine_folder
+		bg_tech_smallship_folder
+		bg_tech_cruiser_folder
+		bg_tech_capitalship_folder
+		bg_tech_capitalship_II_folder
+		bg_tech_carrier_folder
+		bg_tech_transports_folder
+		bg_tech_aircraft_folder
+		bg_tech_armament_folder
+		bg_tech_payload_folder
+		bg_tech_aircraftsystems_folder
+		bg_tech_avionics_folder
+		bg_tech_jet_folder
+		bg_tech_land_doctrine_folder
+		bg_tech_unit_training_folder
+		bg_tech_naval_doctrine_folder
+		bg_tech_air_doctrine_folder
+		bg_tech_deep_battle_folder
+		bg_tech_superior_firepower_folder
+		bg_tech_blitzkrieg_folder
+		bg_tech_grand_battle_plan_folder
+	}
+	free = { width = fill  height = fill
+		use = { template = rst_men left = 0 top = 0 right = 0 bottom = 0 }
+		rule = { over = yes style = rst_head left = 5 right = 5 top = 5 height = "52 * @size.u" hit = none }
+
+		# The leadership and its four shares.
+		column = { over = yes left = "8 * @size.u" top = "8 * @size.u" width = "172 * @size.u" height = "46 * @size.u"  justify = centre  gap = 0
+			text = { name = "leader_ship_label" draw = face as = @text.o_arial14 align = centre codes = theme width = fill fit = wrap lines = 2 } }
+		icon = { over = yes name = "icon_research" tooltip = "OPENHOI_TECH_RESEARCH_TIP" style = wk_given at = { "180 * @size.u" "5 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
+		icon = { over = yes name = "icon_espionage" tooltip = "OPENHOI_TECH_ESPIONAGE_TIP" style = wk_given at = { "380 * @size.u" "5 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
+		icon = { over = yes name = "icon_diplomacy" tooltip = "OPENHOI_TECH_DIPLOMACY_TIP" style = wk_given at = { "580 * @size.u" "5 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
+		icon = { over = yes name = "icon_leadership" tooltip = "OPENHOI_TECH_OFFICERS_TIP" style = wk_given at = { "780 * @size.u" "5 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
+		place = { over = yes name = "leadership_slider_start" as = row gap = "18 * @size.u" at = { "185 * @size.u" "3 * @size.u" } item = { width = "182 * @size.u" height = "50 * @size.u" } }
+		window = { over = yes name = "openhoi_blackice_lssliders_opener" at = { "978 * @size.u" "21 * @size.u" } width = "112 * @size.u" height = "25 * @size.u" }
+
+		# The head's name, the automation, the X.
+		text = { over = yes name = "headline_tech" draw = face as = @text.o_impact align = right codes = theme at = { "1090 * @size.u" "-1 * @size.u" } width = "146 * @size.u" height = "39 * @size.u" valign = centre fit = shrink least = 16 lines = 1 }
+		button = { over = yes name = "mode_arrow_left" style = rst_arrow_left tooltip = "OPENHOI_AUTOMATION_TIP" at = { "1108 * @size.u" "38 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 4 } }
+		text = { over = yes name = "automation_setting" draw = face as = @text.o_arial_17 align = centre codes = theme at = { "1124 * @size.u" "36 * @size.u" } width = "96 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "mode_arrow_right" style = rst_arrow_right tooltip = "OPENHOI_AUTOMATION_TIP" at = { "1220 * @size.u" "38 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 4 } }
+		button = { over = yes name = "close_button" style = old_key layers = { pic = { file = "gfx/interface/close_button.dds" } } text = "" tooltip = "OPENHOI_CLOSE" at = { "1242 * @size.u" "15 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
+
+		# The folders, by what they are of.
+		rule = { over = yes style = wk_plate_head left = "8 * @size.u" top = "62 * @size.u" width = "222 * @size.u" height = "17 * @size.u" hit = none }
+		rule = { over = yes style = wk_band layers = { body = { colour = "#946D63C8" } } left = "8 * @size.u" top = "79 * @size.u" width = "222 * @size.u" height = "90 * @size.u" hit = none }
+		rule = { over = yes style = wk_band layers = { body = { colour = "#738252C8" } } left = "8 * @size.u" top = "169 * @size.u" width = "222 * @size.u" height = "90 * @size.u" hit = none }
+		rule = { over = yes style = wk_band layers = { body = { colour = "#AD8263C8" } } left = "8 * @size.u" top = "259 * @size.u" width = "222 * @size.u" height = "90 * @size.u" hit = none }
+		rule = { over = yes style = wk_band layers = { body = { colour = "#636D7BC8" } } left = "8 * @size.u" top = "349 * @size.u" width = "222 * @size.u" height = "90 * @size.u" hit = none }
+		rule = { over = yes style = wk_band layers = { body = { colour = "#848A73C8" } } left = "8 * @size.u" top = "439 * @size.u" width = "222 * @size.u" height = "82 * @size.u" hit = none }
+		rule = { over = yes style = wk_band layers = { body = { colour = "#847D73C8" } } left = "8 * @size.u" top = "521 * @size.u" width = "222 * @size.u" height = "54 * @size.u" hit = none }
+		text = { over = yes name = "tech_cat_name" text = "OPENHOI_WK_CATEGORIES" draw = face as = @text.o_arial12_headline align = centre codes = theme at = { "8 * @size.u" "62 * @size.u" } width = "222 * @size.u" height = "17 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "nation_tech_text" text = "OPENHOI_WK_B_NATION" draw = face as = @text.o_arial14 codes = theme at = { "12 * @size.u" "79 * @size.u" } width = "212 * @size.u" height = "15 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "land_forces_tech_text" text = "OPENHOI_WK_B_LAND" draw = face as = @text.o_arial14 codes = theme at = { "12 * @size.u" "169 * @size.u" } width = "212 * @size.u" height = "15 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "air_forces_tech_text" text = "OPENHOI_WK_B_AIR" draw = face as = @text.o_arial14 codes = theme at = { "12 * @size.u" "259 * @size.u" } width = "212 * @size.u" height = "15 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "naval_forces_tech_text" text = "OPENHOI_WK_B_NAVAL" draw = face as = @text.o_arial14 codes = theme at = { "12 * @size.u" "349 * @size.u" } width = "212 * @size.u" height = "15 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "doctrines_tech_text" text = "OPENHOI_WK_B_DOCTRINES" draw = face as = @text.o_arial14 codes = theme at = { "12 * @size.u" "439 * @size.u" } width = "212 * @size.u" height = "15 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "coc_tech_text" text = "OPENHOI_WK_B_COC" draw = face as = @text.o_arial14 codes = theme at = { "12 * @size.u" "521 * @size.u" } width = "212 * @size.u" height = "15 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		use = { template = wk_folder_key folder = "nation" file = "nation/tech_btn_nation" words = "OPENHOI_WK_F_NATION" x = 10 y = 95 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "industry" file = "nation/tech_btn_industry" words = "OPENHOI_WK_F_INDUSTRY" x = 85 y = 95 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "theory" file = "nation/tech_btn_theory" words = "OPENHOI_WK_F_THEORY" x = 160 y = 95 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "construction" file = "nation/tech_btn_construction" words = "OPENHOI_WK_F_CONSTRUCTION" x = 10 y = 133 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "secretweapon" file = "nation/tech_btn_secret" words = "OPENHOI_WK_F_SECRET" x = 85 y = 133 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "special" file = "nation/tech_btn_special" words = "OPENHOI_WK_F_MIXED" x = 160 y = 133 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "infantry" file = "land/tech_btn_inf" words = "OPENHOI_WK_F_INFANTRY" x = 10 y = 185 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "artillery" file = "land/tech_btn_artillery" words = "OPENHOI_WK_F_ARTILLERY" x = 85 y = 185 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "armour" file = "land/tech_btn_armour" words = "OPENHOI_WK_F_ARMOUR" x = 160 y = 185 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "special_forces" file = "land/tech_btn_sf" words = "OPENHOI_WK_F_SF" x = 10 y = 223 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "antitank" file = "land/tech_btn_antitank" words = "OPENHOI_WK_F_ANTITANK" x = 85 y = 223 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "armourII" file = "land/tech_btn_armourII" words = "OPENHOI_WK_F_ARMOUR2" x = 160 y = 223 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "aircraft" file = "air/tech_btn_airair" words = "OPENHOI_WK_F_PROTOTYPES" x = 10 y = 275 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "armament" file = "air/tech_btn_airgrnd" words = "OPENHOI_WK_F_ARMAMENT" x = 85 y = 275 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "payload" file = "air/tech_btn_navalair" words = "OPENHOI_WK_F_PAYLOAD" x = 160 y = 275 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "aircraftsystems" file = "air/tech_btn_aircraftsystems" words = "OPENHOI_WK_F_AIRSYSTEMS" x = 10 y = 313 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "avionics" file = "air/tech_btn_avionics" words = "OPENHOI_WK_F_AVIONICS" x = 85 y = 313 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "jet" file = "air/tech_btn_jet" words = "OPENHOI_WK_F_JET" x = 160 y = 313 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "submarine" file = "naval/tech_btn_submarine" words = "OPENHOI_WK_F_SUBMARINE" x = 10 y = 365 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "smallship" file = "naval/tech_btn_escorts" words = "OPENHOI_WK_F_ESCORTS" x = 85 y = 365 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "transports" file = "naval/tech_btn_transports" words = "OPENHOI_WK_F_TRANSPORT" x = 160 y = 365 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "command_structure" file = "coc/tech_btn_cmd_structure" words = "OPENHOI_WK_F_COMMAND" x = 10 y = 538 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "division_increase" file = "land/tech_btn_div_inc" words = "OPENHOI_WK_F_INCREASE" x = 85 y = 538 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "division_decrease" file = "land/tech_btn_div_decr" words = "OPENHOI_WK_F_DECREASE" x = 160 y = 538 w = 68 h = 36 }
+		use = { template = wk_folder_key folder = "cruiser" file = "naval/tech_btn_cruiser" words = "OPENHOI_WK_F_CRUISER" style = wk_folder_small foot = 14 x = 9 y = 410 w = 54 h = 28 }
+		use = { template = wk_folder_key folder = "capitalship" file = "naval/tech_btn_capital" words = "OPENHOI_WK_F_CAPITAL" style = wk_folder_small foot = 14 x = 64 y = 410 w = 54 h = 28 }
+		use = { template = wk_folder_key folder = "capitalship_II" file = "naval/tech_btn_capital_II" words = "OPENHOI_WK_F_CAPITAL2" style = wk_folder_small foot = 14 x = 119 y = 410 w = 54 h = 28 }
+		use = { template = wk_folder_key folder = "carrier" file = "naval/tech_btn_carrier" words = "OPENHOI_WK_F_CARRIER" style = wk_folder_small foot = 14 x = 174 y = 410 w = 54 h = 28 }
+		use = { template = wk_folder_key folder = "blitzkrieg" file = "doctrine/tech_btn_strategic_BK" words = "OPENHOI_WK_F_BLITZKRIEG" style = wk_folder_small foot = 14 x = 9 y = 455 w = 54 h = 28 }
+		use = { template = wk_folder_key folder = "deep_battle" file = "doctrine/tech_btn_strategic_DB" words = "OPENHOI_WK_F_DEEP" style = wk_folder_small foot = 14 x = 64 y = 455 w = 54 h = 28 }
+		use = { template = wk_folder_key folder = "grand_battle_plan" file = "doctrine/tech_btn_strategic_GB" words = "OPENHOI_WK_F_GRAND" style = wk_folder_small foot = 14 x = 119 y = 455 w = 54 h = 28 }
+		use = { template = wk_folder_key folder = "superior_firepower" file = "doctrine/tech_btn_strategic_SF" words = "OPENHOI_WK_F_FIREPOWER" style = wk_folder_small foot = 14 x = 174 y = 455 w = 54 h = 28 }
+		use = { template = wk_folder_key folder = "naval_doctrine" file = "doctrine/tech_btn_naval" words = "OPENHOI_WK_F_NAVAL" style = wk_folder_small foot = 14 x = 9 y = 493 w = 54 h = 28 }
+		use = { template = wk_folder_key folder = "air_doctrine" file = "doctrine/tech_btn_air" words = "OPENHOI_WK_F_AIR" style = wk_folder_small foot = 14 x = 64 y = 493 w = 54 h = 28 }
+		use = { template = wk_folder_key folder = "land_doctrine" file = "doctrine/tech_btn_land" words = "OPENHOI_WK_F_OPERATING" style = wk_folder_small foot = 14 x = 119 y = 493 w = 54 h = 28 }
+		use = { template = wk_folder_key folder = "unit_training" file = "doctrine/tech_btn_unit_training" words = "OPENHOI_WK_F_SPECIAL" style = wk_folder_small foot = 14 x = 174 y = 493 w = 54 h = 28 }
+
+		# The tree of the folder open.
+		rule = { over = yes style = wk_plate left = "234 * @size.u" top = "62 * @size.u" width = "788 * @size.u" height = "514 * @size.u" hit = none }
+		stack = { over = yes left = "234 * @size.u" top = "60 * @size.u" width = "790 * @size.u" height = "518 * @size.u"  animate = { on = tree_folder fade = { from = 0.2 time = 0.2 } }
+			window = { name = "tech_tree" width = fill height = fill } }
+
+		# The theories and practicals; a technology's panel stands there while one is chosen, and what a level of it does under the research.
+		rule = { over = yes style = wk_plate left = "8 * @size.u" top = "580 * @size.u" width = "1014 * @size.u" height = "132 * @size.u" hit = none }
+		window = { over = yes name = "tech_categories" left = "8 * @size.u" top = "580 * @size.u" width = "1014 * @size.u" height = "132 * @size.u" }
+
+		# The research.
+		rule = { over = yes style = wk_plate_head left = "1028 * @size.u" top = "62 * @size.u" width = "244 * @size.u" height = "42 * @size.u" hit = none }
+		rule = { over = yes style = wk_plate left = "1028 * @size.u" top = "104 * @size.u" width = "244 * @size.u" height = "354 * @size.u" hit = none }
+		rule = { over = yes style = wk_wine left = "1028 * @size.u" top = "458 * @size.u" width = "244 * @size.u" height = "254 * @size.u" hit = none }
+		text = { over = yes name = "current_research_text" text = "tech_current_research" draw = face as = @text.o_arial14 align = centre codes = theme at = { "1032 * @size.u" "66 * @size.u" } width = "236 * @size.u" height = "17 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "current_research_label" draw = face as = @text.o_arial12_bold align = centre codes = theme at = { "1032 * @size.u" "84 * @size.u" } width = "236 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		list = { over = yes name = "current_research" draw = own at = { "1031 * @size.u" "107 * @size.u" } width = "239 * @size.u" height = "349 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb } }
+		window = { over = yes name = "openhoi_bice_research" left = "1032 * @size.u" top = "662 * @size.u" width = "236 * @size.u" height = "18 * @size.u" }
+		window = { over = yes name = "openhoi_tech_search" left = "1036 * @size.u" top = "682 * @size.u" width = "228 * @size.u" height = "24 * @size.u" }
+		window = { over = yes name = "tech_details" left = "8 * @size.u" top = "460 * @size.u" width = "1264 * @size.u" height = "252 * @size.u" }
+		window = { over = yes name = "openhoi_tech_found" left = "900 * @size.u" top = "260 * @size.u" width = "372 * @size.u" height = "418 * @size.u" }
+	}
+}
+
+# ---- a share of the leadership --------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "tech_slider"  theme = restored
+	width = "182 * @size.u"  height = "50 * @size.u"
+	free = { width = fill  height = fill
+		text = { over = yes name = "title" draw = face as = @text.o_arial12_headline codes = theme states_of = "actual_slider" at = { "42 * @size.u" 0 } width = "116 * @size.u" height = "15 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		rule = { over = yes style = sign_locked at = { "164 * @size.u" "2 * @size.u" } width = 10 height = 12 shown = no when = { of = "actual_slider" state = disabled shown = yes } }
+		stack = { over = yes at = { "27 * @size.u" "15 * @size.u" } width = "92 * @size.u" height = "14 * @size.u"
+			button = { name = "ic_need_button" style = wk_need tooltip = "OPENHOI_TECH_NEED_TIP" width = fill height = fill hit = { grow = 4 } }
+			text = { name = "need" draw = face as = @text.o_arial12_alpha codes = theme states_of = "ic_need_button" margin = { 0 4 0 6 } width = fill height = fill valign = centre fit = shrink least = 10 lines = 1 hit = none } }
+		text = { over = yes name = "value" draw = face as = @text.o_arial14 align = right codes = theme at = { "120 * @size.u" "14 * @size.u" } width = "54 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		scrollbar = { over = yes name = "actual_slider" style = old_groove fill = slider_fill thick = 5 inset = 3 at = { 0 "31 * @size.u" } width = "182 * @size.u" height = "17 * @size.u" hit = { grow = 3 }
+			less = { style = slider_less width = "17 * @size.u" } more = { style = slider_more width = "17 * @size.u" } thumb = { style = old_slide width = "22 * @size.u" } mark = { style = slider_mark width = 2 } }
+	}
+}
+window = {
+	name = "openhoi_blackice_lssliders_opener"  theme = restored
+	sample_width = 134
+	button = { name = "open" style = rst_olive_words tooltip = "OPENHOI_TECH_SLIDERS_TIP" width = fill height = fill }
+}
+
+# ---- a technology of the tree ---------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "tech_entry"  theme = restored
+	height = "36 * @size.u"  sample_width = 240
+	stack = { width = fill  height = fill
+		button = { name = "bg_oneshot" style = wk_tech_once width = fill height = fill }
+		button = { name = "bg_endless" style = wk_tech width = fill height = fill over = yes }
+		button = { name = "bg_cant" style = wk_tech_cant width = fill height = fill over = yes }
+		button = { name = "bg_finnished" style = wk_tech_had width = fill height = fill over = yes }
+		free = { width = fill  height = fill  over = yes  hit = none
+			rule = { over = yes style = wk_tech_high left = 0 top = "1 * @size.u" right = 0 height = "16 * @size.u" hit = none }
+			icon = { over = yes name = "progress" as = meter left = "1 * @size.u" top = "2 * @size.u" right = "1 * @size.u" height = "14 * @size.u" hit = none colours = { "#F4FBE8A8" "#00000000" } when = { shows = "bg_finnished" shown = no } }
+			text = { over = yes name = "name" draw = face as = @text.o_arial12_black codes = strip left = "4 * @size.u" top = "1 * @size.u" right = "3 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none when = { shows = "bg_finnished" right = "20 * @size.u" } when = { shows = "tech_status_researching" right = "20 * @size.u" } }
+			box = { over = yes name = "input_box" at = { "6 * @size.u" "18 * @size.u" } width = "78 * @size.u" height = "16 * @size.u" from = left hit = none }
+			picture = { over = yes file = "gfx/openhoi/signs/works/way.png" fit = contain tint = "#2A2A22B0" at = { "81 * @size.u" "21 * @size.u" } width = "12 * @size.u" height = "10 * @size.u" hit = none }
+			icon = { over = yes name = "icon_finish_type" style = wk_given at = { "96 * @size.u" "18 * @size.u" } width = "20 * @size.u" height = "16 * @size.u" hit = none }
+			rule = { over = yes style = wk_line_under at = { "121 * @size.u" "18 * @size.u" } width = 1 height = "15 * @size.u" hit = none when = { shows = "bg_finnished" shown = no } }
+			stack = { over = yes at = { "129 * @size.u" "17 * @size.u" } width = "18 * @size.u" height = "18 * @size.u" hit = none when = { shows = "bg_finnished" shown = no }
+				rule = { style = wk_round width = fill height = fill hit = none }
+				text = { name = "difficulty" draw = face as = @text.o_arial12_bold align = centre codes = theme width = fill height = fill valign = centre fit = shrink least = 10 lines = 1 hit = none } }
+			text = { over = yes name = "year" draw = face as = @text.o_arial_18 align = right codes = strip right = "3 * @size.u" top = "17 * @size.u" width = "47 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 11 lines = 1 hit = none }
+			rule = { over = yes style = wk_had right = "4 * @size.u" top = "3 * @size.u" width = "16 * @size.u" height = "13 * @size.u" hit = none shown = no when = { shows = "bg_finnished" shown = yes } }
+			icon = { over = yes name = "tech_status_researching" style = old_picture layers = { pic = { file = "gfx/interface/tech_status_researching.dds" } } right = "1 * @size.u" top = "1 * @size.u" width = "20 * @size.u" height = "16 * @size.u" hit = none }
+		}
+	}
+}
+window = {
+	name = "tech_category_entry"  theme = restored
+	width = "18 * @size.u"  height = "16 * @size.u"
+	icon = { name = "tech_icon" style = wk_given width = "16 * @size.u" height = "16 * @size.u" }
+}
+
+# ---- the theories and practicals -------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "wk_skill"
+	params = { category x y }
+	place = { over = yes name = "$category$_position" as = stack left = "$x$ * @size.u" top = "$y$ * @size.u" width = "56 * @size.u" height = "24 * @size.u" item = { width = fill height = fill } }
+}
+window = {
+	name = "tech_categories"  theme = restored
+	width = "1014 * @size.u"  height = "132 * @size.u"
+	enter = { fade = { time = 0.15 } }
+	free = { width = fill  height = fill
+		text = { over = yes name = "label_land" draw = face as = @text.o_arial12_headline codes = theme at = { "14 * @size.u" "2 * @size.u" } width = "120 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "label_naval" draw = face as = @text.o_arial12_headline codes = theme at = { "206 * @size.u" "2 * @size.u" } width = "120 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "label_air" draw = face as = @text.o_arial12_headline codes = theme at = { "331 * @size.u" "2 * @size.u" } width = "120 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "label_doctrines" draw = face as = @text.o_arial12_headline codes = theme at = { "469 * @size.u" "2 * @size.u" } width = "200 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "label_industry" draw = face as = @text.o_arial12_headline codes = theme at = { "819 * @size.u" "2 * @size.u" } width = "120 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "label_secret" draw = face as = @text.o_arial12_headline codes = theme at = { "944 * @size.u" "2 * @size.u" } width = "66 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		rule = { over = yes style = wk_box left = "5 * @size.u" top = "19 * @size.u" width = "182 * @size.u" height = "108 * @size.u" hit = none }
+		rule = { over = yes style = wk_box left = "199 * @size.u" top = "19 * @size.u" width = "120 * @size.u" height = "108 * @size.u" hit = none }
+		rule = { over = yes style = wk_box left = "323 * @size.u" top = "19 * @size.u" width = "122 * @size.u" height = "108 * @size.u" hit = none }
+		rule = { over = yes style = wk_box left = "463 * @size.u" top = "19 * @size.u" width = "335 * @size.u" height = "108 * @size.u" hit = none }
+		rule = { over = yes style = wk_box left = "812 * @size.u" top = "19 * @size.u" width = "120 * @size.u" height = "108 * @size.u" hit = none }
+		rule = { over = yes style = wk_box left = "937 * @size.u" top = "19 * @size.u" width = "67 * @size.u" height = "108 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "10 * @size.u" top = "27 * @size.u" width = "114 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "10 * @size.u" top = "51 * @size.u" width = "114 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "10 * @size.u" top = "75 * @size.u" width = "114 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "10 * @size.u" top = "99 * @size.u" width = "114 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "129 * @size.u" top = "45 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "129 * @size.u" top = "69 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "204 * @size.u" top = "27 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "204 * @size.u" top = "51 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "204 * @size.u" top = "75 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "204 * @size.u" top = "99 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "260 * @size.u" top = "27 * @size.u" width = "56 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "260 * @size.u" top = "51 * @size.u" width = "56 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "260 * @size.u" top = "75 * @size.u" width = "56 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "260 * @size.u" top = "99 * @size.u" width = "56 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "328 * @size.u" top = "27 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "328 * @size.u" top = "51 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "328 * @size.u" top = "75 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "328 * @size.u" top = "99 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "387 * @size.u" top = "45 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "387 * @size.u" top = "69 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "468 * @size.u" top = "26 * @size.u" width = "327 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "468 * @size.u" top = "63 * @size.u" width = "327 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "468 * @size.u" top = "100 * @size.u" width = "327 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "817 * @size.u" top = "26 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "817 * @size.u" top = "63 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "817 * @size.u" top = "100 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "874 * @size.u" top = "45 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "874 * @size.u" top = "69 * @size.u" width = "55 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "942 * @size.u" top = "24 * @size.u" width = "59 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "942 * @size.u" top = "48 * @size.u" width = "59 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "942 * @size.u" top = "76 * @size.u" width = "59 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = wk_well left = "942 * @size.u" top = "100 * @size.u" width = "59 * @size.u" height = "22 * @size.u" hit = none }
+		use = { template = wk_skill category = "infantry_theory" x = 9 y = 29 }
+		use = { template = wk_skill category = "infantry_practical" x = 69 y = 29 }
+		use = { template = wk_skill category = "militia_theory" x = 9 y = 53 }
+		use = { template = wk_skill category = "militia_practical" x = 69 y = 53 }
+		use = { template = wk_skill category = "mobile_theory" x = 9 y = 77 }
+		use = { template = wk_skill category = "mobile_practical" x = 69 y = 77 }
+		use = { template = wk_skill category = "artillery_theory" x = 9 y = 101 }
+		use = { template = wk_skill category = "artillery_practical" x = 69 y = 101 }
+		use = { template = wk_skill category = "automotive_theory" x = 129 y = 47 }
+		use = { template = wk_skill category = "armour_practical" x = 129 y = 71 }
+		use = { template = wk_skill category = "naval_engineering" x = 203 y = 29 }
+		use = { template = wk_skill category = "destroyer_practical" x = 203 y = 53 }
+		use = { template = wk_skill category = "cruiser_practical" x = 203 y = 77 }
+		use = { template = wk_skill category = "capitalship_practical" x = 203 y = 101 }
+		use = { template = wk_skill category = "carrier_practical" x = 261 y = 29 }
+		use = { template = wk_skill category = "transport_practical" x = 261 y = 53 }
+		use = { template = wk_skill category = "submarine_engineering" x = 261 y = 77 }
+		use = { template = wk_skill category = "submarine_practical" x = 261 y = 101 }
+		use = { template = wk_skill category = "aeronautic_engineering" x = 327 y = 29 }
+		use = { template = wk_skill category = "single_engine_aircraft_practical" x = 327 y = 53 }
+		use = { template = wk_skill category = "twin_engine_aircraft_practical" x = 327 y = 77 }
+		use = { template = wk_skill category = "four_engine_aircraft_practical" x = 327 y = 101 }
+		use = { template = wk_skill category = "jetengine_theory" x = 387 y = 47 }
+		use = { template = wk_skill category = "jetengine_practical" x = 387 y = 71 }
+		use = { template = wk_skill category = "land_doctrine_practical" x = 468 y = 28 }
+		use = { template = wk_skill category = "spearhead_theory" x = 523 y = 28 }
+		use = { template = wk_skill category = "superior_firepower_theory" x = 578 y = 28 }
+		use = { template = wk_skill category = "grand_battleplan_theory" x = 633 y = 28 }
+		use = { template = wk_skill category = "human_wave_theory" x = 688 y = 28 }
+		use = { template = wk_skill category = "naval_doctrine_practical" x = 468 y = 65 }
+		use = { template = wk_skill category = "base_strike_doctrine" x = 523 y = 65 }
+		use = { template = wk_skill category = "fleet_in_being_doctrine" x = 578 y = 65 }
+		use = { template = wk_skill category = "sealane_interdiction_doctrine" x = 633 y = 65 }
+		use = { template = wk_skill category = "air_doctrine_practical" x = 468 y = 102 }
+		use = { template = wk_skill category = "fighter_focus" x = 523 y = 102 }
+		use = { template = wk_skill category = "cas_focus" x = 578 y = 102 }
+		use = { template = wk_skill category = "tac_focus" x = 633 y = 102 }
+		use = { template = wk_skill category = "nav_focus" x = 688 y = 102 }
+		use = { template = wk_skill category = "strategic_air_focus" x = 743 y = 102 }
+		use = { template = wk_skill category = "mechanicalengineering_theory" x = 816 y = 28 }
+		use = { template = wk_skill category = "chemical_engineering" x = 816 y = 65 }
+		use = { template = wk_skill category = "construction_practical" x = 816 y = 102 }
+		use = { template = wk_skill category = "electronic_engineering_theory" x = 874 y = 47 }
+		use = { template = wk_skill category = "electronic_engineering_practical" x = 874 y = 71 }
+		use = { template = wk_skill category = "rocket_science" x = 942 y = 26 }
+		use = { template = wk_skill category = "rocket_practical" x = 942 y = 50 }
+		use = { template = wk_skill category = "nuclear_physics" x = 942 y = 78 }
+		use = { template = wk_skill category = "nuclear_bomb" x = 942 y = 102 }
+	}
+}
+window = {
+	name = "tech_category_skill_entry"  theme = restored
+	width = "56 * @size.u"  height = "24 * @size.u"
+	free = { width = fill  height = fill
+		icon = { over = yes name = "tech_cat_icon" style = old_given at = { 0 0 } width = "24 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "tech_skill_indicator" style = old_given at = { "23 * @size.u" 0 } width = "8 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "skill" draw = face as = @text.o_arial12_alpha codes = theme at = { "31 * @size.u" "3 * @size.u" } width = "26 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+	}
+}
+
+# ---- the research ---------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "current_research_entry"  theme = restored
+	height = "36 * @size.u"  sample_width = 270
+	enter = { fade = { time = 0.15 } }
+	stack = { width = fill  height = fill  pad = 1
+		button = { name = "bg_current_green" style = wk_line_green width = fill height = fill }
+		button = { name = "bg_current_orange" style = wk_line_orange width = fill height = fill over = yes }
+		button = { name = "bg_current_red" style = wk_line_none width = fill height = fill over = yes }
+		column = { width = fill  height = fill  hit = none
+			stack = { width = fill  height = "17 * @size.u"  hit = none
+				rule = { style = wk_tech_high width = fill height = fill hit = none }
+				icon = { name = "progress" as = meter width = fill height = fill hit = none colours = { "#C9F59AB0" "#00000000" } }
+				row = { width = fill  height = fill  align = centre  pad = { 0 5 0 6 }  gap = 6  hit = none
+					text = { name = "name" draw = face as = @text.o_arial12_bold_black codes = strip width = fill fit = shrink least = 10 lines = 1 hit = none }
+					text = { name = "level" draw = face as = @text.o_arial12_bold_black codes = strip align = right fit = shrink least = 10 lines = 1 hit = none } } }
+			row = { width = fill  height = fill  align = centre  pad = { 0 3 0 6 }  gap = 4  hit = none
+				text = { name = "data" draw = face as = @text.o_arial12_black codes = strip width = fill fit = shrink least = 10 lines = 1 hit = none }
+				use = { template = wk_step button = "tech_prio_maxdown" file = "tech_prio_maxdown" }
+				use = { template = wk_step button = "tech_prio_down" file = "tech_prio_down" }
+				use = { template = wk_step button = "tech_prio_up" file = "tech_prio_up" }
+				use = { template = wk_step button = "tech_prio_maxup" file = "tech_prio_maxup" }
+				spacer = { width = 2 }
+				use = { template = wk_step button = "cancel" file = "tech_stop_button" }
+			}
+		}
+	}
+}
+
+# ---- a technology chosen ----------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "tech_details"  theme = restored
+	width = "1264 * @size.u"  height = "252 * @size.u"
+	enter = { fade = { time = 0.15 } }
+	omit = { bg_selected_tech }
+	free = { width = fill  height = fill  hit = none
+		# In the skills' place: the photograph under its clip, what it is, how it stands and the key.
+		rule = { over = yes style = wk_wine left = 0 top = "120 * @size.u" width = "1014 * @size.u" height = "132 * @size.u" }
+		icon = { over = yes name = "photo" draw = face style = wk_photo left = "5 * @size.u" top = "125 * @size.u" width = "158 * @size.u" height = "122 * @size.u" }
+		icon = { over = yes name = "tech_photo_overlay" style = old_picture layers = { pic = { file = "gfx/interface/tech_photo_overlay.dds" } } left = "-2 * @size.u" top = "117 * @size.u" width = "168 * @size.u" height = "136 * @size.u" hit = none }
+		rule = { over = yes style = wk_detail left = "166 * @size.u" top = "123 * @size.u" width = "626 * @size.u" height = "124 * @size.u" hit = none }
+		rule = { over = yes style = wk_detail_band left = "167 * @size.u" top = "142 * @size.u" width = "624 * @size.u" height = "17 * @size.u" hit = none }
+		text = { over = yes name = "name" draw = face as = @text.o_arial14 codes = theme at = { "171 * @size.u" "124 * @size.u" } width = "612 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "name_expl" draw = face as = @text.o_arial12_headline codes = theme at = { "171 * @size.u" "142 * @size.u" } width = "612 * @size.u" height = "17 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		scroll = { over = yes name = "words" left = "167 * @size.u" top = "160 * @size.u" width = "624 * @size.u" height = "86 * @size.u" fade = 8 rail = { style = old_rail thumb = old_thumb }
+			text = { name = "desc" draw = face hit = none as = @text.o_arial12 width = fill margin = { 2 6 4 4 } fit = wrap codes = theme } }
+
+		stack = { over = yes left = "800 * @size.u" top = "123 * @size.u" width = "176 * @size.u" height = "50 * @size.u"  hit = none
+			text = { name = "tech_status_not_researched" text = "OPENHOI_WK_NOT_RESEARCHING" draw = face as = @text.o_arial_17 align = centre codes = theme width = fill height = fill valign = centre fit = wrap lines = 2 hit = none
+				when = { shows = "tech_status_researching" shown = no } when = { shows = "tech_status_finnished" shown = no } }
+			row = { width = fill  height = fill  justify = centre  hit = none icon = { name = "tech_status_researching" style = old_picture layers = { pic = { file = "gfx/interface/technologies/tech_status_researching_large.dds" } } width = "128 * @size.u" height = "52 * @size.u" hit = none } }
+			row = { width = fill  height = fill  justify = centre  over = yes  hit = none icon = { name = "tech_status_finnished" style = old_picture layers = { pic = { file = "gfx/interface/technologies/tech_status_finnished_large.dds" } } width = "128 * @size.u" height = "52 * @size.u" hit = none } }
+		}
+		button = { over = yes name = "start" style = wk_start at = { "824 * @size.u" "178 * @size.u" } width = "140 * @size.u" height = "36 * @size.u" }
+		rule = { over = yes style = wk_box left = "797 * @size.u" top = "218 * @size.u" width = "212 * @size.u" height = "28 * @size.u" hit = none }
+		box = { over = yes name = "input_box" at = { "803 * @size.u" "222 * @size.u" } width = "100 * @size.u" height = "20 * @size.u" from = left }
+		picture = { over = yes file = "gfx/openhoi/signs/works/way.png" fit = contain tint = "#D9A08C" at = { "902 * @size.u" "227 * @size.u" } width = "12 * @size.u" height = "10 * @size.u" hit = none }
+		icon = { over = yes name = "icon_finish_type" style = wk_given at = { "916 * @size.u" "222 * @size.u" } width = "24 * @size.u" height = "20 * @size.u" }
+		rule = { over = yes style = wk_well left = "945 * @size.u" top = "222 * @size.u" width = "24 * @size.u" height = "20 * @size.u" hit = none }
+		text = { over = yes name = "difficulty" draw = face as = @text.o_arial14 align = centre codes = theme at = { "945 * @size.u" "222 * @size.u" } width = "24 * @size.u" height = "20 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "year" draw = face as = @text.o_arial_17 align = right codes = strip at = { "968 * @size.u" "222 * @size.u" } width = "38 * @size.u" height = "20 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "close" style = old_key layers = { pic = { file = "gfx/interface/tech_selected_close.dds" } } text = "" tooltip = "OPENHOI_CLOSE" at = { "986 * @size.u" "120 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
+
+		# Under the research: what the level does.
+		list = { over = yes name = "effects" draw = own left = "1025 * @size.u" top = "4 * @size.u" width = "235 * @size.u" height = "196 * @size.u" scroll = glide uneven = yes gap = "1 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb } }
+	}
+}
+window = {
+	name = "tech_details/tech_category_entry"  theme = restored
+	width = "26 * @size.u"  height = "20 * @size.u"
+	icon = { name = "tech_icon" style = wk_given width = "24 * @size.u" height = "20 * @size.u" }
+}
+window = {
+	name = "openhoi_tech_effect_entry"  theme = restored
+	sample_width = 260
+	column = { width = fill  pad = { 0 2 0 4 }
+		label = { text = "[fact.of]" as = @text.o_arial12_bold width = fill fit = wrap when = { fact = { of = "" } shown = no } }
+		text = { name = "text" draw = face text = "[element:text.text|tidy]" as = @text.o_arial12 width = fill fit = wrap codes = theme }
+	}
+}
+window = {
+	name = "detail_entry"  theme = restored
+	height = "14 * @size.u"  sample_width = 260
+	text = { name = "text" draw = face as = @text.o_arial12 codes = theme width = fill height = fill valign = centre fit = shrink least = 10 lines = 1 }
+}
+
+# ---- looking for one: ours, in the empty foot of the page's right side ----------------------------------------------------------------------------------------------
+
+window = {
+	name = "openhoi_tech_search"  theme = restored
+	sample_width = 260
+	stack = { width = fill  height = fill
+		use = { template = find_box hint = "OPENHOI_TECH_SEARCH" past = 34
+			key = { row = { width = fill  height = fill  justify = end  align = centre  pad = { 0 3 }
+				when = { of = "search_text" state = empty shown = no }
+				button = { name = "clear" style = key_close text = "" tooltip = "OPENHOI_TECH_SEARCH_CLEAR" width = "18 * @size.u" height = "18 * @size.u" hit = { grow = 3 } } } } }
+	}
+}
+window = {
+	name = "openhoi_tech_found"  theme = restored
+	sample_width = 420
+	enter = old_comes
+	column = { width = fill  height = fill  justify = end  hit = none
+		stack = { style = dialog_card  width = fill  pad = 6
+			label = { text = "OPENHOI_TECH_FOUND_NONE" as = @text.o_arial12 width = fill margin = 6 when = { fact = { found = yes } shown = no } }
+			list = { name = "lines" draw = own width = fill most_height = "400 * @size.u" scroll = glide uneven = yes gap = 2 border = 0 rail = { style = old_rail thumb = old_thumb }
+				when = { fact = { found = no } shown = no } }
+		}
+	}
+}
+window = {
+	name = "openhoi_tech_found_entry"  theme = restored
+	sample_width = 380
+	stack = { width = fill
+		button = { name = "open" style = wk_tech_cant text = "" width = fill height = fill
+			when = { fact = { standing = open } style = wk_tech } when = { fact = { standing = queued } style = wk_tech } when = { fact = { standing = done } style = wk_tech_had } }
+		column = { width = fill  pad = { 2 6 3 6 }  gap = 0  hit = none
+			row = { width = fill  gap = 8  hit = none
+				label = { text = "[fact.technology]" as = @text.o_arial12_bold_black width = fill lines = 3 fit = wrap hit = none }
+				label = { text = "[fact.level]" as = @text.o_arial12_bold_black lines = 1 hit = none } }
+			row = { width = fill  gap = 8  hit = none
+				label = { text = "[fact.folder]" as = @text.o_arial12_black width = fill fit = shrink least = 10 lines = 1 hit = none }
+				label = { text = "[loc:OPENHOI_TECH_ST_[fact.standing]]" as = @text.o_arial12_black lines = 1 hit = none } }
+		}
+	}
+}
+window = {
+	name = "openhoi_bice_research"  theme = restored
+	sample_width = 270
+	row = { tooltip = "OPENHOI_TECH_EFFICIENCY_TIP"  width = fill  height = "18 * @size.u"  pad = { 0 6 }  align = centre  gap = 8
+		label = { text = "OPENHOI_BICE_EFFICIENCY" as = @text.o_arial12 width = fill fit = shrink least = 10 lines = 1 }
+		label = { text = "[data.text]" as = @text.o_arial12_bold lines = 1 when = { data = "good" colour = @colour.good } when = { data = "less" colour = @colour.warn } }
+	}
+}

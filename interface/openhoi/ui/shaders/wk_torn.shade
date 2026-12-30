@@ -1,0 +1,15 @@
+shade 1
+// A technology's photograph: its torn edge stands on a pure green in the files, which the original laid its frame's dark over. The green is taken out here, and what of it had run
+// into the paper's edge.
+blend mix;
+
+param float least = 0.05 : 0..1;           // so much more green than anything else before it is the ground's
+param float whole = 0.22 : 0..1;
+
+vec4 surface() {
+	vec4 art = base;
+	float other = max(art.r, art.b);
+	float over = art.g - other;
+	art.g = min(art.g, other + 0.04);
+	return vec4(art.rgb, art.a * (1.0 - smoothstep(least, whole, over)));
+}

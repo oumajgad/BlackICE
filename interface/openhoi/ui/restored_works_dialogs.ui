@@ -1,0 +1,222 @@
+# The theme "Classic": the production screen's small windows as the original has them - a building, transports or escorts ordered over the photograph of the yards; the convoys' settings
+# with the ports a new one sails from in the frame under them, a convoy's details on the map with the old steamer; the lend-lease shared out. From confirmbuild.gui, convoys.gui and
+# lendlease.gui by gui_to_ui.py. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+# ---- their looks ---------------------------------------------------------------------------------------------------------------------------------------------
+
+# The old photograph with its map, its ship or its yards, by its file; every frame on it is drawn here, where the picture has it.
+style = { name = "wk_scene" layers = {
+	under = { kind = shadow offset = { 0 4 } blur = 20 spread = 1 colour = "#000000B0" }
+	photo = { kind = picture fit = stretch }
+	edge = { kind = line side = all width = 1 colour = "#0B0B09" }
+	lip = { kind = line side = all width = 1 inset = 1 colour = "#F3ECC826" }
+} }
+style = { name = "wk_scene_yards" parent = "wk_scene" layers = { photo = { file = "gfx/interface/production/bg_confirm_build.dds" crop = { 1 12 10 13 } } } }
+style = { name = "wk_scene_ship" parent = "wk_scene" layers = { photo = { file = "gfx/interface/production/bg_convoy_details.dds" crop = { 0 11 0 9 } } } }
+style = { name = "wk_scene_ports" parent = "wk_scene" layers = { photo = { file = "gfx/interface/production/bg_convoy_details2.dds" crop = { 0 11 0 9 } } } }
+style = { name = "wk_scene_world" parent = "wk_scene" layers = { photo = { file = "gfx/interface/bg_lendlease.dds" crop = { 0 8 0 6 } } } }
+style = { name = "wk_glass" layers = { body = { kind = fill colour = "#3A352668" } edge = { kind = line side = all width = 1 colour = "#14120C" } lip = { kind = line side = all width = 1 inset = 1 colour = "#F3ECC818" } } }
+style = { name = "wk_glass_dark" parent = "wk_glass" layers = { body = { colour = "#2E2719B8" } } }
+style = { name = "wk_gold_band" ground = parchment layers = { body = { kind = fill gradient = { from = "#B79B5E" to = "#A1854C" angle = 180 } } edge = { kind = line side = all width = 1 colour = "#14120C" } lip = { kind = line side = top width = 1 inset = 1 colour = "#FFF3C880" } } }
+style = { name = "wk_title_band" parent = "wk_gold_band" layers = { body = { gradient = { from = "#7B6B45" to = "#6B5B39" angle = 180 } } lip = { colour = "#FFF3C830" } } }
+style = { name = "wk_good_top" layers = { body = { kind = fill colour = "#8B8272A0" } edge = { kind = line side = all width = 1 colour = "#14120C" } } }
+style = { name = "wk_good_dark" layers = { body = { kind = fill colour = "#33322CE8" } edge = { kind = line side = all width = 1 colour = "#14120C" } } }
+style = { name = "wk_capsule" shape = { round = "33 * @size.u" } layers = { body = { kind = fill colour = "#33383CC8" } edge = { kind = line side = all width = 1 colour = "#B9B19A" } } }
+style = { name = "wk_small_brass" parent = "old_key_o_arial12_bold_black" layers = { pic = { file = "gfx/interface/button_128wide.dds" } } pad = { 0 "10 * @size.u" } }
+style = { name = "wk_wide_brass" parent = "old_key_o_arial12_bold_black" layers = { pic = { file = "gfx/interface/button_212wide.dds" } } pad = { 0 "12 * @size.u" } }
+style = { name = "wk_port" parent = "old_key" layers = { pic = { file = "gfx/interface/create_convoy.dds" } } }
+style = { name = "wk_lend" layers = { body = { kind = fill colour = "#6E7168D8" } glow = { kind = fill gradient = { from = "#00000000" to = "#FFFFFF1C" angle = 0 } } edge = { kind = line side = all width = 1 colour = "#14120C" } lip = { kind = line side = top width = 1 inset = 1 colour = "#FFFFFF40" } } }
+style = { name = "wk_way_down" layers = { sign = { kind = picture file = "gfx/openhoi/signs/works/down.png" fit = stretch tint = "#AEB9C4" } } }
+style = { name = "wk_way_stem" layers = { body = { kind = fill colour = "#AEB9C4" } } }
+
+template = {
+	name = "wk_corner_x"
+	params = { button }
+	button = { name = "$button$" style = old_key layers = { pic = { file = "gfx/interface/remove_button.dds" } } text = "" tooltip = "OPENHOI_CLOSE" width = "20 * @size.u" height = "20 * @size.u" hit = { grow = 2 } }
+}
+
+# ---- a building, transports or escorts ordered ------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "confirm_build"  theme = restored
+	place = { left = "screen.width / 2 - 238 * @size.u"  top = "screen.height / 2 - 320 * @size.u"  width = "475 * @size.u"  height = "640 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
+	veil = { covers = host dark = @number.veil press = "cancel" }
+	enter = old_comes  leave = old_goes
+	omit = { bg_confirm_build }
+	free = { width = fill  height = fill
+		rule = { over = yes style = wk_scene_yards left = 0 top = 0 right = 0 bottom = 0 }
+		rule = { over = yes style = wk_title_band left = "48 * @size.u" top = "15 * @size.u" width = "380 * @size.u" height = "35 * @size.u" hit = none }
+		text = { over = yes name = "label" draw = face as = @text.o_arial_17 align = centre codes = strip left = "52 * @size.u" top = "15 * @size.u" width = "372 * @size.u" height = "34 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		icon = { over = yes name = "photo" draw = face style = wk_shot left = "144 * @size.u" top = "70 * @size.u" width = "191 * @size.u" height = "112 * @size.u" }
+		rule = { over = yes style = wk_glass_dark left = "55 * @size.u" top = "199 * @size.u" width = "368 * @size.u" height = "225 * @size.u" hit = none }
+		use = { template = wk_count x = 102 y = 220 label = "serial_label" minus = "serial_minus" plus = "serial_plus" value = "serial_value" }
+		use = { template = wk_count x = 102 y = 248 label = "paralell_label" minus = "parallel_minus" plus = "parallell_plus" value = "paralell_value" }
+		icon = { over = yes name = "selected_brigade_green" style = old_given left = "108 * @size.u" top = "312 * @size.u" width = "260 * @size.u" height = "64 * @size.u" }
+		icon = { over = yes name = "selected_brigade_orange" style = old_given left = "108 * @size.u" top = "312 * @size.u" width = "260 * @size.u" height = "64 * @size.u" }
+		icon = { over = yes name = "selected_brigade_red" style = old_given left = "108 * @size.u" top = "312 * @size.u" width = "260 * @size.u" height = "64 * @size.u" }
+		row = { over = yes left = "128 * @size.u" top = "318 * @size.u" width = "220 * @size.u" height = "24 * @size.u"  align = centre  gap = "8 * @size.u"  hit = none
+			text = { name = "ic_cost_label" draw = face as = @text.o_arial14 codes = theme width = fill fit = shrink least = 10 lines = 1 }
+			text = { name = "ic_cost_value" draw = face as = @text.o_arial14 codes = theme align = right lines = 1 } }
+		row = { over = yes left = "128 * @size.u" top = "346 * @size.u" width = "220 * @size.u" height = "24 * @size.u"  align = centre  gap = "8 * @size.u"  hit = none
+			text = { name = "build_time_label" draw = face as = @text.o_arial14 codes = theme width = fill fit = shrink least = 10 lines = 1 }
+			text = { name = "build_time_value" draw = face as = @text.o_arial14 codes = theme align = right lines = 1 } }
+		icon = { over = yes name = "on_complete_icon" style = wk_given left = "204 * @size.u" top = "386 * @size.u" width = "24 * @size.u" height = "24 * @size.u" when = { of = "on_complete_impact" state = empty shown = no } }
+		icon = { over = yes name = "on_complete_frame" draw = face style = wk_slip left = "234 * @size.u" top = "389 * @size.u" width = "40 * @size.u" height = "18 * @size.u" when = { of = "on_complete_impact" state = empty shown = no } }
+		text = { over = yes name = "on_complete_impact" draw = face as = @text.o_arial14_black align = centre codes = strip left = "232 * @size.u" top = "389 * @size.u" width = "44 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "cancel" style = wk_long_close left = "110 * @size.u" top = "470 * @size.u" width = "256 * @size.u" height = "48 * @size.u" }
+		button = { over = yes name = "accept" style = wk_long_order left = "110 * @size.u" top = "520 * @size.u" width = "256 * @size.u" height = "48 * @size.u" }
+	}
+}
+
+# ---- the convoys ---------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "convoy_settings"  theme = restored
+	place = { left = "screen.width / 2 - 190 * @size.u"  top = "screen.height / 2 - 258 * @size.u"  width = "380 * @size.u"  height = "516 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
+	veil = { covers = host dark = @number.veil press = "close" }
+	enter = old_comes  leave = old_goes
+	omit = { detail_background }
+	free = { width = fill  height = fill
+		rule = { over = yes style = wk_scene_ports left = 0 top = 0 right = 0 bottom = 0 }
+		rule = { over = yes style = wk_glass_dark left = "42 * @size.u" top = "18 * @size.u" width = "294 * @size.u" height = "29 * @size.u" hit = none }
+		checkbox = { over = yes name = "auto_resource" style = wk_check tooltip = "OPENHOI_DLG_AUTO_RESOURCE_TIP" left = "52 * @size.u" top = "17 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "a_r_label" draw = face as = @text.o_arial12 codes = theme left = "88 * @size.u" top = "18 * @size.u" width = "244 * @size.u" height = "29 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
+		rule = { over = yes style = wk_glass_dark left = "42 * @size.u" top = "48 * @size.u" width = "294 * @size.u" height = "29 * @size.u" hit = none }
+		checkbox = { over = yes name = "auto_supply" style = wk_check tooltip = "OPENHOI_DLG_AUTO_SUPPLY_TIP" left = "52 * @size.u" top = "47 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "a_s_label" draw = face as = @text.o_arial12 codes = theme left = "88 * @size.u" top = "48 * @size.u" width = "244 * @size.u" height = "29 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
+		rule = { over = yes style = wk_glass_dark left = "42 * @size.u" top = "78 * @size.u" width = "294 * @size.u" height = "29 * @size.u" hit = none }
+		checkbox = { over = yes name = "auto_maintain" style = wk_check tooltip = "OPENHOI_DLG_AUTO_MAINTAIN_TIP" left = "52 * @size.u" top = "77 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "a_m_label" draw = face as = @text.o_arial12 codes = theme left = "88 * @size.u" top = "78 * @size.u" width = "244 * @size.u" height = "29 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
+		button = { over = yes name = "create_resource" style = wk_wide_brass off_tooltip = "OPENHOI_DLG_ALL_RESOURCE" left = "76 * @size.u" top = "118 * @size.u" width = "228 * @size.u" height = "32 * @size.u"
+			when = { of = "auto_resource" state = checked off_tooltip = "OPENHOI_DLG_AUTO_RESOURCE_ON" } }
+		button = { over = yes name = "create_supply" style = wk_wide_brass off_tooltip = "OPENHOI_DLG_ALL_SUPPLY" left = "76 * @size.u" top = "150 * @size.u" width = "228 * @size.u" height = "32 * @size.u"
+			when = { of = "auto_supply" state = checked off_tooltip = "OPENHOI_DLG_AUTO_SUPPLY_ON" } }
+		rule = { over = yes style = wk_glass left = "4 * @size.u" top = "188 * @size.u" width = "372 * @size.u" height = "234 * @size.u" hit = none }
+		button = { over = yes name = "close" style = wk_small_brass left = "126 * @size.u" top = "432 * @size.u" width = "128 * @size.u" height = "32 * @size.u" }
+	}
+}
+# The ports, in the frame under the settings.
+window = {
+	name = "convoy_creation_window"  theme = restored
+	place = { left = "screen.width / 2 - 186 * @size.u"  top = "screen.height / 2 - 70 * @size.u"  width = "372 * @size.u"  height = "234 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
+	enter = { fade = { time = 0.15 } }
+	free = { width = fill  height = fill
+		text = { over = yes name = "title" draw = face text = "[loc:OPENHOI_DLG_PORT_[fact.picking]]" as = @text.o_arial12_headline align = centre codes = strip left = "28 * @size.u" top = "3 * @size.u" right = "28 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		use = { template = wk_corner_x button = "cancel" right = "4 * @size.u" top = "3 * @size.u" }
+		list = { over = yes name = "list" draw = own left = "14 * @size.u" top = "24 * @size.u" width = "348 * @size.u" height = "176 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb } }
+		window = { over = yes name = "openhoi_port_search" left = "14 * @size.u" top = "205 * @size.u" width = "344 * @size.u" height = "24 * @size.u" }
+	}
+}
+window = {
+	name = "openhoi_port_search"  theme = restored
+	sample_width = 412
+	stack = { width = fill  height = fill  use = { template = find_box hint = "OPENHOI_DLG_SEARCH" } }
+}
+window = {
+	name = "convoy_province_entry"  theme = restored
+	height = "22 * @size.u"  sample_width = 400
+	stack = { width = fill  height = fill
+		button = { name = "select" style = wk_port text = "" width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 "8 * @size.u" 0 "11 * @size.u" }  align = centre  hit = none
+			text = { name = "name" draw = face as = @text.o_arial12_bold_black codes = strip width = fill fit = shrink least = 10 lines = 1 hit = none } }
+	}
+}
+
+window = {
+	name = "convoy_details"  theme = restored
+	place = { left = "screen.width / 2 - 190 * @size.u"  top = "screen.height / 2 - 258 * @size.u"  width = "380 * @size.u"  height = "516 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
+	veil = { covers = host dark = @number.veil press = "close" }
+	enter = old_comes  leave = old_goes
+	omit = { detail_background }
+	free = { width = fill  height = fill
+		rule = { over = yes style = wk_scene_ship left = 0 top = 0 right = 0 bottom = 0 }
+		rule = { over = yes style = wk_gold_band left = "22 * @size.u" top = "7 * @size.u" width = "336 * @size.u" height = "34 * @size.u" hit = none }
+		text = { over = yes name = "convoys_running" draw = face as = @text.o_arial14_black align = centre codes = strip left = "26 * @size.u" top = "8 * @size.u" width = "328 * @size.u" height = "17 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "convoys_available" draw = face as = @text.o_arial12_bold_black align = centre codes = strip left = "26 * @size.u" top = "24 * @size.u" width = "328 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		rule = { over = yes style = wk_glass left = "4 * @size.u" top = "46 * @size.u" width = "372 * @size.u" height = "368 * @size.u" hit = none }
+		rule = { over = yes style = wk_glass left = "7 * @size.u" top = "51 * @size.u" width = "366 * @size.u" height = "66 * @size.u" hit = none }
+		rule = { over = yes style = wk_glass_dark left = "7 * @size.u" top = "51 * @size.u" width = "366 * @size.u" height = "29 * @size.u" hit = none }
+		text = { over = yes name = "from_name" draw = face as = @text.o_arial_17 codes = strip left = "14 * @size.u" top = "51 * @size.u" width = "352 * @size.u" height = "29 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		rule = { over = yes style = wk_glass left = "7 * @size.u" top = "124 * @size.u" width = "366 * @size.u" height = "66 * @size.u" hit = none }
+		rule = { over = yes style = wk_glass_dark left = "7 * @size.u" top = "124 * @size.u" width = "366 * @size.u" height = "29 * @size.u" hit = none }
+		text = { over = yes name = "to_name" draw = face as = @text.o_arial_17 codes = strip left = "14 * @size.u" top = "124 * @size.u" width = "352 * @size.u" height = "29 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		rule = { over = yes style = wk_way_stem left = "18 * @size.u" top = "94 * @size.u" width = "6 * @size.u" height = "20 * @size.u" hit = none }
+		rule = { over = yes style = wk_way_down left = "11 * @size.u" top = "113 * @size.u" width = "20 * @size.u" height = "13 * @size.u" hit = none }
+		rule = { over = yes style = wk_good_top left = "10 * @size.u" top = "200 * @size.u" width = "59 * @size.u" height = "84 * @size.u" hit = none }
+		rule = { over = yes style = wk_good_dark left = "10 * @size.u" top = "231 * @size.u" width = "59 * @size.u" height = "24 * @size.u" hit = none }
+		icon = { over = yes name = "energy_icon" style = wk_given tooltip = "ENERGY_IRO" left = "27 * @size.u" top = "203 * @size.u" width = "25 * @size.u" height = "25 * @size.u" }
+		text = { over = yes name = "energy_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "12 * @size.u" top = "231 * @size.u" width = "55 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		checkbox = { over = yes name = "ship_energy" style = wk_check tooltip = "OPENHOI_DLG_CARGO_TIP" left = "23 * @size.u" top = "253 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		rule = { over = yes style = wk_good_top left = "70 * @size.u" top = "200 * @size.u" width = "59 * @size.u" height = "84 * @size.u" hit = none }
+		rule = { over = yes style = wk_good_dark left = "70 * @size.u" top = "231 * @size.u" width = "59 * @size.u" height = "24 * @size.u" hit = none }
+		icon = { over = yes name = "metal_icon" style = wk_given tooltip = "METAL_IRO" left = "87 * @size.u" top = "203 * @size.u" width = "25 * @size.u" height = "25 * @size.u" }
+		text = { over = yes name = "metal_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "72 * @size.u" top = "231 * @size.u" width = "55 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		checkbox = { over = yes name = "ship_metal" style = wk_check tooltip = "OPENHOI_DLG_CARGO_TIP" left = "83 * @size.u" top = "253 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		rule = { over = yes style = wk_good_top left = "130 * @size.u" top = "200 * @size.u" width = "59 * @size.u" height = "84 * @size.u" hit = none }
+		rule = { over = yes style = wk_good_dark left = "130 * @size.u" top = "231 * @size.u" width = "59 * @size.u" height = "24 * @size.u" hit = none }
+		icon = { over = yes name = "raremat_icon" style = wk_given tooltip = "OPENHOI_DLG_RAREMAT" left = "147 * @size.u" top = "203 * @size.u" width = "25 * @size.u" height = "25 * @size.u" }
+		text = { over = yes name = "raremat_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "132 * @size.u" top = "231 * @size.u" width = "55 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		checkbox = { over = yes name = "ship_raremat" style = wk_check tooltip = "OPENHOI_DLG_CARGO_TIP" left = "143 * @size.u" top = "253 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		rule = { over = yes style = wk_good_top left = "190 * @size.u" top = "200 * @size.u" width = "59 * @size.u" height = "84 * @size.u" hit = none }
+		rule = { over = yes style = wk_good_dark left = "190 * @size.u" top = "231 * @size.u" width = "59 * @size.u" height = "24 * @size.u" hit = none }
+		icon = { over = yes name = "oil_icon" style = wk_given tooltip = "CRUDE_OIL_IRO" left = "207 * @size.u" top = "203 * @size.u" width = "25 * @size.u" height = "25 * @size.u" }
+		text = { over = yes name = "oil_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "192 * @size.u" top = "231 * @size.u" width = "55 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		checkbox = { over = yes name = "ship_oil" style = wk_check tooltip = "OPENHOI_DLG_CARGO_TIP" left = "203 * @size.u" top = "253 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		rule = { over = yes style = wk_good_top left = "250 * @size.u" top = "200 * @size.u" width = "59 * @size.u" height = "84 * @size.u" hit = none }
+		rule = { over = yes style = wk_good_dark left = "250 * @size.u" top = "231 * @size.u" width = "59 * @size.u" height = "24 * @size.u" hit = none }
+		icon = { over = yes name = "supplies_icon" style = wk_given tooltip = "SUPPLIES_IRO" left = "267 * @size.u" top = "203 * @size.u" width = "25 * @size.u" height = "25 * @size.u" }
+		text = { over = yes name = "supplies_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "252 * @size.u" top = "231 * @size.u" width = "55 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		checkbox = { over = yes name = "ship_supplies" style = wk_check tooltip = "OPENHOI_DLG_CARGO_TIP" left = "263 * @size.u" top = "253 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		rule = { over = yes style = wk_good_top left = "310 * @size.u" top = "200 * @size.u" width = "59 * @size.u" height = "84 * @size.u" hit = none }
+		rule = { over = yes style = wk_good_dark left = "310 * @size.u" top = "231 * @size.u" width = "59 * @size.u" height = "24 * @size.u" hit = none }
+		icon = { over = yes name = "fuel_icon" style = wk_given tooltip = "FUEL_IRO" left = "327 * @size.u" top = "203 * @size.u" width = "25 * @size.u" height = "25 * @size.u" }
+		text = { over = yes name = "fuel_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "312 * @size.u" top = "231 * @size.u" width = "55 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		checkbox = { over = yes name = "ship_fuel" style = wk_check tooltip = "OPENHOI_DLG_CARGO_TIP" left = "323 * @size.u" top = "253 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		rule = { over = yes style = wk_capsule left = "62 * @size.u" top = "291 * @size.u" width = "258 * @size.u" height = "68 * @size.u" hit = none }
+		icon = { over = yes name = "transports_icon" style = wk_given tooltip = "LEDGER_TRANSPORTS" left = "88 * @size.u" top = "295 * @size.u" width = "48 * @size.u" height = "26 * @size.u" }
+		rule = { over = yes style = wk_value left = "146 * @size.u" top = "296 * @size.u" width = "76 * @size.u" height = "24 * @size.u" hit = none }
+		text = { over = yes name = "transports_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "148 * @size.u" top = "296 * @size.u" width = "72 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "transports_minus" style = old_key layers = { pic = { file = "gfx/interface/serial_minus.dds" } } text = "" left = "228 * @size.u" top = "296 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "transports_plus" style = old_key layers = { pic = { file = "gfx/interface/serial_plus.dds" } } text = "" off_tooltip = "OPENHOI_DLG_NO_SHIPS" left = "254 * @size.u" top = "296 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+		icon = { over = yes name = "escorts_icon" style = wk_given tooltip = "LEDGER_ESCORTS" left = "88 * @size.u" top = "328 * @size.u" width = "48 * @size.u" height = "26 * @size.u" }
+		rule = { over = yes style = wk_value left = "146 * @size.u" top = "329 * @size.u" width = "76 * @size.u" height = "24 * @size.u" hit = none }
+		text = { over = yes name = "escorts_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "148 * @size.u" top = "329 * @size.u" width = "72 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "escorts_minus" style = old_key layers = { pic = { file = "gfx/interface/serial_minus.dds" } } text = "" left = "228 * @size.u" top = "329 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "escorts_plus" style = old_key layers = { pic = { file = "gfx/interface/serial_plus.dds" } } text = "" off_tooltip = "OPENHOI_DLG_NO_SHIPS" left = "254 * @size.u" top = "329 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "cancel" style = wk_small_brass left = "126 * @size.u" top = "371 * @size.u" width = "128 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "close" style = wk_small_brass left = "126 * @size.u" top = "424 * @size.u" width = "128 * @size.u" height = "32 * @size.u" }
+	}
+}
+
+# ---- the lend-lease --------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "lendlease_distribution_window"  theme = restored
+	place = { left = "screen.width / 2 - 193 * @size.u"  top = "screen.height / 2 - 234 * @size.u"  width = "386 * @size.u"  height = "468 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
+	veil = { covers = host dark = @number.veil press = "close" }
+	enter = old_comes  leave = old_goes
+	omit = { detail_background }
+	free = { width = fill  height = fill
+		rule = { over = yes style = wk_scene_world left = 0 top = 0 right = 0 bottom = 0 }
+		label = { over = yes text = "OPENHOI_DLG_NO_LEND" as = @text.o_arial14 align = centre left = "20 * @size.u" top = "60 * @size.u" width = "346 * @size.u" fit = wrap hit = none when = { not = { of = "country_list" state = empty } shown = no } }
+		list = { over = yes name = "country_list" draw = own left = "11 * @size.u" top = "10 * @size.u" width = "364 * @size.u" height = "406 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb } }
+		button = { over = yes name = "close" style = wk_small_brass left = "129 * @size.u" top = "426 * @size.u" width = "128 * @size.u" height = "32 * @size.u" }
+	}
+}
+window = {
+	name = "lendlease_country_entry"  theme = restored
+	height = "60 * @size.u"  sample_width = 420
+	omit = { lendlease_entry }
+	free = { width = fill  height = fill
+		rule = { over = yes style = wk_lend left = 0 top = 0 right = 0 height = "58 * @size.u" hit = none }
+		icon = { over = yes name = "flag" draw = own fit = contain left = "7 * @size.u" top = "13 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "country_name" draw = face as = @text.o_arial14 codes = theme left = "46 * @size.u" top = "5 * @size.u" right = "120 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		scrollbar = { over = yes name = "actual_slider" style = old_groove fill = slider_fill thick = 5 inset = 3 left = "46 * @size.u" top = "32 * @size.u" right = "118 * @size.u" height = "18 * @size.u" hit = { grow = 3 }
+			less = { style = slider_less width = "17 * @size.u" } more = { style = slider_more width = "17 * @size.u" } thumb = { style = old_slide width = "22 * @size.u" } }
+		rule = { over = yes style = wk_value right = "42 * @size.u" top = "14 * @size.u" width = "66 * @size.u" height = "30 * @size.u" tooltip = "OPENHOI_DLG_LEND_TIP" }
+		text = { over = yes name = "actual_IC" draw = face as = @text.o_arial_17 align = centre codes = theme right = "43 * @size.u" top = "14 * @size.u" width = "64 * @size.u" height = "30 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "cancel" style = old_key layers = { pic = { file = "gfx/interface/remove_button.dds" } } text = "" tooltip = "OPENHOI_DLG_END_LEND" right = "9 * @size.u" top = "17 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+	}
+}
