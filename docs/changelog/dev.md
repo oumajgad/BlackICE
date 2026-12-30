@@ -46,6 +46,7 @@ line is added to it, is in [README.md](README.md).
 - On OpenHOI3, Denmark, southern Sweden and southern Norway rain less often, and are less muddy in spring and late autumn.
 - On OpenHOI3, rain and cloud are closer to the 1936-1950 records nearly everywhere, above all in Germany, Poland, Ukraine, Turkey, Japan, the East Indies and the oceans.
 - On OpenHOI3, mountains are colder than the lowlands beside them, so the Alps, the Balkans, Anatolia and others freeze more in winter.
+- On OpenHOI3, weather fronts cross the date line, so the Pacific's weather is no longer cut in two there.
 - On OpenHOI3, how hard it rains differs by place and month, so Russia, Europe, the monsoon lands, southern China, the Amazon and West Africa are muddy for closer to as long as they really were.
 - On OpenHOI3, the seas are as overcast as they really were without raining as often, above all the North Pacific and the southern oceans.
 - On OpenHOI3, northern Russia turns muddy in September, ahead of the rest, as it really did.
