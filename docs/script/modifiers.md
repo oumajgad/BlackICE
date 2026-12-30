@@ -123,6 +123,7 @@ whole list. Two of its sections are not modifier keys at all - **Technology** an
 | `attrition` |  |
 | `minimum_revolt_risk` |  |
 | `local_repair_speed_modifier` | **OpenHOI3 only**: how fast damaged buildings are repaired there, `0.5` is +50%. `repair_rate` is the same for a whole country, in any modifier there and in a technology alone in the original |
+| `refinery_capacity` | **OpenHOI3 only**: how much crude oil the country can refine in a day, `20` is 20 units. A building gives it to the country that controls its province ([more](../openhoi/README.md)) |
 
 ## Strategic Resources
 
