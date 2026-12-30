@@ -19,8 +19,8 @@
 #   decrease_openhoi_legacy_button, increase_...
 #   openhoi_cursors_checkbox, _label                ticked for the game's own mouse pointers, unticked for the system's arrow
 #   openhoi_interface_animations_checkbox, _label   ticked where the interface moves; in force as it is pressed
-#   openhoi_interface_sway_label, _value, _slider   how much the interface sways and leans with the map's camera; off where
-#                                                   nothing moves
+#   openhoi_interface_sway_label, _value, _slider   how much the interface sways and leans with the map's camera
+#   openhoi_camera_sway_label, _value, _slider      how much the camera itself sways as it moves (maplook.txt's turn_sway and tilt_sway)
 #   openhoi_camera_lean_checkbox, _label            ticked where the camera leans back as it comes down (maplook.txt's tilt_close)
 #   openhoi_unit_motion_checkbox, _label            ticked where the unit counters travel on the map (openhoi_counter_motion there)
 #   openhoi_battle_effects_checkbox, _label         ticked where the battles show on the map (openhoi_battle_effects there)
@@ -320,9 +320,73 @@ guiTypes = {
 				position = { x=0 y =120}
 			}
 		}
+		instantTextBoxType={
+			position = { x = 150 y = 258 }
+			name = "openhoi_camera_sway_label"
+			font = "bi_row"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 440
+			maxHeight = 30
+			text = "OPENHOI_OPT_CAMERA_SWAY"
+			orientation = "UPPER_LEFT"
+			format = left
+		}
+		instantTextBoxType={
+			position = { x = 530 y = 260 }
+			name = "openhoi_camera_sway_value"
+			font = "bi_val"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 86
+			maxHeight = 26
+			text = ""
+			orientation = "UPPER_LEFT"
+			format = right
+		}
+		scrollbarType = {
+			name = "openhoi_camera_sway_slider"
+			slider = "landslider_SliderButton"
+			track= "landslider_TrackButton"
+			leftbutton = "landslider_upButton"
+			rightbutton = "landslider_downButton"
+			size = { x = 240 y = 16 }
+			position = { x = 630 y = 263 }
+			priority = 100
+			borderSize = {x =16 y = 16}
+			maxValue = 1
+			minValue = 0
+			stepSize =0.05
+			startValue = 0.1
+			horizontal = 1
+			guiButtonType = {
+				name = "landslider_SliderButton"
+				quadTextureSprite = "GFX_bi_slider_knob"
+				tooltip = ""
+				tooltipText =""
+				delayedTooltipText = ""
+				position = { x=0 y =0}
+			}
+			guiButtonType = {
+				name = "landslider_TrackButton"
+				quadTextureSprite = "GFX_bi_slider_track"
+				position = { x=0 y =20}
+				tooltip = ""
+				tooltipText =""
+				delayedTooltipText = ""
+			}
+			guiButtonType = {
+				name = "landslider_upButton"
+				quadTextureSprite = "GFX_bi_slider_minus"
+				position = { x=0 y =0}
+			}
+			guiButtonType = {
+				name = "landslider_downButton"
+				quadTextureSprite = "GFX_bi_slider_plus"
+				position = { x=0 y =120}
+			}
+		}
 		checkboxType = {
 			name = "openhoi_camera_lean_checkbox"
-			position = { x = 150 y = 261 }
+			position = { x = 150 y = 304 }
 			quadTextureSprite ="GFX_bi_settings_switch"
 			tooltip = ""
 			tooltipText =""
@@ -331,7 +395,7 @@ guiTypes = {
 			buttonFont = "Main_14_black"
 		}
 		instantTextBoxType={
-			position = { x = 200 y = 258 }
+			position = { x = 200 y = 301 }
 			name = "openhoi_camera_lean_label"
 			font = "bi_row"
 			borderSize = {x = 0 y = 0}
@@ -343,7 +407,7 @@ guiTypes = {
 		}
 		checkboxType = {
 			name = "openhoi_unit_motion_checkbox"
-			position = { x = 530 y = 261 }
+			position = { x = 530 y = 304 }
 			quadTextureSprite ="GFX_bi_settings_switch"
 			tooltip = ""
 			tooltipText =""
@@ -352,7 +416,7 @@ guiTypes = {
 			buttonFont = "Main_14_black"
 		}
 		instantTextBoxType={
-			position = { x = 580 y = 258 }
+			position = { x = 580 y = 301 }
 			name = "openhoi_unit_motion_label"
 			font = "bi_row"
 			borderSize = {x = 0 y = 0}
@@ -364,7 +428,7 @@ guiTypes = {
 		}
 		checkboxType = {
 			name = "openhoi_battle_effects_checkbox"
-			position = { x = 150 y = 304 }
+			position = { x = 150 y = 347 }
 			quadTextureSprite ="GFX_bi_settings_switch"
 			tooltip = ""
 			tooltipText =""
@@ -373,7 +437,7 @@ guiTypes = {
 			buttonFont = "Main_14_black"
 		}
 		instantTextBoxType={
-			position = { x = 200 y = 301 }
+			position = { x = 200 y = 344 }
 			name = "openhoi_battle_effects_label"
 			font = "bi_row"
 			borderSize = {x = 0 y = 0}
@@ -385,7 +449,7 @@ guiTypes = {
 		}
 		checkboxType = {
 			name = "openhoi_allied_battles_checkbox"
-			position = { x = 530 y = 304 }
+			position = { x = 530 y = 347 }
 			quadTextureSprite ="GFX_bi_settings_switch"
 			tooltip = ""
 			tooltipText =""
@@ -394,7 +458,7 @@ guiTypes = {
 			buttonFont = "Main_14_black"
 		}
 		instantTextBoxType={
-			position = { x = 580 y = 301 }
+			position = { x = 580 y = 344 }
 			name = "openhoi_allied_battles_label"
 			font = "bi_row"
 			borderSize = {x = 0 y = 0}
