@@ -33,7 +33,7 @@ window = {
 			use = { template = st_side bar = "vc_allies_progress" met = "vc_allies_progress_text" word = "vc_allies_text" x = "14 * @size.u" lit = "#97B3DE" rest = "#6A95C0" }
 			use = { template = st_side bar = "vc_axis_progress" met = "vc_axis_progress_text" word = "vc_axis_text" x = "266 * @size.u" lit = "#8C8C8C" rest = "#5C5C5C" }
 			use = { template = st_side bar = "vc_comintern_progress" met = "vc_comintern_progress_text" word = "vc_com_text" x = "518 * @size.u" lit = "#935E5C" rest = "#613A38" }
-			list = { over = yes name = "vc_list" draw = own at = { "27 * @size.u" "95 * @size.u" } width = "730 * @size.u" height = "446 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "14 * @size.u" gap = "4 * @size.u" } }
+			list = { over = yes name = "vc_list" draw = own at = { "27 * @size.u" "95 * @size.u" } width = "730 * @size.u" height = "440 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "14 * @size.u" gap = "4 * @size.u" } }
 			text = { over = yes name = "vc_nofaction_label" draw = face as = @text.o_arial_17_black codes = strip align = centre at = { "140 * @size.u" "293 * @size.u" } width = "516 * @size.u" fit = shrink least = 11 lines = 1 when = { shows = "vc_list" shown = no } }
 			row = { style = st_chance at = { "27 * @size.u" "549 * @size.u" } width = "236 * @size.u" height = "24 * @size.u"  align = centre  justify = centre  gap = "8 * @size.u"  pad = { 0 "8 * @size.u" }  tooltip = "OPENHOI_AIM_TO_WIN_TIP"
 				label = { text = "OPENHOI_AIM_TO_WIN" as = @text.o_arial12 lines = 1 fit = shrink least = 10 hit = none }
@@ -48,8 +48,11 @@ window = {
 	height = "32 * @size.u"  sample_width = 712
 	free = { width = fill  height = fill
 		icon = { over = yes name = "vc_entry_bg" style = old_picture layers = { pic = { file = "gfx/interface/SemperFi/vc_entry_bg.dds" frames = 2 frame = "[element:vc_entry_bg.frame]" } } at = { 0 0 } width = "712 * @size.u" height = "32 * @size.u" }
-		text = { over = yes name = "vc_name" draw = face as = @text.o_arial14 codes = strip at = { "50 * @size.u" "8 * @size.u" } width = "480 * @size.u" fit = shrink least = 9 lines = 1 }
-		label = { over = yes text = "[fact.met_on]" as = @text.o_arial12_bold align = right at = { "536 * @size.u" "9 * @size.u" } width = "106 * @size.u" lines = 1 hit = none when = { of = "vc_entry_bg" frame = 1 shown = no } }
+		# The day it was met is as wide as it is in the player's language; the condition has the rest of the row.
+		row = { over = yes at = { "50 * @size.u" 0 } width = "592 * @size.u" height = "32 * @size.u"  gap = "12 * @size.u"  align = centre  hit = none
+			text = { name = "vc_name" draw = face as = @text.o_arial14 codes = strip width = fill fit = shrink least = 9 lines = 1 }
+			label = { text = "[fact.met_on]" sample = "30 September 1945" as = @text.o_arial12_bold align = right lines = 1 hit = none when = { of = "vc_entry_bg" frame = 1 shown = no } }
+		}
 		icon = { over = yes name = "vc_info" draw = own fit = stretch at = { "650 * @size.u" "2 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
 	}
 }
