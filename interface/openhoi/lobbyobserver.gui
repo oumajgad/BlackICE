@@ -1,0 +1,69 @@
+# An observer game on OpenHOI3: the lobby's button under the replay buttons that starts a game nobody plays, and the window
+# that then asks how the difficulty events are to be answered. Read by OpenHOI3 alone - the original does not open this
+# folder. Every picture is a built-in element. Which events are asked about, and what is chosen at first, is in
+# common/openhoi_headless.txt (choices, answers); their titles and options are the events' own. The other texts are
+# OPENHOI_OBSERVE and OPENHOI_OBSERVER_... in localisation/openhoi/windows.csv. See OpenHOI3's docs/mechanics/observer.md.
+guiTypes = {
+	windowType = {
+		name = "openhoi_lobby_observer"
+		backGround = "background"
+		position = { x = -232 y = 794 }
+		size = { x = 224 y = 38 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_RIGHT"
+		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 224 y = 38 } } }
+		guiButtonType = { name = "observe" position = { x = 8 y = 6 } built_in = { style = button size = { x = 208 y = 26 } } buttonText = "OPENHOI_OBSERVE" buttonFont = "Arial12_bold_black" }
+	}
+
+	windowType = {
+		name = "openhoi_observer_setup"
+		backGround = "background"
+		position = { x = -290 y = -200 }
+		size = { x = 580 y = 400 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "CENTER"
+		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 580 y = 400 } raised_border = yes } }
+		iconType = { name = "title_bar" position = { x = 10 y = 10 } built_in = { style = header size = { x = 560 y = 24 } } }
+		instantTextBoxType = { name = "title" position = { x = 10 y = 14 } font = "Arial12_bold" text = "OPENHOI_OBSERVER_TITLE" maxWidth = 560 maxHeight = 20 format = centre }
+		instantTextBoxType = { name = "about" position = { x = 16 y = 44 } font = "Arial12_bold_black" text = "OPENHOI_OBSERVER_ABOUT" maxWidth = 548 maxHeight = 34 }
+		listboxType = {
+			name = "list"
+			position = { x = 14 y = 84 }
+			backGround = ""
+			size = { x = 530 y = 264 }
+			Orientation = "UPPER_LEFT"
+			spacing = 0
+			scrollbartype = "standardlistbox_slider"
+			borderSize = { x = 0 y = 0 }
+		}
+		guiButtonType = { name = "back" position = { x = 14 y = 360 } built_in = { style = button size = { x = 130 y = 26 } } buttonText = "OPENHOI_OBSERVER_BACK" buttonFont = "Arial12_bold_black" }
+		guiButtonType = { name = "reset" position = { x = 215 y = 360 } built_in = { style = button size = { x = 150 y = 26 } } buttonText = "OPENHOI_OBSERVER_RESET" buttonFont = "Arial12_bold_black" }
+		guiButtonType = { name = "start" position = { x = 436 y = 360 } built_in = { style = button size = { x = 130 y = 26 } } buttonText = "OPENHOI_OBSERVER_START" buttonFont = "Arial12_bold_black" }
+	}
+
+	# An event and the option chosen for it.
+	windowType = {
+		name = "openhoi_observer_setup_entry"
+		backGround = ""
+		position = { x = 0 y = 0 }
+		size = { x = 530 y = 28 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		instantTextBoxType = { name = "event" position = { x = 4 y = 7 } font = "Arial12_bold_black" text = "" maxWidth = 270 maxHeight = 18 }
+		guiButtonType = { name = "previous" position = { x = 280 y = 3 } built_in = { style = button size = { x = 24 y = 22 } } buttonText = "<" buttonFont = "Arial12_bold_black" }
+		iconType = { name = "option_bg" position = { x = 308 y = 3 } built_in = { style = field size = { x = 190 y = 22 } } }
+		instantTextBoxType = { name = "option" position = { x = 308 y = 7 } font = "Arial12_bold_black" text = "" maxWidth = 190 maxHeight = 18 format = centre }
+		guiButtonType = { name = "next" position = { x = 502 y = 3 } built_in = { style = button size = { x = 24 y = 22 } } buttonText = ">" buttonFont = "Arial12_bold_black" }
+	}
+}

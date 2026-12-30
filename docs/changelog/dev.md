@@ -7,9 +7,19 @@ line is added to it, is in [README.md](README.md).
 
 ### Added
 
+#### General
+
+- OpenHOI3: "Observer game" in the lobby starts a game nobody plays, with the difficulty of each AI chosen first
+
 #### Units and combat balance
 
 - New leader trait Artillery Specialist: OpenHOI3 gives divisions with artillery more combined arms bonus, and it is earned in combined arms battles with medium or heavy artillery
+- OpenHOI3: the division designer shows the next division's name, and its Edit button sets up names of your own such as "#. Sturm-Division"
+
+#### Models/Graphics/Sounds
+
+- OpenHOI3: a new page of the Utility, Options > Sound Volumes, to configure how loud each sound effect is
+- OpenHOI3: mission dates are quicker to set: Alt, Ctrl or Shift moves them by 5, 10 or 100, the mouse wheel works on them, and setting one unticks "continuous"
 
 ### Changed
 
@@ -32,6 +42,7 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: the news that a famous ship is lost comes in the hour it sinks, and no longer for one that is refitted or renamed
 - OpenHOI3: Hiryu, Soryu, Andrea Doria and Caio Duilio loss events no longer depend on any state of war
 - Soviet divisions formed in Moscow from November 1942 to January 1943 appear in Kuybyshev or Sverdlovsk while Moscow is surrounded
+- OpenHOI3: the AI keeps its corps, armies and army groups together, each on its own stretch of the front, with their headquarters behind them
 
 #### Units and combat balance
 
@@ -45,6 +56,8 @@ line is added to it, is in [README.md](README.md).
 #### Models/Graphics/Sounds
 
 - 1,359 American generals now show their real photograph instead of the Army or Air Force emblem
+- The sounds of battles and bombing are quieter, close to the base game's
+- OpenHOI3: the sound of a battle stops when you close its window
 
 ### Fixed
 
@@ -52,3 +65,9 @@ line is added to it, is in [README.md](README.md).
 - Many units left out of technologies now get their bonuses, among them the Luftwaffe, NKVD, Gurkha and SS-Polizei brigades and the battleship California
 - Ministers corrected for Belgium, Luxembourg, Iceland and Uruguay
 - Units without a counter have one now, and unique units show their own
+- War exhaustion now goes by the head of state, the foreign minister and the minister of security as intended, such as +7.5 a month at war under a Prince of Terror
+- The buildings ministers bring go by the ministers in office on the day, no longer by those of up to five days before
+- OpenHOI3: events you have not answered yet come up again after loading a save or a multiplayer sync
+- OpenHOI3: a province an event renames, such as Abrene to Pytalovo, keeps its new name after loading a save
+- Germany's "Don't ask more than planned" for Poland takes the provinces it claims, Katowice among them, and no longer leaves provinces cut off
+- Germany can form the XXII. A.K.(mot), and so bring Ewald von Kleist back, after retiring him

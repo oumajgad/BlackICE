@@ -413,7 +413,7 @@ it, and `openhoi_unscaled` at a file's top level (`gui.json`), and the whole of
 without - the names are not checked here; OpenHOI3's log reports one it does not have - and
 the whole of `openhoi_headless.json`, the set-up of the savegame tool's games with nobody
 playing: `player` a country's tag, `decisions` a list of names, `answers` event ids given an
-option's name or place. The decisions' and events' names are not checked either; that tool
+option's name or place. `watch` is a tag and `choices` a list of event ids. The decisions' and events' names are not checked either; that tool
 reports one it cannot find. So are `openhoi_on_actions.json`, `openhoi_quiet_fronts.json`
 and `openhoi_prepared_fronts.json`, the files of those names under `common/`: a front's
 regions, provinces and countries have to exist, and it needs its `no_attack_into` or

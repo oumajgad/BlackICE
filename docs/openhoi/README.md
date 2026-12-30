@@ -63,14 +63,15 @@ The `.mod` file of a release also carries `engine = "openhoi3-<x>"`, which names
 names that build's own version, `openhoi3-<date>-<commit>`. The working copy's `.mod` has no
 such line, so a developer plays it on whatever engine they have built.
 
-## How a headless game is set up
+## How a game nobody plays is set up
 
-`common/openhoi_headless.txt` (since 2026-12-04) sets up the games OpenHOI3's savegame tool plays with nobody at the
-keyboard, as a person would by hand. Without it `Black_ICE`, which has `ai = no`, is never taken there: no difficulty,
-no AI modifiers, no great-power unlocks. With it Bolivia is played by the AI in a person's place, takes `Black_ICE`
-before the first hour and answers the difficulty events "Normal". Neither the original nor OpenHOI3's client reads
-the file, so a game somebody plays is never touched by it, and it does not turn the enhanced mode on. Its comments
-give the three keys; the tool's `player=`, `decision=`, `answer=` and `setup=` override it for one run.
+`common/openhoi_headless.txt` sets up the games nobody plays, as a person would by hand: the observer games started in
+OpenHOI3's lobby, and the headless ones of its savegame tool. Without it `Black_ICE`, which has `ai = no`, is never taken
+there: no difficulty, no AI modifiers, no great-power unlocks. With it Bolivia is played by the AI in a person's place,
+takes `Black_ICE` before the first hour and answers the difficulty events "Normal" - or, in an observer game, as the
+player chose for the events listed under `choices`, in the window of `interface/openhoi/lobbyobserver.gui`. A game
+somebody plays is never touched by it, and it does not turn the enhanced mode on. Its comments give the keys; the tool's
+`player=`, `decision=`, `answer=` and `setup=` override it for one run.
 
 ## Where things for OpenHOI3 go
 
@@ -80,7 +81,7 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | what | where |
 | --- | --- |
 | the file that turns the mode on | `common/openhoi_enhanced.txt` |
-| how the tool's headless games are set up | `common/openhoi_headless.txt` |
+| how observer games and the tool's headless games are set up | `common/openhoi_headless.txt` |
 | events for a province that is cut off | `common/openhoi_on_actions.txt` |
 | fronts the AI leaves quiet for a time, such as the Maginot Line | `common/openhoi_quiet_fronts.txt`, explained in the file |
 | fronts the AI lines up along before a war | `common/openhoi_prepared_fronts.txt`, explained in the file |
@@ -123,6 +124,19 @@ where the original lists only the damaged ones. Its heading is `OPENHOI_UW_FOLLO
 **`outliner_hierarchy`**: the outliner's fleets and air units stand under their theatres and headquarters, as its land
 units do; a top-level unit with none is left out, and each shows its number of ships or wings. The original lists every
 fleet and air unit by itself. BlackICE names it.
+
+**`front_sectors`**: the AI gives each army group, army and corps its own stretch of the front and keeps the divisions of
+a corps together there, its headquarters behind them. How many divisions a province gets stays as it was. The original
+never asks which corps a division is of when it places it. BlackICE names it, and leaves the defines that go with it
+(`OPENHOI_CORPS_STICKY_...`, `OPENHOI_SECTOR_...`) at the engine's own figures. A game saved before keeps the rules it was
+made with, so it takes a new game, or the utility window's Rule Choices page.
+
+**`battle_sound_stops`**: the sound of a battle stops as its window is closed. The original plays the one it has begun
+to its end, which with BlackICE's sounds is up to 48 seconds. BlackICE names it.
+
+**`quick_mission_dates`**: in the orders windows an arrow of a date moves it by 5 with Alt held, 10 with Ctrl and 100 with
+Shift, the mouse wheel over a date turns the figure under the pointer, and setting a date of an air mission clears
+"continuous". The original's arrows move by one and are off until "continuous" is cleared by hand. BlackICE names it.
 
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
@@ -342,6 +356,7 @@ has every rule.
 | --- | --- |
 | `check_variable = { which = X value = v }` | the original's, at least that much; the value may be another variable here |
 | `check_variable = { which = X min = v max = v }` | from `min` to `max`, **both included**; either may be left out. In place of a check for the one and a `NOT` around a check for the other |
+| `minister_of_security = prince_of_terror` | whether the minister in that post is of this type, a name of `common/minister_types.txt`; for any post of `common/government_positions.txt`. A number is a minister's id, as in the original |
 | `lost_unit = "Bismarck"` | in an event of `on_unit_lost` alone: whether the brigade, ship or wing lost has this name, upper and lower case and all |
 
 ### A decision against a country
@@ -526,6 +541,13 @@ unticked; what is unticked is the country's, shared by everyone who plays it, an
 box; that entry carries a comment saying so, and the row's x = 305 to 326 is the tick's - move the window's position
 with the row if the row is laid out anew. Its texts are `OPENHOI_DECISION_ALERT_ON`, `_OFF` and `_ALL` in
 `localisation/openhoi/windows.csv`.
+
+**A design's own division names** (`interface/openhoi/divisionnames.gui`): a box over the design's brigades in the
+division designer shows what the next division ordered will be called, by the country's own names or the player's. Its Edit
+button opens the window the player's are set up in: a text such as `#. Sturm-Division`, which gives `1. Sturm-Division`, `2.
+Sturm-Division` and so on, and the number to start with. The window says what else can be written. The names are kept with the
+template chosen. The words are `OPENHOI_DIVISION_NAMES_...` in `localisation/openhoi/texts.csv`; without the windows divisions
+are named as ever.
 
 **The restructuring window** (`interface/openhoi/restructure.gui`, since 2026-12-13): with three or more of the
 player's units selected in one province - divisions and headquarters, or fleets, or air units - OpenHOI3 makes the
@@ -714,7 +736,7 @@ province, and `BiceLib.Leaders.getLeaderDetails` on the original.
 | Inspector | OOB Browser, OOB Report, Combat Reports, Active Flags, Global Flags, Active Variables, Active Event Modifiers, Province Buildings |
 | Setup | Country, Misc |
 | Stats | Setup, Statistics |
-| Options | Utility Options |
+| Options | Utility Options, Sound Volumes |
 | Help | Misc, Ministers + Buildings, National Focus |
 | Debug | Engine Profiler, Memory, Engine Fixes, Rule Choices, Random Seed, Logs, UI Fonts |
 
@@ -856,7 +878,15 @@ in no province. Not carried over: the Auto boxes.
 - **Custom Mapmode** will not be a page either. It goes into the engine: a right click on a map mode's button
   opens a small list to choose from, as the unit upgrade selection does.
 
-**The Options tab is one page on OpenHOI3.** Utility Options sets the window itself, through `OpenHOI3.Window`
+**Sound Volumes** (`script/openhoi/windows/options/sounds.lua`), under the Options tab, sets how loud each sound effect
+is, one by one or a group at a time, with a button to hear it. It is a page for OpenHOI3 alone and reads and sets the
+volumes through `OpenHOI3.Sounds` as it draws; the engine keeps them in `openhoi_settings.txt`. They come on top of the
+effects volume of the game's own options and of the `volume` a sound has in `interface/sound.sfx`, which is where the mod
+itself makes a sound quieter for everybody. Its texts are `localisation/openhoi/sounds.csv`: a sound's name is
+`OPENHOI_WIN_SOUND_` and its name in capitals. **A sound added to `sound.sfx` shows up by itself**, under Other until the
+page's list of groups names it. `buzzbeep`, `ding` and `nuke` are left out: the game never plays them.
+
+**Utility Options** sets the window itself, through `OpenHOI3.Window`
 while the page draws: `Key()` / `CaptureKey()` / `CancelCapture()` / `Capturing()` for the key that opens it,
 `Theme()` / `Themes()` / `SetTheme(name)` for its look, `Scale()` / `SetScale(factor)` for its text size and
 `ResetLayout()`. OpenHOI3 keeps the key and the look in `openhoi_settings.txt`; the text size is not kept. The

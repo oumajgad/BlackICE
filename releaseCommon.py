@@ -53,6 +53,12 @@ SAVE_COMPATIBLE = ["16.0.3", "16.0.2", "16.0.1", "16.0"]
 # The version a test build is stamped with: what the working copy calls itself.
 TEST_VERSION = "GitHub"
 
+# The version of the rolling build, which the Latest installer action makes again
+# at every change to master or to the engine, and the tag of its release. Not
+# "GitHub": that is the folder a developer's working copy is in, and this
+# installer clears its folder before it fills it.
+LATEST_VERSION = "latest"
+
 # Where the engine and its launcher go inside the mod's folder. Their own
 # subfolders, like everything the mod holds for OpenHOI3.
 ENGINE_FOLDER = "engine"
@@ -61,7 +67,19 @@ LAUNCHER_FOLDER = "launcher"
 
 def isTestBuild(version):
     """Whether a build of this version is a test build and no release."""
-    return version == TEST_VERSION
+    return version in (TEST_VERSION, LATEST_VERSION)
+
+
+def builtLine(commit, engine):
+    """The line in the notes of the release "latest" that says what it was built
+    of, for installer/latestBuild.py. A comment: the page does not show it."""
+    return "<!-- built of %s on %s -->" % (commit, engine)
+
+
+def readBuiltLine(notes):
+    """(commit, engine version) out of a release's notes, or None."""
+    found = re.search(r"<!-- built of ([0-9a-f]{40}) on (\S+) -->", notes)
+    return found.groups() if found else None
 
 
 def engineTag():

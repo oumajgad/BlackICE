@@ -13,7 +13,7 @@ Run installer/fetchEngine.py once first. The mod is played on the OpenHOI3
 engine, so without it and its launcher the build stops.
 
 A release ships the engine the mod names, releaseCommon.ENGINE_VERSION, and
-stops where another is unpacked. A test build - the version "GitHub" - ships
+stops where another is unpacked. A test build - the version "GitHub" or "latest" - ships
 whatever engine is unpacked, which fetchEngine.py --latest makes the engine's
 newest build, and its .mod names that one. --any-engine does the same for a
 build under any other version: a release candidate on an engine not yet released.
@@ -124,6 +124,14 @@ def checkIssCoverage():
         if os.path.isdir(os.path.join(REPO, folder)):
             problems.append("  %s is in %s but is not one of MOD_FOLDERS"
                             % (folder, os.path.basename(ISS)))
+
+    # The rolling build is installed over itself, so each folder is cleared first.
+    cleared = set(re.findall(r'Name:\s*"\{#LatestFolder\}\\([^\\"]+)"', text))
+    for folder in (releaseCommon.MOD_FOLDERS
+                   + [releaseCommon.ENGINE_FOLDER, releaseCommon.LAUNCHER_FOLDER]):
+        if folder not in cleared:
+            problems.append("  %s has no InstallDelete line for the version '%s' in %s"
+                            % (folder, releaseCommon.LATEST_VERSION, os.path.basename(ISS)))
 
     return problems
 
@@ -271,7 +279,8 @@ def main():
                         help="build even if BICE Validator finds a file the game cannot read")
     parser.add_argument("--any-engine", action="store_true",
                         help="ship whatever engine is unpacked, not only the release the mod names; "
-                             "a test build (version '%s') does so anyway" % releaseCommon.TEST_VERSION)
+                             "a test build (version '%s' or '%s') does so anyway"
+                             % (releaseCommon.TEST_VERSION, releaseCommon.LATEST_VERSION))
     arguments = parser.parse_args()
 
     version = arguments.version

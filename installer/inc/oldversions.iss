@@ -70,7 +70,8 @@ end;
   'BlackICE 15.0' yes, 'BlackICE GitHub' no. That second one is a working copy
   someone develops against, and it must never be offered for deletion, let
   alone deleted. So a version has to be 'BlackICE ' followed by a
-  digit; anything else is left alone. }
+  digit, or be the rolling build 'BlackICE latest', which only an installer
+  makes; anything else is left alone. }
 function IsVersionFolder(const Name: String): Boolean;
 var
   FirstOfVersion: String;
@@ -81,7 +82,8 @@ begin
   if CompareText(Copy(Name, 1, 9), 'BlackICE ') <> 0 then
     Exit;
   FirstOfVersion := Copy(Name, 10, 1);
-  Result := (FirstOfVersion >= '0') and (FirstOfVersion <= '9');
+  Result := ((FirstOfVersion >= '0') and (FirstOfVersion <= '9')) or
+            (CompareText(Name, 'BlackICE latest') = 0);
 end;
 
 { Every released BlackICE version in tfh\mod except the one being installed.

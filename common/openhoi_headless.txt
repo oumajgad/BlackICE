@@ -1,8 +1,8 @@
-# This file sets up OpenHOI3's headless games of the mod as a person would by hand.
+# This file sets up OpenHOI3's games of the mod that nobody plays, as a person would
+# by hand: its observer games, started from the lobby, and the headless games of its
+# savegame tool (OpenHOI3.SaveCheck headless and reload).
 #
-# The original game never reads it, and neither does OpenHOI3's client: only its
-# savegame tool's games with nobody playing do (OpenHOI3.SaveCheck headless and
-# reload). A person's own game is never touched by it.
+# The original game never reads it, and a game a person plays is never touched by it.
 #
 # Why: Black_ICE (decisions/Specials.txt) has ai = no, so with nobody playing it is
 # never taken - no difficulty event 48957, no blackICE flag, no AI modifiers, no
@@ -18,11 +18,18 @@
 #              take it then; one that cannot is reported and never forced.
 #   answers    event id = option name (case not minded) or its place from 1.
 #              Only the stand-in's own events.
+#   watch      the country an observer game is first looked at through; the map
+#              opens over its capital. Headless games have no use for it.
+#   choices    the events the observer game's window asks about before the start, in
+#              this order, each at first at its answer above. 48957 is not among them:
+#              it is the player's own difficulty, here Bolivia's, and its option
+#              "Multiplayer" would leave the others out. Headless games ask nobody.
 #
 # The tool's own arguments override this file part by part: player=TAG (or
 # player=none), decision=NAME (decision=none), answer=EVENT:OPTION, and setup=FILE
 # to read another file of this form instead. Anything else written here is
-# reported in the tool's log. OpenHOI3's docs/mechanics/headless.md, section 6.
+# reported in the tool's log. OpenHOI3's docs/mechanics/headless.md, section 6, and
+# docs/mechanics/observer.md.
 player = BOL
 decisions = { Black_ICE }
 answers = {
@@ -37,3 +44,5 @@ answers = {
 	50180 = "Normal"
 	50181 = "Normal"
 }
+watch = GER
+choices = { 50163 50165 50166 50168 50169 50178 50180 50181 50179 }

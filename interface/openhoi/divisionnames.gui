@@ -1,0 +1,69 @@
+# The names of a design's divisions, in the division designer (division_designer, interface/divisiondesigner.gui). Read
+# by OpenHOI3's enhanced mode alone. See OpenHOI3's docs/mechanics/builders.md, section 14. The words are
+# OPENHOI_DIVISION_NAMES_... in localisation/openhoi/texts.csv.
+#
+# openhoi_division_names is put into the designer, so its position is measured from that window's corner: it stands over
+# the list of the design's brigades, in the colours of that list's art (GFX_selected_brigade_frame and the bar above it).
+#   names_next   what the next division ordered will be called, written by OpenHOI3
+#   names_edit   opens the second window; without that window the button is hidden
+#
+# openhoi_division_names_edit is where the player sets up names of his own, such as "#. Sturm-Division".
+#   names_text    the names' text
+#   names_first   the number they go on with, and names_reset puts 1 there
+#   names_next    what the next division would be called by the two
+#   names_accept, names_cancel (Escape too)
+#
+# Without the first window divisions are named as ever.
+guiTypes = {
+	windowType = {
+		name = "openhoi_division_names"
+		backGround = "background"
+		position = { x = 937 y = 168 }
+		size = { x = 236 y = 44 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = flat size = { x = 236 y = 44 } color = { r = 56 g = 46 b = 34 } } }
+		iconType = { name = "names_header" position = { x = 0 y = 0 } built_in = { style = header size = { x = 236 y = 19 } color = { r = 117 g = 97 b = 85 } } }
+		instantTextBoxType = { name = "names_label" position = { x = 6 y = 3 } font = "Arial12_bold" text = "OPENHOI_DIVISION_NAMES_LABEL" maxWidth = 224 maxHeight = 16 }
+		iconType = { name = "names_row" position = { x = 2 y = 20 } built_in = { style = row size = { x = 232 y = 23 } color = { r = 143 g = 115 b = 101 } } }
+		instantTextBoxType = { name = "names_next" position = { x = 6 y = 25 } font = "Arial12_bold_black" text = "" maxWidth = 178 maxHeight = 16 fixedsize = yes }
+		guiButtonType = { name = "names_edit" position = { x = 187 y = 22 } built_in = { style = button size = { x = 45 y = 19 } color = { r = 108 g = 66 b = 54 } } buttonText = "OPENHOI_DIVISION_NAMES_EDIT" buttonFont = "Arial12_bold" }
+	}
+
+	windowType = {
+		name = "openhoi_division_names_edit"
+		backGround = "background"
+		# Beside the box, over the combined arms and the end of the list of brigades to choose from.
+		position = { x = -30 y = -176 }
+		size = { x = 400 y = 206 }
+		moveable = 1
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "CENTER"
+		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 400 y = 206 } color = { r = 143 g = 115 b = 101 } raised_border = yes } }
+		iconType = { name = "title_bar" position = { x = 8 y = 8 } built_in = { style = header size = { x = 384 y = 24 } color = { r = 69 g = 56 b = 45 } } }
+		instantTextBoxType = { name = "title" position = { x = 8 y = 12 } font = "Arial12_bold" text = "OPENHOI_DIVISION_NAMES_TITLE" maxWidth = 384 maxHeight = 18 format = centre }
+
+		instantTextBoxType = { name = "names_text_label" position = { x = 14 y = 44 } font = "Arial12_bold_black" text = "OPENHOI_DIVISION_NAMES_TEXT" maxWidth = 90 maxHeight = 18 }
+		iconType = { name = "names_text_bg" position = { x = 106 y = 40 } built_in = { style = field size = { x = 280 y = 22 } } }
+		editBoxType = { name = "names_text" position = { x = 106 y = 39 } font = "Arial12_black" borderSize = { x = 4 y = 3 } size = { x = 280 y = 22 } text = "" orientation = "UPPER_LEFT" }
+
+		instantTextBoxType = { name = "names_first_label" position = { x = 14 y = 72 } font = "Arial12_bold_black" text = "OPENHOI_DIVISION_NAMES_FIRST" maxWidth = 90 maxHeight = 18 }
+		iconType = { name = "names_first_bg" position = { x = 106 y = 68 } built_in = { style = field size = { x = 62 y = 22 } } }
+		editBoxType = { name = "names_first" position = { x = 106 y = 67 } font = "Arial12_black" borderSize = { x = 4 y = 3 } size = { x = 62 y = 22 } text = "" orientation = "UPPER_LEFT" }
+		guiButtonType = { name = "names_reset" position = { x = 176 y = 68 } built_in = { style = button size = { x = 92 y = 22 } color = { r = 108 g = 66 b = 54 } } buttonText = "OPENHOI_DIVISION_NAMES_RESET" buttonFont = "Arial12_bold" }
+
+		instantTextBoxType = { name = "names_next" position = { x = 14 y = 98 } font = "Arial12_bold_black" text = "" maxWidth = 372 maxHeight = 18 fixedsize = yes }
+		# In the white font, whose yellow is yellow: the black ones' is a dark olive.
+		instantTextBoxType = { name = "names_help" position = { x = 14 y = 118 } font = "Arial12" text = "OPENHOI_DIVISION_NAMES_HELP" maxWidth = 372 maxHeight = 50 }
+
+		guiButtonType = { name = "names_accept" position = { x = 92 y = 172 } built_in = { style = button size = { x = 100 y = 24 } color = { r = 108 g = 66 b = 54 } } buttonText = "OK" buttonFont = "Arial12_bold" }
+		guiButtonType = { name = "names_cancel" position = { x = 208 y = 172 } built_in = { style = button size = { x = 100 y = 24 } color = { r = 108 g = 66 b = 54 } } buttonText = "CANCEL" buttonFont = "Arial12_bold" shortcut = "ESCAPE" }
+	}
+}

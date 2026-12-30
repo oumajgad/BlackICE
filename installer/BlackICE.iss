@@ -132,6 +132,32 @@ Type: files;          Name: "{autodesktop}\{#ModName} {#ModVersion} (original ga
 Type: files;          Name: "{app}\tfh\mod\{#ModFolder}\script\*.dll"
 Type: filesandordirs; Name: "{app}\tfh\mod\{#ModFolder}\utility"
 
+; The rolling build, releaseCommon.LATEST_VERSION, is installed over itself again
+; and again. A file the mod no longer has would stay and still be read - an event
+; file that was renamed, and with it every event twice - so its folders are
+; emptied first. Not stats: the player's own statistics are in it. No other
+; version does this, least of all "GitHub", which may be somebody's working copy.
+#if ModVersion == "latest"
+#define LatestFolder "{app}\tfh\mod\" + ModFolder
+Type: filesandordirs; Name: "{#LatestFolder}\battleplans"
+Type: filesandordirs; Name: "{#LatestFolder}\cgm"
+Type: filesandordirs; Name: "{#LatestFolder}\common"
+Type: filesandordirs; Name: "{#LatestFolder}\decisions"
+Type: filesandordirs; Name: "{#LatestFolder}\events"
+Type: filesandordirs; Name: "{#LatestFolder}\history"
+Type: filesandordirs; Name: "{#LatestFolder}\localisation"
+Type: filesandordirs; Name: "{#LatestFolder}\map"
+Type: filesandordirs; Name: "{#LatestFolder}\interface"
+Type: filesandordirs; Name: "{#LatestFolder}\music"
+Type: filesandordirs; Name: "{#LatestFolder}\script"
+Type: filesandordirs; Name: "{#LatestFolder}\sound"
+Type: filesandordirs; Name: "{#LatestFolder}\technologies"
+Type: filesandordirs; Name: "{#LatestFolder}\units"
+Type: filesandordirs; Name: "{#LatestFolder}\gfx"
+Type: filesandordirs; Name: "{#LatestFolder}\engine"
+Type: filesandordirs; Name: "{#LatestFolder}\launcher"
+#endif
+
 [Files]
 ; --- the mod itself -------------------------------------------------------
 ; Every folder in releaseCommon.MOD_FOLDERS. recursesubdirs picks up the tree;
