@@ -3,6 +3,11 @@
 
 requires = { theme_window }
 
+# The original's slider: its knob, which is grey steel where the slider changes nothing, and its two end keys.
+style = { name = "ar_knob" parent = "old_key" layers = { pic = { file = "gfx/interface/scrollbar_slider.dds" } off = { kind = picture file = "gfx/interface/scrollbar_slider.dds" fit = stretch material = ar_grey alpha = 0 } } disabled = { off = { alpha = 1 } } }
+style = { name = "ar_less" parent = "old_key" layers = { pic = { file = "gfx/interface/scrollbar_leftbutton_type_2.dds" } } }
+style = { name = "ar_more" parent = "old_key" layers = { pic = { file = "gfx/interface/scrollbar_rightbutton_type_2.dds" } } }
+
 window = {
 	name = "land_unit_order"  theme = restored
 	place = { left = "window:unit_panel.right + 8 * @size.u" top = "@size.under_tabs + 24 * @size.u" width = "302 * @size.u" height = "400 * @size.u" keep = { @size.under_tabs 4 4 0 } }
@@ -72,15 +77,15 @@ window = {
 		button = { over = yes name = "region_target_button" draw = own tooltip = "OPENHOI_ORD_REGION" at = { "235 * @size.u" "67 * @size.u" } width = "36 * @size.u" height = "36 * @size.u" }
 		button = { over = yes name = "cone_target_button" draw = own tooltip = "OPENHOI_ORD_CONE" at = { "275 * @size.u" "67 * @size.u" } width = "36 * @size.u" height = "36 * @size.u" }
 		button = { over = yes name = "circle_target_button" draw = own tooltip = "OPENHOI_ORD_CIRCLE" at = { "315 * @size.u" "67 * @size.u" } width = "36 * @size.u" height = "36 * @size.u" }
-		text = { over = yes name = "range_label" draw = face as = @text.o_arial12_black valign = centre codes = theme at = { "196 * @size.u" "104 * @size.u" } width = "74 * @size.u" height = "15 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "range_label" draw = face as = @text.o_arial12_black size = "11 * @size.u" valign = centre codes = theme at = { "200 * @size.u" "103 * @size.u" } width = "70 * @size.u" height = "15 * @size.u" fit = shrink least = 9 lines = 1 }
 		text = { over = yes name = "range_value" draw = face as = @text.o_arial12_headline align = centre valign = centre codes = theme at = { "272 * @size.u" "104 * @size.u" } width = "86 * @size.u" height = "15 * @size.u" fit = shrink least = 10 lines = 1 }
-		scrollbar = { over = yes name = "range_slider" style = nothing_drawn thick = 5 inset = 3 at = { "184 * @size.u" "118 * @size.u" } width = "180 * @size.u" height = "18 * @size.u" hit = { grow = 2 } less = { style = slider_less width = "18 * @size.u" } more = { style = slider_more width = "18 * @size.u" } thumb = { style = slider_thumb width = "22 * @size.u" } }
-		text = { over = yes name = "angle_label" draw = face as = @text.o_arial12_black valign = centre codes = theme at = { "196 * @size.u" "144 * @size.u" } width = "74 * @size.u" height = "15 * @size.u" fit = shrink least = 9 lines = 1 }
+		scrollbar = { over = yes name = "range_slider" style = nothing_drawn thick = 5 inset = 3 at = { "184 * @size.u" "120 * @size.u" } width = "180 * @size.u" height = "16 * @size.u" hit = { grow = 2 } less = { style = ar_less width = "16 * @size.u" } more = { style = ar_more width = "16 * @size.u" } thumb = { style = ar_knob width = "24 * @size.u" } }
+		text = { over = yes name = "angle_label" draw = face as = @text.o_arial12_black size = "11 * @size.u" valign = centre codes = theme at = { "200 * @size.u" "143 * @size.u" } width = "70 * @size.u" height = "15 * @size.u" fit = shrink least = 9 lines = 1 }
 		text = { over = yes name = "angle_value" draw = face as = @text.o_arial12_headline align = centre valign = centre codes = theme at = { "272 * @size.u" "144 * @size.u" } width = "86 * @size.u" height = "15 * @size.u" fit = shrink least = 10 lines = 1 }
-		scrollbar = { over = yes name = "angle_slider" style = nothing_drawn thick = 5 inset = 3 at = { "184 * @size.u" "158 * @size.u" } width = "180 * @size.u" height = "18 * @size.u" hit = { grow = 2 } less = { style = slider_less width = "18 * @size.u" } more = { style = slider_more width = "18 * @size.u" } thumb = { style = slider_thumb width = "22 * @size.u" } }
-		text = { over = yes name = "width_label" draw = face as = @text.o_arial12_black valign = centre codes = theme at = { "196 * @size.u" "184 * @size.u" } width = "74 * @size.u" height = "15 * @size.u" fit = shrink least = 9 lines = 1 }
+		scrollbar = { over = yes name = "angle_slider" style = nothing_drawn thick = 5 inset = 3 at = { "184 * @size.u" "160 * @size.u" } width = "180 * @size.u" height = "16 * @size.u" hit = { grow = 2 } less = { style = ar_less width = "16 * @size.u" } more = { style = ar_more width = "16 * @size.u" } thumb = { style = ar_knob width = "24 * @size.u" } }
+		text = { over = yes name = "width_label" draw = face as = @text.o_arial12_black size = "11 * @size.u" valign = centre codes = theme at = { "200 * @size.u" "183 * @size.u" } width = "70 * @size.u" height = "15 * @size.u" fit = shrink least = 9 lines = 1 }
 		text = { over = yes name = "width_value" draw = face as = @text.o_arial12_headline align = centre valign = centre codes = theme at = { "272 * @size.u" "184 * @size.u" } width = "86 * @size.u" height = "15 * @size.u" fit = shrink least = 10 lines = 1 }
-		scrollbar = { over = yes name = "width_slider" style = nothing_drawn thick = 5 inset = 3 at = { "184 * @size.u" "198 * @size.u" } width = "180 * @size.u" height = "18 * @size.u" hit = { grow = 2 } less = { style = slider_less width = "18 * @size.u" } more = { style = slider_more width = "18 * @size.u" } thumb = { style = slider_thumb width = "22 * @size.u" } }
+		scrollbar = { over = yes name = "width_slider" style = nothing_drawn thick = 5 inset = 3 at = { "184 * @size.u" "200 * @size.u" } width = "180 * @size.u" height = "16 * @size.u" hit = { grow = 2 } less = { style = ar_less width = "16 * @size.u" } more = { style = ar_more width = "16 * @size.u" } thumb = { style = ar_knob width = "24 * @size.u" } }
 		text = { over = yes name = "second_target" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "188 * @size.u" "238 * @size.u" } width = "176 * @size.u" fit = wrap lines = 4 }
 		text = { over = yes name = "stance_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "23 * @size.u" "342 * @size.u" } width = "148 * @size.u" height = "18 * @size.u" fit = shrink least = 10 lines = 1 }
 		text = { over = yes name = "stance_value" draw = face as = @text.o_arial12_headline align = centre valign = centre codes = theme at = { "51 * @size.u" "364 * @size.u" } width = "92 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 sample = "Aggressive" }
@@ -96,8 +101,8 @@ window = {
 		text = { over = yes name = "night_title" draw = face as = @text.o_arial12_bold_black valign = centre codes = theme at = { "184 * @size.u" "402 * @size.u" } width = "76 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
 		checkbox = { over = yes name = "both_checkbox" draw = own at = { "265 * @size.u" "402 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
 		text = { over = yes name = "both_title" draw = face as = @text.o_arial12_bold_black valign = centre codes = theme at = { "294 * @size.u" "402 * @size.u" } width = "80 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
-		text = { over = yes name = "from_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "62 * @size.u" "436 * @size.u" } width = "78 * @size.u" height = "18 * @size.u" fit = shrink least = 8 lines = 1 }
-		text = { over = yes name = "to_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "243 * @size.u" "436 * @size.u" } width = "74 * @size.u" height = "18 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "from_label" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre valign = centre codes = theme at = { "62 * @size.u" "438 * @size.u" } width = "78 * @size.u" height = "18 * @size.u" fit = shrink least = 8 lines = 1 }
+		text = { over = yes name = "to_label" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre valign = centre codes = theme at = { "243 * @size.u" "438 * @size.u" } width = "74 * @size.u" height = "18 * @size.u" fit = shrink least = 9 lines = 1 }
 		place = { over = yes name = "mission_timewidget_start" as = stack at = { "11 * @size.u" "453 * @size.u" } width = "180 * @size.u" height = "80 * @size.u" item = { width = fill height = fill } }
 		place = { over = yes name = "mission_timewidget_stop" as = stack at = { "193 * @size.u" "453 * @size.u" } width = "180 * @size.u" height = "80 * @size.u" item = { width = fill height = fill } }
 		checkbox = { over = yes name = "continous_checkbox" draw = own at = { "235 * @size.u" "537 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }

@@ -4,6 +4,24 @@
 
 requires = { theme_window }
 
+# The box something is looked for in: the original's cream field, black words in it, and a brass edge while it is typed into.
+style = { name = "old_find" layers = { body = { kind = fill colour = "#E9DCA9" } lip = { kind = shadow inner = yes offset = { 0 1 } blur = 2 colour = "#00000060" } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
+style = { name = "old_find_on" layers = { ring = { kind = line side = all width = 2 colour = "#B98A2800" } } focus = { ring = { colour = "#B98A28" } } }
+template = {
+	name = "old_find"
+	params = { hint }
+	defaults = { past = 4 }
+	stack = { style = old_find  width = fill  height = fill
+		rule = { style = old_find_on states_of = "search_text" width = fill height = fill hit = none }
+		row = { width = fill  height = fill  pad = { 0 $past$ 0 "4 * @size.u" }  align = centre
+			edit = { name = "search_text" style = typed typed_in = "Arial14_black" when = { density = compact typed_in = "Arial12_black" } draw = both width = fill height = 26 } }
+		row = { width = fill  height = fill  pad = { 0 $past$ 0 "8 * @size.u" }  align = centre  hit = none
+			label = { text = "$hint$" as = @text.o_arial12_black size = "11 * @size.u" width = fill fit = shrink least = "9 * @size.u" lines = 1
+				when = { not = { of = "search_text" state = empty } shown = no }
+				when = { of = "search_text" state = focus shown = no } } }
+	}
+}
+
 # ---- the battle plans --------------------------------------------------------------------------------------------------------------------------------------
 
 # The sheet with its tabs, the tools down its left side and the choices of the tool in hand to the left of them.
@@ -169,20 +187,23 @@ window = {
 	width = "252 * @size.u"  height = "24 * @size.u"
 	omit = { search_text_bg search_hint }
 	row = { width = fill  height = fill  gap = "4 * @size.u"  align = centre
-		stack = { width = fill  height = fill  use = { template = find_box hint = "OPENHOI_MODIFIER_SEARCH_HINT" } }
+		stack = { width = fill  height = fill  use = { template = old_find hint = "OPENHOI_MODIFIER_SEARCH_HINT" } }
 		button = { name = "only_active" style = ar_only text = "+" tooltip = "OPENHOI_SE_ONLY_ACTIVE_TIP" off_tooltip = "OPENHOI_SE_ONLY_OFF" width = "24 * @size.u" height = fill }
 		button = { name = "only_inactive" style = ar_only text = "-" tooltip = "OPENHOI_SE_ONLY_INACTIVE_TIP" off_tooltip = "OPENHOI_SE_ONLY_OFF" width = "24 * @size.u" height = fill }
 	}
 }
 style = { name = "ar_only" parent = "ar_small_brass" text = { as = @text.o_arial14_black } chosen = { light = { colour = "#FFF3C880" } } }
 
+# An effect's strip: blue while it is in force, the same picture in grey while it is not.
+material = { name = "ar_grey" shader = "interface/openhoi/ui/shaders/rst_grey.shade" fallback = @colour.khaki }
+style = { name = "ar_effect" layers = { pic = { kind = picture file = "gfx/interface/SemperFi/modifier_entry_bg.dds" fit = stretch } off = { kind = picture file = "gfx/interface/SemperFi/modifier_entry_bg.dds" fit = stretch material = ar_grey alpha = 0 } } disabled = { off = { alpha = 1 } } }
 # An effect: as high as the original's, higher where it changes more than its room says.
 window = {
 	name = "modifier_entry"  theme = restored
 	sample_width = 858
 	enter = { use = ar_row_comes each_row = 0.03 }
 	stack = { width = fill  least_height = "101 * @size.u"
-		icon = { name = "modifier_entry_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/SemperFi/modifier_entry_bg.dds" } } hit = none width = "716 * @size.u" height = fill }
+		icon = { name = "modifier_entry_bg" draw = face style = ar_effect hit = none width = "716 * @size.u" height = fill }
 		free = { width = "716 * @size.u"  height = "101 * @size.u"  hit = none
 			icon = { over = yes name = "modifier_strip" draw = own fit = stretch at = { "7 * @size.u" "8 * @size.u" } width = "56 * @size.u" height = "56 * @size.u" }
 			column = { over = yes at = { "68 * @size.u" "6 * @size.u" } width = "132 * @size.u" height = "90 * @size.u"  gap = "4 * @size.u"
