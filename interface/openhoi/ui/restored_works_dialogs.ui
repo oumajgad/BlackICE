@@ -221,3 +221,39 @@ window = {
 		button = { over = yes name = "cancel" style = old_key layers = { pic = { file = "gfx/interface/remove_button.dds" } } text = "" tooltip = "OPENHOI_DLG_END_LEND" right = "9 * @size.u" top = "17 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
 	}
 }
+
+# ---- what a theatre asks for: ours; on the old report's sheet, as the automatons' windows (their looks: restored_works_automatons.ui) -------------------------------------------
+
+window = {
+	name = "openhoi_theatre_needs"  theme = restored
+	place = { left = "(screen.right - 440 * @size.u) / 2" centre = yes width = "440 * @size.u" }
+	veil = { covers = host dark = @number.veil press = "close" }
+	enter = old_comes  leave = old_goes
+	stack = { width = fill
+		rule = { style = wk_sheet_under width = fill height = fill margin = 14 hit = none }
+		column = { style = wk_sheet  width = fill  pad = { "22 * @size.u" "26 * @size.u" "26 * @size.u" "26 * @size.u" }  gap = "8 * @size.u"
+			label = { text = "[loc:OPENHOI_PROD_NEEDS|sentence]" as = @text.o_arial12_bold_black width = fill align = centre lines = 1 }
+			stack = { width = fill  height = "40 * @size.u"
+				rule = { style = wk_wood width = fill height = fill hit = none }
+				text = { name = "title" draw = face as = @text.o_arial_17 width = fill height = fill margin = { 0 "14 * @size.u" } align = centre valign = centre codes = strip fit = shrink least = 12 lines = 1 hit = none } }
+			label = { text = "OPENHOI_PROD_NO_NEEDS" as = @text.o_arial14_black width = fill align = centre margin = { "6 * @size.u" 0 } lines = 1 when = { not = { of = "needs" state = empty } shown = no } }
+			scroll = { width = fill  most_height = "min(520, screen.bottom - 460)"  rail = { style = old_rail thumb = old_thumb }
+				list = { name = "needs" draw = own width = fill scroll = none gap = "2 * @size.u" border = 0 } }
+			row = { width = fill  justify = centre  gap = "24 * @size.u"  pad = { "4 * @size.u" 0 0 0 }
+				button = { name = "close" style = wk_screwed text = "OPENHOI_PROD_CLOSE" width = "128 * @size.u" height = "32 * @size.u" }
+				button = { name = "build" style = wk_screwed text = "OPENHOI_PROD_BUILD" tooltip = "OPENHOI_PROD_BUILD_TIP" off_tooltip = "OPENHOI_PROD_NO_NEEDS" width = "128 * @size.u" height = "32 * @size.u" }
+			}
+		}
+	}
+}
+window = {
+	name = "openhoi_theatre_need"  theme = restored
+	sample_width = 440
+	height = "30 * @size.u"
+	row = { style = wk_auto_row  width = fill  height = fill  pad = { 0 "12 * @size.u" 0 "8 * @size.u" }  gap = "10 * @size.u"  align = centre
+		stack = { width = "34 * @size.u"  height = "22 * @size.u"  align = centre  valign = centre
+			icon = { name = "counter_type" draw = own fit = none width = "34 * @size.u" height = "20 * @size.u" margin = { 8.5 0 0 0 } } }
+		text = { name = "name" draw = face as = @text.o_arial14 width = fill codes = strip fit = shrink least = 11 lines = 1 }
+		text = { name = "count" sample = "12" draw = face as = @text.o_arial14 width = "50 * @size.u" align = right lines = 1 }
+	}
+}
