@@ -120,19 +120,3 @@ template = {
 		use = { template = st_banner_cloth of = "$of$" }
 	}
 }
-# A box to type a nation's name in, in the original's letters.
-template = {
-	name = "st_find"
-	params = { hint }
-	stack = { style = slot  width = fill  height = fill
-		use = { template = typing of = "search_text" }
-		row = { width = fill  height = fill  pad = { 0 "6 * @size.u" 0 "26 * @size.u" }  align = centre
-			edit = { name = "search_text" style = typed typed_in = "arial_17" draw = both width = fill height = "24 * @size.u" } }
-		row = { width = fill  height = fill  pad = { 0 "8 * @size.u" 0 "7 * @size.u" }  gap = "8 * @size.u"  align = centre  hit = none
-			picture = { file = "gfx/openhoi/signs/search.png" fit = contain tint = @colour.caption width = "16 * @size.u" height = "18 * @size.u" when = { of = "search_text" state = focus tint = @colour.lit } }
-			label = { text = "$hint$" as = @text.o_arial12 colour = @colour.caption width = fill fit = shrink least = 10 lines = 1
-				when = { not = { of = "search_text" state = empty } shown = no }
-				when = { of = "search_text" state = focus shown = no } }
-		}
-	}
-}
