@@ -13,6 +13,8 @@ style = { name = "st_key_narrow" parent = "st_key" pad = { 0 "4 * @size.u" } }
 style = { name = "st_choice" parent = "st_key" layers = { light = { blend = add alpha = 0 } } chosen = { light = { alpha = 0.34 } } }
 style = { name = "st_choice_light" parent = "st_choice" text = { as = @text.o_arial12_bold } }
 style = { name = "st_choice_tight" parent = "st_choice" pad = { 0 "1 * @size.u" } text = { as = @text.o_arial12_black spacing = -0.2 } }
+# A list's head over a narrow column: its picture has a clear edge at both sides, and the word keeps out of that.
+style = { name = "st_key_head" parent = "st_key" pad = { 0 "9 * @size.u" } }
 style = { name = "st_choice_plain" parent = "st_choice" pad = { 0 "2 * @size.u" } text = { as = @text.o_arial12_black } }
 
 # A key by its picture's file.
@@ -59,9 +61,11 @@ template = {
 
 # Let into the metal, in the colour of what is in them; the left a little darker than the right, as every old plate.
 style = { name = "st_well" parent = "rst_tray" }
+# Under the nations' list: the department's pale green, the men behind it hardly seen.
+style = { name = "st_well_list" parent = "rst_tray" layers = { body = { gradient = { from = "#6C7C63F0" to = "#66765CF0" angle = 90 } } } }
 style = { name = "st_well_green" parent = "rst_tray" layers = { body = { gradient = { from = "#36492FC8" to = "#4A5839C8" angle = 90 } } } }
 style = { name = "st_well_teal" parent = "rst_tray" layers = { body = { gradient = { from = "#3A4C42D8" to = "#40554AD8" angle = 90 } } } }
-style = { name = "st_well_moss" parent = "rst_tray" layers = { body = { gradient = { from = "#3A4034D8" to = "#444A38D8" angle = 90 } } } }
+style = { name = "st_well_moss" parent = "rst_tray" layers = { body = { gradient = { from = "#48563FE8" to = "#526049E8" angle = 90 } } } }
 style = { name = "st_well_dark" parent = "rst_tray" layers = { body = { gradient = { from = "#24221AB4" to = "#36332799" angle = 90 } } } }
 # The strip over a well: dark green.
 style = { name = "st_strip" layers = { body = { kind = fill gradient = { from = "#33482C" to = "#435839" angle = 0 } } top = { kind = line side = top width = 1 colour = "#F3ECC83A" } foot = { kind = line side = bottom width = 1 colour = "#0E0D09" } } }
@@ -70,6 +74,8 @@ style = { name = "st_plate" layers = { ring = { kind = shadow spread = 1 colour 
 # A line of figures: teal, one lighter and one darker in turn, brighter to the right.
 style = { name = "st_line" layers = { body = { kind = fill gradient = { from = "#3F5F57" to = "#527A70" angle = 90 } } foot = { kind = line side = bottom width = 1 colour = "#1C2C28A0" } } }
 style = { name = "st_line_2" parent = "st_line" layers = { body = { gradient = { from = "#36534A" to = "#476A60" angle = 90 } } } }
+# The line of gold round a chosen row and the flag at its head, by the row's own key.
+style = { name = "st_row_ring" shape = { round = { upper_left = "15 * @size.u" lower_left = "15 * @size.u" } } layers = { gold = { kind = line side = all width = 1 colour = "#F0C95A" } } }
 # A row that is only read: a fine line under it.
 style = { name = "st_read" layers = { foot = { kind = line side = bottom width = 1 colour = "#14130DB0" } lip = { kind = line side = bottom width = 1 inset = -1 colour = "#F3ECC824" } } }
 

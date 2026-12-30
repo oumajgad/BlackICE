@@ -13,12 +13,11 @@ style = { name = "st_dip_map" layers = { pic = { kind = picture file = "gfx/inte
 style = {
 	name = "st_nation"
 	layers = {
-		pic = { kind = picture file = "gfx/interface/diplomacy/big_listbutton_2.dds" fit = stretch material = old_key }
-		light = { kind = picture file = "gfx/interface/diplomacy/big_listbutton_2.dds" fit = stretch blend = add alpha = 0 }
-		gold = { kind = line side = all width = 1 inset = 1 colour = "#F0C95A00" }
+		pic = { kind = picture file = "gfx/interface/diplomacy/big_listbutton_2.dds" crop = { 1 1 2 1 } fit = stretch material = old_key }
+		light = { kind = picture file = "gfx/interface/diplomacy/big_listbutton_2.dds" crop = { 1 1 2 1 } fit = stretch blend = add alpha = 0 }
 	}
 	hover = { transition = { time = 0.16 ease = out_cubic } }
-	chosen = { light = { alpha = 0.20 } gold = { colour = "#F0C95AE0" } }
+	chosen = { light = { alpha = 0.20 } }
 	transition = { time = 0 }
 }
 # A flag on its round pin, lit as it is pointed at.
@@ -74,7 +73,7 @@ window = {
 	stack = { width = fill  height = fill
 	use = { template = rst_men }
 	free = { width = fill  height = fill  hit = none
-		rule = { style = st_well at = { "4 * @size.u" "59 * @size.u" } width = "341 * @size.u" height = "656 * @size.u" }
+		rule = { style = st_well_list at = { "4 * @size.u" "59 * @size.u" } width = "341 * @size.u" height = "656 * @size.u" }
 		rule = { style = st_well_dark at = { "353 * @size.u" "59 * @size.u" } width = "482 * @size.u" height = "656 * @size.u" }
 		rule = { style = st_dip_scene at = { "353 * @size.u" "243 * @size.u" } width = "481 * @size.u" height = "471 * @size.u" hit = none }
 		rule = { style = st_plate at = { "693 * @size.u" "263 * @size.u" } width = "92 * @size.u" height = "17 * @size.u" }
@@ -105,7 +104,7 @@ window = {
 			use = { template = st_continent fills = "south_america" presses = "cont_button_4" }
 			use = { template = st_continent fills = "oceania" presses = "cont_button_5" }
 		}
-		column = { at = { "364 * @size.u" "371 * @size.u" } width = "62 * @size.u"  gap = 0
+		column = { at = { "364 * @size.u" "371 * @size.u" } width = "69 * @size.u"  gap = 0
 			use = { template = st_filter fills = self words = "DIP_SELF" presses = "self_button" tip = "OPENHOI_DIP_SELF_TIP" }
 			use = { template = st_filter fills = majors words = "DIP_MAJORS" presses = "majors_button" tip = "OPENHOI_DIP_MAJORS_TIP" }
 			use = { template = st_filter fills = neighbours words = "DIP_NEIGHBOURS" presses = "neighbours_button" tip = "OPENHOI_DIP_NEIGHBOURS_TIP" }
@@ -174,7 +173,7 @@ window = {
 	name = "diplomatic_country_entry"  theme = restored
 	height = "27 * @size.u"  sample_width = 320
 	free = { width = fill  height = fill
-		checkbox = { over = yes name = "country_button" style = st_nation at = { "5 * @size.u" "-2 * @size.u" } width = "313 * @size.u" height = "31 * @size.u" }
+		checkbox = { over = yes name = "country_button" style = st_nation at = { "6 * @size.u" "-1 * @size.u" } width = "311 * @size.u" height = "29 * @size.u" }
 		text = { over = yes name = "name" hit = parent draw = face as = @text.o_arial12_black codes = strip at = { "33 * @size.u" "6 * @size.u" } width = "119 * @size.u" fit = shrink least = 10 lines = 1 }
 		text = { over = yes name = "threat" hit = parent draw = face as = @text.o_arial12_bold align = right codes = strip at = { "152 * @size.u" "6 * @size.u" } width = "33 * @size.u" fit = shrink least = 10 lines = 1 }
 		icon = { over = yes name = "icon_energy" hit = parent draw = own fit = stretch at = { "189 * @size.u" "5 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
@@ -185,6 +184,7 @@ window = {
 		icon = { over = yes name = "icon_fuel" hit = parent draw = own fit = stretch at = { "280 * @size.u" "5 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
 		icon = { over = yes name = "icon_money" hit = parent draw = own fit = stretch at = { "295 * @size.u" "5 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" }
 		button = { over = yes name = "country_icon" style = st_pin draw = both fit = stretch at = { 0 "-2 * @size.u" } width = "31 * @size.u" height = "31 * @size.u" }
+		rule = { over = yes style = st_row_ring hit = none at = { 0 "-2 * @size.u" } width = "317 * @size.u" height = "30 * @size.u" when = { not = { of = "country_button" state = chosen } shown = no } }
 	}
 }
 
@@ -200,8 +200,9 @@ window = {
 window = {
 	name = "diplomatic_decision_entry"  theme = restored
 	height = "20 * @size.u"  sample_width = 400
-	free = { style = st_read  width = fill  height = fill
-		text = { over = yes name = "name" draw = face as = @text.o_arial12_bold codes = strip at = { "5 * @size.u" "2 * @size.u" } width = "302 * @size.u" fit = shrink least = 10 lines = 1 }
+	free = { width = fill  height = fill
+		rule = { over = yes style = st_read at = { 0 0 } width = "398 * @size.u" height = "20 * @size.u" hit = none }     # its line by its own height: what stands in the row is higher than it
+		text = { over = yes name = "name" draw = face as = @text.o_arial12_bold codes = strip at = { "5 * @size.u" "3 * @size.u" } width = "302 * @size.u" fit = shrink least = 10 lines = 1 }
 		window = { over = yes name = "openhoi_decision_alert" at = { "311 * @size.u" "-1 * @size.u" } width = "22 * @size.u" height = "22 * @size.u" }
 		icon = { over = yes name = "info_icon" style = old_picture layers = { pic = { file = "gfx/interface/info_diplo_decision.dds" } } at = { "336 * @size.u" "-2 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
 		use = { over = yes template = st_worded of = "select_button" words = "" pic = "gfx/interface/button_diplo_decision.dds" at = { "366 * @size.u" "-2 * @size.u" } width = "32 * @size.u" height = "24 * @size.u" }

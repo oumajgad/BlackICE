@@ -63,7 +63,7 @@ style = { name = "st_attach" ground = parchment layers = {
 	head = { kind = line side = top width = 3 inset = 1 colour = "#6E7263" }
 	lip = { kind = line side = all width = 1 inset = 1 colour = "#FFFFFF38" }
 } }
-style = { name = "st_attach_key" parent = "st_pick" layers = { pic = { file = "gfx/interface/unit_window/attach_banner.dds" } light = { file = "gfx/interface/unit_window/attach_banner.dds" } } }
+style = { name = "st_attach_key" parent = "st_pick" layers = { pic = { file = "gfx/interface/unit_window/attach_banner.dds" crop = { 3 4 3 4 } } light = { file = "gfx/interface/unit_window/attach_banner.dds" crop = { 3 4 3 4 } } } }
 template = { name = "st_order_key" params = { of words } button = { name = "$of$" style = st_continent_key text = "$words$" width = fill height = "22 * @size.u" } }
 
 window = {
@@ -101,12 +101,12 @@ window = {
 	height = "37 * @size.u"  sample_width = 238
 	omit = { location }
 	free = { width = fill  height = fill  tooltip = "[loc:OPENHOI_AIM_RANK_[element:counter_size.frame]]"
-		button = { over = yes name = "assign" style = st_attach_key text = "" at = { 0 0 } width = "238 * @size.u" height = "37 * @size.u" }
+		button = { over = yes name = "assign" style = st_attach_key text = "" at = { "4 * @size.u" "3 * @size.u" } width = "230 * @size.u" height = "31 * @size.u" }
 		stack = { over = yes at = { "7 * @size.u" "6 * @size.u" } width = "36 * @size.u" height = "25 * @size.u" hit = none
 			use = { template = marked_counter }
 			icon = { name = "unit_pride_star" draw = own fit = contain width = "14 * @size.u" height = "14 * @size.u" over = yes hit = none }
 		}
-		text = { over = yes name = "name" hit = parent draw = face as = @text.o_arial12_bold_black codes = strip at = { "50 * @size.u" "4 * @size.u" } width = "180 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "name" hit = parent draw = face as = @text.o_arial12_bold size = "11.5 * @size.u" codes = theme at = { "50 * @size.u" "4 * @size.u" } width = "180 * @size.u" fit = ellipsis lines = 1 }
 		label = { over = yes text = "[fact.province]" hit = none as = @text.o_arial12_black at = { "50 * @size.u" "19 * @size.u" } width = "116 * @size.u" fit = shrink least = 9 lines = 1 }
 		label = { over = yes text = "[fact.distance] km" sample = "12345 km" hit = none as = @text.o_arial12_black align = right at = { "168 * @size.u" "19 * @size.u" } width = "62 * @size.u" fit = shrink least = 9 lines = 1 }
 	}
