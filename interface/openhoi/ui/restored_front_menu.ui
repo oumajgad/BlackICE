@@ -35,7 +35,7 @@ window = {
 	name = "mainmenu_panel"  theme = restored
 	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
 	facts = { entered = no dimmed = no leaving = no away = no continuable = no credits = no scene_high = 1 }
-	omit = { bi_menu_bar nudge_button tutorial_button gg_micro_button homepage_button forum_button facebook_button twitter_button }
+	omit = { bi_menu_bar nudge_button tutorial_button gg_micro_button homepage_button forum_button facebook_button twitter_button toggle_quick_normal }
 	free = { width = fill  height = fill
 		rule = { style = fr_scene left = 0 right = 0 top = 0 bottom = 0 hit = none when = { fact = { entered = yes } }
 			animate = { on = shown kind = fade from = 0 to = 1 time = 0.9 ease = out_quad } animate = { on = leaving use = menu_away } animate = { use = menu_fades } }
@@ -47,11 +47,6 @@ window = {
 			use = { template = fr_menu_key key = "credits_button" x = 218 y = 477 wait = 0.56 }
 			button = { name = "exit_button" style = fr_plate layers = { pic = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } light = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } }
 				left = "screen.width / 2 - 112 * @size.u"  top = "min(screen.height / 2 + 330 * @size.u, screen.height - 52 * @size.u)"  width = "222 * @size.u"  height = "40 * @size.u"
-				animate = { on = shown delay = 0.62 together = { fade = { from = 0 to = 1 time = 0.3 ease = out_quad } rise = { from = 24 time = 0.4 ease = out_cubic } } }
-				animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.3 ease = in_quad } rise = { from = 0 to = 24 time = 0.34 ease = in_quad } } } }
-			# to the Quick Start, where BlackICE had it: a small plate under the last
-			button = { name = "toggle_quick_normal" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_toggle_button.dds" crop = { 5 6 6 5 } } light = { file = "gfx/interface/frontend_toggle_button.dds" crop = { 5 6 6 5 } } }
-				left = "screen.width / 2 + 302 * @size.u"  top = "min(screen.height / 2 + 325 * @size.u, screen.height - 49 * @size.u)"  width = "153 * @size.u"  height = "25 * @size.u"
 				animate = { on = shown delay = 0.62 together = { fade = { from = 0 to = 1 time = 0.3 ease = out_quad } rise = { from = 24 time = 0.4 ease = out_cubic } } }
 				animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.3 ease = in_quad } rise = { from = 0 to = 24 time = 0.34 ease = in_quad } } } }
 			window = { name = "openhoi_menu_continue" left = "screen.width / 2 - 457 * @size.u"  top = "min(screen.height / 2 + 277 * @size.u, screen.height - 105 * @size.u)"  width = "606 * @size.u"  height = "40 * @size.u" }
@@ -87,31 +82,6 @@ window = {
 			}
 			}
 		}
-	}
-}
-# The Quick Start: four starts at once, each on its own picture, and the plate back to the menu.
-template = {
-	name = "fr_quick"
-	params = { key x y }
-	button = { over = yes name = "quickstart_$key$" style = old_key text = "" layers = { pic = { file = "gfx/interface/frontend_quickstart_$key$.dds" } light = { file = "gfx/interface/frontend_quickstart_$key$.dds" } }
-		left = "screen.width / 2 + ($x$ - 276) * @size.u"  top = "screen.height / 2 + ($y$ - 202) * @size.u"  width = "448 * @size.u"  height = "160 * @size.u" }
-	text = { over = yes hit = none name = "$key$_title" draw = face as = @text.o_impact codes = theme left = "screen.width / 2 + ($x$ - 162) * @size.u"  top = "screen.height / 2 + ($y$ - 188) * @size.u"  width = "318 * @size.u"  height = "44 * @size.u"  valign = centre fit = shrink least = 16 lines = 1 }
-	text = { over = yes hit = none name = "$key$_info" draw = face as = @text.o_trebuchet2 codes = theme left = "screen.width / 2 + ($x$ - 162) * @size.u"  top = "screen.height / 2 + ($y$ - 138) * @size.u"  width = "318 * @size.u"  height = "86 * @size.u"  valign = top fit = shrink least = 11 }
-}
-window = {
-	name = "easymode_panel"  theme = restored
-	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
-	enter = { fade = { from = 0 to = 1 time = 0.3 ease = out_quad } }
-	omit = { tutorial_button }
-	free = { width = fill  height = fill
-		use = { template = fr_quick key = "ger" x = -183 y = 100 }
-		use = { template = fr_quick key = "sov" x = 294 y = 100 }
-		use = { template = fr_quick key = "usa" x = -183 y = 260 }
-		use = { template = fr_quick key = "jap" x = 294 y = 260 }
-		button = { over = yes name = "exit_button" style = fr_plate layers = { pic = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } light = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } }
-			left = "screen.width / 2 - 112 * @size.u"  top = "min(screen.height / 2 + 322 * @size.u, screen.height - 52 * @size.u)"  width = "222 * @size.u"  height = "40 * @size.u" }
-		button = { over = yes name = "toggle_quick_normal" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_toggle_button.dds" crop = { 5 6 6 5 } } light = { file = "gfx/interface/frontend_toggle_button.dds" crop = { 5 6 6 5 } } }
-			left = "screen.width / 2 + 302 * @size.u"  top = "min(screen.height / 2 + 329 * @size.u, screen.height - 45 * @size.u)"  width = "153 * @size.u"  height = "25 * @size.u" }
 	}
 }
 # The credits, rolling over the picture as they did; it is bright, so it goes dark under them. Back where the original had it.

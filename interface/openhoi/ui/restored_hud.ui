@@ -42,6 +42,7 @@ style = { name = "rst_tab_sign_open" }
 style = { name = "rst_plate_dark" layers = { under = { kind = shadow offset = { 0 3 } blur = 14 colour = "#000000A0" } body = { kind = fill material = brushed colour = "#4B4936" lip = 1 } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
 style = { name = "rst_log" shape = { round = { upper_left = 16 } } layers = { under = { kind = shadow offset = { 0 2 } blur = 12 colour = "#00000090" } body = { kind = fill material = rst_glass colour = "#1F2427E8" } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
 style = { name = "rst_frame_grey" layers = { body = { kind = fill colour = "#3D3A38" } top = { kind = line side = top width = 1 colour = "#8A8782" } } }
+style = { name = "rst_more" ground = brass layers = { under = { kind = shadow offset = { 0 2 } blur = 3 colour = "#00000090" } ring = { kind = shadow spread = 1 colour = "#0B0B09" } body = { kind = fill material = rst_brass colour = @colour.khaki } } }
 style = { name = "rst_glass" shape = { round = { upper_left = 12 lower_left = 12 } } layers = { under = { kind = shadow offset = { 0 3 } blur = 12 colour = "#00000080" } body = { kind = fill material = rst_glass colour = "#232932D0" } } }
 # A kind of message, shown or hidden: a small round lamp.
 style = { name = "rst_lamp" parent = "log_filter" shape = { round = 12 } layers = { ring = { kind = shadow spread = 1 colour = "#0B0B09" } body = { colour = "#5F7F4E" material = rst_brass } sign = { tint = "#17130A" tint2 = "#17130A" } strike = { alpha = 0 } }
@@ -130,7 +131,7 @@ patch = {
 					use = { template = rst_stock sign = icon_raremat_small figure = raremat_number }
 					use = { template = rst_stock sign = icon_oil_small figure = oil_number }
 				}
-				row = { style = rst_well  width = fill  grow = 15  height = fill  layers = { body = { colour = "#38291DC0" } }
+				row = { style = rst_well  width = fill  grow = 14  height = fill  layers = { body = { colour = "#38291DC0" } }
 					use = { template = rst_stock sign = icon_ic_small figure = ic_number }
 				}
 				row = { style = rst_well  width = fill  grow = 26  height = fill  layers = { body = { colour = "#2D3120C0" } }
@@ -141,12 +142,12 @@ patch = {
 				row = { style = rst_well  width = fill  grow = 10  height = fill
 					use = { template = rst_sign sign = icon_manpower figure = manpower_number }
 				}
-				row = { style = rst_well  width = fill  grow = 21  height = fill
+				row = { style = rst_well  width = fill  grow = 25  height = fill
 					use = { template = rst_sign sign = icon_diplomacy figure = diplomacy_number }
 					use = { template = rst_sign sign = icon_espionage figure = espionage_number }
 					use = { template = rst_sign sign = icon_leadership figure = leadership_number }
 				}
-				row = { style = rst_well  width = fill  grow = 16  height = fill
+				row = { style = rst_well  width = fill  grow = 15  height = fill
 					use = { template = rst_sign sign = icon_dissent figure = dissent_number }
 					use = { template = rst_sign sign = icon_national_unity figure = national_unity_number }
 				}
@@ -174,9 +175,9 @@ patch = {
 				left = "(1 - clamp(@size.rst_side_top, 0, 1)) * (@size.rst_bar_w + 14) + clamp(@size.rst_side_top, 0, 1) * (screen.width - 426)"  top = "82 * clamp(@size.rst_side_top, 0, 1)"  height = 40
 				width = "(1 - clamp(@size.rst_side_top, 0, 1)) * max(40, screen.width - @size.rst_bar_w - 14 - (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1))) + clamp(@size.rst_side_top, 0, 1) * 170" }
 			# The readouts, the tutorial's key and the Wiki's; on a narrow screen the two keys one over the other.
-			label = { style = rst_plate_dark right = 0 top = @size.rst_side_top width = 52 height = 58 }
-			window = { over = yes name = "openhoi_bice_hud" right = "52 - 56 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" top = @size.rst_side_top width = 230 height = 58 }
-			spacer = { over = yes name = "wiki" right = 8 top = "@size.rst_side_top + 10 + 20 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" width = "38 - 8 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" height = "38 - 13 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" }
+			label = { style = rst_plate_dark right = 0 top = @size.rst_side_top width = 52 height = "58 - 4 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" }
+			window = { over = yes name = "openhoi_bice_hud" right = "52 - 56 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" top = @size.rst_side_top width = 230 height = "58 - 4 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" }
+			spacer = { over = yes name = "wiki" right = 8 top = "@size.rst_side_top + 10 + 18 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" width = "38 - 8 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" height = "38 - 13 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" }
 		}
 	}
 	replace = { block = tabs
@@ -205,7 +206,7 @@ patch = {
 		row = { over = yes
 			left = "(1 - clamp(@size.rst_side_top, 0, 1)) * ((1 - clamp(@size.rst_bar_w + 434 + (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - screen.width, 0, 1)) * (@size.rst_bar_w + 14) + clamp(@size.rst_bar_w + 434 + (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - screen.width, 0, 1) * (screen.width - 300)) + clamp(@size.rst_side_top, 0, 1) * (screen.width - 580)"
 			right = "(1 - clamp(@size.rst_side_top, 0, 1)) * (34 + (1 - clamp(@size.rst_bar_w + 434 + (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - screen.width, 0, 1)) * ((@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - 34)) + clamp(@size.rst_side_top, 0, 1) * 432"
-			top = "(1 - clamp(@size.rst_side_top, 0, 1)) * (44 + clamp(@size.rst_bar_w + 434 + (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - screen.width, 0, 1) * 14) + clamp(@size.rst_side_top, 0, 1) * 82"  height = 58
+			top = "(1 - clamp(@size.rst_side_top, 0, 1)) * (40 + clamp(@size.rst_bar_w + 434 + (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - screen.width, 0, 1) * 14) + clamp(@size.rst_side_top, 0, 1) * 82"  height = 58
 			spacer = { name = "offers" width = fill height = 40 }
 		}
 	}
@@ -236,8 +237,13 @@ window = {
 window = {
 	name = "diplomessageicons_window"  theme = restored
 	tilt = with_hud
-	place = { left = "node:topbar/offers.left" top = "node:topbar/offers.top" width = "max(40, node:topbar/offers.width - 40)" height = 60 }
-	free = { width = fill height = fill }
+	place = { left = "node:topbar/offers.left" top = "node:topbar/offers.top" width = "max(40, node:topbar/offers.width - 76)" height = 60 }
+	facts = { shown = 0 waiting = 0 }
+	free = { width = fill height = fill
+		# more than the row holds: how many wait behind it, on a small brass plate at its end
+		stack = { style = rst_more left = "fact.shown * 40 + 2" top = 6 width = 30 height = 24 when = { fact = { waiting = 0 } shown = no }
+			label = { text = "+[fact.waiting]" sample = "+3" as = @text.o_arial12_bold_black align = centre valign = centre width = fill height = fill fit = shrink least = 10 lines = 1 tooltip = "OPENHOI_HUD_OFFERS_WAIT_TIP" } }
+	}
 }
 
 # BlackICE's readouts, in wells of the bar's: the debt of IC days while there is one, the focus over the nation's temper for war, the tutorial's key. The plate is as wide as
@@ -281,7 +287,7 @@ window = {
 					sign = { picture = { file = "gfx/openhoi/signs/hud/swords.png" tint = @colour.dim when = { data = "war.rising" tint = @colour.bad } } } }
 			}
 			free = { width = 38  height = fill
-				key = { name = "tutorial" style = key_tutorial layers = { sign = { file = "gfx/openhoi/signs/hud/cap.png" } } left = 0 top = "10 - 7 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" width = "38 - 8 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" height = "38 - 13 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" press = { toggle_page = "bice/tutorial" } tooltip = "OPENHOI_BICE_TUTORIAL_TIP" }
+				key = { name = "tutorial" style = key_tutorial layers = { sign = { file = "gfx/openhoi/signs/hud/cap.png" } } left = 0 top = "10 - 8 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" width = "38 - 8 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" height = "38 - 13 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" press = { toggle_page = "bice/tutorial" } tooltip = "OPENHOI_BICE_TUTORIAL_TIP" }
 			}
 		}
 	}
@@ -308,8 +314,8 @@ patch = {
 		# About the little map, which the engine lays 58 from the right and 14 from the foot, 320 by 128, at one size: the old grey frame with its opening just there, the old
 		# modes in a line on it, the old grey post with its keys at the screen's edge.
 		free = { width = fill  height = fill
-			rule = { style = rst_frame_grey hit = none right = "44 * @size.u - 4" bottom = 0 width = "max(0, 58 - 44 * @size.u)" height = 143 }     # between the frame and the post where the post is the narrower
-			picture = { file = "gfx/interface/minimap_bg.dds" crop = { 0 0 9 0 } fit = stretch hit = none right = 51 bottom = 0 width = 340 height = 158 }
+			rule = { style = rst_frame_grey hit = none right = "44 * @size.u - 4" bottom = 0 width = "max(0, 62 - 44 * @size.u)" height = 143 }     # between the frame and the post where the post is the narrower
+			picture = { file = "gfx/interface/minimap_bg.dds" crop = { 0 0 8 0 } fit = stretch hit = none right = 56 bottom = 0 width = 335 height = 158 }
 			icon = { name = "minimap_bg_shadow" draw = own right = 58 bottom = 14 width = 320 height = 128 over = yes }
 			row = { right = 57  bottom = 142  width = 322  height = 20  gap = 0  over = yes
 				use = { template = rst_mode button = mapmode_1 file = mapmode_terrain }
@@ -365,6 +371,8 @@ template = {
 	params = { button file }
 	checkbox = { name = "$button$" style = old_check layers = { pic = { file = "gfx/interface/$file$.dds" frames = 2 } tick = { file = "gfx/interface/$file$.dds" frames = 2 } } width = "24 * @size.u" height = "24 * @size.u" }
 }
+# A line of the log: no room between two, so that the log is always so many whole lines high.
+window = { name = "logtext"  theme = restored  sample_width = 420  column = { width = fill button = { name = "messagelogbutton" style = log_line width = fill hit = { grow = 2 } } } }
 patch = {
 	window = "messagelog_window"
 	when = { theme = restored }

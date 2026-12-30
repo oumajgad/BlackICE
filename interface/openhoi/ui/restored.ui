@@ -144,7 +144,7 @@ theme = {
 			rst_bar_w = 1400  rst_bar_low = 84  rst_bar_high = 71  rst_flag_w = 110  rst_flag_h = 79  rst_well = 31  rst_line = 30  rst_tab = 122  rst_date = 206  rst_icon = 25
 			rst_map_w = 320  rst_map_h = 128  rst_tool = 36  rst_log_w = 500  rst_log_h = 168  rst_out_w = 268  rst_out_row = 23
 			rst_pr_left = 420  rst_pr_mid = 458  rst_men = 68  rst_tools = 44  rst_stock = 54  rst_share = 65  rst_stock_w = 160  rst_line_q = 51  rst_bar_q = 268  rst_key_q = 25
-			rst_convoy = 27  rst_need = 56  rst_head = 68
+			rst_convoy = 27  rst_need = 56  rst_head = 64
 			rst_side_top = 0  rst_alerts_right = 296  rst_un_head = 92  rst_un_photo = 60  rst_strip = 29  rst_un_men = 80  out_top = 108  out_w = 300  out_row = 268  rst_text = 210  row_build = 51  row_convoy = 27  row_need = 56  prod_industry = 188  trade_col = 74
 			un_w = 412  un_tab = 24  un_above = 23  un_key = 36  un_brigade = 39  un_count_w = 42  un_count_h = 28
 		}
@@ -164,9 +164,9 @@ theme = {
 				page_most = 1280  page_high = 720  page_down = 120  right_room = 0  gap = 7  margin = 8  head = 25  row_gap = 2  row_pad = 6  under_tabs = 78  rail_width = 11  rail_gap = 3
 				photo = 236  event_w = 446  event_head = 0  strip = 22
 				rst_bar_w = 1178  rst_bar_low = 72  rst_bar_high = 60  rst_flag_w = 92  rst_flag_h = 66  rst_well = 26  rst_line = 25  rst_tab = 100  rst_date = 172  rst_icon = 21
-				rst_map_w = 320  rst_map_h = 128  rst_tool = 30  rst_log_w = 436  rst_log_h = 140  rst_out_w = 220  rst_out_row = 19
+				rst_map_w = 320  rst_map_h = 128  rst_tool = 30  rst_log_w = 436  rst_log_h = 138  rst_out_w = 220  rst_out_row = 19
 				rst_pr_left = 352  rst_pr_mid = 382  rst_men = 56  rst_tools = 36  rst_stock = 43  rst_share = 53  rst_stock_w = 140  rst_line_q = 38  rst_bar_q = 220  rst_key_q = 19
-				rst_convoy = 20  rst_need = 42  rst_head = 56
+				rst_convoy = 20  rst_need = 42  rst_head = 53
 				rst_side_top = 0  rst_alerts_right = 285  rst_un_head = 80  rst_un_photo = 48  rst_strip = 24  rst_un_men = 66  out_top = 92  out_w = 236  out_row = 212  rst_text = 180  row_build = 39  row_convoy = 21  row_need = 42  prod_industry = 132  trade_col = 66
 				un_w = 340  un_tab = 20  un_above = 19  un_key = 30  un_brigade = 36  un_count_w = 34  un_count_h = 23
 			}
@@ -392,8 +392,8 @@ theme = {
 		transition = { time = 0 }
 	}
 	# The two keys of the bar that are no page: their old pictures whole, lit as a tab is.
-	style = { name = "rst_tab_sign" parent = "tab" layers = { body = { kind = none } sign = { kind = picture fit = stretch } lit = { kind = fill colour = "#FFF6D400" } gold = { kind = line side = all width = 1 colour = "alpha(@colour.yellow, 0)" } } }
-	style = { name = "rst_tab_sign_open" parent = "rst_tab_sign" layers = { lit = { colour = "#FFF6D450" } gold = { colour = @colour.yellow } } }
+	style = { name = "rst_tab_sign" parent = "tab" layers = { body = { kind = none } sign = { kind = picture fit = stretch } lit = { kind = fill colour = "#FFF6D400" } gold = { kind = none } over = { kind = fill colour = "#FFF6D400" } rim = { kind = line side = all width = 2 colour = "alpha(@colour.yellow, 0)" } } hover = { over = { colour = "#FFF6D42E" } } }
+	style = { name = "rst_tab_sign_open" parent = "rst_tab_sign" layers = { over = { colour = "#FFF6D45C" } rim = { colour = @colour.yellow } } }
 	style = { name = "rst_bice" parent = "tab" layers = { body = { colour = @colour.tab_bice } } when = { screen_open = bice lit = { colour = "#FFF6D476" } gold = { colour = @colour.yellow } text = { colour = "#000000" } } sound = { press = "message" } }
 	style = { name = "tab_hue" parent = "tab_hue" layers = { wash = { kind = none } mark = { kind = none } } }
 	style = { name = "handle" parent = "handle" shape = { cut = { upper_left = 0 lower_left = 0 } } }
@@ -409,7 +409,7 @@ theme = {
 	style = { name = "section_switch" parent = "section_switch" layers = { foot = { colour = @colour.clear } } }
 	style = { name = "outliner_words" parent = "outliner_words" text = { align = right } }
 	style = { name = "outliner_row" parent = "outliner_row" layers = { body = { colour = @colour.clear } top = { kind = none } foot = { kind = none } } hover = { body = { colour = "#FFFFFF1F" } } }
-	style = { name = "log_line" parent = "log_line" layers = { body = { colour = @colour.clear } top = { kind = none } foot = { kind = none } } hover = { body = { colour = "#FFFFFF1F" } } }
+	style = { name = "log_line" parent = "log_line" pad = { 0 8 0 10 } layers = { body = { colour = @colour.clear } top = { kind = none } foot = { kind = none } } hover = { body = { colour = "#FFFFFF1F" } } }
 	style = { name = "pick_mark" parent = "pick_mark" layers = { body = { colour = @colour.clear } } }
 	style = { name = "side_plate" parent = "side_plate" shape = { cut = { upper_left = 0 upper_right = 0 lower_left = 0 lower_right = 0 } } layers = { body = { material = brushed colour = "#5D5943" lip = 1 } edge = { kind = line side = all width = 1 colour = @colour.line_dark } } }
 	style = { name = "side_card" parent = "side_card" layers = { body = { material = brushed lip = 0 } } }
