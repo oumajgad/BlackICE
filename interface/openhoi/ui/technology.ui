@@ -473,7 +473,7 @@ template = {
 window = {
 	name = "country_technology"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside" top = host.top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge + max((screen.right - @size.page_most) / 2 + @size.edge, 0)" right = "min(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside, (screen.right + @size.page_most) / 2)" top = "host.top + @size.page_down" bottom = "min(screen.bottom + @size.edge, host.top + @size.page_down + @size.page_high)" }
 	enter = page_comes
 	leave = page_goes
 	tooltips = aside
@@ -501,7 +501,9 @@ window = {
 		bg_tech_naval_doctrine_folder bg_tech_payload_folder bg_tech_secretweapon_folder bg_tech_smallship_folder
 		bg_tech_special_folder bg_tech_special_forces_folder bg_tech_submarine_folder bg_tech_superior_firepower_folder
 		bg_tech_theory_folder bg_tech_transports_folder bg_tech_unit_training_folder }
-	column = {
+	stack = { width = fill  height = fill
+	stack = { block = behind  width = fill  height = fill  hit = none }     # what a theme lays on the page's plate, under all that stands on it: here nothing
+	column = { block = sheet 
 		width = fill  height = fill  gap = @size.gap
 		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		use = { template = page_head headline = "headline_tech" }
@@ -598,6 +600,7 @@ window = {
 			row = { width = fill  height = fill  over = yes  hit = none  pad = { "@size.tech_bar + 2" "@size.tech_right + @size.gap" 0 0 }  justify = end
 				window = { name = "openhoi_tech_found" width = @size.tech_found height = "min(620, screen.bottom * 0.62)" } }
 		}
+	}
 	}
 	window = { name = "tech_details" over = yes }
 }

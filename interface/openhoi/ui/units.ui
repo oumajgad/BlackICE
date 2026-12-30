@@ -430,12 +430,14 @@ window = {
 	sample_width = 454
 	height = @size.un_above
 	enter = { fade = { as = @motion.come_flick } }
-	stack = { width = fill  height = fill  pad = { 0 8 3 8 }  when = { fact = { first = yes } pad = { 0 22 3 8 } }
+	stack = { width = fill  height = fill
+	stack = { block = line  width = fill  height = fill  pad = { 0 8 3 8 }  when = { fact = { first = yes } pad = { 0 22 3 8 } }
 		button = { name = "unit" style = unit_above width = fill height = fill }
 		row = { width = fill  height = fill  pad = { 0 8 0 0 }  gap = 8  justify = end  align = centre  hit = none
 			label = { text = "OPENHOI_UP_AI" as = @text.kicker colour = @colour.good lines = 1 tooltip = "OPENHOI_UP_AI_ABOVE_TIP" when = { not = { fact = { ai = yes } } shown = no } }
 			label = { text = "[loc:OPENHOI_UP_KIND_[element:unit.frame]]" style = kind_word_above hit = none }
 		}
+	}
 	}
 }
 
@@ -444,7 +446,8 @@ window = {
 	sample_width = 454
 	enter = { fade = { as = @motion.come_flick } }
 	# Everything stands where it says, for the head and for the row: the screen says which of the two the window is by the fact `row`.
-	free = { width = fill  height = "@size.un_photo_h + 16"  when = { fact = { row = yes } height = @size.un_row }
+	stack = { width = fill
+	free = { block = head  width = fill  height = "@size.un_photo_h + 16"  when = { fact = { row = yes } height = @size.un_row }
 		icon = { name = "unitpanel_bg" draw = face left = 0 top = 0 width = 1 height = 1 }
 		rule = { style = unit_card_row left = 0 right = 0 top = 0 bottom = @size.row_gap when = { not = { fact = { row = yes } } shown = no } }
 		rule = { style = kind_of_head left = 8 top = 8 width = 3 height = @size.un_photo_h tooltip = "[loc:OPENHOI_UP_KIND_[element:unitpanel_bg.frame]]" when = { fact = { row = yes } shown = no } }
@@ -492,6 +495,7 @@ window = {
 			}
 		}
 	}
+	}
 }
 
 # Where it is and is supplied from; what wears it, how fast it is, how wide and how heavy - a fleet and an air unit have no width and
@@ -501,7 +505,8 @@ window = {
 	sample_width = 454
 	omit = { status_bg icon_supplies_small icon_fuel_small bg_weight unitstatus_moving }
 	enter = { fade = { as = @motion.come_flick } }
-	column = { width = fill
+	stack = { width = fill
+	column = { block = status  width = fill
 		use = { template = part_seam }
 		column = { width = fill  pad = { 6 8 7 8 }  gap = @size.un_gap
 			row = { width = fill  height = @size.un_place  gap = 8  align = centre
@@ -541,6 +546,7 @@ window = {
 			}
 		}
 	}
+	}
 }
 
 # Its order, and where it has one the key that calls it off, in words: the cross is the panel's alone.
@@ -549,7 +555,8 @@ window = {
 	sample_width = 454
 	omit = { orders_bg }
 	enter = { fade = { as = @motion.come_flick } }
-	column = { width = fill
+	stack = { width = fill
+	column = { block = order  width = fill
 		use = { template = part_seam }
 		column = { width = fill  pad = { 5 8 6 8 }
 			row = { style = order_well  width = fill  height = @size.un_order  pad = { 3 3 3 12 }  gap = 12  align = centre
@@ -558,6 +565,7 @@ window = {
 				button = { name = "cancel_order_button" style = key_small text = "OPENHOI_UP_CANCEL" width = 84 height = fill when = { fact = { order = no } shown = no } }
 			}
 		}
+	}
 	}
 }
 
@@ -673,7 +681,8 @@ window = {
 	sample_width = 454
 	omit = { bg_buttons }
 	enter = { fade = { as = @motion.come_flick } }
-	column = { width = fill
+	stack = { width = fill
+	column = { block = keys  width = fill
 		use = { template = part_seam }
 		row = { width = fill  height = "@size.un_key + 13"  pad = { 6 8 7 8 }  gap = 4  justify = between
 			row = { height = fill  gap = 4
@@ -708,6 +717,7 @@ window = {
 			button = { name = "disbandbutton" style = unit_key_disband width = @size.un_key height = fill off_tooltip = "OPENHOI_UP_DISBAND_OFF" }
 		}
 	}
+	}
 }
 
 # ---- the entries that scroll -----------------------------------------------------------------------------------------
@@ -738,6 +748,7 @@ window = {
 	sample_width = 438
 	height = @size.un_brigade
 	stack = { width = fill  height = fill
+	stack = { block = line  width = fill  height = fill
 		button = { name = "select" style = unit_row width = fill height = fill }
 		row = { width = fill  height = fill  pad = { 0 8 0 8 }  gap = "@size.un_gap + 2"  align = centre
 			use = { template = row_counter
@@ -776,6 +787,7 @@ window = {
 			}
 			row = { height = fill  pad = { 6 0 6 0 }  use = { template = row_bars } }
 		}
+	}
 	}
 }
 

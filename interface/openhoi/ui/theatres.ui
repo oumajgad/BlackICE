@@ -164,13 +164,15 @@ template = {
 window = {
 	name = "country_theatres"
 	style = page
-	place = { left = "screen.left - @size.edge" right = "screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside" top = host.top bottom = "screen.bottom + @size.edge" }
+	place = { left = "screen.left - @size.edge + max((screen.right - @size.page_most) / 2 + @size.edge, 0)" right = "min(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside, (screen.right + @size.page_most) / 2)" top = "host.top + @size.page_down" bottom = "min(screen.bottom + @size.edge, host.top + @size.page_down + @size.page_high)" }
 	enter = page_comes_late
 	leave = page_goes
 	tooltips = aside
 	prepare = at_load
 	omit = { bg_mainshadow bg_countryskin bg_theatres my_theatres_label allied_theatres_label }
-	column = {
+	stack = { width = fill  height = fill
+	stack = { block = behind  width = fill  height = fill  hit = none }     # what a theme lays on the page's plate, under all that stands on it: here nothing
+	column = { block = sheet 
 		width = fill  height = fill  gap = @size.gap
 		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		use = { template = page_head headline = "headline_theatres" automation = { } }
@@ -186,6 +188,7 @@ window = {
 			}
 			window = { name = "selected_theatre" width = fill height = fill }
 		}
+	}
 	}
 }
 

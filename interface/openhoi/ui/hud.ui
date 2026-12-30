@@ -295,7 +295,7 @@ window = {
 			spacer = { name = "offers" width = 40 height = 40 }
 		}
 		# The outliner's: a handle past the screen's edge while it is shut, a key in the drawer's head while it is open; neither beside a screen.
-		free = { right = 0 top = 60 width = 100 height = 160 hit = none over = yes
+		free = { right = 0 top = "@size.out_top - 64" width = 100 height = 160 hit = none over = yes
 			when = { not = { screen_open = any } }
 			button = { name = "topbar_outlinerbutton" style = handle right = -60 top = 16 width = 92 height = 140 tooltip = "OPENHOI_HUD_OUTLINER_TIP"
 				when = { frame = 2 right = 8 top = 71 width = 28 height = 28 } }
@@ -650,7 +650,8 @@ window = {
 	name = "menubar"
 	tilt = with_hud
 	omit = { chat_window menubar_panel_bg }
-	free = { width = fill height = fill
+	stack = { width = fill  height = fill
+	free = { block = corner  width = fill height = fill
 		label = { style = corner_plate right = "0 - @size.edge" bottom = "0 - @size.edge" width = "391 + @size.edge" height = "202 + @size.edge" }
 		grid = { style = modes_well columns = 8 gap = 2 right = 52 bottom = 149 width = 334 height = 48 pad = { 3 4 } over = yes
 			use = { template = map_mode button = mapmode_1 sign = terrain }
@@ -690,6 +691,7 @@ window = {
 			picture = { file = "gfx/openhoi/signs/hud/open_up.png" tint = @colour.lit width = 14 height = 14 align = end margin = { 0 12 6 0 } hit = none when = { fact = { log_shut = yes } } }
 		}
 	}
+	}
 }
 
 # The log: a drawer out of the screen's foot, its filters along its head - each lit while its messages are shown, struck while
@@ -700,7 +702,8 @@ window = {
 	omit = { log_bg }
 	enter = { kind = slide from = { 0 190 } as = @motion.come_card fade = { from = 0 to = 1 time = 0.12 } }
 	leave = { kind = slide to = { 0 190 } as = @motion.go_card fade = { from = 1 to = 0 time = 0.12 delay = 0.08 } }
-	column = { style = log_drawer width = fill height = "150 + @size.edge" gap = 0
+	stack = { width = fill
+	column = { block = drawer  style = log_drawer width = fill height = "150 + @size.edge" gap = 0
 		row = { width = fill height = 34 pad = { 5 8 5 14 } align = centre gap = 4
 			label = { text = "OPENHOI_HUD_LOG" as = @text.clock width = 52 }
 			use = { template = log_filter button = messagecat_combat sign = combat }
@@ -714,6 +717,7 @@ window = {
 		}
 		list = { name = "messagelog" draw = own width = fill height = 108 margin = { 2 10 0 12 } scroll = glide uneven = yes gap = 3 border = 0
 			rail = { style = rail thumb = rail_thumb } }
+	}
 	}
 }
 
@@ -766,10 +770,11 @@ window = {
 	name = "outliner"
 	tilt = with_hud
 	omit = { outliner_top }
-	place = { left = "screen.right - 366" top = 124 width = "366 + @size.edge" }
+	place = { left = "screen.right - @size.out_w" top = @size.out_top width = "@size.out_w + @size.edge" }
 	enter = { kind = slide from = { 380 0 } as = @motion.come_card fade = { from = 0 to = 1 time = 0.12 } }
 	leave = { kind = slide to = { 380 0 } as = @motion.go_card fade = { from = 1 to = 0 time = 0.12 delay = 0.08 } }
-	column = { style = outliner_drawer width = fill pad = { 7 0 14 10 } gap = 5
+	stack = { width = fill
+	column = { block = drawer  style = outliner_drawer width = fill pad = { 7 0 14 10 } gap = 5
 		row = { height = 28 gap = 6 align = centre
 			use = { template = section_switch button = outliner_view_landunits sign = unit }
 			use = { template = section_switch button = outliner_view_airunits sign = wing }
@@ -784,6 +789,7 @@ window = {
 		list = { name = "outliner_list" draw = own width = 348 most_height = "screen.bottom - 400" scroll = glide uneven = yes gap = 2 border = 0
 			rail = { style = rail thumb = rail_thumb } }
 	}
+	}
 }
 
 # A section's name, with the same room over it as under it.
@@ -792,9 +798,11 @@ window = {
 	sample_width = 344
 	height = 26
 	omit = { outliner_header }
-	row = { width = fill height = fill align = centre gap = 8 pad = { 0 0 0 2 }
+	stack = { width = fill  height = fill
+	row = { block = line  width = fill height = fill align = centre gap = 8 pad = { 0 0 0 2 }
 		rule = { style = pick_mark width = 12 height = 2 }
 		text = { name = "entry_text" draw = face as = @text.label colour = @colour.white width = fill fit = shrink least = 12 lines = 1 }
+	}
 	}
 }
 
@@ -863,7 +871,7 @@ window = {
 
 window = {
 	name = "outliner_top_unit_entry"
-	row = { width = "338 - fact.level * 10" height = 23 pad = { 0 6 0 7 } gap = 0 align = centre
+	row = { width = "@size.out_row - fact.level * 10" height = 23 pad = { 0 6 0 7 } gap = 0 align = centre
 		button = { name = "expand_button" style = unfold width = 13 height = 13 hit = { grow = 4 } }
 		text = { name = "info_text" sample = "100.0%" draw = face style = outliner_figure width = 62 margin = { 0 9 0 8 } hit = none }
 		text = { name = "entry_text" draw = face style = outliner_words width = fill hit = none }
