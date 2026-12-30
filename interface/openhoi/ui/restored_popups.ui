@@ -10,23 +10,25 @@ style = { name = "fr_sheet_under" layers = { under = { kind = shadow offset = { 
 style = { name = "fr_band" layers = { pic = { kind = picture file = "gfx/interface/dialog/default_popup_banner.dds" fit = stretch } } }
 style = { name = "fr_divide" layers = { body = { kind = fill colour = "#15140E" } } }
 
-# A sheet under others: the head of it that looks out, all of it the key that brings it to the top.
+# A sheet under others: the head of it that looks out, all of it the key that brings it to the top, with the first words of what it says. As wide as the paper of the sheet over it, whose
+# picture has a clear edge of 12 pixels all round; that sheet stands so much higher, or the strip next to it would look out half as high again as the others.
 template = {
 	name = "fr_popup_strip"
-	params = { kind title }
-	stack = { width = fill  height = fill  when = { fact = { deck_place = under } }
+	params = { kind title more }
+	stack = { width = fill  height = fill  margin = { 0 12 0 12 }  when = { fact = { deck_place = under } }
 		key = { name = "to_front" style = event_strip width = fill height = fill tooltip = "BI_EV_FRONT" press = { sound = "click" deck = front } }
 		row = { width = fill  height = @size.strip  pad = { 0 "20 * @size.u" }  gap = 9  align = centre  hit = none
 			label = { text = "$kind$" as = @text.o_arial12_black lines = 1 fit = overflow }
-			label = { text = "[element:$title$.plain]" as = @text.o_arial12_bold_black width = fill lines = 1 fit = ellipsis }
+			label = { text = "[element:$title$.plain]" as = @text.o_arial12_bold_black lines = 1 fit = overflow }
+			label = { text = "[element:$more$.plain]" as = @text.o_arial12_black width = fill lines = 1 fit = ellipsis }
 		}
 	}
 }
 template = {
 	name = "fr_popup_head"
 	stack = { width = fill
-		column = { width = fill  pad = { 0 "26 * @size.u" 0 "26 * @size.u" }  use = { template = message_head kind = "" } }
-		text = { over = yes name = "Header" draw = face hit = none width = fill height = 36 valign = centre margin = { 0 "26 * @size.u + 156" 0 "36 * @size.u" } as = @text.o_arial12_bold_black leading = 16 fit = wrap lines = 2 codes = strip }
+		column = { width = fill  pad = { 0 "36 * @size.u" 0 "26 * @size.u" }  use = { template = message_head kind = "" } }
+		text = { over = yes name = "Header" draw = face hit = none width = fill height = 36 valign = centre margin = { 0 "36 * @size.u + 152" 0 "34 * @size.u" } as = @text.o_arial12_bold_black size = "11.2 * @size.u" leading = "14 * @size.u" fit = wrap lines = 2 codes = strip }
 	}
 }
 template = {
@@ -72,11 +74,11 @@ window = {
 	grip = "card"
 	enter = old_comes  leave = old_goes
 	omit = { Background default_popup_banner }
-	use = { template = fr_popup_strip kind = "BI_EV_REPORT" title = "Line1" }
+	use = { template = fr_popup_strip kind = "BI_EV_REPORT" title = "Line1" more = "Line2" }
 	stack = { width = fill
 		when = { not = { fact = { deck_place = under } } }
-		rule = { style = fr_sheet_under width = fill height = fill margin = 14 hit = none }
-		column = { name = "card" style = fr_sheet width = fill pad = { "16 * @size.u" 0 "26 * @size.u" 0 }
+		rule = { style = fr_sheet_under width = fill height = fill margin = { 2 14 14 14 } hit = none }
+		column = { name = "card" style = fr_sheet width = fill margin = { -12 0 0 0 } pad = { "16 * @size.u" 0 "26 * @size.u" 0 }
 			use = { template = fr_popup_head }
 			use = { template = fr_popup_body }
 			use = { template = fr_popup_keys }
@@ -92,11 +94,11 @@ window = {
 	grip = "card"
 	enter = old_comes  leave = old_goes
 	omit = { Background default_popup_banner combatstart_divider }
-	use = { template = fr_popup_strip kind = "BI_EV_BATTLE" title = "Line1" }
+	use = { template = fr_popup_strip kind = "BI_EV_BATTLE" title = "Line1" more = "Line2" }
 	stack = { width = fill
 		when = { not = { fact = { deck_place = under } } }
-		rule = { style = fr_sheet_under width = fill height = fill margin = 14 hit = none }
-		column = { name = "card" style = fr_sheet width = fill pad = { "16 * @size.u" 0 "26 * @size.u" 0 }
+		rule = { style = fr_sheet_under width = fill height = fill margin = { 2 14 14 14 } hit = none }
+		column = { name = "card" style = fr_sheet width = fill margin = { -12 0 0 0 } pad = { "16 * @size.u" 0 "26 * @size.u" 0 }
 			use = { template = fr_popup_head }
 			use = { template = fr_popup_body }
 			column = { width = fill  pad = { "10 * @size.u" "20 * @size.u" 0 "20 * @size.u" }
@@ -149,7 +151,7 @@ window = {
 	grip = "card"
 	enter = old_comes  leave = old_goes
 	omit = { Background }
-	use = { template = fr_popup_strip kind = "BI_EV_REPORT" title = "Title" }
+	use = { template = fr_popup_strip kind = "BI_EV_REPORT" title = "Title" more = "Description" }
 	stack = { width = fill
 		when = { not = { fact = { deck_place = under } } }
 		free = { name = "card" style = fr_elect width = fill height = "528 * @size.u"
