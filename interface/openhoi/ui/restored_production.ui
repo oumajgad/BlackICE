@@ -1,0 +1,438 @@
+# The theme "Classic" (restored.ui): Production as it was - the convoys and the trade at the left, the three men, the stocks and the industry's sliders in the middle, the
+# build queue at the right from the page's head to its foot. BlackICE's industry stands under the trade. Every element keeps its name.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 12.2).
+
+requires = { widens }
+
+# ---- its looks -----------------------------------------------------------------------------------------------------------------------------------------
+
+# The page's head: darker along its top, the department's old picture faint at its right, a white line under it.
+style = { name = "rst_head" layers = {
+	dark = { kind = fill gradient = { from = "#00000000" to = "#0000006E" angle = 0 } }
+	shine = { kind = fill gradient = { from = "#F3ECC81F" to = "#F3ECC800" angle = 0 } }
+	line = { kind = line side = bottom width = 4 colour = "#0B0B09" }
+	white = { kind = line side = bottom width = 2 inset = 1 colour = "#F2F1E9" }
+} }
+style = { name = "rst_head_scene" layers = { scene = { kind = picture file = "gfx/interface/production/production_topitem.dds" fit = contain crop = { 107 0 0 0 } at = { 1 1 } alpha = 0.75 } } }
+# A strip over a list, tan, dark words; a plate let into the page.
+style = { name = "rst_strip" ground = parchment layers = { body = { kind = fill material = rst_brass colour = "#B09D74" fall = 0.25 sheen = 0 } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
+style = { name = "rst_tray" layers = {
+	body = { kind = fill gradient = { from = "#312E22A8" to = "#5A56436E" angle = 90 } }
+	lip = { kind = shadow inner = yes offset = { 0 3 } blur = 8 colour = "#00000099" }
+	edge = { kind = line side = all width = 1 colour = "#0E0D09B8" }
+	foot = { kind = line side = bottom width = 1 colour = "#F3ECC830" }
+} }
+style = { name = "rst_tile" layers = {
+	body = { kind = fill gradient = { from = "#4A452FD9" to = "#38362AD9" angle = 90 } }
+	edge = { kind = line side = all width = 1 colour = "#14130DE0" }
+	top = { kind = line side = top width = 1 inset = 1 colour = "#F3ECC859" }
+	left = { kind = line side = left width = 1 inset = 1 colour = "#F3ECC826" }
+} }
+# The three keys that order a unit: the old painted men, by their files' names, and their words over them.
+style = {
+	name = "rst_man"
+	layers = {
+		under = { kind = shadow offset = { 0 2 } blur = 4 colour = "#00000090" }
+		ring = { kind = shadow spread = 1 colour = "#0B0B09" }
+		man = { kind = picture file = "gfx/interface/production/production_division_button.tga" fit = cover }
+		dusk = { kind = fill gradient = { from = "#00000059" to = "#00000000" angle = 0 } }
+		light = { kind = fill colour = "#FFF3C800" }
+		top = { kind = line side = top width = 1 colour = "#FFFFFF80" }
+		foot = { kind = line side = bottom width = 2 colour = "#00000080" }
+		gold = { kind = line side = all width = 1 colour = "#F0C95A00" }
+	}
+	hover = { transition = { time = 0.2 ease = out_cubic } light = { colour = "#FFF3C82E" } gold = { colour = "#F0C95AE6" } }
+	held = { lift = -1 light = { colour = "#00000030" } }
+	disabled = { light = { colour = "#3A3828B0" } }
+	transition = { time = 0 }
+}
+style = { name = "rst_man_air" parent = "rst_man" layers = { man = { file = "gfx/interface/production/production_air_button.tga" } } }
+style = { name = "rst_man_ship" parent = "rst_man" layers = { man = { file = "gfx/interface/production/production_naval_button.tga" } } }
+style = { name = "rst_man_words" text = { as = @text.rst_men align = right valign = centre fit = shrink least = 14 lines = 1 } disabled = { text = { colour = "#B9B294" } } }
+style = { name = "rst_man_shade" text = { as = @text.rst_men colour = "#000000B8" align = right valign = centre fit = shrink least = 14 lines = 1 } }
+# The olive keys with their signs.
+style = { name = "rst_olive" layers = { under = { kind = shadow offset = { 0 2 } blur = 3 colour = "#00000080" } ring = { kind = shadow spread = 1 colour = "#0B0B09" } body = { kind = fill material = rst_brass colour = "#5E5A3E" fall = 0.42 } }
+	hover = { transition = { time = 0.26 ease = out_cubic } body = { colour = "#837E58" } } held = { lift = -1 } disabled = { body = { colour = "#45433A" } } transition = { time = 0 } }
+style = { name = "rst_olive_sign" layers = { sign = { kind = picture fit = scale_down tint = "#EFE4BC" } } hover = { transition = { time = 0.2 ease = out_cubic } sign = { tint = "#FFFFFF" } } disabled = { sign = { tint = "#7E7A66" } } transition = { time = 0 } }
+style = { name = "rst_olive_words" parent = "rst_olive" text = { as = @text.key colour = "#F7F4E8" align = centre fit = shrink least = 12 lines = 1 } pad = { 0 6 } disabled = { text = { colour = "#A19C85" } } }
+# The dark quarter a share's figure stands in.
+style = { name = "rst_corner" shape = { round = { lower_left = 30 } } layers = { body = { kind = fill colour = "#23231BD6" } edge = { kind = shadow inner = yes blur = 5 colour = "#00000090" } } }
+style = { name = "rst_need" layers = { body = { kind = fill colour = "#5F5533" } lip = { kind = line side = top width = 1 colour = "#00000060" } } hover = { transition = { time = 0.2 ease = out_cubic } body = { colour = "#8A7D45" } } transition = { time = 0 } }
+# A convoy's row; a theatre's; the three states of a line of the queue, and what is built in it by its kind.
+style = { name = "rst_dark" layers = { body = { kind = fill gradient = { from = "#26241DEB" to = "#3B372FEB" angle = 90 } } top = { kind = line side = top width = 1 colour = "#F3ECC81F" } foot = { kind = line side = bottom width = 1 colour = "#000000A0" } gold = { kind = line side = all width = 1 colour = "#F0C95A00" } }
+	hover = { transition = { time = 0.2 ease = out_cubic } gold = { colour = "#F0C95AC0" } } chosen = { gold = { colour = "#F0C95A" } } transition = { time = 0 } }
+style = { name = "rst_parch" ground = parchment layers = { body = { kind = fill material = rst_brass colour = "#BDAF82" fall = 0.24 sheen = 0 } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
+style = { name = "rst_line" layers = { body = { kind = fill gradient = { from = "#466343" to = "#3C5539" angle = 180 } } ring = { kind = line side = all width = 1 colour = "#10110C" } } }
+style = { name = "rst_line_part" layers = { body = { kind = fill gradient = { from = "#745B34" to = "#644E2C" angle = 180 } } ring = { kind = line side = all width = 1 colour = "#10110C" } } }
+style = { name = "rst_line_none" layers = { body = { kind = fill gradient = { from = "#85483F" to = "#733C35" angle = 180 } } ring = { kind = line side = all width = 1 colour = "#10110C" } } }
+style = { name = "rst_what" layers = { body = { kind = fill material = rst_brass colour = "#5F6178" fall = 0.18 sheen = 0 } ring = { kind = line side = all width = 1 colour = "#14161E" } } }
+style = { name = "rst_what_lit" layers = { light = { kind = fill colour = "#FFF3C800" } gold = { kind = line side = all width = 1 colour = "#F0C95A00" } } hover = { transition = { time = 0.2 ease = out_cubic } light = { colour = "#FFF3C826" } gold = { colour = "#F0C95AD0" } } transition = { time = 0 } }
+style = { name = "rst_what_unit" parent = "rst_what" layers = { body = { colour = "#665C42" } } }
+style = { name = "rst_what_air" parent = "rst_what" layers = { body = { colour = "#5F6652" } } }
+style = { name = "rst_what_yard" parent = "rst_what" layers = { body = { colour = "#66504A" } } }
+# The bar of what is done, with the day it is done on it, its front edge a little brighter.
+style = { name = "rst_done" layers = { light = { kind = fill gradient = { from = "#FFFFFF00" to = "#FFFFFF4D" angle = 0 } } foot = { kind = line side = bottom width = 1 colour = "#0000008C" } } }
+
+# ---- what its parts share --------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "rst_page_head"
+	params = { headline scene }
+	stack = { width = fill  height = @size.rst_head
+		rule = { style = rst_head width = fill height = fill hit = none }
+		row = { width = fill  height = fill  justify = end  pad = { 5 6 4 0 }  hit = none  rule = { style = $scene$ width = "@size.rst_head * 9.6" height = fill } }
+		row = { width = fill  height = fill  pad = { "@size.rst_head * 0.07" 12 "@size.rst_head * 0.09" 14 }  gap = 16  align = centre
+			block = { name = left spacer = { width = fill } }
+			column = { width = 250  height = fill  gap = 0  justify = centre
+				text = { name = "$headline$" draw = face as = @text.page width = fill height = "@size.rst_head * 0.84" valign = centre align = right margin = { "0 - @size.rst_head * 0.12" 0 } fit = shrink least = 20 lines = 1 }
+				row = { width = fill  height = "@size.rst_head * 0.24"  justify = end  align = centre  gap = 8
+					button = { name = "mode_arrow_left" style = rst_arrow_left tooltip = "OPENHOI_AUTOMATION_TIP" width = 16 height = 16 hit = { grow = 4 } }
+					text = { name = "automation_setting" draw = face as = @text.label colour = @colour.white width = 104 align = centre lines = 1 fit = shrink least = 12 }
+					button = { name = "mode_arrow_right" style = rst_arrow_right tooltip = "OPENHOI_AUTOMATION_TIP" width = 16 height = 16 hit = { grow = 4 } }
+				}
+			}
+			stack = { width = "@size.rst_head * 0.54"  height = "@size.rst_head * 0.54"
+				button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = fill height = fill when = { not = { fact = { wide = none } } shown = no } }
+				key = { name = "narrow" style = key_close press = { widen = none } tooltip = "OPENHOI_NARROW" width = fill height = fill when = { not = { fact = { wide = none } } } }
+			}
+		}
+	}
+}
+style = { name = "rst_arrow_left" layers = { sign = { kind = picture file = "gfx/openhoi/signs/arrow_left.png" fit = none tint = "#E8E2CC" } } hover = { transition = { time = 0.15 } sign = { tint = "#F7C32E" } } transition = { time = 0 } }
+style = { name = "rst_arrow_right" parent = "rst_arrow_left" layers = { sign = { file = "gfx/openhoi/signs/arrow_right.png" } } }
+
+template = {
+	name = "rst_man_key"
+	params = { button face title tip }
+	stack = { width = fill  height = @size.rst_men
+		button = { name = "$button$" style = $face$ width = fill height = fill tooltip = "$tip$" }
+		row = { width = fill  height = fill  pad = { 3 9 0 46 }  hit = none  label = { style = rst_man_shade text = "$title$" width = fill height = fill } }
+		row = { width = fill  height = fill  pad = { 0 11 1 44 }  hit = none  label = { style = rst_man_words states_of = "$button$" text = "$title$" width = fill height = fill } }
+	}
+}
+template = {
+	name = "rst_olive_key"
+	params = { button sign tip }
+	stack = { width = fill  height = @size.rst_tools
+		button = { name = "$button$" style = rst_olive width = fill height = fill tooltip = "$tip$" }
+		rule = { style = rst_olive_sign states_of = "$button$" layers = { sign = { file = "gfx/openhoi/signs/$sign$.png" } } width = fill height = fill margin = { 6 10 } hit = none }
+	}
+}
+template = {
+	name = "rst_stock_tile"
+	params = { icon label value }
+	stack = { style = rst_tile  width = fill  height = @size.rst_stock
+		row = { width = fill  height = fill  pad = { 0 5 0 6 }  gap = 7  align = centre  clip = yes
+			icon = { name = "$icon$" draw = own fit = contain width = "@size.rst_stock * 0.62" height = "@size.rst_stock * 0.62" }
+			column = { width = fill  gap = 0
+				text = { name = "$label$" draw = face as = @text.rst_gold width = fill fit = shrink least = 12 lines = 1 }
+				row = { width = fill  gap = 7  align = centre
+					label = { text = "[element:$value$.plain|before:(]" as = @text.nation lines = 1 hit = none }
+					label = { text = "[element:$value$.text|change]" as = @text.small_figure colour = "[element:$value$.text|change|ramp:signed]" width = fill fit = shrink least = 12 lines = 1 hit = none }
+				}
+			}
+		}
+		text = { name = "$value$" draw = face as = @text.kicker opacity = 0 hit = parent width = fill height = fill fit = clip lines = 1 over = yes }
+	}
+}
+template = {
+	name = "rst_share_card"
+	rule = { style = rst_tile width = fill height = @size.rst_share hit = none }
+}
+template = {
+	name = "rst_share_sign"
+	params = { icon tip }
+	icon = { name = "$icon$" draw = own fit = contain width = 26 height = @size.rst_share tooltip = "$tip$" }
+}
+
+# On a list's strip: the list as large as the page, and back.
+template = {
+	name = "rst_widen"
+	params = { panel }
+	key = { name = "widen_$panel$" style = key_widen press = { widen = "$panel$" } tooltip = "OPENHOI_WIDEN" width = 24 height = fill
+		when = { fact = { wide = $panel$ } style = key_narrow tooltip = "OPENHOI_NARROW" } }
+}
+
+# ---- the page -----------------------------------------------------------------------------------------------------------------------------------------------
+
+patch = {
+	window = "country_production"
+	when = { theme = restored }
+	replace = { block = sheet
+		column = { width = fill  height = fill  pad = 5
+			use = { template = rst_page_head headline = "headline_prod" scene = rst_head_scene
+				left = {
+					column = { width = fill  height = fill  gap = 3  justify = centre
+						text = { name = "strat_resources_label" draw = face as = @text.rst_gold width = fill fit = shrink least = 12 lines = 1 }
+						box = { name = "strat_resources" from = left width = fill height = "@size.rst_head * 0.52" scroll = glide gap = 6 rail = { style = rail_thin thumb = rail_thin_thumb width = 3 gap = 3 } }
+					}
+				}
+			}
+			stack = { width = fill  height = fill  wide_area = yes
+				row = { width = fill  height = fill  pad = { 9 8 7 8 }  gap = @size.gap  animate = { on = shown use = rst_settles }
+					# The convoys, the trade, BlackICE's industry.
+					column = { width = @size.rst_pr_left  height = fill  gap = 0
+						row = { style = rst_strip  width = fill  height = @size.rst_convoy  pad = { 0 8 0 10 }  gap = 5  align = centre
+							label = { text = "OPENHOI_RST_AVAILABLE" as = @text.rst_strip width = fill fit = shrink least = 12 lines = 1 }
+							icon = { name = "icon_transport_small" draw = own fit = contain width = 28 height = 20 tooltip = "OPENHOI_PROD_FREE_TRANSPORTS" }
+							text = { name = "transports_value" draw = face as = @text.rst_strip codes = strip width = "@size.rst_pr_left * 0.1" lines = 1 tooltip = "OPENHOI_PROD_FREE_TRANSPORTS" }
+							icon = { name = "icon_escort_small" draw = own fit = contain width = 28 height = 20 tooltip = "OPENHOI_PROD_FREE_ESCORTS" }
+							text = { name = "escorts_value" draw = face as = @text.rst_strip codes = strip width = "@size.rst_pr_left * 0.09" lines = 1 tooltip = "OPENHOI_PROD_FREE_ESCORTS" }
+						}
+						column = { name = "prod_convoys" widens = panel_widens wide_style = wide_ground  width = fill  height = fill  grow = 46  gap = 0
+							row = { style = rst_strip  width = fill  height = "@size.rst_convoy + 2"  pad = { 1 2 1 10 }  gap = 8  align = centre
+								label = { text = "[loc:OPENHOI_PROD_CONVOYS|sentence]" as = @text.rst_strip width = fill lines = 1 }
+								button = { name = "convoy_button" style = key_small text = "OPENHOI_RST_CREATE" tooltip = "OPENHOI_PROD_MANAGE_TIP" width = "@size.rst_pr_left * 0.36" height = fill }
+								use = { template = rst_widen panel = prod_convoys }
+							}
+							column = { style = rst_tray  width = fill  height = fill  pad = 3
+								use = { template = prod_list list = "convoy_queue" panel = prod_convoys many = 3 } }
+						}
+						spacer = { height = @size.gap }
+						column = { name = "prod_trade" widens = panel_widens wide_style = wide_ground  width = fill  height = fill  grow = 24  gap = 0
+							row = { style = rst_strip  width = fill  height = "@size.rst_convoy + 2"  pad = { 1 2 1 10 }  gap = 6  align = centre
+								text = { name = "trades_label" draw = face as = @text.rst_strip codes = strip width = fill fit = shrink least = 12 lines = 1 }
+								text = { name = "export_label" draw = face as = @text.rst_strip codes = strip width = @size.trade_col fit = shrink least = 12 lines = 1 }
+								text = { name = "import_label" draw = face as = @text.rst_strip codes = strip width = @size.trade_col fit = shrink least = 12 lines = 1 }
+								spacer = { width = 2 }          # the two words keep over their columns
+								use = { template = rst_widen panel = prod_trade }
+							}
+							column = { style = rst_tray  width = fill  height = fill  pad = 3
+								use = { template = prod_list list = "trade_list" none = "OPENHOI_PROD_NO_TRADE" panel = prod_trade many = 3 } }
+						}
+						spacer = { height = @size.gap }
+						window = { name = "openhoi_bice_industry" width = fill height = @size.prod_industry }
+					}
+					# The men, the tools, the stocks beside the industry, the theatres.
+					column = { width = @size.rst_pr_mid  height = fill  gap = 8
+						row = { width = fill  gap = 4
+							use = { template = rst_man_key button = "build_division_button" face = rst_man title = "OPENHOI_PROD_DIVISION" tip = "OPENHOI_PROD_DIVISION_TIP" }
+							use = { template = rst_man_key button = "build_air_button" face = rst_man_air title = "OPENHOI_PROD_AIR" tip = "OPENHOI_PROD_AIR_TIP" }
+							use = { template = rst_man_key button = "build_ship_button" face = rst_man_ship title = "OPENHOI_PROD_FLOTILLA" tip = "OPENHOI_PROD_FLOTILLA_TIP" }
+						}
+						row = { width = fill  height = @size.rst_tools  gap = 4
+							use = { template = rst_olive_key button = "brig_attach" sign = "order_brigade" tip = "OPENHOI_PROD_BRIGADE_TIP" }
+							use = { template = rst_olive_key button = "underground" sign = "order_resistance" tip = "OPENHOI_PROD_RESISTANCE_TIP" }
+							column = { width = fill  grow = 1.9  height = fill  gap = 3
+								window = { name = "openhoi_blackice_prodsliders_opener" width = fill height = fill }
+								window = { name = "openhoi_blackice_tradeai_opener" width = fill height = fill }
+							}
+							use = { template = rst_olive_key button = "convoy" sign = "order_transports" tip = "OPENHOI_PROD_TRANSPORTS_TIP" }
+							use = { template = rst_olive_key button = "escort" sign = "order_escorts" tip = "OPENHOI_PROD_ESCORTS_TIP" }
+						}
+						row = { style = rst_tray  width = fill  pad = 5  gap = 6
+							column = { width = @size.rst_stock_w  gap = 3
+								use = { template = rst_stock_tile icon = "energy_icon" label = "energy_label" value = "energy_value" }
+								use = { template = rst_stock_tile icon = "metal_icon" label = "metal_label" value = "metal_value" }
+								use = { template = rst_stock_tile icon = "rm_icon" label = "rm_label" value = "rm_value" }
+								use = { template = rst_stock_tile icon = "oil_icon" label = "oil_label" value = "oil_value" }
+								use = { template = rst_stock_tile icon = "supplies_icon" label = "supplies_label" value = "supplies_value" }
+								use = { template = rst_stock_tile icon = "fuel_icon" label = "fuel_label" value = "fuel_value" }
+								use = { template = rst_stock_tile icon = "money_icon" label = "money_label" value = "money_value" }
+								use = { template = rst_stock_tile icon = "nuke_icon" label = "nukes_label" value = "nukes_value" }
+							}
+							column = { width = fill  gap = 2
+								column = { style = rst_tile  width = fill  height = "@size.rst_stock * 0.94"  pad = { 1 8 }  justify = centre
+									row = { width = fill  gap = 12  align = centre
+										label = { text = "OPENHOI_RST_INDUSTRY" as = @text.rst_ic width = fill align = right fit = shrink least = 13 lines = 1 }
+										text = { name = "ic_value" draw = face as = @text.rst_ic width = 58 align = right fit = shrink least = 13 lines = 1 tooltip = "OPENHOI_PROD_IC_TIP" }
+									}
+									row = { width = fill  height = "@size.rst_stock * 0.38"  align = centre
+										button = { name = "slider_arrow_left" style = rst_arrow_left width = 20 height = 18 hit = { grow = 0 } tooltip = "OPENHOI_PROD_SETTING_TIP" }
+										text = { name = "slider_automation_setting" draw = face as = @text.label colour = @colour.white width = fill align = centre fit = shrink least = 12 lines = 1 tooltip = "OPENHOI_PROD_SETTING_TIP" }
+										button = { name = "slider_arrow_right" style = rst_arrow_right width = 20 height = 18 hit = { grow = 0 } tooltip = "OPENHOI_PROD_SETTING_TIP" }
+									}
+								}
+								stack = { width = fill
+									column = { width = fill  gap = 2  hit = none
+										use = { template = rst_share_card }  use = { template = rst_share_card }  use = { template = rst_share_card }
+										use = { template = rst_share_card }  use = { template = rst_share_card }  use = { template = rst_share_card }
+									}
+									row = { width = fill  pad = { 0 0 0 5 }  gap = 4
+										column = { gap = 2
+											use = { template = rst_share_sign icon = "slider_icon_upgrades" tip = "OPENHOI_PROD_UPGRADES_TIP" }
+											use = { template = rst_share_sign icon = "slider_icon_reinf" tip = "OPENHOI_PROD_REINFORCE_TIP" }
+											use = { template = rst_share_sign icon = "slider_icon_supplies" tip = "OPENHOI_PROD_SUPPLIES_TIP" }
+											use = { template = rst_share_sign icon = "slider_icon_production" tip = "OPENHOI_PROD_PRODUCTION_TIP" }
+											use = { template = rst_share_sign icon = "slider_icon_cgoods" tip = "OPENHOI_PROD_GOODS_TIP" }
+											use = { template = rst_share_sign icon = "slider_icon_lendlease" tip = "OPENHOI_PROD_LEND_TIP" }
+										}
+										place = { name = "domestic_eco_slider_start" as = column width = fill gap = 2 item = { width = fill height = @size.rst_share } }
+									}
+								}
+							}
+						}
+						column = { style = rst_tray  width = fill  height = fill  pad = 5  gap = 5
+							row = { width = fill  height = "@size.rst_convoy + 1"  gap = 8  align = centre
+								button = { name = "theatres_assign_button" style = key_small text = "OPENHOI_PROD_FORCES" width = "@size.rst_pr_mid * 0.3" height = fill }
+								spacer = { width = fill }
+								checkbox = { name = "auto_deployment_checkbox" style = rst_box width = 22 height = 22 hit = { grow = 2 } tooltip = "OPENHOI_PROD_DEPLOY_TIP" }
+								text = { name = "auto_deployment_label" draw = face as = @text.rst_gold states_of = "auto_deployment_checkbox" lines = 1 tooltip = "OPENHOI_PROD_DEPLOY_TIP" }
+							}
+							use = { template = prod_list list = "ai_need_queue" uneven = yes }
+						}
+					}
+					column = { name = "prod_queue" widens = panel_widens wide_style = wide_ground  width = fill  height = fill  gap = 0
+						row = { style = rst_strip  width = fill  height = "@size.rst_convoy + 2"  pad = { 1 2 1 10 }  gap = 8  align = centre
+							label = { text = "OPENHOI_RST_QUEUE" as = @text.rst_strip width = fill lines = 1 }
+							use = { template = rst_widen panel = prod_queue }
+						}
+						column = { style = rst_tray  width = fill  height = fill  pad = 4
+							use = { template = prod_list list = "build_queue" none = "OPENHOI_PROD_NO_QUEUE" panel = prod_queue } }
+					}
+				}
+			}
+		}
+	}
+}
+# A box to tick: olive, the tick thick and light.
+style = { name = "rst_box" layers = { ring = { kind = shadow spread = 1 colour = "#0B0B09" } body = { kind = fill material = rst_brass colour = "#5E5A3E" } sign = { kind = picture file = "gfx/openhoi/signs/tick.png" fit = scale_down tint = "#F7F4E800" } }
+	hover = { transition = { time = 0.2 ease = out_cubic } body = { colour = "#837E58" } } checked = { sign = { tint = "#F7F4E8" } } transition = { time = 0 } }
+
+# ---- its rows -----------------------------------------------------------------------------------------------------------------------------------------------
+
+patch = {
+	window = "domesticpanel_slider"
+	when = { theme = restored }
+	replace = { block = share
+		stack = { width = fill  height = fill
+			row = { width = fill  height = fill  justify = end  pad = { 1 1 0 0 }  hit = none
+				rule = { style = rst_corner width = "@size.rst_share * 1.5" height = "@size.rst_share * 0.56" } }
+			column = { width = fill  height = fill  pad = { 3 0 4 0 }  justify = between
+				row = { width = fill  align = start
+					column = { width = fill  gap = 1
+						row = { width = fill  gap = 6  align = centre
+							text = { name = "title" draw = face as = @text.rst_gold states_of = "actual_slider" fit = shrink least = 12 lines = 1 }
+							rule = { style = sign_locked width = 11 height = 13 when = { of = "actual_slider" state = disabled } }
+						}
+						stack = { width = "@size.rst_pr_mid * 0.265"  height = "@size.rst_share * 0.302"
+							button = { name = "ic_need_button" style = rst_need width = fill height = fill tooltip = "OPENHOI_PROD_NEED_TIP" }
+							text = { name = "need" sample = "Need: 1234.56" draw = face as = @text.small_figure colour = @colour.white margin = { 0 4 0 6 } states_of = "ic_need_button" width = fill height = fill valign = centre fit = shrink least = 11 lines = 1 codes = strip hit = none }
+						}
+					}
+					column = { width = "@size.rst_share * 1.4"  height = "@size.rst_share * 0.52"  justify = centre  pad = { 0 9 0 0 }
+						text = { name = "value" sample = "123.45" draw = face as = @text.tile width = fill align = right codes = theme fit = shrink least = 13 lines = 1 } }
+				}
+				scrollbar = { name = "actual_slider" tooltip = "OPENHOI_PROD_LEND_SLIDER" style = slider_track fill = slider_fill thick = 5 inset = 3 width = fill height = "@size.rst_share * 0.34" margin = { 0 6 0 0 }
+					less = { style = slider_less width = "@size.rst_share * 0.34" } more = { style = slider_more width = "@size.rst_share * 0.34" } thumb = { style = slider_thumb width = 27 } mark = { style = slider_mark width = 2 } }
+			}
+		}
+	}
+}
+
+template = {
+	name = "rst_step"
+	params = { button sign tint tip }
+	button = { name = "$button$" style = queue_key layers = { sign = { file = "gfx/openhoi/signs/$sign$.png" tint = $tint$ } } tooltip = "$tip$" width = @size.rst_key_q height = @size.rst_key_q }
+}
+patch = {
+	window = "queue_entry"
+	when = { theme = restored }
+	replace = { block = line
+		row = { name = "whole"  width = fill  height = fill  gap = 2
+			stack = { width = @size.rst_bar_q  height = fill
+				icon = { name = "production_queue_green" draw = face style = rst_line width = fill height = fill }
+				icon = { name = "production_queue_orange" draw = face style = rst_line_part width = fill height = fill over = yes }
+				icon = { name = "production_queue_red" draw = face style = rst_line_none width = fill height = fill over = yes }
+				column = { width = fill  height = fill  pad = 1  hit = none
+					stack = { width = fill  height = "@size.rst_line_q * 0.48"
+						icon = { name = "prodqueue_progress" as = meter width = fill height = fill hit = none colours = { @colour.built @colour.clear }
+							when = { shows = "production_queue_orange" colours = { @colour.part @colour.clear } }
+							when = { shows = "production_queue_red" colours = { @colour.none @colour.clear } } }
+						rule = { style = rst_done width = fill height = fill hit = none }
+						row = { width = fill  height = fill  pad = { 0 8 }  gap = 8  align = centre
+							text = { name = "eta_date" draw = face as = @text.rst_strip colour = "#10150C" width = fill fit = shrink least = 12 lines = 1 codes = strip when = { shows = "production_queue_red" text = "OPENHOI_PROD_NO_IC" } }
+						}
+					}
+					row = { width = fill  height = fill  pad = { 0 6 0 8 }  gap = 4  align = centre  hit = none
+						text = { name = "production_speed" draw = face as = @text.small_figure colour = @colour.white codes = strip width = fill lines = 1 hit = none }
+						text = { name = "ic_cost" draw = face as = @text.small_figure colour = @colour.white codes = strip width = fill grow = 1.4 align = right fit = shrink least = 12 lines = 1 hit = none margin = { 0 5 0 0 } }
+						use = { template = rst_step button = "max_non_prio" sign = "to_bottom" tint = "#9C2415" tip = "OPENHOI_PROD_BOTTOM" }
+						use = { template = rst_step button = "non_prio" sign = "one_down" tint = "#9C2415" tip = "OPENHOI_PROD_DOWN" }
+						use = { template = rst_step button = "prio" sign = "one_up" tint = "#1D6418" tip = "OPENHOI_PROD_UP" }
+						use = { template = rst_step button = "max_prio" sign = "to_top" tint = "#1D6418" tip = "OPENHOI_PROD_TOP" }
+					}
+				}
+			}
+			stack = { width = fill  height = fill
+				icon = { name = "production_queue_naval" draw = face style = rst_what width = fill height = fill hit = none }
+				icon = { name = "production_queue_division" draw = face style = rst_what_unit width = fill height = fill hit = none over = yes }
+				icon = { name = "production_queue_air" draw = face style = rst_what_air width = fill height = fill hit = none over = yes }
+				icon = { name = "production_queue_buildings" draw = face style = rst_what_yard width = fill height = fill hit = none over = yes }
+				rule = { style = rst_what_lit states_of = "whole" width = fill height = fill hit = none }
+				row = { width = fill  height = fill  pad = { 0 6 0 6 }  gap = 8  align = centre  hit = none
+					stack = { width = 38  height = 24  align = centre  valign = centre  hit = none
+						icon = { name = "counter_type" draw = own fit = none width = 34 height = 24 margin = { 8.5 0 0 0 } } }
+					column = { width = fill  gap = 0  clip = yes
+						text = { name = "unit_name" draw = face as = @text.row leading = 17 width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none }
+						row = { width = fill  height = 16  gap = 6  align = centre  shown = no
+							when = { not = { of = "unit_target" state = empty } shown = yes }
+							when = { not = { of = "series_info" state = empty } shown = yes }
+							when = { shows = "original_country" shown = yes }
+							icon = { name = "original_country" as = flag width = 20 height = 13 }
+							text = { name = "series_info" sample = "+12" draw = face as = @text.small_figure colour = @colour.warn lines = 1 }
+							text = { name = "unit_target" sample = "Heeresgruppe Nord" draw = face as = @text.small leading = 15 colour = @colour.caption width = fill fit = ellipsis lines = 1 }
+						}
+					}
+				}
+			}
+			stack = { width = "@size.rst_key_q + 14"  height = fill  align = centre  valign = centre
+				rule = { style = rst_line width = fill height = fill hit = none when = { shows = "production_queue_orange" style = rst_line_part } when = { shows = "production_queue_red" style = rst_line_none } }
+				button = { name = "cancel" style = queue_cancel tooltip = "OPENHOI_PROD_CANCEL" width = "@size.rst_key_q + 2" height = "@size.rst_key_q + 2" }
+			}
+		}
+	}
+}
+
+patch = {
+	window = "ai_need_entry"
+	when = { theme = restored }
+	replace = { block = line
+		row = { style = rst_parch  width = fill  least_height = @size.rst_need  pad = { 4 8 4 10 }  gap = 8  align = centre
+			column = { width = fill  gap = 1  clip = yes
+				text = { name = "name" draw = face as = @text.row colour = @colour.rest width = fill leading = 18 fit = wrap lines = 2 codes = strip }
+				text = { name = "needs" draw = face text = "[element:needs.text|trim:,]" as = @text.small width = fill fit = ellipsis lines = 1
+					when = { of = "build" state = disabled text = "OPENHOI_PROD_NO_NEEDS_S" colour = @colour.dim } }
+			}
+			button = { name = "build" style = rst_olive_words text = "OPENHOI_PROD_VIEW" tooltip = "OPENHOI_PROD_VIEW_TIP" off_tooltip = "OPENHOI_PROD_NO_NEEDS" width = "@size.rst_need * 1.5" height = "@size.rst_need * 0.54" }
+		}
+	}
+}
+
+patch = {
+	window = "convoy_entry"
+	when = { theme = restored }
+	replace = { block = line
+		stack = { width = fill  height = fill
+			button = { name = "select" style = rst_dark width = fill height = fill }
+			row = { width = fill  height = fill  pad = { 0 9 }  gap = 8  align = centre  hit = none
+				text = { name = "convoy_name" draw = face as = @text.nation colour = @colour.white width = fill codes = strip fit = shrink least = 12 lines = 1 hit = none }
+				text = { name = "lend_lease" draw = face as = @text.small colour = @colour.caption lines = 1 hit = none }
+				row = { gap = 1  align = centre  hit = none
+					icon = { name = "icon_energy_mini" draw = own hit = none }
+					icon = { name = "icon_metal_mini" draw = own hit = none }
+					icon = { name = "icon_raremat_mini" draw = own hit = none }
+					icon = { name = "icon_oil_mini" draw = own hit = none }
+					icon = { name = "icon_supplies_mini" draw = own hit = none }
+					icon = { name = "icon_fuel_mini" draw = own hit = none }
+				}
+				text = { name = "num_convoys" draw = face as = @text.small_figure colour = @colour.good width = 52 align = right codes = theme fit = shrink least = 12 lines = 1 hit = none }
+			}
+		}
+	}
+}
+
+# BlackICE's industry under the trade: its head the tan strip of its neighbours, the debt and its payback, the five figures in two columns.
+patch = {
+	window = "openhoi_bice_industry"
+	when = { theme = restored density = compact }
+	replace = { block = body
+		column = { width = fill  height = fill  pad = 5  gap = 3
+			row = { width = fill  height = 36  gap = 10  align = centre  use = { template = industry_debt }  use = { template = industry_payback } }
+			grid = { each = "data.figures" key = "item.label" samples = 5  columns = 2  width = fill  gap = 2
+				row = { style = row_still  width = fill  height = 19  pad = { 0 6 }  gap = 5  align = centre
+					label = { text = "[item.label]" as = @text.small width = fill fit = shrink least = 12 lines = 1 }
+					label = { text = "[item.value]" as = @text.small_figure colour = @colour.white lines = 1 } } }
+		}
+	}
+}

@@ -1,0 +1,25 @@
+shade 1
+// The nation's picture behind a page, as the old game had it out of its own files: faint, as tones of the metal itself. The file is flat, so its light is spread; and as a
+// page opens the men come up out of the bare plate like a photograph in its bath, the dark of them first, the light after. `woken_for` is told by the page's `lamp_wakes`;
+// where nothing moves it is very large, and the picture stands there finished.
+blend mix;
+
+param color paint  = #605B45FF;             // the metal it is in
+param float amount = 0.86 : 0..1;           // how much of it is seen
+param float middle = 0.40 : 0..1;           // the light of the file that is the bare metal
+param float spread = 3.4 : 0..8;
+param float begins = 0.06 : 0..2;           // so long after the page has begun to come, in seconds
+param float takes  = 0.42 : 0..3;
+
+vec4 surface() {
+	vec4 art = picture(uv);
+	float light = dot(art.rgb, vec3(0.30, 0.59, 0.11));
+	float tone = clamp(0.5 + (light - middle) * spread, 0.0, 1.0);
+	float bath = clamp((woken_for - begins) / max(takes, 0.01), 0.0, 1.0);
+	// What is darkest is there first; each tone takes a third of the time to come.
+	float come = smoothstep(0.0, 0.42, bath - 0.58 * tone);
+	float hot = 4.0 * come * (1.0 - come) * smoothstep(0.35, 0.75, tone);      // the light parts flare a little as they come
+	vec3 ink = paint.rgb * (0.44 + 1.16 * tone) + vec3(1.0, 0.93, 0.74) * 0.20 * hot;
+	float side = smoothstep(4.0, 46.0, edge);
+	return vec4(ink, clamp(amount + 0.25 * hot, 0.0, 1.0) * come * side * art.a);
+}

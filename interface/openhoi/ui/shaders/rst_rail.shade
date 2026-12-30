@@ -1,0 +1,43 @@
+shade 1
+// The top bar, whose left part hangs lower than the rest, drawn whole: its shadow on the map, its dark edge, the hair of light inside it. Its metal is the nation's own: the
+// layer's picture is what the game's files have for the bar of the country played (gfx/interface/skins/topbar_TAG), its colour is taken from there, and the faint scene
+// under the date laid in from it. The node is larger than the bar by `room` at its right and its foot, for the shadow.
+blend mix;
+
+param float room   = 24.0 : 0..60;
+param float low    = 84.0 : 0..200;          // how deep the left part is
+param float high   = 74.0 : 0..200;          // and the rest
+param float bulge  = 366.0 : 0..900;         // where the left part ends, at its foot
+param float zoom   = 1.2 : 0..4;             // how many units a pixel of the picture is
+param float scene  = 1.0 : 0..2;
+param float from   = 110.0 : 0..400;         // where the scene begins: right of the flag
+param color light  = #EFE9C5FF;
+
+float inside(vec2 p) {
+	vec2 end = size - vec2(room, room);
+	float r = 13.0;
+	vec2 q = vec2(p.x - (end.x - r), p.y - (high - r));
+	float rest = max(p.x - end.x, p.y - high);
+	if (q.x > 0.0 && q.y > 0.0) { rest = length(q) - r; }
+	float hang = max(p.y - low, (p.x - bulge + (p.y - high) * 1.6) * 0.53);
+	return -min(rest, hang);
+}
+
+vec4 surface() {
+	float d = inside(at);
+	float under = inside(at - vec2(1.0, 5.0));
+	float gloom = 0.62 * smoothstep(-15.0, 3.0, under);
+	if (d < -1.0) { return vec4(0.0, 0.0, 0.0, gloom); }
+	vec3 own = picture_blurred(vec2(0.20, 0.56), 26.0).rgb;
+	vec3 metal = mix(own, vec3(dot(own, vec3(0.33))), 0.10) * 1.22 + vec3(0.02);
+	metal *= 1.18 - 0.50 * at.y / high;
+	metal *= 1.0 + 0.030 * (hash(floor(at / max(pixel, 0.75))) - 0.5) + 0.05 * (noise(at / 60.0) - 0.5);
+	vec2 there = at / (vec2(1024.0, 80.0) * zoom);
+	vec3 art = picture(there).rgb;
+	float seen = scene * smoothstep(from, from + 26.0, at.x) * (1.0 - smoothstep(bulge - 110.0, bulge - 6.0, at.x)) * smoothstep(high * 0.42, high * 0.52, at.y);
+	metal *= 1.0 + seen * 2.6 * clamp(dot(art - own, vec3(0.33)), -0.16, 0.20);
+	metal = mix(metal, metal + light.rgb * 0.17, smoothstep(0.4, 1.0, d) * (1.0 - smoothstep(1.9, 2.6, d)));
+	metal = mix(vec3(0.035, 0.035, 0.028), metal, smoothstep(0.5, 1.4, d));
+	float solid = smoothstep(-1.0, 0.0, d);
+	return vec4(metal, mix(gloom, 1.0, solid));
+}

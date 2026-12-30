@@ -652,6 +652,10 @@ float OpenhoiProvinceDark = 0.8;
 float OpenhoiStripeEvery = 5.0;	// occupied land's stripes: how far apart, in map pixels, and how much of it they are
 float OpenhoiStripeShare = 0.38;
 float3 OpenhoiGroundTone = float3( 1.0, 1.0, 1.0 );
+// The political map as the original draws it, over the ground's own pictures in their own light, with its red lines between two countries: how much of that, for a look
+// that wants the old map. Nought: the look above.
+float OpenhoiOriginal = 0.0;
+float3 OpenhoiOriginalLine = float3( 0.74, 0.12, 0.10 );
 float OpenhoiLamplight = 0.0;
 float3 OpenhoiLamp = float3( 1.0, 1.0, 1.0 );
 float3 OpenhoiDusk = float3( 1.0, 1.0, 1.0 );
@@ -1058,6 +1062,18 @@ float3 OpenhoiLines( float3 colour, float edge, float provinceDistance, float px
 	return lerp( colour, colour * 0.38, country * 0.0 );
 }
 
+// The original's red line between two countries (OpenhoiOriginal), dark along its sides, as wide on the screen at every height; a coast has none.
+float3 OpenhoiRedLine( float3 colour, float4 field, float px )
+{
+	float away = lerp( 48.0, field.x, OpenhoiFieldsFresh );
+	float wide = max( 1.1 * px, 0.24 );
+	float by = 1.0 - smoothstep( wide + 0.4 * px, wide + 1.6 * px, away );
+	float line = 1.0 - smoothstep( wide - 0.6 * px, wide + 0.4 * px, away );
+	float land = smoothstep( 0.5 * px, 1.5 * px, field.w );
+	colour = lerp( colour, colour * 0.45, by * land );
+	return lerp( colour, OpenhoiOriginalLine, line * land * 0.92 );
+}
+
 // The ground's own colours: the colour map without its shading, which OpenHOI3 gives a land effect by this texture's
 // name - green and brown and sand and snow over the whole world - with the terrain's pictures laid over it as detail.
 texture OpenhoiGround < string ResourceName = "colormap_no_shadow.dds"; >;
@@ -1273,8 +1289,12 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.rgb = OpenhoiFront( Color.rgb, World, Edge, Px );
+	if ( OpenhoiOriginal * OpenhoiPolitical > 0.0 )
+	{
+		Own.rgb = OpenhoiRedLine( Own.rgb, Field, Px );
+	}
 	float3 Plain = OpenhoiNight( OpenhoiGlow( OpenhoiPlainOn( Own.rgb, Field, Px ), World, Field, Px ), World );
-	Color.rgb = lerp( Plain, Color.rgb, OpenhoiPolitical );
+	Color.rgb = lerp( Plain, Color.rgb, OpenhoiPolitical * ( 1.0 - OpenhoiOriginal ) );
 	Color.a = lerp( Own.a, lerp( TerrainColor.a, 0.3, 0.3 ), OpenhoiPolitical );
 #endif
 	return Color;
@@ -1318,7 +1338,7 @@ float4 PixelShader_Map2_0_General_Low( VS_MAP_OUTPUT v ) : COLOR
     //OutColor.rgb = lerp( OutColor.rgb, Grey.rrr, DESATURATION );
 
 #ifdef OPENHOI3_MAP_COLOURS
-	OutColor.rgb = lerp( OutColor.rgb, OpenhoiCountry( Color.rgb + 0.7, ColorColor.rgb, Color.a + 0.7, 0.5, 48.0, 1.0 ), OpenhoiPolitical );
+	OutColor.rgb = lerp( OutColor.rgb, OpenhoiCountry( Color.rgb + 0.7, ColorColor.rgb, Color.a + 0.7, 0.5, 48.0, 1.0 ), OpenhoiPolitical * ( 1.0 - OpenhoiOriginal ) );
 #endif
 	return OutColor;
 }
@@ -1486,8 +1506,12 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color.rgb = OpenhoiGlow( Color.rgb, World, Field, Px );
 	Color.rgb = OpenhoiNight( Color.rgb, World );
 	Color.rgb = OpenhoiFront( Color.rgb, World, Edge, Px );
+	if ( OpenhoiOriginal * OpenhoiPolitical > 0.0 )
+	{
+		Own.rgb = OpenhoiRedLine( Own.rgb, Field, Px );
+	}
 	float3 Plain = OpenhoiNight( OpenhoiGlow( OpenhoiPlainOn( Own.rgb, Field, Px ), World, Field, Px ), World );
-	Color.rgb = lerp( Plain, Color.rgb, OpenhoiPolitical );
+	Color.rgb = lerp( Plain, Color.rgb, OpenhoiPolitical * ( 1.0 - OpenhoiOriginal ) );
 	Color.a = lerp( Own.a, lerp( y1.a, 0.3, 0.3 ), OpenhoiPolitical );
 #endif
 	return Color;
@@ -1509,7 +1533,7 @@ float4 PixelShader_Beach_General_Low( VS_OUTPUT_BEACH v ) : COLOR
 	OutColor.rgb *= COLOR_LIGHTNESS;
 
 #ifdef OPENHOI3_MAP_COLOURS
-	OutColor.rgb = lerp( OutColor.rgb, OpenhoiCountry( Color.rgb + 0.7, ColorColor.rgb, Color.a + 0.7, 1.0, 48.0, 1.0 ), OpenhoiPolitical );
+	OutColor.rgb = lerp( OutColor.rgb, OpenhoiCountry( Color.rgb + 0.7, ColorColor.rgb, Color.a + 0.7, 1.0, 48.0, 1.0 ), OpenhoiPolitical * ( 1.0 - OpenhoiOriginal ) );
 #endif
 	return OutColor;
 }

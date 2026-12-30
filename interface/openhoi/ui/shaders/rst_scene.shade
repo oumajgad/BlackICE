@@ -1,0 +1,19 @@
+shade 1
+// The small picture an old key has in its own file, laid faint over the key drawn anew: only its darks and lights, as a stain in the key's own colour, and gone towards its
+// right, where the words begin.
+blend mix;
+
+param float amount = 0.7 : 0..2;
+param float middle = 0.55 : 0..1;           // the light of the file that leaves nothing
+param float gone   = 0.62 : 0..1;           // where, of its width, it has gone
+param color dark   = #17140DFF;
+param color light  = #FFF8DCFF;
+
+vec4 surface() {
+	vec4 art = base;
+	float tone = dot(art.rgb, vec3(0.33)) - middle;
+	float side = 1.0 - smoothstep(gone * 0.55, gone, uv.x);
+	float rim = smoothstep(1.0, 5.0, edge);
+	vec3 ink = tone < 0.0 ? dark.rgb : light.rgb;
+	return vec4(ink, clamp(abs(tone) * 2.0 * amount, 0.0, 0.85) * art.a * side * rim);
+}

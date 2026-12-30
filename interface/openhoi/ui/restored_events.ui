@@ -1,0 +1,74 @@
+# The theme "Classic" (restored.ui): an event as it was - the photograph in its white line, the sheet of paper under it in its own, the straw keys in a stack under that, a
+# paper clip over the photograph's corner. The keys of the pile stand on the photograph. Every element keeps its name.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 12.2).
+
+# What all of it lies on: black, and a deep shadow on the map.
+style = { name = "rst_event" layers = {
+	under = { kind = shadow offset = { 0 16 } blur = 56 spread = 6 colour = "#000000BF" }
+	body = { kind = fill colour = "#0D0C09" }
+} }
+style = { name = "rst_photo" layers = {
+	photo = { kind = picture source = own fit = cover }
+	lip = { kind = shadow inner = yes blur = 20 colour = "#00000090" }
+	edge = { kind = line side = all width = 2 colour = "#F2F1E9" }
+} }
+style = { name = "rst_sheet" ground = paper layers = {
+	body = { kind = fill material = rst_paper colour = "#EBE0CA" }
+	edge = { kind = line side = all width = 2 colour = "#F6F2E6" }
+	inner = { kind = line side = all width = 1 inset = 2 colour = "#4A3D2280" }
+} }
+style = { name = "rst_sheet_province" parent = "rst_sheet" layers = { body = { material = rst_paper marks = 1 } } }
+# The clip: one bent wire, drawn (tools/openhoi/ui/make_restored_signs.py), its shadow with it.
+style = { name = "rst_clip" layers = { clip = { kind = picture file = "gfx/openhoi/restored/clip.png" fit = contain } } }
+
+template = {
+	name = "rst_event_card"
+	params = { at sheet }
+	column = { name = "card"  style = rst_event  width = fill  pad = 3  gap = 3
+		stack = { width = fill
+			stack = { width = fill  height = @size.photo  clip = yes  least_height = 90  yields = yes  when = { not = { shows = "event_images" } height = 40 least_height = 40 }
+				icon = { name = "event_images" style = rst_photo width = fill height = fill hit = none }
+			}
+			column = { width = fill  pad = { 8 58 0 10 }
+				use = { template = card_head kind = "" all = "BI_EV_CLOSE_EVENTS" } }
+		}
+		column = { style = $sheet$  width = fill  pad = { 16 6 10 20 }  gap = 0
+			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title margin = { 0 14 0 0 } fit = shrink least = 14 step = 2 lines = 2 codes = strip }
+			block = { name = under }
+			spacer = { height = 12 }
+			scroll = { width = fill  least_height = @size.rst_text  fade = 24  fade_colour = @colour.clear
+				rail = { style = rail_line thumb = rail_line_thumb }
+				text = { name = "Description" draw = face hit = none width = fill margin = { 0 14 0 0 } as = @text.event_body fit = wrap codes = theme }
+			}
+		}
+		place = { name = "$at$" as = column gap = 3 width = fill
+			item = { style = event_option width = fill fit = wrap animate = { on = shown kind = sweep layer = wait time = 1 } } }
+	}
+}
+template = {
+	name = "rst_event_clip"
+	free = { width = fill  height = 10  hit = none
+		rule = { style = rst_clip right = 22 top = -26 width = 46 height = 92 hit = none animate = { on = shown kind = together fade = { from = 0 to = 1 delay = 0.20 time = 0.05 } drop = { from = -9 delay = 0.20 time = 0.09 ease = out_quad } } }
+	}
+}
+patch = {
+	window = "EventWindow"
+	when = { theme = restored }
+	replace = { block = top
+		stack = { width = fill
+			use = { template = rst_event_card at = "event_option_offset" sheet = rst_sheet }
+			use = { template = rst_event_clip }
+		}
+	}
+}
+patch = {
+	window = "Event_Province_Window"
+	when = { theme = restored }
+	replace = { block = top
+		stack = { width = fill
+			use = { template = rst_event_card at = "event_province_option_offset" sheet = rst_sheet_province
+				under = { text = { name = "Subtitle" draw = face hit = none width = fill as = @text.event_line colour = @colour.warn fit = shrink codes = strip } } }
+			use = { template = rst_event_clip }
+		}
+	}
+}

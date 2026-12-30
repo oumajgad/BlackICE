@@ -1,0 +1,593 @@
+# The theme "Classic" (restored.ui): the old places of what stands over the map - the bar, the corner with the minimap, the log, the outliner, the panel of a unit. Every
+# element keeps its name; what a patch leaves out is said where it does. The sizes are the tokens rst_* of restored.ui, compact's the old ones.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 12.2).
+
+# ---- the looks these parts have of their own (they are used in the patches alone) --------------------------------------------------------------------
+
+# The mist of a page's department over the map, and the nation's picture in its plate: drawn by this theme alone.
+style = { name = "rst_mural" }
+style = { name = "rst_waking" }
+animation = { name = rst_wakes kind = fade layer = waking time = 0 }
+animation = { name = rst_settles kind = fade time = 0 }     # what stands on the plate, once the men have been seen
+animation = { name = rst_mist_comes kind = fade time = 0 }
+animation = { name = rst_mist_goes kind = fade time = 0 }
+style = { name = "rst_mist_production" }
+style = { name = "rst_mist_diplomacy" }
+style = { name = "rst_mist_technology" }
+style = { name = "rst_mist_politics" }
+style = { name = "rst_mist_espionage" }
+style = { name = "rst_mist_theatres" }
+style = { name = "rst_mist_statistics" }
+
+style = { name = "rst_bar" layers = { bar = { kind = picture source = own fit = stretch material = rst_rail zoom = @number.rst_zoom low = @size.rst_bar_low high = @size.rst_bar_high from = @size.rst_flag_w bulge = "@size.rst_flag_w * 3.35" } } }
+style = { name = "rst_flag" layers = { folds = { kind = picture file = "gfx/interface/topbarflag_shadow.dds" fit = stretch } edge = { kind = line side = all width = 2 colour = "#0B0B09" } lip = { kind = shadow inner = yes blur = 8 colour = "#000000A0" } } }
+style = { name = "rst_well" layers = { body = { kind = fill colour = "#22261FC0" } lip = { kind = shadow inner = yes offset = { 0 2 } blur = 5 colour = "#000000A8" } edge = { kind = line side = all width = 1 colour = "#0B0B0990" } foot = { kind = line side = bottom width = 1 colour = "#EFE9C540" } } }
+style = { name = "rst_date" text = { as = @text.label size = 14 colour = "#DAD5BD" align = left valign = centre fit = shrink least = 12 lines = 1 } }
+style = { name = "rst_scene" }
+# How fast the clock runs, by the old picture: two red strokes while it stands.
+style = {
+	name = "rst_speed"
+	layers = { sign = { kind = picture file = "gfx/interface/speed_indicator.dds" frames = 6 frame = 1 fit = contain crop = { 10 8 2 4 } } }
+	when = { of = "speed_indicator" frame = 2 sign = { frame = 2 } }
+	when = { of = "speed_indicator" frame = 3 sign = { frame = 3 } }
+	when = { of = "speed_indicator" frame = 4 sign = { frame = 4 } }
+	when = { of = "speed_indicator" frame = 5 sign = { frame = 5 } }
+	when = { of = "speed_indicator" frame = 6 sign = { frame = 6 } }
+}
+style = { name = "rst_cancel" }
+style = { name = "rst_tab_sign" }
+style = { name = "rst_plate_dark" layers = { under = { kind = shadow offset = { 0 3 } blur = 14 colour = "#000000A0" } body = { kind = fill material = brushed colour = "#4B4936" lip = 1 } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
+style = { name = "rst_side" shape = { round = { upper_left = 20 } } layers = { under = { kind = shadow offset = { 0 2 } blur = 14 colour = "#000000A0" } body = { kind = fill material = brushed colour = "#4B4936" lip = 1.5 } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
+style = { name = "rst_log" shape = { round = { upper_left = 16 } } layers = { under = { kind = shadow offset = { 0 2 } blur = 12 colour = "#00000090" } body = { kind = fill material = rst_glass colour = "#1F2427E8" } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
+style = { name = "rst_glass" shape = { round = { upper_left = 12 lower_left = 12 } } layers = { under = { kind = shadow offset = { 0 3 } blur = 12 colour = "#00000080" } body = { kind = fill material = rst_glass colour = "#232932D0" } } }
+# A kind of message, shown or hidden: a small round lamp.
+style = { name = "rst_lamp" parent = "log_filter" shape = { round = 12 } layers = { ring = { kind = shadow spread = 1 colour = "#0B0B09" } body = { colour = "#5F7F4E" material = rst_brass } sign = { tint = "#17130A" tint2 = "#17130A" } strike = { alpha = 0 } }
+	hover = { body = { colour = "#86AB6F" } sign = { tint = "#000000" } } checked = { body = { colour = "#5B5A50" } sign = { tint = "#23221C" } strike = { alpha = 0.9 tint = "#8E1F10" } } }
+style = { name = "rst_command" shape = { } text = { as = @text.rst_name colour = @colour.white align = centre fit = shrink least = 12 lines = 1 } pad = { 0 34 }
+	layers = { body = { kind = fill material = rst_brass colour = "#56756F" fall = 0.4 } ring = { kind = line side = all width = 1 colour = "#0B0B09" } }
+	hover = { transition = { time = 0.26 ease = out_cubic } body = { colour = "#72968E" } } transition = { time = 0 } }
+style = { name = "rst_name_strip" layers = { body = { kind = fill material = rst_brass colour = "#56756F" fall = 0.4 sheen = 0 } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
+style = { name = "rst_leader_strip" ground = parchment layers = { body = { kind = fill material = rst_brass colour = "#BDB997" fall = 0.25 sheen = 0 } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
+style = { name = "rst_order" ground = none layers = { body = { kind = fill material = rst_brass colour = "#7D3329" fall = 0.35 sheen = 0 } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
+style = { name = "rst_brigade" ground = parchment
+	layers = { body = { kind = fill material = rst_brass colour = "#BCAA7D" fall = 0.26 } ring = { kind = line side = all width = 1 colour = "#0B0B09" } gold = { kind = line side = all width = 1 inset = 1 colour = "alpha(@colour.yellow, 0)" } }
+	hover = { transition = { time = 0.26 ease = out_cubic } body = { colour = "#DDCB99" } } chosen = { body = { colour = "#E6D49E" } gold = { colour = @colour.yellow } } disabled = { body = { colour = "#8F8A74" } } transition = { time = 0 } }
+style = { name = "rst_on_parch" ground = parchment }
+style = { name = "rst_light" ground = parchment layers = { body = { kind = fill material = rst_metal colour = "#A2A681" lip = 0 cloud = 0.5 } } }     # the light sheet a unit's head and what is said of it stand on
+style = { name = "rst_well_small" layers = { body = { kind = fill colour = "#24221AE6" } lip = { kind = shadow inner = yes offset = { 0 1 } blur = 4 colour = "#000000B0" } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
+
+# ---- what a page stands in -----------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "rst_men"
+	stack = { width = fill  height = fill
+		icon = { name = "bg_countryskin" draw = face style = rst_mural width = fill height = fill hit = none }
+		rule = { style = rst_waking width = fill height = fill hit = none animate = { on = shown use = rst_wakes } }
+	}
+}
+patch = { window = "country_production" when = { theme = restored } replace = { block = behind use = { template = rst_men } } }
+patch = { window = "country_diplomacy" when = { theme = restored } replace = { block = behind use = { template = rst_men } } }
+patch = { window = "country_technology" when = { theme = restored } replace = { block = behind use = { template = rst_men } } }
+patch = { window = "country_politics" when = { theme = restored } replace = { block = behind use = { template = rst_men } } }
+patch = { window = "country_espionage" when = { theme = restored } replace = { block = behind use = { template = rst_men } } }
+patch = { window = "country_theatres" when = { theme = restored } replace = { block = behind use = { template = rst_men } } }
+
+window = { name = "topcolor_production" omit = { topcolor_icon } place = { left = screen.left right = screen.right top = "screen.bottom * 0.34" bottom = "screen.bottom + 20" } enter = rst_mist_comes leave = rst_mist_goes
+	rule = { style = rst_mist_production width = fill height = fill hit = none } }
+window = { name = "topcolor_diplomacy" omit = { topcolor_icon } place = { left = screen.left right = screen.right top = "screen.bottom * 0.34" bottom = "screen.bottom + 20" } enter = rst_mist_comes leave = rst_mist_goes
+	rule = { style = rst_mist_diplomacy width = fill height = fill hit = none } }
+window = { name = "topcolor_technology" omit = { topcolor_icon } place = { left = screen.left right = screen.right top = "screen.bottom * 0.34" bottom = "screen.bottom + 20" } enter = rst_mist_comes leave = rst_mist_goes
+	rule = { style = rst_mist_technology width = fill height = fill hit = none } }
+window = { name = "topcolor_politics" omit = { topcolor_icon } place = { left = screen.left right = screen.right top = "screen.bottom * 0.34" bottom = "screen.bottom + 20" } enter = rst_mist_comes leave = rst_mist_goes
+	rule = { style = rst_mist_politics width = fill height = fill hit = none } }
+window = { name = "topcolor_espionage" omit = { topcolor_icon } place = { left = screen.left right = screen.right top = "screen.bottom * 0.34" bottom = "screen.bottom + 20" } enter = rst_mist_comes leave = rst_mist_goes
+	rule = { style = rst_mist_espionage width = fill height = fill hit = none } }
+window = { name = "topcolor_theatres" omit = { topcolor_icon } place = { left = screen.left right = screen.right top = "screen.bottom * 0.34" bottom = "screen.bottom + 20" } enter = rst_mist_comes leave = rst_mist_goes
+	rule = { style = rst_mist_theatres width = fill height = fill hit = none } }
+window = { name = "topcolor_statistics" omit = { topcolor_icon } place = { left = screen.left right = screen.right top = "screen.bottom * 0.34" bottom = "screen.bottom + 20" } enter = rst_mist_comes leave = rst_mist_goes
+	rule = { style = rst_mist_statistics width = fill height = fill hit = none } }
+
+# ---- the bar -------------------------------------------------------------------------------------------------------------------------------------------
+
+# A stock: its sign, its figure beside it.
+template = {
+	name = "rst_stock"
+	params = { sign figure }
+	row = { width = fill  height = fill  gap = 4  align = centre  justify = centre
+		icon = { name = "$sign$" draw = own fit = contain width = @size.rst_icon height = @size.rst_icon }
+		text = { name = "$figure$" style = stock_figure }
+	}
+}
+template = {
+	name = "rst_tab"
+	params = { button art hue tip }
+	stack = { width = @size.rst_tab  height = @size.rst_line
+		button = { name = "$button$" style = tab layers = { body = { colour = $hue$ } } tooltip = "$tip$" width = fill height = fill }
+		rule = { style = rst_scene layers = { art = { kind = picture file = "gfx/interface/$art$.dds" fit = stretch crop = { 1 4 5 1 } material = rst_scene } } states_of = "$button$" width = fill height = fill hit = none }
+		}
+}
+template = {
+	name = "rst_tab_sign"
+	params = { button sign hue tip }
+	button = { name = "$button$" style = rst_tab_sign layers = { body = { colour = $hue$ } sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } tooltip = "$tip$" width = "@size.rst_tab * 0.4" height = @size.rst_line }
+}
+
+patch = {
+	window = "topbar"
+	when = { theme = restored }
+	replace = { block = rail
+		free = { left = 0  right = 0  top = 0  height = "@size.rst_bar_low + 60"
+			icon = { name = "topbar_bg" draw = face style = rst_bar left = 0 top = 0 width = "@size.rst_bar_w + 24" height = "@size.rst_bar_low + 24" hit = none }
+			stack = { over = yes  left = 0  top = 0  width = @size.rst_flag_w  height = @size.rst_flag_h
+				picture = { flag_of = "player_flag" width = fill height = fill hit = none }     # under it, where the waving one draws in its edge
+				icon = { name = "player_flag" as = flag material = wave width = fill height = fill }
+				rule = { style = rst_flag width = fill height = fill hit = none }
+			}
+			row = { over = yes  left = "@size.rst_flag_w + 8"  top = 2  width = "@size.rst_bar_w - @size.rst_flag_w - @size.rst_well - 22"  height = @size.rst_well  gap = 7
+				row = { style = rst_well  width = fill  grow = 33  height = fill  layers = { body = { colour = "#22302FC0" } }
+					use = { template = rst_stock sign = icon_energy_small figure = energy_number }
+					use = { template = rst_stock sign = icon_metal_small figure = metal_number }
+					use = { template = rst_stock sign = icon_raremat_small figure = raremat_number }
+					use = { template = rst_stock sign = icon_oil_small figure = oil_number }
+				}
+				row = { style = rst_well  width = fill  grow = 15  height = fill  layers = { body = { colour = "#38291DC0" } }
+					use = { template = rst_stock sign = icon_ic_small figure = ic_number }
+				}
+				row = { style = rst_well  width = fill  grow = 26  height = fill  layers = { body = { colour = "#2D3120C0" } }
+					use = { template = rst_stock sign = icon_supplies_small figure = supplies_number }
+					use = { template = rst_stock sign = icon_fuel_small figure = fuel_number }
+					use = { template = rst_stock sign = icon_money_small figure = money_number }
+				}
+				row = { style = rst_well  width = fill  grow = 10  height = fill
+					use = { template = rst_stock sign = icon_manpower figure = manpower_number }
+				}
+				row = { style = rst_well  width = fill  grow = 21  height = fill
+					use = { template = rst_stock sign = icon_diplomacy figure = diplomacy_number }
+					use = { template = rst_stock sign = icon_espionage figure = espionage_number }
+					use = { template = rst_stock sign = icon_leadership figure = leadership_number }
+				}
+				row = { style = rst_well  width = fill  grow = 16  height = fill
+					use = { template = rst_stock sign = icon_dissent figure = dissent_number }
+					use = { template = rst_stock sign = icon_national_unity figure = national_unity_number }
+				}
+			}
+			button = { name = "topbar_menubutton" over = yes style = hud_key layers = { sign = { file = "gfx/openhoi/signs/hud/menu.png" } } left = "@size.rst_bar_w - @size.rst_well - 7" top = 2 width = "@size.rst_well - 2" height = "@size.rst_well - 2" tooltip = "OPENHOI_HUD_MENU_TIP" }
+			# The date in its well, two red strokes while time stands and the old arrows as it runs; its two keys.
+			stack = { over = yes  left = "@size.rst_flag_w + 8"  top = "@size.rst_well + 6"  width = @size.rst_date  height = "@size.rst_line * 0.78"
+				rule = { style = rst_well width = fill height = fill hit = none }
+				row = { width = fill  height = fill  pad = { 0 4 0 8 }  align = centre  hit = none
+					text = { name = "DateText" draw = face style = rst_date width = fill height = fill }
+					stack = { width = 20  height = 22
+						rule = { style = rst_speed width = fill height = fill hit = none }
+					}
+				}
+				button = { name = "pause_bg" style = clock_face width = fill height = fill over = yes tooltip = "OPENHOI_HUD_CLOCK_TIP" }
+				row = { width = fill  height = fill  justify = end  hit = none  button = { name = "speed_indicator" style = clock_face width = 24 height = fill over = yes tooltip = "OPENHOI_HUD_SPEED_TIP" } }
+			}
+			button = { name = "button_speedup" over = yes style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/faster.png" } } left = "@size.rst_flag_w + @size.rst_date + 13" top = "@size.rst_well + 6" width = "@size.rst_line * 0.78" height = "@size.rst_line * 0.78" tooltip = "OPENHOI_HUD_FASTER_TIP" }
+			button = { name = "button_speeddown" over = yes style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/slower.png" } } left = "@size.rst_flag_w + @size.rst_date + 17 + @size.rst_line * 0.78" top = "@size.rst_well + 6" width = "@size.rst_line * 0.78" height = "@size.rst_line * 0.78" tooltip = "OPENHOI_HUD_SLOWER_TIP" }
+			text = { name = "CountryName" over = yes hit = none draw = face as = @text.nation_name left = "@size.rst_flag_w + 9" top = "@size.rst_well + 7 + @size.rst_line * 0.78" width = "@size.rst_flag_w * 2.1" height = "@size.rst_bar_low - @size.rst_well - 10 - @size.rst_line * 0.78" valign = centre fit = shrink least = 11 lines = 1 codes = strip }
+			# Right of the bar the alerts, the offers under them; at the screen's end BlackICE's readouts and the Wiki's key, on a plate of their own.
+			spacer = { name = "alerts" over = yes left = "@size.rst_bar_w + 14" right = @size.rst_alerts_right top = 0 height = 40 }
+			# Where they do not go beside the bar: in a row under it; while a page is open, whose head is there, one under another at the page's left (alerticon_window goes by its having a width).
+			spacer = { name = "alerts_under" left = "@size.un_w + @size.un_tab + 20" top = "@size.rst_bar_low + 6" width = 0 height = 40 when = { screen_open = any left = 8 top = "@size.rst_bar_low + 14" width = 4 } }
+			row = { right = -4  top = @size.rst_side_top  height = 58  gap = 0  align = stretch
+				window = { name = "openhoi_bice_hud" width = 230 height = 58 }
+				row = { style = rst_plate_dark  height = fill  pad = { 0 12 0 6 }  align = centre  spacer = { name = "wiki" width = 38 height = 38 } }
+			}
+		}
+	}
+	replace = { block = tabs
+		row = { name = "tabs"  over = yes  left = "@size.rst_flag_w + @size.rst_date + 28 + @size.rst_line * 1.56"  top = "@size.rst_well + 5"  height = @size.rst_line  gap = 5  align = start
+			use = { template = rst_tab button = topbarbutton_diplo art = topbarbutton_diplo hue = @colour.tab_1 tip = OPENHOI_HUD_TAB_DIPLOMACY }
+			use = { template = rst_tab button = topbarbutton_prod art = topbarbutton_prod hue = @colour.tab_2 tip = OPENHOI_HUD_TAB_PRODUCTION }
+			use = { template = rst_tab button = topbarbutton_tech art = topbarbutton_tech hue = @colour.tab_3 tip = OPENHOI_HUD_TAB_TECHNOLOGY }
+			use = { template = rst_tab button = topbarbutton_politics art = topbarbutton_politics hue = @colour.tab_4 tip = OPENHOI_HUD_TAB_POLITICS }
+			use = { template = rst_tab button = topbarbutton_intelligence art = topbarbutton_intel hue = @colour.tab_5 tip = OPENHOI_HUD_TAB_INTELLIGENCE }
+			use = { template = rst_tab button = topbarbutton_theatre art = topbarbutton_theatres hue = @colour.tab_6 tip = OPENHOI_HUD_TAB_THEATRES }
+			use = { template = rst_tab_sign button = topbarbutton_statistics sign = ledger hue = "#8AA892" tip = OPENHOI_HUD_LEDGER_TIP }
+			use = { template = rst_tab_sign button = swm_open sign = swm hue = "#9193B2" tip = OPENHOI_HUD_SWM_TIP }
+			window = { name = "openhoi_bice_tab" width = "@size.rst_tab * 0.66" height = @size.rst_line }
+		}
+	}
+	replace = { block = offers
+		row = { over = yes  left = "@size.rst_bar_w + 14"  width = "max(40, screen.width - @size.rst_bar_w - 14 - @size.rst_alerts_right)"  top = 44  height = 58
+			spacer = { name = "offers" width = fill height = 40 }
+		}
+	}
+}
+
+# The alerts right of the bar, in two rows where one has no room; more than that, or no room there at all, where `alerts_under` is: in a row, or one under another while a page is open.
+# Told in the terms of alerts.gui: it begins them 16 in, 40 apart; `fact.row` is how long the row would be.
+window = {
+	name = "alerticon_window"  theme = restored
+	tilt = with_hud
+	omit = { alerticon_banner }
+	place = {
+		left = "(1 - clamp(fact.row / 40 - 2 * max(1, round(node:topbar/alerts.width / 40 - 0.5)), 0, 1)) * (node:topbar/alerts.left + host.left - 16 - 40 * max(1, round(node:topbar/alerts.width / 40 - 0.5)) * max(0, round((host.left - 16) / 40 / max(1, round(node:topbar/alerts.width / 40 - 0.5)) - 0.4999))) + clamp(fact.row / 40 - 2 * max(1, round(node:topbar/alerts.width / 40 - 0.5)), 0, 1) * (node:topbar/alerts_under.left + (host.left - 16) * (1 - clamp(node:topbar/alerts_under.width, 0, 1)))"
+		top = "(1 - clamp(fact.row / 40 - 2 * max(1, round(node:topbar/alerts.width / 40 - 0.5)), 0, 1)) * (node:topbar/alerts.top + 40 * max(0, round((host.left - 16) / 40 / max(1, round(node:topbar/alerts.width / 40 - 0.5)) - 0.4999))) + clamp(fact.row / 40 - 2 * max(1, round(node:topbar/alerts.width / 40 - 0.5)), 0, 1) * (node:topbar/alerts_under.top + (host.left - 16) * clamp(node:topbar/alerts_under.width, 0, 1))"
+		width = 40 height = 40
+	}
+	free = { width = fill height = fill
+		icon = { name = "alerticon" style = alert left = 0 top = 4 width = 34 height = 31
+			animate = { on = shown kind = fade layer = arrive from = 1 to = 0 time = 1.6 ease = out_quad } }
+	}
+}
+# The offers under them; beside the last alert where these have come down to a second row.
+window = {
+	name = "diplomessageicons_window"  theme = restored
+	tilt = with_hud
+	place = { left = "max(node:topbar/offers.left, clamp(window:alerticon_window.top - 20, 0, 1) * (window:alerticon_window.right + 4))" top = "node:topbar/offers.top" width = "max(420, node:topbar/offers.width - 40)" height = 60 }
+	free = { width = fill height = fill }
+}
+
+# BlackICE's readouts, in wells of the bar's: the debt of IC days while there is one, the focus over the nation's temper for war, the tutorial's key. The plate is as wide as
+# what stands on it.
+template = {
+	name = "rst_readout"
+	params = { press tip words colour }
+	stack = { width = 96  height = 23
+		rule = { style = rst_well width = fill height = fill hit = none }
+		key = { style = readout width = fill height = fill press = { open_screen = $press$ } tooltip = "$tip$" }
+		row = { width = fill  height = fill  pad = { 0 6 0 5 }  gap = 4  align = centre  hit = none
+			block = { name = sign }
+			label = { text = "$words$" as = @text.readout colour = $colour$ width = fill align = right fit = shrink least = 11 lines = 1 }
+		}
+	}
+}
+window = {
+	name = "openhoi_bice_hud"  theme = restored
+	stack = { width = fill  height = fill  align = end
+		row = { style = rst_plate_dark  height = fill  pad = { 0 4 0 6 }  gap = 5  align = centre
+			stack = { width = 52  height = 49  when = { data = "icdays" }
+				rule = { style = rst_well width = fill height = fill hit = none }
+				key = { style = readout width = fill height = fill press = { open_screen = production } tooltip = "[data.icdays.tip]" }
+				column = { width = fill  height = fill  align = centre  justify = centre  gap = 2  hit = none
+					picture = { file = "gfx/openhoi/signs/hud/ic_days.png" tint = @colour.warn }
+					label = { text = "[data.icdays.figure]" as = @text.readout colour = @colour.warn lines = 1 }
+				}
+			}
+			column = { gap = 3
+				use = { template = rst_readout press = politics tip = "[data.focus_tip]" words = "[data.focus.figure]" colour = @colour.white when = { data = "focus" }
+					sign = {
+						picture = { file = "gfx/openhoi/signs/hud/focus_[data.focus.key].png" tint = @colour.rest width = 18 height = 18 when = { data = "focus.tiered" tint = @colour.warn } }
+						label = { style = tier_pip width = 6 height = 6 when = { data = "focus.pips.1" layers = { body = { alpha = 1 } } } }
+						label = { style = tier_pip width = 6 height = 6 when = { data = "focus.pips.2" layers = { body = { alpha = 1 } } } }
+						label = { style = tier_pip width = 6 height = 6 when = { data = "focus.pips.3" layers = { body = { alpha = 1 } } } }
+					}
+				}
+				use = { template = rst_readout press = politics tip = "[data.focus_tip]" words = "-" colour = @colour.off when = { not = { data = "focus" } }
+					sign = { picture = { file = "gfx/openhoi/signs/hud/no_focus.png" tint = @colour.off } } }
+				use = { template = rst_readout press = politics tip = "[data.war.tip]" words = "[data.war.figure]" colour = @colour.white
+					sign = { picture = { file = "gfx/openhoi/signs/hud/swords.png" tint = @colour.dim when = { data = "war.rising" tint = @colour.bad } } } }
+			}
+			key = { name = "tutorial" style = key_tutorial layers = { sign = { file = "gfx/openhoi/signs/hud/cap.png" } } width = 38 height = 38 press = { toggle_page = "bice/tutorial" } tooltip = "OPENHOI_BICE_TUTORIAL_TIP" }
+		}
+	}
+}
+
+patch = {
+	window = "openhoi_bice_tab"
+	when = { theme = restored }
+	replace = { block = bice_tab
+		free = { width = "@size.rst_tab * 0.66" height = @size.rst_line
+			key = { name = "bice" style = rst_bice text = "OPENHOI_BICE_KEY" left = 0 top = 0 width = "@size.rst_tab * 0.66" height = @size.rst_line press = { toggle_screen = bice } tooltip = "[data.tip]" }
+			label = { style = warning_lamp right = 4 top = 4 width = 7 height = 7 hit = none over = yes when = { data = "warns" not = { screen_open = bice } } }
+		}
+	}
+}
+style = { name = "rst_bice" }
+
+# ---- the corner: the modes in a line over the minimap, the tools down the screen's edge, the log beside them ---------------------------------------------
+
+patch = {
+	window = "menubar"
+	when = { theme = restored }
+	replace = { block = corner
+		free = { width = fill  height = fill
+			label = { style = rst_plate_dark right = "@size.rst_tool + 14" bottom = "0 - @size.edge" width = "@size.rst_map_w + 24" height = "@size.rst_map_h + 40 + @size.edge" }
+			label = { style = rst_side right = "0 - @size.edge" bottom = "0 - @size.edge" width = "@size.rst_tool + 15 + @size.edge" height = "7 * (@size.rst_tool + 6) + 24 + @size.edge" }
+			row = { right = "@size.rst_tool + 26"  bottom = "@size.rst_map_h + 13"  width = @size.rst_map_w  height = 22  gap = 2  over = yes
+				use = { template = map_mode button = mapmode_1 sign = terrain }
+				use = { template = map_mode button = mapmode_14 sign = terrain2 }
+				use = { template = map_mode button = mapmode_2 sign = political }
+				use = { template = map_mode button = mapmode_3 sign = weather }
+				use = { template = map_mode button = mapmode_4 sign = espionage }
+				use = { template = map_mode button = mapmode_5 sign = revolt }
+				use = { template = map_mode button = mapmode_6 sign = diplomatic }
+				use = { template = map_mode button = mapmode_7 sign = region }
+				use = { template = map_mode button = mapmode_8 sign = supply }
+				use = { template = map_mode button = mapmode_9 sign = infra }
+				use = { template = map_mode button = mapmode_10 sign = victory_points }
+				use = { template = map_mode button = mapmode_11 sign = theatre }
+				use = { template = map_mode button = mapmode_15 sign = air }
+				use = { template = map_mode button = mapmode_16 sign = naval }
+				use = { template = map_mode button = mapmode_12 sign = economy }
+				use = { template = map_mode button = mapmode_13 sign = resources }
+			}
+			rule = { style = rst_well_small right = "@size.rst_tool + 23" bottom = 5 width = "@size.rst_map_w + 6" height = "@size.rst_map_h + 6" hit = none over = yes }
+			icon = { name = "minimap_bg_shadow" draw = own right = "@size.rst_tool + 26" bottom = 8 width = @size.rst_map_w height = @size.rst_map_h over = yes }
+			column = { right = 8  bottom = 8  gap = 6  over = yes
+				button = { name = "menubar_plans_toggle" style = tool layers = { sign = { file = "gfx/openhoi/signs/hud/plans.png" } } width = @size.rst_tool height = @size.rst_tool
+					when = { frame = 2 layers = { sign = { file = "gfx/openhoi/signs/hud/plans.png" tint = @colour.dim } strike = { alpha = 1 } } }
+					off_tooltip = "OPENHOI_HUD_PLANS_OFF" }
+				use = { template = rst_tool button = menubar_plans_open sign = planlist tip = "" }
+				use = { template = rst_tool button = menubar_goals_button sign = goals tip = "" }
+				use = { template = rst_tool button = menubar_modifiers_button sign = effects tip = "" }
+				use = { template = rst_tool button = button_goto sign = goto tip = "OPENHOI_HUD_GOTO_TIP" }
+				use = { template = rst_round button = map_zoom_in sign = zoomin tip = "OPENHOI_HUD_NEARER_TIP" }
+				use = { template = rst_round button = map_zoom_out sign = zoomout tip = "OPENHOI_HUD_FARTHER_TIP" }
+			}
+			window = { name = "messagelog_window" right = "@size.rst_map_w + @size.rst_tool + 38" bottom = "0 - @size.edge" width = @size.rst_log_w height = "@size.rst_log_h + @size.edge" over = yes }
+			stack = { right = "@size.rst_map_w + @size.rst_tool + 38"  bottom = -6  width = 150  height = 30  valign = centre  over = yes
+				button = { name = "OPENbutton" style = log_tab width = fill height = fill tooltip = "OPENHOI_HUD_LOG_OPEN_TIP" }
+				label = { text = "OPENHOI_HUD_LOG" as = @text.clock margin = { 0 0 6 16 } hit = none when = { fact = { log_shut = yes } } }
+				picture = { file = "gfx/openhoi/signs/hud/open_up.png" tint = @colour.lit width = 14 height = 14 align = end margin = { 0 12 6 0 } hit = none when = { fact = { log_shut = yes } } }
+			}
+		}
+	}
+}
+template = {
+	name = "rst_tool"
+	params = { button sign tip }
+	button = { name = "$button$" style = tool layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } width = @size.rst_tool height = @size.rst_tool tooltip = "$tip$" }
+}
+style = { name = "rst_round" parent = "tool" shape = { round = 18 } }
+template = {
+	name = "rst_round"
+	params = { button sign tip }
+	button = { name = "$button$" style = rst_round layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } width = @size.rst_tool height = @size.rst_tool tooltip = "$tip$" }
+}
+template = {
+	name = "rst_lamp"
+	params = { button sign }
+	checkbox = { name = "$button$" style = rst_lamp layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } width = 24 height = 24 }
+}
+patch = {
+	window = "messagelog_window"
+	when = { theme = restored }
+	replace = { block = drawer
+		column = { style = rst_log  width = fill  height = "@size.rst_log_h + @size.edge"
+			row = { width = fill  height = 34  pad = { 6 8 4 16 }  align = centre  justify = end  gap = 7
+				use = { template = rst_lamp button = messagecat_combat sign = combat }
+				use = { template = rst_lamp button = messagecat_diplomacy sign = diplomacy }
+				use = { template = rst_lamp button = messagecat_units sign = unit }
+				use = { template = rst_lamp button = messagecat_provinces sign = province }
+				use = { template = rst_lamp button = messagecat_events sign = event }
+				use = { template = rst_lamp button = messagecat_others sign = others }
+				button = { name = "closebutton" style = sign_switch layers = { sign = { file = "gfx/openhoi/signs/hud/shut_down.png" tint = @colour.rest } } width = 28 height = 24 margin = { 0 0 0 10 } tooltip = "OPENHOI_HUD_LOG_SHUT_TIP" }
+			}
+			list = { name = "messagelog" draw = own width = fill height = "@size.rst_log_h - 42" margin = { 2 10 0 12 } scroll = glide uneven = yes gap = 0 border = 0
+				rail = { style = rail thumb = rail_thumb } }
+		}
+	}
+}
+
+# ---- the outliner: dark glass at the screen's edge, its words against that edge -------------------------------------------------------------------------------
+
+template = {
+	name = "rst_section_switch"
+	params = { button sign }
+	checkbox = { name = "$button$" style = section_switch layers = { sign = { file = "gfx/openhoi/signs/hud/$sign$.png" } } width = fill height = 22 }
+}
+patch = {
+	window = "outliner"
+	when = { theme = restored }
+	replace = { block = drawer
+		column = { style = rst_glass  width = fill  pad = { 5 "@size.edge + 6" 10 10 }  gap = 4
+			row = { width = fill  height = 22  gap = 1  align = centre  pad = { 0 34 0 0 }
+				use = { template = rst_section_switch button = outliner_view_landunits sign = unit }
+				use = { template = rst_section_switch button = outliner_view_airunits sign = wing }
+				use = { template = rst_section_switch button = outliner_view_navalunits sign = fleet }
+				use = { template = rst_section_switch button = outliner_view_landcombat sign = combat }
+				use = { template = rst_section_switch button = outliner_view_aircombat sign = aircombat }
+				use = { template = rst_section_switch button = outliner_view_navalcombat sign = navalcombat }
+				use = { template = rst_section_switch button = outliner_view_bombonus sign = bombus }
+				use = { template = rst_section_switch button = outliner_view_bombonthem sign = bombthem }
+				use = { template = rst_section_switch button = outliner_view_ao sign = province }
+			}
+			list = { name = "outliner_list" draw = own width = fill most_height = "screen.bottom - @size.out_top - @size.rst_map_h - 190" scroll = glide uneven = yes gap = 0 border = 0
+				rail = { style = rail thumb = rail_thumb } }
+		}
+	}
+}
+style = { name = "rst_out_head" layers = { body = { kind = fill gradient = { from = "#0B0E1300" to = "#0B0E13B8" angle = 90 } } } }
+patch = {
+	window = "outliner_header_entry"
+	when = { theme = restored }
+	replace = { block = line
+		row = { style = rst_out_head  width = fill  height = fill  align = centre  pad = { 0 6 }
+			text = { name = "entry_text" draw = face as = @text.label colour = @colour.white width = fill align = right fit = shrink least = 12 lines = 1 } }
+	}
+}
+
+# ---- a unit's panel -------------------------------------------------------------------------------------------------------------------------------------------------
+
+patch = {
+	window = "sup_parent_unit_entry"
+	when = { theme = restored }
+	replace = { block = line
+		stack = { width = fill  height = fill  pad = { 0 1 }
+			button = { name = "unit" style = rst_command width = fill height = fill }
+			row = { width = fill  height = fill  pad = { 0 8 }  align = centre  hit = none
+				rule = { style = unit_row_kind width = 9 height = 9 hit = none }
+				spacer = { width = fill }
+				label = { text = "OPENHOI_UP_AI" as = @text.kicker colour = @colour.good lines = 1 tooltip = "OPENHOI_UP_AI_ABOVE_TIP" when = { not = { fact = { ai = yes } } shown = no } }
+			}
+		}
+	}
+}
+patch = {
+	window = "unitpanel"
+	when = { theme = restored }
+	replace = { block = head
+		free = { width = fill  height = @size.rst_un_head  when = { fact = { row = yes } height = @size.un_row }
+			icon = { name = "unitpanel_bg" draw = face left = 0 top = 0 width = 1 height = 1 }
+			rule = { style = rst_light left = 0 right = 0 top = 0 bottom = 0 hit = none when = { fact = { row = yes } shown = no } }
+			rule = { style = unit_card_row left = 0 right = 0 top = 0 bottom = @size.row_gap when = { not = { fact = { row = yes } } shown = no } }
+			stack = { left = 7  top = 7  width = @size.rst_un_photo  height = "@size.rst_un_head - 14"  when = { fact = { row = yes } shown = no }
+				icon = { name = "leader_photo" style = leader_mount width = fill height = fill }
+				button = { name = "leader_button" style = leader_key text = "OPENHOI_UP_LEADER" off_tooltip = "OPENHOI_UP_LEADER_OFF" width = fill height = fill over = yes }
+			}
+			rule = { style = rst_name_strip hit = none left = "@size.rst_un_photo + 13" top = 7 right = "@size.rst_strip + 33" height = @size.rst_strip when = { fact = { row = yes } shown = no } }
+			rule = { style = typing states_of = "unitname" hit = none left = "@size.rst_un_photo + 13" top = 7 right = "@size.rst_strip + 33" height = @size.rst_strip when = { fact = { row = yes } shown = no } }
+			edit = { name = "unitname" style = typed typed_in = "Arial16" when = { density = compact typed_in = "Arial12_bold" } draw = both over = yes left = "@size.rst_un_photo + 11" top = "7 + (@size.rst_strip - 26) / 2" right = "@size.rst_strip + 36" height = 26
+				when = { fact = { row = yes } left = "@size.un_count_w + 1" top = 1 right = 104 height = 24 } }
+			button = { name = "remove_unit_from_selection_button" over = yes style = key_close right = 30 top = 7 width = @size.rst_strip height = @size.rst_strip
+				when = { fact = { row = yes } right = 8 top = "(@size.un_row - @size.row_gap - 30) / 2" width = 30 height = 30 } }
+			button = { name = "only_unit_from_selection_button" over = yes style = key_small text = "OPENHOI_UP_SELECT" right = 42 top = "(@size.un_row - @size.row_gap - 30) / 2" width = 56 height = 30 }
+			stack = { over = yes  left = "@size.rst_un_photo + 12"  top = "10 + @size.rst_strip"  width = @size.un_count_w  height = "@size.rst_strip - 2"  use = { template = marked_counter }
+				when = { fact = { row = yes } left = 9 top = 2 width = @size.un_count_w height = "@size.un_row - @size.row_gap - 5" } }
+			row = { style = rst_leader_strip  over = yes  left = "@size.rst_un_photo + @size.un_count_w + 16"  top = "10 + @size.rst_strip"  right = "@size.rst_un_men + 33"  height = "@size.rst_strip - 2"  gap = 5  align = centre  pad = { 0 6 0 7 }  when = { fact = { row = yes } shown = no }
+				icon = { name = "leader_types" style = leader_sign width = 18 height = 18 when = { fact = { leader = no } shown = no } when = { density = compact width = 14 } }
+				text = { name = "unitleader" draw = face as = @text.nation codes = strip width = fill fit = shrink least = 12 lines = 1 when = { fact = { leader = no } text = "OPENHOI_UP_NO_LEADER" colour = @colour.dim } }
+			}
+			rule = { style = rst_well_small over = yes hit = none right = 30 top = "10 + @size.rst_strip" width = @size.rst_un_men height = "@size.rst_strip - 2" when = { fact = { row = yes } shown = no } }
+			text = { name = "unitstrength" sample = "123,456" over = yes draw = face as = @text.rst_name colour = "#FFE9A8" right = 30 top = "10 + @size.rst_strip" width = @size.rst_un_men height = "@size.rst_strip - 2" align = centre valign = centre codes = strip fit = shrink least = 12 lines = 1
+				when = { fact = { row = yes } right = 104 top = 24 width = 64 height = 18 align = left } }
+			icon = { name = "exp_force" draw = own fit = contain over = yes right = 34 top = "12 + 2 * @size.rst_strip" width = 20 height = 20 when = { fact = { row = yes } shown = no } }
+			row = { style = rst_on_parch  over = yes  left = "@size.rst_un_photo + 14"  top = "11 + 2 * @size.rst_strip"  right = 60  height = 20  gap = 4  align = centre
+				when = { fact = { row = yes } shown = no }
+				icon = { name = "unit_activity" draw = own fit = contain width = 20 height = 18 }
+				label = { text = "[loc:OPENHOI_UP_DOES_[element:unit_activity.frame]]" as = @text.kicker colour = @colour.rest width = fill fit = shrink least = 12 lines = 1 when = { of = "unit_activity" frame = 1 shown = no } }
+			}
+			icon = { name = "str_bar" as = meter axis = up over = yes right = 17 top = 7 width = 8 height = "@size.rst_un_head - 14" colours = { "#E39A33" "#14130DE0" } when = { fact = { row = yes } right = 120 } }
+			icon = { name = "org_bar" as = meter axis = up over = yes right = 7 top = 7 width = 8 height = "@size.rst_un_head - 14" colours = { "#5FBF4E" "#14130DE0" } when = { fact = { row = yes } right = 110 } }
+		}
+	}
+}
+# A share and what it is of, on one line.
+template = {
+	name = "rst_bar_line"
+	params = { bar word hue }
+	row = { width = fill  height = fill  gap = 5  align = centre
+		label = { text = "$word$" as = @text.kicker lines = 1 fit = shrink least = 12 }
+		icon = { name = "$bar$" as = meter width = fill height = 10 colours = { $hue$ "#14130DE0" } tooltip = "$word$" }
+	}
+}
+patch = {
+	window = "sup_unit_status"
+	when = { theme = restored }
+	replace = { block = status
+		column = { style = rst_light  width = fill  pad = { 2 8 5 8 }  gap = 4
+			row = { width = fill  height = 26  gap = 8  align = centre
+				stack = { width = fill  grow = 3  height = fill
+					button = { name = "unit_location_button" style = key_here width = fill height = fill }
+					row = { width = fill  height = fill  pad = { 0 6 0 28 }  align = centre  hit = none
+						text = { name = "unitlocation" draw = face as = @text.nation colour = @colour.rest width = fill fit = shrink least = 12 lines = 1 } }
+				}
+				text = { name = "unitattrition" draw = face as = @text.rst_name codes = strip width = 46 align = centre fit = shrink least = 12 lines = 1 tooltip = "OPENHOI_UP_ATTRITION" }
+				text = { name = "speed" draw = face as = @text.rst_name codes = strip width = 82 align = right fit = shrink least = 12 lines = 1 }
+			}
+			row = { width = fill  height = 20  gap = 12  align = centre
+				use = { template = rst_bar_line bar = "supply_status" word = "OPENHOI_UP_SUPPLIES" hue = "#5FBF4E" }
+				use = { template = rst_bar_line bar = "fuel_status" word = "OPENHOI_UP_FUEL" hue = "#5FBF4E" }
+			}
+			row = { width = fill  height = 20  gap = 8  align = centre
+				label = { text = "OPENHOI_UP_FROM" as = @text.kicker lines = 1 when = { fact = { land = no } text = "OPENHOI_UP_BASE" } }
+				text = { name = "unitbase" draw = face text = "[fact.supplied_from]" as = @text.nation codes = strip width = fill fit = shrink least = 12 lines = 1 when = { fact = { land = no } text = "[fact.supplied_from], [fact.range] km" } }
+				row = { gap = 4  align = centre  tooltip = "OPENHOI_UP_WIDTH"  when = { fact = { land = no } shown = no }
+					icon = { name = "unit_cw_strip" style = width_sign draw = face width = 20 height = 12 }
+					label = { text = "[fact.width]" as = @text.small_figure lines = 1 }
+				}
+				text = { name = "unit_weight" draw = face as = @text.small_figure codes = strip lines = 1 tooltip = "OPENHOI_UP_WEIGHT" }
+				row = { gap = 3  align = centre
+					use = { template = status_sign sign = "unitstatus_combinedarms" }
+					use = { template = status_sign sign = "unitstatus_delay" }
+					use = { template = status_sign sign = "unitstatus_nuke" }
+					use = { template = status_sign sign = "unitstatus_dugin" }
+					use = { template = status_sign sign = "unitstatus_distance" }
+				}
+			}
+		}
+	}
+}
+patch = {
+	window = "sup_current_orders"
+	when = { theme = restored }
+	replace = { block = order
+		column = { style = rst_light  width = fill  pad = { 0 8 6 8 }
+			stack = { width = fill  height = "@size.rst_strip + 3"
+				rule = { style = rst_order width = fill height = fill hit = none }
+				row = { stands_on = none  width = fill  height = fill  pad = { 3 34 3 34 }  align = centre
+					text = { name = "orders" draw = face as = @text.rst_name colour = @colour.white codes = theme width = fill align = centre fit = ellipsis lines = 1 } }
+				row = { width = fill  height = fill  pad = 3  justify = end
+					button = { name = "cancel_order_button" style = rst_cancel width = "@size.rst_strip - 3" height = fill tooltip = "OPENHOI_UP_CANCEL" when = { fact = { order = no } shown = no } } }
+			}
+		}
+	}
+}
+patch = {
+	window = "sup_buttons_window"
+	when = { theme = restored }
+	replace = { block = keys
+		row = { style = rst_light  width = fill  height = "@size.un_key + 9"  pad = { 1 8 8 8 }  gap = 3  justify = between
+			row = { height = fill  gap = 3
+				stack = { width = "@size.un_key * 1.2"  height = fill
+					use = { template = sign_key key = "attach_button" sign = "attach" }
+					use = { template = sign_key key = "detach_button" sign = "detach" }
+				}
+				stack = { width = "@size.un_key * 1.6"  height = fill
+					use = { template = sign_key key = "create_corps" sign = "create_corps" off = "OPENHOI_UP_CREATE_OFF" }
+					use = { template = sign_key key = "create_army" sign = "create_army" off = "OPENHOI_UP_CREATE_OFF" }
+					use = { template = sign_key key = "create_armygroup" sign = "create_armygroup" off = "OPENHOI_UP_CREATE_OFF" }
+					use = { template = sign_key key = "create_theatre" sign = "create_theatre" off = "OPENHOI_UP_CREATE_OFF" }
+					button = { name = "edit_theatre" style = unit_key_edit width = fill height = fill over = yes }
+				}
+			}
+			row = { height = fill  gap = 3
+				stack = { width = "@size.un_key * 0.86"  height = fill  use = { template = sign_switch key = "prio_checkbox" sign = "priority" } }
+				stack = { width = "@size.un_key * 0.86"  height = fill  use = { template = sign_switch key = "reinf_checkbox" sign = "reinforce" } }
+				stack = { width = "@size.un_key * 0.86"  height = fill  use = { template = sign_switch key = "upgrade_checkbox" sign = "upgrade" } }
+			}
+			row = { height = fill  gap = 3
+				stack = { width = "@size.un_key * 0.86"  height = fill
+					use = { template = sign_key key = "load_button" sign = "load_ship" }
+					use = { template = sign_key key = "unload_button" sign = "unload_ship" }
+				}
+				stack = { width = "@size.un_key * 0.86"  height = fill
+					use = { template = sign_key key = "load_plane_button" sign = "load_plane" }
+					use = { template = sign_key key = "unload_plane_button" sign = "unload_plane" }
+				}
+				stack = { width = "@size.un_key * 0.86"  height = fill  use = { template = sign_key key = "newunitbutton" sign = "new" off = "OPENHOI_UP_NEW_OFF" } }
+			}
+			button = { name = "disbandbutton" style = unit_key_disband width = "@size.un_key * 0.86" height = fill off_tooltip = "OPENHOI_UP_DISBAND_OFF" }
+		}
+	}
+}
+patch = {
+	window = "subunit_entry"
+	when = { theme = restored }
+	replace = { block = line
+		stack = { width = fill  height = fill
+			button = { name = "select" style = rst_brigade width = fill height = fill }
+			row = { style = rst_on_parch  over = yes  hit = none  width = fill  height = fill  pad = { 0 6 0 5 }  gap = 7  align = centre  when = { density = compact pad = { 0 3 0 4 } gap = 5 }
+				use = { template = row_counter
+					star = {
+						icon = { name = "unit_pride_star" draw = own fit = contain width = 15 height = 15 over = yes }
+						stack = { width = 17  height = 17  align = end  valign = bottom  over = yes  when = { not = { shows = "unitstatus_reserve" } shown = no }
+							icon = { name = "unitstatus_reserve" style = row_tag draw = face width = fill height = fill }
+							label = { text = "OPENHOI_UP_RESERVE" as = @text.kicker size = 13 spacing = 0 colour = "#F7C32E" width = fill align = centre lines = 1 hit = none tooltip = "OPENHOI_UP_RESERVE_TIP" }
+						} } }
+				column = { width = fill  height = fill  justify = centre  gap = 0  clip = yes
+					text = { name = "subunit_name" draw = face as = @text.row leading = 17 colour = @colour.rest codes = strip width = fill fit = shrink least = 12 lines = 1 }
+					row = { width = fill  gap = 6  align = centre
+						text = { name = "subunit_level" draw = face as = @text.small leading = 15 codes = strip lines = 1 }
+						text = { name = "subunit_type" sample = "Infantry" draw = face as = @text.small leading = 15 codes = strip width = fill fit = shrink least = 12 lines = 1 }
+						icon = { name = "unit_experience" draw = own fit = contain width = 30 height = 12 when = { of = "unit_experience" frame = 1 shown = no } }
+						row = { gap = 3  align = centre  when = { not = { shows = "unit_cw_strip" } shown = no }
+							icon = { name = "unit_cw_strip" style = width_sign draw = face width = 16 height = 10 }
+							label = { text = "[fact.width]" as = @text.small leading = 15 lines = 1 hit = none }
+						}
+					}
+				}
+				button = { name = "upgrade_button" style = key_better width = 22 height = 22 hit = { grow = 1 } when = { density = compact width = 20 } }
+				text = { name = "subunit_amount" sample = "3,000" draw = face as = @text.row codes = strip width = 48 when = { density = compact width = 40 } align = right fit = shrink least = 12 lines = 1 }
+				row = { height = fill  gap = 2  pad = { 4 0 }
+					icon = { name = "str_bar" as = meter axis = up width = 7 height = fill colours = { "#D98A25" "#14130DE0" } keeps_room = yes }
+					icon = { name = "org_bar" as = meter axis = up width = 7 height = fill colours = { "#46A03A" "#14130DE0" } keeps_room = yes }
+				}
+			}
+		}
+	}
+}

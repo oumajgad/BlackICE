@@ -1,0 +1,14 @@
+shade 1
+// An old key's own picture, by its file: as it is; lighter as it is pointed at; darker while it is held; grey steel while it is off, as the original's keys went.
+blend mix;
+
+param color steel = #B4B5ADFF;
+
+vec4 surface() {
+	vec4 art = base;
+	float light = dot(art.rgb, vec3(0.30, 0.59, 0.11));
+	vec3 grey = steel.rgb * (0.30 + 0.85 * light);
+	vec3 lit = art.rgb * (1.0 + 0.16 * hover) + vec3(0.075, 0.070, 0.050) * hover;
+	lit *= 1.0 - 0.18 * held;
+	return vec4(mix(lit, grey, disabled), art.a);
+}

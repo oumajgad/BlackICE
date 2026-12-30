@@ -1,0 +1,475 @@
+# "Classic": the interface Hearts of Iron 3 and BlackICE had, restored (docs/mechanics/uilanguage.md, sections 8 and 9), chosen in the options. Nothing here is a new idea: the
+# window with the white line round it in the middle of the living map, the metal with the nation's men faint in it, brass keys with dark words, and a colour for every kind of
+# thing. All that is furniture is drawn here and by the shaders rst_*.shade; the old pictures (the men on the keys, the nations' murals, the flags' folds) are read by their
+# names from where the game and the mod have them. The old places of things are the patches of restored_hud.ui, restored_production.ui and restored_events.ui; a window without
+# one has the common arrangement in these looks. What a token or a style stands for is said in black_ice.ui; a new colour token there wants its value here too.
+
+requires = { density_scale ground theme_animation theme_codes theme_material }
+
+theme = {
+	name = "restored"
+	title = "OPENHOI_THEME_RESTORED"
+	parent = "black_ice"
+	codes = theme     # the original's dark green and dark red could not be read on its own metal
+	tokens = {
+		colour = {
+			# This theme's own. Brass at rest, pointed at, off; the yellow of what is chosen; steel for what is done to somebody, olive for tools and small keys on the metal, the
+			# blue steel of every X; and the colours of rows by what lies in them: parchment for men and theatres, slate for ships, olive for divisions, green for aircraft, brown
+			# for buildings, teal for commands, steel blue for laws and ministers.
+			steel = "#A3A69B"  steel_lit = "#C6C9BD"  olive = "#565239"  olive_lit = "#7A7550"  x_steel = "#4B6A7D"  x_steel_lit = "#6B91A8"
+			parch = "#BDAF82"  parch_lit = "#DCCD9A"  slate = "#5C5E77"  slate_lit = "#7E81A0"  row_ground = "#665C42"  row_air = "#5F6652"  row_yard = "#66504A"  teal = "#4B6D63"  teal_lit = "#64897E"  law = "#46536A"
+			strip_tan = "#B09D74"  strip_ink = "#17130A"  tray_left = "#312E2299"  tray_right = "#5A564366"  line_white = "#F2F1E9"  line_dark = "#0B0B09"  cream = "#F7F4E8"
+			# A line of the queue: what is built, on its ground, with the industry it asks for, with a part of it, with none.
+			built = "#7BD66C"  built_ground = "#466343"  part = "#E0B354"  part_ground = "#6E5631"  none = "#E08A7A"  none_ground = "#7E443D"
+			# The mist a department lays over the map under its page.
+			mist_production = "#4B4630"  mist_diplomacy = "#36523F"  mist_technology = "#523A38"  mist_politics = "#364C56"  mist_espionage = "#38303F"  mist_theatres = "#66654F"  mist_statistics = "#47605A"
+			khaki = "#C3AD73"  khaki_lit = "#EAD694"  khaki_off = "#8A8570"  yellow = "#F0C95A"  yellow_lit = "#FFE08A"  yellow_given = "#FFEBAE"
+			head_line = "#F3ECC840"  foot = "#0000007A"  canvas = "#1F1D15"  paper_line = "#8A6E3A70"  ink = "#17130A"
+			veil = "#14130D"
+			accent = "#B08A3A"  lit = "#F7C32E"
+			rest = "#E8E2CC"  white = "#F7F4E8"  dim = "#D3CCAE"  off = "#8D8870"
+			caption = "#E3D9B4"
+			good = "#8FE37C"  bad = "#FF8372"  warn = "#F7C32E"
+			card = "#56523D"  key = "#4F4B34"  key_lit = "#7D6A2C"  key_hover = "#6A6546"  key_off = "#4A473A"
+			panel = "#5D5943FA"  well = "#26241A8C"  slot = "#1C1A12D9"
+			away = "#BFE0F2"
+			faction_1 = "#DB553C"  faction_2 = "#CDAE68"  faction_3 = "#86A8D8"  faction_other = "#A39C86"
+			event = "#EADFC9"  event_under = "#CFC19BFC"  event_fog = "#EADFC9"  text_well = "#00000000"  event_fade = "#00000000"  option = "#D6C493"
+			unseen = "#8C8770"
+			tile = "#38352799"
+			row = "#2F2C22C4"  row_lit = "#5E573BE0"  row_chosen = "#64521BE6"  row_off = "#2A281F80"
+			kind_1 = "#B7C574"  kind_2 = "#A2B6CC"  kind_3 = "#EDB65C"  kind_4 = "#EE8E56"  kind_5 = "#BE9CDE"  kind_6 = "#86ABE4"  kind_7 = "#78CCD8"
+			attacker = "#F0A35C"  defender = "#9CD28A"  combat_theirs = "#C96A2C"  combat_ours = "#5F9152"  battle_good = "#9AD85A"  battle_even = "#F6B93B"  battle_bad = "#FF623F"
+			arms_1 = "#5FA3AE"  arms_2 = "#5FA3AE"  arms_3 = "#5FA3AE"  arms_4 = "#8C99B5"  arms_5 = "#B5835E"  arms_6 = "#B25ABC"  arms_7 = "#C27A48"  arms_8 = "#CE3B45"  arms_9 = "#B8606A"  arms_10 = "#B01008"  arms_11 = "#8C99B5"  arms_12 = "#3FAE2A"  arms_13 = "#E0620F"  arms_14 = "#C9B98A"  arms_15 = "#9DB377"  arms_16 = "#3E6EE0"  arms_17 = "#C9961A"  arms_18 = "#EFC400"  arms_19 = "#A38C7D"
+			slice_1 = "#D6AC48"  slice_2 = "#94A9BC"  slice_3 = "#CC7240"  slice_4 = "#A5BC62"  slice_5 = "#6288B4"  slice_6 = "#E4D8B4"  slice_7 = "#9A6440"  slice_8 = "#55A296"  slice_9 = "#A184B4"  slice_10 = "#DE8A72"  slice_11 = "#9A9480"  slice_12 = "#E8CC74"  slice_13 = "#4F7498"  slice_14 = "#BE9A82"  slice_15 = "#6FB07E"  slice_16 = "#A64A3E"
+			page = "#605B45"
+			tab_1 = "#A3AF88"  tab_2 = "#C49A76"  tab_3 = "#B78F8F"  tab_4 = "#98AAC2"  tab_5 = "#A99DB9"  tab_6 = "#C1B785"  tab_bice = "#B3AD9E"
+			pip_set = "#E2473B"  amber = "#F7C32E"
+			shade = "#00000099"  hairline = "#F3ECC82E"  faint = "#F3ECC81F"
+			gleam = "#F3ECC8"
+			night = "#080806"  clear = "#00000000"
+			warm = "#6A5A2A"
+			warm_tab = "#6A5A2A99"
+			key_lit_hover = "#9A8436"  switch_on = "#7D6A2CF2"  iron_lit = "#6F6B50FA"  lobby_lit = "#6F6B50FA"  option_lit = "#EAD694"
+			deck_lit = "#EAD694"  recess_lit = "#3A3725F2"
+			order = "#C3AD73"  order_lit = "#EAD694"  order_given = "#F2DE9C"  order_top = "#FFF3C880"  order_top_lit = "#FFF3C8CC"  fire = "#FFE3A0"  order_flash = "#FFF0D000"
+			order_shut = "#FFF3C8"  option_ticked = "#7D6A2CFA"
+			recess = "#1F1D15D9"  groove_deep = "#14130DF2"  loading_well = "#1F1D15EB"  hud_well = "#23221AD9"  strip = "#36363C"  slab = "#5D5943F5"  key_dead = "#4A473AF2"
+			handle = "#4B4936F7"  key_iron = "#5D5943F7"  hud_tile = "#4B4936F7"  hud_key = "#C3AD73"  iron_block = "#8C8564"  leader_tag = "#14130DDC"
+			sign_mark = "#F7C32E"  thumb = "#8F8866"  thumb_lit = "#C9BE92"  quiet = "#B9B294"
+			side_tally = "#3C3A2BF5"  side_tally_own = "#56523DFA"  attacker_plate = "#8A5A34F2"  defender_plate = "#56714BF2"  width_ring = "#1C1A12F7"
+			bice_sign = "#17130A"  bice_sign_open = "#17130A"  bice_mark_open = "#7A2A10"  tooltip_line = "#8E8C84"  focus_tile = "#4A4735F2"  focus_tile_on_lit = "#7D6A2CFA"
+			key_order = "#C3AD73"  key_order_lit = "#EAD694"
+			current_choice = "#7A652699"  desk_well = "#26241A8C"  end_column = "#4A4735F5"
+			end_winner = "#7D6A2CF7"  end_sign = "#1C1A12D9"  event_strip_lit = "#EADFC9FC"  photo_foot = "#14110A00"
+			hud_well_lit = "#35331FE6"  flag_recess = "#14130DE6"  stock_light = "#FFF3C88C"  clock_key = "#55523A"  clock_key_lit = "#77724F"  alert_lit = "#6F6B50FA"
+			offer_dark = "#2A2310"  offer_light = "#FFF2D4"  map_mode_on = "#EFC64E"  pips_spent = "#FF8D70"  spies_made = "#BDB498E6"
+			loading_grade = "#1A1812"  loading_foot = "#8C8564CC"  lobby_head = "#14130D00"  lobby_well = "#26241AC0"  lobby_tab_lit = "#6F6B50FA"
+			lobby_tab_open = "#26241AF2"  lobby_play = "#6B6E5CFC"  lobby_play_lit = "#858873FD"  lobby_play_off = "#4A473AFA"
+			lobby_play_set = "#A09A6E"  lobby_word_off = "#26241A"  lobby_major = "#4A4735F2"  lobby_major_well = "#14130DF2"  lobby_major_lit = "#6F6B50FA"
+			lobby_major_chosen = "#7D6A2CFA"  staff = "#8C8564"  lobby_shade = "#0A090680"  menu_iron = "#5D5F50"
+			menu_inset = "#26241A"  menu_corner = "#F7C32E"  menu_edge = "#2C2A1E"  menu_lip = "#B08A3A"  continue_words = "#F8F2DE"  marker_plate = "#26241AF5"  marker_edge = "#C9BE92"
+			ally_marker = "#B9AE88F2"  ally_marker_edge = "#5F5638"  ally_marker_words = "#1E1A10"  ally_marker_sign = "#4A422B"  ally_attacker = "#94552B"  ally_defender = "#4C6B45"
+			marker_none = "#605D4A"  marker_words = "#F8F2DE"  mp_well = "#0A0906BF"
+			oob_row_off = "#2A281FD9"  apply_foot = "#00000073"
+			menu_apply_lit = "#EAD694"  apply_foot_lit = "#00000073"  menu_apply_off = "#4A473AF7"
+			switch_row_lit = "#5E573BCC"  chip = "#C3AD73"  lock = "#B9B294"  slider_thumb_lit = "#EAD694"  cancel_lit = "#FFFFFF"
+			row_words_lit = "#FFFBE9"  occupier_lit = "#FFA98A"
+			level_built = "#9BD66A"  level_building = "#F0B64A"  level_damaged = "#A39C86"  under_strip = "#3A3020F7"
+			tech_card = "#566649FA"
+			tech_card_done = "#6B6650F7"  tech_card_locked = "#5C5B55F2"  tech_card_locked_mark = "#A8A69C"  tech_known_words = "#F7F4E8"
+			tech_done_bar = "#DFD8C099"  oob_tab_lit = "#56492AFA"
+			tech_ground = "#4A47357A"  tech_well = "#1C1A12D9"  tree_line = "#D8D2AC"  tech_plate = "#5F807C"  tech_group = "#3A3828B3"  tech_open = @colour.warn  tech_queue = "#8FC1E6"  tech_done = @colour.good
+			branch_nation = "#D9C28E"  branch_land = "#B0C278"  branch_air = "#9FC4DC"  branch_naval = "#7C9ED4"  branch_doctrines = "#B99ADC"  branch_command = "#E09A62"
+			triangle_ground = "#26241AD9"  smoke_glow = "#7A5A20"  ember = "#FFEBBE"  ember_dying = "#C2A56C"  running_light = "#F7C32E"  searchlight = "#FFF0C8"
+			lamp = "#F7C32E"  lamp_line = "#B08A3A"  gear_lit = "#F7C32E"  menu_sign = "#E8E2CC"  veil_warm = "#4A4030"
+			lightning = "#FFE9C0"
+		
+		}
+		font = {
+			# The letters the original wrote in, as the engine draws them (fonts/readme.md of OpenHOI3): Impact by Anton, Franklin Gothic by Barlow Condensed, Arial by Liberation Sans.
+			stencil = { gui = "impact" }
+			side = { gui = "frangoth_bold" }
+			text = { gui = "Arial12" }
+			strong = { gui = "Arial12_bold" }
+			mono = { gui = "Arial12_bold" }
+			mono_small = { gui = "Arial12" }
+			serif = { gui = "garamond_14" }
+			serif_bold = { gui = "garamond_14_bold" }
+		}
+		text = {
+			# Words as they are written, not in capitals: so the original had them.
+			title = { size = 29 spacing = 0.4 case = as_written }  head = { font = strong size = 19 spacing = 0 case = as_written }  name = { size = 27 spacing = 0.4 case = as_written }
+			label = { size = 15 spacing = 0 case = as_written }  kicker = { size = 14 spacing = 0 case = as_written }  target_head = { case = as_written }
+			page = { size = 38 spacing = 0.6 }  section = { font = strong size = 16 spacing = 0 case = as_written colour = @colour.white }
+			chip = { size = 14 spacing = 0 case = as_written }  nation = { size = 16 }  nation_title = { size = 32 spacing = 0.5 case = as_written }
+			act = { size = 15 spacing = 0 case = as_written }  option = { size = 17 spacing = 0 case = as_written }  setting = { size = 20 case = as_written }
+			badge = { font = strong size = 15 spacing = 0 case = as_written }  badge_down = { font = strong size = 12 }
+			event_title = { font = strong size = 21 spacing = 0 leading = 27 case = as_written }  event_body = { size = 17 leading = 24 }  event_option = { size = 16 leading = 21 }
+			event_kind = { spacing = 0 case = as_written }  event_line = { spacing = 0 case = as_written }  post = { spacing = 0 case = as_written }
+			strip_kind = { spacing = 0 case = as_written }  strip_title = { case = as_written }  clock = { font = strong size = 14 case = as_written }
+			nation_name = { font = strong size = 17 case = as_written }  date = { case = as_written }  tab = { font = side size = 21 case = as_written colour = "#1C1B14" }
+			body = { size = 16 leading = 23 }  prose = { size = 16 leading = 22 }  row = { size = 16 }  small = { size = 14 leading = 18 }  key = { size = 15 spacing = 0 case = as_written }
+			figure = { size = 20 }  tile = { size = 18 }  stock = { size = 16 }  small_figure = { size = 14 }  minister = { size = 17 }  law = { size = 16 }  government = { size = 19 }
+			rst_men = { font = stencil size = 22 spacing = 0.3 case = as_written colour = "#FFFFFF" }     # on the keys with the men
+			rst_gold = { font = strong size = 15 case = as_written colour = @colour.warn }     # the name of what stands under it
+			rst_ic = { font = strong size = 19 case = as_written colour = @colour.white }
+			# The original's fonts by their names, for its windows as they were (restored_parts.ui); compact has them at their old size.
+			o_arial12 = { font = text size = 15 spacing = 0 case = as_written colour = @colour.white }  o_arial12_alpha = { font = text size = 15 spacing = 0 case = as_written colour = @colour.white }
+			o_arial12_black = { font = text size = 15 spacing = 0 case = as_written colour = "#120F08" }  o_arial12_bold = { font = strong size = 15 spacing = 0 case = as_written colour = @colour.white }
+			o_arial12_bold_no_special = { font = strong size = 15 spacing = 0 case = as_written colour = @colour.white }  o_arial12_bold_black = { font = strong size = 15 spacing = 0 case = as_written colour = "#120F08" }
+			o_arial12_headline = { font = strong size = 15 spacing = 0 case = as_written colour = @colour.warn }  o_arial14 = { font = strong size = 16 spacing = 0 case = as_written colour = @colour.white }
+			o_arial14_black = { font = strong size = 16 spacing = 0 case = as_written colour = "#120F08" }  o_arial_17 = { font = strong size = 19 spacing = 0 case = as_written colour = @colour.white }
+			o_arial_17_black = { font = strong size = 19 spacing = 0 case = as_written colour = "#120F08" }  o_arial_18 = { font = strong size = 19 spacing = 0 case = as_written colour = @colour.white }
+			o_arial_20 = { font = strong size = 23 spacing = 0 case = as_written colour = @colour.white }  o_courier = { font = mono_small size = 15 spacing = 0 case = as_written colour = @colour.white }
+			o_fps_font = { font = text size = 15 spacing = 0 case = as_written colour = @colour.white }  o_frangoth_bold = { font = side size = 21.5 spacing = 0 case = as_written colour = @colour.white }
+			o_garamond_14 = { font = serif size = 15 spacing = 0 case = as_written colour = @colour.white }  o_garamond_40 = { font = serif size = 47 spacing = 0 case = as_written colour = @colour.white }
+			o_impact = { font = stencil size = 37 spacing = 0 case = as_written colour = @colour.white }  o_impact_small = { font = stencil size = 23.5 spacing = 0 case = as_written colour = @colour.white }
+			o_main_14 = { font = serif_bold size = 15.5 spacing = 0 case = as_written colour = @colour.white }  o_main_14_black = { font = serif_bold size = 15.5 spacing = 0 case = as_written colour = "#120F08" }
+			o_main_16 = { font = serif_bold size = 18 spacing = 0 case = as_written colour = @colour.white }  o_main_16_black = { font = serif_bold size = 18 spacing = 0 case = as_written colour = "#120F08" }
+			o_micro = { font = text size = 12 spacing = 0 case = as_written colour = @colour.white }  o_standard_font = { font = text size = 15 spacing = 0 case = as_written colour = @colour.white }
+			o_timefont = { font = strong size = 15 spacing = 0 case = as_written colour = @colour.white }  o_tooltip_font = { font = serif size = 17 spacing = 0 case = as_written colour = @colour.white }
+			o_trebuchet = { font = strong size = 18.5 spacing = 0 case = as_written colour = @colour.white }  o_trebuchet2 = { font = strong size = 18.5 spacing = 0 case = as_written colour = @colour.white }
+			rst_name = { font = strong size = 16 colour = @colour.white }  rst_strip = { font = strong size = 15 colour = @colour.rest }     # what stands for itself in a strip
+		}
+		size = {
+			# One unit of the original's windows (restored_parts.ui): a fifth larger; compact is the old size itself.
+			u = 1.2
+			fe_row = 37  fe_gap = 2  fe_pad = 10  fe_step = 211  fe_slide = 180  fe_figure = 58  opt_gap = 10  fe_opt = 29     # the rows of the options, on their old plate
+			cut = 0  cut_key = 0  row_gap = 3  row_pad = 8  gap = 10  margin = 14  head = 30  rail_width = 13  rail_gap = 4
+			# A country screen is the old window, a fifth larger, in the middle of the map, which lives on round it; compact is the old window itself, in its old place.
+			page_most = 1536  page_high = 872  page_down = 35  build_room = 390  right_room = 0  under_tabs = 92
+			photo = 276  event_w = 520  event_pad = 16  event_head = 0  strip = 24  strip_in = 7
+			# This theme's own: the bar, its flag, its two lines; the corner; Production; the unit panel.
+			rst_bar_w = 1400  rst_bar_low = 84  rst_bar_high = 71  rst_flag_w = 110  rst_flag_h = 79  rst_well = 31  rst_line = 30  rst_tab = 122  rst_date = 206  rst_icon = 25
+			rst_map_w = 320  rst_map_h = 128  rst_tool = 36  rst_log_w = 500  rst_log_h = 168  rst_out_w = 268  rst_out_row = 23
+			rst_pr_left = 420  rst_pr_mid = 458  rst_men = 68  rst_tools = 44  rst_stock = 54  rst_share = 65  rst_stock_w = 160  rst_line_q = 51  rst_bar_q = 268  rst_key_q = 25
+			rst_convoy = 27  rst_need = 56  rst_head = 68
+			rst_side_top = 0  rst_alerts_right = 296  rst_un_head = 92  rst_un_photo = 60  rst_strip = 29  rst_un_men = 80  out_top = 108  out_w = 300  out_row = 268  rst_text = 210  row_build = 51  row_convoy = 27  row_need = 56  prod_industry = 188  trade_col = 74
+			un_w = 412  un_tab = 24  un_above = 23  un_key = 36  un_brigade = 39  un_count_w = 42  un_count_h = 28
+		}
+		# A key lights up as it is pointed at (`hover = { transition = ... }` of a style) and is as before the moment the pointer is off it: nothing plays then, as nothing did in the old
+		# game. (The user, 2026-12-30: "unhovering them shouldn't have an effect". The streak on the brass is drawn by `hover`, so eased back it ran over the key a second time.)
+		motion = { state = { time = 0 } }
+		number = { least_text = 10  room_beside = 0  veil = 0.35  menu_veil = 0  menu_blur = 0  un_head_text = 16  event_alone = 40  rst_zoom = 1.2 }
+	}
+
+	# The old windows at their old size; where a unit is drawn smaller than nine tenths of a pixel - a window 720 high - the larger size is had whatever was chosen, or the
+	# engine raises every small word to a size that can be read and it runs out of its old place (that was the compact Diplomacy the user saw on 2026-12-30).
+	density = {
+		name = "compact"  least_scale = 0.9
+		tokens = {
+			size = {
+				u = 1  fe_row = 30  fe_gap = 2  fe_pad = 8  fe_step = 176  fe_slide = 150  fe_figure = 48  opt_gap = 8  fe_opt = 24
+				page_most = 1280  page_high = 720  page_down = 120  right_room = 0  gap = 7  margin = 8  head = 25  row_gap = 2  row_pad = 6  under_tabs = 78  rail_width = 11  rail_gap = 3
+				photo = 236  event_w = 446  event_head = 0  strip = 22
+				rst_bar_w = 1178  rst_bar_low = 72  rst_bar_high = 60  rst_flag_w = 92  rst_flag_h = 66  rst_well = 26  rst_line = 25  rst_tab = 100  rst_date = 172  rst_icon = 21
+				rst_map_w = 320  rst_map_h = 128  rst_tool = 30  rst_log_w = 436  rst_log_h = 140  rst_out_w = 220  rst_out_row = 19
+				rst_pr_left = 352  rst_pr_mid = 382  rst_men = 56  rst_tools = 36  rst_stock = 43  rst_share = 53  rst_stock_w = 140  rst_line_q = 38  rst_bar_q = 220  rst_key_q = 19
+				rst_convoy = 20  rst_need = 42  rst_head = 56
+				rst_side_top = 0  rst_alerts_right = 285  rst_un_head = 80  rst_un_photo = 48  rst_strip = 24  rst_un_men = 66  out_top = 92  out_w = 236  out_row = 204  rst_text = 180  row_build = 39  row_convoy = 21  row_need = 42  prod_industry = 132  trade_col = 66
+				un_w = 340  un_tab = 20  un_above = 19  un_key = 30  un_brigade = 36  un_count_w = 34  un_count_h = 23
+			}
+			number = { rst_zoom = 1  un_head_text = 14  event_alone = 40 }
+			text = {
+				page = { size = 31 }  section = { size = 14 }  label = { size = 13 }  kicker = { size = 14 }  chip = { size = 13 }  nation = { size = 14 }  row = { size = 14 }  body = { size = 14 leading = 19 }
+				prose = { size = 14 leading = 19 }  small = { size = 13 leading = 16 }  key = { size = 13 }  act = { size = 13 }  tile = { size = 15 }  stock = { size = 13 }  small_figure = { size = 13 }
+				event_title = { size = 18 leading = 23 }  event_body = { size = 15 leading = 20 }  event_option = { size = 14 leading = 18 }  nation_name = { size = 14.5 }  tab = { size = 18 }  clock = { size = 13 }
+				o_arial12 = { size = 12.5 }  o_arial12_alpha = { size = 12.5 }  o_arial12_black = { size = 12.5 }  o_arial12_bold = { size = 12.5 }  o_arial12_bold_no_special = { size = 12.5 }
+				o_arial12_bold_black = { size = 12.5 }  o_arial12_headline = { size = 12.5 }  o_arial14 = { size = 13.5 }  o_arial14_black = { size = 13.5 }  o_arial_17 = { size = 15.5 }
+				o_arial_17_black = { size = 15.5 }  o_arial_18 = { size = 15.5 }  o_arial_20 = { size = 19 }  o_courier = { size = 12.5 }  o_fps_font = { size = 12.5 }
+				o_frangoth_bold = { size = 18 }  o_garamond_14 = { size = 12.5 }  o_garamond_40 = { size = 39 }  o_impact = { size = 31 }  o_impact_small = { size = 19.5 }
+				o_main_14 = { size = 13 }  o_main_14_black = { size = 13 }  o_main_16 = { size = 15 }  o_main_16_black = { size = 15 }  o_micro = { size = 10 }
+				o_standard_font = { size = 12.5 }  o_timefont = { size = 12.5 }  o_tooltip_font = { size = 14 }  o_trebuchet = { size = 15.5 }  o_trebuchet2 = { size = 15.5 }
+				rst_men = { size = 18 }  rst_gold = { size = 13 }  rst_ic = { size = 16 }  rst_name = { size = 14 }  rst_strip = { size = 13 }  figure = { size = 17 }  title = { size = 25 }
+			}
+		}
+	}
+	# A small window: the old window as wide as it goes.
+	density = { name = "small" below = 1600 tokens = { size = {
+		u = 1.04  fe_row = 36  fe_gap = 2  fe_pad = 8  fe_step = 183  fe_slide = 156  fe_figure = 50  opt_gap = 8  fe_opt = 25
+		page_most = 1330  page_high = 868  page_down = 40  un_brigade = 40  un_above = 23  rst_strip = 27  build_room = 28  right_room = 0  rst_side_top = 80  rst_alerts_right = 20  out_top = 182  out_w = 270  out_row = 238
+		rst_well = 27  rst_line = 29  rst_bar_high = 65  rst_bar_low = 77  rst_date = 196  rst_tab = 98  rst_line_q = 47  row_build = 48  rst_key_q = 23  rst_bar_q = 244  rst_share = 66  rst_stock = 54  rst_stock_w = 150  rst_pr_mid = 400  rst_tools = 42
+		rst_convoy = 24  row_convoy = 24  prod_industry = 152
+	} number = { least_text = 9.5 } } }
+
+	# ---- the grounds: what is written on brass, on parchment, on paper is in ink, whatever its window calls it -----------------------------------
+	ground = {
+		name = brass
+		tokens = { colour = {
+			rest = "#17130A" white = "#000000" caption = "#2B2412" dim = "#3C331A" off = "#5B573F" lit = "#3E2A05" away = "#143A54" good = "#1B5A12" bad = "#8E1F10" warn = "#4A3204"
+			key = @colour.khaki  key_hover = @colour.khaki_lit  key_lit = @colour.yellow  key_lit_hover = @colour.yellow_lit  key_off = @colour.khaki_off  key_dead = @colour.khaki_off  key_iron = @colour.khaki
+			clock_key = @colour.khaki  clock_key_lit = @colour.khaki_lit  gleam = "#FFF8DC"  accent = "#8E1F10"  sign_mark = "#8E1F10"  lock = "#3C331A"  amber = "#17130A"
+		} }
+	}
+	ground = {
+		name = parchment
+		tokens = { colour = { rest = "#17130A" white = "#0A0804" caption = "#2B2412" dim = "#4A4024" off = "#5B573F" lit = "#6A4A08" away = "#143A54" good = "#1B5A12" bad = "#8E1F10" warn = "#5E4306" gleam = "#FFF8DC" } }
+	}
+	ground = {
+		name = paper
+		tokens = { colour = { rest = "#1A150B" white = "#0E0A04" caption = "#43381F" dim = "#55472A" off = "#8F8158" lit = "#6A3A0C" good = "#1B5A12" bad = "#8E1F10" warn = "#6A4300" accent = "#8A6E3A" away = "#1C4560"
+			thumb = "#8A7444" thumb_lit = "#5A4A26" } }
+	}
+
+	# The minimap is the old grey chart again, by its file's name.
+	picture = { name = "GFX_bi_minimap" file = "gfx/interface/minimap.dds" }
+
+	# ---- the metal -------------------------------------------------------------------------------------------------------------------------------
+	material = { name = "brushed" shader = "interface/openhoi/ui/shaders/rst_plate.shade" fallback = @colour.page }
+	material = { name = "bi_slab" shader = "interface/openhoi/ui/shaders/rst_plate.shade" fallback = @colour.page }
+	material = { name = "bi_slab_right" shader = "interface/openhoi/ui/shaders/rst_plate.shade" fallback = @colour.page }
+	material = { name = "print" params = { shadow = "#0C0B09" paper = "#F1EBDD" keep = 0 } }
+
+	# A country screen: the metal in its white line, and a deep shadow on the map. The nation's men are drawn over it by its window (style `rst_mural`).
+	style = {
+		name = "page"
+		parent = "page"
+		shape = { cut = { lower_right = 0 } }
+		layers = {
+			under = { offset = { 0 14 } blur = 60 spread = 6 colour = "#000000B0" }
+			ring  = { kind = shadow spread = 2 colour = @colour.line_dark }
+			body  = { kind = fill material = brushed colour = @colour.page lip = 0 down = 0.20 }
+			edge  = { kind = line side = all width = 2 inset = 0 colour = @colour.line_dark }
+			white = { kind = line side = all width = 2 inset = 2 colour = @colour.line_white }
+			after = { kind = line side = all width = 1 inset = 4 colour = "#000000B0" }
+			lip   = { kind = shadow inner = yes offset = { 0 3 } blur = 16 spread = 4 colour = "#0000008C" }
+		}
+	}
+	# It comes up out of the map by a few units, and is there: what the eye is given is the mist and the men.
+	animation = { name = page_comes kind = together fade = { from = 0 to = 1 time = 0.12 ease = out_quad } rise = { from = 16 time = 0.22 ease = out_cubic } }
+	animation = { name = page_comes_late kind = together fade = { from = 0 to = 1 time = 0.12 ease = out_quad } rise = { from = 16 time = 0.22 ease = out_cubic } }
+	animation = { name = page_goes kind = together fade = { from = 1 to = 0 time = 0.13 ease = in_quad } rise = { from = 0 to = 12 time = 0.13 ease = in_quad } }
+	animation = { name = builder_comes kind = together fade = { from = 0 to = 1 time = 0.12 ease = out_quad } rise = { from = 16 time = 0.22 ease = out_cubic } }
+	animation = { name = builder_goes kind = together fade = { from = 1 to = 0 time = 0.13 ease = in_quad } rise = { from = 0 to = 12 time = 0.13 ease = in_quad } }
+	style = { name = "rst_waking" parent = "rst_waking" layers = { waking = { kind = fill colour = @colour.night alpha = 0 } } }
+	animation = { name = rst_wakes kind = fade layer = waking from = 0 to = 0 time = 1.1 wakes = yes }
+	material = { name = "rst_mural" shader = "interface/openhoi/ui/shaders/rst_mural.shade" params = { paint = @colour.page } fallback = @colour.clear }
+	style = { name = "rst_mural" parent = "rst_mural" layers = { art = { kind = picture source = own fit = stretch pad = 5 material = rst_mural } } }
+	# The credits in the original's letters.
+	style = { name = "credits_line" text = { as = @text.o_arial14 } }
+	style = { name = "credits_head" text = { as = @text.o_arial_17 colour = @colour.yellow } }
+	style = { name = "rst_mist_production" parent = "rst_mist_production" layers = { mist = { kind = fill gradient = { from = "alpha(@colour.mist_production, 0.97)" to = "alpha(@colour.mist_production, 0)" angle = 0 } } } }
+	style = { name = "rst_mist_diplomacy" parent = "rst_mist_diplomacy" layers = { mist = { kind = fill gradient = { from = "alpha(@colour.mist_diplomacy, 0.97)" to = "alpha(@colour.mist_diplomacy, 0)" angle = 0 } } } }
+	style = { name = "rst_mist_technology" parent = "rst_mist_technology" layers = { mist = { kind = fill gradient = { from = "alpha(@colour.mist_technology, 0.97)" to = "alpha(@colour.mist_technology, 0)" angle = 0 } } } }
+	style = { name = "rst_mist_politics" parent = "rst_mist_politics" layers = { mist = { kind = fill gradient = { from = "alpha(@colour.mist_politics, 0.97)" to = "alpha(@colour.mist_politics, 0)" angle = 0 } } } }
+	style = { name = "rst_mist_espionage" parent = "rst_mist_espionage" layers = { mist = { kind = fill gradient = { from = "alpha(@colour.mist_espionage, 0.97)" to = "alpha(@colour.mist_espionage, 0)" angle = 0 } } } }
+	style = { name = "rst_mist_theatres" parent = "rst_mist_theatres" layers = { mist = { kind = fill gradient = { from = "alpha(@colour.mist_theatres, 0.97)" to = "alpha(@colour.mist_theatres, 0)" angle = 0 } } } }
+	style = { name = "rst_mist_statistics" parent = "rst_mist_statistics" layers = { mist = { kind = fill gradient = { from = "alpha(@colour.mist_statistics, 0.97)" to = "alpha(@colour.mist_statistics, 0)" angle = 0 } } } }
+	animation = { name = rst_settles kind = fade from = 0 to = 1 delay = 0.20 time = 0.30 ease = in_out_sine }
+	animation = { name = rst_mist_comes kind = together rise = { from = 420 time = 0.5 ease = out_cubic } fade = { from = 0 to = 1 time = 0.35 ease = out_quad } }
+	# As short as the page's own going, with which all of its screen is put away.
+	animation = { name = rst_mist_goes kind = fade from = 1 to = 0 time = 0.10 ease = in_quad }
+
+	# A window over a page, a panel: the metal and its white line; the smaller the thinner.
+	style = {
+		name = "panel" parent = "panel" shape = { cut = { lower_right = 0 } }
+		layers = { body = { material = brushed lip = 0 } edge = { width = 2 colour = @colour.line_dark } top = { kind = line side = all width = 1 inset = 2 colour = "alpha(@colour.line_white, 0.7)" } }
+	}
+	style = {
+		name = "dialog_card" parent = "dialog_card" shape = { cut = { lower_right = 0 } }
+		layers = {
+			under = { offset = { 0 14 } blur = 60 spread = 6 colour = "#000000B0" }
+			body = { material = brushed lip = 0 }
+			edge = { width = 2 colour = @colour.line_dark }
+			top = { kind = line side = all width = 2 inset = 2 colour = @colour.line_white }
+			shine = { kind = line side = all width = 1 inset = 4 colour = "#000000A0" }
+		}
+	}
+
+	# ---- trays, let into the metal: half clear, a shadow under their upper edge, a hair of light under their lower ----------------------------------------
+	style = {
+		name = "section" parent = "section" ground = none shape = { cut = { lower_right = 0 } }
+		layers = {
+			body = { kind = fill gradient = { from = @colour.tray_left to = @colour.tray_right angle = 90 } }
+			lip = { kind = shadow inner = yes offset = { 0 3 } blur = 8 colour = "#00000099" }
+			edge = { colour = "#0E0D09B0" }
+			foot = { kind = line side = bottom width = 1 colour = @colour.gleam_edge }
+		}
+	}
+	style = { name = "head_rule" parent = "head_rule" layers = { body = { colour = @colour.head_line } } }
+	style = { name = "list_ground" parent = "list_ground" ground = none layers = { body = { kind = fill colour = @colour.well } lip = { kind = shadow inner = yes offset = { 0 2 } blur = 6 colour = "#00000090" } } }
+	style = { name = "list_head" parent = "list_head" ground = none layers = { body = { kind = fill colour = "#3A3828E0" } foot = { kind = line side = bottom width = 1 colour = @colour.line_dark } } hover = { body = { colour = @colour.key_hover } } }
+	style = { name = "well" parent = "well" ground = none layers = { lip = { kind = shadow inner = yes offset = { 0 2 } blur = 5 colour = "#000000A0" } } }
+	style = { name = "slot" parent = "slot" ground = none shape = { cut = { lower_right = 0 } } layers = { lip = { kind = shadow inner = yes offset = { 0 2 } blur = 4 colour = "#000000B0" } foot = { colour = @colour.gleam_ring } } }
+	style = { name = "sunk" parent = "sunk" ground = none shape = { cut = { lower_right = 0 } } layers = { foot = { kind = line side = bottom width = 1 colour = @colour.gleam_ring } } }
+	style = { name = "counter_well" parent = "counter_well" ground = none shape = { cut = { lower_right = 0 } } }
+	style = { name = "typing" parent = "typing" shape = { cut = { lower_right = 0 } } }
+	style = { name = "need_key" parent = "need_key" shape = { cut = { lower_right = 0 } } }
+
+	# ---- rows and tiles: laid on, light along their heads, a dark line round them ------------------------------------------------------------------------
+	style = { name = "row_still" parent = "row_still" ground = none shape = { cut = { lower_right = 0 } } layers = { top = { colour = @colour.gleam_edge } mark = { width = 0 } foot = { kind = line side = bottom width = 1 colour = "#00000070" } } }
+	style = { name = "row_card" parent = "row_card" layers = { ring = { kind = line side = all width = 1 colour = "alpha(@colour.yellow, 0)" } } hover = { ring = { colour = "alpha(@colour.yellow, 0.75)" } } chosen = { ring = { colour = @colour.yellow } } }
+	style = { name = "tile" parent = "tile" ground = none shape = { cut = { lower_right = 0 } } layers = { top = { kind = line side = top width = 1 colour = @colour.gleam_edge } foot = { colour = "#00000070" } } }
+
+	# ---- keys: brass, dark words; a streak of light runs over them as they are pointed at; what is chosen is yellow; off, grey ------------------------------
+	style = {
+		name = "key" parent = "key" ground = brass shape = { cut = { lower_right = 0 } }
+		layers = {
+			under = { offset = { 0 2 } blur = 3 colour = "#00000080" }
+			ring = { kind = shadow spread = 1 colour = @colour.line_dark }
+			body = { material = rst_brass }
+			top = { kind = none }
+			foot = { kind = none }
+		}
+		hover = { transition = { time = 0.26 ease = out_cubic } lift = 0 }
+		held = { lift = -1 }
+		disabled = { under = { colour = @colour.clear } }
+		transition = { time = 0 }
+	}
+	style = { name = "key_close" parent = "key_close" ground = none layers = { body = { colour = @colour.x_steel } sign = { tint = @colour.cream } } hover = { body = { colour = @colour.x_steel_lit } } }
+	style = { name = "key_left" parent = "key_left" ground = none layers = { body = { colour = @colour.olive } } hover = { body = { colour = @colour.olive_lit } } }
+	style = { name = "key_right" parent = "key_right" ground = none layers = { body = { colour = @colour.olive } } hover = { body = { colour = @colour.olive_lit } } }
+	style = { name = "chip" parent = "chip" ground = brass layers = { ring = { kind = shadow spread = 1 colour = @colour.line_dark } body = { material = rst_brass colour = @colour.key } foot = { kind = none } } hover = { body = { colour = @colour.key_hover } } chosen = { body = { colour = @colour.key_lit } } }
+	style = { name = "queue_key" parent = "queue_key" ground = brass shape = { round = 13 } layers = { sign = { tint = @colour.rest } } }
+	style = { name = "queue_cancel" parent = "queue_cancel" layers = { body = { colour = "#B4513F" } sign = { tint = @colour.cream } } hover = { body = { colour = "#D96A54" } sign = { tint = "#FFFFFF" } } }
+	style = { name = "rst_cancel" parent = "queue_cancel" shape = { round = 0 } }
+	style = { name = "order_key" parent = "order_key" shape = { cut = { lower_right = 0 } } }
+	style = { name = "sort_head" parent = "sort_head" pad = { 3 0 } }
+	style = { name = "switch" parent = "switch" ground = none shape = { cut = { lower_right = 0 } } }
+	style = { name = "in_force" parent = "in_force" ground = none }
+	style = { name = "key_research" parent = "key_research" layers = { body = { colour = @colour.key } } hover = { body = { colour = @colour.key_hover } } }
+	style = { name = "end_exit" parent = "end_exit" ground = brass }
+	style = { name = "alarm" parent = "alarm" text = { colour = @colour.ink } }
+	style = { name = "covops_key" parent = "covops_key" ground = none }
+	style = { name = "focus_tile" parent = "focus_tile" ground = none }
+
+	# ---- sliders and scroll bars --------------------------------------------------------------------------------------------------------------------------
+	style = { name = "slider_track" parent = "slider_track" shape = { round = 3 } layers = { under = { kind = shadow offset = { 0 1 } blur = 0 colour = @colour.gleam_strong } body = { colour = @colour.slot } top = { colour = @colour.line_dark } } }
+	style = { name = "slider_fill" parent = "slider_fill" layers = { body = { colour = @colour.clear } top = { colour = @colour.clear } } hover = { body = { colour = @colour.clear } } }
+	style = {
+		name = "slider_thumb" parent = "slider_thumb" shape = { round = 3 }
+		layers = {
+			under = { offset = { 0 2 } blur = 3 colour = "#00000090" }
+			ring = { kind = shadow spread = 1 colour = @colour.line_dark }
+			body = { material = rst_brass colour = @colour.khaki }
+			top = { kind = none }
+			mark = { kind = bar side = left width = 1.5 inset = 9 ends = 5 colour = "#6B5522" }
+			mark_2 = { kind = bar side = right width = 1.5 inset = 9 ends = 5 colour = "#6B5522" }
+		}
+		hover = { body = { colour = @colour.khaki_lit } }
+	}
+	style = { name = "slider_less" parent = "slider_less" ground = brass shape = { round = 12 } layers = { ring = { kind = shadow spread = 1 colour = @colour.line_dark } body = { kind = fill material = rst_brass colour = @colour.khaki } sign = { kind = none } way = { kind = picture file = "gfx/openhoi/signs/hud/slower.png" fit = none tint = @colour.rest } } hover = { body = { colour = @colour.khaki_lit } } }
+	style = { name = "slider_more" parent = "slider_more" ground = brass shape = { round = 12 } layers = { ring = { kind = shadow spread = 1 colour = @colour.line_dark } body = { kind = fill material = rst_brass colour = @colour.khaki } sign = { kind = none } way = { kind = picture file = "gfx/openhoi/signs/hud/faster.png" fit = none tint = @colour.rest } } hover = { body = { colour = @colour.khaki_lit } } }
+	# The options' rows: the old grey arrow keys, the old box to tick, a groove with a grey knob.
+	style = { name = "option_prev" parent = "option_prev" shape = { cut = 0 } layers = { sign = { file = "gfx/interface/button_arrow_left.dds" fit = contain tint = "#FFFFFF" } } hover = { shift = { 0 0 } sign = { tint = "#FFFFFF" } } disabled = { sign = { tint = "#80807A" } } }
+	style = { name = "option_next" parent = "option_next" shape = { cut = 0 } layers = { sign = { file = "gfx/interface/button_arrow_right.dds" } } hover = { shift = { 0 0 } } }
+	style = { name = "option_slot" parent = "option_slot" shape = { round = 3 } layers = { body = { colour = "#2A2B27" } top = { width = 1 } } }
+	style = { name = "option_field" parent = "option_field" shape = { round = 3 } layers = { mark = { kind = none } } }
+	style = { name = "option_words" parent = "option_words" text = { as = @text.o_arial12_bold } }
+	style = { name = "option_value" parent = "option_value" text = { as = @text.o_arial12_headline align = centre } }
+	style = { name = "option_figure" parent = "option_figure" text = { as = @text.o_arial12_bold align = right } }
+	style = { name = "option_box" parent = "option_box" layers = { under = { kind = none } body = { kind = none } edge = { kind = none } sign = { file = "gfx/interface/checkbox_default.dds" frames = 4 frame = 1 fit = contain tint = "#FFFFFF" } } hover = { sign = { tint = "#FFFFFF" } } checked = { sign = { frame = 2 tint = "#FFFFFF" } } disabled = { sign = { tint = "#80807A" } } }
+	style = { name = "option_box_on" parent = "option_box_on" layers = { body = { kind = none } edge = { kind = none } sign = { frame = 2 tint = "#FFFFFF" } } }
+	style = { name = "rail" parent = "rail" layers = { track = { kind = fill colour = "#1A1811E0" } edge = { kind = line side = all width = 1 colour = @colour.line_dark } lip = { kind = line side = right width = 1 colour = @colour.gleam_edge } } }
+	style = { name = "rail_thumb" parent = "rail_thumb" layers = { ring = { kind = line side = all width = 1 colour = @colour.line_dark } body = { material = rst_brass colour = "#827B5E" sheen = 0 } top = { kind = none } } hover = { body = { colour = "#A89F7A" } } }
+
+	# ---- the bar and what stands over the map ----------------------------------------------------------------------------------------------------------------
+	style = { name = "hud_plate" parent = "hud_plate" layers = { under = { offset = { 0 4 } blur = 18 colour = "#000000A0" } body = { material = brushed colour = @colour.handle } ring = { kind = line side = all width = 1 colour = @colour.line_dark } } }
+	style = { name = "hud_well" parent = "hud_well" shape = { cut = { lower_right = 0 } } layers = { lip = { kind = shadow inner = yes offset = { 0 2 } blur = 5 colour = "#000000B0" } foot = { colour = @colour.gleam_ring } glow = { kind = none } } }
+	style = { name = "hud_key" parent = "hud_key" ground = brass shape = { cut = { lower_right = 0 } } layers = { under = { offset = { 0 2 } blur = 3 colour = "#00000080" } ring = { kind = shadow spread = 1 colour = @colour.line_dark } body = { material = rst_brass colour = @colour.key } top = { kind = none } foot = { kind = none } sign = { tint = @colour.rest } } hover = { body = { colour = @colour.key_hover } } }
+	style = { name = "clock_key" parent = "clock_key" ground = none layers = { ring = { kind = shadow spread = 1 colour = @colour.line_dark } body = { material = rst_brass colour = @colour.olive } foot = { kind = none } sign = { tint = @colour.cream } } hover = { body = { colour = @colour.olive_lit } } }
+	style = { name = "alert" parent = "alert" shape = { cut = { lower_right = 0 } } layers = { ring = { kind = shadow spread = 1 colour = @colour.line_dark } body = { material = rst_brass colour = @colour.olive } } }
+	style = { name = "offer" parent = "offer" shape = { cut = { lower_right = 0 } } layers = { ring = { kind = line side = all width = 1 colour = @colour.line_dark } body = { material = rst_brass colour = @colour.olive } } }
+	# A screen's tab: its department's colour, the small scene its old key has in it, dark words; the open one lit, in a line of gold.
+	style = {
+		name = "tab" parent = "tab" shape = { cut = { lower_right = 0 } round = 2 } pad = { 0 6 }
+		text = { align = centre least = 12 }
+		layers = {
+			under = { kind = shadow offset = { 0 2 } blur = 3 colour = "#00000090" }
+			ring = { kind = shadow spread = 1 colour = @colour.line_dark }
+			warm = { kind = none }
+			lamp = { kind = none }
+			body = { kind = fill material = rst_brass colour = @colour.khaki fall = 0.42 }
+			lit = { kind = fill colour = "#FFF6D400" }
+			gold = { kind = line side = all width = 1 colour = "alpha(@colour.yellow, 0)" }
+			foot = { kind = none }
+		}
+		hover = { transition = { time = 0.26 ease = out_cubic } lift = 0 lit = { colour = "#FFF6D42E" } text = { colour = "#000000" } }
+		chosen = { lit = { colour = "#FFF6D476" } gold = { colour = @colour.yellow } text = { colour = "#000000" } }
+		disabled = { text = { colour = "#4A483C" } }
+		transition = { time = 0 }
+	}
+	style = { name = "rst_tab_sign" parent = "tab" layers = { sign = { kind = picture fit = none tint = "#1C1B14" } } chosen = { sign = { tint = "#000000" } } }
+	style = { name = "rst_bice" parent = "tab" layers = { body = { colour = @colour.tab_bice } } when = { screen_open = bice lit = { colour = "#FFF6D476" } gold = { colour = @colour.yellow } text = { colour = "#000000" } } sound = { press = "message" } }
+	style = { name = "tab_hue" parent = "tab_hue" layers = { wash = { kind = none } mark = { kind = none } } }
+	style = { name = "handle" parent = "handle" shape = { cut = { upper_left = 0 lower_left = 0 } } }
+	style = { name = "map_mode" parent = "map_mode" ground = brass
+		layers = { ring = { kind = shadow spread = 1 colour = @colour.line_dark } body = { material = rst_brass colour = "#A79D82" } foot = { kind = none } sign = { tint = @colour.rest } }
+		hover = { body = { colour = "#D2C8A8" } sign = { tint = @colour.white } }
+		when = { frame = 2 body = { colour = @colour.map_mode_on } sign = { tint = @colour.white } }
+	}
+	style = { name = "tool" parent = "tool" shape = { cut = { lower_right = 0 } } layers = { foot = { kind = none } strike = { tint = "#8E1F10" } } hover = { lift = 0 } }
+	style = { name = "log_drawer" parent = "log_drawer" shape = { cut = { upper_left = 0 } round = 0 } layers = { body = { colour = "#23272AF0" material = rst_metal tooth = 0.4 slope = 0.05 cloud = 0 } } }
+	style = { name = "log_tab" parent = "log_tab" shape = { cut = { upper_left = 0 } } layers = { edge = { colour = @colour.line_dark } } }
+	style = { name = "outliner_drawer" parent = "outliner_drawer" shape = { cut = { lower_left = 0 } round = 0 } layers = { under = { kind = shadow offset = { 0 3 } blur = 12 colour = "#00000080" } body = { kind = fill material = rst_glass colour = "#232932D4" } ring = { kind = none } } }
+	style = { name = "section_switch" parent = "section_switch" layers = { foot = { colour = @colour.clear } } }
+	style = { name = "outliner_words" parent = "outliner_words" text = { align = right } }
+	style = { name = "outliner_row" parent = "outliner_row" layers = { body = { colour = @colour.clear } top = { kind = none } foot = { kind = none } } hover = { body = { colour = "#FFFFFF1F" } } }
+	style = { name = "log_line" parent = "log_line" layers = { body = { colour = @colour.clear } top = { kind = none } foot = { kind = none } } hover = { body = { colour = "#FFFFFF1F" } } }
+	style = { name = "pick_mark" parent = "pick_mark" layers = { body = { colour = @colour.clear } } }
+	style = { name = "side_plate" parent = "side_plate" shape = { cut = { upper_left = 0 upper_right = 0 lower_left = 0 lower_right = 0 } } layers = { body = { material = brushed colour = "#5D5943" lip = 1 } edge = { kind = line side = all width = 1 colour = @colour.line_dark } } }
+	style = { name = "side_card" parent = "side_card" layers = { body = { material = brushed lip = 0 } } }
+	style = { name = "oob_tab" parent = "oob_tab" shape = { cut = { upper_right = 0 lower_right = 0 } } layers = { body = { material = brushed colour = "#8A8D6A" } edge = { colour = @colour.line_dark } mark = { kind = none } } hover = { body = { colour = "#A9AC86" } } }
+
+	# ---- paper: an event, a report --------------------------------------------------------------------------------------------------------------------------
+	style = {
+		name = "event_card" parent = "event_card" ground = paper shape = { cut = { lower_right = 0 } }
+		layers = {
+			under = { offset = { 0 16 } blur = 54 spread = 4 colour = "#000000B8" }
+			ring = { kind = shadow spread = 2 colour = @colour.line_dark }
+			body = { material = rst_paper }
+			top = { kind = line side = all width = 2 inset = 0 colour = @colour.line_white }
+			shine = { kind = line side = all width = 1 inset = 2 colour = "#0000006E" }
+		}
+	}
+	style = { name = "event_strip" parent = "event_strip" ground = paper shape = { cut = { lower_right = 0 } } layers = { ring = { kind = shadow spread = 1 colour = @colour.line_dark } body = { material = rst_paper } top = { width = 1 colour = "#FFFBEA" } shine = { kind = none } } }
+	style = { name = "event_light" parent = "event_light" layers = { body = { kind = none } } }
+	style = { name = "photo_foot" parent = "photo_foot" layers = { body = { kind = none } } }
+	style = { name = "event_photo" parent = "event_photo" layers = { mount = { spread = 2 colour = @colour.line_dark } } }
+	style = { name = "photo_edge" parent = "photo_edge" layers = { edge = { width = 2 colour = @colour.line_white } inner = { kind = shadow inner = yes blur = 18 colour = "#000000A0" } } }
+	style = { name = "event_well" parent = "event_well" shape = { cut = { lower_right = 0 } } pad = { 4 20 } layers = { body = { kind = none } dusk = { kind = none } foot = { kind = none } } }
+	style = { name = "title_mark" parent = "title_mark" layers = { body = { colour = @colour.clear } } }
+	style = {
+		name = "event_option" parent = "event_option" ground = brass shape = { cut = { lower_right = 0 } } pad = { 5 14 }
+		text = { align = centre colour = "#17130A" }
+		layers = {
+			under = { kind = none }
+			ring = { kind = shadow spread = 1 colour = @colour.line_dark }
+			body = { material = rst_brass colour = "#DCCB9C" fall = 0.22 }
+			top = { kind = none }
+			mark = { kind = none }
+			foot = { kind = none }
+			wait = { colour = @colour.clear }
+		}
+		when = { fact = { answered = yes } not = { state = chosen } text = { colour = "#6B6347" } mark = { colour = @colour.clear } }
+		hover = { transition = { time = 0.26 ease = out_cubic } lift = 0 body = { colour = "#F4E2AC" } text = { colour = "#000000" } }
+		held = { lift = -1 }
+		chosen = { body = { colour = "#FFE08A" } text = { colour = "#000000" } }
+		disabled = { wait = { colour = "#8E6A1C" } }
+		transition = { time = 0 }
+	}
+	style = { name = "deck_key" parent = "deck_key" ground = brass shape = { cut = { lower_right = 0 } } layers = { ring = { kind = shadow spread = 1 colour = @colour.line_dark } body = { material = rst_brass colour = @colour.key } top = { kind = none } foot = { kind = none } } hover = { body = { colour = @colour.key_hover } } }
+	style = { name = "deck_out" parent = "deck_out" ground = brass shape = { cut = { lower_right = 0 } } layers = { ring = { kind = shadow spread = 1 colour = @colour.line_dark } body = { material = rst_brass colour = @colour.key } top = { kind = none } foot = { kind = none } } hover = { body = { colour = @colour.key_hover } } }
+	# The sheet comes up under its clip and straightens; answered it is drawn out of it, upward.
+	animation = { name = card_in kind = together fade = { from = 0 to = 1 time = 0.10 ease = out_quad } rise = { from = 60 time = 0.28 ease = out_cubic } turn = { from = 1.6 to = 0 time = 0.30 ease = out_cubic } }
+	animation = { name = event_out kind = together slide = { from = { 0 0 } to = { 14 -640 } delay = 0.10 time = 0.24 ease = in_cubic } turn = { from = 0 to = -1.5 delay = 0.10 time = 0.24 ease = in_cubic } fade = { from = 1 to = 0 delay = 0.24 time = 0.10 ease = in_quad } }
+	animation = { name = popup_out kind = together slide = { from = { 0 0 } to = { 14 -640 } time = 0.24 ease = in_cubic } turn = { from = 0 to = -1.5 time = 0.24 ease = in_cubic } fade = { from = 1 to = 0 delay = 0.14 time = 0.10 ease = in_quad } }
+
+	style = { name = "tooltip" parent = "tooltip" shape = { cut = { lower_right = 0 } } layers = { body = { material = rst_metal colour = "#2C2D33" tooth = 0.4 cloud = 0 slope = 0.05 lip = 0 hairline = @colour.tooltip_line } tick = { kind = none } } }
+
+	# ---- the front end: the green planks of the menus -----------------------------------------------------------------------------------------------------------
+	material = { name = "bi_menu_iron" shader = "interface/openhoi/ui/shaders/rst_plate.shade" fallback = @colour.panel }
+	style = { name = "menu_apply" parent = "menu_apply" ground = brass layers = { body = { material = rst_brass } } }
+	style = { name = "lobby_play" parent = "lobby_play" layers = { body = { material = rst_plate_worn } } }
+	style = { name = "lobby_well" parent = "lobby_well" ground = none }
+}
+
+material = { name = "rst_brass" shader = "interface/openhoi/ui/shaders/rst_brass.shade" fallback = @colour.khaki }
+material = { name = "rst_paper" shader = "interface/openhoi/ui/shaders/rst_paper.shade" fallback = @colour.event }
+material = { name = "rst_rail" shader = "interface/openhoi/ui/shaders/rst_rail.shade" fallback = @colour.panel }
+material = { name = "rst_scene" shader = "interface/openhoi/ui/shaders/rst_scene.shade" fallback = @colour.clear }
+# The theme's metal by a name of its own: `brushed` is another theme's the moment the theme is switched, and has other figures there.
+material = { name = "rst_metal" shader = "interface/openhoi/ui/shaders/rst_plate.shade" fallback = @colour.panel }
+material = { name = "rst_glass" shader = "interface/openhoi/ui/shaders/rst_plate.shade" params = { slope = 0.0 tooth = 0.4 cloud = 0.4 lip = 1 light = "#B9C4D2" } fallback = @colour.panel }
+material = { name = "rst_plate_worn" shader = "interface/openhoi/ui/shaders/rst_plate.shade" params = { dent = 0.7 lip = 2 } fallback = @colour.panel }
