@@ -29,6 +29,7 @@ float OpenhoiFieldsFresh;
 // The figures a map look may give otherwise, a theme's (OpenHOI3's effect_figures, interface/openhoi/maplook.txt)
 float3 OpenhoiRiver = float3( 0.19, 0.30, 0.40 );
 float OpenhoiRiverTone = 0.88;
+float OpenhoiRiverFade = 0.0;	// how much the rivers go as the camera rises to the whole world, where a pale one breaks up into dots
 sampler OpenhoiRiverField =
 sampler_state
 {
@@ -149,6 +150,11 @@ float4 PixelShader_River( VS_OUTPUT v ) : COLOR
 	// the river the sea's water, not the pale blue of its picture: toned to a shallow sea, its shimmer kept as light
 	float riverLum = dot( OutColor.rgb, float3( 0.3, 0.59, 0.11 ) );
 	OutColor.rgb = lerp( OutColor.rgb, float3( OpenhoiRiver ) * ( 0.55 + 0.9 * riverLum ), OpenhoiRiverTone );
+	if ( OpenhoiRiverFade > 0.0 )
+	{
+		float px = 0.5 * ( fwidth( v.vOpenhoiWorld.x ) + fwidth( v.vOpenhoiWorld.y ) );
+		OutColor.a *= 1.0 - smoothstep( 0.9, 1.8, px ) * OpenhoiRiverFade;
+	}
 #endif
 
 	return OutColor;

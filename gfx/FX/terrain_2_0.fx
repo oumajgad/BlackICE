@@ -656,6 +656,9 @@ float3 OpenhoiGroundTone = float3( 1.0, 1.0, 1.0 );
 // that wants the old map. Nought: the look above.
 float OpenhoiOriginal = 0.0;
 float3 OpenhoiOriginalLine = float3( 0.74, 0.12, 0.10 );
+// The factions' map (the political mode's own list) gives the land of no faction this paper. The original's formula, which knows no such map, would make of it the grey the Axis
+// has in the legend, so that land is drawn as the paper it is.
+float3 OpenhoiOriginalPaper = float3( 0.9255, 0.9098, 0.8706 );
 float OpenhoiLamplight = 0.0;
 float3 OpenhoiLamp = float3( 1.0, 1.0, 1.0 );
 float3 OpenhoiDusk = float3( 1.0, 1.0, 1.0 );
@@ -1062,6 +1065,14 @@ float3 OpenhoiLines( float3 colour, float edge, float provinceDistance, float px
 	return lerp( colour, colour * 0.38, country * 0.0 );
 }
 
+float3 OpenhoiPaperLand( float3 colour, float3 one, float3 two, float stripe, float3 ground )
+{
+	float3 a = abs( one - OpenhoiOriginalPaper );
+	float3 b = abs( two - OpenhoiOriginalPaper );
+	float paper = lerp( step( max( a.r, max( a.g, a.b ) ), 0.006 ), step( max( b.r, max( b.g, b.b ) ), 0.006 ), stripe );
+	return lerp( colour, OpenhoiOriginalPaper * saturate( 0.50 + 0.65 * dot( ground, GREYIFY ) ), paper );
+}
+
 // The original's red line between two countries (OpenhoiOriginal), dark along its sides, as wide on the screen at every height; a coast has none.
 float3 OpenhoiRedLine( float3 colour, float4 field, float px )
 {
@@ -1291,6 +1302,7 @@ float4 PixelShader_Map2_0_General( VS_MAP_OUTPUT v ) : COLOR
 	Color.rgb = OpenhoiFront( Color.rgb, World, Edge, Px );
 	if ( OpenhoiOriginal * OpenhoiPolitical > 0.0 )
 	{
+		Own.rgb = OpenhoiPaperLand( Own.rgb, Color1.rgb + 0.7, Color2.rgb + 0.7, vColor, TerrainOwn.rgb );
 		Own.rgb = OpenhoiRedLine( Own.rgb, Field, Px );
 	}
 	float3 Plain = OpenhoiNight( OpenhoiGlow( OpenhoiPlainOn( Own.rgb, Field, Px ), World, Field, Px ), World );
@@ -1508,6 +1520,7 @@ float4 PixelShader_Beach_General( VS_OUTPUT_BEACH v ) : COLOR
 	Color.rgb = OpenhoiFront( Color.rgb, World, Edge, Px );
 	if ( OpenhoiOriginal * OpenhoiPolitical > 0.0 )
 	{
+		Own.rgb = OpenhoiPaperLand( Own.rgb, Color1.rgb, Color2.rgb, vColor, BeachOwn.rgb );
 		Own.rgb = OpenhoiRedLine( Own.rgb, Field, Px );
 	}
 	float3 Plain = OpenhoiNight( OpenhoiGlow( OpenhoiPlainOn( Own.rgb, Field, Px ), World, Field, Px ), World );
@@ -1546,6 +1559,9 @@ struct VS_BORDER_OUTPUT
     float4  vPosition : POSITION;
     float4  vUV_ProvUV : TEXCOORD0;
     float4 vBorderOffsetColor : TEXCOORD1;
+#ifdef OPENHOI3_MAP_COLOURS
+    float2 vOpenhoiWorld : TEXCOORD2;
+#endif
 };
 
 #define MAX_HALF_SIZE 1000.0f
@@ -1575,6 +1591,9 @@ VS_BORDER_OUTPUT VertexShader_Map_Border(const VS_BORDER_INPUT v )
 
 	Out.vUV_ProvUV.zw = v.vPositionBorderLookup.zw;
 	Out.vBorderOffsetColor = v.vBorderOffsetColor;
+#ifdef OPENHOI3_MAP_COLOURS
+	Out.vOpenhoiWorld = mul( vPosition, WorldMatrix ).xz;
+#endif
 
 	return Out;
 }
@@ -1623,7 +1642,23 @@ float4 PixelShader_Map2_0_Border( VS_BORDER_OUTPUT v ) : COLOR
 #ifdef OPENHOI3_MAP_COLOURS
 	// on a situation board a country's red dashes are a line of the board's light
 	OutColor.rgb = lerp( OutColor.rgb, OpenhoiBoardLight * 0.9, saturate( ( OutColor.r - max( OutColor.g, OutColor.b ) ) * 4.0 ) * saturate( OpenhoiBoard ) );
-	OutColor.a *= 1.0 - OpenhoiPolitical;
+	// the political map of the first look has its lines from the distance fields; the original's (OpenhoiOriginal) has the original's own dark ones,
+	// the provinces' thin and the regions' heavier, and only its red dashes left out, where OpenhoiRedLine draws one line on the land
+	if ( OpenhoiOriginal > 0.0 )
+	{
+		// no line past the smooth coast, where the land is given up too: it would hide the sea and leave a grey square there
+		clip( OpenhoiBorders( v.vOpenhoiWorld ).w );
+	}
+	if ( OpenhoiOriginal * OpenhoiPolitical > 0.0 )
+	{
+		float red = step( 0.125, BorderTypeColor.a * BorderTypeColor.b );
+		OutColor.rgb = max( ProvinceBorder.rgb * ProvinceBorder.a, DiagBorder.rgb );
+		OutColor.a = max( ProvinceBorder.a, DiagBorder.a ) * ( 1.0 - red ) * ( 1.0 - CountryBorder.a );
+		OutColor.a *= 1.0 - saturate( ( OutColor.r - max( OutColor.g, OutColor.b ) ) * 8.0 );
+		// at night darker with the land, or dark land would swallow them
+		OutColor.rgb *= 1.0 - 0.8 * OpenhoiNightAt( float2( v.vOpenhoiWorld.x / MapWidth, v.vOpenhoiWorld.y / MapHeight ) );
+	}
+	OutColor.a *= 1.0 - OpenhoiPolitical * ( 1.0 - OpenhoiOriginal );
 #endif
 	return OutColor;
 }
