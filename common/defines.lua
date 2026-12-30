@@ -277,10 +277,7 @@ military = {
 	-- the chance in a hundred that a ship avoids a shot its sea_defence meets. Every other shot at a ship is
 	-- avoided at CHANCE_TO_AVOID_HIT_AT_NO_DEF, as all are on the original. Without this line the engine takes
 	-- BASE_CHANCE_TO_AVOID_HIT, the land's, which is the same 88 today: this one moves the sea alone.
-	OPENHOI_SEA_CHANCE_TO_AVOID_HIT = 88,
-	-- OpenHOI3's enhanced engine alone: what a port strike's hit on a ship is multiplied by, on top of
-	-- BOMB_SHIP_DAMAGE_MODIFIER. Naval strikes and air raids on convoys are not touched. Without this line: 1.
-	OPENHOI_PORT_STRIKE_SHIP_DAMAGE_MODIFIER = 2
+	OPENHOI_SEA_CHANCE_TO_AVOID_HIT = 88
 },
 
 diplomacy = {
