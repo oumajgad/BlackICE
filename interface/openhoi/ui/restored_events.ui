@@ -17,32 +17,39 @@ style = { name = "rst_sheet" ground = paper layers = {
 	edge = { kind = line side = all width = 2 colour = "#F6F2E6" }
 	inner = { kind = line side = all width = 1 inset = 2 colour = "#4A3D2280" }
 } }
-style = { name = "rst_sheet_province" parent = "rst_sheet" layers = { body = { material = rst_paper marks = 1 } } }
 # The clip: one bent wire, drawn (tools/openhoi/ui/make_restored_signs.py), its shadow with it.
 style = { name = "rst_clip" layers = { clip = { kind = picture file = "gfx/openhoi/restored/clip.png" fit = contain } } }
 
+# The answers, as many as there are: where the screen has no room for all of them they glide under one another, the last to give way. First the photograph is cut, then the text, which
+# has its own rail; then these.
+template = {
+	name = "rst_event_answers"
+	params = { at }
+	scroll = { width = fill  least_height = "min(max(fact.options, 1), 3) * 26"  rail = { style = old_rail thumb = old_thumb }
+		place = { name = "$at$" as = column gap = 3 width = fill margin = 1
+			item = { style = event_option width = fill fit = wrap animate = { on = shown kind = sweep layer = wait time = 1 } } }
+	}
+}
 template = {
 	name = "rst_event_card"
-	params = { at sheet }
+	params = { at }
 	column = { name = "card"  style = rst_event  width = fill  pad = 3  gap = 3
-		stack = { width = fill
-			stack = { width = fill  height = @size.photo  clip = yes  least_height = 90  yields = yes  when = { not = { shows = "event_images" } height = 40 least_height = 40 }
-				icon = { name = "event_images" style = rst_photo width = fill height = fill hit = none }
-			}
+		stack = { width = fill  clip = yes  least_height = 90  yields = yes  when = { not = { shows = "event_images" } least_height = 40 }
+			spacer = { width = 1  height = @size.photo  when = { not = { shows = "event_images" } height = 40 } }
+			icon = { name = "event_images" style = rst_photo width = fill height = fill hit = none }
 			column = { width = fill  pad = { 8 58 0 10 }
 				use = { template = card_head kind = "" all = "BI_EV_CLOSE_EVENTS" } }
 		}
-		column = { style = $sheet$  width = fill  pad = { 16 6 10 20 }  gap = 0
-			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title margin = { 0 14 0 0 } fit = shrink least = 14 step = 2 lines = 2 codes = strip }
-			block = { name = under }
+		# A short text has the room the old sheet gave it, but not where it would take it from the answers.
+		column = { style = rst_sheet  width = fill  yields = yes  pad = { 16 6 10 20 }  gap = 0
+			text = { name = "Title" draw = face hit = none width = fill as = @text.event_title margin = { 0 14 0 0 } fit = shrink least = 13 step = 2 lines = 5 codes = strip }
 			spacer = { height = 12 }
-			scroll = { width = fill  least_height = @size.rst_text  fade = 24  fade_colour = @colour.clear
-				rail = { style = rail_line thumb = rail_line_thumb }
+			scroll = { width = fill  least_height = "clamp(screen.height - 560 - fact.options * 40, 72, @size.rst_text)"  fade = 24  fade_colour = @colour.clear
+				rail = { style = old_rail thumb = old_thumb }
 				text = { name = "Description" draw = face hit = none width = fill margin = { 0 14 0 0 } as = @text.event_body fit = wrap codes = theme }
 			}
 		}
-		place = { name = "$at$" as = column gap = 3 width = fill
-			item = { style = event_option width = fill fit = wrap animate = { on = shown kind = sweep layer = wait time = 1 } } }
+		use = { template = rst_event_answers at = "$at$" }
 	}
 }
 template = {
@@ -56,19 +63,48 @@ patch = {
 	when = { theme = restored }
 	replace = { block = top
 		stack = { width = fill
-			use = { template = rst_event_card at = "event_option_offset" sheet = rst_sheet }
+			use = { template = rst_event_card at = "event_option_offset" }
 			use = { template = rst_event_clip }
 		}
 	}
 }
-patch = {
-	window = "Event_Province_Window"
-	when = { theme = restored }
-	replace = { block = top
-		stack = { width = fill
-			use = { template = rst_event_card at = "event_province_option_offset" sheet = rst_sheet_province
-				under = { text = { name = "Subtitle" draw = face hit = none width = fill as = @text.event_line colour = @colour.warn fit = shrink codes = strip } } }
-			use = { template = rst_event_clip }
+# What comes from a province: the old sheet of stained map paper (gfx/interface/province_event_background.dds) by itself, the title on it in the middle over a smaller photograph, the
+# text in the letters of a typewriter, the answers free on the paper. As high as the old one, or higher for a long text; the photograph, the text and the answers give way as above.
+style = { name = "rst_map_sheet" ground = paper layers = {
+	under = { kind = shadow offset = { 0 14 } blur = 50 spread = 2 colour = "#000000B0" }
+	sheet = { kind = picture file = "gfx/interface/province_event_background.dds" fit = cover }
+	edge = { kind = line side = all width = 1 colour = "#4A3D2270" }
+} }
+style = { name = "rst_map_photo" layers = { photo = { kind = picture source = own fit = cover } edge = { kind = line side = all width = 1 colour = "#120F08A0" } } }
+window = {
+	name = "Event_Province_Window"  theme = restored
+	place = { left = "(1 - fact.at_left) * (screen.width - 660 * @size.u) / 2" top = host.top width = "660 * @size.u" keep = { "@size.under_tabs + 8" 12 12 12 } }
+	deck = { name = "events" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back clear = card_clear }
+	grip = "card"
+	enter = card_in
+	leave = event_out
+	omit = { Background bi_ev_frame bi_ev_well }
+	use = { template = card_strip kind = "BI_EV_EVENT" title = "Title" }
+	stack = { width = fill
+		when = { not = { fact = { deck_place = under } } }
+		column = { name = "card"  style = rst_map_sheet  width = fill  least_height = "min(700 * @size.u, screen.height - @size.under_tabs - 100)"  align = centre  gap = 0  pad = { "18 * @size.u" "40 * @size.u" "26 * @size.u" "40 * @size.u" }
+			text = { name = "Title" draw = face hit = none width = fill as = @text.o_garamond_40 colour = "#120F08" align = centre fit = shrink least = 20 step = 3 lines = 2 codes = strip }
+			text = { name = "Subtitle" draw = face hit = none width = fill as = @text.o_arial_17_black align = centre fit = shrink least = 12 lines = 1 codes = strip }
+			spacer = { height = "10 * @size.u" }
+			stack = { width = "442 * @size.u"  clip = yes  least_height = 80  yields = yes  when = { not = { shows = "event_images" } least_height = 0 }
+				spacer = { width = 1  height = "203 * @size.u"  when = { not = { shows = "event_images" } height = 0 } }
+				icon = { name = "event_images" style = rst_map_photo width = fill height = fill hit = none }
+			}
+			spacer = { height = "24 * @size.u" }
+			scroll = { width = fill  least_height = 72  yields = yes
+				rail = { style = old_rail thumb = old_thumb }
+				text = { name = "Description" draw = face hit = none width = fill margin = { 0 10 0 0 } as = @text.o_courier colour = "#120F08" fit = wrap codes = theme }
+			}
+			spacer = { height = "20 * @size.u" }
+			spacer = { height = fill }
+			column = { width = "444 * @size.u"  use = { template = rst_event_answers at = "event_province_option_offset" } }
+			spacer = { height = fill  most_height = "100 * @size.u" }
 		}
+		column = { width = fill  pad = { 8 12 0 10 }  over = yes  use = { template = card_head kind = "" all = "BI_EV_CLOSE_EVENTS" } }
 	}
 }
