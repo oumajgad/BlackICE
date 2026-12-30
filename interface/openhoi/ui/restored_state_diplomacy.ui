@@ -221,8 +221,10 @@ window = {
 	height = "16 * @size.u"  sample_width = 166
 	free = { width = fill  height = fill
 		button = { name = "bg_button" style = old_none hit = { grow = 1 } left = 0 right = 0 top = 0 bottom = 0 }
-		text = { over = yes name = "name" hit = parent draw = face as = @text.o_arial12 codes = theme at = { "3 * @size.u" 0 } width = "104 * @size.u" fit = shrink least = 10 lines = 1 }
-		text = { over = yes name = "influence" hit = parent draw = face as = @text.o_arial12_bold align = right codes = theme at = { "108 * @size.u" 0 } width = "52 * @size.u" fit = shrink least = 10 lines = 1 }
+		row = { over = yes left = "3 * @size.u" right = "5 * @size.u" top = 0 bottom = 0  gap = "5 * @size.u"  hit = none
+			text = { name = "name" hit = parent draw = face as = @text.o_arial12 size = "11.5 * @size.u" spacing = -0.1 codes = theme width = fill fit = shrink least = 9 lines = 1 }
+			text = { name = "influence" sample = "+15.00" hit = parent draw = face as = @text.o_arial12_bold align = right codes = theme lines = 1 }
+		}
 	}
 }
 
@@ -295,9 +297,10 @@ window = {
 window = {
 	name = "domesticpanel_relation_entry"  theme = restored
 	height = "16 * @size.u"  sample_width = 193
-	free = { width = fill  height = fill
-		text = { over = yes name = "name" draw = face as = @text.o_arial12 codes = theme at = { "2 * @size.u" 0 } width = "126 * @size.u" fit = shrink least = 10 lines = 1 }
-		text = { over = yes name = "value" draw = face as = @text.o_arial12_bold align = right codes = theme at = { "128 * @size.u" 0 } width = "60 * @size.u" fit = shrink least = 10 lines = 1 }
+	# The figure as wide as it is, the name all the rest.
+	row = { width = fill  height = fill  pad = { 0 "3 * @size.u" 0 "2 * @size.u" }  gap = "5 * @size.u"
+		text = { name = "name" draw = face as = @text.o_arial12 size = "11.5 * @size.u" spacing = -0.1 codes = theme width = fill fit = shrink least = 9 lines = 1 }
+		text = { name = "value" sample = "-200" draw = face as = @text.o_arial12_bold align = right codes = theme lines = 1 }
 	}
 }
 
