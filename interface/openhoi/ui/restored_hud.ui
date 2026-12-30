@@ -191,7 +191,8 @@ patch = {
 		}
 	}
 	replace = { block = offers
-		row = { over = yes  left = "@size.rst_bar_w + 14"  width = "max(40, screen.width - @size.rst_bar_w - 14 - @size.rst_alerts_right)"  top = 44  height = 58
+		# under the alerts where ten or so have room beside the plate of the readouts, else under that plate, right of the alerts
+		row = { over = yes  left = "(1 - clamp(@size.rst_bar_w + 434 + @size.rst_alerts_right - screen.width, 0, 1)) * (@size.rst_bar_w + 14) + clamp(@size.rst_bar_w + 434 + @size.rst_alerts_right - screen.width, 0, 1) * (screen.width - 300)"  right = "4 + (1 - clamp(@size.rst_bar_w + 434 + @size.rst_alerts_right - screen.width, 0, 1)) * (@size.rst_alerts_right - 4)"  top = "44 + clamp(@size.rst_bar_w + 434 + @size.rst_alerts_right - screen.width, 0, 1) * (@size.rst_side_top + 14)"  height = 58
 			spacer = { name = "offers" width = fill height = 40 }
 		}
 	}
@@ -217,7 +218,7 @@ window = {
 window = {
 	name = "diplomessageicons_window"  theme = restored
 	tilt = with_hud
-	place = { left = "max(node:topbar/offers.left, clamp(window:alerticon_window.top - 20, 0, 1) * (window:alerticon_window.right + 4))" top = "node:topbar/offers.top" width = "max(420, node:topbar/offers.width - 40)" height = 60 }
+	place = { left = "max(node:topbar/offers.left, clamp(window:alerticon_window.top - 20, 0, 1) * (window:alerticon_window.right + 4))" top = "node:topbar/offers.top" width = "max(40, node:topbar/offers.right - 40 - max(node:topbar/offers.left, clamp(window:alerticon_window.top - 20, 0, 1) * (window:alerticon_window.right + 4)))" height = 60 }
 	free = { width = fill height = fill }
 }
 

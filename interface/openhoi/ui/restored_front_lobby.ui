@@ -22,13 +22,11 @@ style = { name = "fr_typed" parent = "old_typed" text = { colour = "#FFFFFF" } }
 style = { name = "fr_start" parent = "old_key" layers = { pic = { file = "gfx/interface/bg_startdate_1936.dds" frames = 2 frame = 1 } } when = { frame = 2 pic = { frame = 2 } } }
 style = { name = "fr_lobby_tab" parent = "old_key" layers = { pic = { file = "gfx/interface/FTM/lobby_tab_small.dds" frames = 2 frame = 1 } } when = { frame = 2 pic = { frame = 2 } } }
 # A flag of the front end's: it waves a little as it is chosen.
-style = { name = "fr_flag" layers = {
-	under = { kind = shadow offset = { 0 2 } blur = 4 colour = "#000000A0" }
-	flag = { kind = picture source = own fit = cover material = wave flutter = 0 dull = 0 }
-	light = { kind = fill colour = "#FFFFFF00" }
-	edge = { kind = line side = all width = 1 colour = "#1A1810" }
-	gold = { kind = line side = all width = 2 colour = "#F0C95A00" }
-} hover = { transition = { time = 0.2 ease = out_cubic } light = { colour = "#FFFFFF30" } } chosen = { flag = { flutter = 1.6 } gold = { colour = "#F0C95A" } } transition = { time = 0 } }
+# The hanging banners of the nations are the game's own pictures, folds and shadow, whole. Round them the light under the pointer and the gold of the one chosen.
+style = { name = "fr_banner" layers = {
+	light = { kind = line side = all width = 1 inset = -1 colour = "#FFFFFF00" }
+	gold = { kind = line side = all width = 2 inset = -3 colour = "#F0C95A00" }
+} hover = { transition = { time = 0.2 ease = out_cubic } light = { colour = "#FFFFFFC0" } } chosen = { gold = { colour = "#F0C95A" } } transition = { time = 0 } }
 
 # From the sides, once the menu has gone and the camera comes down; out again as Play is pressed, or Back.
 animation = { name = fr_left_in kind = together delay = 1.24 fade = { from = 0 to = 1 time = 0.35 ease = out_quad } slide = { from = -120 time = 0.45 ease = out_cubic } }
@@ -93,21 +91,21 @@ window = {
 		row = { over = yes left = 0 right = 0 bottom = "203 * @size.u" height = "68 * @size.u" justify = centre hit = none
 			animate = { on = shown use = fr_foot_in } animate = { on = leaving use = fr_foot_out } animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.2 ease = in_quad } rise = { from = 0 to = 40 time = 0.2 ease = in_quad } } }
 			place = { name = "shield_position" as = row gap = "15 * @size.u" height = fill
-				item = { style = fr_flag width = "51 * @size.u" height = "66 * @size.u" } } }
+				item = { style = fr_banner draw = both fit = stretch width = "51 * @size.u" height = "66 * @size.u" } } }
 
-		# the nation, the options, and what is decided here; in a low window closer together, Play lower
+		# the nation, the options, and what is decided here, each clear of the next; in a low window (under 900 of the old pixels) closer together, the strip under the nation first
 		free = { over = yes right = 0 top = 0 bottom = 0 width = "256 * @size.u"
 			animate = { on = shown use = fr_right_in } animate = { on = leaving use = fr_right_out } animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.3 ease = in_quad } slide = { from = 0 to = 120 time = 0.34 ease = in_quad } } }
 			window = { name = "singleplayer" left = "-4 * @size.u" top = "-10 * @size.u" width = "260 * @size.u" height = "210 * @size.u" }
-			window = { over = yes name = "option_window" left = "-4 * @size.u" top = "202 * @size.u" width = "256 * @size.u" height = "316 * @size.u" }
-			button = { over = yes name = "victoryconditions_button" style = fr_plate_17 left = "19 * @size.u" top = "(517 - 5 * clamp((1080 - screen.height) / 100, 0, 1)) * @size.u" width = "222 * @size.u" height = "44 * @size.u" layers = { pic = { file = "gfx/interface/frontend_button2.dds" crop = { 0 47 0 47 } } light = { file = "gfx/interface/frontend_button2.dds" crop = { 0 47 0 47 } } } }
-			column = { over = yes left = "6 * @size.u" top = "(562 - 8 * clamp((1080 - screen.height) / 100, 0, 1)) * @size.u" width = "242 * @size.u" gap = "3 * @size.u"
+			window = { over = yes name = "option_window" left = "-4 * @size.u" top = "(202 - 16 * clamp((900 - screen.height / @size.u) / 100, 0, 1)) * @size.u" width = "256 * @size.u" height = "316 * @size.u" }
+			button = { over = yes name = "victoryconditions_button" style = fr_plate_17 left = "19 * @size.u" top = "(530 - 19 * clamp((900 - screen.height / @size.u) / 100, 0, 1)) * @size.u" width = "222 * @size.u" height = "(44 - 8 * clamp((900 - screen.height / @size.u) / 100, 0, 1)) * @size.u" layers = { pic = { file = "gfx/interface/frontend_button2.dds" crop = { 0 47 0 47 } } light = { file = "gfx/interface/frontend_button2.dds" crop = { 0 47 0 47 } } } }
+			column = { over = yes left = "11 * @size.u" top = "(577 - 28 * clamp((900 - screen.height / @size.u) / 100, 0, 1)) * @size.u" width = "240 * @size.u" gap = "2 * @size.u"
 				window = { name = "openhoi_lobby_rules" width = fill }
 				window = { name = "openhoi_lobby_replay" width = fill }
 				window = { name = "openhoi_lobby_observer" width = fill }
 			}
-			button = { over = yes name = "play_button" style = fr_plate left = "8 * @size.u" bottom = "(74 - 22 * clamp((1080 - screen.height) / 100, 0, 1)) * @size.u" width = "240 * @size.u" height = "(76 - 26 * clamp((1080 - screen.height) / 100, 0, 1)) * @size.u" layers = { pic = { file = "gfx/interface/frontend_play_button.dds" } light = { file = "gfx/interface/frontend_play_button.dds" } } }
-			button = { over = yes name = "back_button" style = fr_plate left = "19 * @size.u" bottom = "(26 - 18 * clamp((1080 - screen.height) / 100, 0, 1)) * @size.u" width = "222 * @size.u" height = "44 * @size.u" layers = { pic = { file = "gfx/interface/frontend_button2.dds" crop = { 0 47 0 47 } } light = { file = "gfx/interface/frontend_button2.dds" crop = { 0 47 0 47 } } } }
+			button = { over = yes name = "play_button" style = fr_plate left = "8 * @size.u" bottom = "(74 - 44 * clamp((900 - screen.height / @size.u) / 100, 0, 1)) * @size.u" width = "240 * @size.u" height = "(76 - 16 * clamp((900 - screen.height / @size.u) / 100, 0, 1)) * @size.u" layers = { pic = { file = "gfx/interface/frontend_play_button.dds" } light = { file = "gfx/interface/frontend_play_button.dds" } } }
+			button = { over = yes name = "back_button" style = fr_plate left = "19 * @size.u" bottom = "(26 - 24 * clamp((900 - screen.height / @size.u) / 100, 0, 1)) * @size.u" width = "222 * @size.u" height = "(44 - 9 * clamp((900 - screen.height / @size.u) / 100, 0, 1)) * @size.u" layers = { pic = { file = "gfx/interface/frontend_button2.dds" crop = { 0 47 0 47 } } light = { file = "gfx/interface/frontend_button2.dds" crop = { 0 47 0 47 } } } }
 		}
 
 		# a save being read
@@ -147,21 +145,21 @@ template = {
 	row = { width = fill  height = "22 * @size.u"  gap = "6 * @size.u"  align = centre  when = { not = { shows = "$key$" } shown = no }
 		checkbox = { name = "$key$" style = old_check layers = { pic = { file = "gfx/interface/checkbox_default.dds" frames = 4 } tick = { file = "gfx/interface/checkbox_default.dds" frames = 4 } } width = "24 * @size.u" height = "24 * @size.u" margin = { -2 0 } }
 		text = { name = "$key$_label" draw = face as = @text.o_arial12_bold codes = strip width = fill fit = shrink least = 11 lines = 1 }
-		button = { name = "$key$_help" style = fr_help text = "?" width = "21 * @size.u" height = "21 * @size.u" }
+		button = { name = "$key$_help" style = fr_help text = "?" width = "19 * @size.u" height = "19 * @size.u" }
 	}
 }
 window = {
 	name = "openhoi_lobby_rules"  theme = restored
-	sample_width = 242
+	sample_width = 240
 	omit = { background title_bar wiki_behavior_prev wiki_behavior_next }
 	column = { style = fr_panel  width = fill  pad = { 2 2 "6 * @size.u" 2 }  gap = "2 * @size.u"
 		row = { style = fr_panel_head  width = fill  height = "21 * @size.u"
 			text = { name = "title" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = strip width = fill height = fill fit = shrink least = 11 lines = 1 hit = none } }
 		column = { width = fill  pad = { "2 * @size.u" "6 * @size.u" 0 "6 * @size.u" }  gap = "1 * @size.u"
-			row = { width = fill  height = "22 * @size.u"  gap = "3 * @size.u"  align = centre
+			row = { width = fill  height = "22 * @size.u"  gap = "5 * @size.u"  align = centre
 				text = { name = "wiki_behavior_label" draw = face as = @text.o_arial12_bold codes = strip width = fill fit = shrink least = 9 lines = 1 tooltip = "OPENHOI_RULE_WIKI_BEHAVIOR_TIP" }
 				button = { name = "wiki_behavior" sample = "No fog of war" style = fr_small width = "80 * @size.u" height = "21 * @size.u" }
-				button = { name = "wiki_behavior_help" style = fr_help text = "?" width = "21 * @size.u" height = "21 * @size.u" }
+				button = { name = "wiki_behavior_help" style = fr_help text = "?" width = "19 * @size.u" height = "19 * @size.u" }
 			}
 			use = { template = fr_rule key = "other_files" }
 			use = { template = fr_rule key = "record_replay" }
@@ -170,7 +168,7 @@ window = {
 }
 window = {
 	name = "openhoi_lobby_replay"  theme = restored
-	sample_width = 242
+	sample_width = 240
 	omit = { background }
 	row = { style = fr_panel  width = fill  height = "30 * @size.u"  gap = "3 * @size.u"  pad = "5 * @size.u"  align = centre
 		label = { text = "OPENHOI_RST_REPLAY" as = @text.o_arial12_headline lines = 1 width = "48 * @size.u" fit = shrink least = 9 }
@@ -181,7 +179,7 @@ window = {
 }
 window = {
 	name = "openhoi_lobby_observer"  theme = restored
-	sample_width = 242
+	sample_width = 240
 	omit = { background }
 	row = { style = fr_panel  width = fill  height = "30 * @size.u"  pad = "5 * @size.u"
 		button = { name = "observe" text = "OPENHOI_RST_OBSERVE" style = fr_small width = fill height = fill }
@@ -196,8 +194,8 @@ window = {
 	height = "42 * @size.u"  sample_width = 320
 	free = { width = fill  height = fill
 		button = { name = "bookmark" style = fr_start text = "" at = { 0 0 } width = "240 * @size.u" height = "40 * @size.u" }
-		text = { over = yes hit = none name = "title" draw = face as = @text.o_impact_small codes = theme at = { "9 * @size.u" "2 * @size.u" } width = "318 * @size.u" fit = shrink least = 11 lines = 1 }
-		text = { over = yes hit = none name = "date" draw = face as = @text.o_frangoth_bold size = "15 * @size.u" codes = theme at = { "10 * @size.u" "20 * @size.u" } width = "318 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes hit = none name = "title" draw = face as = @text.o_impact_small size = "15.7 * @size.u" codes = theme at = { "9 * @size.u" "0 * @size.u" } width = "226 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		text = { over = yes hit = none name = "date" draw = face as = @text.o_frangoth_bold size = "15 * @size.u" codes = theme at = { "10 * @size.u" "21 * @size.u" } width = "226 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
 	}
 }
 
@@ -246,10 +244,10 @@ window = {
 	name = "multiplayer_entry"  theme = restored
 	height = "32 * @size.u"  sample_width = 150
 	free = { width = fill  height = fill
-		icon = { name = "frontend_player_entry" style = old_picture layers = { pic = { file = "gfx/interface/frontend_player_entry.dds" } } at = { "-20 * @size.u" 0 } width = "256 * @size.u" height = "32 * @size.u" }
-		button = { over = yes name = "player_shield" draw = own at = { "-8 * @size.u" "2 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
-		text = { over = yes name = "name" draw = face as = @text.o_arial12_bold codes = theme at = { "30 * @size.u" "5 * @size.u" } width = "185 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
-		text = { over = yes name = "save_progress" draw = face as = @text.o_arial12 codes = theme at = { "30 * @size.u" "17 * @size.u" } width = "185 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
+		icon = { name = "frontend_player_entry" style = old_picture layers = { pic = { file = "gfx/interface/frontend_player_entry.dds" } } at = { "-7 * @size.u" 0 } width = "256 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "player_shield" draw = own at = { "5 * @size.u" "2 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "name" draw = face as = @text.o_arial12_bold codes = theme at = { "43 * @size.u" "5 * @size.u" } width = "185 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
+		text = { over = yes name = "save_progress" draw = face as = @text.o_arial12 codes = theme at = { "43 * @size.u" "17 * @size.u" } width = "146 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
 	}
 }
 
@@ -258,12 +256,12 @@ window = {
 	name = "multiplayer_entry_server"  theme = restored
 	height = "32 * @size.u"  sample_width = 150
 	free = { width = fill  height = fill
-		icon = { name = "frontend_player_entry" style = old_picture layers = { pic = { file = "gfx/interface/frontend_player_entry.dds" } } at = { "-20 * @size.u" 0 } width = "256 * @size.u" height = "32 * @size.u" }
-		button = { over = yes name = "player_shield" draw = own at = { "-8 * @size.u" "2 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
-		text = { over = yes name = "name" draw = face as = @text.o_arial12_bold codes = theme at = { "30 * @size.u" "5 * @size.u" } width = "185 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
-		button = { over = yes name = "button_kick" draw = own at = { "180 * @size.u" "6 * @size.u" } width = "20 * @size.u" height = "20 * @size.u" }
-		button = { over = yes name = "button_ban" draw = own at = { "202 * @size.u" "6 * @size.u" } width = "20 * @size.u" height = "20 * @size.u" }
-		text = { over = yes hit = none name = "save_progress" draw = face as = @text.o_arial12 codes = theme at = { "30 * @size.u" "17 * @size.u" } width = "185 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
+		icon = { name = "frontend_player_entry" style = old_picture layers = { pic = { file = "gfx/interface/frontend_player_entry.dds" } } at = { "-7 * @size.u" 0 } width = "256 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "player_shield" draw = own at = { "5 * @size.u" "2 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "name" draw = face as = @text.o_arial12_bold codes = theme at = { "43 * @size.u" "5 * @size.u" } width = "146 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
+		button = { over = yes name = "button_kick" draw = own at = { "193 * @size.u" "6 * @size.u" } width = "20 * @size.u" height = "20 * @size.u" }
+		button = { over = yes name = "button_ban" draw = own at = { "215 * @size.u" "6 * @size.u" } width = "20 * @size.u" height = "20 * @size.u" }
+		text = { over = yes hit = none name = "save_progress" draw = face as = @text.o_arial12 codes = theme at = { "43 * @size.u" "17 * @size.u" } width = "146 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
 	}
 }
 
@@ -323,7 +321,7 @@ window = {
 	width = "260 * @size.u"  height = "210 * @size.u"
 	free = { width = fill  height = fill
 		icon = { name = "frontend_selected_bg" style = old_picture layers = { pic = { file = "gfx/interface/frontend_selected_bg.dds" crop = { 0 4 0 0 } } } at = { "7 * @size.u" "10 * @size.u" } width = "252 * @size.u" height = "200 * @size.u" }
-		button = { over = yes name = "player_shield" style = fr_flag at = { "29 * @size.u" "56 * @size.u" } width = "47 * @size.u" height = "62 * @size.u" }
+		button = { over = yes name = "player_shield" style = fr_banner draw = both fit = stretch at = { "29 * @size.u" "56 * @size.u" } width = "47 * @size.u" height = "62 * @size.u" }
 		icon = { over = yes name = "icon_factions" style = old_given at = { "214 * @size.u" "56 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
 		text = { over = yes name = "selected_nation_label" draw = face as = @text.o_arial_17 align = centre codes = theme at = { "6 * @size.u" "23 * @size.u" } width = "254 * @size.u" fit = shrink least = 11 lines = 1 }
 		text = { over = yes name = "selected_fog" draw = face as = @text.o_arial12 codes = theme at = { "96 * @size.u" "54 * @size.u" } width = "150 * @size.u" height = "16 * @size.u" fit = shrink least = 11 lines = 1 }

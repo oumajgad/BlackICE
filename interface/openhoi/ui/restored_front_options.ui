@@ -1,6 +1,7 @@
 # The theme "Classic": the options as the original had them (interface/settings.gui): a plate one sees through, right of the middle, its head pale with the word in black, small dark
 # tabs with yellow words; a setting's name over its value between two grey arrow keys, sliders of brass with their minus and plus, boxes to tick in green; Apply and Back under it.
-# There are three times as many settings now: the plate is twice as wide and has two columns, each as wide as the old plate and in its measures.
+# As narrow as the old plate, one column as there: there are three times as many settings now, so a tab with more than fit is scrolled. In the game it opens in the middle of
+# the menu's card, as it did.
 # Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
 
 requires = { theme_window }
@@ -20,8 +21,8 @@ style = { name = "fr_opt_well" layers = {
 # A tab: a small dark key, its words in the original's yellow, the open one lit.
 style = {
 	name = "fr_opt_tab"
-	text = { as = @text.o_arial12_headline align = centre valign = centre fit = shrink least = 10 lines = 1 }
-	pad = { 0 6 }
+	text = { as = @text.o_arial12_headline size = "11.3 * @size.u" align = centre valign = centre fit = shrink least = 10 lines = 1 }
+	pad = { 0 4 }
 	layers = {
 		body = { kind = fill gradient = { from = "#2B2C2C" to = "#4B4C4C" angle = 0 } }
 		edge = { kind = line side = all width = 1 colour = "#171716" }
@@ -50,10 +51,10 @@ template = {
 template = {
 	name = "fr_slide"
 	params = { key label }  defaults = { tip = "" }
-	free = { width = fill  height = "32 * @size.u"  tooltip = "$tip$"  when = { not = { shows = "$label$" } shown = no }
+	free = { width = fill  height = "35 * @size.u"  tooltip = "$tip$"  when = { not = { shows = "$label$" } shown = no }
 		text = { name = "$label$" text = "[element:$label$.plain|sentence]" draw = face as = @text.o_arial12 codes = strip align = centre left = "44 * @size.u" right = "44 * @size.u" top = 0 fit = shrink least = 10 lines = 1 hit = none }
 		block = { name = figure  label = { over = yes text = "[element:$key$_slider.value|percent]" sample = "100%" as = @text.o_arial12 align = right right = "12 * @size.u" top = 0 width = "34 * @size.u" lines = 1 hit = none } }
-		scrollbar = { over = yes name = "$key$_slider" style = slider_track thick = 5 inset = 0 left = "12 * @size.u" right = "12 * @size.u" top = "13 * @size.u" height = "18 * @size.u"
+		scrollbar = { over = yes name = "$key$_slider" style = slider_track thick = 5 inset = 0 left = "12 * @size.u" right = "12 * @size.u" top = "16 * @size.u" height = "18 * @size.u" hit = { grow = 1 }
 			thumb = { style = slider_thumb width = "22 * @size.u" } less = { style = slider_less width = "17 * @size.u" } more = { style = slider_more width = "17 * @size.u" } }
 	}
 }
@@ -82,14 +83,11 @@ template = {
 		text = { over = yes name = "$key$_label" text = "[element:$key$_label.plain|sentence]" draw = face as = @text.o_arial12 codes = strip left = "42 * @size.u" right = 4 top = "4 * @size.u" fit = shrink least = 10 lines = 1 hit = none }
 	}
 }
-# The two columns of a tab.
+# A tab: one setting under another, scrolled where there are more than have room.
 template = {
-	name = "fr_columns"
-	scroll = { width = fill  height = fill  wheel = 72  rail = { style = old_rail thumb = old_thumb }
-		row = { width = fill  gap = "6 * @size.u"
-			column = { width = fill  gap = "3 * @size.u"  block = { name = left } }
-			column = { width = fill  gap = "3 * @size.u"  block = { name = right } }
-		}
+	name = "fr_settings"
+	scroll = { width = fill  height = fill  wheel = 72  rail = { style = old_rail thumb = old_thumb width = "10 * @size.u" gap = "2 * @size.u" }
+		column = { width = fill  gap = "3 * @size.u"  block = { name = rows } }
 	}
 }
 
@@ -98,25 +96,30 @@ template = {
 template = {
 	name = "fr_opt_tab"
 	params = { key }
-	button = { name = "$key$" style = fr_opt_tab width = fill height = "22 * @size.u" }
+	button = { name = "$key$" style = fr_opt_tab width = fill height = "20 * @size.u" }
 }
 template = {
 	name = "fr_opt_plate_key"
 	params = { key }
-	button = { name = "$key$" style = fr_opt_key layers = { pic = { file = "gfx/interface/frontend_button5.dds" } light = { file = "gfx/interface/frontend_button5.dds" } } width = "156 * @size.u" height = "40 * @size.u" }
+	button = { name = "$key$" style = fr_opt_key layers = { pic = { file = "gfx/interface/frontend_button5.dds" crop = { 4 10 6 9 } } light = { file = "gfx/interface/frontend_button5.dds" crop = { 4 10 6 9 } } } width = "137 * @size.u" height = "32 * @size.u" }
 }
 template = {
 	name = "fr_options"
+	params = { x y }
 	free = { width = fill  height = fill  hit = none
-		column = { left = "min(screen.width / 2 + 62 * @size.u, screen.width - 484 * @size.u)"  top = "max((screen.height - 474 * @size.u) / 2, 4) + 40 * @size.u"  width = "470 * @size.u"  gap = 0
-			column = { style = fr_opt_plate  width = fill  height = "392 * @size.u"  pad = { 2 "7 * @size.u" "7 * @size.u" "7 * @size.u" }  gap = "5 * @size.u"
-				stack = { width = fill  height = "20 * @size.u"  margin = { 0 "0 - 5 * @size.u" }  style = fr_opt_head  align = centre
+		column = { left = "$x$"  top = "$y$"  width = "276 * @size.u"  gap = "2 * @size.u"
+			column = { style = fr_opt_plate  width = fill  height = "478 * @size.u"  pad = { 2 "6 * @size.u" "6 * @size.u" "6 * @size.u" }  gap = "4 * @size.u"
+				stack = { width = fill  height = "18 * @size.u"  margin = { 0 "0 - 4 * @size.u" }  style = fr_opt_head  align = centre
 					label = { text = "FE_OPTIONS" as = @text.o_arial14_black align = centre valign = centre width = fill height = fill lines = 1 } }
-				row = { width = fill  gap = 2
-					use = { template = fr_opt_tab key = "settings_tab_1" } use = { template = fr_opt_tab key = "settings_tab_2" } use = { template = fr_opt_tab key = "settings_tab_3" } use = { template = fr_opt_tab key = "settings_tab_4" }
-					window = { name = "openhoi_accessibility_tab" width = fill grow = 1.3 }
+				# each as wide as its word asks
+				row = { width = fill  gap = 1
+					stack = { width = fill grow = 39 use = { template = fr_opt_tab key = "settings_tab_1" } }
+					stack = { width = fill grow = 38 use = { template = fr_opt_tab key = "settings_tab_2" } }
+					stack = { width = fill grow = 40 use = { template = fr_opt_tab key = "settings_tab_3" } }
+					stack = { width = fill grow = 55 use = { template = fr_opt_tab key = "settings_tab_4" } }
+					window = { name = "openhoi_accessibility_tab" width = fill grow = 78 }
 				}
-				stack = { style = fr_opt_well  width = fill  height = fill  pad = "6 * @size.u"
+				stack = { style = fr_opt_well  width = fill  height = fill  pad = { "5 * @size.u" "3 * @size.u" "4 * @size.u" "3 * @size.u" }
 					window = { name = "menu_settings_GAME" width = fill height = fill }
 					window = { name = "menu_settings_VIDEO" width = fill height = fill over = yes }
 					window = { name = "menu_settings_AUDIO" width = fill height = fill over = yes }
@@ -124,7 +127,7 @@ template = {
 					window = { name = "openhoi_accessibility_options" width = fill height = fill over = yes }
 				}
 			}
-			row = { width = fill  justify = centre  gap = "14 * @size.u"
+			row = { width = fill  justify = between
 				use = { template = fr_opt_plate_key key = "ApplyButton" }
 				use = { template = fr_opt_plate_key key = "BackButton" }
 			}
@@ -138,7 +141,8 @@ window = {
 	veil = { covers = screen dark = @number.menu_veil }
 	enter = old_comes  leave = old_goes
 	omit = { bi_veil settings_bg settings_label gamesettings_label videosettings_label audiosettings_label controlssettings_label }
-	use = { template = fr_options }
+	# right of the middle, over the dome
+	use = { template = fr_options x = "screen.width / 2 + 64 * @size.u" y = "max(4, min(screen.height / 2 - 176 * @size.u, screen.height - 522 * @size.u))" }
 }
 window = {
 	name = "menu_settings_ingame"  theme = restored
@@ -146,132 +150,158 @@ window = {
 	veil = { covers = screen dark = @number.menu_veil }
 	enter = old_comes  leave = old_goes
 	omit = { bi_veil settings_bg settings_label gamesettings_label videosettings_label audiosettings_label controlssettings_label }
-	use = { template = fr_options }
+	# in the middle of the menu's card (restored_front_gamemenu.ui: 300 by 532, from -153 and -156 off the middle)
+	use = { template = fr_options x = "screen.width / 2 - 141 * @size.u" y = "screen.height / 2 - 150 * @size.u" }
 }
 window = { name = "openhoi_accessibility_tab"  theme = restored  use = { template = fr_opt_tab key = "openhoi_settings_tab_accessibility" } }
 
 window = {
 	name = "menu_settings_GAME"  theme = restored
-	sample_width = 450  enter = tab_in  leave = tab_out
+	sample_width = 256  enter = tab_in  leave = tab_out
 	omit = { bi_rows }
-	scroll = { width = fill  height = fill  wheel = 72  rail = { style = old_rail thumb = old_thumb }
-		column = { width = fill  gap = "3 * @size.u"
-			row = { width = fill  gap = "6 * @size.u"
-				use = { template = fr_step label = "autosave_label" less = "decrease_autosave_button" value = "autosave_value" more = "increase_autosave_button" tip = "OPENHOI_OPT_AUTOSAVE_TIP" }
-				spacer = { width = fill height = 1 }
-			}
-			window = { name = "openhoi_game_options" width = fill }
-		}
-	}
+	use = { template = fr_settings rows = {
+		use = { template = fr_step label = "autosave_label" less = "decrease_autosave_button" value = "autosave_value" more = "increase_autosave_button" tip = "OPENHOI_OPT_AUTOSAVE_TIP" }
+		window = { name = "openhoi_game_options" width = fill }
+	} }
 }
 window = {
 	name = "openhoi_game_options"  theme = restored
-	sample_width = 450
+	sample_width = 256
 	omit = { decrease_openhoi_edge_button openhoi_edge_value openhoi_port_bg }
-	row = { width = fill  gap = "6 * @size.u"
-		column = { width = fill  gap = "3 * @size.u"
-			use = { template = fr_step label = "openhoi_premonth_label" less = "decrease_openhoi_premonth_button" value = "openhoi_premonth_value" more = "increase_openhoi_premonth_button" tip = "OPENHOI_OPT_PREMONTH_TIP" }
-			use = { template = fr_step label = "openhoi_timed_label" less = "decrease_openhoi_timed_button" value = "openhoi_timed_value" more = "increase_openhoi_timed_button" tip = "OPENHOI_OPT_TIMED_TIP" }
-			use = { template = fr_tick box = "openhoi_compress_saves_checkbox" label = "openhoi_compress_saves_label" }
-		}
-		column = { width = fill  gap = "3 * @size.u"
-			use = { template = fr_step label = "openhoi_event_label" less = "decrease_openhoi_event_button" value = "openhoi_event_value" more = "increase_openhoi_event_button" tip = "OPENHOI_OPT_EVENT_TIP" }
-			use = { template = fr_step label = "openhoi_popup_label" less = "decrease_openhoi_popup_button" value = "openhoi_popup_value" more = "increase_openhoi_popup_button" tip = "OPENHOI_OPT_POPUP_TIP" }
-			use = { template = fr_onoff key = openhoi_edge fact = edge tip = "OPENHOI_OPT_EDGE_TIP" }
-			row = { width = fill  height = "24 * @size.u"  gap = "8 * @size.u"  align = centre  pad = { 0 "8 * @size.u" 0 "8 * @size.u" }  tooltip = "OPENHOI_OPT_PORT_TIP"
-				text = { name = "openhoi_port_label" text = "[element:openhoi_port_label.plain|sentence]" draw = face as = @text.o_arial12 codes = strip width = fill fit = shrink least = 10 lines = 1 hit = none }
-				stack = { style = fr_slot_field  width = "76 * @size.u"  height = "20 * @size.u"
-					use = { template = typing of = "openhoi_port_value" }
-					edit = { name = "openhoi_port_value" style = old_typed draw = both width = fill height = fill margin = { 0 0 0 4 } } }
-			}
+	column = { width = fill  gap = "3 * @size.u"
+		use = { template = fr_step label = "openhoi_premonth_label" less = "decrease_openhoi_premonth_button" value = "openhoi_premonth_value" more = "increase_openhoi_premonth_button" tip = "OPENHOI_OPT_PREMONTH_TIP" }
+		use = { template = fr_step label = "openhoi_timed_label" less = "decrease_openhoi_timed_button" value = "openhoi_timed_value" more = "increase_openhoi_timed_button" tip = "OPENHOI_OPT_TIMED_TIP" }
+		use = { template = fr_step label = "openhoi_event_label" less = "decrease_openhoi_event_button" value = "openhoi_event_value" more = "increase_openhoi_event_button" tip = "OPENHOI_OPT_EVENT_TIP" }
+		use = { template = fr_step label = "openhoi_popup_label" less = "decrease_openhoi_popup_button" value = "openhoi_popup_value" more = "increase_openhoi_popup_button" tip = "OPENHOI_OPT_POPUP_TIP" }
+		use = { template = fr_tick box = "openhoi_compress_saves_checkbox" label = "openhoi_compress_saves_label" }
+		use = { template = fr_onoff key = openhoi_edge fact = edge tip = "OPENHOI_OPT_EDGE_TIP" }
+		row = { width = fill  height = "26 * @size.u"  gap = "8 * @size.u"  align = centre  pad = { 0 "14 * @size.u" 0 "14 * @size.u" }  tooltip = "OPENHOI_OPT_PORT_TIP"
+			text = { name = "openhoi_port_label" text = "[element:openhoi_port_label.plain|sentence]" draw = face as = @text.o_arial12 codes = strip width = fill fit = shrink least = 10 lines = 1 hit = none }
+			edit = { name = "openhoi_port_value" style = old_typed typed_in = "Arial16" when = { density = compact typed_in = "Arial12_bold" } draw = both width = "76 * @size.u" height = "20 * @size.u" }
 		}
 	}
 }
-style = { name = "fr_slot_field" layers = { body = { kind = fill colour = "#1A1A17E6" } edge = { kind = line side = all width = 1 colour = "#8C8D84" } } }
 window = {
 	name = "menu_settings_VIDEO"  theme = restored
-	sample_width = 450  enter = tab_in  leave = tab_out
+	sample_width = 256  enter = tab_in  leave = tab_out
 	omit = { bi_rows slider_bg1 slider_bg2 slider_bg3 counters_checkbox counters_label }
-	use = { template = fr_columns
-		left = {
-			use = { template = fr_step label = "resolution_label" less = "decrease_resolution_button" value = "resolution_value" more = "increase_resolution_button" tip = "OPENHOI_OPT_RESOLUTION_TIP" }
-			use = { template = fr_step label = "refreshrate_label" less = "decrease_refreshrate_button" value = "refreshrate_value" more = "increase_refreshrate_button" tip = "OPENHOI_OPT_REFRESH_TIP" }
-			window = { name = "openhoi_video_options" width = fill }
-			use = { template = fr_step label = "multisample_label" less = "decrease_multisample_button" value = "multisample_value" more = "increase_multisample_button" tip = "OPENHOI_OPT_WINDOW_MODE_TIP" }
-			window = { name = "openhoi_interface_options" width = fill }
-		}
-		right = {
-			use = { template = fr_slide key = gamma label = "gamma_label" tip = "OPENHOI_OPT_GAMMA_TIP" }
-			use = { template = fr_slide key = counter label = "slider_label" tip = "OPENHOI_OPT_COUNTER_DISTANCE_TIP" }
-			use = { template = fr_slide key = counter_scale label = "counter_scale_label" tip = "OPENHOI_OPT_COUNTER_SCALE_TIP" }
-			spacer = { height = "4 * @size.u" }
-			use = { template = fr_tick box = "hierarchy_checkbox" label = "hierarchy_label" tip = "OPENHOI_OPT_HIERARCHY_TIP" }
-			use = { template = fr_tick box = "unit_name_checkbox" label = "unit_name_label" tip = "OPENHOI_OPT_UNIT_NAMES_TIP" }
-			use = { template = fr_tick box = "trees_checkbox" label = "trees_label" tip = "OPENHOI_OPT_TREES_TIP" }
-			use = { template = fr_tick box = "water_checkbox" label = "water_label" tip = "OPENHOI_OPT_WATER_TIP" }
-		}
-	}
+	use = { template = fr_settings rows = {
+		use = { template = fr_step label = "resolution_label" less = "decrease_resolution_button" value = "resolution_value" more = "increase_resolution_button" tip = "OPENHOI_OPT_RESOLUTION_TIP" }
+		use = { template = fr_step label = "refreshrate_label" less = "decrease_refreshrate_button" value = "refreshrate_value" more = "increase_refreshrate_button" tip = "OPENHOI_OPT_REFRESH_TIP" }
+		window = { name = "openhoi_video_options" width = fill }
+		use = { template = fr_step label = "multisample_label" less = "decrease_multisample_button" value = "multisample_value" more = "increase_multisample_button" tip = "OPENHOI_OPT_WINDOW_MODE_TIP" }
+		window = { name = "openhoi_interface_options" width = fill }
+		use = { template = fr_slide key = gamma label = "gamma_label" tip = "OPENHOI_OPT_GAMMA_TIP" }
+		use = { template = fr_slide key = counter label = "slider_label" tip = "OPENHOI_OPT_COUNTER_DISTANCE_TIP" }
+		use = { template = fr_slide key = counter_scale label = "counter_scale_label" tip = "OPENHOI_OPT_COUNTER_SCALE_TIP" }
+		spacer = { height = "4 * @size.u" }
+		use = { template = fr_tick box = "hierarchy_checkbox" label = "hierarchy_label" tip = "OPENHOI_OPT_HIERARCHY_TIP" }
+		use = { template = fr_tick box = "unit_name_checkbox" label = "unit_name_label" tip = "OPENHOI_OPT_UNIT_NAMES_TIP" }
+		use = { template = fr_tick box = "trees_checkbox" label = "trees_label" tip = "OPENHOI_OPT_TREES_TIP" }
+		use = { template = fr_tick box = "water_checkbox" label = "water_label" tip = "OPENHOI_OPT_WATER_TIP" }
+	} }
 }
 window = {
 	name = "openhoi_video_options"  theme = restored
-	sample_width = 220
+	sample_width = 256
 	use = { template = fr_step label = "openhoi_adapter_label" less = "decrease_openhoi_adapter_button" value = "openhoi_adapter_value" more = "increase_openhoi_adapter_button" tip = "OPENHOI_OPT_ADAPTER_TIP" }
 }
 window = {
 	name = "openhoi_interface_options"  theme = restored
-	sample_width = 220
+	sample_width = 256
 	use = { template = fr_step label = "openhoi_theme_label" less = "openhoi_theme_prev" value = "openhoi_theme_value" more = "openhoi_theme_next" tip = "OPENHOI_OPT_THEME_TIP" }
 }
 window = {
 	name = "menu_settings_AUDIO"  theme = restored
-	sample_width = 450  enter = tab_in  leave = tab_out
+	sample_width = 256  enter = tab_in  leave = tab_out
 	omit = { bi_rows slider_bg1 slider_bg2 slider_bg3 }
-	scroll = { width = fill  height = fill  wheel = 72  rail = { style = old_rail thumb = old_thumb }
-		column = { width = fill  gap = "6 * @size.u"
-			row = { width = fill  gap = "6 * @size.u"
-				use = { template = fr_slide key = mastervolume label = "mastervolume_label" tip = "OPENHOI_OPT_MASTER_VOLUME_TIP" }
-				use = { template = fr_slide key = effectvolume label = "effectvolume_label" tip = "OPENHOI_OPT_EFFECT_VOLUME_TIP" }
+	use = { template = fr_settings rows = {
+		use = { template = fr_slide key = mastervolume label = "mastervolume_label" tip = "OPENHOI_OPT_MASTER_VOLUME_TIP" }
+		use = { template = fr_slide key = effectvolume label = "effectvolume_label" tip = "OPENHOI_OPT_EFFECT_VOLUME_TIP" }
+		use = { template = fr_slide key = musicvolume label = "musicvolume_label" tip = "OPENHOI_OPT_MUSIC_VOLUME_TIP" }
+		window = { name = "openhoi_sound_options" width = fill }
+	} }
+}
+# The single sounds, which the original had not, of its own parts: a group's name and its arrow, under it its slider of brass with what it stands at and the key back to full.
+template = {
+	name = "fr_sound"
+	params = { tip }
+	row = { width = fill  height = "18 * @size.u"  gap = "4 * @size.u"  align = centre
+		scrollbar = { name = "volume_slider" style = slider_track thick = 5 inset = 0 width = fill height = "18 * @size.u" thumb = { style = slider_thumb width = "18 * @size.u" } }
+		text = { name = "volume_value" sample = "100%" draw = face as = @text.o_arial12 codes = strip align = right width = "32 * @size.u" fit = shrink least = 10 lines = 1 hit = none }
+		button = { name = "reset" text = "" style = sound_reset width = "18 * @size.u" height = "18 * @size.u" tooltip = "$tip$" }
+	}
+}
+style = { name = "fr_sound_card" layers = { body = { kind = fill colour = "#FFFFFF0C" } foot = { kind = line side = bottom width = 1 colour = "#0000006E" } } hover = { transition = { time = 0.16 ease = out_cubic } body = { colour = "#FFFFFF1C" } } transition = { time = 0 } }
+window = {
+	name = "openhoi_sound_options"  theme = restored
+	sample_width = 240
+	facts = { silent = no }
+	column = { width = fill  gap = "3 * @size.u"  pad = { "6 * @size.u" 0 0 0 }
+		row = { width = fill  height = "22 * @size.u"  gap = "6 * @size.u"  align = centre  pad = { 0 "4 * @size.u" 0 "6 * @size.u" }
+			text = { name = "openhoi_sounds_label" draw = face as = @text.o_arial12_headline codes = strip width = fill fit = shrink least = 10 lines = 1 tooltip = "OPENHOI_OPT_SOUNDS_TIP" }
+			button = { name = "openhoi_sounds_reset_all" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" crop = { 2 1 2 1 } } } width = "92 * @size.u" height = "20 * @size.u" tooltip = "OPENHOI_OPT_SOUNDS_RESET_ALL_TIP" }
+		}
+		text = { name = "openhoi_sounds_note" draw = face as = @text.o_arial12 colour = @colour.warn fit = wrap width = fill hit = none when = { fact = { silent = no } shown = no } }
+		list = { name = "openhoi_sounds_list" width = fill scroll = none gap = "2 * @size.u" border = 0 }
+	}
+}
+window = {
+	name = "openhoi_sound_group_entry"  theme = restored
+	height = "42 * @size.u"  sample_width = 240
+	facts = { open = no }
+	stack = { width = fill  height = fill
+		button = { name = "open" text = "" style = fr_sound_card width = fill height = fill tooltip = "OPENHOI_OPT_SOUNDS_OPEN_TIP" }
+		column = { over = yes  width = fill  height = fill  pad = { "2 * @size.u" "4 * @size.u" 0 "5 * @size.u" }  hit = none
+			row = { width = fill  height = "19 * @size.u"  gap = "5 * @size.u"  align = centre
+				picture = { file = "gfx/openhoi/signs/step_right.png" fit = contain tint = "#F7C32E" width = "12 * @size.u" height = "12 * @size.u" when = { fact = { open = yes } file = "gfx/openhoi/signs/one_down.png" } }
+				text = { name = "name" draw = face as = @text.o_arial12_bold codes = strip width = fill fit = shrink least = 10 lines = 1 hit = none }
 			}
-			row = { width = fill  gap = "6 * @size.u"
-				use = { template = fr_slide key = musicvolume label = "musicvolume_label" tip = "OPENHOI_OPT_MUSIC_VOLUME_TIP" }
-				spacer = { width = fill height = 1 }
-			}
-			window = { name = "openhoi_sound_options" width = fill }
+			use = { template = fr_sound tip = "OPENHOI_OPT_SOUNDS_RESET_GROUP_TIP" }
+		}
+	}
+}
+window = {
+	name = "openhoi_sound_entry"  theme = restored
+	height = "40 * @size.u"  sample_width = 240
+	facts = { playing = no }
+	row = { width = fill  height = fill  pad = { "2 * @size.u" "4 * @size.u" 0 "18 * @size.u" }  gap = "5 * @size.u"
+		stack = { width = "18 * @size.u"  height = "18 * @size.u"  align = centre  valign = centre
+			button = { name = "try" text = "" style = sound_play width = fill height = fill tooltip = "OPENHOI_OPT_SOUNDS_PLAY_TIP" when = { fact = { playing = yes } style = sound_stops tooltip = "OPENHOI_WIN_SOUNDS_STOP" } }
+			rule = { style = sound_stop width = 10 height = 10 hit = none over = yes when = { fact = { playing = no } shown = no } }
+		}
+		column = { width = fill
+			text = { name = "name" draw = face as = @text.o_arial12 codes = strip width = fill height = "18 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
+			use = { template = fr_sound tip = "OPENHOI_OPT_SOUNDS_RESET_TIP" }
 		}
 	}
 }
 window = {
 	name = "menu_settings_CONTROLS"  theme = restored
-	sample_width = 450  enter = tab_in  leave = tab_out
+	sample_width = 256  enter = tab_in  leave = tab_out
 	omit = { bi_rows slider_bg1 slider_bg2 }
-	use = { template = fr_columns
-		left = {
-			use = { template = fr_slide key = scrollspeed label = "scrollspeed_label" tip = "OPENHOI_OPT_SCROLL_SPEED_TIP" }
-			use = { template = fr_tick box = "legacy_camera_checkbox" label = "legacy_camera_label" tip = "OPENHOI_OPT_LEGACY_CAMERA_TIP" }
-		}
-		right = { use = { template = fr_slide key = zoomspeed label = "zoomspeed_label" tip = "OPENHOI_OPT_ZOOM_SPEED_TIP" } }
-	}
+	use = { template = fr_settings rows = {
+		use = { template = fr_slide key = scrollspeed label = "scrollspeed_label" tip = "OPENHOI_OPT_SCROLL_SPEED_TIP" }
+		use = { template = fr_slide key = zoomspeed label = "zoomspeed_label" tip = "OPENHOI_OPT_ZOOM_SPEED_TIP" }
+		use = { template = fr_tick box = "legacy_camera_checkbox" label = "legacy_camera_label" tip = "OPENHOI_OPT_LEGACY_CAMERA_TIP" }
+	} }
 }
 window = {
 	name = "openhoi_accessibility_options"  theme = restored
-	sample_width = 450  enter = tab_in  leave = tab_out
+	sample_width = 256  enter = tab_in  leave = tab_out
 	omit = { decrease_openhoi_legacy_button openhoi_legacy_value }
 	facts = { animations = yes }
-	use = { template = fr_columns
-		left = {
-			use = { template = fr_own_slide key = openhoi_ui_scale tip = "OPENHOI_OPT_UI_SCALE_TIP" }
-			use = { template = fr_step label = "openhoi_density_label" less = "openhoi_density_prev" value = "openhoi_density_value" more = "openhoi_density_next" tip = "OPENHOI_OPT_DENSITY_TIP" }
-			use = { template = fr_onoff key = openhoi_legacy fact = legacy tip = "OPENHOI_OPT_LEGACY_MAP_TIP" }
-			use = { template = fr_tick box = "openhoi_cursors_checkbox" label = "openhoi_cursors_label" tip = "OPENHOI_OPT_CURSORS_TIP" }
-		}
-		right = {
-			column = { width = fill  tooltip = "OPENHOI_OPT_INTERFACE_SWAY_TIP"  when = { fact = { animations = no } tooltip = "OPENHOI_OPT_INTERFACE_SWAY_OFF" }  use = { template = fr_own_slide key = openhoi_interface_sway } }
-			spacer = { height = "4 * @size.u" }
-			use = { template = fr_tick box = "openhoi_interface_animations_checkbox" label = "openhoi_interface_animations_label" tip = "OPENHOI_OPT_ANIMATIONS_TIP" }
-			use = { template = fr_tick box = "openhoi_camera_lean_checkbox" label = "openhoi_camera_lean_label" tip = "OPENHOI_OPT_CAMERA_LEAN_TIP" }
-			use = { template = fr_tick box = "openhoi_unit_motion_checkbox" label = "openhoi_unit_motion_label" tip = "OPENHOI_OPT_UNIT_MOTION_TIP" }
-			use = { template = fr_tick box = "openhoi_battle_effects_checkbox" label = "openhoi_battle_effects_label" tip = "OPENHOI_OPT_BATTLE_EFFECTS_TIP" }
-			use = { template = fr_tick box = "openhoi_allied_battles_checkbox" label = "openhoi_allied_battles_label" tip = "OPENHOI_OPT_ALLIED_BATTLES_TIP" }
-		}
-	}
+	use = { template = fr_settings rows = {
+		use = { template = fr_own_slide key = openhoi_ui_scale tip = "OPENHOI_OPT_UI_SCALE_TIP" }
+		use = { template = fr_step label = "openhoi_density_label" less = "openhoi_density_prev" value = "openhoi_density_value" more = "openhoi_density_next" tip = "OPENHOI_OPT_DENSITY_TIP" }
+		use = { template = fr_onoff key = openhoi_legacy fact = legacy tip = "OPENHOI_OPT_LEGACY_MAP_TIP" }
+		use = { template = fr_tick box = "openhoi_cursors_checkbox" label = "openhoi_cursors_label" tip = "OPENHOI_OPT_CURSORS_TIP" }
+		column = { width = fill  tooltip = "OPENHOI_OPT_INTERFACE_SWAY_TIP"  when = { fact = { animations = no } tooltip = "OPENHOI_OPT_INTERFACE_SWAY_OFF" }  use = { template = fr_own_slide key = openhoi_interface_sway } }
+		spacer = { height = "4 * @size.u" }
+		use = { template = fr_tick box = "openhoi_interface_animations_checkbox" label = "openhoi_interface_animations_label" tip = "OPENHOI_OPT_ANIMATIONS_TIP" }
+		use = { template = fr_tick box = "openhoi_camera_lean_checkbox" label = "openhoi_camera_lean_label" tip = "OPENHOI_OPT_CAMERA_LEAN_TIP" }
+		use = { template = fr_tick box = "openhoi_unit_motion_checkbox" label = "openhoi_unit_motion_label" tip = "OPENHOI_OPT_UNIT_MOTION_TIP" }
+		use = { template = fr_tick box = "openhoi_battle_effects_checkbox" label = "openhoi_battle_effects_label" tip = "OPENHOI_OPT_BATTLE_EFFECTS_TIP" }
+		use = { template = fr_tick box = "openhoi_allied_battles_checkbox" label = "openhoi_allied_battles_label" tip = "OPENHOI_OPT_ALLIED_BATTLES_TIP" }
+	} }
 }

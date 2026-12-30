@@ -11,23 +11,22 @@ style = { name = "fr_scene" layers = { art = { kind = picture file = "gfx/interf
 style = { name = "fr_plate" parent = "old_key" text = { as = @text.o_arial_20 colour = "#D9D7CC" } hover = { text = { colour = "#FFFFFF" } } disabled = { text = { colour = "#B9B9B2" } } focus = { text = { colour = "#FFFFFF" } } sound = { press = "click" } }
 style = { name = "fr_plate_17" parent = "fr_plate" text = { as = @text.o_arial_17 colour = "#D9D7CC" } }
 
-# The old plate twice as wide: its two halves from its own file, so that the screws keep their shape. It lights up with the key over it.
-style = { name = "fr_plate_wide" layers = { pic = { kind = picture file = "gfx/interface/frontend/frontend_button.dds" fit = stretch material = old_key } } hover = { transition = { time = 0.16 ease = out_cubic } } transition = { time = 0 } }
-style = { name = "fr_plate_off" layers = { pic = { kind = picture file = "gfx/interface/frontend/frontend_button.dds" fit = stretch tint = "#9A9A96" } } }
+# Two old plates side by side that are one key: they light up together.
+style = { name = "fr_plate_lit" layers = { pic = { kind = picture file = "gfx/interface/frontend/frontend_button.dds" crop = { 2 8 2 8 } fit = stretch material = old_key } } hover = { transition = { time = 0.16 ease = out_cubic } } transition = { time = 0 } }
+style = { name = "fr_plate_off" layers = { pic = { kind = picture file = "gfx/interface/frontend/frontend_button.dds" crop = { 2 8 2 8 } fit = stretch tint = "#9A9A96" } } }
 template = {
-	name = "fr_wide_plate"
+	name = "fr_two_plates"
 	params = { look }
-	row = { width = fill  height = fill  hit = none
-		rule = { style = $look$ states_of = "continue_button" layers = { pic = { crop = { 0 160 0 0 } } } width = "156 * @size.u" height = fill }
-		rule = { style = $look$ states_of = "continue_button" layers = { pic = { crop = { 0 100 0 100 } } } width = fill height = fill }
-		rule = { style = $look$ states_of = "continue_button" layers = { pic = { crop = { 0 0 0 160 } } } width = "156 * @size.u" height = fill }
+	row = { width = fill  height = fill  gap = "6 * @size.u"  hit = none
+		rule = { style = $look$ states_of = "continue_button" width = fill height = fill }
+		rule = { style = $look$ states_of = "continue_button" width = fill height = fill }
 	}
 }
 template = {
 	name = "fr_menu_key"
 	params = { key x y wait }
-	button = { name = "$key$" style = fr_plate layers = { pic = { file = "gfx/interface/frontend/frontend_button.dds" } light = { file = "gfx/interface/frontend/frontend_button.dds" } }
-		left = "screen.width / 2 + ($x$ - 71) * @size.u"  top = "min(screen.height / 2 + ($y$ - 202) * @size.u, screen.height - (584 - $y$) * @size.u)"  width = "316 * @size.u"  height = "44 * @size.u"
+	button = { name = "$key$" style = fr_plate layers = { pic = { file = "gfx/interface/frontend/frontend_button.dds" crop = { 2 8 2 8 } } light = { file = "gfx/interface/frontend/frontend_button.dds" crop = { 2 8 2 8 } } }
+		left = "screen.width / 2 + ($x$ - 63) * @size.u"  top = "min(screen.height / 2 + ($y$ - 200) * @size.u, screen.height - (582 - $y$) * @size.u)"  width = "300 * @size.u"  height = "40 * @size.u"
 		animate = { on = shown delay = $wait$ together = { fade = { from = 0 to = 1 time = 0.3 ease = out_quad } rise = { from = 24 time = 0.4 ease = out_cubic } } }
 		animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.3 ease = in_quad } rise = { from = 0 to = 24 time = 0.34 ease = in_quad } } } }
 }
@@ -36,7 +35,7 @@ window = {
 	name = "mainmenu_panel"  theme = restored
 	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
 	facts = { entered = no dimmed = no leaving = no away = no continuable = no credits = no scene_high = 1 }
-	omit = { bi_menu_bar nudge_button tutorial_button gg_micro_button homepage_button forum_button facebook_button twitter_button toggle_quick_normal }
+	omit = { bi_menu_bar nudge_button tutorial_button gg_micro_button homepage_button forum_button facebook_button twitter_button }
 	free = { width = fill  height = fill
 		rule = { style = fr_scene left = 0 right = 0 top = 0 bottom = 0 hit = none when = { fact = { entered = yes } }
 			animate = { on = shown kind = fade from = 0 to = 1 time = 0.9 ease = out_quad } animate = { on = leaving use = menu_away } animate = { use = menu_fades } }
@@ -46,29 +45,38 @@ window = {
 			use = { template = fr_menu_key key = "multi_player_button" x = -88 y = 431 wait = 0.42 }
 			use = { template = fr_menu_key key = "settings_button" x = 218 y = 431 wait = 0.49 }
 			use = { template = fr_menu_key key = "credits_button" x = 218 y = 477 wait = 0.56 }
-			button = { name = "exit_button" style = fr_plate layers = { pic = { file = "gfx/interface/frontend_button2.dds" } light = { file = "gfx/interface/frontend_button2.dds" } }
-				left = "screen.width / 2 - 159 * @size.u"  top = "min(screen.height / 2 + 328 * @size.u, screen.height - 54 * @size.u)"  width = "316 * @size.u"  height = "44 * @size.u"
+			button = { name = "exit_button" style = fr_plate layers = { pic = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } light = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } }
+				left = "screen.width / 2 - 112 * @size.u"  top = "min(screen.height / 2 + 330 * @size.u, screen.height - 52 * @size.u)"  width = "222 * @size.u"  height = "40 * @size.u"
 				animate = { on = shown delay = 0.62 together = { fade = { from = 0 to = 1 time = 0.3 ease = out_quad } rise = { from = 24 time = 0.4 ease = out_cubic } } }
 				animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.3 ease = in_quad } rise = { from = 0 to = 24 time = 0.34 ease = in_quad } } } }
-			window = { name = "openhoi_menu_continue" left = "screen.width / 2 - 465 * @size.u"  top = "min(screen.height / 2 + 275 * @size.u, screen.height - 107 * @size.u)"  width = "622 * @size.u"  height = "44 * @size.u" }
+			# to the Quick Start, where BlackICE had it: a small plate under the last
+			button = { name = "toggle_quick_normal" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_toggle_button.dds" } light = { file = "gfx/interface/frontend_toggle_button.dds" } }
+				left = "screen.width / 2 + 297 * @size.u"  top = "min(screen.height / 2 + 320 * @size.u, screen.height - 54 * @size.u)"  width = "164 * @size.u"  height = "36 * @size.u"
+				animate = { on = shown delay = 0.62 together = { fade = { from = 0 to = 1 time = 0.3 ease = out_quad } rise = { from = 24 time = 0.4 ease = out_cubic } } }
+				animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.3 ease = in_quad } rise = { from = 0 to = 24 time = 0.34 ease = in_quad } } } }
+			window = { name = "openhoi_menu_continue" left = "screen.width / 2 - 457 * @size.u"  top = "min(screen.height / 2 + 277 * @size.u, screen.height - 105 * @size.u)"  width = "606 * @size.u"  height = "40 * @size.u" }
 			# with no save to go on with, the plate is there and off, as the original's Tutorial was
-			stack = { over = yes  left = "screen.width / 2 - 465 * @size.u"  top = "min(screen.height / 2 + 275 * @size.u, screen.height - 107 * @size.u)"  width = "622 * @size.u"  height = "44 * @size.u"  hit = none  when = { fact = { continuable = yes } shown = no }
+			stack = { over = yes  left = "screen.width / 2 - 457 * @size.u"  top = "min(screen.height / 2 + 277 * @size.u, screen.height - 105 * @size.u)"  width = "606 * @size.u"  height = "40 * @size.u"  hit = none  when = { fact = { continuable = yes } shown = no }
 				animate = { on = shown delay = 0.46 together = { fade = { from = 0 to = 1 time = 0.3 ease = out_quad } rise = { from = 24 time = 0.4 ease = out_cubic } } }
-				use = { template = fr_wide_plate look = fr_plate_off }
-				label = { text = "OPENHOI_RST_CONTINUE" as = @text.o_arial_20 colour = "#A9A9A2" align = centre valign = centre width = fill height = fill lines = 1 hit = none } }
+				use = { template = fr_two_plates look = fr_plate_off }
+				row = { width = fill  height = fill  gap = "6 * @size.u"  hit = none
+					label = { text = "OPENHOI_RST_CONTINUE" as = @text.o_arial_20 colour = "#A9A9A2" align = centre valign = centre width = fill height = fill fit = shrink least = 13 lines = 1 }
+					spacer = { width = fill } } }
 		}
 	}
 }
 
 window = {
 	name = "openhoi_menu_continue"  theme = restored
-	width = "622 * @size.u"  height = "44 * @size.u"  sample_width = 746
+	width = "606 * @size.u"  height = "40 * @size.u"  sample_width = 727
 	stack = { width = fill  height = fill
 		animate = { on = shown delay = 0.46 together = { fade = { from = 0 to = 1 time = 0.3 ease = out_quad } rise = { from = 24 time = 0.4 ease = out_cubic } } }
-		use = { template = fr_wide_plate look = fr_plate_wide }
+		use = { template = fr_two_plates look = fr_plate_lit }
 		button = { name = "continue_button" style = menu_press text = "" width = fill height = fill }
-		row = { width = fill  height = fill  pad = { 0 "44 * @size.u" 0 "44 * @size.u" }  gap = "12 * @size.u"  align = centre  hit = none
-			label = { text = "OPENHOI_RST_CONTINUE" as = @text.o_arial_20 colour = "#D9D7CC" width = fill fit = shrink least = 13 lines = 1 }
+		row = { width = fill  height = fill  gap = "6 * @size.u"  hit = none
+			stack = { width = fill  height = fill  pad = { 0 "30 * @size.u" }
+				label = { text = "OPENHOI_RST_CONTINUE" as = @text.o_arial_20 colour = "#D9D7CC" align = centre valign = centre width = fill height = fill fit = shrink least = 13 lines = 1 } }
+			row = { width = fill  height = fill  pad = { 0 "30 * @size.u" }  gap = "12 * @size.u"  align = centre  justify = centre
 			stack = { style = flag_mount  width = "40 * @size.u"  height = "27 * @size.u"
 				icon = { name = "continue_flag" draw = face width = fill height = fill hit = none }
 				picture = { flag_of = "continue_flag" width = fill height = fill hit = none }
@@ -77,7 +85,33 @@ window = {
 				text = { name = "continue_country" sample = "United Kingdom" draw = face as = @text.o_arial14 codes = strip lines = 1 hit = none }
 				text = { name = "continue_date" sample = "8:00 1 January, 1936" draw = face as = @text.o_arial12_headline codes = strip lines = 1 hit = none }
 			}
+			}
 		}
+	}
+}
+# The Quick Start: four starts at once, each on its own picture, and the plate back to the menu.
+template = {
+	name = "fr_quick"
+	params = { key x y }
+	button = { over = yes name = "quickstart_$key$" style = old_key text = "" layers = { pic = { file = "gfx/interface/frontend_quickstart_$key$.dds" } light = { file = "gfx/interface/frontend_quickstart_$key$.dds" } }
+		left = "screen.width / 2 + ($x$ - 276) * @size.u"  top = "screen.height / 2 + ($y$ - 202) * @size.u"  width = "448 * @size.u"  height = "160 * @size.u" }
+	text = { over = yes hit = none name = "$key$_title" draw = face as = @text.o_impact codes = theme left = "screen.width / 2 + ($x$ - 162) * @size.u"  top = "screen.height / 2 + ($y$ - 188) * @size.u"  width = "318 * @size.u"  height = "44 * @size.u"  valign = centre fit = shrink least = 16 lines = 1 }
+	text = { over = yes hit = none name = "$key$_info" draw = face as = @text.o_trebuchet2 codes = theme left = "screen.width / 2 + ($x$ - 162) * @size.u"  top = "screen.height / 2 + ($y$ - 138) * @size.u"  width = "318 * @size.u"  height = "86 * @size.u"  valign = top fit = shrink least = 11 }
+}
+window = {
+	name = "easymode_panel"  theme = restored
+	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
+	enter = { fade = { from = 0 to = 1 time = 0.3 ease = out_quad } }
+	omit = { tutorial_button }
+	free = { width = fill  height = fill
+		use = { template = fr_quick key = "ger" x = -183 y = 100 }
+		use = { template = fr_quick key = "sov" x = 294 y = 100 }
+		use = { template = fr_quick key = "usa" x = -183 y = 260 }
+		use = { template = fr_quick key = "jap" x = 294 y = 260 }
+		button = { over = yes name = "exit_button" style = fr_plate layers = { pic = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } light = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } }
+			left = "screen.width / 2 - 112 * @size.u"  top = "min(screen.height / 2 + 322 * @size.u, screen.height - 52 * @size.u)"  width = "222 * @size.u"  height = "40 * @size.u" }
+		button = { over = yes name = "toggle_quick_normal" style = old_key_o_frangoth_bold layers = { pic = { file = "gfx/interface/frontend_toggle_button.dds" } light = { file = "gfx/interface/frontend_toggle_button.dds" } }
+			left = "screen.width / 2 + 297 * @size.u"  top = "min(screen.height / 2 + 324 * @size.u, screen.height - 50 * @size.u)"  width = "164 * @size.u"  height = "36 * @size.u" }
 	}
 }
 # The credits, rolling over the picture as they did; it is bright, so it goes dark under them. Back where the original had it.
@@ -88,8 +122,8 @@ window = {
 	enter = { fade = { from = 0 to = 1 time = 0.5 ease = out_quad } }
 	free = { width = fill  height = fill
 		rule = { style = fr_dark left = 0 right = 0 top = 0 bottom = 0 hit = none }
-		button = { name = "back_button" style = fr_plate layers = { pic = { file = "gfx/interface/frontend_button2.dds" } light = { file = "gfx/interface/frontend_button2.dds" } } over = yes
-			left = "screen.width / 2 - 159 * @size.u"  top = "min(screen.height / 2 + 328 * @size.u, screen.height - 54 * @size.u)"  width = "316 * @size.u"  height = "44 * @size.u" }
+		button = { name = "back_button" style = fr_plate layers = { pic = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } light = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } } over = yes
+			left = "screen.width / 2 - 112 * @size.u"  top = "min(screen.height / 2 + 330 * @size.u, screen.height - 52 * @size.u)"  width = "222 * @size.u"  height = "40 * @size.u" }
 	}
 }
 # The menu has its own Credits.
