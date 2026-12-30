@@ -10,6 +10,7 @@ line is added to it, is in [README.md](README.md).
 #### Units and combat balance
 
 - New leader trait Artillery Specialist: OpenHOI3 gives divisions with artillery more combined arms bonus, and it is earned in combined arms battles with medium or heavy artillery
+- OpenHOI3: carrier strikes on a port can take it by surprise while the enemy does not see the carriers
 
 ### Changed
 

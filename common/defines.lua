@@ -304,7 +304,13 @@ military = {
 	OPENHOI_SEA_CHANCE_TO_AVOID_HIT = 88,
 	-- OpenHOI3's enhanced engine alone: what a port strike's hit on a ship is multiplied by, on top of
 	-- BOMB_SHIP_DAMAGE_MODIFIER. Naval strikes and air raids on convoys are not touched. Without this line: 1.
-	OPENHOI_PORT_STRIKE_SHIP_DAMAGE_MODIFIER = 2
+	OPENHOI_PORT_STRIKE_SHIP_DAMAGE_MODIFIER = 2,
+	-- OpenHOI3's enhanced engine alone, with the choice port_strike_surprise (common/openhoi_enhanced.txt): a port
+	-- strike from carriers the port's holder does not see rolls this chance (%) in its first hour, and on a win every
+	-- wing's attack gets the bonus for the first so many hours. Without these lines: AIR_COMBAT_NAV_SURPRISE_*.
+	OPENHOI_PORT_STRIKE_SURPRISE_CHANCE = 25,
+	OPENHOI_PORT_STRIKE_SURPRISE_BONUS = 1,
+	OPENHOI_PORT_STRIKE_SURPRISE_ROUNDS = 2
 },
 
 diplomacy = {
