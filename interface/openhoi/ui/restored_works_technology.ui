@@ -86,6 +86,8 @@ style = { name = "wk_arrow_right_red" parent = "wk_arrow_right" layers = { sign 
 style = { name = "wk_arrow_left" layers = { dark = { kind = picture file = "gfx/openhoi/signs/works/left.png" fit = contain tint = "#1C1A12" } sign = { kind = picture file = "gfx/openhoi/signs/works/left.png" fit = contain pad = 1 tint = "#E2DAC8" } } }
 style = { name = "wk_arrow_left_yellow" parent = "wk_arrow_left" layers = { sign = { tint = "#E3B437" } } }
 style = { name = "wk_arrow_left_red" parent = "wk_arrow_left" layers = { sign = { tint = "#D2574E" } } }
+style = { name = "wk_mode_left" parent = "wk_arrow_left" hover = { transition = { time = 0.15 } sign = { tint = "#F7C32E" } } transition = { time = 0 } }
+style = { name = "wk_mode_right" parent = "wk_arrow_right" hover = { transition = { time = 0.15 } sign = { tint = "#F7C32E" } } transition = { time = 0 } }
 style = { name = "wk_tree_head" text = { as = @text.o_arial12_headline size = "10.5 * @size.u" spacing = 0.3 colour = "#F4CE1E" lines = 1 fit = overflow } }
 
 # A technology of the tree: its plate in the colour of how it stands, lighter above, where its name is; the year and how hard it is at its right.
@@ -205,10 +207,10 @@ window = {
 		window = { over = yes name = "openhoi_blackice_lssliders_opener" at = { "978 * @size.u" "21 * @size.u" } width = "112 * @size.u" height = "25 * @size.u" }
 
 		# The head's name, the automation, the X.
-		text = { over = yes name = "headline_tech" draw = face as = @text.o_impact align = right codes = theme at = { "1090 * @size.u" "-1 * @size.u" } width = "146 * @size.u" height = "39 * @size.u" valign = centre fit = shrink least = 16 lines = 1 }
-		button = { over = yes name = "mode_arrow_left" style = rst_arrow_left tooltip = "OPENHOI_AUTOMATION_TIP" at = { "1108 * @size.u" "38 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 4 } }
-		text = { over = yes name = "automation_setting" draw = face as = @text.o_arial_17 align = centre codes = theme at = { "1124 * @size.u" "36 * @size.u" } width = "96 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
-		button = { over = yes name = "mode_arrow_right" style = rst_arrow_right tooltip = "OPENHOI_AUTOMATION_TIP" at = { "1220 * @size.u" "38 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 4 } }
+		text = { over = yes name = "headline_tech" draw = face as = @text.o_impact size = "26 * @size.u" align = right codes = theme at = { "1090 * @size.u" "6 * @size.u" } width = "146 * @size.u" height = "34 * @size.u" valign = centre fit = shrink least = 16 lines = 1 }
+		button = { over = yes name = "mode_arrow_left" style = wk_mode_left tooltip = "OPENHOI_AUTOMATION_TIP" at = { "1110 * @size.u" "41 * @size.u" } width = "12 * @size.u" height = "13 * @size.u" hit = { grow = 4 } }
+		text = { over = yes name = "automation_setting" draw = face as = @text.o_arial14 align = centre codes = theme at = { "1124 * @size.u" "39 * @size.u" } width = "96 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "mode_arrow_right" style = wk_mode_right tooltip = "OPENHOI_AUTOMATION_TIP" at = { "1222 * @size.u" "41 * @size.u" } width = "12 * @size.u" height = "13 * @size.u" hit = { grow = 4 } }
 		button = { over = yes name = "close_button" style = old_key layers = { pic = { file = "gfx/interface/close_button.dds" } } text = "" tooltip = "OPENHOI_CLOSE" at = { "1242 * @size.u" "15 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
 
 		# The folders, by what they are of.
@@ -296,7 +298,7 @@ window = {
 		rule = { over = yes style = sign_locked at = { "164 * @size.u" "2 * @size.u" } width = 10 height = 12 shown = no when = { of = "actual_slider" state = disabled shown = yes } }
 		stack = { over = yes at = { "27 * @size.u" "15 * @size.u" } width = "92 * @size.u" height = "14 * @size.u"
 			button = { name = "ic_need_button" style = wk_need tooltip = "OPENHOI_TECH_NEED_TIP" width = fill height = fill hit = { grow = 4 } }
-			text = { name = "need" draw = face as = @text.o_arial12_alpha codes = theme states_of = "ic_need_button" margin = { 0 4 0 6 } width = fill height = fill valign = centre fit = shrink least = 10 lines = 1 hit = none } }
+			text = { name = "need" draw = face as = @text.o_arial12_bold codes = theme states_of = "ic_need_button" margin = { 0 4 0 6 } width = fill height = fill valign = centre fit = shrink least = 10 lines = 1 hit = none } }
 		text = { over = yes name = "value" draw = face as = @text.o_arial14 align = right codes = theme at = { "120 * @size.u" "14 * @size.u" } width = "54 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
 		scrollbar = { over = yes name = "actual_slider" style = old_groove fill = slider_fill thick = 5 inset = 3 at = { 0 "31 * @size.u" } width = "182 * @size.u" height = "17 * @size.u" hit = { grow = 3 }
 			less = { style = slider_less width = "17 * @size.u" } more = { style = slider_more width = "17 * @size.u" } thumb = { style = old_slide width = "22 * @size.u" } mark = { style = slider_mark width = 2 } }
@@ -305,7 +307,7 @@ window = {
 window = {
 	name = "openhoi_blackice_lssliders_opener"  theme = restored
 	sample_width = 134
-	button = { name = "open" style = rst_olive_words tooltip = "OPENHOI_TECH_SLIDERS_TIP" width = fill height = fill }
+	button = { name = "open" style = wk_brass tooltip = "OPENHOI_TECH_SLIDERS_TIP" width = fill height = fill }
 }
 
 # ---- a technology of the tree ---------------------------------------------------------------------------------------------------------------------------------
@@ -313,6 +315,7 @@ window = {
 window = {
 	name = "tech_entry"  theme = restored
 	height = "36 * @size.u"  sample_width = 240
+	omit = { name }
 	stack = { width = fill  height = fill
 		button = { name = "bg_oneshot" style = wk_tech_once width = fill height = fill }
 		button = { name = "bg_endless" style = wk_tech width = fill height = fill over = yes }
@@ -321,7 +324,11 @@ window = {
 		free = { width = fill  height = fill  over = yes  hit = none
 			rule = { over = yes style = wk_tech_high left = 0 top = "1 * @size.u" right = 0 height = "16 * @size.u" hit = none }
 			icon = { over = yes name = "progress" as = meter left = "1 * @size.u" top = "2 * @size.u" right = "1 * @size.u" height = "14 * @size.u" hit = none colours = { "#F4FBE8A8" "#00000000" } when = { shows = "bg_finnished" shown = no } }
-			text = { over = yes name = "name" draw = face as = @text.o_arial12_black codes = strip left = "4 * @size.u" top = "1 * @size.u" right = "3 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none when = { shows = "bg_finnished" right = "20 * @size.u" } when = { shows = "tech_status_researching" right = "20 * @size.u" } }
+			# The level keeps its room and the name gives way: in one size, a long one a step smaller, and only then cut. The two are what the screen tells apart of its "Name: 2 / 9".
+			row = { over = yes left = "4 * @size.u" top = "1 * @size.u" right = "4 * @size.u" height = "16 * @size.u"  gap = "4 * @size.u"  align = centre  hit = none when = { shows = "bg_finnished" right = "20 * @size.u" } when = { shows = "tech_status_researching" right = "21 * @size.u" }
+				label = { text = "[fact.technology]" as = @text.o_arial12_black size = "11.5 * @size.u" verbatim = yes width = fill fit = shrink least = 10 step = "1.25 * @size.u" lines = 1 hit = none }
+				label = { text = "[fact.level]" as = @text.o_arial12_black size = "11.5 * @size.u" lines = 1 hit = none when = { shows = "bg_finnished" shown = no } }
+			}
 			box = { over = yes name = "input_box" at = { "6 * @size.u" "18 * @size.u" } width = "78 * @size.u" height = "16 * @size.u" from = left hit = none }
 			picture = { over = yes file = "gfx/openhoi/signs/works/way.png" fit = contain tint = "#2A2A22B0" at = { "81 * @size.u" "21 * @size.u" } width = "12 * @size.u" height = "10 * @size.u" hit = none }
 			icon = { over = yes name = "icon_finish_type" style = wk_given at = { "96 * @size.u" "18 * @size.u" } width = "20 * @size.u" height = "16 * @size.u" hit = none }
@@ -451,9 +458,9 @@ window = {
 	name = "tech_category_skill_entry"  theme = restored
 	width = "56 * @size.u"  height = "24 * @size.u"
 	free = { width = fill  height = fill
-		icon = { over = yes name = "tech_cat_icon" style = old_given at = { 0 0 } width = "24 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "tech_cat_icon" style = old_given at = { 0 0 } width = "24 * @size.u" height = "24 * @size.u" }
 		icon = { over = yes name = "tech_skill_indicator" style = old_given at = { "23 * @size.u" 0 } width = "8 * @size.u" height = "24 * @size.u" }
-		text = { over = yes name = "skill" draw = face as = @text.o_arial12_alpha codes = theme at = { "31 * @size.u" "3 * @size.u" } width = "26 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "skill" sample = "18.6" draw = face as = @text.o_arial12_bold size = "10.5 * @size.u" codes = theme at = { "33 * @size.u" "4 * @size.u" } width = "23 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
 	}
 }
 
