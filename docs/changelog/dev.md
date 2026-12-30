@@ -71,3 +71,6 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: a province an event renames, such as Abrene to Pytalovo, keeps its new name after loading a save
 - Germany's "Don't ask more than planned" for Poland takes the provinces it claims, Katowice among them, and no longer leaves provinces cut off
 - Germany can form the XXII. A.K.(mot), and so bring Ewald von Kleist back, after retiring him
+- Greece becomes the Metaxas dictatorship on 4 August 1936, with Metaxas prime minister from April; it never happened before
+- Celal Bayar becomes prime minister of Turkey in October 1937
+- New Zealand holds its 1938 and 1943 general elections on their real days, with the swings of those years
