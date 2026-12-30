@@ -118,6 +118,13 @@ it all, the name a dark silhouette that stands out against the lit sky. Over it,
 Epiphany, and the iron bar with the entries, which comes up on the drop; Tutorial, the store and Quick Start are left out there. In the original none of this is read: its own loading pictures, title theme and main menu stay, with the
 four buttons in one column.
 
+Under the theme "Classic" (`interface/openhoi/ui/restored*.ui`; the options, Interface Theme) every window stands as BlackICE had it before this look: its places, sizes and pictures are those of
+the original's `.gui` files, and it lights up, comes and goes. It declares its windows whole for itself (`window = { ... theme = restored }`, OpenHOI3's `docs/mechanics/uilanguage.md`, 8.4), so a change to a
+common window is not seen there and has to be made in its own file too: `restored.ui` holds its colours, letters and measures, `restored_parts.ui` what its windows share, `restored_hud.ui`,
+`restored_production.ui` and `restored_events.ui` the bar, Production and the events, `restored_front_*.ui` and `restored_popups.ui` the main menu, the lobby, the options, the dialogs and the reports, `restored_state_*.ui`
+Diplomacy, Politics and Intelligence, `restored_works_*.ui` Technology, the builders and BlackICE's page, `restored_army_*.ui` the army. A length is the old one times `@size.u`: 1.2, and 1 in compact, the old size exactly.
+Its old pictures are read by their names from the mod's and the game's own files; none was copied. The main menu is St Paul's with the plates under it, the loading pictures are the old ones.
+
 Under the theme "Military" (`interface/openhoi/ui/military.ui`; the options, Interface Theme) the same file gives it another scene and other loading pictures, its blocks with
 `theme = military`: an M3 tank coming down a dusty hillside by day, the clouds going by behind it, its dust drifting off, the sun's shafts and now and then a formation of bombers
 far off (`shaders/mil_day.shade`), the sun breaking through where the city has its lightning; and photographs of 1939 to 1944 from every side while the game loads
@@ -312,6 +319,9 @@ Where the pictures, sounds and typefaces come from stands beside them, each with
 | `gfx/openhoi/lamp/SOURCES.txt` | the photographs in the windows of the theme "Military" |
 | `gfx/openhoi/cold_war/SOURCES.txt`, `gfx/openhoi/cold_war/places/SOURCES.txt` | the pictures of the theme "Cold War", and the photographs beside its pages |
 | `gfx/openhoi/sheets/SOURCES.txt` | the posters of the theme "Propaganda Poster" |
+| `tools/openhoi/ui/make_restored_signs.py`, `make_works_signs.py`, `make_restored_map.py` | the paper clip and the small arrows of the theme "Classic", drawn by the scripts, and its map colours, the game's own by `common/countries/`. Its other pictures are the game's and the mod's own files, read by name |
+| `tools/openhoi/ui/make_restored_trees.py`, `restored_trees.txt` | the technology trees of the theme "Classic": the lines, frames and headings of the old pictures in numbers, and `restored_works_trees.ui` written of them |
+| `tools/openhoi/ui/gui_to_ui.py` | writes a window of the original's interface files as a `.ui`, for a window the theme "Classic" has not yet; never over a file that is there, which has been mended by hand since |
 | `gfx/fonts/SOURCES.txt` | the typefaces, all under the SIL Open Font License, whose texts are the `OFL_*.txt` beside them |
 | `sound/openhoi/SOURCES.txt` | the sounds |
 | `music/openhoi/LICENSE-music.txt` | Karl Casey's two tracks and his terms |
