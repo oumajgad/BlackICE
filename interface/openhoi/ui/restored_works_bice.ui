@@ -11,13 +11,14 @@ material = { name = "wk_off" shader = "interface/openhoi/ui/shaders/wk_off.shade
 
 # A part of the page, in the head: a brass key, bright while its part is open.
 style = { name = "wk_part" parent = "wk_brass" }
-style = { name = "wk_part_on" parent = "wk_part" layers = { light = { kind = fill colour = "#FFD75A66" } edge = { kind = line side = bottom width = 3 colour = "#FFE9A0" } } }
+# The key of what is shown is lit all over, as the original's that stay pressed.
+style = { name = "wk_part_on" parent = "wk_part" layers = { lit = { kind = fill colour = "#FFE9A078" } edge = { kind = line side = all width = 1 inset = 1 colour = "#FFF1BE" } } }
 style = { name = "wk_strip" parent = "rst_strip" }
 style = { name = "wk_line_dark" parent = "rst_dark" }
 style = { name = "wk_line_on" parent = "wk_line_dark" layers = { body = { gradient = { from = "#7D6A2CF0" to = "#64521BF0" angle = 90 } } gold = { colour = "#F0C95A" } } }
 # One that is only read does not answer the pointer.
 style = { name = "wk_line_still" parent = "wk_line_dark" hover = { gold = { colour = "#F0C95A00" } } }
-style = { name = "wk_line_short" parent = "wk_line_still" layers = { mark = { kind = bar side = left width = 4 inset = 0 colour = "#D2574E" } } }
+style = { name = "wk_line_short" parent = "wk_line_still" layers = { body = { gradient = { from = "#6B3630F0" to = "#54302CF0" angle = 90 } } } }
 style = { name = "wk_key_off" parent = "old_picture" pad = { 0 6 } text = { as = @text.o_arial12_bold_black colour = "#5A5648" align = centre valign = centre fit = shrink least = 9 lines = 1 } layers = { pic = { file = "gfx/interface/divdesign_button.tga" material = wk_off } } }
 style = { name = "wk_key_on" parent = "wk_part_on" }
 style = { name = "wk_minus" parent = "old_key" layers = { pic = { file = "gfx/interface/serial_minus.dds" } } }
@@ -27,6 +28,11 @@ style = { name = "wk_step_more_off" parent = "wk_step_off" layers = { pic = { fi
 style = { name = "wk_tick" layers = { pic = { kind = picture file = "gfx/interface/checkbox_square.dds" frames = 3 frame = 1 fit = contain } } }
 style = { name = "wk_tick_on" parent = "wk_tick" layers = { pic = { frame = 2 } } }
 style = { name = "wk_press" layers = { light = { kind = fill colour = "#FFF3C800" } } hover = { transition = { time = 0.16 } light = { colour = "#FFF3C81E" } } transition = { time = 0 } }
+
+# The mist over the foot of the map while the page is open, in the grey of BlackICE's own key: the original's screens have theirs from a window of their own (topcolor_...), a page of a mod's has none.
+style = { name = "wk_mist" layers = { mist = { kind = fill gradient = { from = "#4B4A40F7" to = "#4B4A4000" angle = 0 } } } }
+# A sign on a small painted tile, as the signs of the resources are.
+style = { name = "wk_tile" shape = { round = 3 } layers = { ring = { kind = shadow spread = 1 colour = "#0B0B09" } body = { kind = fill gradient = { from = "#6F8F83" to = "#46605A" angle = 180 } } lip = { kind = line side = top width = 1 colour = "#FFFFFF50" } } }
 
 # ---- what its parts share ------------------------------------------------------------------------------------------------------------------------------------
 
@@ -69,12 +75,14 @@ template = { name = "wk_loading" params = { of } label = { text = "OPENHOI_BICE_
 
 window = {
 	name = "openhoi_bice_window"  theme = restored
-	style = page
 	facts = { tab = resources help = focus }
 	place = { left = "(screen.right - 1280 * @size.u) / 2"  top = "@size.page_top + @size.page_down"  width = "1280 * @size.u"  height = "720 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
 	enter = page_comes_late  leave = page_goes  tooltips = aside
 	free = { width = fill  height = fill
-		rule = { over = yes style = rst_head left = 5 right = 5 top = 5 height = "52 * @size.u" hit = none }
+		rule = { over = yes style = wk_mist left = "0 - (screen.right - 1280 * @size.u) / 2 - 20" top = "screen.bottom * 0.34 - @size.page_top - @size.page_down" width = "screen.right + 40" height = "screen.bottom * 0.66 + 40" hit = none }
+		rule = { over = yes style = page left = 0 top = 0 width = "1280 * @size.u" height = "720 * @size.u" }
+		use = { template = rst_men left = 0 top = 0 width = "1280 * @size.u" height = "720 * @size.u" }
+		rule = { over = yes style = rst_head left = 5 width = "1280 * @size.u - 10" top = 5 height = "52 * @size.u" hit = none }
 		row = { over = yes left = "14 * @size.u" top = "17 * @size.u" height = "28 * @size.u"  gap = "6 * @size.u"
 			use = { template = wk_bice_tab part = resources words = "OPENHOI_BICE_TAB_RESOURCES" lamp = short tip = "OPENHOI_BICE_SHORT_LAMP" }
 			use = { template = wk_bice_tab part = trade words = "OPENHOI_BICE_TAB_TRADE" lamp = ending tip = "OPENHOI_BICE_ENDING_LAMP" }
@@ -82,8 +90,8 @@ window = {
 			use = { template = wk_bice_tab part = help words = "OPENHOI_BICE_TAB_HELP" lamp = none tip = "" }
 		}
 		label = { over = yes text = "OPENHOI_BICE_KEY" as = @text.o_impact align = right left = "1000 * @size.u" top = "8 * @size.u" width = "230 * @size.u" height = "44 * @size.u" valign = centre fit = shrink least = 18 lines = 1 }
-		use = { template = page_close left = "1240 * @size.u" top = "14 * @size.u" }
-		stack = { over = yes left = "10 * @size.u" top = "64 * @size.u" right = "10 * @size.u" bottom = "10 * @size.u"
+		use = { over = yes template = page_close left = "1240 * @size.u" top = "14 * @size.u" }
+		stack = { over = yes left = "10 * @size.u" top = "64 * @size.u" width = "1260 * @size.u" height = "646 * @size.u"
 			use = { template = wk_loading of = gathered }
 			stack = { width = fill  height = fill  when = { not = { data = "gathered" } shown = no }
 				use = { template = wk_resources when = { not = { fact = { tab = resources } } shown = no } }
@@ -272,6 +280,53 @@ template = {
 	}
 }
 
+# What each focus of the nation gives, its sign on a painted tile.
+template = {
+	name = "wk_help_focus"
+	grid = { each = "data.help.focus.rows" key = "item.key" samples = 7  columns = @number.help_focuses  width = fill  gap = 8  align = stretch
+		column = { style = wk_line_still  width = fill  pad = { "6 * @size.u" "8 * @size.u" "8 * @size.u" "8 * @size.u" }
+			row = { width = fill  least_height = "32 * @size.u"  gap = "8 * @size.u"  align = centre
+				stack = { style = wk_tile  width = "27 * @size.u"  height = "27 * @size.u"  pad = "3 * @size.u"
+					picture = { file = "gfx/openhoi/signs/hud/focus_[item.key]_big.png" fit = contain tint = "#F4F1E4" width = fill height = fill } }
+				label = { text = "[item.name]" as = @text.o_arial14 width = fill fit = wrap lines = 2 }
+				row = { each = "data.help.focus.tiers" samples = 3
+					label = { text = "[item.days]" as = @text.o_arial12_headline width = @size.bice_tier align = right fit = shrink least = 11 lines = 1 tooltip = "[item.tip]"
+						when = { density = small width = "@size.bice_tier - 16" margin = { 0 0 0 16 } fit = wrap lines = 2 } }
+				}
+			}
+			column = { each = "item.lines" samples = 8  width = fill
+				row = { width = fill  height = @size.help_line  align = centre  when = { density = small height = 27 }
+					label = { text = "[item.label]" as = @text.o_arial12 width = fill fit = shrink least = 11 lines = 1 }
+					row = { each = "item.tiers" samples = 3
+						label = { text = "[item.value]" as = @text.o_arial12_bold width = @size.bice_tier align = right lines = 1 when = { data = "item.good" colour = @colour.good } when = { data = "item.bad" colour = @colour.bad } }
+					}
+				}
+			}
+		}
+	}
+}
+# Which minister brings which building: the names in one size, a long one on two lines.
+template = {
+	name = "wk_help_ministers"
+	column = { width = fill  gap = 12
+		column = { each = "data.help.ministers.words" samples = 3  width = fill  most_width = 1100  gap = 4  pad = { 0 0 0 4 }
+			label = { text = "[item]" as = @text.o_arial12 width = fill fit = wrap lines = 20 }
+		}
+		grid = { each = "data.help.ministers.cards" key = "item.title" samples = 8  columns = @number.help_cards  gap = 8  align = stretch  width = fill
+			column = { style = wk_line_still  width = fill  pad = { "6 * @size.u" "10 * @size.u" "8 * @size.u" "10 * @size.u" }  gap = 1
+				label = { text = "[item.title]" as = @text.o_arial14 width = fill fit = wrap lines = 2 }
+				label = { text = "[item.focus]" as = @text.o_arial12 colour = @colour.warn width = fill lines = 2 fit = wrap margin = { 0 0 5 0 } }
+				column = { each = "item.lines" samples = 5  width = fill
+					row = { width = fill  least_height = @size.help_line  gap = 6  align = start
+						label = { text = "[item.times]" as = @text.o_arial12_bold width = "22 * @size.u" lines = 1 when = { data = "item.more" colour = @colour.good } }
+						label = { text = "[item.minister]" as = @text.o_arial12 width = fill fit = wrap lines = 2 }
+					}
+				}
+			}
+		}
+	}
+}
+
 # ---- its help --------------------------------------------------------------------------------------------------------------------------------------------------------
 
 template = {
@@ -297,8 +352,8 @@ template = {
 			use = { template = wk_help_key part = notes words = "OPENHOI_BICE_HELP_NOTES" }
 		}
 		stack = { width = fill  height = fill
-			use = { template = wk_help_words of = "help.focus" body = { use = { template = help_focus } } when = { not = { fact = { help = focus } } shown = no } }
-			use = { template = wk_help_words of = "help.ministers" body = { use = { template = help_ministers } } when = { not = { fact = { help = ministers } } shown = no } }
+			use = { template = wk_help_words of = "help.focus" body = { use = { template = wk_help_focus } } when = { not = { fact = { help = focus } } shown = no } }
+			use = { template = wk_help_words of = "help.ministers" body = { use = { template = wk_help_ministers } } when = { not = { fact = { help = ministers } } shown = no } }
 			use = { template = wk_help_words of = "help.notes" body = { use = { template = help_notes } } when = { not = { fact = { help = notes } } shown = no } }
 		}
 	}
@@ -306,33 +361,54 @@ template = {
 
 # ---- the tutorial ----------------------------------------------------------------------------------------------------------------------------------------------------
 
+# It is told as the original tells an event: the photograph whole in its white line with the paper clip over its corner, the sheet of paper under it, and the topics as the straw keys of
+# an event's choices, a stack of them at the left.
+style = { name = "wk_topic" parent = "event_option" text = { as = @text.o_arial12_bold_black align = left } }
+style = { name = "wk_topic_on" parent = "wk_topic" layers = { body = { colour = "#F6E9BE" } gold = { kind = line side = all width = 2 inset = 1 colour = "#B98A1E" } } }
+style = { name = "wk_topic_photo" layers = {
+	photo = { kind = picture file = "[data.topics.[fact.topic].picture]" fit = cover }
+	lip = { kind = shadow inner = yes blur = 20 colour = "#00000090" }
+	edge = { kind = line side = all width = 2 colour = "#F2F1E9" }
+} }
+template = {
+	name = "wk_topic_text"
+	column = { each = "data.topics.[fact.topic].body" samples = 4  width = fill
+		spacer = { height = "8 * @size.u" when = { data = "item.gap" } }
+		label = { text = "[item.head]" as = @text.o_arial12_bold_black width = fill lines = 2 fit = wrap margin = { 4 0 3 0 } when = { data = "item.head" } }
+		row = { width = fill  gap = "8 * @size.u"  pad = { 0 8 4 4 }  when = { data = "item.item" }
+			rule = { layers = { dot = { kind = fill colour = "#120F08" } } width = 5 height = 5 margin = { "6 * @size.u" 0 0 0 } }
+			label = { text = "[item.item]" as = @text.o_arial12_black width = fill fit = wrap lines = 40 }
+		}
+		label = { text = "[item.text]" as = @text.o_arial12_black width = fill fit = wrap lines = 60 when = { data = "item.text" } }
+	}
+}
 window = {
 	name = "openhoi_bice_tutorial"  theme = restored
-	style = dialog_card
+	style = rst_event
 	facts = { topic = 1 }
-	place = { left = "(screen.right - 1100 * @size.u) / 2"  top = "(screen.bottom - 720 * @size.u) / 2 + 20"  width = "1100 * @size.u"  height = "720 * @size.u"  keep = { "@size.under_tabs" 8 8 8 } }
+	place = { left = "(screen.right - 848 * @size.u) / 2"  top = "(screen.bottom - 720 * @size.u) / 2 + 20"  width = "848 * @size.u"  height = "720 * @size.u"  keep = { "@size.under_tabs" 8 8 8 } }
 	veil = { covers = screen dark = @number.veil press = "close" }
 	enter = old_comes  leave = old_goes  tooltips = aside
 	free = { width = fill  height = fill
-		rule = { over = yes style = rst_head left = 5 right = 5 top = 5 height = "46 * @size.u" hit = none }
-		label = { over = yes text = "OPENHOI_BICE_TUTORIAL" as = @text.o_impact left = "18 * @size.u" top = "6 * @size.u" width = "700 * @size.u" height = "42 * @size.u" valign = centre fit = shrink least = 18 lines = 1 }
-		button = { over = yes name = "close" style = old_key layers = { pic = { file = "gfx/interface/close_button.dds" } } text = "" tooltip = "OPENHOI_CLOSE" right = "12 * @size.u" top = "12 * @size.u" width = "28 * @size.u" height = "28 * @size.u" }
-		row = { over = yes left = "12 * @size.u" top = "60 * @size.u" right = "12 * @size.u" bottom = "12 * @size.u"  gap = "12 * @size.u"
+		rule = { over = yes style = rst_head left = 3 right = 3 top = 3 height = "40 * @size.u" hit = none }
+		label = { over = yes text = "OPENHOI_BICE_TUTORIAL" as = @text.o_arial_20 left = "14 * @size.u" top = 3 width = "600 * @size.u" height = "40 * @size.u" valign = centre fit = shrink least = 14 lines = 1 }
+		button = { over = yes name = "close" style = old_key layers = { pic = { file = "gfx/interface/close_button.dds" } } text = "" tooltip = "OPENHOI_CLOSE" right = "9 * @size.u" top = "8 * @size.u" width = "28 * @size.u" height = "28 * @size.u" }
+		row = { over = yes left = 3 top = "44 * @size.u + 2" right = 3 bottom = 3  gap = 3
 			use = { template = wk_loading of = topics }
-			column = { each = "data.topics" samples = 13  width = "260 * @size.u"  height = fill  gap = "2 * @size.u"  when = { not = { data = "topics" } shown = no }
-				stack = { width = fill  height = fill  most_height = "46 * @size.u"
-					key = { name = "topic" style = wk_line_dark width = fill height = fill press = { set = { topic = "[item.at]" } } when = { fact = { topic = "[item.at]" } style = wk_line_on } }
-					label = { text = "[item.title]" as = @text.o_arial12_bold fit = wrap lines = 2 width = fill height = fill valign = centre margin = { 0 10 0 12 } hit = none }
-				}
+			column = { each = "data.topics" samples = 13  width = "272 * @size.u"  height = fill  gap = 3  when = { not = { data = "topics" } shown = no }
+				key = { name = "topic" style = wk_topic text = "[item.title]" width = fill height = fill press = { set = { topic = "[item.at]" } } when = { fact = { topic = "[item.at]" } style = wk_topic_on } }
 			}
-			stack = { style = rst_tray  width = fill  height = fill  pad = "6 * @size.u"  when = { not = { data = "topics" } shown = no }
-				scroll = { width = fill  height = fill  wheel = 110  restart = "[fact.topic]"  rail = { style = old_rail thumb = old_thumb }
-					column = { width = fill  gap = 16  pad = { 0 0 24 0 }
-						use = { template = topic_photo }
-						use = { template = topic_text }
+			column = { width = fill  height = fill  gap = 3  when = { not = { data = "topics" } shown = no }
+				# As high as the photograph is for its width: 442 by 236.
+				rule = { style = wk_topic_photo width = fill height = "302 * @size.u" hit = none }
+				column = { style = rst_sheet  width = fill  height = fill  pad = { "12 * @size.u" "6 * @size.u" "8 * @size.u" "18 * @size.u" }  gap = "8 * @size.u"
+					label = { text = "[data.topics.[fact.topic].title]" as = @text.o_arial_17 colour = "#120F08" width = fill fit = shrink least = 13 lines = 1 }
+					scroll = { width = fill  height = fill  wheel = 110  restart = "[fact.topic]"  pad = { 0 "10 * @size.u" 0 0 }  rail = { style = old_rail thumb = old_thumb }
+						use = { template = wk_topic_text }
 					}
 				}
 			}
 		}
+		rule = { over = yes style = rst_clip right = "22 * @size.u" top = "24 * @size.u" width = 46 height = 92 hit = none }
 	}
 }
