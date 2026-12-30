@@ -357,7 +357,8 @@ patch = {
 				use = { template = rst_lamp button = messagecat_others sign = others }
 				button = { name = "closebutton" style = sign_switch layers = { sign = { file = "gfx/openhoi/signs/hud/shut_down.png" tint = @colour.rest } } width = 28 height = 24 margin = { 0 0 0 10 } tooltip = "OPENHOI_HUD_LOG_SHUT_TIP" }
 			}
-			list = { name = "messagelog" draw = own width = fill height = "@size.rst_log_h - 42" margin = { 2 10 0 12 } scroll = glide uneven = yes gap = 0 border = 0
+			# (not while a page is open: its lines ran in behind the page's and the builders' keys)
+			list = { name = "messagelog" when = { screen_open = any shown = no } draw = own width = fill height = "@size.rst_log_h - 42" margin = { 2 10 0 12 } scroll = glide uneven = yes gap = 0 border = 0
 				rail = { style = rail thumb = rail_thumb } }
 		}
 	}
