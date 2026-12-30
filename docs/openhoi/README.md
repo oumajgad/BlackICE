@@ -138,6 +138,14 @@ to its end, which with BlackICE's sounds is up to 48 seconds. BlackICE names it.
 Shift, the mouse wheel over a date turns the figure under the pointer, and setting a date of an air mission clears
 "continuous". The original's arrows move by one and are off until "continuous" is cleared by hand. BlackICE names it.
 
+**`refinery_capacity`**: how much crude oil a country can refine in a day is its `refinery_capacity`, a modifier only
+OpenHOI3 knows: 20 for each level of `oil_refinery` (`common/buildings.txt`) and 5 for every country (`base_values` in
+`common/static_modifiers.txt`). The original's is half the country's IC. How much fuel a crude oil makes is still the
+technologies' `refinery_efficiency`; a refinery adds nothing to it any more. The AI's target in
+`script/ai_production_minister.lua` has the 20 written in it, so change both together. A game saved before keeps the rules
+it was made with, and its refineries do nothing until the choice is switched on, on the utility window's Rule Choices
+page. BlackICE names it.
+
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
 
