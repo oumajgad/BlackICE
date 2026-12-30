@@ -8,6 +8,9 @@ requires = { widens }
 
 # The page's head: darker along its top, the department's old picture faint at its right, a white line under it.
 style = { name = "rst_none_strip" layers = { body = { kind = fill colour = "#B07068" } } }
+# The same under the green and the brown lines: the day is written in black over the bar and past its end.
+style = { name = "rst_line_strip" parent = "rst_none_strip" layers = { body = { colour = "#8BA084" } } }
+style = { name = "rst_part_strip" parent = "rst_none_strip" layers = { body = { colour = "#B4986A" } } }
 style = { name = "rst_head" layers = {
 	dark = { kind = fill gradient = { from = "#00000000" to = "#0000006E" angle = 0 } }
 	shine = { kind = fill gradient = { from = "#F3ECC81F" to = "#F3ECC800" angle = 0 } }
@@ -84,23 +87,22 @@ template = {
 		row = { width = fill  height = fill  justify = end  pad = { 5 6 4 0 }  hit = none  rule = { style = $scene$ width = "@size.rst_head * 9.6" height = fill } }
 		row = { width = fill  height = fill  pad = { "@size.rst_head * 0.07" 12 "@size.rst_head * 0.09" 14 }  gap = 16  align = centre
 			block = { name = left spacer = { width = fill } }
-			column = { width = 250  height = fill  gap = 0  justify = centre
-				text = { name = "$headline$" draw = face as = @text.page width = fill height = "@size.rst_head * 0.84" valign = centre align = right margin = { "0 - @size.rst_head * 0.12" 0 } fit = shrink least = 20 lines = 1 }
-				row = { width = fill  height = "@size.rst_head * 0.24"  justify = end  align = centre  gap = 8
-					button = { name = "mode_arrow_left" style = rst_arrow_left tooltip = "OPENHOI_AUTOMATION_TIP" width = 16 height = 16 hit = { grow = 4 } }
-					text = { name = "automation_setting" draw = face as = @text.label colour = @colour.white width = 104 align = centre lines = 1 fit = shrink least = 12 }
-					button = { name = "mode_arrow_right" style = rst_arrow_right tooltip = "OPENHOI_AUTOMATION_TIP" width = 16 height = 16 hit = { grow = 4 } }
-				}
-			}
-			stack = { width = "@size.rst_head * 0.54"  height = "@size.rst_head * 0.54"
-				button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = fill height = fill when = { not = { fact = { wide = none } } shown = no } }
-				key = { name = "narrow" style = key_close press = { widen = none } tooltip = "OPENHOI_NARROW" width = fill height = fill when = { not = { fact = { wide = none } } } }
-			}
+			spacer = { width = "210 * @size.u" }
+		}
+		# Its name, the automation and the X where all the pages have them (st_page_head, restored_state_parts.ui), measured from the page's right edge; the sheet stands 5 in from that.
+		free = { over = yes  width = fill  height = fill
+			text = { name = "$headline$" draw = face as = @text.o_impact codes = strip align = right right = "45 * @size.u - 5" top = -5 width = "300 * @size.u" fit = shrink least = 20 lines = 1 }
+			button = { over = yes name = "mode_arrow_left" style = rst_arrow_left tooltip = "OPENHOI_AUTOMATION_TIP" right = "144 * @size.u - 5" top = "38 * @size.u - 5" width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 3 } }
+			text = { over = yes name = "automation_setting" draw = face as = @text.o_arial12_bold codes = strip align = centre right = "61 * @size.u - 5" top = "38 * @size.u - 5" width = "80 * @size.u" fit = shrink least = 11 lines = 1 }
+			button = { over = yes name = "mode_arrow_right" style = rst_arrow_right tooltip = "OPENHOI_AUTOMATION_TIP" right = "42 * @size.u - 5" top = "38 * @size.u - 5" width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 3 } }
+			button = { name = "close_button" style = old_key layers = { pic = { file = "gfx/interface/close_button.dds" } } text = "" tooltip = "OPENHOI_CLOSE" right = "5 * @size.u - 5" top = "17 * @size.u - 5" width = "32 * @size.u" height = "32 * @size.u" when = { not = { fact = { wide = none } } shown = no } }
+			key = { over = yes name = "narrow" style = old_key layers = { pic = { file = "gfx/interface/close_button.dds" } } press = { widen = none } tooltip = "OPENHOI_NARROW" right = "5 * @size.u - 5" top = "17 * @size.u - 5" width = "32 * @size.u" height = "32 * @size.u" when = { not = { fact = { wide = none } } } }
 		}
 	}
 }
-style = { name = "rst_arrow_left" layers = { sign = { kind = picture file = "gfx/openhoi/signs/arrow_left.png" fit = none tint = "#E8E2CC" } } hover = { transition = { time = 0.15 } sign = { tint = "#F7C32E" } } transition = { time = 0 } }
-style = { name = "rst_arrow_right" parent = "rst_arrow_left" layers = { sign = { file = "gfx/openhoi/signs/arrow_right.png" } } }
+# The original's: a full triangle with a dark edge.
+style = { name = "rst_arrow_left" layers = { dark = { kind = picture file = "gfx/openhoi/signs/works/left.png" fit = contain pad = 1 tint = "#1C1A12" } sign = { kind = picture file = "gfx/openhoi/signs/works/left.png" fit = contain pad = 2 tint = "#E8E2CC" } } hover = { transition = { time = 0.15 } sign = { tint = "#F7C32E" } } transition = { time = 0 } }
+style = { name = "rst_arrow_right" parent = "rst_arrow_left" layers = { dark = { file = "gfx/openhoi/signs/works/right.png" } sign = { file = "gfx/openhoi/signs/works/right.png" } } }
 
 template = {
 	name = "rst_man_key"
@@ -204,7 +206,7 @@ patch = {
 								use = { template = prod_list list = "trade_list" none = "OPENHOI_PROD_NO_TRADE" panel = prod_trade many = 3 } }
 						}
 						spacer = { height = @size.gap }
-						window = { name = "openhoi_bice_industry" width = fill height = @size.prod_industry }
+						window = { name = "openhoi_bice_industry" width = fill height = @size.prod_industry when = { density = compact height = "@size.prod_industry + 9" } }
 					}
 					# The men, the tools, the stocks beside the industry, the theatres.
 					column = { width = @size.rst_pr_mid  height = fill  gap = 8
@@ -339,8 +341,8 @@ patch = {
 				icon = { name = "production_queue_red" draw = face style = rst_line_none width = fill height = fill over = yes }
 				column = { width = fill  height = fill  pad = 1  hit = none
 					stack = { width = fill  height = "@size.rst_line_q * 0.48"
-						# the paler red the old row has under its words, which are black
-						rule = { style = rst_none_strip width = fill height = fill hit = none when = { not = { shows = "production_queue_red" } shown = no } }
+						# the paler ground the old row has under its words, which are black
+						rule = { style = rst_line_strip width = fill height = fill hit = none when = { shows = "production_queue_orange" style = rst_part_strip } when = { shows = "production_queue_red" style = rst_none_strip } }
 						icon = { name = "prodqueue_progress" as = meter width = fill height = fill hit = none colours = { @colour.built @colour.clear }
 							when = { shows = "production_queue_orange" colours = { @colour.part @colour.clear } }
 							when = { shows = "production_queue_red" colours = { @colour.built @colour.clear } } }     # green on red, as it was
@@ -433,7 +435,7 @@ patch = {
 	when = { theme = restored density = compact }
 	replace = { block = body
 		column = { width = fill  height = fill  pad = 5  gap = 3
-			row = { width = fill  height = 36  gap = 10  align = centre  use = { template = industry_debt }  use = { template = industry_payback } }
+			row = { width = fill  height = 44  gap = 10  align = centre  use = { template = industry_debt }  use = { template = industry_payback } }
 			grid = { each = "data.figures" key = "item.label" samples = 5  columns = 2  width = fill  gap = 2
 				row = { style = row_still  width = fill  height = 19  pad = { 0 6 }  gap = 5  align = centre
 					label = { text = "[item.label]" as = @text.small width = fill fit = shrink least = 12 lines = 1 }
