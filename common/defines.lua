@@ -437,6 +437,7 @@ weather = {
 	OPENHOI_MUD_DRYING_COOL = 0.001, -- OpenHOI3: mud dries 0.001 an hour faster between 0 and 15 degrees
 	OPENHOI_MUD_DRYING_WARM = 0.002, -- OpenHOI3: and 0.002 an hour above 15 degrees, where the original's 0.005 dried the monsoon's mud as it fell
 	OPENHOI_FROZEN_GROUND_AT = 0.5, -- OpenHOI3: mud slows armies until the ground is half frozen, not at the first frost
+	OPENHOI_MUD_ROADS_FROM = 0.4, -- OpenHOI3: roads above 4 no longer keep mud off; they soften its toll on marches and supply, all of it at 10
 	OPENHOI_THAW_ABOVE = 2, -- OpenHOI3: frozen ground thaws only above 2 degrees, so a mild afternoon does not undo a night's frost
 	OPENHOI_THAW_PER_DEGREE = 0.004, -- OpenHOI3: frozen ground loses 0.004 of its frost an hour for each degree above that
 	OPENHOI_DRY_FROST_PER_DEGREE = 0.002, -- OpenHOI3: dry cold freezes the ground by 0.002 an hour for each degree below 0
