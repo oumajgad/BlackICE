@@ -86,8 +86,6 @@ style = { name = "wk_arrow_right_red" parent = "wk_arrow_right" layers = { sign 
 style = { name = "wk_arrow_left" layers = { dark = { kind = picture file = "gfx/openhoi/signs/works/left.png" fit = contain tint = "#1C1A12" } sign = { kind = picture file = "gfx/openhoi/signs/works/left.png" fit = contain pad = 1 tint = "#E2DAC8" } } }
 style = { name = "wk_arrow_left_yellow" parent = "wk_arrow_left" layers = { sign = { tint = "#E3B437" } } }
 style = { name = "wk_arrow_left_red" parent = "wk_arrow_left" layers = { sign = { tint = "#D2574E" } } }
-style = { name = "wk_mode_left" parent = "wk_arrow_left" hover = { transition = { time = 0.15 } sign = { tint = "#F7C32E" } } transition = { time = 0 } }
-style = { name = "wk_mode_right" parent = "wk_arrow_right" hover = { transition = { time = 0.15 } sign = { tint = "#F7C32E" } } transition = { time = 0 } }
 style = { name = "wk_tree_head" text = { as = @text.o_arial12_headline size = "10.5 * @size.u" spacing = 0.3 colour = "#F4CE1E" lines = 1 fit = overflow } }
 
 # A technology of the tree: its plate in the colour of how it stands, lighter above, where its name is; the year and how hard it is at its right.
@@ -204,14 +202,14 @@ window = {
 		icon = { over = yes name = "icon_diplomacy" tooltip = "OPENHOI_TECH_DIPLOMACY_TIP" style = wk_given at = { "580 * @size.u" "5 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
 		icon = { over = yes name = "icon_leadership" tooltip = "OPENHOI_TECH_OFFICERS_TIP" style = wk_given at = { "780 * @size.u" "5 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
 		place = { over = yes name = "leadership_slider_start" as = row gap = "18 * @size.u" at = { "185 * @size.u" "3 * @size.u" } item = { width = "182 * @size.u" height = "50 * @size.u" } }
-		window = { over = yes name = "openhoi_blackice_lssliders_opener" at = { "978 * @size.u" "21 * @size.u" } width = "112 * @size.u" height = "25 * @size.u" }
+		window = { over = yes name = "openhoi_blackice_lssliders_opener" at = { "972 * @size.u" "21 * @size.u" } width = "108 * @size.u" height = "25 * @size.u" }
 
-		# The head's name, the automation, the X.
-		text = { over = yes name = "headline_tech" draw = face as = @text.o_impact size = "26 * @size.u" align = right codes = theme at = { "1090 * @size.u" "6 * @size.u" } width = "146 * @size.u" height = "34 * @size.u" valign = centre fit = shrink least = 16 lines = 1 }
-		button = { over = yes name = "mode_arrow_left" style = wk_mode_left tooltip = "OPENHOI_AUTOMATION_TIP" at = { "1110 * @size.u" "41 * @size.u" } width = "12 * @size.u" height = "13 * @size.u" hit = { grow = 4 } }
-		text = { over = yes name = "automation_setting" draw = face as = @text.o_arial14 align = centre codes = theme at = { "1124 * @size.u" "39 * @size.u" } width = "96 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
-		button = { over = yes name = "mode_arrow_right" style = wk_mode_right tooltip = "OPENHOI_AUTOMATION_TIP" at = { "1222 * @size.u" "41 * @size.u" } width = "12 * @size.u" height = "13 * @size.u" hit = { grow = 4 } }
-		button = { over = yes name = "close_button" style = old_key layers = { pic = { file = "gfx/interface/close_button.dds" } } text = "" tooltip = "OPENHOI_CLOSE" at = { "1242 * @size.u" "15 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
+		# The head's name, the automation, the X, where every page has them (st_page_head, restored_state_parts.ui).
+		text = { over = yes name = "headline_tech" draw = face as = @text.o_impact align = right codes = strip at = { "1090 * @size.u" 0 } width = "145 * @size.u" fit = shrink least = 16 lines = 1 }
+		button = { over = yes name = "mode_arrow_left" style = rst_arrow_left tooltip = "OPENHOI_AUTOMATION_TIP" at = { "1120 * @size.u" "38 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 4 } }
+		text = { over = yes name = "automation_setting" draw = face as = @text.o_arial12_bold align = centre codes = theme at = { "1139 * @size.u" "38 * @size.u" } width = "80 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "mode_arrow_right" style = rst_arrow_right tooltip = "OPENHOI_AUTOMATION_TIP" at = { "1222 * @size.u" "38 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 4 } }
+		button = { over = yes name = "close_button" style = old_key layers = { pic = { file = "gfx/interface/close_button.dds" } } text = "" tooltip = "OPENHOI_CLOSE" at = { "1243 * @size.u" "17 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
 
 		# The folders, by what they are of.
 		rule = { over = yes style = wk_plate_head left = "8 * @size.u" top = "62 * @size.u" width = "222 * @size.u" height = "17 * @size.u" hit = none }
