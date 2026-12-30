@@ -68,7 +68,7 @@ function P.LandTechs(voTechnologyData)
 			{"extreme_terrain_combat_tactics", 0},
 			{"airlanding_infantry_brigade_activation", 0},
 			{"ski_brigade_activation", 0},
-			{"artic_warfare_equipment", 0},
+			{"arctic_warfare_equipment", 0},
 			{"mountain_warfare_equipment", 0},
 			{"Tenacious_defense", 0},
 			{"urban_Fighting_Equipment_and_Training", 0},
@@ -110,7 +110,7 @@ function P.LandTechs(voTechnologyData)
 			{"extreme_terrain_combat_tactics", 0},
 			{"airlanding_infantry_brigade_activation", 0},
 			{"ski_brigade_activation", 0},
-			{"artic_warfare_equipment", 0},
+			{"arctic_warfare_equipment", 0},
 			{"mountain_warfare_equipment", 0},
 			{"rocket_art", 0},
 			{"rocket_art_ammo", 0},
@@ -167,7 +167,7 @@ function P.GrandBattlePlanTechs(voTechnologyData)
 		"mg_mortar_support",
 		"attrition_warfare",
 		"central_planning",
-		"divisonal_command_structure_grand_battle",
+		"divisional_command_structure_grand_battle",
 		"Corps_command_structure_grand_battle",
 		"army_command_structure_grand_battle",
 		"armygroup_command_structure_grand_battle",
@@ -175,7 +175,7 @@ function P.GrandBattlePlanTechs(voTechnologyData)
 		"logistic_organisation",
 		"infrastructure_and_transport_development",
 		"special_ops",
-		"artillery_flexiblity",
+		"artillery_flexibility",
 		"time_on_target"};
 	return ignoreTech, preferTech
 end
@@ -210,7 +210,7 @@ function P.LandDoctrinesTechs(voTechnologyData)
 		"special_forces_integration",
 		"commando_training",
 		"commando_command_and_control",
-		"divisonal_command_structure",
+		"divisional_command_structure",
 		"Corps_command_structure",
 		"army_command_structure",
 		"armygroup_command_structure",
@@ -421,7 +421,7 @@ function P.NavalTechs(voTechnologyData)
 		"carrier_safety_procedures",
 		"double_hangar",
 		"deck_park",
-		"carrier_hanger"};
+		"carrier_hangar"};
 
 	return ignoreTech, preferTech
 end
@@ -460,13 +460,13 @@ end
 
 function P.IndustrialTechs(voTechnologyData)
 	local ignoreTech = {
-		{"submarine_construction_technolgies", 0},
+		{"submarine_construction_technologies", 0},
 		{"fuel_conservation", 0},
 		{"light_weight_construction", 0},
 		{"octane_conservation", 0},
 		{"atomic_research", 0},
 		{"nuclear_research", 0},
-		{"isotope_seperation", 0},
+		{"isotope_separation", 0},
 		{"civil_nuclear_research", 0}};
 
 	local preferTech = {
@@ -494,7 +494,7 @@ function P.IndustrialTechs(voTechnologyData)
 		"steel_electro_welding_technology",
 		"supply_production",
 		"university",
-		"raremetal_refinning_techniques",
+		"rares_refining_techniques",
 		"civil_defence",
 		"logistical_warfare_focus",
 		"home_front_focus",
@@ -507,7 +507,7 @@ function P.IndustrialTechs(voTechnologyData)
 		"monumental_architecture",
 		"expand_airbases",
 		"Hangar_Maintenance",
-		"hardended_airstrip",
+		"hardened_airstrip",
 		"control_tower",
 		"basic_education"};
 	return ignoreTech, preferTech
@@ -533,9 +533,9 @@ function P.OtherTechs(voTechnologyData)
 		"active_sonar",
 		"active_sonar_ship",
 		"census_tabulation_machine",
-		"mechnical_computing_machine",
+		"mechanical_computing_machine",
 		"radio",
-		"large_navagation_radar",
+		"large_navigation_radar",
 		"air_radios",
 		"large_airsearch_radar"};
 

@@ -12,6 +12,9 @@ technology, a unit type, a province id, a country tag), is **silently dropped** 
 condition never fires and nothing is logged. See
 [the overview](README.md#when-a-key-is-wrong-nothing-happens).
 
+**OpenHOI3 has more**: `check_variable` with a `min` and a `max` or against another variable, and `lost_unit`, in
+[BlackICE on OpenHOI3](../openhoi/README.md#conditions). The original does not have them, so they are not in the table below.
+
 Entries marked **(unverified)** are keywords the engine accepts but this mod never uses.
 Their description is inferred from the name of the class the loader builds and has not been
 confirmed in game.

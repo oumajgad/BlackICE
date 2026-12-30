@@ -62,18 +62,20 @@ function ForeignMinister_EvaluateDecision(minister, voDecisions, voScope)
 		if liScore <= G_AiStrategicTradeAggression then
 			-- Utils.LUA_DEBUGOUT(tostring(minister:GetCountryTag():GetTag()) .. " - " .. tostring(voDecisions:GetKey()) .. " - BOUGHT")
 			liScore = 100
-			-- Get the TAG from the decision, and check for embargo
-			local x = 0
-			for i in string.gmatch( tostring(voDecisions:GetKey()), "%a+") do
-				x = x + 1
-				if x == 5 then
-					local seller = CCountryDataBase.GetTag(i):GetCountry():GetCountryTag()
-					local buyer = minister:GetCountryTag()
-					local relation = minister:GetOwnerAI():GetRelation(buyer, seller)
-					if relation:HasEmbargo() then
-						-- Utils.LUA_DEBUGOUT("Has Embargo")
-						liScore = 0
-					end
+			-- Get the seller's TAG from the decision (the word after "_from_"; the resource name may
+			-- itself contain an underscore, as mass_livestock does), or for a decision offered against
+			-- each seller from the scope, and check for embargo
+			local sellerTag = string.match(tostring(voDecisions:GetKey()), "_from_(%a+)$")
+			if sellerTag == nil and voScope.GetTarget then
+				sellerTag = tostring(voScope:GetTarget())
+			end
+			if sellerTag then
+				local seller = CCountryDataBase.GetTag(sellerTag):GetCountry():GetCountryTag()
+				local buyer = minister:GetCountryTag()
+				local relation = minister:GetOwnerAI():GetRelation(buyer, seller)
+				if relation:HasEmbargo() then
+					-- Utils.LUA_DEBUGOUT("Has Embargo")
+					liScore = 0
 				end
 			end
 		else
@@ -90,7 +92,7 @@ function ForeignMinister_EvaluateDecision(minister, voDecisions, voScope)
 			Score = liScore,
 			Decision = voDecisions}
 
-		--local lbDataFilled = Fill_ForeignMinisterData(minister, false)
+		-- ForeignMinisterData is this country's own: ForeignMinister_Tick fills it before the decisions are judged
 		liScore = loFunRef(loDecision, ForeignMinisterData)
 	end
 
@@ -120,10 +122,16 @@ function ForeignMinister_Tick(minister)
 		OMGMinisterHandler("ForeignMinister_Tick", minister)
 	end
 
+	local lbDataFilled = false
+
+	-- A country that judges its decisions itself reads ForeignMinisterData, which still holds the last country's here:
+	-- filled once, before them all, and kept for the rest of the tick
+	if Utils.HasCountryAIFunction(minister:GetCountryTag(), "ForeignMinister_EvaluateDecision") then
+		lbDataFilled = Fill_ForeignMinisterData(minister, lbDataFilled)
+	end
+
 	-- Execute Decisions
 	minister:ExecuteDiploDecisions()
-
-	local lbDataFilled = false
 
 	if benchmarkLUA then
 		Utils.addTime("ExecuteDiploDecisions", os.clock() - t, isOMG)

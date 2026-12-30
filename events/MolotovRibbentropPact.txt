@@ -43,6 +43,9 @@ country_event = {
 		LAT_1140 = {
 			add_core = SOV
 		}
+		1141 = { # Abrene
+			add_core = SOV
+		}
 		LAT_1311 = {
 			add_core = SOV
 		}
@@ -379,6 +382,9 @@ country_event = {
 		LAT_1140 = {
 			add_core = SOV
 		}
+		1141 = { # Abrene
+			add_core = SOV
+		}
 		LAT_1311 = {
 			add_core = SOV
 		}
@@ -474,6 +480,9 @@ country_event = {
 			add_core = SOV
 		}
 		LAT_1140 = {
+			add_core = SOV
+		}
+		1141 = { # Abrene
 			add_core = SOV
 		}
 		LAT_1311 = {
@@ -638,7 +647,7 @@ country_event = {
 	desc = "The Germans Accept"
 	picture = "Mol_Rib"
 	option = {
-		name = "Excellent"
+		name = "So it is signed"
 	}
 }
 # Romania - Reaction Event
@@ -949,6 +958,13 @@ country_event = {
 			secede_province = SOV
 			add_core = SOV
 		}
+		1141 = { # Abrene
+			limit = {
+				owned_by = LAT
+			}
+			secede_province = SOV
+			add_core = SOV
+		}
 		LAT_1311 = {
 			limit = {
 				owned_by = LAT
@@ -1155,5 +1171,182 @@ country_event = {
 	}
 	option = {
 		name = "Who needs them?"
+	}
+}
+# Soviet-Lithuanian Mutual Assistance Treaty (10 October 1939): Vilnius, most of Wilno-Troki county
+# and half of Swieciany county go to Lithuania, which accepts Soviet bases (about 20,000 troops).
+# Zarasai (1355) goes with them, for the parts of Braslaw county that were transferred.
+country_event = {
+	id = 1523
+	trigger = {
+		tag = SOV
+		GER = {
+			has_country_flag = germany_honors_the_pact
+		}
+		1532 = {
+			owned_by = SOV
+		}
+		exists = LIT
+		LIT = {
+			not = {
+				faction = axis
+			}
+		}
+		not = {
+			war_with = LIT
+			war_with = GER
+			has_country_flag = vilnius_question
+		}
+	}
+	mean_time_to_happen = {
+		days = 12
+	}
+	title = "EVTNAME1523"
+	desc = "EVTDESC1523"
+	picture = "Mol_Rib"
+	option = {
+		name = "EVTOPTA1523"     # Offer Vilnius for a treaty
+		ai_chance = {
+			factor = 100
+		}
+		set_country_flag = vilnius_question
+		LIT = {
+			country_event = 1524
+		}
+	}
+	option = {
+		name = "Keep Vilnius"     # Keep Vilnius
+		ai_chance = {
+			factor = 0
+		}
+		set_country_flag = vilnius_question
+		relation = {
+			who = LIT
+			value = -25
+		}
+	}
+}
+# Lithuania - the Vilnius offer
+country_event = {
+	id = 1524
+	is_triggered_only = yes
+	title = "EVTNAME1524"
+	desc = "EVTDESC1524"
+	picture = "SOV_Baltics_1940"
+	option = {
+		name = "Sign the treaty"     # Sign the treaty
+		ai_chance = {
+			factor = 100
+		}
+		1532 = { # Wilno
+			limit = {
+				owned_by = SOV
+			}
+			secede_province = LIT
+		}
+		1531 = { # Trakai
+			limit = {
+				owned_by = SOV
+			}
+			secede_province = LIT
+		}
+		1444 = { # Swieziany
+			limit = {
+				owned_by = SOV
+			}
+			secede_province = LIT
+		}
+		1355 = { # Zarasai
+			limit = {
+				owned_by = SOV
+			}
+			secede_province = LIT
+		}
+		military_access = SOV
+		relation = {
+			who = SOV
+			value = 25
+		}
+		set_country_flag = vilnius_returned
+	}
+	option = {
+		name = "EVTOPTB1524"     # No Soviet troops on our soil
+		ai_chance = {
+			factor = 0
+		}
+		relation = {
+			who = SOV
+			value = -50
+		}
+		set_country_flag = vilnius_refused
+	}
+}
+# Secret protocol of 10 January 1941: the strip of south-western Lithuania promised to Germany on
+# 28 September 1939 (Kybartai, Mariampole, Kalvarija) stays Soviet for $7.5 million in gold.
+# Money at the mod's gold rate: Republican Spain starts with 4200 for about $715M of reserves (~6 per $1M).
+country_event = {
+	id = 1525
+	trigger = {
+		tag = SOV
+		date = 1941.01.10
+		GER = {
+			has_country_flag = germany_honors_the_pact
+		}
+		exists = GER
+		1529 = {
+			owned_by = SOV
+		}
+		1530 = {
+			owned_by = SOV
+		}
+		1577 = {
+			owned_by = SOV
+		}
+		not = {
+			exists = LIT
+			war_with = GER
+			has_country_flag = lithuanian_strip_question
+		}
+	}
+	mean_time_to_happen = {
+		days = 3
+	}
+	title = "EVTNAME1525"
+	desc = "EVTDESC1525"
+	picture = "Mol_Rib"
+	option = {
+		name = "Pay Germany"     # Pay Germany
+		ai_chance = {
+			factor = 100
+		}
+		set_country_flag = lithuanian_strip_question
+		set_country_flag = lithuanian_strip_bought
+		money = -45
+		GER = {
+			country_event = 1526
+		}
+	}
+	option = {
+		name = "Refuse to pay"     # Refuse to pay
+		ai_chance = {
+			factor = 0
+		}
+		set_country_flag = lithuanian_strip_question
+		relation = {
+			who = GER
+			value = -25
+		}
+	}
+}
+# Germany - payment for the Lithuanian strip
+country_event = {
+	id = 1526
+	is_triggered_only = yes
+	title = "EVTNAME1526"
+	desc = "EVTDESC1526"
+	picture = "Mol_Rib"
+	option = {
+		name = "Very well"
+		money = 45
 	}
 }

@@ -9,7 +9,7 @@ country_event = {
 	desc = "EVTDESC99883"
 	picture = "yug_partition"
 	option = {
-		name = "EVTOPTA99883"
+		name = "Partition"
 		GER = {
 			set_country_flag = yug_partition
 		}
@@ -38,7 +38,7 @@ country_event = {
 		}
 	}
 	option = {
-		name = "EVTOPTB99883"
+		name = "Keep what is ours"
 		set_country_flag = yug_partition
 		ai_chance = {
 			factor = 0
@@ -86,7 +86,7 @@ country_event = {
 		}
 	}
 	option = {
-		name = "EVTOPTB91014"
+		name = "Keep the lands"
 		set_country_flag = croatia_puppet_decision_no
 		ai_chance = {
 			factor = 0
@@ -107,8 +107,8 @@ country_event = {
 		}
 		set_country_flag = serbia_control
 		yug_serbia = {
-		change_controller = GER
-			}
+			change_controller = GER
+		}
 		GER = {
 			load_oob = Serbian_defence.txt
 		}
@@ -136,7 +136,7 @@ country_event = {
 	desc = "EVTDESC14850"
 	picture = "yug_partition"
 	option = {
-		name = "EVTOPTA14850"
+		name = "Release of Croatia"
 		CRO = {
 			country_event = 48648
 		}
@@ -153,7 +153,7 @@ country_event = {
 	desc = "EVTDESC88800"
 	picture = "Little_Entente"
 	option = {
-		name = "EVTOPTA88800"
+		name = "That's unfortunate"
 		set_country_flag = end_of_the_little_entente
 		end_guarantee = ROM
 		end_guarantee = YUG
@@ -170,7 +170,7 @@ country_event = {
 	desc = "EVTDESC88800"
 	picture = "Little_Entente"
 	option = {
-		name = "EVTOPTA88800"
+		name = "That's unfortunate"
 		set_country_flag = end_of_the_little_entente
 		end_guarantee = CZE
 		ai_chance = {
@@ -242,47 +242,19 @@ country_event = {
 #			ai_chance = { factor = 10 }
 #		}
 #	}
-# HUNGARY ROMANIA JOIN THE WAR AGAINST YUG #
+# HUNGARY ROMANIA BULGARIA JOIN THE WAR AGAINST YUG #
+# Fired by the decision join_yugoslav_war: an event with a trigger of its own is only looked for on the first of a month
 country_event = {
 	id = 91006
-	trigger = {
-		GER = {
-			war_with = YUG
-		}
-		faction = axis
-		or = {
-			tag = ROM
-			tag = HUN
-		}
-		YUG = {
-			government_in_exile = no
-		}
-		exists = YUG
-		not = {
-			exists = CRO
-			YUG = {
-				faction = axis
-			}
-		}
-		YUG = {
-			is_subject = no
-		}
-		not = {
-			war_with = YUG
-			has_country_flag = join_germany_marita
-		}
-	}
-	mean_time_to_happen = {
-		days = 1
-	}
+	is_triggered_only = yes
 	title = "EVTNAME91006"
 	desc = "EVTDESC91006"
 	picture = "yug_partition"
 	option = {
-		name = "EVTOPTA91006"
+		name = "Help our friends"
 		set_country_flag = join_germany_marita
 		ai_chance = {
-			factor = 0
+			factor = 100
 		}
 		GER = {
 			country_event = 91007
@@ -292,7 +264,7 @@ country_event = {
 		name = "EVTOPTB91003"
 		set_country_flag = join_germany_marita
 		ai_chance = {
-			factor = 100
+			factor = 0
 		}
 	}
 }
@@ -304,29 +276,18 @@ country_event = {
 	desc = "EVTDESC91007"
 	picture = "yug_partition"
 	option = {
-		name = "EVTOPTC91007"
+		name = "Thanks for the help!"
 		ai_chance = {
 			factor = 100
 		}
-		GER = {
-			war = {
-				target = YUG
-				attacker_goal = {
-					casus_belli = conquer
-				}
-			}
-		}
+		# Germany's AI then calls it into its own war (GER.lua, ForeignMinister_CallAlly). A "war" here would be a second
+		# war, of this country alone against all of the Allies
 		FROM = {
-			war = {
-				target = YUG
-				attacker_goal = {
-					casus_belli = conquer
-				}
-			}
+			set_country_flag = joins_yugoslav_war
 		}
 	}
 	option = {
-		name = "EVTOPTD91007"
+		name = "Let's not"
 		ai_chance = {
 			factor = 0
 		}
@@ -556,7 +517,7 @@ country_event = {
 		head_of_government = 21056
 		date = 1942.3.7
 		not = {
-			has_country_flag = Milkos_Government
+			has_country_flag = Miklos_Government
 		}
 	}
 	mean_time_to_happen = {
@@ -655,11 +616,11 @@ country_event = {
 		date = 1944.3.1
 		HUN = {
 			is_subject = no
-		}				
+		}
 		not = {
 			has_country_flag = operation_margarethe
 			has_country_flag = foreign_ministry
-			has_country_flag = intelligence_headquarter			
+			has_country_flag = intelligence_headquarter
 		}
 	}
 	mean_time_to_happen = {
@@ -681,19 +642,19 @@ country_event = {
 					country_event = 88826
 					head_of_government = 21051
 				}
-			}	
+			}
 			30 = {
 				HUN = {
-				country_event = 88829
+					country_event = 88829
 				}
 			}
-		}				
+		}
 		ai_chance = {
-		factor = 100
+			factor = 100
 		}
 	}
 	option = {
-		name = "EVTOPTB99509"
+		name = "Decline"
 		set_country_flag = operation_margarethe
 		random_list = {
 			50 = {
@@ -701,15 +662,15 @@ country_event = {
 					who = HUN
 					value = 10
 				}
-			}	
+			}
 			50 = {
 				HUN = {
-				country_event = 88829
+					country_event = 88829
 				}
 			}
-		}				
+		}
 		ai_chance = {
-		factor = 0
+			factor = 0
 		}
 	}
 }
@@ -752,11 +713,11 @@ country_event = {
 		date = 1944.3.1
 		HUN = {
 			is_subject = no
-		}			
+		}
 		or = {
 			has_country_flag = foreign_ministry
 			has_country_flag = intelligence_headquarter
-		}		
+		}
 		not = {
 			has_country_flag = operation_margarethe
 		}
@@ -780,19 +741,19 @@ country_event = {
 					country_event = 88826
 					head_of_government = 21051
 				}
-			}	
+			}
 			0 = {
 				HUN = {
-				country_event = 88829
+					country_event = 88829
 				}
 			}
-		}				
+		}
 		ai_chance = {
-		factor = 100
+			factor = 100
 		}
 	}
 	option = {
-		name = "EVTOPTB99509"
+		name = "Not necessary"
 		set_country_flag = operation_margarethe
 		random_list = {
 			50 = {
@@ -800,15 +761,15 @@ country_event = {
 					who = HUN
 					value = 10
 				}
-			}	
+			}
 			50 = {
 				HUN = {
-				country_event = 88829
+					country_event = 88829
 				}
 			}
-		}				
+		}
 		ai_chance = {
-		factor = 0
+			factor = 0
 		}
 	}
 }
@@ -820,7 +781,7 @@ country_event = {
 	desc = "EVTDESC88825"
 	picture = "hun-operation-margarethe-reaction"
 	option = {
-		name = "EVTOPTB88825"
+		name = "Our plan failed"
 		national_socialist = {
 			organisation = 80
 			popularity = 30
@@ -838,7 +799,7 @@ country_event = {
 	desc = "EVTDESC88829"
 	picture = "hun-peace"
 	option = {
-		name = "EVTOPTA88829"
+		name = "Sign the peace"
 		set_country_flag = armistice_with_allies
 		set_country_flag = hun_leave_axis
 		leave_faction = axis
@@ -875,7 +836,7 @@ country_event = {
 	desc = "EVTDESC88829"
 	picture = "HUN_switch"
 	option = {
-		name = "EVTOPTC88829"
+		name = "Okay then"
 		dissent = 5
 		ai_chance = {
 			factor = 10
@@ -927,7 +888,7 @@ country_event = {
 		has_country_flag = operation_margarethe
 		HUN = {
 			is_subject = no
-		}	
+		}
 		not = {
 			has_country_flag = operation_panzerfaust
 			has_country_flag = foreign_ministry
@@ -952,35 +913,35 @@ country_event = {
 						popularity = 100
 					}
 				}
-			metal = 15000
-			rare_materials = 5000
-			supplies = 2500
-			create_vassal = HUN
+				metal = 15000
+				rare_materials = 5000
+				supplies = 2500
+				create_vassal = HUN
 			}
 			60 = {
 				HUN = {
-				country_event = 88831
+					country_event = 88831
 				}
 			}
 		}
 		ai_chance = {
-		factor = 100
+			factor = 100
 		}
 	}
 	option = {
-		name = "EVTOPTB99509"
+		name = "Let it be"
 		set_country_flag = operation_panzerfaust
-		random_list = { 
+		random_list = {
 			20 = {
 				relation = {
-				who = HUN
-				value = 10
+					who = HUN
+					value = 10
 				}
 			}
 			80 = {
 				HUN = {
-				country_event = 88831
-				}	
+					country_event = 88831
+				}
 			}
 		}
 		ai_chance = {
@@ -1018,7 +979,7 @@ country_event = {
 		has_country_flag = operation_margarethe
 		HUN = {
 			is_subject = no
-		}			
+		}
 		or = {
 			has_country_flag = foreign_ministry
 			has_country_flag = intelligence_headquarter
@@ -1045,35 +1006,35 @@ country_event = {
 						popularity = 100
 					}
 				}
-			metal = 15000
-			rare_materials = 5000
-			supplies = 2500
-			create_vassal = HUN
+				metal = 15000
+				rare_materials = 5000
+				supplies = 2500
+				create_vassal = HUN
 			}
 			0 = {
 				HUN = {
-				country_event = 88831
+					country_event = 88831
 				}
 			}
 		}
-			ai_chance = {
+		ai_chance = {
 			factor = 100
 		}
 	}
 	option = {
-		name = "EVTOPTB99509"
+		name = "We'll pass"
 		set_country_flag = operation_panzerfaust
-		random_list = { 
+		random_list = {
 			10 = {
 				relation = {
-				who = HUN
-				value = 10
+					who = HUN
+					value = 10
 				}
 			}
 			90 = {
 				HUN = {
-				country_event = 88831
-				}	
+					country_event = 88831
+				}
 			}
 		}
 		ai_chance = {
@@ -1089,7 +1050,7 @@ country_event = {
 	desc = "EVTDESC88827"
 	picture = "operation_panzerfaust"
 	option = {
-		name = "EVTOPTB88827"
+		name = "We are doomed"
 		dissent = 10
 		government = national_socialism
 		head_of_state = 21041
@@ -1176,7 +1137,7 @@ country_event = {
 	desc = "EVTDESC88831"
 	picture = "HUN_switch"
 	option = {
-		name = "EVTOPTB88831"
+		name = "Poor fools"
 		ai_chance = {
 			factor = 100
 		}
@@ -1190,7 +1151,7 @@ country_event = {
 	desc = "EVTDESC88831"
 	picture = "HUN_switch"
 	option = {
-		name = "EVTOPTC88831"
+		name = "Welcome, friends"
 		HUN = {
 			join_faction = comintern
 			HUN = {
@@ -1263,7 +1224,7 @@ country_event = {
 					faction = axis
 				}
 			}
-		}				
+		}
 		3917 = {
 			controlled_by = ROM
 		}
@@ -1271,7 +1232,7 @@ country_event = {
 		date = 1944.8.23
 		ROM = {
 			is_subject = no
-		}			
+		}
 		not = {
 			has_country_flag = operation_margarethe2
 			has_country_flag = foreign_ministry
@@ -1296,28 +1257,28 @@ country_event = {
 						popularity = 100
 					}
 				}
-			metal = 5000
-			rare_materials = 1000
-			fuel = 10000
-			supplies = 2500
-			create_vassal = ROM
+				metal = 5000
+				rare_materials = 1000
+				fuel = 10000
+				supplies = 2500
+				create_vassal = ROM
 			}
 			90 = {
 				ROM = {
-				country_event = 999994
+					country_event = 999994
 				}
 			}
 		}
-			ai_chance = {
+		ai_chance = {
 			factor = 100
 		}
 	}
 	option = {
-		name = "EVTOPTB99509"
+		name = "We have other plans"
 		set_country_flag = operation_margarethe2
-			ROM = {
+		ROM = {
 			country_event = 999994
-			}	
+		}
 		ai_chance = {
 			factor = 0
 		}
@@ -1360,7 +1321,7 @@ country_event = {
 					faction = axis
 				}
 			}
-		}				
+		}
 		3917 = {
 			controlled_by = ROM
 		}
@@ -1368,7 +1329,7 @@ country_event = {
 		date = 1944.8.23
 		ROM = {
 			is_subject = no
-		}			
+		}
 		or = {
 			has_country_flag = foreign_ministry
 			has_country_flag = intelligence_headquarter
@@ -1395,15 +1356,15 @@ country_event = {
 						popularity = 100
 					}
 				}
-			metal = 5000
-			rare_materials = 1000
-			fuel = 10000
-			supplies = 2500
-			create_vassal = ROM
+				metal = 5000
+				rare_materials = 1000
+				fuel = 10000
+				supplies = 2500
+				create_vassal = ROM
 			}
 			0 = {
 				ROM = {
-				country_event = 999994
+					country_event = 999994
 				}
 			}
 		}
@@ -1412,11 +1373,11 @@ country_event = {
 		}
 	}
 	option = {
-		name = "EVTOPTB99509"
+		name = "Maybe later"
 		set_country_flag = operation_margarethe2
 		ROM = {
 			country_event = 999994
-		}	
+		}
 		ai_chance = {
 			factor = 0
 		}
@@ -1430,7 +1391,7 @@ country_event = {
 	desc = "EVTDESC999992"
 	picture = "operation_margarethe2"
 	option = {
-		name = "EVTOPTB999992"
+		name = "We are doomed"
 		dissent = 10
 		government = national_socialism
 		head_of_state = 22007
@@ -1456,8 +1417,8 @@ country_event = {
 		set_country_flag = switch_side
 		leave_faction = axis
 		remove_brigade = "Ion Victor Antonescu"
-		remove_brigade = "Ion Victor Antonescu"		
-		remove_minister = 22007		
+		remove_brigade = "Ion Victor Antonescu"
+		remove_minister = 22007
 		GER = {
 			country_event = 999995
 		}
@@ -1477,7 +1438,7 @@ country_event = {
 	desc = "EVTDESC999994"
 	picture = "ROM_switch"
 	option = {
-		name = "EVTOPTB999994"
+		name = "Poor fools"
 		ai_chance = {
 			factor = 100
 		}
@@ -1491,7 +1452,7 @@ country_event = {
 	desc = "EVTDESC999994"
 	picture = "ROM_switch"
 	option = {
-		name = "EVTOPTC999994"
+		name = "Welcome, friends"
 		ROM = {
 			join_faction = comintern
 			ROM = {
@@ -1533,7 +1494,7 @@ country_event = {
 		war_with = SOV
 		ROM = {
 			faction = comintern
-		}		
+		}
 		4371 = {
 			controlled_by = BUL
 		}
@@ -1541,7 +1502,7 @@ country_event = {
 		date = 1944.9.9
 		BUL = {
 			is_subject = no
-		}			
+		}
 		not = {
 			has_country_flag = switch_side
 		}
@@ -1555,9 +1516,9 @@ country_event = {
 	option = {
 		name = "EVTOPTA999998"
 		set_country_flag = switch_side
-		leave_faction = axis	
+		leave_faction = axis
 		remove_minister = 19052
-		remove_minister = 19042					
+		remove_minister = 19042
 		GER = {
 			country_event = 999999
 		}
@@ -1577,7 +1538,7 @@ country_event = {
 	desc = "EVTDESC999998"
 	picture = "BUL_switch"
 	option = {
-		name = "EVTOPTB999998"
+		name = "Poor fools"
 		ai_chance = {
 			factor = 100
 		}
@@ -1591,7 +1552,7 @@ country_event = {
 	desc = "EVTDESC999998"
 	picture = "BUL_switch"
 	option = {
-		name = "EVTOPTC999998"
+		name = "Welcome, friends"
 		BUL = {
 			join_faction = comintern
 			BUL = {
@@ -2272,7 +2233,7 @@ country_event = {
 		}
 		YUG = {
 			not = {
-			faction = axis
+				faction = axis
 			}
 		}
 		not = {
@@ -3735,8 +3696,8 @@ country_event = {
 		name = "At last."
 		set_country_flag = tito_dead
 		YUG = {
-		kill_leader = 46004
-		remove_minister = 20031
+			kill_leader = 46004
+			remove_minister = 20031
 		}
 	}
 }
@@ -3754,8 +3715,8 @@ country_event = {
 			faction = allies
 			has_country_flag = Interned_Polish_Planes
 			POL = {
-			controls = 1928
-			government_in_exile = no
+				controls = 1928
+				government_in_exile = no
 			}
 		}
 	}
@@ -3779,7 +3740,7 @@ country_event = {
 		}
 	}
 	option = {
-		name = "EVTOPTB88840"
+		name = "Scrap them!"
 		set_country_flag = Interned_Polish_Planes
 		supplies = 3000
 		metal = 2000
@@ -3807,7 +3768,6 @@ country_event = {
 		country_event = 88881
 		greece_region = {
 			any_country = {
-
 				secede_province = this
 			}
 		}
@@ -3927,6 +3887,7 @@ country_event = {
 		controls = 3434
 		not = {
 			has_country_flag = hun_oil_exp
+			has_country_flag = no_hun_oil_exp
 		}
 	}
 	title = "Oil Exploration Mission"
@@ -3977,6 +3938,7 @@ country_event = {
 		not = {
 			war_with = USA
 			has_country_flag = maort
+			has_country_flag = no_maort
 		}
 	}
 	title = "Standard Oil makes a proposal"
@@ -4025,7 +3987,8 @@ country_event = {
 
 country_event = {
 	id = 80004
-		trigger = {
+	fire_only_once = yes
+	trigger = {
 		tag = HUN
 		date = 1940.7.02
 		controls = 3364
@@ -4050,7 +4013,7 @@ country_event = {
 
 country_event = {
 	id = 80005
-		trigger = {
+	trigger = {
 		tag = HUN
 		date = 1942.7.02
 		controls = 3364
@@ -4058,6 +4021,7 @@ country_event = {
 		not = {
 			has_country_flag = no_maort
 			has_country_flag = hun_oil_ref
+			has_country_flag = no_hun_oil_ref
 		}
 	}
 	title = "Refine our oil!"

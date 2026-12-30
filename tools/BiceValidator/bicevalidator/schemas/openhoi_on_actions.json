@@ -1,0 +1,38 @@
+{
+  "kind": "openhoi_on_actions",
+  "title": "OpenHOI3's on actions",
+  "engine": "openhoi",
+  "files": [
+    "common/openhoi_on_actions.txt"
+  ],
+  "doc": "docs/openhoi/README.md",
+  "source": "OpenHOI3's COwnOnActionReader (lib/OpenHOI3.Content/Script) and docs/mechanics/events.md, section 8.2: read in the enhanced mode alone. Any other name is reported in OpenHOI3's log and passed over.",
+  "root": "file",
+  "blocks": {
+    "file": {
+      "desc": "the actions; each lists events by weight",
+      "keys": {
+        "openhoi_on_province_encircled": {
+          "value": "block:events",
+          "desc": "events fired for an encircled province - on no supply depot, no port in its pocket, on the first day and every seven after"
+        },
+        "openhoi_on_province_sieged": {
+          "value": "block:events",
+          "desc": "events fired for a sieged province - enemies around it and no land of its own side's beside it, on the first day and every seven after"
+        }
+      }
+    },
+    "events": {
+      "desc": "weight = event id, any number of them",
+      "keys": {},
+      "patterns": [
+        {
+          "match": "integer",
+          "value": "integer",
+          "desc": "weight = event id",
+          "repeat": true
+        }
+      ]
+    }
+  }
+}

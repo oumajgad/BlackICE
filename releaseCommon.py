@@ -9,6 +9,7 @@ checkIssCoverage in buildInstaller.py - so a new top level folder cannot be
 added to the mod and silently left out of what ships.
 """
 import os
+import re
 
 # The folders that make up the mod itself. Everything else in the repo is source
 # material, tooling or notes and must not reach the player.
@@ -28,7 +29,7 @@ MOD_PARENT = "tfh/mod"
 # "openhoi3-<x>" is what the engine's engine.txt says; the release it comes
 # from is the tag "v<x>" of ENGINE_REPOSITORY, which is also where its source
 # is - the engine is GPL-3.0, and that link is what shipping it asks of us.
-ENGINE_VERSION = "openhoi3-0.1.3"
+ENGINE_VERSION = "openhoi3-1.1.3"
 ENGINE_REPOSITORY = "https://github.com/Dsafe1/OpenHOI3"
 
 # The engine's rolling build: the release of this tag in ENGINE_REPOSITORY, which
@@ -38,6 +39,16 @@ ENGINE_REPOSITORY = "https://github.com/Dsafe1/OpenHOI3"
 # build is on the newest engine without anybody naming one; a release ships
 # ENGINE_VERSION and nothing else.
 ENGINE_LATEST_TAG = "latest"
+
+# The earlier versions whose saves this version loads, newest first: each is
+# written into the release's .mod file as 'openhoi_save_compat = "BlackICE <v>"',
+# and OpenHOI3's lobby then lists that version's saves below this one's, marked
+# with a green arrow. It names the version's user_dir, which is where its saves
+# are and which stays in the Documents folder after the version is removed.
+# Nothing chains: list every earlier version a save still carries over from.
+# Set it when a release is made, and empty it again for the next one where that
+# one changes what a save holds - a renamed event, unit type or technology.
+SAVE_COMPATIBLE = ["16.0.3", "16.0.2", "16.0.1", "16.0"]
 
 # The version a test build is stamped with: what the working copy calls itself.
 TEST_VERSION = "GitHub"
@@ -65,6 +76,7 @@ REPO = os.path.dirname(os.path.abspath(__file__))
 
 _VERSION_CSV = os.path.join(REPO, "localisation", "bi_version.csv")
 _AUTOEXEC = os.path.join(REPO, "script", "autoexec.lua")
+_CHANGELOG = os.path.join(REPO, "docs", "changelog")
 _TEMPLATE_MOD = os.path.join(REPO, "Mod File", "BlackICE GitHub.mod")
 
 # What the two version lines hold while working in the repo, so a build can put
@@ -103,6 +115,19 @@ def resetLuaUtilityVersion():
     _replace_line(_AUTOEXEC, _LUA_LINE_INDEX, _DEV_LUA_LINE)
 
 
+def settingsVersions(version):
+    """The other versions a new one takes the player's settings over from, newest first.
+
+    Every version with a changelog of its own in docs/changelog, which a release
+    cannot be made without, so there is no list to keep. Unlike SAVE_COMPATIBLE
+    it holds whatever a version does to the saves.
+    """
+    names = [name[:-3] for name in os.listdir(_CHANGELOG)
+             if re.match(r"\d+(\.\d+)+\.md$", name)]
+    names.sort(key=lambda name: [int(part) for part in name.split(".")], reverse=True)
+    return [name for name in names if name != version]
+
+
 def modFileName(version):
     """The .mod file the game reads, e.g. 'BlackICE 15.2.mod'."""
     return "BlackICE %s.mod" % version
@@ -123,6 +148,13 @@ def writeModFile(version, destination, engine=True):
     for an installer built without the engine, and the version itself - what
     the engine.txt of the engine shipped says - where that is not the release
     the mod names: a test build on the engine's rolling build.
+
+    A line 'openhoi_save_compat = "BlackICE <v>"' follows for each version of
+    SAVE_COMPATIBLE: scalar lines, which the original passes over as it does
+    'engine', where a block would close the file early there. Then a line
+    'openhoi_settings_from = "BlackICE <v>"' for each of settingsVersions: the
+    first start of this version on OpenHOI3 takes the player's settings over
+    from the one of them played last.
     """
     with open(_TEMPLATE_MOD, "r") as handle:
         lines = handle.readlines()
@@ -136,8 +168,9 @@ def writeModFile(version, destination, engine=True):
             out.append('path = "%s/BlackICE %s"\n' % (MOD_PARENT, version))
         elif key == "user_dir":
             out.append('user_dir = "BlackICE %s"\n' % version)
-        elif key == "engine":
-            # Never the template's: a release names the engine it ships.
+        elif key in ("engine", "openhoi_save_compat", "openhoi_settings_from"):
+            # Never the template's: a release names the engine it ships and
+            # the versions it takes saves and settings from.
             continue
         else:
             out.append(line)
@@ -146,6 +179,18 @@ def writeModFile(version, destination, engine=True):
         if out and not out[-1].endswith("\n"):
             out[-1] += "\n"
         out.append('engine = "%s"\n' % (engine if isinstance(engine, str) else ENGINE_VERSION))
+
+    for earlier in SAVE_COMPATIBLE:
+        if earlier == version:
+            continue
+        if out and not out[-1].endswith("\n"):
+            out[-1] += "\n"
+        out.append('openhoi_save_compat = "BlackICE %s"\n' % earlier)
+
+    if out and not out[-1].endswith("\n"):
+        out[-1] += "\n"
+    for earlier in settingsVersions(version):
+        out.append('openhoi_settings_from = "BlackICE %s"\n' % earlier)
 
     path = os.path.join(destination, modFileName(version))
     with open(path, "w") as handle:

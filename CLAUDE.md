@@ -21,7 +21,7 @@ The mod is one of three that work together, normally checked out beside each oth
 | --- | --- |
 | this one | the mod's content, and `DaveStuff/luabinaries/bice/BiceLib`, the injected DLL |
 | `GitHub/hoi3-reversing` | the reverse engineering of `hoi3_tfh.exe` - the fact base the DLL's offsets come from |
-| `GitHub/OpenHOI3` | a separate rewrite, in the spirit of the original. Nothing here depends on it |
+| `GitHub/OpenHOI3` | the engine the mod is played on, in its enhanced mode. The mod no longer supports the original game; `docs/openhoi/README.md` says what the engine adds |
 
 **The fact base used to live inside this repository**, at
 `DaveStuff/luabinaries/bice/BiceLib/reversing`. It moved out on 2026-10-07, so a reference to
@@ -44,6 +44,36 @@ Do not pick work off these or edit them unless told to:
 BiceLib function on or off, with a comment saying what it does, as the file's other calls
 have. It was on this list until then. Like the DLL beside it, it is edited in this repository
 and **never copied into the game**: moving it there is the maintainer's step.
+
+## The changelog
+
+**`docs/changelog/` holds one file for each version of the mod, in the Keep a Changelog form.**
+Its `README.md` says how a file is laid out. **The version in development is written in
+`docs/changelog/dev.md`, and that is the file to add to.** It carries no number while it is
+worked on (the maintainer's word): the file is named for its version only when that version is
+released.
+
+**The files of 10.42 to 15.1 are the changelogs as they were written for those releases**,
+converted from the team's documents: their own sections, no day of release. Leave them as they
+are - they are not to be regrouped into the four kinds of change or reworded.
+
+**A change a player would notice gets its line there in the session it is made, without being
+asked** (the maintainer's word) - under *Added*, *Changed*, *Removed* or *Fixed*, and
+for the first three under the heading of its area.
+
+- **What counts**: the mod's content; a change to the DLL that shows in play, the Utility's pages
+  among them; a change to the installer a player meets; and what the mod's own files give a
+  player on OpenHOI3 - a window, a text, a rule switched on in `common/openhoi_enhanced.txt`.
+- **What does not**: tooling, the validator, documentation, and a fix to something this same
+  version added - the player never saw that broken.
+- **Write it for a player**: what is different in the game, one line, not which file was edited.
+- **The file is the team's.** Add lines at the end of a list; do not reword, reorder or tidy
+  what somebody else wrote.
+- **It is markdown in UTF-8.** The Windows-1252 rule below is for the game's files, not for this.
+- **On a release, and on the maintainer's word alone, `dev.md` becomes that version's file** -
+  renamed to its number, the number and the day in its heading, its row in the table of
+  `docs/changelog/README.md` - and a new `dev.md` is begun. `docs/changelog/README.md`,
+  *Releasing a version*, has the steps.
 
 ## Things that have cost a session
 
@@ -71,3 +101,8 @@ maintainer's step and is never done automatically.
 - Scripts go in the scratchpad, written with the `Write` tool. Bash heredocs here mangle
   apostrophes and collapse escape sequences into real bytes; both have corrupted a file.
 - The game install is **reference data**. Read it; never write to it.
+- **No date in what you write, unless the point does not make sense without one** (the
+  maintainer's word): not in a document, a comment or this file. A rule or a decision stands
+  without the day it was made, and "the maintainer's word" needs no day after it. A date stays
+  where the form asks for one - a released version's heading in `docs/changelog/` - and where
+  the reader has to know when: since which day a path is stale, which of two stances is the later.

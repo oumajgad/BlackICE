@@ -15,6 +15,7 @@ from ..diagnostic import Diagnostic, Related
 from ..context import describe
 from ..declarations import Kinds
 from .. import parser, schema as S
+from ..guards import loads_oob
 
 _SCOPE_WORDS = {"this", "from", "root", "prev", "all", "random", "none"}
 # `exists = yes` is written 157 times; whether the engine reads it as the scope's own
@@ -34,6 +35,27 @@ NAMED_VALUES = {
     "join_faction": (Kinds.FACTION,),
     "leave_faction": (Kinds.FACTION,),
 }
+
+# Where an effect of OpenHOI3's names one: the effect and its key - no key for an effect that is
+# one value - with the kind and the words of its own it may be instead.
+OPENHOI_NAMES = {
+    ("damage_building", "building"): (Kinds.BUILDING, ("all",)),
+    ("count_buildings", "building"): (Kinds.BUILDING, ()),
+    ("convert_brigade", "type"): (Kinds.UNIT, ()),
+    ("upgrade_brigade", "type"): (Kinds.UNIT, ()),
+    ("set_technology", "name"): (Kinds.TECH, ()),
+    ("change_law", None): (Kinds.LAW, ()),
+    # Declared by the schema of common/traits.txt.
+    ("add_leader_trait", "trait"): ("trait", ()),
+    ("remove_leader_trait", "trait"): ("trait", ()),
+}
+
+
+def openhoi_name(node):
+    """(kind, words) of what \\p node's value names in an effect of OpenHOI3's, or None."""
+    parent = node.parent.lkey if node.parent is not None else None
+    return OPENHOI_NAMES.get((parent, node.lkey)) or OPENHOI_NAMES.get((node.lkey, None))
+
 
 # Adding or testing a modifier nobody declared is a fault; removing one is harmless, and
 # the mod does it routinely to clear a set of alternatives, so `remove_*` is not checked.
@@ -57,8 +79,27 @@ LOC_KEY = re.compile(r"^[A-Za-z0-9_.\-]+$")
 # The three keywords that name a variable, each `{ which = <name> value = <number> }`, and
 # what each does with it. A variable is a country's, and its name is matched without case
 # (reversing/findings/FINDINGS-negatives.md, section 7).
-VARIABLE_KEYS = {"set_variable": "set", "change_variable": "change", "check_variable": "check"}
+VARIABLE_KEYS = {"set_variable": "set", "change_variable": "change", "check_variable": "check",
+                 # OpenHOI3's. The two of arithmetic start from what the variable is, so
+                 # neither counts as setting one.
+                 "count_buildings": "set", "multiply_variable": "alter", "cap_variable": "alter"}
+
+
+def own_variable(name):
+    """The variable a figure names: `FROM.name` and `THIS.name` are another country's
+    variable of that name."""
+    return re.sub(r"^(from|this)\.", "", name, flags=re.IGNORECASE)
+
+
+def named_variable(node):
+    """Whether \\p node's value is a variable's name standing for a figure (OpenHOI3)."""
+    return node.value is not None and node.parent is not None \
+        and node.lkey in S.VARIABLE_VALUES.get(node.parent.lkey, ()) \
+        and not re.match(r"[+-]?[\d.]", node.value)
+
+
 VARIABLE_TEXT = re.compile(r"(set|change|check)_variable\s*=\s*\{([^{}]*)\}", re.IGNORECASE)
+SCALE_BY = re.compile(r"\bscale_by\s*=\s*\"?([\w.\-]+)", re.IGNORECASE)
 VARIABLE_WHICH = re.compile(r"\bwhich\s*=\s*\"?([\w.\-]+)", re.IGNORECASE)
 
 
@@ -112,11 +153,13 @@ def _variables_elsewhere(root):
                             ("history", "countries/*.txt"), ("units", "*.txt")):
         for path in glob.glob(os.path.join(root, folder, pattern), recursive=True):
             text = _read_text(path)
-            if "_variable" not in text:
+            if "_variable" not in text and "scale_by" not in text:
                 continue
             for verb, body in VARIABLE_TEXT.findall(_strip_comments(text)):
                 for name in VARIABLE_WHICH.findall(body):
                     (tested if verb.lower() == "check" else set_).add(name.lower())
+            # OpenHOI3's: the variable a triggered modifier's values go with.
+            tested.update(name.lower() for name in SCALE_BY.findall(_strip_comments(text)))
     return set_, tested
 
 
@@ -131,6 +174,8 @@ class _Collector:
         self.flag_tested = defaultdict(dict)
         self.variable_set = {}                # lower name -> (file, `which` node)
         self.variable_tested = {}             # lower name -> (file, `which` node, block)
+        self.variable_read = {}               # lower name -> (file, node): used as a figure
+        self.variable_altered = {}            # lower name -> (file, `which` node): OpenHOI3's sums
         self.picture_spelling = None          # lower name -> as the file spells it
 
     def picture_names(self):
@@ -167,19 +212,25 @@ def check(root, files, decl, schema, pictures=None):
         for node in parser.walk(root_node):
             _node(c, rel, node, tag_keys, province_keys, root)
 
-    on_actions = files.get("common/on_actions.txt")
-    if on_actions is not None:
+    # The original's file, and OpenHOI3's own beside it.
+    on_action_files = ("common/on_actions.txt", "common/openhoi_on_actions.txt")
+    for on_actions_file in on_action_files:
+        on_actions = files.get(on_actions_file)
+        if on_actions is None:
+            continue
         for node in parser.walk(on_actions.result.root):
             if node.is_pair and node.value and node.value.isdigit() \
                     and node.parent is not None and node.parent.key is not None:
-                c.fires.append(("common/on_actions.txt", node, node.value))
+                c.fires.append((on_actions_file, node, node.value))
     # The other files of common/ fire events too: a casus belli's `on_completion`, a
     # covert operation.
     for rel in sorted(files):
-        if rel.startswith("common/") and rel != "common/on_actions.txt":
+        if rel.startswith("common/") and rel not in on_action_files:
             for node in parser.walk(files[rel].result.root):
                 if node.lkey in S.EVENT_TYPES:
                     _fire(c, rel, node)
+                elif node.lkey == "scale_by" and node.value:
+                    c.variable_read.setdefault(node.value.lower(), (rel, node))
 
     for path, node, ident in c.fires:
         if ident not in c.events:
@@ -281,6 +332,8 @@ def _node(c, rel, node, tag_keys, province_keys, root):
             name = which.value.lower()
             if VARIABLE_KEYS[low] == "check":
                 c.variable_tested.setdefault(name, (rel, which, node))
+            elif VARIABLE_KEYS[low] == "alter":
+                c.variable_altered.setdefault(name, (rel, which))
             else:
                 c.variable_set.setdefault(name, (rel, which))
         return
@@ -294,10 +347,28 @@ def _node(c, rel, node, tag_keys, province_keys, root):
         return
     vlow = value.lower()
 
-    if low == "load_oob":
+    if named_variable(node):
+        c.variable_read.setdefault(own_variable(vlow), (rel, node))
+        return
+
+    named = openhoi_name(node)
+    if named is not None:
+        kind, words = named
+        if vlow not in words and not decl.has(kind, value):
+            c.report("BV211", rel, node, "`%s` is not a declared %s" % (value, kind))
+        return
+
+    if loads_oob(node):
         target = os.path.join(root, "history", "units", value)
         if not os.path.exists(target):
             c.report("BV203", rel, node, "No file history/units/%s" % value)
+        return
+
+    if node.parent is not None and (node.parent.lkey == "relocate" and low in ("from", "to")
+                                    or node.parent.lkey == "to" and low == "province"):
+        # Provinces of OpenHOI3's load_oob_openhoi; `any` is a word of its own.
+        if value.isdigit() and not decl.has(Kinds.PROVINCE, value):
+            c.report("BV205", rel, node, "Province %s does not exist" % value)
         return
 
     if low in MODIFIER_KEYS:
@@ -411,7 +482,7 @@ def _flags(c, elsewhere):
 def _unguarded_loads(c, root, chains, loads):
     """BV217: a `load_oob` whose file puts units in provinces whose controller nothing on
     the way to it has tested."""
-    from ..guards import unit_places
+    from ..guards import unguarded, unit_places
     from .. import lexer
     places = {}
     names = None
@@ -421,7 +492,7 @@ def _unguarded_loads(c, root, chains, loads):
             places[oob] = unit_places(parser.parse(lexer.read(root, rel).text).root) \
                 if os.path.exists(os.path.join(root, rel)) else []
         guarded = chains.site_guards(site)
-        open_ = [(ident, line) for ident, line in places[oob] if ident not in guarded]
+        open_ = unguarded(places[oob], guarded)
         if not open_:
             continue
         if names is None:
@@ -548,14 +619,22 @@ def _variables(c, root, lua, pieces):
         hint = ("`check_variable` on a variable nothing has set finds nothing, makes it at 0 "
                 "and compares 0 with `value`")
         number = _number(value.value) if value is not None else 0.0
-        if number is not None:
+        if any(block.child(name) is not None for name in S.OPENHOI_CHECK_KEYS):
+            hint = "It is 0 where nothing has set it."
+        elif number is not None:
             hint += ", so this test is always %s." % ("true" if number <= 0 else "false")
         else:
             hint += "."
         c.report("BV215", rel, which, "Variable `%s` is tested but never set" % which.value,
                  hint=hint + " Often a typo in one of the two names.")
+    for name, (rel, node) in sorted({**c.variable_altered, **c.variable_read}.items()):
+        if name in c.variable_tested or name in c.variable_set or name in set_elsewhere \
+                or in_lua(name):
+            continue
+        c.report("BV215", rel, node, "Variable `%s` is used but never set" % node.value,
+                 hint="It is 0 where nothing has set it. Often a typo in one of the two names.")
     for name, (rel, which) in sorted(c.variable_set.items()):
-        if name in c.variable_tested or name in tested_elsewhere or in_lua(name):
+        if name in c.variable_tested or name in c.variable_read or name in tested_elsewhere or in_lua(name):
             continue
         c.report("BV216", rel, which, "Variable `%s` is set but never tested" % which.value)
 

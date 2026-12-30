@@ -27,6 +27,38 @@ tab and uploads the exe as the run's artifact. It takes a version, which engine
 to ship (`auto`, `named` or `latest`; see *The OpenHOI3 engine* below) and a
 "bundle the runtimes" tickbox. See the [root README](../README.md).
 
+### Publishing a release
+
+**Push a tag `v<version>` and the same action builds that version and publishes
+it**: the tag `v16.1` builds `BlackICE 16.1 Setup.exe` - the `v` is the tag's
+alone, the version is `16.1` - on the engine the mod names, with the runtimes,
+and makes the release *BlackICE 16.1* of the tag on GitHub with the installer
+attached. GitHub writes the file's name with dots for its spaces,
+`BlackICE.16.1.Setup.exe`.
+
+```
+git tag v16.1
+git push origin v16.1
+```
+
+- **The release's notes are written by `installer/releaseNotes.py`**: how to
+  install, the *Highlights* of `docs/changelog/16.1.md` with a link to the whole
+  file, the OpenHOI3 engine shipped with the link to its source - which the GPL
+  asks of whoever ships it - and the installer's SHA-256. `python
+  installer/releaseNotes.py 16.1` prints them.
+- **A release wants its changelog.** Before anything is built the action runs
+  `releaseNotes.py 16.1 --check` and stops where `docs/changelog/16.1.md` is not
+  there or its heading has no day ([docs/changelog/README.md](../docs/changelog/README.md),
+  *Releasing a version*). The engine the mod names has to be released too:
+  `fetchEngine.py` stops where it is not.
+- **A tag with anything after the number is a test build**: `v16.1rc1` builds
+  `BlackICE 16.1rc1 Setup.exe` and publishes it as a pre-release, asked nothing of
+  the changelog. It ships the engine the mod names, like a release; a candidate
+  on an engine not yet released is built by hand, with `engine` set to `latest`.
+- **A run of the tag again replaces the installer** of the release that is
+  there and leaves its notes as they are, so notes edited on GitHub stay.
+- **Started by hand the action publishes nothing**, whatever version it is given.
+
 ### Requirements
 
 | Tool | Why | Where |
@@ -192,12 +224,14 @@ Update, and says so plainly if that fails.
 
 ### The OpenHOI3 engine
 
-From version 16 one install of the mod plays on two engines: the original game
-with `BiceLib.dll`, and [OpenHOI3](https://github.com/Dsafe1/OpenHOI3). The
+The mod is played on [OpenHOI3](https://github.com/Dsafe1/OpenHOI3) and no longer
+supports the original game. The releases of version 16 play on both, and the
+installer still sets up both: it ships `BiceLib.dll` and makes the original's
+shortcut too. The
 engine is a core part of a release, not a component the player can untick.
 
 The mod is made for **one release** of the engine, named in
-`releaseCommon.ENGINE_VERSION` (`openhoi3-0.1.3` is the tag `v0.1.3`). Moving to
+`releaseCommon.ENGINE_VERSION` (`openhoi3-1.0.0` is the tag `v1.0.0`). Moving to
 a newer engine is changing that line. The binary is never committed:
 `fetchEngine.py` downloads that release's engine and launcher archives from the
 engine's GitHub releases, checks them against the release's `SHA256SUMS.txt`,
@@ -227,7 +261,7 @@ On GitHub, *Build installer* has an `engine` input: `auto` (the default) is
 Both go **inside the mod's own folder**, with every version of the mod:
 
 ```
-tfh\mod\BlackICE 16.0.mod             engine = "openhoi3-0.1.3"
+tfh\mod\BlackICE 16.0.mod             engine = "openhoi3-1.0.0"
 tfh\mod\BlackICE 16.0\engine\         OpenHOI3.exe, engine.txt
 tfh\mod\BlackICE 16.0\launcher\       OpenHOI3.Launcher.exe
 ```
@@ -252,7 +286,8 @@ link, and the engine's own licences travel inside the two folders.
 
 ### The shortcuts
 
-Two, each saying which engine it starts:
+Two, each saying which engine it starts. The mod no longer supports the original
+game, so the second one is left over from version 16:
 
 ```
 BlackICE 16.0 (OpenHOI3)        tfh\mod\BlackICE 16.0\launcher\OpenHOI3.Launcher.exe
@@ -322,8 +357,14 @@ folder — Inno merges the uninstall logs.
 The mod folders themselves are versioned (`tfh\mod\BlackICE 15.0`), so without
 help an old release would sit there costing ~2.4 GB with nothing in the UI
 pointing at it. `oldversions.iss` finds them, shows what each one takes, and
-offers to remove them, ticked by default. That page is skipped when there is
-nothing to remove.
+offers to remove them. They are **unticked by default**, because a folder is
+deleted outright, and the ones ticked are listed again on the "Ready to install"
+page. The page says "other versions", since a newer one is listed too, and it is
+skipped when there is nothing to remove.
+
+The scan runs on leaving the game folder page, as do the folder check and the
+Steam warning, so `DisableDirPage=no` has to stay. Inno's default is `auto`, which
+skips that page once an earlier install is found, and all three with it.
 
 Removal happens **after** the new version is installed, so a failed install
 never costs anyone the version they already had, and the scan excludes the
@@ -347,7 +388,7 @@ the last point at which the uninstall can still be called off:
 
 Only `BlackICE ` followed by a **digit**. `BlackICE 15.0` yes, `BlackICE GitHub`
 no — that last one is a working copy someone develops against, and offering it
-for deletion ticked by default would be a disaster. Anything else sharing the
+for deletion would be a disaster. Anything else sharing the
 folder, such as `HoI3PosEd release`, is likewise untouched.
 
 Junctions and symlinks are skipped outright: deleting through one would reach
@@ -421,6 +462,7 @@ installer/
     antivirus.iss     the antivirus warning, and the check BiceLib.dll survived
   fetchRedists.py     downloads the Microsoft runtimes
   fetchEngine.py      downloads the OpenHOI3 engine and launcher: the release the mod names, or the newest build
+  releaseNotes.py     the notes of a release on GitHub, and the check that a version's changelog is ready for one
   buildInstaller.py   stamps the version, runs ISCC
   redist/             gitignored, filled by fetchRedists.py
   openhoi/            gitignored, filled by fetchEngine.py: engine/ and launcher/

@@ -1,9 +1,25 @@
 name: Build installer
 
-# Started by hand from the Actions tab. Produces the same single
-# "BlackICE <version> Setup.exe" that installer/buildInstaller.py builds
-# locally - nothing to extract, no zip inside a zip.
+# Builds the single "BlackICE <version> Setup.exe" that installer/buildInstaller.py
+# builds locally - nothing to extract, no zip inside a zip - and, for a tag,
+# publishes it:
+#
+#   a tag v<version> is pushed -> the installer of that version, published as the
+#                                 release of the tag: v16.0 builds "BlackICE 16.0
+#                                 Setup.exe" and publishes the release "BlackICE 16.0".
+#                                 The v is the tag's alone - the version is 16.0.
+#   started by hand            -> the installer of the version typed in, kept with
+#                                 the run as its artifact, nothing published: a
+#                                 test build, or a trial of a release.
+#
+# A release ships the OpenHOI3 engine the mod names (releaseCommon.ENGINE_VERSION)
+# and the Microsoft runtimes, and wants the version's changelog with the day of
+# the release in it (installer/releaseNotes.py --check, run before the long
+# build). A tag with anything after the number - v16.1rc1 - is published as a
+# pre-release and asked nothing of the changelog.
 on:
+  push:
+    tags: ['v[0-9]*']
   workflow_dispatch:
     inputs:
       version:
@@ -22,6 +38,15 @@ on:
         description: 'Bundle the Microsoft runtimes (C++, DirectX). Adds ~56 MB and a few minutes.'
         type: boolean
         default: true
+
+permissions:
+  # To make the release of a tag. A run started by hand publishes nothing.
+  contents: write
+
+concurrency:
+  # Two runs of one tag would publish over each other; a tag's build is never cut short.
+  group: installer-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -44,6 +69,60 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Say what is built
+        # A tag says it all: its version is the tag without the v, on the engine
+        # the mod names, with the runtimes. A run by hand says it in its inputs.
+        #
+        # The engine: a test build - the version "GitHub" - ships the engine's
+        # rolling build, the release "latest" that OpenHOI3's own pipeline makes
+        # again at every change to its main branch. Any other version ships the
+        # release named in releaseCommon.ENGINE_VERSION, which stays as it is.
+        # The input overrides either way: "latest" for a release candidate on an
+        # engine not yet released, "named" for a test build on the released one.
+        id: what
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_ENGINE: ${{ inputs.engine }}
+          INPUT_RUNTIMES: ${{ inputs.bundle_runtimes }}
+        run: |
+          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            if ($env:GITHUB_REF_NAME -notmatch '^v(\d[0-9A-Za-z.]*)$') {
+              throw "The tag '$env:GITHUB_REF_NAME' is no version: v16.0, v16.1rc1."
+            }
+            $version = $Matches[1]
+            $engine = 'named'
+            $runtimes = 'true'
+            $publish = 'true'
+          }
+          else {
+            $version = $env:INPUT_VERSION
+            if ($version -notmatch '^[0-9A-Za-z][0-9A-Za-z.]*$') {
+              throw "The version '$version' is not letters, digits and dots."
+            }
+            $engine = $env:INPUT_ENGINE
+            if ($engine -eq 'auto') {
+              $engine = if ($version -eq 'GitHub') { 'latest' } else { 'named' }
+            }
+            $runtimes = $env:INPUT_RUNTIMES
+            $publish = 'false'
+          }
+          $prerelease = if ($version -match '^\d+(\.\d+)*$') { 'false' } else { 'true' }
+          "Version $version, the engine $engine, the runtimes $runtimes, published $publish, a pre-release $prerelease"
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "engine=$engine" >> $env:GITHUB_OUTPUT
+          "runtimes=$runtimes" >> $env:GITHUB_OUTPUT
+          "publish=$publish" >> $env:GITHUB_OUTPUT
+          "prerelease=$prerelease" >> $env:GITHUB_OUTPUT
+
+      - name: Check the version is ready to be released
+        # Before anything long: a release wants docs/changelog/<version>.md with
+        # the day of the release in its heading.
+        if: ${{ steps.what.outputs.publish == 'true' }}
+        env:
+          VERSION: ${{ steps.what.outputs.version }}
+        run: python installer/releaseNotes.py "$env:VERSION" --check
+
       - name: Install Inno Setup
         # buildInstaller.py finds ISCC.exe through Inno's registry entry and
         # falls back to the standard install paths, so nothing needs configuring.
@@ -56,28 +135,11 @@ jobs:
           python -c "import sys; sys.path.insert(0, 'installer'); import buildInstaller; p = buildInstaller.findIscc(); print('ISCC:', p or 'NOT FOUND'); sys.exit(0 if p else 1)"
 
       - name: Fetch the Microsoft runtimes
-        if: ${{ inputs.bundle_runtimes }}
+        if: ${{ steps.what.outputs.runtimes == 'true' }}
         # Downloaded from Microsoft, not committed. Without this step the build
         # still succeeds; the installer then reports what is missing on the
         # system check page instead of installing it.
         run: python installer/fetchRedists.py
-
-      - name: Choose the OpenHOI3 engine
-        # A test build - the version "GitHub" - ships the engine's rolling build,
-        # the release "latest" that OpenHOI3's own pipeline makes again at every
-        # change to its main branch. Any other version ships the release named in
-        # releaseCommon.ENGINE_VERSION, which stays as it is. The input overrides
-        # either way: "latest" for a release candidate on an engine not yet
-        # released, "named" for a test build on the released one.
-        id: engine
-        shell: pwsh
-        run: |
-          $engine = '${{ inputs.engine }}'
-          if ($engine -eq 'auto') {
-            $engine = if ('${{ inputs.version }}' -eq 'GitHub') { 'latest' } else { 'named' }
-          }
-          "The engine: $engine"
-          "which=$engine" >> $env:GITHUB_OUTPUT
 
       - name: Fetch the OpenHOI3 engine
         # From that project's GitHub releases, checked against the release's
@@ -86,7 +148,7 @@ jobs:
         # leaving it out here, and the build below stops without it.
         shell: pwsh
         run: |
-          if ('${{ steps.engine.outputs.which }}' -eq 'latest') {
+          if ('${{ steps.what.outputs.engine }}' -eq 'latest') {
             python installer/fetchEngine.py --latest
           } else {
             python installer/fetchEngine.py
@@ -96,12 +158,13 @@ jobs:
         # --any-engine where the rolling build was chosen for a version that is no
         # test build: the build would otherwise stop at an engine the mod does not name.
         shell: pwsh
+        env:
+          VERSION: ${{ steps.what.outputs.version }}
         run: |
-          if ('${{ steps.engine.outputs.which }}' -eq 'latest') {
-            python installer/buildInstaller.py "${{ inputs.version }}" --any-engine
-          } else {
-            python installer/buildInstaller.py "${{ inputs.version }}"
-          }
+          $arguments = @('installer/buildInstaller.py', $env:VERSION)
+          if ('${{ steps.what.outputs.engine }}' -eq 'latest') { $arguments += '--any-engine' }
+          python @arguments
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Show what was built
         run: |
@@ -112,8 +175,8 @@ jobs:
       - name: Upload the installer
         uses: actions/upload-artifact@v4
         with:
-          name: BlackICE ${{ inputs.version }} Setup
-          path: installer/output/BlackICE ${{ inputs.version }} Setup.exe
+          name: BlackICE ${{ steps.what.outputs.version }} Setup
+          path: installer/output/BlackICE ${{ steps.what.outputs.version }} Setup.exe
           # The exe is already LZMA2 compressed, so zipping it again buys
           # nothing and costs several minutes of upload time.
           compression-level: 0
@@ -125,3 +188,32 @@ jobs:
           # made private, these would not quietly eat the storage allowance
           # (500 MB on the Free plan, so one build would exceed it).
           retention-days: 30
+
+      - name: Publish the release of the tag
+        # The installer as the tag's release, under the notes
+        # installer/releaseNotes.py writes. A release already there - made by
+        # hand, or by an earlier run of this tag - has its installer replaced
+        # and its notes left as they are. GitHub writes the file's name with
+        # dots for its spaces: BlackICE.16.0.Setup.exe.
+        if: ${{ steps.what.outputs.publish == 'true' }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.what.outputs.version }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $installer = "installer/output/BlackICE $env:VERSION Setup.exe"
+          $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          python installer/releaseNotes.py $env:VERSION --tag $tag --installer $installer --out $notes
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-Content $notes
+          gh release view $tag 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $installer --clobber
+          }
+          else {
+            $arguments = @('release', 'create', $tag, '--verify-tag', '--title', "BlackICE $env:VERSION", '--notes-file', $notes, $installer)
+            if ('${{ steps.what.outputs.prerelease }}' -eq 'true') { $arguments += '--prerelease' }
+            gh @arguments
+          }
+          if ($LASTEXITCODE -ne 0) { exit 1 }

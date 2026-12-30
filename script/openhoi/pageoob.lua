@@ -28,7 +28,7 @@ local function count(unit)
 		below.units = below.units + 1 + under.units
 		below.land, below.air, below.naval = below.land + under.land, below.air + under.air, below.naval + under.naval
 		below.regiments = below.regiments + #child.regiments + under.regiments
-		below.leaderless = below.leaderless + (child.leader == nil and 1 or 0) + under.leaderless
+		below.leaderless = below.leaderless + (child.unled and 1 or 0) + under.leaderless
 		below.supply = below.supply + child.supply + under.supply
 		below.fuel = below.fuel + child.fuel + under.fuel
 		below.supply_used = below.supply_used + child.supply_used + under.supply_used
@@ -47,6 +47,9 @@ function Oob.Read(tag)
 	for _, unit in ipairs(units) do
 		unit.children = {}
 		unit.name = (unit.name ~= nil and unit.name ~= "") and unit.name or "(unnamed)"
+		-- Missing a commander: none, and not a division of exactly one regiment, which takes none - as the overlay
+		-- counts on the original. Exactly one: a division holding nothing is worth looking at.
+		unit.unled = unit.leader == nil and not (unit.kind == "Division" and #unit.regiments == 1)
 		byId[unit.id] = unit
 	end
 	for _, unit in ipairs(units) do
@@ -65,7 +68,7 @@ function Oob.Read(tag)
 		table.sort(unit.children, byName)
 		totals[unit.branch] = totals[unit.branch] + 1
 		totals.regiments = totals.regiments + #unit.regiments
-		totals.leaderless = totals.leaderless + (unit.leader == nil and 1 or 0)
+		totals.leaderless = totals.leaderless + (unit.unled and 1 or 0)
 		totals.supply, totals.fuel = totals.supply + unit.supply, totals.fuel + unit.fuel
 		totals.supply_used, totals.fuel_used = totals.supply_used + unit.supply_used, totals.fuel_used + unit.fuel_used
 	end

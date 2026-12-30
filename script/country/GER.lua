@@ -156,7 +156,7 @@ function P.LandTechs(voTechnologyData)
 		"light_infantry_brigade_activation",
 		"infantry_at",
 		"infantry_support",
-		"intergrated_AFV_battalions",
+		"integrated_AFV_battalions",
 		"engineer_brigade_activation",
 		"engineer_bridging_equipment",
 		"engineer_assault_equipment",
@@ -209,7 +209,7 @@ function P.LandDoctrinesTechs(voTechnologyData)
 		"amphibious_command_and_control",
 		"airborne_training",
 		"superior_strength",
-		"divisonal_command_structure",
+		"divisional_command_structure",
 		"Corps_command_structure",
 		"army_command_structure",
 		"armygroup_command_structure",
@@ -283,12 +283,12 @@ end
 function P.AirDoctrineTechs(voTechnologyData)
 	local ignoreTech = {
 		{"installation_strike_tactics", 0},
-		{"bomber_targerting_focus", 0},
+		{"bomber_targeting_focus", 0},
 		{"battlefield_interdiction", 0},
 		{"heavy_bomber_pilot_training", 0},
 		{"heavy_bomber_groundcrew_training", 0},
 		{"forward_air_control", 0},
-		{"fighter_targerting_focus", 0}};
+		{"fighter_targeting_focus", 0}};
 
 	local preferTech = {
 		"fighter_pilot_training",
@@ -335,7 +335,7 @@ function P.NavalTechs(voTechnologyData)
 		{"carrier_horizontal_protection", 0},
 		{"carrier_torpedo_protection", 0},
 		{"carrier_bulkheads_thickness", 0},
-		{"carrier_hanger", 0},
+		{"carrier_hangar", 0},
 		{"escort_carrier_technology", 0},
 		{"seaplane_tender_technology", 0},
 		{"carrier_deck_armour_optimisation", 0},
@@ -449,13 +449,13 @@ function P.IndustrialTechs(voTechnologyData)
 		"steel_electro_welding_technology",
 		"supply_production",
 		"university",
-		"raremetal_refinning_techniques",
+		"rares_refining_techniques",
 		"civil_defence",
 		"logistical_warfare_focus",
 		"home_front_focus",
 		"atomic_research",
 		"nuclear_research",
-		"isotope_seperation",
+		"isotope_separation",
 		"civil_nuclear_research",
 		"combat_medicine",
 		"first_aid",
@@ -466,7 +466,7 @@ function P.IndustrialTechs(voTechnologyData)
 		"monumental_architecture",
 		"expand_airbases",
 		"Hangar_Maintenance",
-		"hardended_airstrip",
+		"hardened_airstrip",
 		"control_tower",
 		"basic_education"};
 
@@ -482,7 +482,7 @@ end
 function P.OtherTechs(voTechnologyData)
 	local ignoreTech = {
 	{"large_airsearch_radar", 0},
-	{"large_navagation_radar", 0}};
+	{"large_navigation_radar", 0}};
 
 	local preferTech = {
 	    "tank_radios",
@@ -1197,9 +1197,16 @@ function P.ForeignMinister_CallAlly(voForeignMinisterData)
 	if voForeignMinisterData.FactionName ~= "axis" then
 		return true
 	end
-	local loMonth = CCurrentGameState.GetCurrentDate():GetMonthOfYear()
+	-- From 1941 on the allies are only called once the Axis holds Belgrade: Yugoslavia had just sided with the Allies, and
+	-- the Balkan countries that helped against it are then drawn into the war. War with the Soviets or the USA calls them anyway
 	local loYear = CCurrentGameState.GetCurrentDate():GetYear()
-	if not (loMonth < 6 and loYear == 1941) or loYear > 1941 then
+	local loBelgradeFaction = CCurrentGameState.GetProvince(3912):GetController():GetCountry():GetFaction() -- Beograd
+	local lbCallAll = loYear < 1941
+	or loBelgradeFaction == voForeignMinisterData.Faction
+	or voForeignMinisterData.ministerCountry:GetRelation(CCountryDataBase.GetTag("SOV")):HasWar()
+	or voForeignMinisterData.ministerCountry:GetRelation(CCountryDataBase.GetTag("USA")):HasWar()
+	-- Who offered to join against Yugoslavia (event 91006, Hungary) is called at once
+	if lbCallAll or voForeignMinisterData.ministerCountry:GetRelation(CCountryDataBase.GetTag("YUG")):HasWar() then
 		-- Get a list of all your allies
 		local laAllies = {}
 		for loAllyTag in voForeignMinisterData.ministerCountry:GetAllies() do
@@ -1211,7 +1218,9 @@ function P.ForeignMinister_CallAlly(voForeignMinisterData)
 				Continent = tostring(loAllyCountry:GetActingCapitalLocation():GetContinent():GetTag()),
 			}
 
-			laAllies[tostring(loAllyTag)] = loAlly
+			if lbCallAll or loAllyCountry:GetFlags():IsFlagSet("joins_yugoslav_war") then
+				laAllies[tostring(loAllyTag)] = loAlly
+			end
 		end
 
 		local loSOVtag = CCountryDataBase.GetTag("SOV")

@@ -216,6 +216,9 @@ Validator server*.
   province every branch tests. Each load is checked on its own, so a fallback file needs
   its own tests. Units in a file's `unit_deployment` go to the pool and are not placed.
   Hovering the file name after `load_oob =` lists its provinces, each marked tested or not.
+  OpenHOI3's `load_oob_openhoi` is checked the same way: a `relocate` with `from = <id>` counts
+  as a test of that province, and `from = any` as one of them all, unless its `trigger` does not
+  ask for the `controller`.
 
   **Variables** (BV215, BV216) are matched without case, as the game matches them
   ([`FINDINGS-negatives.md`](../../../hoi3-reversing/findings/FINDINGS-negatives.md),
@@ -268,7 +271,7 @@ marked `confirmed`, and their unknown keys are BV301 or BV308. A block whose loa
 not been read is built from how the mod and the game write it and marked `inferred`, and
 its unknown keys are the softer BV302. Hover a key in VS Code to see which it is. The
 format is in the docstring of `bicevalidator/schemas/__init__.py`. To try a schema before
-putting it in that folder, set `BICEVALIDATOR_SCHEMAS` to the folder it is in. The 47
+putting it in that folder, set `BICEVALIDATOR_SCHEMAS` to the folder it is in. The 52
 schemas, by how much of each rests on a loader read out of the game (each file's
 `source` says which):
 
@@ -384,33 +387,42 @@ removes the entries for findings that have since been fixed.
 
 ## OpenHOI3
 
-BlackICE is played on OpenHOI3 as well, in that engine's enhanced mode, which reads a few
-keys and files the original does not. **`"openhoi": true` in `validator.json`** - *File >
+BlackICE is played on OpenHOI3, in that engine's enhanced mode, which reads keys and files
+the original does not. The mod no longer supports the original game. **`"openhoi": true` in `validator.json`** - *File >
 Check for OpenHOI3 too* in the window - makes them known; BlackICE's checkout has it on.
 
 - **Off**, each is reported as the original sees it - dropped, BV308, or BV301 for a block -
   and the hint says it is OpenHOI3's, so it is told apart from a typo, which gets no such
   hint and is not offered one of OpenHOI3's keys as what was meant.
-  `common/openhoi_enhanced.txt` and `common/openhoi_headless.txt` are not read at all.
+  The `common/openhoi_*.txt` files are not read at all.
 - **On**, they are checked like the original's. A block key of OpenHOI3's counts only where
   that engine reads it - `built_in` and `openhoi_unscaled` in `interface/openhoi/`, a folder
   the original never opens - because in a file the original reads it would break the element
   it stands in (`docs/openhoi/README.md`, *What a file read by both engines may hold*).
   Anywhere else it is still reported, with a hint naming where it belongs. A key of
   OpenHOI3's in a decision is one word for the same reason: as a block it is reported
-  (BV105) with the switch on too.
+  (BV105) with the switch on too - but for `target`, which is a block and makes the file one
+  for OpenHOI3 alone, as its effects do.
 
 What is OpenHOI3's is marked `"engine": "openhoi"` in the schemas: the three modifier kinds
 `corps_unit_limit`, `army_unit_limit` and `army_group_unit_limit` (`modifier_names.json`),
-`built_in` on an icon or a button and `openhoi_unscaled` at a file's top level (`gui.json`),
-and the whole of `openhoi_enhanced.json`, whose `without` names the fixes the mod goes
+`built_in` on an icon or a button, with `color_of` (or `colour_of`) and `raised_border` in
+it, and `openhoi_unscaled` at a file's top level (`gui.json`), and the whole of `openhoi_enhanced.json`, whose `without` names the fixes the mod goes
 without - the names are not checked here; OpenHOI3's log reports one it does not have - and
 the whole of `openhoi_headless.json`, the set-up of the savegame tool's games with nobody
 playing: `player` a country's tag, `decisions` a list of names, `answers` event ids given an
 option's name or place. The decisions' and events' names are not checked either; that tool
-reports one it cannot find. The
-defines OpenHOI3 adds need nothing: the validator does not check `common/defines.lua`'s
+reports one it cannot find. So are `openhoi_on_actions.json`, `openhoi_quiet_fronts.json`
+and `openhoi_prepared_fronts.json`, the files of those names under `common/`: a front's
+regions, provinces and countries have to exist, and it needs its `no_attack_into` or
+`facing`. The defines OpenHOI3 adds need nothing: the validator does not check `common/defines.lua`'s
 entries.
+
+**What its events and decisions have beyond the original's** is in `schema.py` as well: the
+effects (`OPENHOI_EFFECT_...`), a decision's `target` (`OPENHOI_DECISION_BLOCKS`), `min`, `max`
+and a variable's name in `check_variable`, and the condition `lost_unit`. The three on_actions
+and `scale_by` are in their schemas, and `"points": true` on a block lets its numbers be
+written as points, `{ 1 = 0.02 10 = 0.2 }`.
 
 Two things of the decision list's groups are known too (0.3.18). **`openhoi_category` in a
 decision**, the group it is listed under: decisions are checked by the script check and not
@@ -422,6 +434,33 @@ file; off, it is the original's finding (BV104) with the hint that it is OpenHOI
 decision names is not checked. For it the validator reads `interface/openhoi/**/*.txt` as
 well as the `.gui` and `.gfx` files; another `.txt` there has no schema and is read for its
 brackets and encoding alone.
+
+**The effects OpenHOI3 adds** (`docs/openhoi/README.md`, *Effects of OpenHOI3's own*) are in
+`schema.py`: `OPENHOI_EFFECT_KEYS` with the keys of each block and what it does nothing without.
+They are not in `docs/script/effects.md`'s table, which is the original's 91. Off, each is an
+unknown effect (BV101) with the hint that it is OpenHOI3's; so are a variable's name as the
+`value` of `set_variable` (BV105) and `days` in a `country_event` (BV111). On:
+
+- a wrong or a missing key is reported (BV111), and an `else` outside an `if` (BV104). An event
+  that comes later needs its `id` and whole `days`, and `set_variable`, `change_variable` and
+  `check_variable` need their variable;
+- the building, unit type, technology, law or leader's trait named has to be declared (BV211).
+  A unit's name is not checked;
+- a variable used as a figure or altered has to be set somewhere (BV215), one a modifier's
+  `scale_by` names too, and one used as a figure counts as tested;
+- a `scale_by` without any points is reported (BV308);
+- the `limit` of an `if` guards a `load_oob` in it (BV217) and not one in its `else`.
+
+The repair modifiers `repair_rate` - outside a technology - and `local_repair_speed_modifier`, and
+an order of battle's `fixed_build_cost` and `fixed_build_time`, are marked in the schemas.
+
+**`load_oob_openhoi`**, that engine's effect (`docs/openhoi/README.md`), is in `schema.py`'s
+`OPENHOI_EFFECT_KEYS` with the keys of its blocks. Off, it is an unknown effect (BV101) with
+the hint that it is OpenHOI3's and that the original misreads the file from there on. On, its
+`file` has to be in `history/units/` (BV203), its provinces have to exist (BV205), a missing
+`file`, `from` or `to` is reported (BV111), and its triggers are read as any other condition.
+
+In VS Code all of these are coloured, explained on hover and suggested like the original's.
 
 ## In the release build
 

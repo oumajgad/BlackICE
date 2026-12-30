@@ -17,7 +17,7 @@ peace_order = {
 	civil_war
 	chinese_civil_war
 	aquire_all_cores
-	aquire_territory
+	acquire_territory
 	china_war_goal
 	vichy_war_goal
 	poland_war_goal
@@ -45,14 +45,13 @@ liberate_europe = {
 	is_valid = {
 		this = {
 			OR = {
-			tag = ENG
-			tag = SOV
+				tag = ENG
+				tag = SOV
 			}
 		}
 		tag = GER
 		GER = { faction = axis }
 	}
-
 	on_completion = {
 		# Withdraw #
 		# Foreign parts
@@ -70,10 +69,10 @@ liberate_europe = {
 		any_owned = { limit = { is_core = SOV NOT = { region = north_germany_region } } remove_core = GER }
 		any_owned = { limit = { is_core = ITA } remove_core = GER }
 		POL = {
-		any_owned = { limit = { is_core = GER } remove_core = GER }
+			any_owned = { limit = { is_core = GER } remove_core = GER }
 		}
 		FRA = {
-		any_owned = { limit = { is_core = GER } remove_core = GER }
+			any_owned = { limit = { is_core = GER } remove_core = GER }
 		}
 		# Restorations
 		any_owned = { limit = { NOT = { is_core = GER } controller = { faction = allies } } secede_province = ENG }
@@ -81,7 +80,6 @@ liberate_europe = {
 		any_owned = { limit = { NOT = { is_core = GER } controller = { faction = axis } } secede_province = FRA }
 	} # Historia
 }
-
 oder_neisse_line = {
 	sprite_index = 5
 	is_triggered_only = yes
@@ -89,18 +87,17 @@ oder_neisse_line = {
 	is_valid = {
 		THIS = {
 			OR = {
-			 tag = ENG
-			 tag = SOV
-			 tag = POL
+				tag = ENG
+				tag = SOV
+				tag = POL
 			}
 		}
 		tag = GER
 		GER = { faction = axis }
 	}
 	handles_peace = yes
-
 	on_completion = {
-	# Klaipeda/Memel
+		# Klaipeda/Memel
 		1306 = { remove_core = GER secede_province = SOV }
 		1440 = { remove_core = GER secede_province = SOV }
 		western_russia_region = { remove_core = POL secede_province = SOV add_core = SOV }
@@ -126,12 +123,10 @@ oder_neisse_line = {
 		}
 		poland_region = {
 			limit = { is_core = POL }
-		 	remove_core = GER
+			remove_core = GER
 		}
-
 	} # Historia
 }
-
 division_germany = {
 	sprite_index = 7
 	is_triggered_only = yes
@@ -144,7 +139,6 @@ division_germany = {
 		GER = { faction = axis }
 	}
 	handles_peace = yes
-
 	on_completion = {
 		form_government_in_exile = yes
 		# Withdraw #
@@ -167,7 +161,6 @@ division_germany = {
 		remove_minister = 1
 		remove_minister = 2
 		remove_minister = 10
-
 		country_event = 95152
 	} # Historia
 }
@@ -179,13 +172,12 @@ liberate_asia = {
 	always = yes
 	is_valid = {
 		THIS = {
-		 NOT = { faction = axis }
-		 war_with = JAP
+			NOT = { faction = axis }
+			war_with = JAP
 		}
 		tag = JAP
 		JAP = { faction = axis }
 	}
-
 	on_completion = {
 		# Withdraw #
 		# Foreign parts
@@ -232,7 +224,6 @@ liberate_asia = {
 		any_owned = { limit = { NOT = { is_core = JAP } controller = { OR = { faction = axis is_in_any_faction = no } } } secede_province = USA }
 	}
 }
-
 occupation_japan = {
 	sprite_index = 7
 	is_triggered_only = yes
@@ -240,10 +231,10 @@ occupation_japan = {
 	is_valid = {
 		THIS = {
 			OR = {
-			tag = ENG
-			tag = USA
-			tag = CHI
-			tag = SOV
+				tag = ENG
+				tag = USA
+				tag = CHI
+				tag = SOV
 			}
 		}
 		tag = JAP
@@ -267,7 +258,6 @@ occupation_japan = {
 		chief_of_army = 5163
 		chief_of_navy = 5170
 		chief_of_air = 5188
-
 		country_event = 95153
 	} # Historia
 }
@@ -297,7 +287,6 @@ civil_war = {
 	}
 	war_name = CIVIL_WAR_NAME
 }
-
 chinese_civil_war = {
 	sprite_index = 4
 	always = yes
@@ -323,14 +312,12 @@ chinese_civil_war = {
 			tag = NJG
 		}
 	}
-
 	handles_peace = yes
 	on_completion = {
 		country_event = 94513
 	}
 	war_name = CIVIL_WAR_NAME
 }
-
 conquer = {
 	sprite_index = 4
 	is_triggered_only = yes
@@ -352,7 +339,7 @@ conquer = {
 }
 
 # lebensraum
-aquire_territory = {
+acquire_territory = {
 	sprite_index = 5
 	is_triggered_only = yes
 	always = yes
@@ -367,7 +354,7 @@ aquire_territory = {
 	po_demand_region = yes
 	war_name = AQUIRE_TERRITORY_NAME
 }
-
+# the game itself looks this name up: keep the misspelling
 aquire_all_cores = {
 	sprite_index = 1
 	is_triggered_only = yes
@@ -410,7 +397,6 @@ puppet = {
 	}
 	war_name = WAR_VASSAL_NAME
 }
-
 vichy_war_goal = {
 	sprite_index = 1
 	is_triggered_only = yes
@@ -437,7 +423,6 @@ vichy_war_goal = {
 		country_event = 504 #vichy
 	}
 }
-
 poland_war_goal = {
 	sprite_index = 1
 	is_triggered_only = yes
@@ -456,14 +441,13 @@ poland_war_goal = {
 		form_government_in_exile = yes
 	}
 }
-
 barbarossa_war_goal = {
 	sprite_index = 1
 	is_triggered_only = yes
 	always = yes
 	is_valid = {
 		this = {
-			has_country_flag = reichkommissariats_ok
+			has_country_flag = reichskommissariats_ok
 		}
 		tag = SOV
 	}
@@ -511,7 +495,6 @@ restore_france = {
 	}
 	on_completion = { country_event = 518 }
 }
-
 japan_USA_goal = {
 	sprite_index = 1
 	is_triggered_only = yes
@@ -532,7 +515,6 @@ japan_USA_goal = {
 		}
 	}
 }
-
 install_democracy = {
 	sprite_index = 7
 	is_triggered_only = yes
@@ -556,7 +538,6 @@ install_democracy = {
 	}
 	war_name = WAR_INSTALL_DEMOCRACY
 }
-
 install_communism = {
 	sprite_index = 7
 	is_triggered_only = yes
@@ -584,7 +565,6 @@ install_communism = {
 	}
 	war_name = WAR_INSTALL_COMMUNIST
 }
-
 uk_war_goal_1 = {
 	sprite_index = 1
 	is_triggered_only = yes
@@ -608,7 +588,6 @@ uk_war_goal_1 = {
 	threat = 10
 	on_completion = { country_event = 95281 } #annex
 }
-
 uk_war_goal_2 = {
 	sprite_index = 1
 	is_triggered_only = yes
@@ -670,7 +649,6 @@ italy_wargoal = {
 	handles_peace = yes
 	on_completion = {
 		form_government_in_exile = no
-
 		country_event = 48879
-	} 
+	}
 }

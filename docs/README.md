@@ -21,12 +21,14 @@
   - [The AI objects](lua/ai.md) - what a tick function is handed
   - [Commands and diplomatic actions](lua/commands.md) - the only way to change anything
 
-- **[One mod, two engines](openhoi/README.md)** - from version 16 the mod plays on the original and on OpenHOI3.
-  What a file read by both may hold, where the things for OpenHOI3 go, and the two Lua globals that say which engine
-  is running.
+- **[BlackICE on OpenHOI3](openhoi/README.md)** - the mod is made for OpenHOI3 and no longer supports the original
+  game; the releases of version 16 play on both. Where the things for OpenHOI3 go, what they can do, and the two Lua
+  globals that say which engine is running.
 
 ## Playing
 
+- **[Changelog](changelog/README.md)** - what changed in each version, one file for each, and how a line is added
+  to the one in development
 - [Keyboard shortcuts](../Shortcuts.txt)
 
 ## Releasing

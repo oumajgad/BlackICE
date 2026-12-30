@@ -10,6 +10,10 @@ one is listed here.
 The same rule as for triggers: an unrecognised key is **silently dropped** and the effect
 quietly does nothing.
 
+**OpenHOI3 has more**: `if` and `else`, events that come later, damage to buildings, units and stockpiles, converting a
+brigade and others, in [BlackICE on OpenHOI3](../openhoi/README.md#effects-of-openhoi3s-own). The original does not have them,
+so they are not in the table below.
+
 Entries marked **(unverified)** are keywords the engine accepts but this mod never uses.
 Their description is inferred from the class the loader builds.
 

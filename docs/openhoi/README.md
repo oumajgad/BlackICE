@@ -1,6 +1,11 @@
-# One mod, two engines
+# BlackICE on OpenHOI3
 
-From version 16 BlackICE plays on two engines out of one set of files:
+**BlackICE no longer supports the original game. It is made for OpenHOI3, in that engine's enhanced mode.** Its events
+and decisions use effects of that engine's own (*Effects of OpenHOI3's own* and *Units an event brings*, below), and the
+original misreads a file with one of them: it loses part of the file without a word. A file need no longer stay valid for
+the original.
+
+The releases of version 16 play on two engines out of one set of files, and much of the mod is still written that way:
 
 | | the original | OpenHOI3 |
 | --- | --- | --- |
@@ -8,10 +13,10 @@ From version 16 BlackICE plays on two engines out of one set of files:
 | who fixes the game's faults | BiceLib, switched on in `script/bicelib_lua.lua` | the engine's **enhanced mode** |
 | saves | `save games/` | `save games/openhoi/` |
 
-Version 16 is the last made for both. Until then **every file in the mod has to stay valid for the original**,
-whatever it adds for OpenHOI3. This page is how.
+This page says where the things for OpenHOI3 go, what they can do, and - for the files written for both - what the
+original made of them.
 
-The danger is the one the [script guide](../script/README.md) opens with: the original swallows what it does not
+The danger there was the one the [script guide](../script/README.md) opens with: the original swallows what it does not
 understand. It does not report a file made for the other engine - it quietly does something else with it.
 
 ## What turns the enhanced mode on
@@ -76,6 +81,9 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | --- | --- |
 | the file that turns the mode on | `common/openhoi_enhanced.txt` |
 | how the tool's headless games are set up | `common/openhoi_headless.txt` |
+| events for a province that is cut off | `common/openhoi_on_actions.txt` |
+| fronts the AI leaves quiet for a time, such as the Maginot Line | `common/openhoi_quiet_fronts.txt`, explained in the file |
+| fronts the AI lines up along before a war | `common/openhoi_prepared_fronts.txt`, explained in the file |
 | other data files for the engine | `common/openhoi_*.txt` |
 | Lua for the engine | `script/openhoi/`, required with a slash: `require('openhoi/x')` |
 | interface elements for the engine | `interface/openhoi/*.gui` |
@@ -106,6 +114,15 @@ AI doing more than the original's, a control or a look of the engine's own: `rad
 fourteen it played as fixes and leaves out the four it went without - `air_defence_counts`, `southern_seasons`,
 `amphibious_defence` and `sea_defence_counts` - so it plays as it did; `common/openhoi_enhanced.txt` describes each.
 A game saved before the move plays on as it did, each of them it did not go without chosen.
+
+**`strength_lists_all`, since 2026-12-18**: a fleet's or an air unit's strength tooltip - the strength figure in the
+unit panel and in a list of selected units - lists every ship or wing with its strength, those at full strength too,
+where the original lists only the damaged ones. Its heading is `OPENHOI_UW_FOLLOWING_UNITS` in
+`localisation/openhoi/texts.csv`. BlackICE names it.
+
+**`outliner_hierarchy`**: the outliner's fleets and air units stand under their theatres and headquarters, as its land
+units do; a top-level unit with none is left out, and each shows its number of ships or wings. The original lists every
+fleet and air unit by itself. BlackICE names it.
 
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
@@ -224,7 +241,7 @@ one of whose types held what its file says (`reversing/findings/FINDINGS-unknown
 engineering repository). BiceValidator knows the keys where its `validator.json` has `"openhoi": true`.
 
 **Left alone on purpose**: `kamikaze_brigade`, `flying_bomb`, `flying_rocket` and `air_commando_brigade`; the six USAAF
-groups and wings, `flying_dutchman`, `santa_clausewitz` and `training_target_fighter`; `escort_carrier` and
+groups and wings, `flying_dutchman` and `santa_clausewitz`; `escort_carrier` and
 `seaplane_tender`, which carry no aircraft and would be taken for fleet carriers. Of the land: the support brigades -
 artillery, anti-tank, anti-air, engineers, recon, tank destroyers, assault guns, railway artillery - which Their
 Finest Hour's AI takes for "something else" in its own files too; `commando_brigade`, `ss_commando_brigade` and
@@ -232,6 +249,227 @@ Finest Hour's AI takes for "something else" in its own files too; `commando_brig
 they join; `Gurkha_brigade`, `Fuhrer_hq`, `HQDEF_brigade`, `partisan_brigade`, `armored_hq_train` and the training
 targets; and the thirteen Italian alpine and mountain divisions of `veteran_division_HQ_unit_type` with a full
 brigade's `combat_width` (`ita_first_alpine` and the like) - probably leftovers, and kept as they are.
+
+## Effects of OpenHOI3's own
+
+[Conditions](#conditions), [decisions against a country](#a-decision-against-a-country),
+[modifiers that go with a variable](#modifiers-that-go-with-a-variable) and [on_actions](#more-on_actions) of its own are
+further down.
+
+For events and decisions, beside the [91 of the original](../script/effects.md). **An event or decision file that uses one
+is for OpenHOI3 alone**, which is fine now that the mod is: the original does not know them, and reads the rest of the
+file wrongly after a block it does not know there. BiceValidator knows them all.
+
+**A figure marked `v` may be the name of a variable** of the country in scope, read as the effect runs. `FROM.name` is that
+variable of FROM's country and `THIS.name` of the country the script started in:
+`set_variable = { which = pending_trade_wants_to_buy_from value = FROM.country_number }`. Conditions take them too.
+
+### The flow of a script
+
+```
+if = {
+	limit = { controls = 1409 }
+	dissent = -2
+	else = { dissent = 2 }
+}
+country_event = { id = 12345 days = 30 }
+```
+
+- `if` does its effects where its `limit` holds, and those of its `else` where not. The limit is asked as the script gets
+  there, so it sees what the effects above it did. For a third case put an `if` in the `else`.
+- `country_event` and `province_event` with `days`: the event comes that many days later, also after a save and a load. Its
+  trigger is asked on that day. FROM is the country that fired it, as without `days`.
+
+### Variables
+
+| Effect | What it does |
+| --- | --- |
+| `set_variable = { which = X value = v }`, `change_variable` | the original's; the value may be another variable here |
+| `multiply_variable = { which = X value = v }` | multiplies X, to three decimals |
+| `cap_variable = { which = X min = v max = v }` | X no lower than `min` and no higher than `max`; either may be left out |
+| `count_buildings = { which = X building = industry limit = { ... } }` | sets X to the levels of the building in the provinces the country controls, damaged ones too. The `limit` is asked of each province, and may be left out |
+
+### Damage
+
+| Effect | Scope | What it does |
+| --- | --- | --- |
+| `damage_building = { building = industry damage = 2 }` | a province | takes working levels, which are **repaired day by day** - where `industry = -2` takes the levels for good. `share = 0.5` in place of `damage` is a share of what is built; `building = all` is every building that is repaired |
+| `damage_units = { strength = 0.3 organisation = 0.5 }` | a province | every unit there, whoever's, loses that share of its full strength and organisation. Air units only at their own base |
+| `damage_stockpile = { resource = fuel share = 0.25 }` | a country | takes that share of the stockpile: `supplies`, `fuel`, `money`, `crude_oil`, `metal`, `energy`, `rare_materials` or `all` |
+
+In an event of `on_nuke_dropped`, FROM is the country that was hit: `from = { damage_stockpile = { ... } }`.
+
+How fast the damage is repaired is moddable too: `repair_rate` in any modifier of a country, not only in a technology,
+and `local_repair_speed_modifier` in a province's ([modifiers](../script/modifiers.md#provinces)).
+
+### Units, by their names
+
+```
+remove_unit = "6. Armee"
+convert_brigade = { name = "1. Kavallerie-Regiment" type = armor_brigade new_name = "1. Panzer-Regiment" }
+upgrade_brigade = { name = "2. Kavallerie-Regiment" type = armor_brigade progress = 0.5 }
+```
+
+- `remove_unit` takes a whole unit with all its brigades, as `remove_brigade` takes one brigade.
+- `convert_brigade` makes a brigade another type at once and for nothing. It keeps its experience, its share of strength
+  and organisation, and its level of every technology both types have; the rest it gets at the country's level.
+  `strength = 0.5` gives it that share of its full strength instead, without touching the manpower pool, and
+  `organisation = 0.5` that share of the most organisation it can have at the moment.
+- `upgrade_brigade` does it through the production queue, at the usual price and in the usual time. `progress` is the share
+  already done. **None of the usual checks is made**: not whether the one type may become the other, nor whether the unit is in
+  battle. The brigade is out of its unit until it is done, and comes back **at full strength and with no organisation**.
+- Both stay within land, sea and air. `new_name` may be left out.
+- **A unit or brigade the player has renamed is not found, and one moved to another unit goes with that unit.**
+
+### Leaders, technologies, laws, bombs and convoys
+
+| Effect | What it does |
+| --- | --- |
+| `add_leader_trait = { leader = 1001 trait = panzer_leader }`, `remove_leader_trait` | the leader by his number. He has to be in the country's service on that day, unless the block says `include_inactive = yes`: then any leader of the country is found, and one still to come has the change when he does. `leader = all` is every leader in service, or with `include_inactive = yes` every one the country has; a trait then goes only to the kinds of leader its `allowed_leader` in `common/traits.txt` names |
+| `change_leader_skill = { leader = 1001 value = 1 }` | up or down, between 0 and 12. `all` and `include_inactive` as above |
+| `set_technology = { name = infantry_activation level = v }` | puts the level there, up or down, whatever the year and the requirements |
+| `change_law = war_economy` | puts the law in force, free and without asking its `allow`. One the country may not have can be taken back by the game |
+| `add_nukes = 2` | nuclear bombs; below nought takes some away |
+| `add_convoys = { transports = 10 escorts = 5 }` | the same for convoys. Either may be left out |
+
+The lines these write in an option's tooltip are `OPENHOI_EFFECT_...` in `localisation/openhoi/texts.csv`; one that would
+change nothing writes none. The arithmetic of variables is never shown. OpenHOI3's `docs/mechanics/effects.md`, section 10,
+has every rule.
+
+### Conditions
+
+| Condition | What it asks |
+| --- | --- |
+| `check_variable = { which = X value = v }` | the original's, at least that much; the value may be another variable here |
+| `check_variable = { which = X min = v max = v }` | from `min` to `max`, **both included**; either may be left out. In place of a check for the one and a `NOT` around a check for the other |
+| `lost_unit = "Bismarck"` | in an event of `on_unit_lost` alone: whether the brigade, ship or wing lost has this name, upper and lower case and all |
+
+### A decision against a country
+
+One decision in place of a copy for each country. It is listed once for every country it may be taken against:
+
+```
+buy_metal = {
+	potential = { NOT = { has_country_flag = no_trade } }
+	target = { limit = { metal = 2000 NOT = { war_with = THIS } } }
+	allow = { money = 50 }
+	effect = {
+		metal = 500
+		money = -50
+		FROM = { metal = -500 money = 50 }
+	}
+}
+```
+
+    buy_metal_title;Buy metal from $FROMCOUNTRY$;;;;;;;;;;;;;x
+
+- **`potential`** is asked once, of the country that takes the decision, before any target is looked for. There is no `FROM` in it.
+- **`target`'s `limit`** is asked of every other country that owns a province, in that country's scope. `THIS` in it is the
+  country that takes the decision.
+- **In `allow`, in the effects and in the texts the target is `FROM`**: `$FROMCOUNTRY$` in `_title` and `_desc`.
+- **The AI** is asked about each target separately: in `ForeignMinister_EvaluateDecision(minister, decision, scope)`,
+  `scope:GetTarget()` is the target's tag. A country's AI script that scores by the decision's name gives every target the same.
+- Taking the decision out of the alert does so for all its targets.
+- A country's history and `common/openhoi_headless.txt` cannot take such a decision.
+- **Keep most countries out with a cheap `potential`**: the `limit` is asked of about a hundred countries, for each country,
+  every day.
+
+### Modifiers that go with a variable
+
+In `common/triggered_modifiers.txt`, one modifier in place of a ladder of them:
+
+```
+research_labs = {
+	potential = { check_variable = { which = research_lab_count value = 1 } }
+	trigger = { always = yes }
+	scale_by = research_lab_count
+	research_efficiency = { 1 = 0.02 10 = 0.20 50 = 0.65 }
+	icon = 3
+}
+```
+
+- Each pair is a figure of the variable and the value there. **Between two the value lies on the straight line**: 0.10 at
+  5 labs here. Above the last figure it stays at the last value.
+- **At 0 it is worth nothing**, unless a pair gives 0 a value.
+- A modifier with one number, `ic = 0.05`, may stand beside and does not change with the variable.
+- `scale_by` goes in this file alone, and not in event modifiers.
+- The Strategic Effects window shows what the country has at the moment.
+
+### More on_actions
+
+In `common/on_actions.txt`, written as the others are. **Each fires every event of its list whose trigger holds**, where the
+original's fire only the first:
+
+| on_action | When | Scope |
+| --- | --- | --- |
+| `on_unit_lost` | a brigade, a ship or an air wing is destroyed - not disbanded, merged or removed by an event | its owner, in the province where it was |
+| `on_province_captured` | a province is taken by force | who took it, in the province; `FROM` is who held it |
+| `on_monthly` | at the start of each month, for every country that owns a province | the country |
+
+- Give an `on_province_captured` event a trigger that narrows it down, `province_id = 1409` say: **without one it fires
+  thousands of times in a war**.
+- The events are `is_triggered_only = yes`, as those of every on_action.
+- Two more, for a province that is surrounded, are in a file of their own:
+  [Events for a province that is cut off](#events-for-a-province-that-is-cut-off).
+
+A condition's line in a tooltip is `OPENHOI_CONDITION_...` in `localisation/openhoi/texts.csv`, with `_NOT` after it inside
+a `NOT`. OpenHOI3's `docs/mechanics` has every rule: `triggers.md`, section 9; `events.md`, sections 8.1 and 9.1;
+`modifiers.md`, section 5.1.
+
+### A fixed price in an order of battle
+
+`fixed_build_cost` and `fixed_build_time` in a `military_construction` or a `building_construction`:
+[Units in the production queue](../script/oob.md#a-fixed-price).
+
+## Events for a province that is cut off
+
+`common/openhoi_on_actions.txt` fires a `province_event` for such a province on its first day and every seven days
+after, in two kinds, each with a condition that says for how many days at least it has lasted:
+
+| on_action | condition | the province |
+| --- | --- | --- |
+| `openhoi_on_province_encircled` | `openhoi_days_encircled = 14` | it is connected to no supply depot and its pocket has no working port, whatever its troops still carry: `on_encirclement`'s test, repeated |
+| `openhoi_on_province_sieged` | `openhoi_days_sieged = 14` | enemies hold the land around it and nothing beside it is its own side's; a port or a capital too |
+
+THIS is the country that holds the province, FROM the enemy that holds most of the land around it. The conditions can be
+used in any trigger. The file itself says the rest, and OpenHOI3's `docs/mechanics/events.md`, section 8.2, all of it.
+
+## Units an event brings
+
+`load_oob` puts every unit where its file says, in a surrounded city too. `load_oob_openhoi` does the same and can put
+them elsewhere:
+
+```
+load_oob_openhoi = {
+	file = SOV/Artillery_Divisions_2-13_1942_Dec.txt
+	relocate = {
+		from = any
+		trigger = {
+			or = {
+				openhoi_days_sieged = 1
+				openhoi_days_encircled = 1
+				controller = { not = { tag = this } }
+			}
+		}
+		to = 6708 # Kuybyshev
+		to = 8211 # Sverdlovsk
+	}
+}
+```
+
+- `from`: the provinces of the file it is about, `any` for all of them or a number such as `1409`. Several may be given.
+- `trigger`: asked of each such province; the country that holds it is asked with `controller = { ... }`. The line
+  `controller = { not = { tag = this } }` is a province the country does not hold: leave it out where the units are meant to
+  appear in an enemy's province. Without a trigger the units are always moved.
+- `to`: where the units go instead, the first that can be used. It has to be held by the country and neither sieged nor
+  encircled; an air unit also needs an air base there. `to = { province = 6708 trigger = { ... } }` asks a trigger of its
+  own in place of that. If none can be used, the units stand where the file says.
+- `relocate` may be given several times, and the first that fits a province counts. Without any, it is a `load_oob`.
+
+Fleets, units aboard ships or planes, units landing on a coast and what the file adds to the build queue are never moved.
+The option's tooltip names the provinces the units would really stand in. The events that form Soviet units in
+Moscow from November 1942 to January 1943 use it, in `events/Soviet_Events.txt`. OpenHOI3's `docs/mechanics/units.md`,
+*load_oob_openhoi*, has the rest, and BiceValidator checks the file, the provinces and the keys.
 
 ## Lines the engine writes, in the mod's words
 
@@ -478,7 +716,7 @@ province, and `BiceLib.Leaders.getLeaderDetails` on the original.
 | Stats | Setup, Statistics |
 | Options | Utility Options |
 | Help | Misc, Ministers + Buildings, National Focus |
-| Debug | Engine Profiler, Engine Fixes, Rule Choices, Random Seed, Logs, UI Fonts |
+| Debug | Engine Profiler, Memory, Engine Fixes, Rule Choices, Random Seed, Logs, UI Fonts |
 
 **Engine Profiler** (`script/openhoi/windows/engine/profiler.lua`) is a page for OpenHOI3 alone, with nothing like
 it on the original: how long the game's hours take, step by step - an ordinary hour, an hour that turns a day, the
@@ -492,6 +730,18 @@ time an order and the longest single one; a decision stands by its name in the s
 and the filter finds it by either. On an engine older than that list the tab says no order has run. It
 reads `OpenHOI3.Profile.Read()`; the timing starts when the page is first opened and runs until its Stop. Its
 folder is `engine` and not `debug` because the repository's `.gitignore` leaves every folder called `Debug` out.
+
+**Memory** (`script/openhoi/windows/engine/memory.lua`) is for a game whose memory climbs: what the program holds
+right now - its own memory and what of it is in physical memory, the collector's heap, the video memory, the
+engine's objects - read again twice a second, also while the game is paused, and a button, **Write memory report**,
+that writes `memory-<time>.log` into the logs folder and shows where it went. The report says what the memory is
+made of: the address space summed up, the engine's objects and nodes by class, the textures by size, the Lua
+states. Under the button the page names **the ten kinds of engine object there are most of and the ten largest
+single objects** whose size can be told - images, textures, meshes, Lua states - counted when the page is first
+shown and again on **Count again**; a report holds the same two lists. It reads `OpenHOI3.Memory.Read()` as it
+draws and calls `OpenHOI3.Memory.Objects()` and `OpenHOI3.Memory.Report()` on a press, none of which asks the game.
+The engine writes the same figures into `openhoi3.log` every five minutes by itself, and a report by itself where
+its memory reaches twelve gigabytes, so a player who never opens the page still has both to send.
 
 **Engine Fixes** (`script/openhoi/windows/engine/fixes.lua`) lists every fix of the enhanced mode with a tick box
 that switches it on or off **in the game being played** - for trying a fix against the game without it. It reads
@@ -557,8 +807,10 @@ engine gives the same things to the mod's Lua:
   from it, for the OOB Browser and the OOB Report. It is read on Refresh and when the selected country is
   another, not on a timer.
 
-Not carried over on those pages: the browser's "Move to" (a page cannot move the map), the Auto boxes, and the
-red of a unit without a commander, which is marked with `!` in the tree instead.
+As on the overlay, the browser's tree draws a unit missing a commander in red and every formation above one in a
+dimmer red (`ImGui.PushStyleColor`), a division of exactly one regiment taking none and so missing none - the rule
+both pages count by. Its "Move to" centres the map on the unit chosen (`OpenHOI3.Map.CentreOn`), greyed for a unit
+in no province. Not carried over: the Auto boxes.
 
 **The Inspector's last three pages, as decided on 2026-11-22** (OpenHOI3's `docs/enhanced.md`, *Interface*):
 
@@ -596,8 +848,9 @@ red of a unit without a commander, which is marked with `!` in the tree instead.
   `table_row`, `table_row_alt`, `table_group`, `table_total`, `table_rule` (its fill is the lines' colour) and
   `table_frame` (its border is the frame). They are translucent by default, to lie on the tooltip's dark background;
   colours take `a = ..` for that. OpenHOI3's `docs/mechanics/builtin.md`, section 8.
-- **Custom Mapmode** is not a page. On OpenHOI3 a right click on the Infrastructure, Resources or Supply map mode
-  button opens a list of what that mode can shade by instead; the windows are `interface/openhoi/mapmodes.gui`, the
+- **Custom Mapmode** is not a page. On OpenHOI3 a right click on the Infrastructure, Resources, Supply or Weather map mode
+  button opens a list of what that mode can shade by instead - the weather's eight figures in colours of their own,
+  shaded over the terrain or in full by the legend's `display` button; the windows are `interface/openhoi/mapmodes.gui`, the
   texts the `OPENHOI_MAPMODE_*` keys of `localisation/openhoi/windows.csv`, the rules OpenHOI3's
   `docs/mechanics/custommapmodes.md`. What stood here before:
 - **Custom Mapmode** will not be a page either. It goes into the engine: a right click on a map mode's button
@@ -694,6 +947,9 @@ always has.
 
 ## What a file read by both engines may hold
 
+**These rules no longer bind**, since the mod is not played on the original any more. They explain why the older files are
+written as they are.
+
 Read off the original's own parser (`reversing/findings/FINDINGS-unknownkeys.md`, in the reverse engineering repository). The rules are not style:
 each one is a way the original breaks.
 
@@ -764,7 +1020,7 @@ G_OPENHOI_ENHANCED  -- true on OpenHOI3 in its enhanced mode
   `common/openhoi_enhanced.txt` says now, and a fix switched on the Engine Fixes page from the next call on. So ask it
   where the script decides, not once as the scripts load - a value kept from then is the file's.
 - A parameter both engines need may be **declared twice** for as long as both are served: once for BiceLib in Lua,
-  once for the enhanced mode in data. That duplication ends with version 16.
+  once for the enhanced mode in data. That is no longer needed: a new one is declared for the enhanced mode alone.
 - **Debug output goes through `Utils.LUA_DEBUGOUT`**, on both engines: it appends to `lua_output.txt` as it always
   has, and on OpenHOI3 it also hands the line to `OpenHOI3.Log(text)`, which the Logs page shows under Script (the
   Debug tab, above). That holds for every script - the AI's, a country's, a page's - and in a faithful game too.
@@ -773,34 +1029,30 @@ G_OPENHOI_ENHANCED  -- true on OpenHOI3 in its enhanced mode
 OpenHOI3 runs the mod's Lua on LuaJIT; `pairs` walks a table in another order than the original's Lua 5.1.4. Code
 whose result depends on that order was already fragile, and differs between the engines.
 
-## Checking a change on both
+## Checking a change
 
-- **The original**: as always - move the files across and start the game.
-- **OpenHOI3**: start its launcher, tick the mod, Play. Its log, in the mod's folder under Documents, reports every
-  key it did not recognise - the original's silent drops included - which makes it the quicker place to find a typo
-  in either engine's files.
+Start OpenHOI3's launcher, tick the mod, Play. Its log, in the mod's folder under Documents, reports every key it did not
+recognise, which the original dropped without a word.
 
-A file meant for OpenHOI3 alone that the original would trip over is the mistake to look for: check the six rules
-above before adding a key to a file that is not under an `openhoi` name.
-
-**BiceValidator knows OpenHOI3's keys** (2026-11-30): `"openhoi": true` in its `validator.json`, on in this
-checkout, makes the modifier kinds `corps_unit_limit` and its like, `built_in`, `openhoi_unscaled` and
-`common/openhoi_enhanced.txt` known - a block key of OpenHOI3's only under `interface/openhoi/`, where rule 1 allows
-it. Switched off, each is reported as the original sees it, with a hint that it is OpenHOI3's
+**BiceValidator knows what this page describes**: OpenHOI3's effects, conditions and on_actions, its keys in decisions,
+modifiers, orders of battle and interface files, and its files under `common/`. It reports a wrong or missing key, a
+name nothing declares and a variable nothing sets. `"openhoi": true` in its `validator.json`, on in this checkout,
+switches that on; off, each is reported as the original sees it, with a hint that it is OpenHOI3's. **What it does not
+check** are the names under `with` and `without`: OpenHOI3's log reports a wrong one
 (`tools/BiceValidator/README.md`, *OpenHOI3*).
 
 ## Removal candidates
 
-What serves the original engine alone and has a replacement on OpenHOI3. Each stays for as long as a release still
-plays on the original, and goes with the first release that does not. Each is also marked where it stands.
+What serves the original engine alone and has a replacement on OpenHOI3. Each can go now that the mod is no longer made
+for the original; none has been taken out yet. Each is also marked where it stands.
 
 | what | where | replaced on OpenHOI3 by |
 | --- | --- | --- |
 | the resource conversion's events and covert operation | events 1553 to 1555 in `events/covert_ops_events.txt`; `set_resource_conversion` in `common/covert_ops.txt`; their texts in `localisation/BiceLib_conversion.csv` | the Resource Conversion page, `script/openhoi/windows/country_info/conversion.lua` |
 | the unit limits' Lua | `CheckOobUnitLimitTechnologyStatus` in `script/ai_variable.lua` and its calls; `G_BASE_COC_LIMIT` in `script/ai_globals.lua`; the three `set...UnitLimit` calls in `script/bicelib_lua.lua` | `OPENHOI_..._UNIT_LIMIT` in `common/defines.lua` and the `unit_limit_...` entries of `common/triggered_modifiers.txt` |
-| eight of BiceLib's switches | in `script/bicelib_lua.lua`: `historicalModelLogicFix`, `fixQueuedHistoricalModel`, `enablePlacingNonResearchedBuildings`, `activateOobLeaderRanks`, `activateHistoryLeaderRanks`, `disableWarExhaustionNeutralityReset`, `disableInterAiExpeditionaries`; `Events.rebuildCandidates` in `script/ai_omg_handlers.lua` | the fixes `historical_model_choice`, `queued_historical_model`, `place_unresearched_building`, `oob_leader_ranks`, `history_leader_ranks` and `saved_event_candidates`, and the defines `OPENHOI_WAR_EXHAUSTION_TO_NEUTRALITY` and `OPENHOI_AI_LENDS_UNITS` |
-| ten of BiceLib's display switches | in `script/bicelib_lua.lua`: `activateLeaderListShowMaxSkill`, `activateCtrlUnassignSelected`, `activateKillLeaderVariables`, `activateLoadOobDetails`, `activateTriggerScroll`, `activateManpowerBreakdown`, `activateCombatUnitStats`, `activateParadropLine`, `activateCombinedArmsLine` | `localisation/openhoi/texts.csv`, and the fixes `ctrl_unassign_selected` and `tooltip_scroll` |
+| eight of BiceLib's switches | in `script/bicelib_lua.lua`: `historicalModelLogicFix`, `fixQueuedHistoricalModel`, `enablePlacingNonResearchedBuildings`, `activateOobLeaderRanks`, `activateHistoryLeaderRanks`, `disableWarExhaustionNeutralityReset`, `disableInterAiExpeditionaries`; `Events.rebuildCandidates` in `script/ai_omg_handlers.lua` | the fixes `historical_model_choice`, `queued_historical_model`, `oob_leader_ranks`, `history_leader_ranks` and `saved_event_candidates`, and the choices `place_unresearched_building`, `no_exhaustion_to_neutrality` and `ai_lends_no_units` |
+| ten of BiceLib's display switches | in `script/bicelib_lua.lua`: `activateLeaderListShowMaxSkill`, `activateCtrlUnassignSelected`, `activateKillLeaderVariables`, `activateLoadOobDetails`, `activateTriggerScroll`, `activateManpowerBreakdown`, `activateCombatUnitStats`, `activateParadropLine`, `activateCombinedArmsLine` | `localisation/openhoi/texts.csv`, the choice `ctrl_unassign_selected` and the fix `tooltip_scroll` |
 | the two start-up warnings | "Failed to load BiceLib.dll." and "You should delete sprites.": events 1108 and 1109 in `events/omg_events.txt`, the decisions `bicelib_load_status` and `sprite_deletion_status` in `decisions/OMG_Decisions.txt`, `DetermineBiceLibLoadStatus` and `DetermineSpriteDeletionStatus` in `script/utility-extras.lua` with their two calls in `script/ai_omg_handlers.lua`, and the texts `EVTDESC1108` and `EVTDESC1109` | nothing: OpenHOI3 needs no DLL and loads no sprite models. Both functions return at once where `G_OPENHOI` is set, so neither event comes up there |
 
-On OpenHOI3 the events still come up and their options change nothing: the `zzDsafe_...` conversion variables they
-set are not read there. They cannot be hidden on one engine until a gate exists (rule 6 above).
+Until the first row is taken out, its events still come up on OpenHOI3 and their options change nothing: the
+`zzDsafe_...` conversion variables they set are not read there.

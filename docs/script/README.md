@@ -65,7 +65,7 @@ That is the whole syntax. A few things worth knowing:
 | Folder | What lives there |
 | --- | --- |
 | `events/` | events - the bulk of what BlackICE adds |
-| `decisions/` | decisions, which are events the player chooses to fire |
+| `decisions/` | decisions, which are events the player chooses to fire. On OpenHOI3 one may be offered [against each of several countries](../openhoi/README.md#a-decision-against-a-country) |
 | `history/units/` | orders of battle: the units a country starts with, or that an event spawns |
 | `history/provinces/` | what each province starts with |
 | `common/` | countries, ministers, buildings, laws, unit definitions |
@@ -220,7 +220,7 @@ bottom of [triggers.md](triggers.md#keys-that-do-not-work).
 
 The fall-through is why `industry = 3` works in an event even though `industry` is in
 neither switch. It is a **building**, declared in `common/buildings.txt`, and the lookup
-finds it there. The same is true of `divisonal_command_structure = 1` as a condition -
+finds it there. The same is true of `divisional_command_structure = 1` as a condition -
 that one is a technology, misspelling and all.
 
 So the rule is not "it must be a keyword". It is "it must be a keyword **or** the name of
