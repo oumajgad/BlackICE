@@ -1,0 +1,339 @@
+# The theme "Classic" (restored.ui): what stands round the panel of one unit - whose head, orders, keys and brigades restored_hud.ui has - as the original has it (single_unitpanel.gui,
+# unitpanel.gui): the strip that opens the order of battle, the units under a headquarters and those aboard a fleet, the AI's stances and objectives, a battle it is in; several units
+# with their brass arrows, what a brigade may become, two units reorganised. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+# ---- the panel ---------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "single_unitpanel"  theme = restored
+	tilt = with_hud
+	known_as = "unit_panel"
+	place = { left = host.left top = @size.under_tabs width = "20 * @size.u + @size.un_w" }
+	move = { time = 0.26 ease = out_cubic }
+	enter = old_from_left  leave = old_goes
+	stack = { width = fill
+		column = { style = ar_panel  width = fill  margin = { 0 0 0 "20 * @size.u" }  pad = 1
+			list = { name = "list" draw = own width = fill most_height = "screen.bottom - @size.under_tabs - 34 - min(fact.pushed, 1) * @size.un_by_log"
+				scroll = glide border = 0 pin = "sup_subunits" rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = 0 } }
+		}
+		free = { width = fill  height = "412 * @size.u"
+			button = { over = yes name = "oob_button" style = old_key layers = { pic = { file = "gfx/interface/button_open_oob.dds" } light = { file = "gfx/interface/button_open_oob.dds" } } tooltip = "OPENHOI_UP_OOB_TIP" left = 0 top = 0 width = "20 * @size.u" height = "412 * @size.u" }
+			window = { over = yes name = "select_upgrade_window" left = 0 top = 0 width = 0 height = 0 }
+			window = { over = yes name = "sup_stance_change_window" left = 0 top = 0 width = 0 height = 0 }
+		}
+	}
+}
+style = { name = "ar_panel" layers = { under = { kind = shadow offset = { 0 3 } blur = 10 colour = "#00000080" } body = { kind = fill colour = "#7F8367" } edge = { kind = line side = all width = 1 colour = "#0B0B09" } } }
+style = { name = "ar_leader_key" parent = "leader_key" text = { fit = shrink least = 6 lines = 1 } pad = 1 }
+style = { name = "ar_row_line" layers = { edge = { kind = line side = all width = 1 colour = "#0B0B09" } } }
+style = { name = "ar_remove" parent = "old_key" layers = { pic = { file = "gfx/interface/remove_unit.dds" } light = { file = "gfx/interface/remove_unit.dds" } } }
+style = { name = "ar_select" parent = "old_key_o_arial12_bold_black" pad = { 0 "8 * @size.u" 0 "14 * @size.u" } layers = { pic = { file = "gfx/interface/unit_window/multiunit/unit_select_button.dds" } light = { file = "gfx/interface/unit_window/multiunit/unit_select_button.dds" } } }
+
+# The head of one unit, as restored_hud.ui has it; the same as one of several (the fact `row`): the original's line, its brass arrow at the right.
+window = {
+	name = "unitpanel"  theme = restored
+	sample_width = 412
+		free = { width = fill  height = @size.rst_un_head  when = { fact = { row = yes } width = "400 * @size.u" height = "40 * @size.u" }
+			icon = { over = yes name = "unitpanel_bg" draw = face left = 0 top = 0 width = 1 height = 1 }
+			rule = { over = yes style = rst_light left = 0 right = 0 top = 0 bottom = 0 hit = none when = { fact = { row = yes } right = "78 * @size.u" } }
+			rule = { over = yes style = ar_row_line left = 0 right = "78 * @size.u" top = 0 bottom = 0 hit = none when = { not = { fact = { row = yes } } shown = no } }
+			stack = { over = yes left = 7  top = 7  width = @size.rst_un_photo  height = "@size.rst_un_head - 14"  when = { fact = { row = yes } left = "3 * @size.u" top = "2 * @size.u" width = "26 * @size.u" height = "35 * @size.u" }
+				icon = { name = "leader_photo" style = leader_mount width = fill height = fill }
+				button = { name = "leader_button" style = ar_leader_key text = "OPENHOI_UP_LEADER" off_tooltip = "OPENHOI_UP_LEADER_OFF" width = fill height = fill over = yes }
+			}
+			rule = { over = yes style = rst_name_strip hit = none left = "@size.rst_un_photo + 13" top = 7 right = "@size.rst_strip + 33" height = @size.rst_strip when = { fact = { row = yes } left = "62 * @size.u" top = "2 * @size.u" right = "102 * @size.u" height = "17 * @size.u" } }
+			rule = { over = yes style = typing states_of = "unitname" hit = none left = "@size.rst_un_photo + 13" top = 7 right = "@size.rst_strip + 33" height = @size.rst_strip when = { fact = { row = yes } left = "62 * @size.u" top = "2 * @size.u" right = "102 * @size.u" height = "17 * @size.u" } }
+			edit = { name = "unitname" style = typed typed_in = "Arial16" when = { density = compact typed_in = "Arial12_bold" } when = { density = small typed_in = "Arial14" } draw = both over = yes left = "@size.rst_un_photo + 11" top = "7 + (@size.rst_strip - 26) / 2" right = "@size.rst_strip + 36" height = 26
+				when = { fact = { row = yes } left = "58 * @size.u" top = "10.5 * @size.u - 13" right = "104 * @size.u" height = 26 } }
+			button = { name = "remove_unit_from_selection_button" text = "" over = yes style = key_close right = 30 top = 7 width = @size.rst_strip height = @size.rst_strip
+				when = { fact = { row = yes } style = ar_remove hit = { grow = 3 } right = "79 * @size.u" top = "1 * @size.u" width = "18 * @size.u" height = "14 * @size.u" } }
+			button = { name = "only_unit_from_selection_button" over = yes style = ar_select text = "OPENHOI_UP_SELECT_ONE" right = 0 top = "5 * @size.u" width = "76 * @size.u" height = "28 * @size.u" }
+			stack = { over = yes  left = "@size.rst_un_photo + 12"  top = "10 + @size.rst_strip"  width = @size.un_count_w  height = "@size.rst_strip - 2"  use = { template = marked_counter }
+				when = { fact = { row = yes } left = "30 * @size.u" top = "3 * @size.u" width = "31 * @size.u" height = "25 * @size.u" } }
+			row = { style = rst_leader_strip  over = yes  left = "@size.rst_un_photo + @size.un_count_w + 16"  top = "10 + @size.rst_strip"  right = "@size.rst_un_men + 33"  height = "@size.rst_strip - 2"  gap = 5  align = centre  pad = { 0 6 0 7 }  when = { fact = { row = yes } left = "62 * @size.u" top = "21 * @size.u" right = "157 * @size.u" height = "16 * @size.u" }
+				icon = { name = "leader_types" style = leader_sign width = 18 height = 18 when = { fact = { row = yes } width = 14 height = 14 } when = { fact = { leader = no } shown = no } when = { density = compact width = 14 } }
+				text = { name = "unitleader" draw = face as = @text.nation codes = strip width = fill fit = shrink least = 12 lines = 1 when = { fact = { leader = no } text = "OPENHOI_UP_NO_LEADER" colour = @colour.dim } }
+			}
+			rule = { style = rst_well_small over = yes hit = none right = 30 top = "10 + @size.rst_strip" width = @size.rst_un_men height = "@size.rst_strip - 2" when = { fact = { row = yes } right = "102 * @size.u" top = "21 * @size.u" width = "53 * @size.u" height = "16 * @size.u" } }
+			text = { name = "unitstrength" sample = "123,456" over = yes draw = face as = @text.rst_name colour = "#FFE9A8" right = 30 top = "10 + @size.rst_strip" width = @size.rst_un_men height = "@size.rst_strip - 2" align = centre valign = centre codes = strip fit = shrink least = 12 lines = 1
+				when = { fact = { row = yes } right = "102 * @size.u" top = "21 * @size.u" width = "53 * @size.u" height = "16 * @size.u" } }
+			icon = { name = "exp_force" draw = own fit = contain over = yes right = 34 top = "12 + 2 * @size.rst_strip" width = 20 height = 20 when = { fact = { row = yes } shown = no } }
+			row = { style = rst_on_parch  over = yes  left = "@size.rst_un_photo + 14"  top = "11 + 2 * @size.rst_strip"  right = 60  height = 20  gap = 4  align = centre
+				when = { fact = { row = yes } shown = no }
+				icon = { name = "unit_activity" draw = own fit = contain width = 20 height = 18 }
+				label = { text = "[loc:OPENHOI_UP_DOES_[element:unit_activity.frame]]" as = @text.kicker colour = @colour.rest width = fill fit = shrink least = 12 lines = 1 when = { of = "unit_activity" frame = 1 shown = no } }
+			}
+			icon = { name = "str_bar" as = meter axis = up over = yes right = 17 top = 7 width = 8 height = "@size.rst_un_head - 14" colours = { "#E39A33" "#14130DE0" } when = { fact = { row = yes } right = "90 * @size.u" top = "16 * @size.u" width = "5 * @size.u" height = "22 * @size.u" } }
+			icon = { name = "org_bar" as = meter axis = up over = yes right = 7 top = 7 width = 8 height = "@size.rst_un_head - 14" colours = { "#5FBF4E" "#14130DE0" } when = { fact = { row = yes } right = "83 * @size.u" top = "16 * @size.u" width = "5 * @size.u" height = "22 * @size.u" } }
+		}
+}
+
+# ---- what the panel lists ----------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "sup_subunits"  theme = restored
+	sample_width = 412
+	column = { width = fill
+		stack = { width = fill  least_height = "17 * @size.u"
+			icon = { name = "bg_label_brigade" draw = face style = old_picture layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/bg_label_brigade.dds" } } width = fill height = fill }
+			row = { width = fill  least_height = "17 * @size.u"  pad = { "1 * @size.u" "10 * @size.u" "1 * @size.u" "8 * @size.u" }  gap = 8  align = centre  hit = none
+				text = { name = "header" draw = face as = @text.o_arial12_bold codes = theme width = fill fit = shrink least = 10 lines = 1 }
+				text = { name = "positioning" draw = face as = @text.o_arial12_bold codes = theme lines = 1 } } }
+		list = { name = "list" draw = own width = fill scroll = none gap = 0 border = 0 }
+	}
+}
+window = {
+	name = "sup_children"  theme = restored
+	sample_width = 412
+	column = { width = fill
+		stack = { width = fill  height = "17 * @size.u"
+			icon = { name = "children_label_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/children_label_bg.dds" } } width = fill height = fill }
+			button = { name = "select_all_childunits" style = old_key text = "" layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/select_all_childunits.dds" } light = { file = "gfx/interface/unit_window/single_unitpanel/select_all_childunits.dds" } } hit = { grow = 2 } tooltip = "OPENHOI_UP_SELECT_ALL_TIP" width = fill height = fill over = yes }
+			row = { width = fill  height = fill  pad = { 0 "5 * @size.u" 0 "15 * @size.u" }  gap = 8  align = centre  hit = none
+				text = { name = "header" draw = face hit = none as = @text.o_arial12_bold codes = theme width = fill fit = shrink least = 10 lines = 1 }
+				text = { name = "str" draw = face hit = none as = @text.o_arial12_bold_black codes = theme lines = 1 } } }
+		list = { name = "list" draw = own width = fill scroll = none gap = 0 border = 0 }
+	}
+}
+# A unit under the one shown, or aboard it, on its green band.
+template = {
+	name = "ar_under"
+	stack = { width = fill  height = fill
+		button = { name = "select" style = old_key layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/children_banner.dds" } light = { file = "gfx/interface/unit_window/single_unitpanel/children_banner.dds" } } width = fill height = fill }
+		free = { width = fill  height = fill  hit = none
+			icon = { over = yes name = "counter_type" draw = own hit = none fit = stretch at = { "-6 * @size.u" "-2 * @size.u" } width = "64 * @size.u" height = "64 * @size.u" }
+			icon = { over = yes name = "counter_size" draw = own hit = none fit = stretch at = { "-6 * @size.u" "-1 * @size.u" } width = "64 * @size.u" height = "64 * @size.u" }
+			block = { name = more }
+			icon = { over = yes name = "str_bar" as = meter axis = up hit = none right = "24 * @size.u" top = "5 * @size.u" width = "5 * @size.u" height = "28 * @size.u" colours = { "#D98A25" "#14130DE0" } }
+			icon = { over = yes name = "org_bar" as = meter axis = up hit = none right = "17 * @size.u" top = "5 * @size.u" width = "5 * @size.u" height = "28 * @size.u" colours = { "#46A03A" "#14130DE0" } }
+		}
+		row = { width = fill  height = "17 * @size.u"  pad = { "3 * @size.u" "32 * @size.u" 0 "53 * @size.u" }  gap = 6  align = centre  hit = none
+			text = { name = "name" draw = face hit = none as = @text.o_arial12_bold codes = theme width = fill fit = ellipsis lines = 1 }
+			block = { name = men } }
+		column = { width = fill  height = fill  pad = { "18 * @size.u" "34 * @size.u" 0 "56 * @size.u" }  hit = none
+			text = { name = "order" draw = face hit = none as = @text.o_arial12 align = right codes = theme width = fill fit = ellipsis lines = 1 }
+			text = { name = "objective" draw = face hit = none as = @text.o_arial12 align = right codes = theme width = fill fit = ellipsis lines = 1 } }
+	}
+}
+window = {
+	name = "childunit_entry"  theme = restored
+	height = "39 * @size.u"  sample_width = 412
+	use = { template = ar_under
+		more = { icon = { over = yes name = "unit_pride_star" draw = own hit = none fit = contain at = { "2 * @size.u" "2 * @size.u" } width = "13 * @size.u" height = "13 * @size.u" } }
+		men = { text = { name = "str" sample = "12,345" draw = face hit = none as = @text.o_arial12_bold_black codes = theme lines = 1 } }
+	}
+}
+window = {
+	name = "loadedunit_entry"  theme = restored
+	height = "39 * @size.u"  sample_width = 412
+	use = { template = ar_under }
+}
+window = {
+	name = "sup_loaded"  theme = restored
+	sample_width = 412
+	column = { width = fill  when = { fact = { carries = no } shown = no }
+		stack = { width = fill  height = "32 * @size.u"
+			icon = { name = "bg_loadedunits" draw = face style = old_picture layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/unit_bg_loadedunits.dds" } } width = fill height = fill }
+			row = { width = fill  height = fill  pad = { 0 "4 * @size.u" 0 "8 * @size.u" }  gap = 0  align = centre
+				text = { name = "header" draw = face as = @text.o_arial12_bold_black codes = theme width = fill fit = shrink least = 10 lines = 1 tooltip = "OPENHOI_UP_CARRY_TIP" }
+				button = { name = "select_land" style = old_key text = "" layers = { pic = { file = "gfx/interface/unit_window/view_loaded_land.dds" frames = 2 frame = "[element:select_land.frame]" } light = { file = "gfx/interface/unit_window/view_loaded_land.dds" frames = 2 frame = "[element:select_land.frame]" } } off_tooltip = "OPENHOI_UP_ABOARD_NONE" width = "80 * @size.u" height = "32 * @size.u" margin = { 0 "-13 * @size.u" 0 0 } }
+				button = { name = "select_air" style = old_key text = "" layers = { pic = { file = "gfx/interface/unit_window/view_loaded_air.dds" frames = 2 frame = "[element:select_air.frame]" } light = { file = "gfx/interface/unit_window/view_loaded_air.dds" frames = 2 frame = "[element:select_air.frame]" } } off_tooltip = "OPENHOI_UP_ABOARD_NONE" width = "80 * @size.u" height = "32 * @size.u" over = yes } } }
+		list = { name = "list" draw = own width = fill scroll = none gap = 0 border = 0 }
+	}
+}
+window = {
+	name = "combat_entry"  theme = restored
+	height = "36 * @size.u"  sample_width = 412
+	stack = { width = fill  height = fill
+		button = { name = "select" style = old_key layers = { pic = { file = "gfx/interface/combat_select_button.dds" } light = { file = "gfx/interface/combat_select_button.dds" } } width = fill height = fill }
+		row = { width = fill  height = fill  align = centre  hit = none
+			icon = { name = "attacker_flag" draw = own hit = none fit = stretch width = "32 * @size.u" height = "32 * @size.u" }
+			column = { width = fill  height = fill  pad = { "2 * @size.u" "4 * @size.u" "4 * @size.u" "4 * @size.u" }  justify = between  hit = none
+				text = { name = "desc" draw = face hit = none as = @text.o_arial14 align = centre codes = theme width = fill fit = shrink least = 10 lines = 1 }
+				icon = { name = "progress" as = meter width = fill height = "9 * @size.u" colours = { "#7D4B1E" "#5F9378" } change = { kind = count time = 0.6 ease = out_cubic } } }
+			icon = { name = "defender_flag" draw = own hit = none fit = stretch width = "32 * @size.u" height = "32 * @size.u" }
+		}
+	}
+}
+
+# ---- a headquarters and the AI --------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "sup_objectives"  theme = restored
+	height = "28 * @size.u"  sample_width = 412
+	stack = { width = fill  height = fill
+		icon = { name = "obj_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/unit_bg_objectives.dds" } } width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 "5 * @size.u" }  gap = "4 * @size.u"  align = centre
+			checkbox = { name = "automate_checkbox" style = old_check text = "" layers = { pic = { file = "gfx/interface/toggle_unit_AI.dds" frames = 2 } tick = { file = "gfx/interface/toggle_unit_AI.dds" frames = 2 } } width = "32 * @size.u" height = "32 * @size.u" margin = { "-2 * @size.u" 0 } }
+			stack = { width = fill  height = fill  valign = centre
+				icon = { name = "tac_aggro_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/tac_aggro_bg.dds" } } hit = none width = fill height = fill }
+				text = { name = "objectives" draw = face hit = none as = @text.o_arial12_headline align = centre valign = centre codes = theme width = fill height = fill fit = ellipsis lines = 1 }
+				row = { width = fill  height = fill  pad = { 0 "6 * @size.u" 0 "10 * @size.u" }  gap = "4 * @size.u"  align = centre
+					stack = { width = fill  height = "24 * @size.u"
+						icon = { name = "tac_aggro_slider_bg" draw = face style = old_given hit = none width = fill height = fill }
+						scrollbar = { name = "aggression_slider" style = nothing_drawn thumb = { style = ar_bold_grip width = "16 * @size.u" } thick = 20 inset = 0 width = fill height = "20 * @size.u" margin = { "2 * @size.u" "2 * @size.u" } over = yes } }
+					checkbox = { name = "aggression_checkbox" style = old_check text = "" layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/tac_aggro_toggle.dds" frames = 2 } tick = { file = "gfx/interface/unit_window/single_unitpanel/tac_aggro_toggle.dds" frames = 2 } } width = "40 * @size.u" height = "24 * @size.u" } }
+			}
+			checkbox = { name = "reorg_hq_checkbox" style = old_check text = "" layers = { pic = { file = "gfx/interface/SemperFi/toggle_AI_reorg_HQ.dds" frames = 2 } tick = { file = "gfx/interface/SemperFi/toggle_AI_reorg_HQ.dds" frames = 2 } } width = "32 * @size.u" height = "32 * @size.u" margin = { "-2 * @size.u" 0 } }
+		}
+	}
+}
+style = { name = "ar_bold_grip" layers = { pic = { kind = picture sprite = "GFX_tac_aggro_slider" fit = stretch } } }
+window = {
+	name = "openhoi_unit_stances"  theme = restored
+	sample_width = 412
+	column = { width = fill
+		place = { name = "openhoi_stances" as = column width = fill gap = 0 item = { width = fill height = "28 * @size.u" } } }
+}
+window = {
+	name = "sup_unit_stance"  theme = restored
+	height = "28 * @size.u"  sample_width = 412
+	stack = { width = fill  height = fill
+		icon = { name = "stance_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/unit_bg_28.dds" } } width = fill height = fill }
+		button = { name = "stance" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/stance_button.dds" } light = { file = "gfx/interface/unit_window/single_unitpanel/stance_button.dds" } } off_tooltip = "OPENHOI_UP_STANCE_OFF" width = fill height = "31 * @size.u" margin = { "-3 * @size.u" "25 * @size.u" 0 "25 * @size.u" } over = yes }
+	}
+}
+window = {
+	name = "sup_power_ratios"  theme = restored
+	height = "28 * @size.u"  sample_width = 412
+	stack = { width = fill  height = fill
+		icon = { name = "power_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/unit_bg_power.dds" } } width = fill height = fill }
+		row = { width = fill  height = fill  pad = { "5 * @size.u" "12 * @size.u" "6 * @size.u" "11 * @size.u" }  gap = "8 * @size.u"
+			stack = { width = fill  height = fill  tooltip = "OPENHOI_UP_POWER_OURS_TIP"
+				icon = { name = "our_power_value" as = meter width = fill height = fill colours = { "#5FBF4E" "#2B2A22" } }
+				text = { name = "our_power_text" draw = face hit = none as = @text.o_arial12_bold align = centre valign = centre codes = theme width = fill height = fill fit = shrink least = 10 lines = 1 } }
+			stack = { width = fill  height = fill  tooltip = "OPENHOI_UP_POWER_THEIRS_TIP"
+				icon = { name = "enemy_power_value" as = meter width = fill height = fill colours = { "#B4574A" "#2B2A22" } }
+				text = { name = "enemy_power_text" draw = face hit = none as = @text.o_arial12_bold align = centre valign = centre codes = theme width = fill height = fill fit = shrink least = 10 lines = 1 } }
+		}
+	}
+}
+window = {
+	name = "sup_desired_assets"  theme = restored
+	sample_width = 412
+	stack = { width = fill  least_height = "28 * @size.u"
+		icon = { name = "assets_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/unit_bg_assets.dds" } } width = fill height = fill }
+		row = { width = fill  pad = { "3 * @size.u" "10 * @size.u" "5 * @size.u" "10 * @size.u" }
+			text = { name = "desired" draw = face as = @text.o_arial12 align = centre codes = theme width = fill fit = wrap lines = 4 } }
+	}
+}
+# The stances under the key that asked, and what a brigade may become beside it: plain keys one under the other.
+window = {
+	name = "single_unitpanel/sup_stance_change_window"  theme = restored
+	tilt = with_hud
+	place = { left = "beside.left + (beside.width - 256 * @size.u) / 2" top = "beside.bottom - 5 * @size.u" width = "256 * @size.u" keep = { @size.under_tabs 8 @size.un_low 0 } }
+	enter = old_comes
+	list = { name = "list" draw = own width = fill scroll = none gap = 0 border = 0 }
+}
+window = {
+	name = "sup_stance_change"  theme = restored
+	height = "20 * @size.u"  sample_width = 310
+	button = { name = "stance" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/stance_entry.dds" } light = { file = "gfx/interface/unit_window/single_unitpanel/stance_entry.dds" } } width = "256 * @size.u" height = "23 * @size.u" }
+}
+window = {
+	name = "single_unitpanel/select_upgrade_window"  theme = restored
+	tilt = with_hud
+	place = { left = "window:unit_panel.right + 4" top = "beside.top - 40" width = "196 * @size.u" keep = { @size.under_tabs 8 @size.un_low 0 } }
+	enter = old_comes
+	list = { name = "list" draw = own width = fill most_height = "min(330 * @size.u, screen.bottom - @size.under_tabs - @size.un_low - 60)" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = 0 } }
+}
+window = {
+	name = "multi_unitpanel/upgrades_window"  theme = restored
+	tilt = with_hud
+	place = { left = "window:unit_panel.right - 40 * @size.u" top = "beside.bottom + 30 * @size.u" width = "196 * @size.u" keep = { @size.under_tabs 8 @size.un_low 0 } }
+	enter = old_comes
+	list = { name = "list" draw = own width = fill most_height = "min(440 * @size.u, screen.bottom - @size.under_tabs - @size.un_low - 60)" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = 0 } }
+}
+window = {
+	name = "select_upgrade_entry"  theme = restored
+	height = "22 * @size.u"  sample_width = 230
+	button = { name = "target" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/unit_window/upgrade_view/stance_entry2.dds" } light = { file = "gfx/interface/unit_window/upgrade_view/stance_entry2.dds" } } width = "180 * @size.u" height = "24 * @size.u" }
+}
+
+# ---- several units ---------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "multi_unitpanel"  theme = restored
+	tilt = with_hud
+	known_as = "unit_panel"
+	place = { left = 0 top = @size.under_tabs width = "416 * @size.u" }
+	enter = old_from_left  leave = old_goes
+	stack = { width = fill
+		column = { width = fill
+			free = { width = "322 * @size.u"  height = "49 * @size.u"
+				icon = { over = yes name = "multiselect_bg" draw = face style = old_given at = { 0 0 } width = "322 * @size.u" height = "24 * @size.u" }
+				icon = { over = yes name = "multiselect_bg2" draw = face style = old_given at = { 0 "24 * @size.u" } width = "322 * @size.u" height = "24 * @size.u" }
+				text = { over = yes name = "desc" draw = face as = @text.o_arial14_black valign = centre codes = theme at = { "10 * @size.u" 0 } width = "160 * @size.u" height = "23 * @size.u" fit = shrink least = 11 lines = 1 }
+				button = { over = yes name = "upgrade_all" style = old_key text = "" layers = { pic = { file = "gfx/interface/upgrade_unit.dds" frames = 2 frame = "[element:upgrade_all.frame]" } light = { file = "gfx/interface/upgrade_unit.dds" frames = 2 frame = "[element:upgrade_all.frame]" } } hit = { grow = 3 } at = { "175 * @size.u" "4 * @size.u" } width = "32 * @size.u" height = "16 * @size.u" }
+				checkbox = { over = yes name = "prio_checkbox" style = old_check text = "" layers = { pic = { file = "gfx/interface/checkbox_prio.dds" frames = 2 } tick = { file = "gfx/interface/checkbox_prio.dds" frames = 2 } } at = { "205 * @size.u" "-4 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+				checkbox = { over = yes name = "reinf_checkbox" style = old_check text = "" layers = { pic = { file = "gfx/interface/checkbox_reinforce.dds" frames = 2 } tick = { file = "gfx/interface/checkbox_reinforce.dds" frames = 2 } } at = { "230 * @size.u" "-4 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+				checkbox = { over = yes name = "upgrade_checkbox" style = old_check text = "" layers = { pic = { file = "gfx/interface/checkbox_upgrade.dds" frames = 2 } tick = { file = "gfx/interface/checkbox_upgrade.dds" frames = 2 } } at = { "255 * @size.u" "-4 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+				button = { over = yes name = "close_multiunit" style = old_key text = "" layers = { pic = { file = "gfx/interface/close_multiunit.dds" } light = { file = "gfx/interface/close_multiunit.dds" } } tooltip = "OPENHOI_CLOSE" at = { "290 * @size.u" "2 * @size.u" } width = "24 * @size.u" height = "20 * @size.u" }
+				button = { over = yes name = "detach_multiunit" draw = own at = { "1 * @size.u" "24 * @size.u" } width = "56 * @size.u" height = "24 * @size.u" }
+				button = { over = yes name = "highercomm_multiunit" draw = own at = { "53 * @size.u" "24 * @size.u" } width = "56 * @size.u" height = "24 * @size.u" }
+				button = { over = yes name = "unmount_multiunit" draw = own hit = { grow = 2 } at = { "127 * @size.u" "26 * @size.u" } width = "36 * @size.u" height = "20 * @size.u" }
+				button = { over = yes name = "load_on_air_multiunit" draw = own hit = { grow = 2 } at = { "160 * @size.u" "26 * @size.u" } width = "36 * @size.u" height = "20 * @size.u" }
+				button = { over = yes name = "load_multiunit" draw = own hit = { grow = 2 } at = { "193 * @size.u" "26 * @size.u" } width = "36 * @size.u" height = "20 * @size.u" }
+				button = { over = yes name = "reorganizebutton" draw = own at = { "235 * @size.u" "26 * @size.u" } width = "28 * @size.u" height = "20 * @size.u" }
+				button = { over = yes name = "mergebutton" draw = own off_tooltip = "OPENHOI_UP_MERGE_OFF" at = { "260 * @size.u" "26 * @size.u" } width = "28 * @size.u" height = "20 * @size.u" }
+				button = { over = yes name = "disband_multiunit" draw = own hit = { grow = 2 } at = { "299 * @size.u" "26 * @size.u" } width = "20 * @size.u" height = "20 * @size.u" }
+			}
+			row = { width = fill  gap = "2 * @size.u"
+				place = { name = "unitlist_start" as = column width = "400 * @size.u" item = { width = "400 * @size.u" } }
+				scrollbar = { name = "multiunit_slider" least_height = 40 hit = { grow = 4 } style = old_rail thick = 12 inset = 0 thumb = { style = old_thumb width = 44 } width = "13 * @size.u" height = fill }
+			}
+		}
+		free = { width = fill  height = 1
+			window = { over = yes name = "upgrades_window" left = 0 top = 0 width = 0 height = 0 } }
+	}
+}
+
+# ---- two units reorganised ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "reorg_window"  theme = restored
+	tilt = with_hud
+	place = { left = "window:unit_panel.right + 6" top = "@size.under_tabs + 24 * @size.u" width = "712 * @size.u" height = "472 * @size.u" keep = { @size.under_tabs @size.beside @size.un_low 0 } }
+	enter = old_from_left  leave = old_goes
+	free = { width = fill  height = fill
+		icon = { over = yes name = "reorg_bg" draw = face style = old_given at = { 0 0 } width = "712 * @size.u" height = "472 * @size.u" }
+		text = { over = yes name = "reorg_label" draw = face as = @text.o_arial12_bold_black align = centre valign = centre codes = theme at = { "260 * @size.u" "8 * @size.u" } width = "190 * @size.u" height = "24 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "positioning_left" draw = face as = @text.o_arial12_bold_black codes = theme at = { "20 * @size.u" "10 * @size.u" } width = "230 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "ships_ratio_left" draw = face as = @text.o_arial12_bold_black codes = theme at = { "20 * @size.u" "25 * @size.u" } width = "290 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "positioning_right" draw = face as = @text.o_arial12_bold_black align = right codes = theme at = { "455 * @size.u" "10 * @size.u" } width = "205 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "ships_ratio_right" draw = face as = @text.o_arial12_bold_black align = right codes = theme at = { "400 * @size.u" "25 * @size.u" } width = "260 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "unitname_1" draw = face as = @text.o_arial12_bold align = right valign = centre codes = theme at = { "20 * @size.u" "42 * @size.u" } width = "292 * @size.u" height = "17 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "unitname_2" draw = face as = @text.o_arial12_bold valign = centre codes = theme at = { "399 * @size.u" "42 * @size.u" } width = "292 * @size.u" height = "17 * @size.u" fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "closebutton" style = old_key text = "" layers = { pic = { file = "gfx/interface/close_multiunit.dds" } light = { file = "gfx/interface/close_multiunit.dds" } } tooltip = "OPENHOI_CLOSE" at = { "674 * @size.u" "8 * @size.u" } width = "24 * @size.u" height = "20 * @size.u" }
+		list = { over = yes name = "left_list" draw = own at = { "6 * @size.u" "62 * @size.u" } width = "349 * @size.u" height = "390 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "11 * @size.u" gap = 0 } }
+		list = { over = yes name = "right_list" draw = own at = { "357 * @size.u" "62 * @size.u" } width = "349 * @size.u" height = "390 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "11 * @size.u" gap = 0 } }
+	}
+}
+template = {
+	name = "ar_moved"
+	params = { x }
+	free = { width = fill  height = fill
+		icon = { over = yes name = "band_reorg_regiment" draw = face style = old_picture layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/brigade_band.dds" } } at = { "$x$ * @size.u" 0 } width = "306 * @size.u" height = "32 * @size.u" }
+		icon = { over = yes name = "counter_type" draw = own hit = none fit = stretch at = { "($x$ - 12) * @size.u" "-4 * @size.u" } width = "64 * @size.u" height = "64 * @size.u" }
+		icon = { over = yes name = "counter_size" draw = own hit = none fit = stretch at = { "($x$ - 12) * @size.u" "-3 * @size.u" } width = "64 * @size.u" height = "64 * @size.u" }
+		text = { over = yes name = "subunit_name" draw = face as = @text.o_arial12_bold_black valign = centre codes = theme at = { "($x$ + 44) * @size.u" "2 * @size.u" } width = "192 * @size.u" height = "15 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "subunit_level" sample = "III" draw = face as = @text.o_arial12_black align = centre valign = centre codes = theme at = { "($x$ + 34) * @size.u" "17 * @size.u" } width = "26 * @size.u" height = "14 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "subunit_type" draw = face as = @text.o_arial12_black valign = centre codes = theme at = { "($x$ + 67) * @size.u" "17 * @size.u" } width = "170 * @size.u" height = "14 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "subunit_strength" draw = face as = @text.o_arial14_black align = right valign = centre codes = theme at = { "($x$ + 236) * @size.u" "2 * @size.u" } width = "48 * @size.u" height = "15 * @size.u" fit = shrink least = 9 lines = 1 }
+		icon = { over = yes name = "str_bar" as = meter axis = up at = { "($x$ + 288) * @size.u" "4 * @size.u" } width = "5 * @size.u" height = "24 * @size.u" colours = { "#D98A25" "#14130DE0" } }
+		icon = { over = yes name = "org_bar" as = meter axis = up at = { "($x$ + 295) * @size.u" "4 * @size.u" } width = "5 * @size.u" height = "24 * @size.u" colours = { "#46A03A" "#14130DE0" } }
+		block = { name = key }
+	}
+}
+window = { name = "reorg_entry"  theme = restored
+	height = "32 * @size.u"  sample_width = 418
+	use = { template = ar_moved x = 0 key = {
+		button = { over = yes name = "transferbutton" style = old_key layers = { pic = { file = "gfx/interface/button_arrow_right.dds" } light = { file = "gfx/interface/button_arrow_right.dds" } } at = { "306 * @size.u" 0 } width = "32 * @size.u" height = "32 * @size.u" } } }
+}
+window = { name = "reorg_entry_right"  theme = restored
+	height = "32 * @size.u"  sample_width = 418
+	use = { template = ar_moved x = 31 key = {
+		button = { over = yes name = "transferbutton" style = old_key layers = { pic = { file = "gfx/interface/button_arrow_left.dds" } light = { file = "gfx/interface/button_arrow_left.dds" } } at = { "-1 * @size.u" 0 } width = "32 * @size.u" height = "32 * @size.u" } } }
+}

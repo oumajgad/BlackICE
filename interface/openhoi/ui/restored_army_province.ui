@@ -1,0 +1,141 @@
+# The theme "Classic" (restored.ui): the province as the original has it (province_interface.gui), at the screen's lower left from the bar to its foot: the name, the picture with the
+# owner's flag, every building there is in two columns with its ten levels, the neighbours, the weather, the people and the stocks down the right side. The allies' objectives and
+# the covert missions open beside it. The list of what may be added is not here: all the buildings are in sight (provinceview.md, section 4).
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+window = {
+	name = "province_view"  theme = restored
+	tilt = with_hud
+	place = { left = 0  top = "screen.height - 790 * min(@size.u, 1.1)"  width = "570 * min(@size.u, 1.1)"  height = "790 * min(@size.u, 1.1)" }
+	enter = old_from_left  leave = old_goes  prepare = at_load
+	free = { width = fill  height = fill
+		icon = { over = yes name = "background" draw = face style = old_picture layers = { pic = { file = "gfx/interface/prov_window/bg_province.dds" } } at = { 0 "29 * min(@size.u, 1.1)" } width = "349 * min(@size.u, 1.1)" height = "761 * min(@size.u, 1.1)" }
+		list = { over = yes name = "buildings_left" draw = own at = { "1 * min(@size.u, 1.1)" "211 * min(@size.u, 1.1)" } width = "127 * min(@size.u, 1.1)" height = "574 * min(@size.u, 1.1)" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * min(@size.u, 1.1)" gap = 0 } }
+		list = { over = yes name = "buildings_right" draw = own at = { "128 * min(@size.u, 1.1)" "211 * min(@size.u, 1.1)" } width = "125 * min(@size.u, 1.1)" height = "574 * min(@size.u, 1.1)" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * min(@size.u, 1.1)" gap = 0 } }
+		icon = { over = yes name = "terrain" draw = face style = ar_terrain at = { 0 "58 * min(@size.u, 1.1)" } width = "251 * min(@size.u, 1.1)" height = "152 * min(@size.u, 1.1)" animate = { on = shown kind = fade from = 0 to = 1 delay = 0.12 time = 0.3 ease = in_out_sine } }
+		icon = { over = yes name = "overlay2" draw = own fit = stretch at = { 0 "177 * min(@size.u, 1.1)" } width = "249 * min(@size.u, 1.1)" height = "30 * min(@size.u, 1.1)" }
+		text = { over = yes name = "text_title" draw = face as = @text.o_arial_18 codes = theme at = { "8 * min(@size.u, 1.1)" "36 * min(@size.u, 1.1)" } width = "300 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 height = "24 * min(@size.u, 1.1)" valign = centre }
+		button = { over = yes name = "close_button" style = old_key layers = { pic = { file = "gfx/interface/close_province.dds" } light = { file = "gfx/interface/close_province.dds" } } tooltip = "OPENHOI_CLOSE" at = { "314 * min(@size.u, 1.1)" "38 * min(@size.u, 1.1)" } width = "28 * min(@size.u, 1.1)" height = "28 * min(@size.u, 1.1)" }
+		button = { over = yes name = "owner_flag" draw = own at = { 0 "78 * min(@size.u, 1.1)" } width = "66 * min(@size.u, 1.1)" height = "51 * min(@size.u, 1.1)" }
+		button = { over = yes name = "occupier_flag" draw = own at = { "18 * min(@size.u, 1.1)" "120 * min(@size.u, 1.1)" } width = "32 * min(@size.u, 1.1)" height = "32 * min(@size.u, 1.1)" }
+		window = { over = yes name = "underground" at = { 0 0 } }
+		icon = { over = yes name = "strategic_resource" draw = own fit = stretch at = { "279 * min(@size.u, 1.1)" "590 * min(@size.u, 1.1)" } width = "32 * min(@size.u, 1.1)" height = "32 * min(@size.u, 1.1)" }
+		text = { over = yes name = "strat_ressource" draw = face as = @text.o_arial12_alpha codes = theme at = { "254 * min(@size.u, 1.1)" "570 * min(@size.u, 1.1)" } width = "88 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 align = centre }
+		icon = { over = yes name = "energy" draw = own fit = stretch at = { "254 * min(@size.u, 1.1)" "385 * min(@size.u, 1.1)" } width = "24 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" }
+		text = { over = yes name = "text_energy" draw = face as = @text.o_arial14 codes = theme at = { "286 * min(@size.u, 1.1)" "385 * min(@size.u, 1.1)" } width = "58 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 height = "24 * min(@size.u, 1.1)" valign = centre }
+		icon = { over = yes name = "metal" draw = own fit = stretch at = { "255 * min(@size.u, 1.1)" "434 * min(@size.u, 1.1)" } width = "24 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" }
+		text = { over = yes name = "text_metal" draw = face as = @text.o_arial14 codes = theme at = { "286 * min(@size.u, 1.1)" "434 * min(@size.u, 1.1)" } width = "58 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 height = "24 * min(@size.u, 1.1)" valign = centre }
+		icon = { over = yes name = "rare" draw = own fit = stretch at = { "255 * min(@size.u, 1.1)" "483 * min(@size.u, 1.1)" } width = "24 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" }
+		text = { over = yes name = "text_raremat" draw = face as = @text.o_arial14 codes = theme at = { "286 * min(@size.u, 1.1)" "483 * min(@size.u, 1.1)" } width = "58 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 height = "24 * min(@size.u, 1.1)" valign = centre }
+		icon = { over = yes name = "oil" draw = own fit = stretch at = { "255 * min(@size.u, 1.1)" "531 * min(@size.u, 1.1)" } width = "24 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" }
+		text = { over = yes name = "text_oil" draw = face as = @text.o_arial14 codes = theme at = { "286 * min(@size.u, 1.1)" "531 * min(@size.u, 1.1)" } width = "58 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 height = "24 * min(@size.u, 1.1)" valign = centre }
+		icon = { over = yes name = "partisans_icon" draw = own fit = stretch at = { "251 * min(@size.u, 1.1)" "261 * min(@size.u, 1.1)" } width = "32 * min(@size.u, 1.1)" height = "32 * min(@size.u, 1.1)" }
+		text = { over = yes name = "text_partisans" draw = face as = @text.o_arial14 codes = theme at = { "286 * min(@size.u, 1.1)" "261 * min(@size.u, 1.1)" } width = "58 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 height = "32 * min(@size.u, 1.1)" valign = centre }
+		icon = { over = yes name = "icon_manpower" draw = own fit = stretch at = { "252 * min(@size.u, 1.1)" "289 * min(@size.u, 1.1)" } width = "32 * min(@size.u, 1.1)" height = "32 * min(@size.u, 1.1)" }
+		text = { over = yes name = "text_manpower" draw = face as = @text.o_arial14 codes = theme at = { "286 * min(@size.u, 1.1)" "289 * min(@size.u, 1.1)" } width = "58 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 height = "32 * min(@size.u, 1.1)" valign = centre }
+		icon = { over = yes name = "icon_leadership" draw = own fit = stretch at = { "252 * min(@size.u, 1.1)" "316 * min(@size.u, 1.1)" } width = "32 * min(@size.u, 1.1)" height = "32 * min(@size.u, 1.1)" }
+		text = { over = yes name = "text_leadership" draw = face as = @text.o_arial14 codes = theme at = { "286 * min(@size.u, 1.1)" "316 * min(@size.u, 1.1)" } width = "58 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 height = "32 * min(@size.u, 1.1)" valign = centre }
+		icon = { over = yes name = "espionage" draw = own fit = stretch at = { "252 * min(@size.u, 1.1)" "343 * min(@size.u, 1.1)" } width = "32 * min(@size.u, 1.1)" height = "32 * min(@size.u, 1.1)" }
+		text = { over = yes name = "text_espionage" draw = face as = @text.o_arial14 codes = theme at = { "286 * min(@size.u, 1.1)" "343 * min(@size.u, 1.1)" } width = "58 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 height = "32 * min(@size.u, 1.1)" valign = centre }
+		button = { over = yes name = "open_cov_ops" style = old_key text = "" layers = { pic = { file = "gfx/interface/prov_window/open_covops.dds" } light = { file = "gfx/interface/prov_window/open_covops.dds" } } at = { "294 * min(@size.u, 1.1)" "760 * min(@size.u, 1.1)" } width = "45 * min(@size.u, 1.1)" height = "29 * min(@size.u, 1.1)" }
+		text = { over = yes hit = none name = "cov_ops_points" draw = face as = @text.o_arial12 codes = theme at = { "317 * min(@size.u, 1.1)" "760 * min(@size.u, 1.1)" } width = "20 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 height = "29 * min(@size.u, 1.1)" valign = centre }
+		list = { over = yes name = "adj" draw = own at = { "252 * min(@size.u, 1.1)" "64 * min(@size.u, 1.1)" } width = "92 * min(@size.u, 1.1)" height = "142 * min(@size.u, 1.1)" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * min(@size.u, 1.1)" gap = 0 } }
+		stack = { over = yes at = { "61 * min(@size.u, 1.1)" "176 * min(@size.u, 1.1)" } width = "188 * min(@size.u, 1.1)" height = "32 * min(@size.u, 1.1)"  box = { name = "claims" width = fill height = fill from = right } }
+		window = { over = yes name = "cov_ops" at = { "342 * min(@size.u, 1.1)" "174 * min(@size.u, 1.1)" } }
+		stack = { over = yes at = { "249 * min(@size.u, 1.1)" "729 * min(@size.u, 1.1)" } width = "93 * min(@size.u, 1.1)" height = "32 * min(@size.u, 1.1)"  box = { name = "allied_cooperation" width = fill height = fill from = left } }
+		button = { over = yes name = "set_cooperation" style = old_key text = "" layers = { pic = { file = "gfx/interface/prov_window/coop_open.dds" } light = { file = "gfx/interface/prov_window/coop_open.dds" } } at = { "250 * min(@size.u, 1.1)" "760 * min(@size.u, 1.1)" } width = "45 * min(@size.u, 1.1)" height = "29 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "cooperation_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/prov_window/coop_bg.dds" } } at = { "342 * min(@size.u, 1.1)" "174 * min(@size.u, 1.1)" } width = "225 * min(@size.u, 1.1)" height = "614 * min(@size.u, 1.1)" }
+		text = { over = yes name = "coop_label" draw = face as = @text.o_arial12_bold align = centre codes = theme at = { "347 * min(@size.u, 1.1)" "178 * min(@size.u, 1.1)" } width = "215 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 height = "20 * min(@size.u, 1.1)" valign = centre }
+		list = { over = yes name = "cooperation_list" draw = own at = { "350 * min(@size.u, 1.1)" "204 * min(@size.u, 1.1)" } width = "212 * min(@size.u, 1.1)" height = "578 * min(@size.u, 1.1)" scroll = glide gap = "2 * min(@size.u, 1.1)" border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * min(@size.u, 1.1)" gap = 0 } }
+		icon = { over = yes name = "day_night" draw = own fit = stretch at = { "254 * min(@size.u, 1.1)" "215 * min(@size.u, 1.1)" } width = "20 * min(@size.u, 1.1)" height = "16 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "wind_icon" draw = own fit = stretch at = { "277 * min(@size.u, 1.1)" "213 * min(@size.u, 1.1)" } width = "20 * min(@size.u, 1.1)" height = "20 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "wind_status" draw = own fit = stretch at = { "299 * min(@size.u, 1.1)" "218 * min(@size.u, 1.1)" } width = "36 * min(@size.u, 1.1)" height = "10 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "weather_icon" draw = own fit = stretch at = { "252 * min(@size.u, 1.1)" "240 * min(@size.u, 1.1)" } width = "20 * min(@size.u, 1.1)" height = "20 * min(@size.u, 1.1)" }
+		text = { over = yes name = "temperature_txt" draw = face as = @text.o_arial12 align = centre codes = theme at = { "270 * min(@size.u, 1.1)" "240 * min(@size.u, 1.1)" } width = "42 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 height = "20 * min(@size.u, 1.1)" valign = centre }
+		icon = { over = yes name = "ground_status_icon" draw = own fit = stretch at = { "314 * min(@size.u, 1.1)" "240 * min(@size.u, 1.1)" } width = "20 * min(@size.u, 1.1)" height = "20 * min(@size.u, 1.1)" }
+	}
+}
+
+
+window = {
+	name = "province_view/cov_ops"  theme = restored
+	width = "228 * min(@size.u, 1.1)"  height = "614 * min(@size.u, 1.1)"
+	enter = ar_row_comes
+	free = { width = fill  height = fill
+		icon = { over = yes name = "cov_ops_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/prov_window/coop_bg.dds" } } at = { 0 0 } width = "225 * min(@size.u, 1.1)" height = "614 * min(@size.u, 1.1)" }
+		text = { over = yes name = "cov_ops_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "5 * min(@size.u, 1.1)" "4 * min(@size.u, 1.1)" } width = "215 * min(@size.u, 1.1)" height = "20 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 }
+		list = { over = yes name = "cov_ops_list" draw = own at = { "8 * min(@size.u, 1.1)" "30 * min(@size.u, 1.1)" } width = "212 * min(@size.u, 1.1)" height = "578 * min(@size.u, 1.1)" scroll = glide gap = "2 * min(@size.u, 1.1)" border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * min(@size.u, 1.1)" gap = 0 } }
+	}
+}
+
+# The underground's strip lies over the head, with the name and the X of its own, as the original has it.
+window = {
+	name = "province_view/underground"  theme = restored
+	width = "350 * min(@size.u, 1.1)"  height = "62 * min(@size.u, 1.1)"
+	enter = old_from_left
+	free = { width = fill  height = fill
+		icon = { over = yes name = "background_topbar_resistance" draw = face style = old_picture layers = { pic = { file = "gfx/interface/prov_window/bg_province_topbar_resistance.dds" } } at = { 0 0 } width = "350 * min(@size.u, 1.1)" height = "62 * min(@size.u, 1.1)" }
+		text = { over = yes name = "text_title" draw = face as = @text.o_arial_18 valign = centre codes = theme at = { "8 * min(@size.u, 1.1)" "7 * min(@size.u, 1.1)" } width = "300 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "close_button" style = old_key layers = { pic = { file = "gfx/interface/close_province.dds" } light = { file = "gfx/interface/close_province.dds" } } tooltip = "OPENHOI_CLOSE" at = { "314 * min(@size.u, 1.1)" "9 * min(@size.u, 1.1)" } width = "28 * min(@size.u, 1.1)" height = "28 * min(@size.u, 1.1)" }
+		button = { over = yes name = "spawn_partisan" draw = own at = { "8 * min(@size.u, 1.1)" "35 * min(@size.u, 1.1)" } width = "36 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" }
+		button = { over = yes name = "spawn_underground" draw = own at = { "47 * min(@size.u, 1.1)" "35 * min(@size.u, 1.1)" } width = "36 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" }
+		row = { over = yes at = { "91 * min(@size.u, 1.1)" "31 * min(@size.u, 1.1)" } width = "62 * min(@size.u, 1.1)" height = "30 * min(@size.u, 1.1)" gap = "2 * min(@size.u, 1.1)" align = centre tooltip = "OPENHOI_PV_SUPPRESSION"
+			icon = { name = "supression_icon" draw = own fit = stretch width = "30 * min(@size.u, 1.1)" height = "30 * min(@size.u, 1.1)" }
+			text = { name = "text_supression" draw = face as = @text.o_arial12 codes = theme width = fill fit = shrink least = 10 lines = 1 } }
+		icon = { over = yes name = "underground_status" draw = own fit = stretch at = { "153 * min(@size.u, 1.1)" "43 * min(@size.u, 1.1)" } width = "36 * min(@size.u, 1.1)" height = "10 * min(@size.u, 1.1)" }
+		button = { over = yes name = "underground_mission" draw = own at = { "216 * min(@size.u, 1.1)" "31 * min(@size.u, 1.1)" } width = "32 * min(@size.u, 1.1)" height = "32 * min(@size.u, 1.1)" }
+	}
+}
+
+# No other window of the original is so high: a tenth larger and not a fifth, so that it stands under the bar in a window 720 high too.
+# A building: its key, and a green light for each of its levels.
+window = {
+	name = "building_member"  theme = restored
+	height = "22 * min(@size.u, 1.1)"  sample_width = 152
+	free = { width = fill  height = fill
+		button = { over = yes name = "building_icon" draw = own at = { 0 "-1 * min(@size.u, 1.1)" } width = "36 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "plupp_0" draw = own fit = stretch at = { "34 * min(@size.u, 1.1)" "2 * min(@size.u, 1.1)" } width = "16 * min(@size.u, 1.1)" height = "16 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "plupp_1" draw = own fit = stretch at = { "42 * min(@size.u, 1.1)" "2 * min(@size.u, 1.1)" } width = "16 * min(@size.u, 1.1)" height = "16 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "plupp_2" draw = own fit = stretch at = { "50 * min(@size.u, 1.1)" "2 * min(@size.u, 1.1)" } width = "16 * min(@size.u, 1.1)" height = "16 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "plupp_3" draw = own fit = stretch at = { "58 * min(@size.u, 1.1)" "2 * min(@size.u, 1.1)" } width = "16 * min(@size.u, 1.1)" height = "16 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "plupp_4" draw = own fit = stretch at = { "66 * min(@size.u, 1.1)" "2 * min(@size.u, 1.1)" } width = "16 * min(@size.u, 1.1)" height = "16 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "plupp_5" draw = own fit = stretch at = { "74 * min(@size.u, 1.1)" "2 * min(@size.u, 1.1)" } width = "16 * min(@size.u, 1.1)" height = "16 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "plupp_6" draw = own fit = stretch at = { "82 * min(@size.u, 1.1)" "2 * min(@size.u, 1.1)" } width = "16 * min(@size.u, 1.1)" height = "16 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "plupp_7" draw = own fit = stretch at = { "90 * min(@size.u, 1.1)" "2 * min(@size.u, 1.1)" } width = "16 * min(@size.u, 1.1)" height = "16 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "plupp_8" draw = own fit = stretch at = { "98 * min(@size.u, 1.1)" "2 * min(@size.u, 1.1)" } width = "16 * min(@size.u, 1.1)" height = "16 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "plupp_9" draw = own fit = stretch at = { "106 * min(@size.u, 1.1)" "2 * min(@size.u, 1.1)" } width = "16 * min(@size.u, 1.1)" height = "16 * min(@size.u, 1.1)" }
+	}
+}
+window = {
+	name = "adj_member"  theme = restored
+	height = "16 * min(@size.u, 1.1)"  sample_width = 110
+	free = { width = fill  height = fill
+		icon = { over = yes name = "adj_icon" draw = own fit = stretch at = { "-3 * min(@size.u, 1.1)" "-4 * min(@size.u, 1.1)" } width = "24 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" }
+		text = { over = yes name = "adj_text" draw = face as = @text.o_arial12 valign = centre codes = theme left = "20 * min(@size.u, 1.1)" top = 0 right = 0 bottom = 0 fit = shrink least = 9 lines = 1 }
+	}
+}
+window = {
+	name = "allied_coop_item"  theme = restored
+	height = "24 * min(@size.u, 1.1)"  sample_width = 250
+	free = { width = fill  height = fill
+		checkbox = { over = yes name = "objective" style = old_check layers = { pic = { file = "gfx/interface/SemperFi/coop_checkbox.dds" frames = 2 } tick = { file = "gfx/interface/SemperFi/coop_checkbox.dds" frames = 2 } } at = { 0 0 } width = "196 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" }
+		icon = { over = yes name = "flag" draw = own hit = none fit = stretch at = { "3 * min(@size.u, 1.1)" "-3 * min(@size.u, 1.1)" } width = "32 * min(@size.u, 1.1)" height = "32 * min(@size.u, 1.1)" }
+		text = { over = yes name = "country_name" draw = face hit = none as = @text.o_arial12_black valign = centre codes = theme at = { "35 * min(@size.u, 1.1)" 0 } width = "150 * min(@size.u, 1.1)" height = "24 * min(@size.u, 1.1)" fit = shrink least = 10 lines = 1 }
+	}
+}
+window = {
+	name = "cov_ops_mission_entry"  theme = restored
+	height = "34 * min(@size.u, 1.1)"  sample_width = 230
+	free = { width = fill  height = fill
+		button = { over = yes name = "selectbutton" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_188wide.dds" } light = { file = "gfx/interface/button_188wide.dds" } } at = { "5 * min(@size.u, 1.1)" "-2 * min(@size.u, 1.1)" } width = "188 * min(@size.u, 1.1)" height = "40 * min(@size.u, 1.1)" }
+	}
+}
+window = {
+	name = "prov_claims_entry"  theme = restored
+	width = "32 * min(@size.u, 1.1)"  height = "32 * min(@size.u, 1.1)"
+	icon = { name = "flag" draw = own fit = stretch width = "32 * min(@size.u, 1.1)" height = "32 * min(@size.u, 1.1)" }
+}
+# The photograph begins five units off the screen, as the original has it.
+style = { name = "ar_terrain" layers = { pic = { kind = picture source = own crop = { 0 0 0 5 } fit = stretch } } }

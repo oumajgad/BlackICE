@@ -1,0 +1,160 @@
+# The theme "Classic" (restored.ui): a battle as the original has it (combat.gui), at the screen's left foot: the photograph of the tank field with the two flags and the ground
+# fought over, what weighs on it, the two leaders with their tactics and the arrows between them, the two sides' units with the red front line down the middle. A battle at sea and
+# one in the air have photographs of their own. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+window = {
+	name = "combat"  theme = restored
+	tilt = with_hud
+	place = { left = 0  top = "screen.height - 700 * @size.u"  width = "382 * @size.u"  height = "700 * @size.u" }
+	enter = old_from_left  leave = old_goes
+	free = { width = fill  height = fill
+		icon = { over = yes name = "combat_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/combat_land_bg.dds" crop = { 0 0 12 0 } } } at = { 0 0 } width = "400 * @size.u" height = "700 * @size.u" }
+		icon = { over = yes name = "combat_naval_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/combat/naval_combat/combat_naval_bg.dds" crop = { 0 0 12 0 } } } at = { 0 0 } width = "400 * @size.u" height = "700 * @size.u" }
+		icon = { over = yes name = "combat_air_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/combat_air_bg.dds" crop = { 0 0 12 0 } } } at = { 0 0 } width = "400 * @size.u" height = "700 * @size.u" }
+		text = { over = yes name = "label_battlename" draw = face as = @text.o_arial14_black align = centre valign = centre codes = theme at = { "28 * @size.u" "29 * @size.u" } width = "310 * @size.u" height = "21 * @size.u" fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "closebutton" style = old_key layers = { pic = { file = "gfx/interface/combat_close.dds" } light = { file = "gfx/interface/combat_close.dds" } } tooltip = "OPENHOI_CLOSE" at = { "342 * @size.u" "26 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
+		button = { over = yes name = "retreat_button" hit = { grow = 2 } style = old_key layers = { pic = { file = "gfx/interface/retreat.dds" } light = { file = "gfx/interface/retreat.dds" } } at = { 0 "30 * @size.u" } width = "23 * @size.u" height = "20 * @size.u" }
+		icon = { over = yes name = "combat_progress" as = meter colours = { "#7D4B1E" "#5F9378" } change = { kind = count time = 0.6 ease = out_cubic } at = { "60 * @size.u" "52 * @size.u" } width = "256 * @size.u" height = "10 * @size.u" }
+		icon = { over = yes name = "combat_terrain" draw = face style = old_given at = { "126 * @size.u" "68 * @size.u" } width = "128 * @size.u" height = "76 * @size.u" when = { fact = { battle = sea } shown = no } when = { fact = { battle = air } shown = no } }
+		icon = { over = yes name = "combat_terrain_frame" draw = face style = old_picture layers = { pic = { file = "gfx/interface/combat_terrain_frame.dds" } } hit = none at = { "122 * @size.u" "65 * @size.u" } width = "136 * @size.u" height = "88 * @size.u" when = { fact = { battle = sea } shown = no } when = { fact = { battle = air } shown = no } }
+		stack = { over = yes at = { 0 "150 * @size.u" } width = "376 * @size.u" height = "28 * @size.u"  box = { name = "combat_modifiers" width = fill height = fill from = centre } }
+		icon = { over = yes name = "combat_attack_indicator" draw = own fit = stretch at = { "163 * @size.u" "218 * @size.u" } width = "52 * @size.u" height = "28 * @size.u" animate = { on = shown kind = pulse from = 1 to = 0.55 time = 2.4 ease = in_out_sine } when = { fact = { battle = sea } shown = no } when = { fact = { battle = air } shown = no } }
+		text = { over = yes name = "combat_width" sample = "1800" draw = face as = @text.o_arial14 align = centre valign = centre codes = theme at = { "160 * @size.u" "262 * @size.u" } width = "54 * @size.u" height = "18 * @size.u" fit = shrink least = 9 lines = 1 when = { fact = { battle = sea } shown = no } when = { fact = { battle = air } shown = no } }
+		icon = { over = yes name = "combat_width_icon" draw = own hit = none fit = stretch at = { "175 * @size.u" "275 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" when = { fact = { battle = sea } shown = no } when = { fact = { battle = air } shown = no } }
+		place = { over = yes name = "left_pos" as = stack at = { "-2 * @size.u" "81 * @size.u" } width = "184 * @size.u" height = "619 * @size.u" }
+		place = { over = yes name = "right_pos" as = stack at = { "198 * @size.u" "81 * @size.u" } width = "182 * @size.u" height = "619 * @size.u" }
+	}
+}
+window = {
+	name = "combat_modifier"  theme = restored
+	width = "33 * @size.u"  height = "28 * @size.u"
+	icon = { name = "combat_mod_icon" draw = own fit = stretch width = "24 * @size.u" height = "24 * @size.u" margin = { "2 * @size.u" "4 * @size.u" } }
+}
+
+# ---- the sides ---------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "combat_side_l"  theme = restored
+	width = "184 * @size.u"  height = "619 * @size.u"
+	free = { width = fill  height = fill
+		icon = { over = yes name = "shield" draw = own fit = stretch at = { "57 * @size.u" 0 } width = "66 * @size.u" height = "51 * @size.u" }
+		text = { over = yes name = "tactic_name" sample = "Advanced Defend" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "28 * @size.u" "98 * @size.u" } width = "136 * @size.u" height = "18 * @size.u" fit = shrink least = 9 lines = 1 }
+		icon = { over = yes name = "initiative_indicator" draw = own fit = stretch at = { "14 * @size.u" "117 * @size.u" } width = "56 * @size.u" height = "68 * @size.u" }
+		icon = { over = yes name = "leader_photo" draw = own fit = stretch at = { "24 * @size.u" "126 * @size.u" } width = "36 * @size.u" height = "50 * @size.u" }
+		icon = { over = yes name = "tactic_picture" draw = own fit = stretch at = { "72 * @size.u" "125 * @size.u" } width = "72 * @size.u" height = "52 * @size.u" }
+		text = { over = yes name = "leader_name" sample = "von Friedeburg" draw = face as = @text.o_arial12 valign = centre codes = theme at = { "17 * @size.u" "178 * @size.u" } width = "146 * @size.u" height = "16 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "committed_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "27 * @size.u" "204 * @size.u" } width = "124 * @size.u" height = "17 * @size.u" fit = shrink least = 9 lines = 1 }
+		list = { over = yes name = "committed" draw = own at = { 0 "224 * @size.u" } width = "182 * @size.u" height = "205 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "11 * @size.u" gap = 0 } }
+		text = { over = yes name = "reserves_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "27 * @size.u" "434 * @size.u" } width = "124 * @size.u" height = "17 * @size.u" fit = shrink least = 9 lines = 1 }
+		list = { over = yes name = "reserves" draw = own at = { 0 "454 * @size.u" } width = "182 * @size.u" height = "163 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "11 * @size.u" gap = 0 } }
+	}
+}
+window = {
+	name = "combat_side_r"  theme = restored
+	width = "182 * @size.u"  height = "619 * @size.u"
+	free = { width = fill  height = fill
+		icon = { over = yes name = "shield" draw = own fit = stretch at = { "57 * @size.u" 0 } width = "66 * @size.u" height = "51 * @size.u" }
+		text = { over = yes name = "tactic_name" sample = "Advanced Defend" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "15 * @size.u" "98 * @size.u" } width = "136 * @size.u" height = "18 * @size.u" fit = shrink least = 9 lines = 1 }
+		icon = { over = yes name = "initiative_indicator" draw = own fit = stretch at = { "111 * @size.u" "117 * @size.u" } width = "56 * @size.u" height = "68 * @size.u" }
+		icon = { over = yes name = "leader_photo" draw = own fit = stretch at = { "121 * @size.u" "126 * @size.u" } width = "36 * @size.u" height = "50 * @size.u" }
+		icon = { over = yes name = "tactic_picture" draw = own fit = stretch at = { "38 * @size.u" "125 * @size.u" } width = "72 * @size.u" height = "52 * @size.u" }
+		text = { over = yes name = "leader_name" sample = "von Friedeburg" draw = face as = @text.o_arial12 align = right valign = centre codes = theme at = { "14 * @size.u" "178 * @size.u" } width = "146 * @size.u" height = "16 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "committed_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "27 * @size.u" "204 * @size.u" } width = "124 * @size.u" height = "17 * @size.u" fit = shrink least = 9 lines = 1 }
+		list = { over = yes name = "committed" draw = own at = { 0 "224 * @size.u" } width = "180 * @size.u" height = "205 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "11 * @size.u" gap = 0 } }
+		text = { over = yes name = "reserves_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "27 * @size.u" "434 * @size.u" } width = "124 * @size.u" height = "17 * @size.u" fit = shrink least = 9 lines = 1 }
+		list = { over = yes name = "reserves" draw = own at = { 0 "454 * @size.u" } width = "180 * @size.u" height = "163 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "11 * @size.u" gap = 0 } }
+	}
+}
+window = {
+	name = "naval_l_combat_side"  theme = restored
+	width = "184 * @size.u"  height = "619 * @size.u"
+	free = { width = fill  height = fill
+		icon = { over = yes name = "shield" draw = own fit = stretch at = { "20 * @size.u" 0 } width = "66 * @size.u" height = "51 * @size.u" }
+		icon = { over = yes name = "leader_photo" draw = own fit = stretch at = { "105 * @size.u" "7 * @size.u" } width = "36 * @size.u" height = "50 * @size.u" }
+		text = { over = yes name = "leader_name" sample = "von Friedeburg" draw = face as = @text.o_arial12 align = centre valign = centre codes = theme at = { "62 * @size.u" "58 * @size.u" } width = "118 * @size.u" height = "16 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "positioning" sample = "71.0%" draw = face as = @text.o_arial12 valign = centre codes = theme at = { "143 * @size.u" "31 * @size.u" } width = "39 * @size.u" height = "18 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "ships_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "27 * @size.u" "101 * @size.u" } width = "124 * @size.u" height = "17 * @size.u" fit = shrink least = 9 lines = 1 }
+		list = { over = yes name = "ships" draw = own at = { 0 "124 * @size.u" } width = "182 * @size.u" height = "493 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "11 * @size.u" gap = 0 } }
+	}
+}
+window = {
+	name = "naval_r_combat_side"  theme = restored
+	width = "182 * @size.u"  height = "619 * @size.u"
+	free = { width = fill  height = fill
+		icon = { over = yes name = "shield" draw = own fit = stretch at = { "20 * @size.u" 0 } width = "66 * @size.u" height = "51 * @size.u" }
+		icon = { over = yes name = "leader_photo" draw = own fit = stretch at = { "105 * @size.u" "7 * @size.u" } width = "36 * @size.u" height = "50 * @size.u" }
+		text = { over = yes name = "leader_name" sample = "von Friedeburg" draw = face as = @text.o_arial12 align = centre valign = centre codes = theme at = { "62 * @size.u" "58 * @size.u" } width = "118 * @size.u" height = "16 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "positioning" sample = "71.0%" draw = face as = @text.o_arial12 valign = centre codes = theme at = { "143 * @size.u" "31 * @size.u" } width = "39 * @size.u" height = "18 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "ships_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "27 * @size.u" "101 * @size.u" } width = "124 * @size.u" height = "17 * @size.u" fit = shrink least = 9 lines = 1 }
+		list = { over = yes name = "ships" draw = own at = { 0 "124 * @size.u" } width = "180 * @size.u" height = "493 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "11 * @size.u" gap = 0 } }
+	}
+}
+window = {
+	name = "air_combat_side"  theme = restored
+	width = "182 * @size.u"  height = "619 * @size.u"
+	free = { width = fill  height = fill
+		icon = { over = yes name = "shield" draw = own fit = stretch at = { "20 * @size.u" 0 } width = "66 * @size.u" height = "51 * @size.u" }
+		icon = { over = yes name = "leader_photo" draw = own fit = stretch at = { "105 * @size.u" "7 * @size.u" } width = "36 * @size.u" height = "50 * @size.u" }
+		text = { over = yes name = "leader_name" sample = "von Friedeburg" draw = face as = @text.o_arial12 align = centre valign = centre codes = theme at = { "62 * @size.u" "58 * @size.u" } width = "118 * @size.u" height = "16 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "planes_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "27 * @size.u" "101 * @size.u" } width = "124 * @size.u" height = "17 * @size.u" fit = shrink least = 9 lines = 1 }
+		list = { over = yes name = "planes" draw = own at = { 0 "124 * @size.u" } width = "180 * @size.u" height = "493 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "11 * @size.u" gap = 0 } }
+	}
+}
+
+# ---- the rows ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+# The two bars at a unit's right, its strength and how it holds together, from their foot up.
+window = {
+	name = "division_option"  theme = restored
+	height = "32 * @size.u"  sample_width = 200
+	enter = { use = ar_row_comes each_row = 0.03 }
+	free = { width = fill  height = fill
+		icon = { over = yes name = "combat_unit_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/combat_unit_bg.dds" } } at = { "2 * @size.u" "1 * @size.u" } width = "168 * @size.u" height = "32 * @size.u" }
+		icon = { over = yes name = "counter_type" draw = own hit = none fit = stretch at = { "-12 * @size.u" "-12 * @size.u" } width = "64 * @size.u" height = "64 * @size.u" }
+		text = { over = yes name = "name" sample = "29. Infanterie" draw = face as = @text.o_arial12 valign = centre codes = theme at = { "38 * @size.u" "2 * @size.u" } width = "108 * @size.u" height = "16 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "location" draw = face as = @text.o_arial12_black valign = centre codes = theme at = { "5 * @size.u" "18 * @size.u" } width = "106 * @size.u" height = "14 * @size.u" fit = ellipsis lines = 1 }
+		icon = { over = yes name = "unit_cw_strip" draw = own fit = stretch at = { "112 * @size.u" "18 * @size.u" } width = "32 * @size.u" height = "16 * @size.u" }
+		icon = { over = yes name = "str_bar" as = meter axis = up at = { "149 * @size.u" "4 * @size.u" } width = "6 * @size.u" height = "25 * @size.u" colours = { "#D98A25" "#14130DE0" } }
+		icon = { over = yes name = "org_bar" as = meter axis = up at = { "158 * @size.u" "4 * @size.u" } width = "6 * @size.u" height = "25 * @size.u" colours = { "#46A03A" "#14130DE0" } }
+	}
+}
+window = {
+	name = "ship_l_option"  theme = restored
+	height = "54 * @size.u"  sample_width = 200
+	enter = { use = ar_row_comes each_row = 0.03 }
+	free = { width = fill  height = fill
+		icon = { over = yes name = "name_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/combat/naval_combat/navalcombat_unit_bg.dds" } } at = { "20 * @size.u" 0 } width = "140 * @size.u" height = "16 * @size.u" }
+		text = { over = yes name = "name" sample = "HMS Westminster" draw = face as = @text.o_arial12 valign = centre codes = theme at = { "23 * @size.u" 0 } width = "134 * @size.u" height = "15 * @size.u" fit = shrink least = 9 lines = 1 }
+		icon = { over = yes name = "ship_icon" draw = own fit = as_declared at = { "20 * @size.u" "15 * @size.u" } width = "140 * @size.u" height = "36 * @size.u" }
+		icon = { over = yes name = "str_bar" as = meter axis = up at = { "4 * @size.u" "3 * @size.u" } width = "5 * @size.u" height = "26 * @size.u" colours = { "#D98A25" "#14130DE0" } }
+		icon = { over = yes name = "org_bar" as = meter axis = up at = { "12 * @size.u" "3 * @size.u" } width = "5 * @size.u" height = "26 * @size.u" colours = { "#46A03A" "#14130DE0" } }
+	}
+}
+window = {
+	name = "ship_r_option"  theme = restored
+	height = "54 * @size.u"  sample_width = 200
+	enter = { use = ar_row_comes each_row = 0.03 }
+	free = { width = fill  height = fill
+		icon = { over = yes name = "name_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/combat/naval_combat/navalcombat_unit_bg.dds" } } at = { "5 * @size.u" 0 } width = "140 * @size.u" height = "16 * @size.u" }
+		text = { over = yes name = "name" sample = "HMS Westminster" draw = face as = @text.o_arial12 valign = centre codes = theme at = { "8 * @size.u" 0 } width = "134 * @size.u" height = "15 * @size.u" fit = shrink least = 9 lines = 1 }
+		icon = { over = yes name = "ship_icon" draw = own fit = as_declared at = { 0 "15 * @size.u" } width = "140 * @size.u" height = "36 * @size.u" }
+		icon = { over = yes name = "str_bar" as = meter axis = up at = { "149 * @size.u" "3 * @size.u" } width = "5 * @size.u" height = "26 * @size.u" colours = { "#D98A25" "#14130DE0" } }
+		icon = { over = yes name = "org_bar" as = meter axis = up at = { "157 * @size.u" "3 * @size.u" } width = "5 * @size.u" height = "26 * @size.u" colours = { "#46A03A" "#14130DE0" } }
+	}
+}
+window = {
+	name = "wing_option"  theme = restored
+	height = "32 * @size.u"  sample_width = 200
+	enter = { use = ar_row_comes each_row = 0.03 }
+	free = { width = fill  height = fill
+		icon = { over = yes name = "combat_air_unit_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/combat_air_unit_bg.dds" } } at = { "2 * @size.u" "1 * @size.u" } width = "168 * @size.u" height = "32 * @size.u" }
+		icon = { over = yes name = "counter_type" draw = own hit = none fit = stretch at = { "-11 * @size.u" "-10 * @size.u" } width = "64 * @size.u" height = "64 * @size.u" }
+		icon = { over = yes name = "produce" draw = own hit = none fit = stretch at = { "3 * @size.u" "1 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		icon = { over = yes name = "pool" draw = own hit = none fit = stretch at = { "3 * @size.u" "1 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "name" sample = "JG 26" draw = face as = @text.o_arial12_black valign = centre codes = theme at = { "42 * @size.u" "3 * @size.u" } width = "106 * @size.u" height = "27 * @size.u" leading = "13 * @size.u" fit = shrink least = 9 lines = 2 }
+		icon = { over = yes name = "str_bar" as = meter axis = up at = { "153 * @size.u" "4 * @size.u" } width = "6 * @size.u" height = "25 * @size.u" colours = { "#D98A25" "#14130DE0" } }
+		icon = { over = yes name = "org_bar" as = meter axis = up at = { "161 * @size.u" "4 * @size.u" } width = "6 * @size.u" height = "25 * @size.u" colours = { "#46A03A" "#14130DE0" } }
+	}
+}

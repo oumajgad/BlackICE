@@ -1,0 +1,146 @@
+# The theme "Classic" (restored.ui): the choice of a leader as the original has it (unitpanel.gui): the one in command on his lit card over the list, the four keys that sort it,
+# a card for each with his picture, his skill, his stars and his traits, the brass keys at the foot; the traits it is narrowed by beside it, and the search of the leaders over them.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+window = {
+	name = "leader_selection_panel"  theme = restored
+	place = { left = "window:unit_panel.right + 8 * @size.u" top = @size.under_tabs width = "680 * @size.u" height = "622 * @size.u" keep = { @size.under_tabs @size.ld_edge 4 0 } }
+	move = { time = 0.26 ease = out_cubic }
+	enter = old_from_left  leave = old_goes
+	free = { width = fill  height = fill
+		icon = { over = yes name = "select_leader_bg" draw = face style = old_given at = { 0 0 } width = "680 * @size.u" height = "622 * @size.u" }
+		icon = { over = yes name = "selected_photo" draw = own fit = stretch at = { "10 * @size.u" "12 * @size.u" } width = "36 * @size.u" height = "50 * @size.u" }
+		text = { over = yes name = "selected_leader_name" draw = face as = @text.o_arial12_bold_black valign = centre codes = theme at = { "62 * @size.u" "14 * @size.u" } width = "170 * @size.u" height = "18 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "selected_leader_skill" sample = "12 (20)" draw = face as = @text.o_arial14_black align = centre valign = centre codes = theme at = { "233 * @size.u" "14 * @size.u" } width = "46 * @size.u" height = "18 * @size.u" fit = shrink least = 9 lines = 1 tooltip = "OPENHOI_LD_SKILL_TIP" }
+		icon = { over = yes name = "selected_leader_rank" draw = own fit = stretch at = { "283 * @size.u" "10 * @size.u" } width = "64 * @size.u" height = "20 * @size.u" tooltip = "OPENHOI_LD_RANK_TIP" }
+		stack = { over = yes at = { "20 * @size.u" "41 * @size.u" } width = "572 * @size.u" height = "22 * @size.u"  box = { name = "selected_leader_traits" width = fill height = fill from = centre } }
+		icon = { over = yes name = "gaintrait_info" draw = own fit = stretch at = { "346 * @size.u" "12 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "promote" draw = own tooltip = "OPENHOI_LD_PROMOTE" at = { "579 * @size.u" "10 * @size.u" } width = "32 * @size.u" height = "28 * @size.u" }
+		button = { over = yes name = "demote" draw = own tooltip = "OPENHOI_LD_DEMOTE" at = { "610 * @size.u" "10 * @size.u" } width = "32 * @size.u" height = "28 * @size.u" }
+		button = { over = yes name = "back_button" draw = own tooltip = "OPENHOI_CLOSE" at = { "645 * @size.u" "6 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		window = { over = yes name = "openhoi_leader_search_button" at = { "646 * @size.u" "38 * @size.u" } width = "32 * @size.u" }
+		button = { over = yes name = "sort_name" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/sort_button7.dds" } light = { file = "gfx/interface/sort_button7.dds" } } at = { "8 * @size.u" "66 * @size.u" } width = "220 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "sort_skill" style = ar_sort layers = { pic = { file = "gfx/interface/sort_button1.dds" } light = { file = "gfx/interface/sort_button1.dds" } } at = { "231 * @size.u" "66 * @size.u" } width = "60 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "sort_rank" style = ar_sort layers = { pic = { file = "gfx/interface/sort_button1.dds" } light = { file = "gfx/interface/sort_button1.dds" } } at = { "285 * @size.u" "66 * @size.u" } width = "60 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "sort_traits" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/sort_button6.dds" } light = { file = "gfx/interface/sort_button6.dds" } } at = { "363 * @size.u" "66 * @size.u" } width = "168 * @size.u" height = "24 * @size.u" }
+		list = { over = yes name = "leaderlist" draw = own at = { "9 * @size.u" "87 * @size.u" } width = "661 * @size.u" height = "478 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "14 * @size.u" gap = "3 * @size.u" } }
+		button = { over = yes name = "noleader_button" style = old_key_o_arial12_bold_black tooltip = "OPENHOI_LD_NONE_TIP" layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "45 * @size.u" "574 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "removeall_button" style = old_key_o_arial12_bold_black tooltip = "OPENHOI_LD_UNASSIGN_TIP" layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "175 * @size.u" "574 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		checkbox = { over = yes name = "auto_assign" draw = own tooltip = "OPENHOI_LD_AUTO_TIP" at = { "328 * @size.u" "575 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "assign_label" draw = face hit = none as = @text.o_arial12_bold valign = centre codes = theme at = { "358 * @size.u" "577 * @size.u" } width = "150 * @size.u" height = "26 * @size.u" fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "filter_traits" style = ar_filter layers = { pic = { file = "gfx/interface/unit_window/medals_view/leader_trait_filter.dds" } light = { file = "gfx/interface/unit_window/medals_view/leader_trait_filter.dds" } } at = { "522 * @size.u" "576 * @size.u" } width = "124 * @size.u" height = "28 * @size.u" }
+		window = { over = yes name = "openhoi_leader_search" at = { "684 * @size.u" 0 } width = "290 * @size.u" }
+	}
+}
+
+style = { name = "ar_sort" parent = "old_key_o_arial12_bold_black" pad = 2 }
+style = { name = "ar_filter" parent = "old_key_o_arial12_bold_black" pad = { 0 "24 * @size.u" 0 "6 * @size.u" } }
+
+# A leader's card: a general's, an admiral's or an air marshal's.
+template = {
+	name = "ar_leader"
+	free = { width = fill  height = fill
+		button = { over = yes name = "leader_button" style = old_key layers = { pic = { file = "gfx/interface/unit_window/select_leader_banner.dds" } light = { file = "gfx/interface/unit_window/select_leader_banner.dds" } } off_tooltip = "OPENHOI_LD_RANK_OFF" at = { 0 0 } width = "640 * @size.u" height = "64 * @size.u" }
+		icon = { over = yes name = "photo" draw = own hit = none fit = stretch at = { "2 * @size.u" "3 * @size.u" } width = "36 * @size.u" height = "50 * @size.u" }
+		text = { over = yes name = "leader_name" sample = "von Manteuffel" draw = face hit = none as = @text.o_arial12_bold_black valign = centre codes = theme at = { "54 * @size.u" "6 * @size.u" } width = "172 * @size.u" height = "17 * @size.u" fit = shrink least = 9 lines = 1 }
+		window = { over = yes name = "openhoi_leader_deployment" at = { "54 * @size.u" "23 * @size.u" } }
+		text = { over = yes name = "leader_skill" sample = "9 (10)" draw = face hit = none as = @text.o_arial14_black align = centre valign = centre codes = theme at = { "227 * @size.u" "6 * @size.u" } width = "46 * @size.u" height = "18 * @size.u" fit = shrink least = 9 lines = 1 }
+		icon = { over = yes name = "leader_rank" draw = own hit = none fit = stretch at = { "275 * @size.u" "4 * @size.u" } width = "64 * @size.u" height = "20 * @size.u" }
+		stack = { over = yes at = { "20 * @size.u" "34 * @size.u" } width = "570 * @size.u" height = "22 * @size.u"  hit = none box = { name = "leader_traits" width = fill height = fill from = centre } }
+		icon = { over = yes name = "gaintrait_info" draw = own hit = none fit = stretch at = { "338 * @size.u" "4 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "promote" draw = own tooltip = "OPENHOI_LD_PROMOTE" at = { "571 * @size.u" "1 * @size.u" } width = "32 * @size.u" height = "28 * @size.u" }
+		button = { over = yes name = "demote" draw = own tooltip = "OPENHOI_LD_DEMOTE" at = { "602 * @size.u" "1 * @size.u" } width = "32 * @size.u" height = "28 * @size.u" }
+	}
+}
+window = {
+	name = "leader_entry_land"  theme = restored
+	height = "60 * @size.u"  sample_width = 780
+	enter = { use = ar_row_comes each_row = 0.03 }
+	use = { template = ar_leader }
+}
+window = {
+	name = "leader_entry_naval"  theme = restored
+	height = "60 * @size.u"  sample_width = 780
+	enter = { use = ar_row_comes each_row = 0.03 }
+	use = { template = ar_leader }
+}
+window = {
+	name = "leader_entry_air"  theme = restored
+	height = "60 * @size.u"  sample_width = 780
+	enter = { use = ar_row_comes each_row = 0.03 }
+	use = { template = ar_leader }
+}
+window = {
+	name = "trait_entry"  theme = restored
+	width = "21 * @size.u"  height = "20 * @size.u"
+	icon = { name = "trait_icon" draw = own fit = contain width = "20 * @size.u" height = "20 * @size.u" }
+}
+window = {
+	name = "openhoi_leader_deployment"  theme = restored
+	width = "172 * @size.u"  height = "28 * @size.u"
+	column = { width = fill  hit = none
+		text = { name = "deployed_unit" draw = face hit = none as = @text.o_arial12_black width = fill fit = ellipsis lines = 1 }
+		text = { name = "deployed_location" draw = face hit = none as = @text.o_arial12_black width = fill fit = ellipsis lines = 1 } }
+}
+
+# ---- the search and the traits -------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "openhoi_leader_search_button"  theme = restored
+	sample_width = 38
+	button = { name = "search" draw = own width = fill height = "26 * @size.u" }
+}
+style = { name = "ar_side_sheet" layers = { under = { kind = shadow offset = { 0 3 } blur = 10 colour = "#00000080" } body = { kind = fill material = brushed colour = "#605B45" lip = 0 } edge = { kind = line side = all width = 2 colour = "#0B0B09" } light = { kind = line side = all width = 1 inset = 2 colour = "#C9C2A650" } } }
+template = {
+	name = "ar_ticked"
+	params = { box words }
+	row = { height = "26 * @size.u"  align = centre
+		checkbox = { name = "$box$" draw = own width = "32 * @size.u" height = "32 * @size.u" margin = { "-3 * @size.u" 0 } }
+		text = { name = "$words$" draw = face as = @text.o_arial12_bold lines = 1 } }
+}
+window = {
+	name = "openhoi_leader_search"  theme = restored
+	sample_width = 348
+	omit = { background search_text_bg }
+	enter = old_comes  leave = old_goes
+	column = { style = ar_side_sheet  width = fill  height = "84 * @size.u"  pad = { "6 * @size.u" "10 * @size.u" "10 * @size.u" "10 * @size.u" }  gap = "8 * @size.u"
+		row = { width = fill  height = "28 * @size.u"  justify = between  align = centre
+			use = { template = ar_ticked box = "search_names" words = "search_names_label" }
+			use = { template = ar_ticked box = "search_traits" words = "search_traits_label" }
+			use = { template = ar_ticked box = "search_deployed" words = "search_deployed_label" } }
+		stack = { width = fill  height = fill  use = { template = find_box hint = "OPENHOI_LD_SEARCH_HINT" } }
+	}
+}
+window = {
+	name = "leader_trait_filters"  theme = restored
+	place = { left = "window:leader_selection_panel.right + 4" top = "@size.under_tabs + 88 * @size.u" width = "346 * @size.u" height = "520 * @size.u" keep = { @size.under_tabs 4 4 0 } }
+	enter = old_from_left  leave = old_goes
+	free = { width = fill  height = fill
+		icon = { over = yes name = "trait_filter_bg" draw = face style = old_given at = { 0 0 } width = "346 * @size.u" height = "520 * @size.u" }
+		window = { over = yes name = "openhoi_trait_filter_keys" at = { "10 * @size.u" "8 * @size.u" } width = "326 * @size.u" height = "26 * @size.u" }
+		list = { over = yes name = "filterslist" draw = own at = { "10 * @size.u" "38 * @size.u" } width = "327 * @size.u" height = "470 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = "2 * @size.u" } }
+	}
+}
+window = {
+	name = "openhoi_trait_filter_keys"  theme = restored
+	sample_width = 391
+	row = { width = fill  height = "26 * @size.u"  gap = "4 * @size.u"  align = centre
+		button = { name = "all_on" style = ar_small_brass text = "OPENHOI_LD_ALL_ON" tooltip = "OPENHOI_LD_ALL_ON_TIP" width = "68 * @size.u" height = "24 * @size.u" }
+		button = { name = "all_off" style = ar_small_brass text = "OPENHOI_LD_ALL_OFF" tooltip = "OPENHOI_LD_ALL_OFF_TIP" width = "68 * @size.u" height = "24 * @size.u" }
+		stack = { width = fill  height = "24 * @size.u"  use = { template = find_box hint = "OPENHOI_LD_TRAIT_HINT" } }
+	}
+}
+# A small brass key of ours, off the old brass plate, its screws left out.
+style = { name = "ar_small_brass" text = { as = @text.o_arial12_bold_black align = centre valign = centre lines = 1 fit = shrink least = 9 } pad = { 0 4 }
+	layers = { ring = { kind = shadow spread = 1 colour = "#0B0B09" } pic = { kind = picture file = "gfx/interface/button_128wide.dds" crop = { 6 18 6 18 } fit = stretch } light = { kind = fill colour = "#FFF3C800" } }
+	hover = { transition = { time = 0.2 ease = out_cubic } light = { colour = "#FFF3C840" } } held = { light = { colour = "#00000030" } lift = -1 } disabled = { pic = { tint = "#8A8A86" } text = { colour = "#4A4638" } } transition = { time = 0 } }
+window = {
+	name = "leader_trait_filter_entry"  theme = restored
+	height = "20 * @size.u"  sample_width = 390
+	free = { width = fill  height = fill
+		checkbox = { over = yes name = "background" style = old_check layers = { pic = { file = "gfx/interface/unit_window/medals_view/leader_trait_filter_entry.dds" frames = 2 } tick = { file = "gfx/interface/unit_window/medals_view/leader_trait_filter_entry.dds" frames = 2 } } at = { 0 "-1 * @size.u" } width = "312 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "trait_name" draw = face hit = none as = @text.o_arial12_bold valign = centre codes = theme at = { "10 * @size.u" 0 } width = "280 * @size.u" height = "20 * @size.u" fit = shrink least = 10 lines = 1 }
+	}
+}

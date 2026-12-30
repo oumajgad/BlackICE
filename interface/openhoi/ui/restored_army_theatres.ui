@@ -1,0 +1,150 @@
+# The theme "Classic" (restored.ui): the Theatres page as the original has it (country_theatres.gui): the theatre chosen at the left - its forces, what it needs, what it is
+# after, and a card for each of its fronts with the clipped map -, our theatres and the allies' at the right. BlackICE's readiness stands under the allies'.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+# ---- its looks -----------------------------------------------------------------------------------------------------------------------------------------
+
+# The page's head: darker along its top, the old map with its arrows faint at the right, a white line under it.
+style = { name = "ar_head" layers = {
+	scene = { kind = picture file = "gfx/interface/FTM/theatres_bg.dds" fit = contain crop = { 37 4 677 1034 } at = { 1 0.5 } pad = { 0 0 2 0 } }
+	dark = { kind = fill gradient = { from = "#00000000" to = "#0000006E" angle = 0 } }
+	line = { kind = line side = bottom width = 4 colour = "#0B0B09" }
+	white = { kind = line side = bottom width = 2 inset = 1 colour = "#F2F1E9" }
+} }
+# The upright line between the two halves of a page.
+style = { name = "ar_upright" layers = { body = { kind = fill colour = "#0B0B09" } white = { kind = bar side = left width = 1 inset = 1 ends = 0 colour = "#F2F1E9" } } }
+# A plate let into the page, light enough for ink, the men faint in it.
+style = { name = "ar_tray" layers = {
+	body = { kind = fill gradient = { from = "#776F58B8" to = "#857D66A8" angle = 90 } }
+	lip = { kind = shadow inner = yes offset = { 0 2 } blur = 6 colour = "#00000080" }
+	edge = { kind = line side = all width = 1 colour = "#1E1C14C8" }
+	foot = { kind = line side = bottom width = 1 colour = "#F3ECC830" }
+} }
+# A framed sheet in a tray, and the darker strips across it a heading stands on.
+style = { name = "ar_sheet" layers = { body = { kind = fill colour = "#8A826A38" } edge = { kind = line side = all width = 1 colour = "#14130DD0" } } }
+style = { name = "ar_band" layers = { body = { kind = fill gradient = { from = "#62634FE0" to = "#6C6B58D8" angle = 90 } } top = { kind = line side = top width = 1 colour = "#14130DD0" } foot = { kind = line side = bottom width = 1 colour = "#14130D90" } } }
+# The name plate over a list.
+style = { name = "ar_plate" layers = {
+	under = { kind = shadow offset = { 0 1 } blur = 3 colour = "#00000080" }
+	body = { kind = fill gradient = { from = "#4B4838" to = "#63604B" angle = 90 } }
+	edge = { kind = line side = all width = 1 colour = "#14130D" }
+	top = { kind = line side = top width = 1 inset = 1 colour = "#F3ECC840" }
+} }
+style = { name = "ar_plate_light" layers = { body = { kind = fill colour = "#A29C7A80" } edge = { kind = line side = all width = 1 colour = "#2A281EB0" } } }
+animation = { name = ar_row_comes kind = fade from = 0 to = 1 time = 0.18 ease = out_quad }
+
+# ---- the page ------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "country_theatres"  theme = restored
+	style = page
+	place = { left = "(screen.right - 1280 * @size.u) / 2"  top = "host.top + @size.page_down"  width = "1280 * @size.u"  height = "720 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
+	enter = page_comes  leave = page_goes  tooltips = aside  prepare = at_load
+	omit = { bg_mainshadow bg_theatres }
+	free = { width = fill  height = fill
+		use = { over = yes template = rst_men left = 0 top = 0 right = 0 bottom = 0 }
+		rule = { over = yes style = ar_head left = 5 top = 5 right = 5 height = "56 * @size.u" hit = none }
+		rule = { over = yes style = ar_upright left = "910 * @size.u" top = "61 * @size.u" width = 3 bottom = 5 hit = none }
+		rule = { over = yes style = ar_tray left = "8 * @size.u" top = "66 * @size.u" width = "894 * @size.u" bottom = "10 * @size.u" hit = none }
+		rule = { over = yes style = ar_tray left = "919 * @size.u" top = "66 * @size.u" width = "353 * @size.u" height = "318 * @size.u" hit = none }
+		rule = { over = yes style = ar_tray left = "919 * @size.u" top = "391 * @size.u" width = "353 * @size.u" height = "152 * @size.u" hit = none }
+		rule = { over = yes style = ar_tray left = "919 * @size.u" top = "550 * @size.u" width = "353 * @size.u" bottom = "10 * @size.u" hit = none }
+		rule = { over = yes style = ar_plate left = "997 * @size.u" top = "72 * @size.u" width = "201 * @size.u" height = "22 * @size.u" hit = none }
+		rule = { over = yes style = ar_plate left = "997 * @size.u" top = "397 * @size.u" width = "201 * @size.u" height = "22 * @size.u" hit = none }
+		window = { over = yes name = "selected_theatre" left = 0 top = 0 width = "912 * @size.u" height = "720 * @size.u" animate = { on = shown use = old_settles } }
+		text = { over = yes name = "headline_theatres" draw = face as = @text.o_impact align = right valign = centre codes = theme at = { "935 * @size.u" "4 * @size.u" } width = "300 * @size.u" height = "44 * @size.u" fit = shrink least = 18 lines = 1 }
+		button = { over = yes name = "close_button" style = old_key layers = { pic = { file = "gfx/interface/close_button.dds" } light = { file = "gfx/interface/close_button.dds" } } tooltip = "OPENHOI_CLOSE" at = { "1243 * @size.u" "6 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "my_theatres_label" text = "THEATRE_THEATRES" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "999 * @size.u" "72 * @size.u" } width = "197 * @size.u" height = "22 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "allied_theatres_label" text = "THEATRE_ALLIED_THEATRES" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "999 * @size.u" "397 * @size.u" } width = "197 * @size.u" height = "22 * @size.u" fit = shrink least = 11 lines = 1 }
+		list = { over = yes name = "my_theatres" draw = own at = { "923 * @size.u" "103 * @size.u" } width = "346 * @size.u" height = "275 * @size.u" scroll = glide gap = "1 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = 0 } }
+		list = { over = yes name = "allied_theatres" draw = own at = { "923 * @size.u" "425 * @size.u" } width = "346 * @size.u" height = "113 * @size.u" scroll = glide gap = "1 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = 0 } }
+		window = { over = yes name = "openhoi_bice_readiness" left = "919 * @size.u" top = "550 * @size.u" width = "353 * @size.u" bottom = "10 * @size.u" }
+	}
+}
+
+window = {
+	name = "selected_theatre"  theme = restored
+	width = "912 * @size.u"  height = "720 * @size.u"
+	free = { width = fill  height = fill
+		button = { over = yes name = "country_icon" draw = own at = { "20 * @size.u" "15 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "title" draw = face as = @text.o_arial_17 valign = centre codes = theme at = { "75 * @size.u" "6 * @size.u" } width = "460 * @size.u" height = "24 * @size.u" fit = shrink least = 12 lines = 1 }
+		icon = { over = yes name = "land_stance_icon" draw = own fit = stretch at = { "68 * @size.u" "30 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "land_stance" draw = face as = @text.o_arial12_bold valign = centre codes = theme at = { "93 * @size.u" "32 * @size.u" } width = "120 * @size.u" height = "20 * @size.u" fit = shrink least = 11 lines = 1 }
+		icon = { over = yes name = "air_stance_icon" draw = own fit = stretch at = { "214 * @size.u" "30 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "air_stance" draw = face as = @text.o_arial12_bold valign = centre codes = theme at = { "239 * @size.u" "32 * @size.u" } width = "120 * @size.u" height = "20 * @size.u" fit = shrink least = 11 lines = 1 }
+		icon = { over = yes name = "naval_stance_icon" draw = own fit = stretch at = { "360 * @size.u" "30 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "naval_stance" draw = face as = @text.o_arial12_bold valign = centre codes = theme at = { "385 * @size.u" "32 * @size.u" } width = "150 * @size.u" height = "20 * @size.u" fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "goto_button" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/FTM/theatres_goto.dds" } light = { file = "gfx/interface/FTM/theatres_goto.dds" } } tooltip = "OPENHOI_TH_GOTO_TIP" at = { "725 * @size.u" "27 * @size.u" } width = "156 * @size.u" height = "24 * @size.u" }
+
+		rule = { over = yes style = ar_sheet left = "12 * @size.u" top = "70 * @size.u" width = "885 * @size.u" height = "271 * @size.u" hit = none }
+		rule = { over = yes style = ar_band left = "12 * @size.u" top = "70 * @size.u" width = "885 * @size.u" height = "19 * @size.u" hit = none }
+		rule = { over = yes style = ar_band left = "12 * @size.u" top = "216 * @size.u" width = "885 * @size.u" height = "20 * @size.u" hit = none }
+		rule = { over = yes style = ar_band left = "12 * @size.u" top = "264 * @size.u" width = "885 * @size.u" height = "19 * @size.u" hit = none }
+		rule = { over = yes style = ar_band left = "12 * @size.u" top = "302 * @size.u" width = "885 * @size.u" height = "20 * @size.u" hit = none }
+		rule = { over = yes style = ar_sheet left = "12 * @size.u" top = "352 * @size.u" width = "885 * @size.u" height = "353 * @size.u" hit = none }
+		rule = { over = yes style = ar_plate_light left = "282 * @size.u" top = "357 * @size.u" width = "345 * @size.u" height = "23 * @size.u" hit = none }
+
+		text = { over = yes name = "forces_label" text = "THEATRE_FORCES" draw = face as = @text.o_arial12_bold valign = centre codes = theme at = { "24 * @size.u" "70 * @size.u" } width = "400 * @size.u" height = "19 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "forces" draw = face as = @text.o_arial12_bold leading = "14.4 * @size.u" codes = theme at = { "18 * @size.u" "92 * @size.u" } width = "872 * @size.u" height = "121 * @size.u" valign = top fit = shrink least = 9 lines = 8 }
+		text = { over = yes name = "immediate_needs_label" draw = face as = @text.o_arial12_bold valign = centre codes = theme at = { "24 * @size.u" "216 * @size.u" } width = "400 * @size.u" height = "20 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "immediate_needs" draw = face as = @text.o_arial12_bold_black leading = "14 * @size.u" valign = centre codes = theme at = { "24 * @size.u" "236 * @size.u" } width = "785 * @size.u" height = "28 * @size.u" fit = shrink least = 9 lines = 2 }
+		button = { over = yes name = "build" style = old_key layers = { pic = { file = "gfx/interface/build_theatre_need.dds" } light = { file = "gfx/interface/build_theatre_need.dds" } } tooltip = "OPENHOI_TH_BUILD_TIP" off_tooltip = "OPENHOI_TH_BUILD_OFF" at = { "817 * @size.u" "238 * @size.u" } width = "68 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "build_text" draw = face hit = none states_of = "build" as = @text.o_arial12_bold valign = centre align = centre codes = theme at = { "834 * @size.u" "238 * @size.u" } width = "46 * @size.u" height = "23 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "objective_label" draw = face as = @text.o_arial12_bold valign = centre codes = theme at = { "24 * @size.u" "264 * @size.u" } width = "400 * @size.u" height = "19 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "objective" draw = face as = @text.o_arial12_bold_black valign = centre codes = theme at = { "24 * @size.u" "283 * @size.u" } width = "860 * @size.u" height = "19 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "current_operation_label" draw = face as = @text.o_arial12_bold valign = centre codes = theme at = { "24 * @size.u" "302 * @size.u" } width = "400 * @size.u" height = "20 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "current_operation" draw = face as = @text.o_arial12_bold_black valign = centre codes = theme at = { "24 * @size.u" "322 * @size.u" } width = "860 * @size.u" height = "19 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "areas_label" text = "THEATRE_FRONT_PLANNING" draw = face as = @text.o_arial12_bold align = left valign = centre codes = theme at = { "287 * @size.u" "357 * @size.u" } width = "335 * @size.u" height = "23 * @size.u" fit = shrink least = 11 lines = 1 }
+		list = { over = yes name = "areas" draw = own at = { "21 * @size.u" "389 * @size.u" } width = "862 * @size.u" height = "310 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "14 * @size.u" gap = 0 } }
+	}
+}
+
+window = {
+	name = "theatre_entry"  theme = restored
+	height = "29 * @size.u"  sample_width = 333
+	enter = { use = ar_row_comes each_row = 0.03 }
+	free = { width = fill  height = fill
+		button = { over = yes name = "background_button" style = old_key_o_arial12_black layers = { pic = { file = "gfx/interface/FTM/theatres_entry_bg.dds" } light = { file = "gfx/interface/FTM/theatres_entry_bg.dds" } } at = { "14 * @size.u" "1 * @size.u" } width = "312 * @size.u" height = "28 * @size.u" }
+		button = { over = yes name = "country_icon" draw = own at = { 0 "-1 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "title" draw = face hit = none as = @text.o_arial12_black valign = centre codes = theme at = { "43 * @size.u" "1 * @size.u" } width = "244 * @size.u" height = "27 * @size.u" fit = shrink least = 10 lines = 1 }
+		icon = { over = yes name = "theatre_plupp" draw = face style = old_picture layers = { pic = { file = "gfx/interface/FTM/theatres_plupp.dds" frames = 3 frame = "[element:theatre_plupp.frame]" } } hit = none at = { "295 * @size.u" "3 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+	}
+}
+
+window = {
+	name = "area_entry"  theme = restored
+	facts = { picture = theatres_continent_europe }
+	height = "118 * @size.u"  sample_width = 846
+	omit = { odds_with_reinforcements }
+	enter = { use = ar_row_comes each_row = 0.05 }
+	free = { width = fill  height = fill
+		icon = { over = yes name = "theatres_front_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/FTM/theatres_front_bg.dds" } } at = { "9 * @size.u" "1 * @size.u" } width = "814 * @size.u" height = "120 * @size.u" }
+		icon = { over = yes name = "theatres_continent" draw = face style = old_picture layers = { pic = { file = "gfx/interface/FTM/[fact.picture].dds" } } at = { 0 "-2 * @size.u" } width = "100 * @size.u" height = "100 * @size.u" }
+		text = { over = yes name = "title" draw = face as = @text.o_arial14 valign = centre codes = theme at = { "106 * @size.u" "3 * @size.u" } width = "640 * @size.u" height = "22 * @size.u" fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "stance" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/unit_window/single_unitpanel/stance_button.dds" } light = { file = "gfx/interface/unit_window/single_unitpanel/stance_button.dds" } } tooltip = "OPENHOI_TH_STANCE_TIP" at = { "99 * @size.u" "25 * @size.u" } width = "268 * @size.u" height = "30 * @size.u" }
+		button = { over = yes name = "goto_button" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/FTM/theatres_goto.dds" } light = { file = "gfx/interface/FTM/theatres_goto.dds" } } tooltip = "OPENHOI_TH_FRONT_GOTO_TIP" at = { "659 * @size.u" "28 * @size.u" } width = "156 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "odds_description" draw = face as = @text.o_arial12_bold_black valign = centre codes = theme at = { "106 * @size.u" "55 * @size.u" } width = "700 * @size.u" height = "21 * @size.u" fit = shrink least = 11 lines = 1 }
+		icon = { over = yes name = "current_odds" draw = face style = old_picture layers = { pic = { file = "gfx/interface/FTM/theatres_plupp.dds" frames = 3 frame = "[element:current_odds.frame]" } } at = { "789 * @size.u" "2 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "needs_label" text = "NEEDS" draw = face as = @text.o_arial12_bold valign = centre codes = theme at = { "106 * @size.u" "76 * @size.u" } width = "400 * @size.u" height = "19 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "forces_needs" draw = face as = @text.o_arial12_bold_black valign = centre codes = theme at = { "105 * @size.u" "95 * @size.u" } width = "630 * @size.u" height = "21 * @size.u" fit = shrink least = 9 lines = 1 }
+		button = { over = yes name = "build" style = old_key layers = { pic = { file = "gfx/interface/build_theatre_need.dds" } light = { file = "gfx/interface/build_theatre_need.dds" } } tooltip = "OPENHOI_TH_BUILD_TIP" off_tooltip = "OPENHOI_TH_BUILD_OFF" at = { "749 * @size.u" "91 * @size.u" } width = "68 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "build_text" draw = face hit = none states_of = "build" as = @text.o_arial12_bold valign = centre align = centre codes = theme at = { "766 * @size.u" "91 * @size.u" } width = "46 * @size.u" height = "23 * @size.u" fit = shrink least = 10 lines = 1 }
+	}
+}
+
+# BlackICE's page of the country's readiness: its name on the plate, a line for each.
+window = {
+	name = "openhoi_bice_readiness"  theme = restored
+	sample_width = 424
+	column = { width = fill  height = fill  pad = { "6 * @size.u" "12 * @size.u" "6 * @size.u" "12 * @size.u" }  gap = "5 * @size.u"
+		row = { width = fill  justify = centre
+			stack = { style = ar_plate  width = "201 * @size.u"  height = "22 * @size.u"
+				label = { text = "[loc:OPENHOI_BICE_READINESS|sentence]" as = @text.o_arial12_bold align = centre valign = centre width = fill height = fill lines = 1 fit = shrink least = 11 } } }
+		column = { each = "data.rows" key = "item.label" samples = 6  width = fill  height = fill  gap = 0
+			row = { width = fill  height = fill  most_height = "20 * @size.u"  gap = 10  align = centre  tooltip = "[item.tip]"
+				label = { text = "[item.label]" as = @text.o_arial12 width = fill fit = shrink least = 11 lines = 1 }
+				label = { text = "[item.value]" as = @text.o_arial12_bold colour = "[item.feel|ramp:signed]" lines = 1 } } }
+	}
+}
