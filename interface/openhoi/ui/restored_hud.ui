@@ -20,8 +20,8 @@ style = { name = "rst_mist_theatres" }
 style = { name = "rst_mist_statistics" }
 
 style = { name = "rst_bar" layers = { bar = { kind = picture source = own fit = stretch material = rst_rail zoom = @number.rst_zoom low = @size.rst_bar_low high = @size.rst_bar_high from = @size.rst_flag_w bulge = "@size.rst_flag_w * 3.35" } } }
-# The flag under its folds, still at its edges: a cloth that comes in from them leaves the bar's black to be seen.
-style = { name = "rst_cloth" layers = { flag = { kind = picture source = own fit = stretch material = wave flutter = 0 dull = 0 } } }
+# The flag still under its old folds: a cloth that waves comes in from its edges and leaves the bar's black to be seen.
+style = { name = "rst_cloth" }
 style = { name = "rst_flag" layers = { folds = { kind = picture file = "gfx/interface/topbarflag_shadow.dds" fit = stretch } edge = { kind = line side = all width = 2 colour = "#0B0B09" } lip = { kind = shadow inner = yes blur = 8 colour = "#000000A0" } } }
 style = { name = "rst_well" layers = { body = { kind = fill colour = "#22261FC0" } lip = { kind = shadow inner = yes offset = { 0 2 } blur = 5 colour = "#000000A8" } edge = { kind = line side = all width = 1 colour = "#0B0B0990" } foot = { kind = line side = bottom width = 1 colour = "#EFE9C540" } } }
 style = { name = "rst_date" text = { as = @text.label size = 14 colour = "#DAD5BD" align = left valign = centre fit = shrink least = 12 lines = 1 } }
@@ -41,7 +41,7 @@ style = { name = "rst_tab_sign" }
 style = { name = "rst_tab_sign_open" }
 style = { name = "rst_plate_dark" layers = { under = { kind = shadow offset = { 0 3 } blur = 14 colour = "#000000A0" } body = { kind = fill material = brushed colour = "#4B4936" lip = 1 } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
 style = { name = "rst_log" shape = { round = { upper_left = 16 } } layers = { under = { kind = shadow offset = { 0 2 } blur = 12 colour = "#00000090" } body = { kind = fill material = rst_glass colour = "#1F2427E8" } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
-style = { name = "rst_log_head" layers = { body = { kind = fill gradient = { from = "#1F2427F2" to = "#1F242700" angle = 180 } } } }
+style = { name = "rst_frame_grey" layers = { body = { kind = fill colour = "#3D3A38" } top = { kind = line side = top width = 1 colour = "#8A8782" } } }
 style = { name = "rst_glass" shape = { round = { upper_left = 12 lower_left = 12 } } layers = { under = { kind = shadow offset = { 0 3 } blur = 12 colour = "#00000080" } body = { kind = fill material = rst_glass colour = "#232932D0" } } }
 # A kind of message, shown or hidden: a small round lamp.
 style = { name = "rst_lamp" parent = "log_filter" shape = { round = 12 } layers = { ring = { kind = shadow spread = 1 colour = "#0B0B09" } body = { colour = "#5F7F4E" material = rst_brass } sign = { tint = "#17130A" tint2 = "#17130A" } strike = { alpha = 0 } }
@@ -120,6 +120,7 @@ patch = {
 			icon = { name = "topbar_bg" draw = face style = rst_bar left = 0 top = 0 width = "@size.rst_bar_w + 24" height = "@size.rst_bar_low + 24" hit = none }
 			stack = { over = yes  left = 0  top = 0  width = @size.rst_flag_w  height = @size.rst_flag_h
 				icon = { name = "player_flag" draw = face style = rst_cloth width = fill height = fill }
+				picture = { flag_of = "player_flag" width = fill height = fill hit = none }
 				rule = { style = rst_flag width = fill height = fill hit = none }
 			}
 			row = { over = yes  left = "@size.rst_flag_w + 8"  top = 2  width = "@size.rst_bar_w - @size.rst_flag_w - @size.rst_well - 22"  height = @size.rst_well  gap = 7
@@ -167,13 +168,15 @@ patch = {
 			button = { name = "button_speeddown" over = yes style = clock_key layers = { sign = { file = "gfx/openhoi/signs/hud/slower.png" } } left = "@size.rst_flag_w + @size.rst_date + 17 + @size.rst_line * 0.78" top = "@size.rst_well + 6" width = "@size.rst_line * 0.78" height = "@size.rst_line * 0.78" tooltip = "OPENHOI_HUD_SLOWER_TIP" }
 			text = { name = "CountryName" over = yes hit = none draw = face as = @text.nation_name left = "@size.rst_flag_w + 9" top = "@size.rst_well + 7 + @size.rst_line * 0.78" width = "@size.rst_flag_w * 2.1" height = "@size.rst_bar_low - @size.rst_well - 10 - @size.rst_line * 0.78" valign = centre fit = shrink least = 11 lines = 1 codes = strip }
 			# Right of the bar the alerts, the offers under them; at the screen's end BlackICE's readouts and the Wiki's key, on a plate of their own.
-			spacer = { name = "alerts" over = yes left = "@size.rst_bar_w + 14" right = @size.rst_alerts_right top = 0 height = 40 }
-			# Where they do not go beside the bar: in a row under it; while a page is open, whose head is there, one under another down the screen's right edge (alerticon_window goes by its having a width).
-			spacer = { name = "alerts_under" left = "@size.un_w + @size.un_tab + 20" top = "@size.rst_bar_low + 6" width = 0 height = 40 when = { screen_open = any left = "screen.width - 46" top = "@size.rst_side_top + 106" width = 4 } }
-			row = { right = -4  top = @size.rst_side_top  height = 58  gap = 0  align = stretch
-				window = { name = "openhoi_bice_hud" width = 230 height = 58 }
-				row = { style = rst_plate_dark  height = fill  pad = { 0 12 0 6 }  align = centre  spacer = { name = "wiki" width = 38 height = 38 } }
-			}
+			# The alerts have this room alone and nothing else ever stands in it: beside the bar at the top - on a small screen under the bar, left of the readouts -, so that they
+			# lie over no page, no unit's panel, no order of battle, no battle. Where they are more than it holds they stand closer, one half over the next (alerticon_window).
+			spacer = { name = "alerts" over = yes
+				left = "(1 - clamp(@size.rst_side_top, 0, 1)) * (@size.rst_bar_w + 14) + clamp(@size.rst_side_top, 0, 1) * (screen.width - 426)"  top = "82 * clamp(@size.rst_side_top, 0, 1)"  height = 40
+				width = "(1 - clamp(@size.rst_side_top, 0, 1)) * max(40, screen.width - @size.rst_bar_w - 14 - (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1))) + clamp(@size.rst_side_top, 0, 1) * 170" }
+			# The readouts, the tutorial's key and the Wiki's; on a narrow screen the two keys one over the other.
+			label = { style = rst_plate_dark right = 0 top = @size.rst_side_top width = 52 height = 58 }
+			window = { over = yes name = "openhoi_bice_hud" right = "52 - 56 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" top = @size.rst_side_top width = 230 height = 58 }
+			spacer = { over = yes name = "wiki" right = 8 top = "@size.rst_side_top + 10 + 20 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" width = "38 - 8 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" height = "38 - 13 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" }
 		}
 	}
 	replace = { block = tabs
@@ -198,8 +201,11 @@ patch = {
 		}
 	}
 	replace = { block = offers
-		# under the alerts where ten or so have room beside the plate of the readouts, else under that plate, right of the alerts
-		row = { over = yes  left = "(1 - clamp(@size.rst_bar_w + 434 + @size.rst_alerts_right - screen.width, 0, 1)) * (@size.rst_bar_w + 14) + clamp(@size.rst_bar_w + 434 + @size.rst_alerts_right - screen.width, 0, 1) * (screen.width - 300)"  right = "34 + (1 - clamp(@size.rst_bar_w + 434 + @size.rst_alerts_right - screen.width, 0, 1)) * (@size.rst_alerts_right - 34)"  top = "44 + clamp(@size.rst_bar_w + 434 + @size.rst_alerts_right - screen.width, 0, 1) * (@size.rst_side_top + 14)"  height = 58
+		# Under the alerts where ten or so have room there, else under the readouts, on a small screen left of the alerts: clear of both.
+		row = { over = yes
+			left = "(1 - clamp(@size.rst_side_top, 0, 1)) * ((1 - clamp(@size.rst_bar_w + 434 + (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - screen.width, 0, 1)) * (@size.rst_bar_w + 14) + clamp(@size.rst_bar_w + 434 + (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - screen.width, 0, 1) * (screen.width - 300)) + clamp(@size.rst_side_top, 0, 1) * (screen.width - 580)"
+			right = "(1 - clamp(@size.rst_side_top, 0, 1)) * (34 + (1 - clamp(@size.rst_bar_w + 434 + (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - screen.width, 0, 1)) * ((@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - 34)) + clamp(@size.rst_side_top, 0, 1) * 432"
+			top = "(1 - clamp(@size.rst_side_top, 0, 1)) * (44 + clamp(@size.rst_bar_w + 434 + (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - screen.width, 0, 1) * 14) + clamp(@size.rst_side_top, 0, 1) * 82"  height = 58
 			spacer = { name = "offers" width = fill height = 40 }
 		}
 	}
@@ -211,15 +217,15 @@ style = { name = "rst_alert" layers = {
 	light = { kind = picture file = "gfx/interface/alert_strip.dds" frames = 18 frame = "[element:alerticon.frame]" fit = stretch blend = add alpha = 0 }
 	arrive = { kind = fill colour = "#FFF3C880" alpha = 0 }
 } hover = { transition = { time = 0.16 ease = out_cubic } light = { alpha = 0.3 } } transition = { time = 0 } }
-# The alerts right of the bar, in two rows where one has no room; more than that, or no room there at all, where `alerts_under` is: in a row, or one under another while a page is open.
-# Told in the terms of alerts.gui: it begins them 16 in, 40 apart; `fact.row` is how long the row would be.
+# The alerts in the room the bar has for them (topbar/alerts), 40 apart; where they are too many for that, as close as they must stand to be in it all. In two lines where the
+# offers stand elsewhere. Told in the terms of alerts.gui: it begins them 16 in, 40 apart; `fact.row` is how long the row would be.
 window = {
 	name = "alerticon_window"  theme = restored
 	tilt = with_hud
 	omit = { alerticon_banner }
 	place = {
-		left = "(1 - clamp(fact.row / 40 - 2 * max(1, round(node:topbar/alerts.width / 40 - 0.5)), 0, 1)) * (node:topbar/alerts.left + host.left - 16 - 40 * max(1, round(node:topbar/alerts.width / 40 - 0.5)) * max(0, round((host.left - 16) / 40 / max(1, round(node:topbar/alerts.width / 40 - 0.5)) - 0.4999))) + clamp(fact.row / 40 - 2 * max(1, round(node:topbar/alerts.width / 40 - 0.5)), 0, 1) * (node:topbar/alerts_under.left + (host.left - 16) * (1 - clamp(node:topbar/alerts_under.width, 0, 1)))"
-		top = "(1 - clamp(fact.row / 40 - 2 * max(1, round(node:topbar/alerts.width / 40 - 0.5)), 0, 1)) * (node:topbar/alerts.top + 40 * max(0, round((host.left - 16) / 40 / max(1, round(node:topbar/alerts.width / 40 - 0.5)) - 0.4999))) + clamp(fact.row / 40 - 2 * max(1, round(node:topbar/alerts.width / 40 - 0.5)), 0, 1) * (node:topbar/alerts_under.top + (host.left - 16) * clamp(node:topbar/alerts_under.width, 0, 1))"
+		left = "node:topbar/alerts.left + ((host.left - 16) / 40 - round((max(0, (host.left - 16) / 40) + 0.01) / max(1, round(node:topbar/alerts.width / 40 - 0.5), round(fact.row / 40 / (1 + clamp(@size.rst_bar_w + 434 + (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - screen.width, 0, 1) * (1 - clamp(@size.rst_side_top, 0, 1))) + 0.4999)) - 0.5) * max(1, round(node:topbar/alerts.width / 40 - 0.5), round(fact.row / 40 / (1 + clamp(@size.rst_bar_w + 434 + (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - screen.width, 0, 1) * (1 - clamp(@size.rst_side_top, 0, 1))) + 0.4999))) * min(40, (node:topbar/alerts.width - 37) / max(1, max(1, round(node:topbar/alerts.width / 40 - 0.5), round(fact.row / 40 / (1 + clamp(@size.rst_bar_w + 434 + (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - screen.width, 0, 1) * (1 - clamp(@size.rst_side_top, 0, 1))) + 0.4999)) - 1))"
+		top = "node:topbar/alerts.top + 40 * round((max(0, (host.left - 16) / 40) + 0.01) / max(1, round(node:topbar/alerts.width / 40 - 0.5), round(fact.row / 40 / (1 + clamp(@size.rst_bar_w + 434 + (@size.rst_alerts_right - 50 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)) - screen.width, 0, 1) * (1 - clamp(@size.rst_side_top, 0, 1))) + 0.4999)) - 0.5)"
 		width = 40 height = 40
 	}
 	free = { width = fill height = fill
@@ -227,11 +233,10 @@ window = {
 			animate = { on = shown kind = fade layer = arrive from = 1 to = 0 time = 1.6 ease = out_quad } }
 	}
 }
-# The offers under them; beside the last alert where these have come down to a second row.
 window = {
 	name = "diplomessageicons_window"  theme = restored
 	tilt = with_hud
-	place = { left = "max(node:topbar/offers.left, clamp(window:alerticon_window.top - 20, 0, 1) * (window:alerticon_window.right + 4))" top = "node:topbar/offers.top" width = "max(40, node:topbar/offers.right - 40 - max(node:topbar/offers.left, clamp(window:alerticon_window.top - 20, 0, 1) * (window:alerticon_window.right + 4)))" height = 60 }
+	place = { left = "node:topbar/offers.left" top = "node:topbar/offers.top" width = "max(40, node:topbar/offers.width - 40)" height = 60 }
 	free = { width = fill height = fill }
 }
 
@@ -275,7 +280,9 @@ window = {
 				use = { template = rst_readout press = politics tip = "[data.war.tip]" words = "[data.war.figure]" colour = @colour.white
 					sign = { picture = { file = "gfx/openhoi/signs/hud/swords.png" tint = @colour.dim when = { data = "war.rising" tint = @colour.bad } } } }
 			}
-			key = { name = "tutorial" style = key_tutorial layers = { sign = { file = "gfx/openhoi/signs/hud/cap.png" } } width = 38 height = 38 press = { toggle_page = "bice/tutorial" } tooltip = "OPENHOI_BICE_TUTORIAL_TIP" }
+			free = { width = 38  height = fill
+				key = { name = "tutorial" style = key_tutorial layers = { sign = { file = "gfx/openhoi/signs/hud/cap.png" } } left = 0 top = "10 - 7 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" width = "38 - 8 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" height = "38 - 13 * clamp(@size.rst_bar_w + 510 - screen.width, 0, 1)" press = { toggle_page = "bice/tutorial" } tooltip = "OPENHOI_BICE_TUTORIAL_TIP" }
+			}
 		}
 	}
 }
@@ -301,6 +308,7 @@ patch = {
 		# About the little map, which the engine lays 58 from the right and 14 from the foot, 320 by 128, at one size: the old grey frame with its opening just there, the old
 		# modes in a line on it, the old grey post with its keys at the screen's edge.
 		free = { width = fill  height = fill
+			rule = { style = rst_frame_grey hit = none right = "44 * @size.u - 4" bottom = 0 width = "max(0, 58 - 44 * @size.u)" height = 143 }     # between the frame and the post where the post is the narrower
 			picture = { file = "gfx/interface/minimap_bg.dds" crop = { 0 0 9 0 } fit = stretch hit = none right = 51 bottom = 0 width = 340 height = 158 }
 			icon = { name = "minimap_bg_shadow" draw = own right = 58 bottom = 14 width = 320 height = 128 over = yes }
 			row = { right = 57  bottom = 142  width = 322  height = 20  gap = 0  over = yes
@@ -372,11 +380,9 @@ patch = {
 				button = { name = "closebutton" style = old_key text = "" layers = { pic = { file = "gfx/interface/log_min.dds" } light = { file = "gfx/interface/log_min.dds" } } width = "28 * @size.u" height = "24 * @size.u" margin = { 0 0 0 8 } tooltip = "OPENHOI_HUD_LOG_SHUT_TIP" }
 			}
 			# (not while a page is open: its lines ran in behind the page's and the builders' keys)
-			stack = { width = fill  height = "@size.rst_log_h - 42"  margin = { 2 10 0 12 }
-				list = { name = "messagelog" when = { screen_open = any shown = no } draw = own width = fill height = fill scroll = glide uneven = yes gap = 0 border = 0
-					rail = { style = rail thumb = rail_thumb } }
-				rule = { over = yes style = rst_log_head width = fill height = 16 margin = { 0 16 0 0 } hit = none }
-			}
+			list = { name = "messagelog" when = { screen_open = any shown = no } draw = own width = fill height = "@size.rst_log_h - 42" margin = { 2 10 0 12 } scroll = glide uneven = yes gap = 0 border = 0
+				rail = { style = rail thumb = rail_thumb } }
+
 		}
 	}
 }

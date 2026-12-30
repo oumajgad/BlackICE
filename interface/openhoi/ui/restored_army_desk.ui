@@ -90,8 +90,8 @@ window = {
 	free = { width = fill  height = fill
 		checkbox = { over = yes name = "background_button" style = old_check layers = { pic = { file = "gfx/interface/bp_entry_bg.dds" frames = 2 } tick = { file = "gfx/interface/bp_entry_bg.dds" frames = 2 } } at = { 0 0 } width = "296 * @size.u" height = "38 * @size.u" }
 		icon = { over = yes name = "flag" draw = own hit = none fit = stretch at = { "37 * @size.u" "2 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
-		text = { over = yes name = "title" draw = face hit = none as = @text.o_arial12_bold_black codes = theme at = { "72 * @size.u" "4 * @size.u" } width = "188 * @size.u" height = "14 * @size.u" fit = shrink least = 10 lines = 1 }
-		text = { over = yes name = "file_path" draw = face hit = none as = @text.o_arial12_black codes = theme at = { "72 * @size.u" "18 * @size.u" } width = "188 * @size.u" height = "14 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "title" draw = face hit = none as = @text.o_arial12_bold_black size = "11.2 * @size.u" codes = theme at = { "72 * @size.u" "4 * @size.u" } width = "188 * @size.u" height = "14 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "file_path" draw = face hit = none as = @text.o_arial12_black size = "11.2 * @size.u" codes = theme at = { "72 * @size.u" "18 * @size.u" } width = "188 * @size.u" height = "14 * @size.u" fit = shrink least = 10 lines = 1 }
 		button = { over = yes name = "visibility" draw = own at = { "6 * @size.u" "3 * @size.u" } width = "32 * @size.u" height = "28 * @size.u" }
 		button = { over = yes name = "share_with_allies" draw = own hit = { grow = 2 } at = { "263 * @size.u" "7 * @size.u" } width = "18 * @size.u" height = "20 * @size.u" }
 	}
@@ -102,32 +102,23 @@ window = {
 	width = "374 * @size.u"  height = "270 * @size.u"
 	facts = { tool = select }
 	free = { width = fill  height = fill
-		button = { over = yes name = "select" draw = own at = { "339 * @size.u" 0 } width = "32 * @size.u" height = "32 * @size.u" }
-		button = { over = yes name = "arrows" draw = own at = { "339 * @size.u" "33 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
-		button = { over = yes name = "borders" draw = own at = { "339 * @size.u" "66 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
-		button = { over = yes name = "icons" draw = own at = { "339 * @size.u" "99 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
-		button = { over = yes name = "colors" draw = own at = { "339 * @size.u" "132 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
-		button = { over = yes name = "text" draw = own at = { "339 * @size.u" "165 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
-		button = { over = yes name = "erase" draw = own at = { "339 * @size.u" "198 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "select" style = ar_option at = { "339 * @size.u" 0 } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "arrows" style = ar_option at = { "339 * @size.u" "33 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "borders" style = ar_option at = { "339 * @size.u" "66 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "icons" style = ar_option at = { "339 * @size.u" "99 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "colors" style = ar_option at = { "339 * @size.u" "132 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "text" style = ar_option at = { "339 * @size.u" "165 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "erase" style = ar_option at = { "339 * @size.u" "198 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
 		window = { over = yes name = "openhoi_plan_pen" at = { "339 * @size.u" "231 * @size.u" } }
-		rule = { over = yes style = ar_tool_mark hit = none at = { "339 * @size.u" 0 } width = "32 * @size.u" height = "32 * @size.u"
-			when = { fact = { tool = arrows } at = { "339 * @size.u" "33 * @size.u" } }
-			when = { fact = { tool = borders } at = { "339 * @size.u" "66 * @size.u" } }
-			when = { fact = { tool = icons } at = { "339 * @size.u" "99 * @size.u" } }
-			when = { fact = { tool = colors } at = { "339 * @size.u" "132 * @size.u" } }
-			when = { fact = { tool = text } at = { "339 * @size.u" "165 * @size.u" } }
-			when = { fact = { tool = erase } at = { "339 * @size.u" "198 * @size.u" } }
-			when = { fact = { tool = pen } at = { "339 * @size.u" "231 * @size.u" } } }
 		window = { over = yes name = "options_window" right = "40 * @size.u" top = 0 }
 	}
 	omit = { marker }
 }
-style = { name = "ar_tool_mark" layers = { pic = { kind = picture sprite = "GFX_bp_tool_marker" fit = stretch } } }
 # The pencil draws a line of any shape, in the original's tools' look: a pressed plate and the sign.
 window = {
 	name = "openhoi_plan_pen"  theme = restored
 	width = "32 * @size.u"  height = "32 * @size.u"
-	button = { name = "pen" draw = own width = "32 * @size.u" height = "32 * @size.u" }
+	button = { name = "pen" style = ar_option width = "32 * @size.u" height = "32 * @size.u" }
 }
 window = {
 	name = "tools/options_window"  theme = restored
@@ -139,7 +130,7 @@ window = {
 		when = { fact = { tool = icons } columns = { "32 * @size.u" "32 * @size.u" "32 * @size.u" "32 * @size.u" "32 * @size.u" "32 * @size.u" } }
 		item = { style = ar_option width = "32 * @size.u" height = "32 * @size.u" } } }
 }
-# A choice of the tool in hand: the old key as its file has it, the old mark round the one chosen.
+# A tool, and a choice of the one in hand: the old key as its file has it, the old mark round the one chosen.
 style = { name = "ar_option" layers = {
 	pic = { kind = picture source = own fit = stretch }
 	light = { kind = picture source = own fit = stretch blend = add alpha = 0 }

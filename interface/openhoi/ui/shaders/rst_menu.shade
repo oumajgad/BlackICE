@@ -30,7 +30,9 @@ vec4 surface() {
 	vec2 q = vec2(p.x * 3.2, p.y * 2.4);
 	float t = time * 0.045;
 	vec2 turn = vec2(noise(q + vec2(t, t * 1.7)) - 0.5, noise(q * 1.3 + vec2(-t * 1.2, t * 2.1) + vec2(7.0, 3.0)) - 0.5);
-	vec2 off = turn * vec2(0.030, 0.036) * free * smoke;
+	// (it stands still at the picture's own edges: moved in from there the last row was drawn out into stripes)
+	vec2 rim = smoothstep(vec2(0.0), vec2(0.07), min(p, vec2(1.0) - p));
+	vec2 off = turn * vec2(0.030, 0.036) * free * smoke * rim.x * rim.y;
 	vec4 art = picture(first + clamp(p + off, vec2(0.001), vec2(0.999)) * whole);
 
 	float light = dot(art.rgb, vec3(0.30, 0.59, 0.11));
