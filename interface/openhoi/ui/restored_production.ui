@@ -283,7 +283,15 @@ patch = {
 							use = { template = rst_widen panel = prod_queue }
 						}
 						column = { style = rst_tray  width = fill  height = fill  pad = 4
-							use = { template = prod_list list = "build_queue" none = "OPENHOI_PROD_NO_QUEUE" panel = prod_queue } }
+							stack = { width = fill  height = fill
+								label = { text = "OPENHOI_PROD_NO_QUEUE" as = @text.body colour = @colour.dim margin = { 4 6 } lines = 1 when = { not = { of = "build_queue" state = empty } shown = no } }
+								# As large as the page it is fourteen whole rows high in the larger size; in compact it comes out even as it is.
+								list = { name = "build_queue" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
+									when = { fact = { wide = prod_queue } across = 2 }
+									when = { fact = { wide = prod_queue } not = { density = compact } gap = 2 height = "14 * (@size.rst_line_q + 2) - 2" }
+									rail = { style = rail thumb = rail_thumb } }
+							}
+						}
 					}
 				}
 			}
@@ -398,7 +406,7 @@ patch = {
 		row = { style = rst_parch  width = fill  least_height = @size.rst_need  pad = { 4 8 4 10 }  gap = 8  align = centre
 			column = { width = fill  gap = 1  clip = yes
 				text = { name = "name" draw = face as = @text.row colour = @colour.rest width = fill leading = 18 fit = wrap lines = 2 codes = strip }
-				text = { name = "needs" draw = face text = "[element:needs.text|trim:,]" as = @text.small width = fill fit = ellipsis lines = 1
+				text = { name = "needs" draw = face text = "[element:needs.text|trim:,]" as = @text.small width = fill fit = wrap lines = 2     # a second line rather than dots
 					when = { of = "build" state = disabled text = "OPENHOI_PROD_NO_NEEDS_S" colour = @colour.dim } }
 			}
 			button = { name = "build" style = rst_olive_words text = "OPENHOI_PROD_VIEW" tooltip = "OPENHOI_PROD_VIEW_TIP" off_tooltip = "OPENHOI_PROD_NO_NEEDS" width = "@size.rst_need * 1.5" height = "@size.rst_need * 0.54" }
