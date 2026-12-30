@@ -230,8 +230,8 @@ template = {
 template = {
 	name = "card_head"
 	params = { kind }
-	defaults = { all = "BI_EV_CLOSE_REPORTS" }
-	row = { style = card_head hit = none width = fill  height = @size.event_head  align = centre  gap = 9
+	defaults = { all = "BI_EV_CLOSE_REPORTS" high = @size.event_head }
+	row = { style = card_head hit = none width = fill  height = "$high$"  align = centre  gap = 9
 		label = { text = "$kind$" as = @text.event_kind width = fill }
 		# The whole pile closed, once a yes has been said to it.
 		key = { name = "close_all" style = deck_close width = 34 height = 28 tooltip = "$all$" press = { deck = close }
@@ -381,6 +381,14 @@ patch = { window = "Event_Province_Window" when = { density = compact } replace 
 
 # ---- the messages ----------------------------------------------------------------------------------------------------
 
+# The head of a message: never lower than its keys, whatever a theme makes of an event's. One whose events have no head has their keys on the
+# photograph; a message has no photograph, and the keys lay over who reports.
+template = {
+	name = "message_head"
+	params = { kind }
+	use = { template = card_head kind = "$kind$" high = "max(@size.event_head, 34)" }
+}
+
 # Who reports, the two countries' flags with what happened between them, and the lines that say more, scrolled where they
 # are longer than the screen has room for.
 template = {
@@ -437,7 +445,7 @@ window = {
 		when = { not = { fact = { deck_place = under } } }
 		rule = { style = card_shade width = fill height = fill hit = none animate = { on = shown use = card_lands } }
 		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
-			use = { template = card_head kind = "BI_EV_REPORT" }
+			use = { template = message_head kind = "BI_EV_REPORT" }
 			use = { template = message_body }
 			use = { template = message_keys }
 		}
@@ -460,7 +468,7 @@ window = {
 		when = { not = { fact = { deck_place = under } } }
 		rule = { style = card_shade width = fill height = fill hit = none animate = { on = shown use = card_lands } }
 		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
-			use = { template = card_head kind = "BI_EV_BATTLE" }
+			use = { template = message_head kind = "BI_EV_BATTLE" }
 			use = { template = message_body }
 			spacer = { height = 14 }
 			row = { width = fill gap = 14 align = stretch
@@ -525,7 +533,7 @@ window = {
 		when = { not = { fact = { deck_place = under } } }
 		rule = { style = card_shade width = fill height = fill hit = none animate = { on = shown use = card_lands } }
 		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
-			use = { template = card_head kind = "BI_EV_REPORT" }
+			use = { template = message_head kind = "BI_EV_REPORT" }
 			text = { name = "Title" draw = face hit = none width = fill margin = { "@size.event_title_in * 0.5" 0 0 0 } as = @text.event_title fit = shrink least = 14 step = 2 lines = 1 codes = strip }
 			spacer = { height = 12 }
 			# As high as five posts, or as its room: the lists scroll.
