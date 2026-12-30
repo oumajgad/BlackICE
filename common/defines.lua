@@ -424,8 +424,6 @@ weather = {
 	MUDDYNESSMOVEMENTMODIFIER 			= -0.75,	--Works like a gradient
 	COLDMOVEMENTMODIFIER				= -0.5,	--Works as On/Off
 	HOURLYFROZENINCREASE 				= 0.075,
-	HOURLYTHAW 							= 0.025,
-	TEMPERATURECHANGESPEED 				= 0.075,
 	-- OpenHOI3's enhanced engine alone: the share of the way to its climate's figure (map/openhoi_climates.txt) a
 	-- province moves each hour, so that afternoons and nights reach their highs and lows. Without it the original's step.
 	OPENHOI_CLIMATE_CATCH_UP 			= 0.333,
@@ -434,7 +432,6 @@ weather = {
 	OPENHOI_LAND_RAIN_BAR 				= 0.9,
 	OPENHOI_LAND_LEAST_WARMTH = 3, -- OpenHOI3: frozen land gathers moisture as if at 3 degrees, so it clouds and snows
 	OPENHOI_CLIMATE_BLEND = 100, -- OpenHOI3: climates' temperatures blended over about 450 km, so they meet in a slope
-	OPENHOI_MUD_DRYING_PER_DEGREE = 0, -- OpenHOI3: how much faster mud dries an hour for each degree over 15; none, so the monsoon and the wet tropics get their mud, as the real soil of 1940-1950 did. Read to three decimals
 	OPENHOI_THAW_MUD_ABOVE = 0, -- OpenHOI3: frozen ground turns to mud only as it thaws above 0, not from -5 as in the original
 	OPENHOI_MUD_RAIN_GAIN_CAP = 0.02, -- OpenHOI3: an hour of heavy rain makes at most 0.02 of mud, so a mild wet winter is not a muddy one
 	OPENHOI_MUD_DRYING_COOL = 0.001, -- OpenHOI3: mud dries 0.001 an hour faster between 0 and 15 degrees
