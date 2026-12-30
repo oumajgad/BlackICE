@@ -2542,33 +2542,66 @@ country_event = {
 		}
 	}
 }
-# Uruguay - Baldomir's coup of 21 February 1942 ("el golpe bueno") opens the way to the 1942 constitution; Amézaga takes office 1 March 1943
+# Uruguay - after Baldomir's coup of 21 February 1942 ("el golpe bueno"), the new constitution is put to a referendum on 29 November 1942, the day of the general election
 country_event = {
 	id = 78403
 	trigger = {
 		tag = URU
-		date = 1943.3.1
+		date = 1942.11.29
 		government = right_wing_republic
 		ideology = paternal_autocrat
+		not = {
+			has_country_flag = URU_constitution_1942
+		}
 	}
 	mean_time_to_happen = {
 		days = 1
 	}
 	title = "A New Constitution for Uruguay"
-	desc = "Baldomir's coup has swept away Terra's constitution. Under the new one, Juan José de Amézaga takes office as president of a restored democracy."
+	desc = "Baldomir's coup has swept away Terra's constitution. Uruguayans vote on a new one, and on the same day choose a president and a congress under it."
 	picture = "constitutional"
 	option = {
 		name = "Long live the Republic"
+		set_country_flag = URU_constitution_1942
 		government = social_liberalism
 		social_liberal = {
 			popularity = 15
 			organisation = 10
 		}
 		do_election = THIS
+	}
+}
+
+# Uruguay - Juan Jose de Amezaga (Colorado), elected on 29 November 1942, takes office on 1 March 1943
+country_event = {
+	id = 78544
+	trigger = {
+		tag = URU
+		date = 1943.3.1
+		not = {
+			date = 1947.3.1
+		}
+		has_country_flag = URU_constitution_1942
+		government = social_liberalism
+		ideology = social_liberal
+		not = {
+			has_country_flag = URU_succession_78544
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Amézaga"
+	desc = "Juan José de Amézaga of the Colorado Party, elected under the new constitution, takes office as president of a restored democracy."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = URU_succession_78544
 		head_of_state = 41033
 		head_of_government = 41033
 	}
 }
+
 # Argentina - Peron, elected in February 1946, takes office on 4 June 1946
 country_event = {
 	id = 78404
@@ -2771,6 +2804,7 @@ country_event = {
 			date = 1951.3.1
 		}
 		ideology = social_liberal
+		has_country_flag = URU_succession_78410
 		not = {
 			has_country_flag = URU_succession_78411
 		}
@@ -3298,6 +3332,35 @@ country_event = {
 		head_of_government = 43039
 	}
 }
+
+# Bolivia - presidential election, 5 January 1947
+country_event = {
+	id = 78506
+	trigger = {
+		tag = BOL
+		date = 1947.1.5
+		not = {
+			date = 1947.2.5
+		}
+		has_country_flag = BOL_restoration
+		government = social_conservatism
+		not = {
+			has_country_flag = BOL_election_78506
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Elections in Bolivia"
+	desc = "The junta has kept its promise. Bolivians go to the polls to choose a president and a congress: Enrique Hertzog of the PURS faces the Liberal Luis Fernando Guachalla."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = BOL_election_78506
+		do_election = THIS
+	}
+}
+
 # Bolivia - Enrique Hertzog of the PURS, elected in January 1947, takes office on 10 March 1947
 country_event = {
 	id = 78430
@@ -3337,6 +3400,7 @@ country_event = {
 		}
 		government = social_conservatism
 		ideology = social_conservative
+		has_country_flag = BOL_succession_78430
 		not = {
 			has_country_flag = BOL_succession_78431
 		}
@@ -3361,6 +3425,7 @@ country_event = {
 		tag = BOL
 		date = 1951.5.16
 		has_country_flag = BOL_restoration
+		government = social_conservatism
 		not = {
 			has_country_flag = BOL_mamertazo
 		}
@@ -3481,13 +3546,75 @@ country_event = {
 		head_of_government = 34007
 	}
 }
+
+# Brazil - Vargas runs for the PTB, August 1950
+country_event = {
+	id = 78508
+	trigger = {
+		tag = BRA
+		date = 1950.8.1
+		not = {
+			date = 1950.10.3
+		}
+		government = social_conservatism
+		not = {
+			has_country_flag = BRA_event_78508
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Vargas Campaigns"
+	desc = "From his ranch in São Borja, Getúlio Vargas has come back to the campaign trail. Workers crowd the squares to hear the father of the poor promise jobs, wages and Brazilian oil."
+	picture = "election"
+	option = {
+		name = "Bota o retrato do velho outra vez"
+		set_country_flag = BRA_event_78508
+		paternal_autocrat = {
+			popularity = 30
+			organisation = 20
+		}
+		social_conservative = {
+			popularity = -20
+		}
+	}
+}
+
+# Brazil - presidential election, 3 October 1950
+country_event = {
+	id = 78509
+	trigger = {
+		tag = BRA
+		date = 1950.10.3
+		not = {
+			date = 1950.11.3
+		}
+		government = social_conservatism
+		not = {
+			has_country_flag = BRA_election_78509
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Brazil Votes"
+	desc = "Brazilians choose Dutra's successor: Getúlio Vargas of the PTB, Brigadier Eduardo Gomes of the UDN or Cristiano Machado of the PSD."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = BRA_election_78509
+		do_election = THIS
+	}
+}
+
 # Brazil - Vargas (PTB), elected on 3 October 1950, returns to the presidency on 31 January 1951
 country_event = {
 	id = 78436
 	trigger = {
 		tag = BRA
 		date = 1951.1.31
-		has_country_flag = BRA_redemocratization
+		government = social_conservatism
+		ideology = paternal_autocrat
 		not = {
 			has_country_flag = BRA_vargas_returns
 		}
@@ -3501,14 +3628,6 @@ country_event = {
 	option = {
 		name = "Ele voltou"
 		set_country_flag = BRA_vargas_returns
-		paternal_autocrat = {
-			popularity = 30
-			organisation = 20
-		}
-		social_conservative = {
-			popularity = -20
-		}
-		do_election = THIS
 		head_of_state = 34001
 		head_of_government = 34001
 	}
@@ -3520,6 +3639,7 @@ country_event = {
 		tag = BRA
 		date = 1954.8.24
 		has_country_flag = BRA_vargas_returns
+		ideology = paternal_autocrat
 		not = {
 			has_country_flag = BRA_cafe_filho
 		}
@@ -3533,24 +3653,137 @@ country_event = {
 	option = {
 		name = "Very well"
 		set_country_flag = BRA_cafe_filho
-		social_conservative = {
-			popularity = 20
-		}
-		paternal_autocrat = {
-			popularity = -20
-		}
-		do_election = THIS
 		head_of_state = 34004
 		head_of_government = 34004
 	}
 }
+
+# Chile - the Nacista putsch of 5 September 1938. Historically crushed in the Seguro Obrero massacre, which turned the Nacistas and Ibanez to the Popular Front; the AI lets it succeed more often the stronger the fascistic party (the Nacistas) is (the maintainer's design)
+country_event = {
+	id = 78510
+	trigger = {
+		tag = CHL
+		date = 1938.9.5
+		not = {
+			date = 1938.10.25
+		}
+		government = social_liberalism
+		not = {
+			has_country_flag = CHL_event_78510
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Nacista Putsch"
+	desc = "EVTDESC78510"
+	picture = "coup"
+	option = {
+		name = "Crush the putsch"
+		set_country_flag = CHL_event_78510
+		ai_chance = {
+			factor = 95
+		}
+		social_liberal = {
+			popularity = 20
+			organisation = 10
+		}
+		market_liberal = {
+			popularity = -10
+		}
+		fascistic = {
+			popularity = -3
+			organisation = -10
+		}
+	}
+	option = {
+		name = "Ibáñez to power"
+		set_country_flag = CHL_event_78510
+		set_country_flag = CHL_nacista_putsch
+		ai_chance = {
+			factor = 5
+			modifier = {
+				factor = 3
+				fascistic = {
+					popularity = 10
+				}
+			}
+			modifier = {
+				factor = 3
+				fascistic = {
+					popularity = 20
+				}
+			}
+			modifier = {
+				factor = 3
+				fascistic = {
+					popularity = 30
+				}
+			}
+		}
+		fascistic = {
+			popularity = 30
+			organisation = 25
+		}
+		paternal_autocrat = {
+			popularity = 10
+			organisation = 10
+		}
+		social_conservative = {
+			popularity = -10
+		}
+		social_liberal = {
+			popularity = -10
+		}
+		government = right_wing_republic
+		do_election = THIS
+		head_of_state = 44035
+		head_of_government = 44037
+		foreign_minister = 44103
+		armament_minister = 44103
+		minister_of_security = 44035
+		chief_of_staff = 44117
+		chief_of_army = 44117
+	}
+}
+
+# Chile - presidential election, 25 October 1938
+country_event = {
+	id = 78511
+	trigger = {
+		tag = CHL
+		date = 1938.10.25
+		not = {
+			date = 1938.11.25
+		}
+		government = social_liberalism
+		not = {
+			has_country_flag = CHL_election_78511
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Chile Votes"
+	desc = "Chileans choose Alessandri's successor: Gustavo Ross for the Liberals and Conservatives, or Pedro Aguirre Cerda for the Radicals, Socialists and Communists of the Popular Front."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = CHL_election_78511
+		do_election = THIS
+	}
+}
+
 # Chile - Pedro Aguirre Cerda of the Popular Front, elected on 25 October 1938, takes office on 24 December 1938
 country_event = {
 	id = 78438
 	trigger = {
 		tag = CHL
 		date = 1938.12.24
-		ideology = market_liberal
+		not = {
+			date = 1941.11.25
+		}
+		ideology = social_liberal
 		not = {
 			has_country_flag = CHL_frente_popular
 		}
@@ -3564,14 +3797,6 @@ country_event = {
 	option = {
 		name = "Gobernar es educar"
 		set_country_flag = CHL_frente_popular
-		social_liberal = {
-			popularity = 20
-			organisation = 10
-		}
-		market_liberal = {
-			popularity = -10
-		}
-		do_election = THIS
 		head_of_state = 44031
 		head_of_government = 44031
 	}
@@ -3586,6 +3811,7 @@ country_event = {
 			date = 1942.4.2
 		}
 		ideology = social_liberal
+		has_country_flag = CHL_frente_popular
 		not = {
 			has_country_flag = CHL_succession_78439
 		}
@@ -3603,6 +3829,35 @@ country_event = {
 		head_of_government = 44157
 	}
 }
+
+# Chile - early presidential election after Aguirre Cerda's death, 1 February 1942
+country_event = {
+	id = 78512
+	trigger = {
+		tag = CHL
+		date = 1942.2.1
+		not = {
+			date = 1942.3.1
+		}
+		has_country_flag = CHL_succession_78439
+		government = social_liberalism
+		not = {
+			has_country_flag = CHL_election_78512
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Chile Votes"
+	desc = "An early election chooses Aguirre Cerda's successor: the Radical Juan Antonio Ríos of the Alianza Democrática, or the former dictator Carlos Ibáñez, backed by the right."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = CHL_election_78512
+		do_election = THIS
+	}
+}
+
 # Chile - Juan Antonio Rios (Radical), elected on 1 February 1942, takes office on 2 April 1942
 country_event = {
 	id = 78440
@@ -3613,6 +3868,7 @@ country_event = {
 			date = 1946.1.17
 		}
 		ideology = social_liberal
+		has_country_flag = CHL_succession_78439
 		not = {
 			has_country_flag = CHL_succession_78440
 		}
@@ -3640,6 +3896,7 @@ country_event = {
 			date = 1946.10.17
 		}
 		ideology = social_liberal
+		has_country_flag = CHL_succession_78440
 		not = {
 			has_country_flag = CHL_succession_78441
 		}
@@ -3657,6 +3914,35 @@ country_event = {
 		head_of_government = 44159
 	}
 }
+
+# Chile - early presidential election after Rios's death, 4 September 1946
+country_event = {
+	id = 78513
+	trigger = {
+		tag = CHL
+		date = 1946.9.4
+		not = {
+			date = 1946.10.4
+		}
+		has_country_flag = CHL_succession_78441
+		government = social_liberalism
+		not = {
+			has_country_flag = CHL_election_78513
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Chile Votes"
+	desc = "With Ríos dead, Chile votes again: Gabriel González Videla of the Radicals and Communists, the Conservative Eduardo Cruz-Coke or the Liberal Fernando Alessandri."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = CHL_election_78513
+		do_election = THIS
+	}
+}
+
 # Chile - Duhalde steps down to run for president; Juan Antonio Iribarren vice-president, 17 October 1946
 country_event = {
 	id = 78442
@@ -3667,6 +3953,7 @@ country_event = {
 			date = 1946.11.3
 		}
 		ideology = social_liberal
+		has_country_flag = CHL_succession_78441
 		not = {
 			has_country_flag = CHL_succession_78442
 		}
@@ -3694,6 +3981,7 @@ country_event = {
 			date = 1952.11.3
 		}
 		ideology = social_liberal
+		has_country_flag = CHL_succession_78441
 		not = {
 			has_country_flag = CHL_succession_78443
 		}
@@ -3711,13 +3999,78 @@ country_event = {
 		head_of_government = 44033
 	}
 }
+
+# Chile - the ibanista wave of 1952; the government type changes so that Ibanez (paternal_autocrat) can win the vote (the maintainer's choice)
+country_event = {
+	id = 78514
+	trigger = {
+		tag = CHL
+		date = 1952.6.1
+		government = social_liberalism
+		not = {
+			has_country_flag = CHL_event_78514
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Broom of Ibáñez"
+	desc = "Promising to sweep away the parties with his broom, Carlos Ibáñez del Campo draws crowds from Arica to Punta Arenas. Many Chileans now look to the old general."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = CHL_event_78514
+		government = social_conservatism
+		paternal_autocrat = {
+			popularity = 30
+			organisation = 20
+		}
+		social_liberal = {
+			popularity = -20
+		}
+	}
+}
+
+# Chile - presidential election, 4 September 1952
+country_event = {
+	id = 78515
+	trigger = {
+		tag = CHL
+		date = 1952.9.4
+		not = {
+			date = 1952.10.4
+		}
+		or = {
+			government = social_conservatism
+			government = social_liberalism
+		}
+		not = {
+			has_country_flag = CHL_election_78513
+		}
+		not = {
+			has_country_flag = CHL_election_78515
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Chile Votes"
+	desc = "Chileans choose González Videla's successor: Carlos Ibáñez, Arturo Matte for the right, Pedro Enrique Alfonso for the Radicals or Salvador Allende for the left."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = CHL_election_78515
+		do_election = THIS
+	}
+}
+
 # Chile - Carlos Ibanez del Campo, "the General of Hope", elected on 4 September 1952, takes office on 3 November 1952
 country_event = {
 	id = 78444
 	trigger = {
 		tag = CHL
 		date = 1952.11.3
-		has_country_flag = CHL_frente_popular
+		ideology = paternal_autocrat
 		not = {
 			has_country_flag = CHL_ibanez
 		}
@@ -3731,19 +4084,38 @@ country_event = {
 	option = {
 		name = "Ibáñez al poder"
 		set_country_flag = CHL_ibanez
-		paternal_autocrat = {
-			popularity = 30
-			organisation = 20
-		}
-		social_liberal = {
-			popularity = -20
-		}
-		government = social_conservatism
-		do_election = THIS
 		head_of_state = 44035
 		head_of_government = 44035
 	}
 }
+
+# Colombia - presidential election, 1 May 1938
+country_event = {
+	id = 78516
+	trigger = {
+		tag = COL
+		date = 1938.5.1
+		not = {
+			date = 1938.6.1
+		}
+		government = social_liberalism
+		not = {
+			has_country_flag = COL_election_78516
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Colombia Votes"
+	desc = "Colombians choose López's successor. With the Conservatives abstaining, the moderate Liberal Eduardo Santos stands almost alone."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = COL_election_78516
+		do_election = THIS
+	}
+}
+
 # Colombia - Eduardo Santos (Liberal), elected unopposed, takes office on 7 August 1938
 country_event = {
 	id = 78445
@@ -3771,6 +4143,7 @@ country_event = {
 		head_of_government = 37032
 	}
 }
+
 # Colombia - Alfonso Lopez Pumarejo (Liberal), elected over Carlos Arango Velez, takes office again on 7 August 1942
 country_event = {
 	id = 78446
@@ -3808,6 +4181,7 @@ country_event = {
 			date = 1944.5.16
 		}
 		ideology = social_liberal
+		has_country_flag = COL_succession_78446
 		not = {
 			has_country_flag = COL_succession_78447
 		}
@@ -3835,6 +4209,7 @@ country_event = {
 			date = 1945.8.7
 		}
 		ideology = social_liberal
+		has_country_flag = COL_succession_78447
 		not = {
 			has_country_flag = COL_succession_78448
 		}
@@ -3862,6 +4237,7 @@ country_event = {
 			date = 1946.8.7
 		}
 		ideology = social_liberal
+		has_country_flag = COL_succession_78448
 		not = {
 			has_country_flag = COL_succession_78449
 		}
@@ -3879,13 +4255,47 @@ country_event = {
 		head_of_government = 37033
 	}
 }
+
+# Colombia - the Liberals split between Turbay and Gaitan, 1946
+country_event = {
+	id = 78518
+	trigger = {
+		tag = COL
+		date = 1946.3.1
+		not = {
+			date = 1946.5.5
+		}
+		government = social_liberalism
+		not = {
+			has_country_flag = COL_event_78518
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Turbay or Gaitán"
+	desc = "The Liberals cannot agree on one candidate: Gabriel Turbay carries the party's banner, Jorge Eliécer Gaitán the crowds'. The Conservatives unite behind Mariano Ospina Pérez."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = COL_event_78518
+		social_conservative = {
+			popularity = 25
+			organisation = 10
+		}
+		social_liberal = {
+			popularity = -20
+		}
+	}
+}
+
 # Colombia - Mariano Ospina Perez (Conservative) wins against a split Liberal party (Turbay and Gaitan), takes office on 7 August 1946
 country_event = {
 	id = 78450
 	trigger = {
 		tag = COL
 		date = 1946.8.7
-		ideology = social_liberal
+		ideology = social_conservative
 		not = {
 			has_country_flag = COL_conservative_republic
 		}
@@ -3899,18 +4309,71 @@ country_event = {
 	option = {
 		name = "Unión Nacional"
 		set_country_flag = COL_conservative_republic
-		social_conservative = {
-			popularity = 25
-			organisation = 10
-		}
-		social_liberal = {
-			popularity = -20
-		}
-		do_election = THIS
 		head_of_state = 37038
 		head_of_government = 37038
 	}
 }
+
+# Colombia - the Liberals withdraw from the election, November 1949
+country_event = {
+	id = 78520
+	trigger = {
+		tag = COL
+		date = 1949.11.10
+		not = {
+			date = 1949.11.27
+		}
+		government = social_liberalism
+		not = {
+			has_country_flag = COL_event_78520
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Liberals Withdraw"
+	desc = "After the killing of Gaitán and months of violence, the Liberals have withdrawn their candidate, Darío Echandía. Laureano Gómez, the Conservative leader, runs alone."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = COL_event_78520
+		social_conservative = {
+			popularity = 15
+			organisation = 10
+		}
+		social_liberal = {
+			popularity = -15
+		}
+	}
+}
+
+# Colombia - presidential election, 27 November 1949
+country_event = {
+	id = 78521
+	trigger = {
+		tag = COL
+		date = 1949.11.27
+		not = {
+			date = 1949.12.27
+		}
+		government = social_liberalism
+		not = {
+			has_country_flag = COL_election_78521
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Colombia Votes"
+	desc = "Colombians go to the polls under a state of siege. With the Liberals abstaining, only Laureano Gómez is on the ballot."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = COL_election_78521
+		do_election = THIS
+	}
+}
+
 # Colombia - Laureano Gomez (Conservative), elected unopposed, takes office on 7 August 1950
 country_event = {
 	id = 78451
@@ -3920,7 +4383,7 @@ country_event = {
 		not = {
 			date = 1951.11.5
 		}
-		has_country_flag = COL_conservative_republic
+		ideology = social_conservative
 		not = {
 			has_country_flag = COL_rojas
 		}
@@ -3950,7 +4413,8 @@ country_event = {
 		not = {
 			date = 1953.6.13
 		}
-		has_country_flag = COL_conservative_republic
+		ideology = social_conservative
+		has_country_flag = COL_succession_78451
 		not = {
 			has_country_flag = COL_rojas
 		}
@@ -3977,7 +4441,7 @@ country_event = {
 	trigger = {
 		tag = COL
 		date = 1953.6.13
-		has_country_flag = COL_conservative_republic
+		ideology = social_conservative
 		not = {
 			has_country_flag = COL_rojas
 		}
@@ -4180,13 +4644,74 @@ country_event = {
 		head_of_government = 47031
 	}
 }
+
+# Costa Rica - Figueres campaigns for the new Partido Liberacion Nacional, 1953
+country_event = {
+	id = 78522
+	trigger = {
+		tag = COS
+		date = 1953.5.1
+		not = {
+			date = 1953.7.26
+		}
+		government = social_conservatism
+		not = {
+			has_country_flag = COS_event_78522
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Liberación Nacional"
+	desc = "José Figueres has founded the Partido Liberación Nacional and tours the country promising the welfare state of the Second Republic. Fernando Castro Cervantes runs against him."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = COS_event_78522
+		social_democrat = {
+			popularity = 20
+			organisation = 10
+		}
+		market_liberal = {
+			popularity = -15
+		}
+	}
+}
+
+# Costa Rica - presidential election, 26 July 1953
+country_event = {
+	id = 78523
+	trigger = {
+		tag = COS
+		date = 1953.7.26
+		not = {
+			date = 1953.8.26
+		}
+		government = social_conservatism
+		not = {
+			has_country_flag = COS_election_78523
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Costa Rica Votes"
+	desc = "Costa Ricans choose Ulate's successor: José Figueres of Liberación Nacional or Fernando Castro Cervantes of the Partido Demócrata."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = COS_election_78523
+		do_election = THIS
+	}
+}
+
 # Costa Rica - Jose Figueres Ferrer of Liberacion Nacional, elected in July 1953, takes office on 8 November 1953
 country_event = {
 	id = 78460
 	trigger = {
 		tag = COS
 		date = 1953.11.8
-		has_country_flag = COS_ulate
+		ideology = social_democrat
 		not = {
 			has_country_flag = COS_liberacion
 		}
@@ -4200,18 +4725,38 @@ country_event = {
 	option = {
 		name = "Very well"
 		set_country_flag = COS_liberacion
-		social_democrat = {
-			popularity = 20
-			organisation = 10
-		}
-		market_liberal = {
-			popularity = -15
-		}
-		do_election = THIS
 		head_of_state = 47041
 		head_of_government = 47041
 	}
 }
+
+# Cuba - presidential election, 10 January 1936
+country_event = {
+	id = 78524
+	trigger = {
+		tag = CUB
+		date = 1936.1.10
+		not = {
+			date = 1936.2.10
+		}
+		government = market_liberalism
+		not = {
+			has_country_flag = CUB_election_78524
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Cuba Votes"
+	desc = "Cuba holds its first election since the fall of Machado: Miguel Mariano Gómez, with Batista's army behind him, against the former president Mario García Menocal."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = CUB_election_78524
+		do_election = THIS
+	}
+}
+
 # Cuba - Miguel Mariano Gomez (Liberal, Union Nacionalista and Accion Republicana), elected in January 1936, takes office on 20 May 1936
 country_event = {
 	id = 78461
@@ -4249,6 +4794,7 @@ country_event = {
 			date = 1940.10.10
 		}
 		ideology = market_liberal
+		has_country_flag = CUB_succession_78461
 		not = {
 			has_country_flag = CUB_succession_78462
 		}
@@ -4266,13 +4812,73 @@ country_event = {
 		head_of_government = 33033
 	}
 }
+
+# Cuba - the Constitution of 1940 is promulgated, 5 July 1940; the government type changes so that Batista (paternal_autocrat) can win the vote
+country_event = {
+	id = 78525
+	trigger = {
+		tag = CUB
+		date = 1940.7.5
+		government = market_liberalism
+		not = {
+			has_country_flag = CUB_event_78525
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Constitution of 1940"
+	desc = "The Constituent Assembly has given Cuba one of the most advanced constitutions in the Americas. Colonel Batista has left the army to run for president under it."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = CUB_event_78525
+		government = social_conservatism
+		paternal_autocrat = {
+			popularity = 25
+			organisation = 15
+		}
+		market_liberal = {
+			popularity = -20
+		}
+	}
+}
+
+# Cuba - presidential election, 14 July 1940
+country_event = {
+	id = 78526
+	trigger = {
+		tag = CUB
+		date = 1940.7.14
+		not = {
+			date = 1940.8.14
+		}
+		government = social_conservatism
+		not = {
+			has_country_flag = CUB_election_78526
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Cuba Votes"
+	desc = "Cubans choose their first president under the new constitution: Fulgencio Batista of the Coalición Socialista Democrática or Ramón Grau San Martín of the Auténticos."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = CUB_election_78526
+		do_election = THIS
+	}
+}
+
 # Cuba - Fulgencio Batista, candidate of the Coalicion Socialista Democratica, elected under the new constitution, takes office on 10 October 1940
 country_event = {
 	id = 78463
 	trigger = {
 		tag = CUB
 		date = 1940.10.10
-		ideology = market_liberal
+		government = social_conservatism
+		ideology = paternal_autocrat
 		not = {
 			has_country_flag = CUB_batista_president
 		}
@@ -4286,15 +4892,6 @@ country_event = {
 	option = {
 		name = "Very well"
 		set_country_flag = CUB_batista_president
-		paternal_autocrat = {
-			popularity = 25
-			organisation = 15
-		}
-		market_liberal = {
-			popularity = -20
-		}
-		government = social_conservatism
-		do_election = THIS
 		head_of_state = 33034
 		head_of_government = 33127
 	}
@@ -4309,6 +4906,7 @@ country_event = {
 			date = 1944.3.16
 		}
 		has_country_flag = CUB_batista_president
+		ideology = paternal_autocrat
 		not = {
 			has_country_flag = CUB_autenticos
 		}
@@ -4338,6 +4936,7 @@ country_event = {
 			date = 1944.10.10
 		}
 		has_country_flag = CUB_batista_president
+		ideology = paternal_autocrat
 		not = {
 			has_country_flag = CUB_autenticos
 		}
@@ -4357,13 +4956,74 @@ country_event = {
 		head_of_government = 33129
 	}
 }
+
+# Cuba - Grau's campaign, 1944
+country_event = {
+	id = 78527
+	trigger = {
+		tag = CUB
+		date = 1944.4.1
+		not = {
+			date = 1944.6.1
+		}
+		government = social_conservatism
+		not = {
+			has_country_flag = CUB_event_78527
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Auténtico Tide"
+	desc = "Batista cannot stand again. His candidate, Carlos Saladrigas, faces Ramón Grau San Martín, whose Auténticos promise honest government and Cuba for the Cubans."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = CUB_event_78527
+		social_democrat = {
+			popularity = 25
+			organisation = 15
+		}
+		paternal_autocrat = {
+			popularity = -20
+		}
+	}
+}
+
+# Cuba - presidential election, 1 June 1944
+country_event = {
+	id = 78528
+	trigger = {
+		tag = CUB
+		date = 1944.6.1
+		not = {
+			date = 1944.7.1
+		}
+		government = social_conservatism
+		not = {
+			has_country_flag = CUB_election_78528
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Cuba Votes"
+	desc = "Cubans choose Batista's successor: Carlos Saladrigas of the governing coalition or Ramón Grau San Martín of the Auténticos."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = CUB_election_78528
+		do_election = THIS
+	}
+}
+
 # Cuba - Ramon Grau San Martin (Autentico) defeats Batista's candidate Carlos Saladrigas, and takes office on 10 October 1944
 country_event = {
 	id = 78466
 	trigger = {
 		tag = CUB
 		date = 1944.10.10
-		has_country_flag = CUB_batista_president
+		ideology = social_democrat
 		not = {
 			has_country_flag = CUB_autenticos
 		}
@@ -4377,14 +5037,6 @@ country_event = {
 	option = {
 		name = "Cuba para los cubanos"
 		set_country_flag = CUB_autenticos
-		social_democrat = {
-			popularity = 25
-			organisation = 15
-		}
-		paternal_autocrat = {
-			popularity = -20
-		}
-		do_election = THIS
 		head_of_state = 33035
 		head_of_government = 33123
 	}
@@ -4399,6 +5051,7 @@ country_event = {
 			date = 1947.5.1
 		}
 		has_country_flag = CUB_autenticos
+		ideology = social_democrat
 		not = {
 			has_country_flag = CUB_batista_coup
 		}
@@ -4428,6 +5081,7 @@ country_event = {
 			date = 1948.10.10
 		}
 		has_country_flag = CUB_autenticos
+		ideology = social_democrat
 		not = {
 			has_country_flag = CUB_batista_coup
 		}
@@ -4447,6 +5101,7 @@ country_event = {
 		head_of_government = 33121
 	}
 }
+
 # Cuba - Carlos Prio Socarras (Autentico), elected in June 1948, takes office on 10 October 1948 with Manuel Antonio de Varona as prime minister
 country_event = {
 	id = 78469
@@ -4456,7 +5111,7 @@ country_event = {
 		not = {
 			date = 1950.10.6
 		}
-		has_country_flag = CUB_autenticos
+		ideology = social_democrat
 		not = {
 			has_country_flag = CUB_batista_coup
 		}
@@ -4486,7 +5141,8 @@ country_event = {
 		not = {
 			date = 1951.10.1
 		}
-		has_country_flag = CUB_autenticos
+		ideology = social_democrat
+		has_country_flag = CUB_succession_78469
 		not = {
 			has_country_flag = CUB_batista_coup
 		}
@@ -4515,7 +5171,8 @@ country_event = {
 		not = {
 			date = 1952.3.10
 		}
-		has_country_flag = CUB_autenticos
+		ideology = social_democrat
+		has_country_flag = CUB_succession_78469
 		not = {
 			has_country_flag = CUB_batista_coup
 		}
@@ -4541,7 +5198,7 @@ country_event = {
 	trigger = {
 		tag = CUB
 		date = 1952.3.10
-		has_country_flag = CUB_autenticos
+		ideology = social_democrat
 		not = {
 			has_country_flag = CUB_batista_coup
 		}
@@ -4743,6 +5400,7 @@ country_event = {
 			date = 1939.11.17
 		}
 		has_country_flag = ECU_liberal_rule
+		ideology = social_liberal
 		not = {
 			has_country_flag = ECU_gloriosa
 		}
@@ -4773,6 +5431,8 @@ country_event = {
 			date = 1939.12.11
 		}
 		has_country_flag = ECU_liberal_rule
+		ideology = social_liberal
+		has_country_flag = ECU_succession_78479
 		not = {
 			has_country_flag = ECU_gloriosa
 		}
@@ -4803,6 +5463,8 @@ country_event = {
 			date = 1940.8.10
 		}
 		has_country_flag = ECU_liberal_rule
+		ideology = social_liberal
+		has_country_flag = ECU_succession_78480
 		not = {
 			has_country_flag = ECU_gloriosa
 		}
@@ -4823,6 +5485,35 @@ country_event = {
 		head_of_government = 40036
 	}
 }
+
+# Ecuador - presidential election, 10-11 January 1940
+country_event = {
+	id = 78530
+	trigger = {
+		tag = ECU
+		date = 1940.1.11
+		not = {
+			date = 1940.2.11
+		}
+		has_country_flag = ECU_liberal_rule
+		government = social_liberalism
+		not = {
+			has_country_flag = ECU_election_78530
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Ecuador Votes"
+	desc = "Ecuador chooses a president: the Liberal Radical Carlos Arroyo del Río, José María Velasco Ibarra or the Conservative Jacinto Jijón y Caamaño."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = ECU_election_78530
+		do_election = THIS
+	}
+}
+
 # Ecuador - Julio Enrique Moreno, president of the Senate, in charge, 10 August 1940
 country_event = {
 	id = 78482
@@ -4833,6 +5524,8 @@ country_event = {
 			date = 1940.9.1
 		}
 		has_country_flag = ECU_liberal_rule
+		ideology = social_liberal
+		has_country_flag = ECU_succession_78481
 		not = {
 			has_country_flag = ECU_gloriosa
 		}
@@ -4863,6 +5556,7 @@ country_event = {
 			date = 1944.5.28
 		}
 		has_country_flag = ECU_liberal_rule
+		ideology = social_liberal
 		not = {
 			has_country_flag = ECU_gloriosa
 		}
@@ -4890,6 +5584,7 @@ country_event = {
 		tag = ECU
 		date = 1944.5.28
 		has_country_flag = ECU_liberal_rule
+		ideology = social_liberal
 		not = {
 			has_country_flag = ECU_gloriosa
 		}
@@ -4978,6 +5673,35 @@ country_event = {
 		head_of_government = 40038
 	}
 }
+
+# Ecuador - presidential election, 6 June 1948
+country_event = {
+	id = 78531
+	trigger = {
+		tag = ECU
+		date = 1948.6.6
+		not = {
+			date = 1948.7.6
+		}
+		has_country_flag = ECU_civic_rule
+		government = social_conservatism
+		not = {
+			has_country_flag = ECU_election_78531
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Ecuador Votes"
+	desc = "Ecuador chooses a president: Galo Plaza Lasso of the Movimiento Cívico Democrático Nacional or the Conservative Manuel Elicio Flor."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = ECU_election_78531
+		do_election = THIS
+	}
+}
+
 # Ecuador - Galo Plaza Lasso of the Movimiento Civico Democratico Nacional, elected in June 1948, takes office on 1 September 1948
 country_event = {
 	id = 78487
@@ -4988,6 +5712,7 @@ country_event = {
 			date = 1952.9.1
 		}
 		has_country_flag = ECU_civic_rule
+		ideology = market_liberal
 		not = {
 			has_country_flag = ECU_tercer_velasquismo
 		}
@@ -5008,13 +5733,75 @@ country_event = {
 		head_of_government = 40094
 	}
 }
+
+# Ecuador - Velasco Ibarra's fourth candidacy, 1952
+country_event = {
+	id = 78532
+	trigger = {
+		tag = ECU
+		date = 1952.4.1
+		not = {
+			date = 1952.6.1
+		}
+		government = social_conservatism
+		not = {
+			has_country_flag = ECU_event_78532
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Velasco Ibarra Returns"
+	desc = "José María Velasco Ibarra has come back from exile for a fourth candidacy. The velasquistas, the Concentración de Fuerzas Populares and ARNE all rally to him."
+	picture = "election"
+	option = {
+		name = "Dadme un balcón"
+		set_country_flag = ECU_event_78532
+		paternal_autocrat = {
+			popularity = 30
+			organisation = 15
+		}
+		market_liberal = {
+			popularity = -25
+		}
+	}
+}
+
+# Ecuador - presidential election, 1 June 1952
+country_event = {
+	id = 78533
+	trigger = {
+		tag = ECU
+		date = 1952.6.1
+		not = {
+			date = 1952.7.1
+		}
+		government = social_conservatism
+		not = {
+			has_country_flag = ECU_election_78533
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Ecuador Votes"
+	desc = "Ecuador chooses Galo Plaza's successor: Velasco Ibarra, the Conservative Ruperto Alarcón or the Liberal José Ricardo Chiriboga."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = ECU_election_78533
+		do_election = THIS
+	}
+}
+
 # Ecuador - Velasco Ibarra, elected for the third time, takes office on 1 September 1952
 country_event = {
 	id = 78488
 	trigger = {
 		tag = ECU
 		date = 1952.9.1
-		has_country_flag = ECU_civic_rule
+		government = social_conservatism
+		ideology = paternal_autocrat
 		not = {
 			has_country_flag = ECU_tercer_velasquismo
 		}
@@ -5028,14 +5815,6 @@ country_event = {
 	option = {
 		name = "Very well"
 		set_country_flag = ECU_tercer_velasquismo
-		paternal_autocrat = {
-			popularity = 30
-			organisation = 15
-		}
-		market_liberal = {
-			popularity = -25
-		}
-		do_election = THIS
 		head_of_state = 40033
 		head_of_government = 40033
 	}
@@ -5100,6 +5879,60 @@ country_event = {
 		head_of_government = 46023
 	}
 }
+
+# Guatemala - presidential election, 17-19 December 1944
+country_event = {
+	id = 78534
+	trigger = {
+		tag = GUA
+		date = 1944.12.19
+		not = {
+			date = 1945.1.19
+		}
+		has_country_flag = GUA_revolution
+		government = social_liberalism
+		not = {
+			has_country_flag = GUA_election_78534
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Guatemala Votes"
+	desc = "The junta has kept its word. Guatemalans choose a president, and the teacher Juan José Arévalo, back from exile in Argentina, is the man of the revolution."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = GUA_election_78534
+		do_election = THIS
+	}
+}
+
+# Guatemala - the Constitution of 1945, 11 March 1945; social_democracy accepts left_wing_radical, so Arbenz can win the vote (the maintainer's choice)
+country_event = {
+	id = 78535
+	trigger = {
+		tag = GUA
+		date = 1945.3.11
+		has_country_flag = GUA_revolution
+		government = social_liberalism
+		not = {
+			has_country_flag = GUA_event_78535
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Constitution of 1945"
+	desc = "The Constituent Assembly has given Guatemala a new constitution: the vote for literate women, autonomy for the university, labour rights and a ban on re-election."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = GUA_event_78535
+		government = social_democracy
+	}
+}
+
 # Guatemala - Juan Jose Arevalo, elected in December 1944, takes office, 15 March 1945
 country_event = {
 	id = 78491
@@ -5110,6 +5943,7 @@ country_event = {
 			date = 1951.3.15
 		}
 		has_country_flag = GUA_revolution
+		ideology = social_democrat
 		not = {
 			has_country_flag = GUA_succession_78491
 		}
@@ -5130,13 +5964,74 @@ country_event = {
 		head_of_government = 46022
 	}
 }
+
+# Guatemala - Arbenz campaigns, 1950
+country_event = {
+	id = 78536
+	trigger = {
+		tag = GUA
+		date = 1950.9.1
+		not = {
+			date = 1950.11.12
+		}
+		government = social_democracy
+		not = {
+			has_country_flag = GUA_event_78536
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Árbenz for President"
+	desc = "Colonel Jacobo Árbenz, the minister of defence, is the candidate of the revolutionary parties and the unions. His rival Francisco Javier Arana was shot dead last year."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = GUA_event_78536
+		left_wing_radical = {
+			popularity = 25
+			organisation = 20
+		}
+		social_democrat = {
+			popularity = -15
+		}
+	}
+}
+
+# Guatemala - presidential election, 10-12 November 1950
+country_event = {
+	id = 78537
+	trigger = {
+		tag = GUA
+		date = 1950.11.12
+		not = {
+			date = 1950.12.12
+		}
+		government = social_democracy
+		not = {
+			has_country_flag = GUA_election_78537
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Guatemala Votes"
+	desc = "Guatemalans choose Arévalo's successor: Jacobo Árbenz of the revolutionary parties or Miguel Ydígoras Fuentes, the general of the right."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = GUA_election_78537
+		do_election = THIS
+	}
+}
+
 # Guatemala - Jacobo Arbenz, elected in November 1950, takes office, 15 March 1951
 country_event = {
 	id = 78492
 	trigger = {
 		tag = GUA
 		date = 1951.3.15
-		has_country_flag = GUA_revolution
+		ideology = left_wing_radical
 		not = {
 			has_country_flag = GUA_arbenz
 		}
@@ -5150,15 +6045,6 @@ country_event = {
 	option = {
 		name = "Very well"
 		set_country_flag = GUA_arbenz
-		left_wing_radical = {
-			popularity = 25
-			organisation = 20
-		}
-		social_democrat = {
-			popularity = -15
-		}
-		government = left_wing_radicals
-		do_election = THIS
 		head_of_state = 46021
 		head_of_government = 46021
 	}
@@ -5455,5 +6341,3083 @@ country_event = {
 		do_election = THIS
 		head_of_state = 79066
 		head_of_government = 79066
+	}
+}
+
+# Mexico - the PRM picks Avila Camacho; Almazan's campaign, 1940
+country_event = {
+	id = 78538
+	trigger = {
+		tag = MEX
+		date = 1940.5.1
+		not = {
+			date = 1940.7.7
+		}
+		government = left_wing_radicals
+		not = {
+			has_country_flag = MEX_event_78538
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Candidate of Unity"
+	desc = "The PRM has chosen General Manuel Ávila Camacho, the moderate, over Múgica. General Almazán runs against him, and the right and the middle class flock to his rallies."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = MEX_event_78538
+		social_democrat = {
+			popularity = 30
+			organisation = 20
+		}
+		left_wing_radical = {
+			popularity = -25
+		}
+	}
+}
+
+# Mexico - Manuel Avila Camacho, elected against Almazan, succeeds Cardenas and turns the party to national unity, 1 December 1940
+country_event = {
+	id = 78503
+	trigger = {
+		tag = MEX
+		date = 1940.12.1
+		ideology = social_democrat
+		not = {
+			has_country_flag = MEX_unidad_nacional
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Ávila Camacho"
+	desc = "EVTDESC78503"
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = MEX_unidad_nacional
+		head_of_state = 36032
+		head_of_government = 36032
+	}
+}
+
+# Mexico - the PRM becomes the PRI, 18 January 1946; the government type changes so that Aleman (social_conservative) can win the vote (the maintainer's choice)
+country_event = {
+	id = 78540
+	trigger = {
+		tag = MEX
+		date = 1946.1.18
+		government = left_wing_radicals
+		ideology = social_democrat
+		not = {
+			has_country_flag = MEX_event_78540
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The PRI"
+	desc = "The Partido de la Revolución Mexicana has refounded itself as the Partido Revolucionario Institucional, the party of order and growth rather than of class struggle."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = MEX_event_78540
+		government = social_conservatism
+	}
+}
+
+# Mexico - Aleman's campaign, 1946
+country_event = {
+	id = 78541
+	trigger = {
+		tag = MEX
+		date = 1946.5.1
+		not = {
+			date = 1946.7.7
+		}
+		government = social_conservatism
+		not = {
+			has_country_flag = MEX_event_78541
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Alemán's Campaign"
+	desc = "The PRI has chosen Miguel Alemán, the minister of the interior. Ezequiel Padilla, the foreign minister, has broken with the party to run against him."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = MEX_event_78541
+		social_conservative = {
+			popularity = 30
+			organisation = 20
+		}
+		social_democrat = {
+			popularity = -20
+		}
+	}
+}
+
+# Mexico - Miguel Aleman, the first civilian president since the Revolution, takes office for the new PRI, 1 December 1946
+country_event = {
+	id = 78504
+	trigger = {
+		tag = MEX
+		date = 1946.12.1
+		government = social_conservatism
+		ideology = social_conservative
+		not = {
+			has_country_flag = MEX_alemanismo
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Alemán"
+	desc = "EVTDESC78504"
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = MEX_alemanismo
+		head_of_state = 36033
+		head_of_government = 36033
+	}
+}
+
+# Mexico - Adolfo Ruiz Cortines succeeds Aleman, 1 December 1952
+country_event = {
+	id = 78505
+	trigger = {
+		tag = MEX
+		date = 1952.12.1
+		ideology = social_conservative
+		not = {
+			has_country_flag = MEX_succession_78505
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Ruiz Cortines"
+	desc = "Adolfo Ruiz Cortines, Alemán's minister of the interior, has taken office after a bitter election against Henríquez Guzmán. He promises austerity and an end to the corruption of the last six years."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = MEX_succession_78505
+		head_of_state = 36065
+		head_of_government = 36065
+	}
+}
+# Nicaragua - the Guardia Nacional forces President Sacasa out, 6 June 1936; Congress names Julian Irias, then Carlos Brenes Jarquin (9 June), while Somoza holds the power
+country_event = {
+	id = 78545
+	trigger = {
+		tag = NIC
+		date = 1936.6.6
+		government = social_conservatism
+		ideology = market_liberal
+		not = {
+			has_country_flag = NIC_somoza_coup
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Somoza Takes Power"
+	desc = "EVTDESC78545"
+	picture = "coup"
+	option = {
+		name = "The Guardia rules"
+		set_country_flag = NIC_somoza_coup
+		paternal_autocrat = {
+			popularity = 30
+			organisation = 20
+		}
+		market_liberal = {
+			popularity = -25
+		}
+		government = right_wing_republic
+		do_election = THIS
+		head_of_state = 48032
+		head_of_government = 48032
+	}
+}
+
+# Nicaragua - Anastasio Somoza Garcia, elected on 8 December 1936, takes office on 1 January 1937
+country_event = {
+	id = 78546
+	trigger = {
+		tag = NIC
+		date = 1937.1.1
+		not = {
+			date = 1947.5.26
+		}
+		has_country_flag = NIC_somoza_coup
+		ideology = paternal_autocrat
+		not = {
+			has_country_flag = NIC_succession_78546
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Somoza"
+	desc = "Elected in December with four votes in five after the opposition withdrew, General Anastasio Somoza García takes office as President. He keeps command of the Guardia Nacional."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = NIC_succession_78546
+		head_of_state = 48004
+		head_of_government = 48004
+	}
+}
+
+# Nicaragua - Leonardo Arguello, Somoza's candidate, president from 1 May 1947, tries to remove Somoza from the Guardia and is deposed on 26 May; Congress names Benjamin Lacayo Sacasa
+country_event = {
+	id = 78547
+	trigger = {
+		tag = NIC
+		date = 1947.5.26
+		not = {
+			date = 1947.8.15
+		}
+		has_country_flag = NIC_succession_78546
+		ideology = paternal_autocrat
+		not = {
+			has_country_flag = NIC_succession_78547
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Twenty-Six Days"
+	desc = "EVTDESC78547"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = NIC_succession_78547
+		head_of_state = 48034
+		head_of_government = 48034
+	}
+}
+
+# Nicaragua - the Constituent Assembly names Victor Manuel Roman y Reyes, Somoza's uncle, president, 15 August 1947
+country_event = {
+	id = 78548
+	trigger = {
+		tag = NIC
+		date = 1947.8.15
+		not = {
+			date = 1950.5.7
+		}
+		has_country_flag = NIC_succession_78547
+		ideology = paternal_autocrat
+		not = {
+			has_country_flag = NIC_succession_78548
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Román y Reyes"
+	desc = "A Constituent Assembly has named Víctor Manuel Román y Reyes, Somoza's uncle, President of the Republic. Somoza himself remains at the head of the Guardia Nacional."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = NIC_succession_78548
+		head_of_state = 48035
+		head_of_government = 48035
+	}
+}
+
+# Nicaragua - Roman y Reyes dies, 6 May 1950; after a day under Manuel Fernando Zurita, Congress names Somoza to finish the term, 7 May 1950
+country_event = {
+	id = 78549
+	trigger = {
+		tag = NIC
+		date = 1950.5.7
+		not = {
+			date = 1956.9.29
+		}
+		has_country_flag = NIC_succession_78548
+		ideology = paternal_autocrat
+		not = {
+			has_country_flag = NIC_succession_78549
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Somoza Returns"
+	desc = "EVTDESC78549"
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = NIC_succession_78549
+		head_of_state = 48004
+		head_of_government = 48004
+	}
+}
+
+# Nicaragua - Somoza, shot in Leon on 21 September 1956, dies on 29 September; his son Luis becomes president and his son Anastasio takes the Guardia
+country_event = {
+	id = 78550
+	trigger = {
+		tag = NIC
+		date = 1956.9.29
+		head_of_state = 48004
+		ideology = paternal_autocrat
+		not = {
+			has_country_flag = NIC_succession_78550
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Death of Somoza"
+	desc = "EVTDESC78550"
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = NIC_succession_78550
+		head_of_state = 48095
+		head_of_government = 48095
+		chief_of_staff = 48096
+		chief_of_army = 48096
+	}
+}
+# Panama - Juan Demostenes Arosemena, elected in June 1936, takes office on 1 October 1936
+country_event = {
+	id = 78551
+	trigger = {
+		tag = PAN
+		date = 1936.10.1
+		not = {
+			date = 1939.12.18
+		}
+		government = social_conservatism
+		ideology = market_liberal
+		not = {
+			has_country_flag = PAN_succession_78551
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Arosemena"
+	desc = "Juan Demóstenes Arosemena, candidate of Harmodio Arias's coalition of the Partido Nacional Revolucionario and the Liberals, takes office as President of the Republic."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_succession_78551
+		head_of_state = 95031
+		head_of_government = 95031
+	}
+}
+
+# Panama - Arosemena dies, 16 December 1939; the First Designado Augusto Samuel Boyd governs from 18 December
+country_event = {
+	id = 78552
+	trigger = {
+		tag = PAN
+		date = 1939.12.18
+		not = {
+			date = 1940.10.1
+		}
+		head_of_state = 95031
+		not = {
+			has_country_flag = PAN_succession_78552
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Boyd"
+	desc = "President Arosemena has died. After two days under Ezequiel Fernández Jaén, the First Designado, Augusto Samuel Boyd, takes charge of the executive for the rest of the term."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_succession_78552
+		head_of_state = 95038
+		head_of_government = 95038
+	}
+}
+
+# Panama - Arnulfo Arias's campaign, 1940; the engine's own election falls on 7 June 1940 (last_election 1932.6.7, 48 months)
+country_event = {
+	id = 78553
+	trigger = {
+		tag = PAN
+		date = 1940.4.1
+		not = {
+			date = 1940.6.7
+		}
+		government = social_conservatism
+		not = {
+			has_country_flag = PAN_event_78553
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Official Candidate"
+	desc = "Arnulfo Arias, back from his legations in Europe, is the candidate of the governing coalition. His rival Ricardo J. Alfaro has withdrawn after attacks on his followers."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_event_78553
+		paternal_autocrat = {
+			popularity = 30
+			organisation = 20
+		}
+		market_liberal = {
+			popularity = -20
+		}
+	}
+}
+
+# Panama - Arnulfo Arias, elected in June 1940, takes office on 1 October 1940
+country_event = {
+	id = 78554
+	trigger = {
+		tag = PAN
+		date = 1940.10.1
+		not = {
+			date = 1941.10.9
+		}
+		government = social_conservatism
+		ideology = paternal_autocrat
+		not = {
+			has_country_flag = PAN_succession_78554
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Arnulfo Arias"
+	desc = "Arnulfo Arias, the doctor from Penonomé, takes office promising panameñismo: a new constitution, social security, the vote for women and Panama for the Panamanians."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_succession_78554
+		head_of_state = 95032
+		head_of_government = 95032
+	}
+}
+
+# Panama - Arias leaves for Havana without the Assembly's leave; the Supreme Court installs Ricardo Adolfo de la Guardia, 9 October 1941
+country_event = {
+	id = 78555
+	trigger = {
+		tag = PAN
+		date = 1941.10.9
+		not = {
+			date = 1942.10.9
+		}
+		head_of_state = 95032
+		not = {
+			has_country_flag = PAN_coup_1941
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Fall of Arias"
+	desc = "EVTDESC78555"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_coup_1941
+		market_liberal = {
+			popularity = 25
+			organisation = 15
+		}
+		paternal_autocrat = {
+			popularity = -25
+		}
+		do_election = THIS
+		head_of_state = 95033
+		head_of_government = 95033
+	}
+}
+
+# Panama - election of the Constituent Assembly, 6 May 1945
+country_event = {
+	id = 78556
+	trigger = {
+		tag = PAN
+		date = 1945.5.6
+		not = {
+			date = 1945.6.6
+		}
+		head_of_state = 95033
+		government = social_conservatism
+		not = {
+			has_country_flag = PAN_election_78556
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Panama Votes"
+	desc = "Panamanians elect a Constituent Assembly, which will write a new constitution and choose a provisional president in place of de la Guardia."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = PAN_election_78556
+		do_election = THIS
+	}
+}
+
+# Panama - the Constituent Assembly names Enrique Adolfo Jimenez provisional president, 15 June 1945
+country_event = {
+	id = 78557
+	trigger = {
+		tag = PAN
+		date = 1945.6.15
+		not = {
+			date = 1948.10.1
+		}
+		head_of_state = 95033
+		ideology = market_liberal
+		not = {
+			has_country_flag = PAN_succession_78557
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Jiménez"
+	desc = "The Constituent Assembly has named Enrique Adolfo Jiménez provisional president. The constitution of 1946 will keep him in office until 1948."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_succession_78557
+		head_of_state = 95035
+		head_of_government = 95035
+	}
+}
+
+# Panama - presidential election, 9 May 1948
+country_event = {
+	id = 78558
+	trigger = {
+		tag = PAN
+		date = 1948.5.9
+		not = {
+			date = 1948.6.9
+		}
+		government = social_conservatism
+		not = {
+			has_country_flag = PAN_election_78558
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Panama Votes"
+	desc = "Panamanians choose a president: Domingo Díaz Arosemena of the united Liberals or Arnulfo Arias of the Panameñistas."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = PAN_election_78558
+		do_election = THIS
+	}
+}
+
+# Panama - Domingo Diaz Arosemena takes office, 1 October 1948; Colonel Jose Antonio Remon has commanded the Policia Nacional since 1947
+country_event = {
+	id = 78559
+	trigger = {
+		tag = PAN
+		date = 1948.10.1
+		not = {
+			date = 1949.7.28
+		}
+		government = social_conservatism
+		ideology = market_liberal
+		not = {
+			has_country_flag = PAN_succession_78559
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Díaz Arosemena"
+	desc = "Domingo Díaz Arosemena of the united Liberals, declared the winner over Arnulfo Arias amid charges of fraud, takes office as President. Colonel Remón commands the police."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_succession_78559
+		head_of_state = 95091
+		head_of_government = 95091
+		minister_of_intelligence = 95007
+		chief_of_staff = 95007
+		chief_of_army = 95007
+		chief_of_navy = 95007
+		chief_of_air = 95007
+	}
+}
+
+# Panama - Diaz Arosemena resigns, 28 July 1949; Vice-President Daniel Chanis Pinzon succeeds
+country_event = {
+	id = 78560
+	trigger = {
+		tag = PAN
+		date = 1949.7.28
+		not = {
+			date = 1949.11.20
+		}
+		head_of_state = 95091
+		not = {
+			has_country_flag = PAN_succession_78560
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Chanis"
+	desc = "Ill and exhausted, President Díaz Arosemena has resigned. Daniel Chanis Pinzón, the First Vice-President, succeeds him."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_succession_78560
+		head_of_state = 95004
+		head_of_government = 95004
+	}
+}
+
+# Panama - Remon's police force Chanis out; the electoral jury finds Arias the winner of 1948, and he takes office on 24 November 1949
+country_event = {
+	id = 78561
+	trigger = {
+		tag = PAN
+		date = 1949.11.24
+		not = {
+			date = 1951.5.9
+		}
+		or = {
+			head_of_state = 95004
+			head_of_state = 95091
+		}
+		not = {
+			has_country_flag = PAN_arias_returns
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Recount"
+	desc = "EVTDESC78561"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_arias_returns
+		paternal_autocrat = {
+			popularity = 20
+			organisation = 10
+		}
+		market_liberal = {
+			popularity = -15
+		}
+		head_of_state = 95032
+		head_of_government = 95032
+	}
+}
+
+# Panama - Arias suspends the constitution; the Assembly removes him and the police storm the presidency, 9-10 May 1951; Vice-President Alcibiades Arosemena succeeds
+country_event = {
+	id = 78562
+	trigger = {
+		tag = PAN
+		date = 1951.5.9
+		not = {
+			date = 1952.10.1
+		}
+		has_country_flag = PAN_arias_returns
+		head_of_state = 95032
+		not = {
+			has_country_flag = PAN_succession_78562
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Second Fall of Arias"
+	desc = "EVTDESC78562"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_succession_78562
+		paternal_autocrat = {
+			popularity = -20
+		}
+		head_of_state = 95095
+		head_of_government = 95095
+	}
+}
+
+# Panama - Remon's campaign, 1952; the engine's own election falls on 9 May 1952, two days before the historical one
+country_event = {
+	id = 78563
+	trigger = {
+		tag = PAN
+		date = 1952.3.1
+		not = {
+			date = 1952.5.9
+		}
+		government = social_conservatism
+		not = {
+			has_country_flag = PAN_event_78563
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Remón's Coalition"
+	desc = "Colonel Remón has left the police to run for president at the head of the Coalición Patriótica Nacional. The Panameñistas abstain, and the Liberals back Roberto F. Chiari."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_event_78563
+		social_conservative = {
+			popularity = 30
+			organisation = 20
+		}
+		paternal_autocrat = {
+			popularity = -15
+		}
+		market_liberal = {
+			popularity = -10
+		}
+	}
+}
+
+# Panama - Jose Antonio Remon Cantera (Coalicion Patriotica Nacional), elected 11 May 1952, takes office on 1 October 1952
+country_event = {
+	id = 78564
+	trigger = {
+		tag = PAN
+		date = 1952.10.1
+		not = {
+			date = 1955.1.2
+		}
+		government = social_conservatism
+		ideology = social_conservative
+		not = {
+			has_country_flag = PAN_succession_78564
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Remón"
+	desc = "Colonel José Antonio Remón Cantera, elected with three votes in five, takes office as President, the first soldier to hold the office. Bolívar Vallarino takes over the police."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_succession_78564
+		head_of_state = 95007
+		head_of_government = 95007
+		minister_of_intelligence = 95008
+		chief_of_staff = 95008
+		chief_of_army = 95008
+		chief_of_navy = 95008
+		chief_of_air = 95008
+	}
+}
+
+# Panama - Remon is assassinated, 2 January 1955; Vice-President Jose Ramon Guizado succeeds
+country_event = {
+	id = 78565
+	trigger = {
+		tag = PAN
+		date = 1955.1.2
+		not = {
+			date = 1955.3.29
+		}
+		head_of_state = 95007
+		not = {
+			has_country_flag = PAN_succession_78565
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Death of Remón"
+	desc = "President Remón has been machine-gunned to death at the Juan Franco racetrack. José Ramón Guizado, the First Vice-President, takes the oath the same night."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_succession_78565
+		head_of_state = 95115
+		head_of_government = 95115
+	}
+}
+
+# Panama - the Assembly removes Guizado, 29 March 1955; Ricardo Arias Espinosa completes the term
+country_event = {
+	id = 78566
+	trigger = {
+		tag = PAN
+		date = 1955.3.29
+		not = {
+			date = 1956.10.1
+		}
+		head_of_state = 95115
+		not = {
+			has_country_flag = PAN_succession_78566
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Arias Espinosa"
+	desc = "Accused of the murder by the lawyer Rubén Miró, President Guizado has been removed by the Assembly and arrested. Ricardo Arias Espinosa completes Remón's term."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_succession_78566
+		head_of_state = 95116
+		head_of_government = 95116
+	}
+}
+
+# Panama - Ernesto de la Guardia Navarro (CPN), elected 13 May 1956, takes office on 1 October 1956
+country_event = {
+	id = 78567
+	trigger = {
+		tag = PAN
+		date = 1956.10.1
+		not = {
+			date = 1960.10.1
+		}
+		government = social_conservatism
+		ideology = social_conservative
+		not = {
+			has_country_flag = PAN_succession_78567
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President de la Guardia"
+	desc = "Ernesto de la Guardia Navarro of the Coalición Patriótica Nacional, elected in May, takes office as President of the Republic."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PAN_succession_78567
+		head_of_state = 95100
+		head_of_government = 95100
+	}
+}
+# Paraguay - the Revolucion Febrerista: Chaco veterans under Colonel Federico W. Smith overthrow Eusebio Ayala, 17 February 1936; Colonel Rafael Franco takes office
+country_event = {
+	id = 78568
+	trigger = {
+		tag = PAR
+		date = 1936.2.17
+		not = {
+			date = 1937.2.17
+		}
+		government = social_conservatism
+		head_of_state = 42001
+		not = {
+			has_country_flag = PAR_febrerista_coup
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The February Revolution"
+	desc = "EVTDESC78568"
+	picture = "coup"
+	option = {
+		name = "Viva Franco!"
+		set_country_flag = PAR_febrerista_coup
+		left_wing_radical = {
+			popularity = 35
+			organisation = 25
+		}
+		market_liberal = {
+			popularity = -25
+		}
+		government = left_wing_radicals
+		do_election = THIS
+		head_of_state = 42061
+		head_of_government = 42061
+		foreign_minister = 42070
+		armament_minister = 42141
+		minister_of_security = 42140
+		minister_of_intelligence = 42142
+		chief_of_staff = 42061
+		chief_of_army = 42061
+		chief_of_navy = 42061
+		chief_of_air = 42061
+	}
+}
+
+# Paraguay - troops under Colonel Ramon L. Paredes occupy Asuncion and depose Franco, 13 August 1937; Felix Paiva, Ayala's vice-president, takes office
+country_event = {
+	id = 78569
+	trigger = {
+		tag = PAR
+		date = 1937.8.13
+		not = {
+			date = 1938.8.13
+		}
+		has_country_flag = PAR_febrerista_coup
+		head_of_state = 42061
+		not = {
+			has_country_flag = PAR_liberal_restoration
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Army Restores the Liberals"
+	desc = "EVTDESC78569"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_liberal_restoration
+		market_liberal = {
+			popularity = 30
+			organisation = 20
+		}
+		left_wing_radical = {
+			popularity = -30
+		}
+		government = social_conservatism
+		do_election = THIS
+		head_of_state = 42062
+		head_of_government = 42062
+		foreign_minister = 42072
+		armament_minister = 42146
+		minister_of_security = 42144
+		minister_of_intelligence = 42064
+		chief_of_staff = 42064
+		chief_of_army = 42064
+		chief_of_navy = 42064
+		chief_of_air = 42064
+	}
+}
+
+# Paraguay - Estigarribia, the Liberal candidate, takes office on 15 August 1939
+country_event = {
+	id = 78570
+	trigger = {
+		tag = PAR
+		date = 1939.8.15
+		not = {
+			date = 1940.9.7
+		}
+		government = social_conservatism
+		ideology = market_liberal
+		not = {
+			has_country_flag = PAR_succession_78570
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Estigarribia"
+	desc = "General José Félix Estigarribia, the victor of the Chaco, recalled from his embassy in Washington to stand for the Liberals, takes office as President of the Republic."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_succession_78570
+		head_of_state = 42063
+		head_of_government = 42063
+		foreign_minister = 42074
+		armament_minister = 42148
+		minister_of_security = 42005
+		minister_of_intelligence = 42063
+		chief_of_staff = 42063
+		chief_of_army = 42063
+		chief_of_navy = 42063
+		chief_of_air = 42063
+	}
+}
+
+# Paraguay - Estigarribia dissolves Congress and assumes full powers, 18 February 1940; the new constitution is approved by plebiscite in August
+country_event = {
+	id = 78571
+	trigger = {
+		tag = PAR
+		date = 1940.2.18
+		not = {
+			date = 1940.9.7
+		}
+		head_of_state = 42063
+		not = {
+			has_country_flag = PAR_event_78571
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Constitution of 1940"
+	desc = "EVTDESC78571"
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_event_78571
+		paternal_autocrat = {
+			popularity = 10
+			organisation = 10
+		}
+		market_liberal = {
+			popularity = -5
+		}
+		foreign_minister = 42095
+		minister_of_security = 42148
+	}
+}
+
+# Paraguay - Estigarribia dies in an air crash, 7 September 1940; War minister Higinio Morinigo is named president
+country_event = {
+	id = 78572
+	trigger = {
+		tag = PAR
+		date = 1940.9.7
+		not = {
+			date = 1941.9.7
+		}
+		head_of_state = 42063
+		not = {
+			has_country_flag = PAR_succession_78572
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Death of Estigarribia"
+	desc = "President Estigarribia and his wife have been killed when their aircraft came down at Loma Grande. The cabinet and the army have chosen the Minister of War, General Higinio Morínigo, to succeed him."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_succession_78572
+		paternal_autocrat = {
+			popularity = 15
+			organisation = 10
+		}
+		head_of_state = 42064
+		head_of_government = 42064
+		armament_minister = 42064
+		foreign_minister = 42076
+	}
+}
+
+# Paraguay - Morinigo dismisses the Liberal ministers (Argana at Foreign Affairs from 30 November 1940) and rules with the army; the Liberal party is banned in 1942
+country_event = {
+	id = 78573
+	trigger = {
+		tag = PAR
+		date = 1940.11.30
+		not = {
+			date = 1941.11.30
+		}
+		head_of_state = 42064
+		government = social_conservatism
+		not = {
+			has_country_flag = PAR_nuevo_orden
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The New Order"
+	desc = "EVTDESC78573"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_nuevo_orden
+		paternal_autocrat = {
+			popularity = 25
+			organisation = 20
+		}
+		market_liberal = {
+			popularity = -25
+		}
+		government = right_wing_republic
+		do_election = THIS
+		foreign_minister = 42073
+		armament_minister = 42151
+		minister_of_security = 42178
+		minister_of_intelligence = 42064
+		chief_of_staff = 42064
+		chief_of_army = 42064
+		chief_of_navy = 42064
+		chief_of_air = 42064
+	}
+}
+
+# Paraguay - the Primavera Democratica: the pact of 24 July 1946 between the army, the Febreristas and the Colorados
+country_event = {
+	id = 78574
+	trigger = {
+		tag = PAR
+		date = 1946.7.24
+		not = {
+			date = 1947.1.13
+		}
+		head_of_state = 42064
+		government = right_wing_republic
+		not = {
+			has_country_flag = PAR_event_78574
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Democratic Spring"
+	desc = "Morínigo has freed political prisoners, let the exiles come home and taken Colorados and Febreristas into his cabinet. Thirty thousand people met the communists Creydt and Barthe at the port."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_event_78574
+		social_conservative = {
+			popularity = 10
+			organisation = 15
+		}
+		left_wing_radical = {
+			popularity = 10
+			organisation = 15
+		}
+		market_liberal = {
+			popularity = 10
+			organisation = 10
+		}
+		stalinist = {
+			popularity = 5
+			organisation = 10
+		}
+	}
+}
+
+# Paraguay - Morinigo's self-coup of 13 January 1947: Machuca and Pampliega arrested, a cabinet of Colorados and officers
+country_event = {
+	id = 78575
+	trigger = {
+		tag = PAR
+		date = 1947.1.13
+		not = {
+			date = 1947.7.13
+		}
+		head_of_state = 42064
+		government = right_wing_republic
+		not = {
+			has_country_flag = PAR_event_78575
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Colorado Cabinet"
+	desc = "The Febreristas have left the government, and the officers who wanted the Colorados out have been arrested, Machuca among them. Morínigo now rules with four Colorado and four military ministers."
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_event_78575
+		social_conservative = {
+			popularity = 15
+			organisation = 15
+		}
+		left_wing_radical = {
+			popularity = -10
+		}
+		foreign_minister = 42004
+		minister_of_security = 42154
+		armament_minister = 42155
+		minister_of_intelligence = 42064
+		chief_of_staff = 42064
+		chief_of_army = 42064
+		chief_of_navy = 42064
+		chief_of_air = 42064
+	}
+}
+
+# Paraguay - the civil war of 1947 (7 March to 20 August) ends in the government's victory
+country_event = {
+	id = 78576
+	trigger = {
+		tag = PAR
+		date = 1947.8.20
+		not = {
+			date = 1948.2.20
+		}
+		head_of_state = 42064
+		government = right_wing_republic
+		not = {
+			has_country_flag = PAR_event_78576
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The End of the Civil War"
+	desc = "EVTDESC78576"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_event_78576
+		left_wing_radical = {
+			popularity = -15
+			organisation = -15
+		}
+		market_liberal = {
+			popularity = -15
+			organisation = -15
+		}
+		stalinist = {
+			popularity = -5
+			organisation = -10
+		}
+		social_conservative = {
+			popularity = 15
+			organisation = 10
+		}
+		do_election = THIS
+	}
+}
+
+# Paraguay - Colorados and officers force Morinigo out, 3 June 1948; Juan Manuel Frutos, president of the Supreme Court, is provisional president
+country_event = {
+	id = 78577
+	trigger = {
+		tag = PAR
+		date = 1948.6.3
+		not = {
+			date = 1948.8.15
+		}
+		head_of_state = 42064
+		not = {
+			has_country_flag = PAR_succession_78577
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Fall of Morínigo"
+	desc = "EVTDESC78577"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_succession_78577
+		social_conservative = {
+			popularity = 10
+		}
+		head_of_state = 42006
+		head_of_government = 42006
+		minister_of_security = 42157
+		armament_minister = 42156
+		minister_of_intelligence = 42156
+		chief_of_staff = 42156
+		chief_of_army = 42156
+		chief_of_navy = 42156
+		chief_of_air = 42156
+	}
+}
+
+# Paraguay - Juan Natalicio Gonzalez, sole candidate on 14 February 1948, takes office on 15 August 1948
+country_event = {
+	id = 78578
+	trigger = {
+		tag = PAR
+		date = 1948.8.15
+		not = {
+			date = 1949.1.30
+		}
+		head_of_state = 42006
+		not = {
+			has_country_flag = PAR_succession_78578
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Natalicio González"
+	desc = "Juan Natalicio González, poet, historian and leader of the Guión Rojo, elected in February as the only candidate, takes office as President of the Republic."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_succession_78578
+		head_of_state = 42089
+		head_of_government = 42089
+		foreign_minister = 42158
+		armament_minister = 42069
+		minister_of_intelligence = 42069
+		chief_of_staff = 42069
+		chief_of_army = 42069
+		chief_of_navy = 42069
+		chief_of_air = 42069
+	}
+}
+
+# Paraguay - the coup of 29-30 January 1949 forces Gonzalez out; General Raimundo Rolon is provisional president
+country_event = {
+	id = 78579
+	trigger = {
+		tag = PAR
+		date = 1949.1.30
+		not = {
+			date = 1949.2.26
+		}
+		head_of_state = 42089
+		not = {
+			has_country_flag = PAR_succession_78579
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Fall of González"
+	desc = "Felipe Molas López and Federico Chaves, with the army behind them, have forced President González to resign. General Raimundo Rolón, the Minister of Defence, takes charge for the time being."
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_succession_78579
+		head_of_state = 42069
+		head_of_government = 42069
+		foreign_minister = 42159
+	}
+}
+
+# Paraguay - Rolon is forced out; Congress names Felipe Molas Lopez president, 26 February 1949
+country_event = {
+	id = 78580
+	trigger = {
+		tag = PAR
+		date = 1949.2.26
+		not = {
+			date = 1949.9.11
+		}
+		head_of_state = 42069
+		not = {
+			has_country_flag = PAR_succession_78580
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Molas López"
+	desc = "The men of the January coup have turned on General Rolón as well. Congress has named Felipe Molas López, one of their leaders, President of the Republic."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_succession_78580
+		head_of_state = 42128
+		head_of_government = 42128
+		foreign_minister = 42004
+		minister_of_security = 42161
+	}
+}
+
+# Paraguay - Molas Lopez resigns at the demand of the Colorado Junta de Gobierno; Federico Chaves takes office, 11 September 1949
+country_event = {
+	id = 78581
+	trigger = {
+		tag = PAR
+		date = 1949.9.11
+		not = {
+			date = 1954.5.4
+		}
+		head_of_state = 42128
+		not = {
+			has_country_flag = PAR_succession_78581
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Chaves"
+	desc = "The leaders of the Colorado party have demanded the resignation of Molas López. Federico Chaves, the leader of the party's democrático wing, succeeds him."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_succession_78581
+		head_of_state = 42004
+		head_of_government = 42004
+		foreign_minister = 42162
+		minister_of_security = 42163
+		armament_minister = 42166
+	}
+}
+
+# Paraguay - Stroessner is commander-in-chief from 1951; Francisco Caballero Alvarez is Defence minister 1951-54
+country_event = {
+	id = 78582
+	trigger = {
+		tag = PAR
+		date = 1951.1.1
+		not = {
+			date = 1954.5.4
+		}
+		head_of_state = 42004
+		not = {
+			has_country_flag = PAR_event_78582
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "A New Commander"
+	desc = "Alfredo Stroessner, the gunner who held Paraguarí for the government in 1947 is now commander-in-chief of the armed forces. General Francisco Caballero Álvarez takes the Ministry of Defence."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_event_78582
+		armament_minister = 42167
+		minister_of_intelligence = 42114
+		chief_of_staff = 42114
+		chief_of_army = 42114
+		chief_of_navy = 42114
+		chief_of_air = 42114
+	}
+}
+
+# Paraguay - Stroessner's coup on the night of 4 May 1954; Tomas Romero Pereira, president of the Colorado party, is interim president
+country_event = {
+	id = 78583
+	trigger = {
+		tag = PAR
+		date = 1954.5.4
+		not = {
+			date = 1954.8.15
+		}
+		head_of_state = 42004
+		not = {
+			has_country_flag = PAR_succession_78583
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Stroessner Takes Power"
+	desc = "EVTDESC78583"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_succession_78583
+		paternal_autocrat = {
+			popularity = 15
+			organisation = 15
+		}
+		head_of_state = 42134
+		head_of_government = 42134
+		foreign_minister = 42170
+		minister_of_security = 42169
+	}
+}
+
+# Paraguay - Stroessner takes office, 15 August 1954
+country_event = {
+	id = 78584
+	trigger = {
+		tag = PAR
+		date = 1954.8.15
+		not = {
+			date = 1955.8.15
+		}
+		head_of_state = 42134
+		not = {
+			has_country_flag = PAR_succession_78584
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Stroessner"
+	desc = "General Alfredo Stroessner, the Colorado party's candidate, takes office as President of the Republic. Tomás Romero Pereira returns to the Ministry of the Interior."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_succession_78584
+		head_of_state = 42114
+		head_of_government = 42114
+		minister_of_security = 42134
+		armament_minister = 42172
+	}
+}
+
+# Paraguay - Edgar L. Ynsfran at the Interior from 1 May 1956; Raul Sapena Pastor at Foreign Affairs from 1 June 1956
+country_event = {
+	id = 78585
+	trigger = {
+		tag = PAR
+		date = 1956.5.1
+		not = {
+			date = 1957.5.1
+		}
+		head_of_state = 42114
+		not = {
+			has_country_flag = PAR_event_78585
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "A Harder Line"
+	desc = "Edgar L. Ynsfrán, a young hard-liner, takes over the Ministry of the Interior and its police. In June Raúl Sapena Pastor takes over the Ministry of Foreign Affairs."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PAR_event_78585
+		minister_of_security = 42171
+		foreign_minister = 42102
+	}
+}
+# Peru - Ernesto Montagne Markholz prime minister from 13 April 1936; Alberto Ulloa Sotomayor at Foreign Affairs
+country_event = {
+	id = 78586
+	trigger = {
+		tag = PRU
+		date = 1936.4.13
+		not = {
+			date = 1937.4.13
+		}
+		head_of_state = 39001
+		not = {
+			has_country_flag = PRU_event_78586
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Montagne Cabinet"
+	desc = "General Ernesto Montagne Markholz has formed a new cabinet for President Benavides. Alberto Ulloa Sotomayor, the jurist, takes the Ministry of Foreign Affairs."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78586
+		head_of_government = 39037
+		foreign_minister = 39003
+	}
+}
+
+# Peru - the election of 11 October 1936 is annulled because Eguiguren's votes came from the banned APRA; Benavides's term is extended to 1939; Colonel Cesar A. de la Fuente at Foreign Affairs from 22 October, Colonel Teofilo Iglesias at Hacienda from 23 October
+country_event = {
+	id = 78587
+	trigger = {
+		tag = PRU
+		date = 1936.11.1
+		not = {
+			date = 1937.11.1
+		}
+		head_of_state = 39001
+		not = {
+			has_country_flag = PRU_event_78587
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Annulled Election"
+	desc = "EVTDESC78587"
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78587
+		social_democrat = {
+			popularity = 5
+			organisation = 10
+		}
+		fascistic = {
+			popularity = -5
+		}
+		foreign_minister = 39139
+		armament_minister = 39060
+	}
+}
+
+# Peru - the cabinet changes of 29-30 October 1937
+country_event = {
+	id = 78588
+	trigger = {
+		tag = PRU
+		date = 1937.10.30
+		not = {
+			date = 1938.10.30
+		}
+		head_of_state = 39001
+		not = {
+			has_country_flag = PRU_event_78588
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "A New Cabinet"
+	desc = "Carlos Concha returns to the Ministry of Foreign Affairs and Benjamín Roca García to Hacienda. Captain Roque A. Saldías takes the Ministry of Marine and Aviation."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78588
+		foreign_minister = 39047
+		armament_minister = 39068
+		chief_of_navy = 39069
+		chief_of_air = 39069
+	}
+}
+
+# Peru - General Antonio Rodriguez Ramirez, minister of Gobierno, attempts a coup on 19 February 1939 and is killed; Diomedes Arias Schreiber at Gobierno from 20 March
+country_event = {
+	id = 78589
+	trigger = {
+		tag = PRU
+		date = 1939.2.19
+		not = {
+			date = 1939.8.19
+		}
+		head_of_state = 39001
+		not = {
+			has_country_flag = PRU_event_78589
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Rodríguez Plot"
+	desc = "EVTDESC78589"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78589
+		minister_of_security = 39153
+	}
+}
+
+# Peru - Manuel Ugarteche prime minister from 20 April 1939
+country_event = {
+	id = 78590
+	trigger = {
+		tag = PRU
+		date = 1939.4.20
+		not = {
+			date = 1939.12.8
+		}
+		head_of_state = 39001
+		not = {
+			has_country_flag = PRU_event_78590
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Ugarteche Cabinet"
+	desc = "Manuel Ugarteche, the Minister of Finance, becomes Prime Minister. Enrique Goytisolo Bolognesi takes Foreign Affairs and Colonel Felipe de la Barra the Ministry of War."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78590
+		head_of_government = 39152
+		foreign_minister = 39049
+		armament_minister = 39152
+		minister_of_intelligence = 39154
+		chief_of_staff = 39154
+		chief_of_army = 39154
+	}
+}
+
+# Peru - Manuel Prado (Coalicion Conservadora), declared elected on 22 October 1939 with APRA and the PCP barred, takes office on 8 December 1939
+country_event = {
+	id = 78591
+	trigger = {
+		tag = PRU
+		date = 1939.12.8
+		not = {
+			date = 1940.12.8
+		}
+		head_of_state = 39001
+		not = {
+			has_country_flag = PRU_succession_78591
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Prado"
+	desc = "EVTDESC78591"
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_succession_78591
+		social_conservative = {
+			popularity = 20
+			organisation = 15
+		}
+		paternal_autocrat = {
+			popularity = -15
+		}
+		do_election = THIS
+		head_of_state = 39032
+		head_of_government = 39039
+		foreign_minister = 39039
+		armament_minister = 39065
+		minister_of_security = 39156
+		minister_of_intelligence = 39060
+		chief_of_staff = 39060
+		chief_of_army = 39060
+		chief_of_navy = 39155
+		chief_of_air = 39155
+	}
+}
+
+# Peru - the Ministry of Aeronautics, 4 January 1943; de la Fuente is War minister 1941-44
+country_event = {
+	id = 78592
+	trigger = {
+		tag = PRU
+		date = 1943.1.4
+		not = {
+			date = 1944.1.4
+		}
+		head_of_state = 39032
+		not = {
+			has_country_flag = PRU_event_78592
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Ministry of Aeronautics"
+	desc = "The air force now has its own ministry, under General Fernando Melgar Conde. Colonel César A. de la Fuente is Minister of War."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78592
+		chief_of_air = 39159
+		minister_of_intelligence = 39139
+		chief_of_staff = 39139
+		chief_of_army = 39139
+	}
+}
+
+# Peru - Julio East Trevino prime minister from December 1944; General Antonio Silva Santisteban War minister 1944-45
+country_event = {
+	id = 78593
+	trigger = {
+		tag = PRU
+		date = 1944.12.8
+		not = {
+			date = 1945.7.28
+		}
+		head_of_state = 39032
+		not = {
+			has_country_flag = PRU_event_78593
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The East Cabinet"
+	desc = "Alfredo Solf y Muro has left the government. Julio East Treviño, the Minister of Finance, becomes Prime Minister, and Manuel C. Gallagher takes Foreign Affairs."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78593
+		head_of_government = 39158
+		foreign_minister = 39052
+		minister_of_intelligence = 39160
+		chief_of_staff = 39160
+		chief_of_army = 39160
+	}
+}
+
+# Peru - Prado lets APRA return as the Partido del Pueblo and allows a free election; the Frente Democratico Nacional names Bustamante y Rivero
+country_event = {
+	id = 78594
+	trigger = {
+		tag = PRU
+		date = 1945.3.1
+		not = {
+			date = 1945.6.10
+		}
+		head_of_state = 39032
+		government = right_wing_republic
+		not = {
+			has_country_flag = PRU_event_78594
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Opening"
+	desc = "EVTDESC78594"
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78594
+		government = social_conservatism
+		social_democrat = {
+			popularity = 20
+			organisation = 20
+		}
+		market_liberal = {
+			popularity = 15
+			organisation = 15
+		}
+		fascistic = {
+			popularity = 5
+			organisation = 5
+		}
+	}
+}
+
+# Peru - general election, 10 June 1945
+country_event = {
+	id = 78595
+	trigger = {
+		tag = PRU
+		date = 1945.6.10
+		not = {
+			date = 1945.7.10
+		}
+		has_country_flag = PRU_event_78594
+		government = social_conservatism
+		not = {
+			has_country_flag = PRU_election_78595
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Peru Votes"
+	desc = "Peruvians choose a president: José Luis Bustamante y Rivero of the Frente Democrático Nacional or General Eloy Ureta, the candidate of the Unión Revolucionaria."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = PRU_election_78595
+		do_election = THIS
+	}
+}
+
+# Peru - Bustamante y Rivero (Frente Democratico Nacional, with APRA) takes office on 28 July 1945
+country_event = {
+	id = 78596
+	trigger = {
+		tag = PRU
+		date = 1945.7.28
+		not = {
+			date = 1948.10.29
+		}
+		government = social_conservatism
+		or = {
+			ideology = social_democrat
+			ideology = market_liberal
+		}
+		not = {
+			has_country_flag = PRU_succession_78596
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Bustamante"
+	desc = "José Luis Bustamante y Rivero, elected with two votes in three by the Frente Democrático Nacional, takes office. Rafael Belaúnde is Prime Minister and Minister of Government."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_succession_78596
+		head_of_state = 39033
+		head_of_government = 39045
+		foreign_minister = 39054
+		armament_minister = 39072
+		minister_of_security = 39045
+		minister_of_intelligence = 39161
+		chief_of_staff = 39161
+		chief_of_army = 39161
+		chief_of_navy = 39138
+		chief_of_air = 39006
+	}
+}
+
+# Peru - Julio Ernesto Portugal prime minister from 31 January 1946
+country_event = {
+	id = 78597
+	trigger = {
+		tag = PRU
+		date = 1946.1.31
+		not = {
+			date = 1947.1.12
+		}
+		head_of_state = 39033
+		not = {
+			has_country_flag = PRU_event_78597
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Portugal Cabinet"
+	desc = "Julio Ernesto Portugal heads a new cabinet with three Apristas. Enrique García Sayán takes Foreign Affairs and Luis Echecopar García Finance."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78597
+		social_democrat = {
+			popularity = 5
+			organisation = 5
+		}
+		head_of_government = 39046
+		foreign_minister = 39043
+		armament_minister = 39163
+		minister_of_security = 39002
+		chief_of_navy = 39164
+		chief_of_air = 39165
+	}
+}
+
+# Peru - after the murder of Francisco Grana Garland (7 January 1947), a cabinet without APRA under Rear-Admiral Jose R. Alzamora, with General Odria at Gobierno, from 12 January 1947
+country_event = {
+	id = 78598
+	trigger = {
+		tag = PRU
+		date = 1947.1.12
+		not = {
+			date = 1948.10.29
+		}
+		head_of_state = 39033
+		not = {
+			has_country_flag = PRU_event_78598
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Military Cabinet"
+	desc = "EVTDESC78598"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78598
+		social_democrat = {
+			popularity = -10
+		}
+		paternal_autocrat = {
+			popularity = 10
+			organisation = 10
+		}
+		head_of_government = 39138
+		minister_of_security = 39140
+		minister_of_intelligence = 39162
+		chief_of_staff = 39162
+		chief_of_army = 39162
+		chief_of_navy = 39120
+		chief_of_air = 39142
+	}
+}
+
+# Peru - General Manuel A. Odria rises at Arequipa on 27 October 1948; Bustamante is flown into exile on 29 October and Odria heads a military junta
+country_event = {
+	id = 78599
+	trigger = {
+		tag = PRU
+		date = 1948.10.29
+		not = {
+			date = 1949.10.29
+		}
+		head_of_state = 39033
+		not = {
+			has_country_flag = PRU_odria_coup
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Revolution of Arequipa"
+	desc = "EVTDESC78599"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_odria_coup
+		government = right_wing_republic
+		paternal_autocrat = {
+			popularity = 30
+			organisation = 20
+		}
+		social_democrat = {
+			popularity = -25
+		}
+		market_liberal = {
+			popularity = -10
+		}
+		do_election = THIS
+		head_of_state = 39140
+		head_of_government = 39140
+		foreign_minister = 39155
+		armament_minister = 39071
+		minister_of_security = 39166
+		minister_of_intelligence = 39143
+		chief_of_staff = 39143
+		chief_of_army = 39143
+		chief_of_navy = 39069
+		chief_of_air = 39167
+	}
+}
+
+# Peru - Odria steps down on 1 June 1950 and Noriega is interim president; Montagne's Liga Nacional Democratica is excluded on 11 June
+country_event = {
+	id = 78600
+	trigger = {
+		tag = PRU
+		date = 1950.6.1
+		not = {
+			date = 1950.7.28
+		}
+		head_of_state = 39140
+		not = {
+			has_country_flag = PRU_succession_78600
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Odría Steps Down"
+	desc = "Odría has handed the presidency to General Zenón Noriega to stand in July's election. He will be the only candidate: Montagne's ticket has been barred."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_succession_78600
+		head_of_state = 39143
+		head_of_government = 39143
+		foreign_minister = 39170
+		armament_minister = 39168
+	}
+}
+
+# Peru - Odria, sole candidate on 2 July 1950, takes office on 28 July 1950
+country_event = {
+	id = 78601
+	trigger = {
+		tag = PRU
+		date = 1950.7.28
+		not = {
+			date = 1951.7.28
+		}
+		head_of_state = 39143
+		not = {
+			has_country_flag = PRU_succession_78601
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Odría"
+	desc = "Elected unopposed, General Manuel A. Odría takes office as constitutional president for six years. General Zenón Noriega becomes Prime Minister and keeps the Ministry of War."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_succession_78601
+		head_of_state = 39140
+		head_of_government = 39143
+		foreign_minister = 39052
+		armament_minister = 39169
+		minister_of_security = 39157
+	}
+}
+
+# Peru - Romero Lovo at Gobierno from 20 March 1952, Rivera Schreiber at Foreign Affairs from 4 August, Romero Padilla at Hacienda from 1 September; Mario Saona at Aeronautics from 1951
+country_event = {
+	id = 78602
+	trigger = {
+		tag = PRU
+		date = 1952.8.4
+		not = {
+			date = 1953.8.4
+		}
+		head_of_state = 39140
+		not = {
+			has_country_flag = PRU_event_78602
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Cabinet Changes"
+	desc = "Augusto Romero Lovo now runs the Ministry of Government and the police. Ricardo Rivera Schreiber takes Foreign Affairs and Emilio Romero Padilla Finance."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78602
+		foreign_minister = 39171
+		minister_of_security = 39172
+		armament_minister = 39173
+		chief_of_air = 39174
+	}
+}
+
+# Peru - Saldias prime minister from 9 August 1954; Aguilar Cornejo at Foreign Affairs, Minano at War, Guimoye at Hacienda
+country_event = {
+	id = 78603
+	trigger = {
+		tag = PRU
+		date = 1954.8.9
+		not = {
+			date = 1955.8.9
+		}
+		head_of_state = 39140
+		not = {
+			has_country_flag = PRU_event_78603
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Saldías Cabinet"
+	desc = "Rear-Admiral Roque A. Saldías succeeds General Noriega as Prime Minister. General Carlos Miñano Mendocilla takes the Ministry of War."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78603
+		head_of_government = 39069
+		foreign_minister = 39175
+		armament_minister = 39177
+		minister_of_intelligence = 39176
+		chief_of_staff = 39176
+		chief_of_army = 39176
+	}
+}
+
+# Peru - Esparza Zanartu resigns after the Arequipa revolt of December 1955; Villacorta back at Gobierno, Saldias at Hacienda from 24 December; Indacochea at War from 15 September 1955
+country_event = {
+	id = 78604
+	trigger = {
+		tag = PRU
+		date = 1955.12.24
+		not = {
+			date = 1956.6.17
+		}
+		head_of_state = 39140
+		not = {
+			has_country_flag = PRU_event_78604
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Fall of Esparza"
+	desc = "The rising in Arequipa has cost Alejandro Esparza Zañartu, Odría's feared Minister of Government, his post. Saldías also takes Finance, and General Enrique Indacochea is Minister of War."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78604
+		minister_of_security = 39166
+		armament_minister = 39069
+		minister_of_intelligence = 39179
+		chief_of_staff = 39179
+		chief_of_army = 39179
+	}
+}
+
+# Peru - Odria allows a free election; Prado (Movimiento Democratico Peruano) gains APRA's support in the Pacto de Monterrico
+country_event = {
+	id = 78605
+	trigger = {
+		tag = PRU
+		date = 1956.2.1
+		not = {
+			date = 1956.6.17
+		}
+		head_of_state = 39140
+		government = right_wing_republic
+		not = {
+			has_country_flag = PRU_event_78605
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Election of 1956"
+	desc = "EVTDESC78605"
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_event_78605
+		government = social_conservatism
+		social_conservative = {
+			popularity = 20
+			organisation = 15
+		}
+		social_liberal = {
+			popularity = 15
+			organisation = 15
+		}
+		paternal_autocrat = {
+			popularity = -15
+		}
+	}
+}
+
+# Peru - general election, 17 June 1956
+country_event = {
+	id = 78606
+	trigger = {
+		tag = PRU
+		date = 1956.6.17
+		not = {
+			date = 1956.7.17
+		}
+		has_country_flag = PRU_event_78605
+		government = social_conservatism
+		not = {
+			has_country_flag = PRU_election_78606
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Peru Votes"
+	desc = "Peruvians, women for the first time, choose a president: Manuel Prado, the young architect Fernando Belaúnde Terry or Hernando de Lavalle."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = PRU_election_78606
+		do_election = THIS
+	}
+}
+
+# Peru - Manuel Prado takes office on 28 July 1956
+country_event = {
+	id = 78607
+	trigger = {
+		tag = PRU
+		date = 1956.7.28
+		not = {
+			date = 1957.7.28
+		}
+		government = social_conservatism
+		ideology = social_conservative
+		not = {
+			has_country_flag = PRU_succession_78607
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Prado"
+	desc = "Manuel Prado, elected with the votes of APRA, takes office for the second time. Manuel Cisneros Sánchez of the Movimiento Democrático Peruano is Prime Minister."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = PRU_succession_78607
+		head_of_state = 39032
+		head_of_government = 39041
+	}
+}
+# El Salvador - the failed Palm Sunday rising of 2 April 1944; its leaders, Alfonso Marroquin and Tito Calvo among them, are shot
+country_event = {
+	id = 78608
+	trigger = {
+		tag = SAL
+		date = 1944.4.2
+		not = {
+			date = 1944.5.2
+		}
+		head_of_state = 77001
+		not = {
+			has_country_flag = SAL_event_78608
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Palm Sunday"
+	desc = "EVTDESC78608"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = SAL_event_78608
+		social_liberal = {
+			popularity = 10
+			organisation = 10
+		}
+		paternal_autocrat = {
+			popularity = -5
+		}
+	}
+}
+
+# El Salvador - the huelga de brazos caidos forces Martinez to resign, 9 May 1944; General Andres Ignacio Menendez is provisional president
+country_event = {
+	id = 78609
+	trigger = {
+		tag = SAL
+		date = 1944.5.9
+		not = {
+			date = 1944.10.21
+		}
+		head_of_state = 77001
+		not = {
+			has_country_flag = SAL_succession_78609
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Fall of Martínez"
+	desc = "EVTDESC78609"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = SAL_succession_78609
+		social_liberal = {
+			popularity = 15
+			organisation = 15
+		}
+		paternal_autocrat = {
+			popularity = -15
+		}
+		head_of_state = 77031
+		head_of_government = 77031
+		foreign_minister = 77038
+		minister_of_security = 77091
+		armament_minister = 77005
+		minister_of_intelligence = 77005
+		chief_of_staff = 77005
+		chief_of_army = 77005
+		chief_of_navy = 77005
+		chief_of_air = 77005
+	}
+}
+
+# El Salvador - officers depose Menendez in the night of 20-21 October 1944; Colonel Osmin Aguirre y Salinas, the police director, is provisional president
+country_event = {
+	id = 78610
+	trigger = {
+		tag = SAL
+		date = 1944.10.21
+		not = {
+			date = 1945.3.1
+		}
+		head_of_state = 77031
+		not = {
+			has_country_flag = SAL_succession_78610
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Aguirre Takes Power"
+	desc = "EVTDESC78610"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = SAL_succession_78610
+		paternal_autocrat = {
+			popularity = 15
+			organisation = 10
+		}
+		social_liberal = {
+			popularity = -15
+		}
+		head_of_state = 77032
+		head_of_government = 77032
+		foreign_minister = 77090
+		minister_of_security = 77032
+		armament_minister = 77050
+		minister_of_intelligence = 77050
+		chief_of_staff = 77050
+		chief_of_army = 77050
+		chief_of_navy = 77050
+		chief_of_air = 77050
+	}
+}
+
+# El Salvador - the exiles' invasion of 12-13 December 1944 reaches Ahuachapan and fails
+country_event = {
+	id = 78611
+	trigger = {
+		tag = SAL
+		date = 1944.12.13
+		not = {
+			date = 1945.3.1
+		}
+		head_of_state = 77032
+		not = {
+			has_country_flag = SAL_event_78611
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Invasion from Guatemala"
+	desc = "Exiles armed in Guatemala and led by Colonel Félix Osegueda have crossed the border and reached Ahuachapán, but the army has thrown them back. Miguel Tomás Molina's government in exile has failed."
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = SAL_event_78611
+		social_liberal = {
+			popularity = -5
+			organisation = -5
+		}
+		paternal_autocrat = {
+			popularity = 5
+		}
+	}
+}
+
+# El Salvador - Castaneda Castro, elected 14 January 1945 almost unopposed, takes office on 1 March 1945
+country_event = {
+	id = 78612
+	trigger = {
+		tag = SAL
+		date = 1945.3.1
+		not = {
+			date = 1948.12.14
+		}
+		head_of_state = 77032
+		not = {
+			has_country_flag = SAL_succession_78612
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Castaneda"
+	desc = "General Salvador Castaneda Castro, elected in January after his rivals withdrew, takes office. Arturo Argüello Loucel takes Foreign Affairs and General Mauro Espínola Castro the Ministry of Defence."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = SAL_succession_78612
+		head_of_state = 77033
+		head_of_government = 77033
+		foreign_minister = 77039
+		minister_of_security = 77087
+		armament_minister = 77054
+		minister_of_intelligence = 77054
+		chief_of_staff = 77054
+		chief_of_army = 77054
+		chief_of_navy = 77054
+		chief_of_air = 77054
+	}
+}
+
+# El Salvador - the young officers depose Castaneda, 14 December 1948; the Consejo de Gobierno Revolucionario under Lieutenant-Colonel Manuel de Jesus Cordova
+country_event = {
+	id = 78613
+	trigger = {
+		tag = SAL
+		date = 1948.12.14
+		not = {
+			date = 1949.12.14
+		}
+		head_of_state = 77033
+		not = {
+			has_country_flag = SAL_succession_78613
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Revolution of 1948"
+	desc = "EVTDESC78613"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = SAL_succession_78613
+		paternal_autocrat = {
+			popularity = 5
+			organisation = 10
+		}
+		social_liberal = {
+			popularity = 5
+			organisation = 5
+		}
+		head_of_state = 77069
+		head_of_government = 77069
+		foreign_minister = 77093
+		minister_of_security = 77094
+		armament_minister = 77089
+		minister_of_intelligence = 77089
+		chief_of_staff = 77089
+		chief_of_army = 77089
+		chief_of_navy = 77089
+		chief_of_air = 77089
+	}
+}
+
+# El Salvador - Cordova resigns; Major Oscar Osorio presides over the council from 4 January 1949
+country_event = {
+	id = 78614
+	trigger = {
+		tag = SAL
+		date = 1949.1.4
+		not = {
+			date = 1949.10.22
+		}
+		head_of_state = 77069
+		not = {
+			has_country_flag = SAL_succession_78614
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Osorio Leads the Council"
+	desc = "Lieutenant-Colonel Córdova has resigned from the Revolutionary Council. Major Óscar Osorio, back from Mexico, takes the chair."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = SAL_succession_78614
+		head_of_state = 77065
+		head_of_government = 77065
+	}
+}
+
+# El Salvador - Osorio resigns to stand for president; Major Oscar Adan Bolanos presides over the council from 22 October 1949
+country_event = {
+	id = 78615
+	trigger = {
+		tag = SAL
+		date = 1949.10.22
+		not = {
+			date = 1950.9.14
+		}
+		head_of_state = 77065
+		not = {
+			has_country_flag = SAL_succession_78615
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Bolaños Leads the Council"
+	desc = "Osorio has left the Revolutionary Council to stand for President at the head of the new Partido Revolucionario de Unificación Democrática. Major Óscar Adán Bolaños takes the chair."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = SAL_succession_78615
+		head_of_state = 77006
+		head_of_government = 77006
+	}
+}
+
+# El Salvador - Osorio (PRUD), elected in March 1950 over Jose Ascencio Menendez (PAR), takes office under the new constitution on 14 September 1950
+country_event = {
+	id = 78616
+	trigger = {
+		tag = SAL
+		date = 1950.9.14
+		not = {
+			date = 1956.9.14
+		}
+		head_of_state = 77006
+		not = {
+			has_country_flag = SAL_succession_78616
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Osorio"
+	desc = "EVTDESC78616"
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = SAL_succession_78616
+		head_of_state = 77065
+		head_of_government = 77065
+		foreign_minister = 77095
+		minister_of_security = 77076
+		armament_minister = 77006
+		minister_of_intelligence = 77006
+		chief_of_staff = 77006
+		chief_of_army = 77006
+		chief_of_navy = 77006
+		chief_of_air = 77006
+	}
+}
+
+# El Salvador - Bolanos dismissed from Defence, 9 December 1953; Marco Antonio Molina Defence minister to 1956
+country_event = {
+	id = 78617
+	trigger = {
+		tag = SAL
+		date = 1953.12.9
+		not = {
+			date = 1956.9.14
+		}
+		head_of_state = 77065
+		not = {
+			has_country_flag = SAL_event_78617
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Bolaños Dismissed"
+	desc = "Lieutenant-Colonel Bolaños has been dismissed from the Ministry of Defence for his ties to Árbenz's Guatemala. Colonel Marco Antonio Molina succeeds him."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = SAL_event_78617
+		armament_minister = 77007
+		minister_of_intelligence = 77007
+		chief_of_staff = 77007
+		chief_of_army = 77007
+		chief_of_navy = 77007
+		chief_of_air = 77007
+	}
+}
+
+# El Salvador - Lemus (PRUD), elected 4 March 1956, takes office on 14 September 1956
+country_event = {
+	id = 78618
+	trigger = {
+		tag = SAL
+		date = 1956.9.14
+		not = {
+			date = 1957.9.14
+		}
+		head_of_state = 77065
+		not = {
+			has_country_flag = SAL_succession_78618
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Lemus"
+	desc = "Lieutenant-Colonel José María Lemus, the PRUD's candidate, elected in March with nineteen votes in twenty after three rivals were barred, takes office as President. General Adán Parada takes Defence."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = SAL_succession_78618
+		head_of_state = 77076
+		head_of_government = 77076
+		foreign_minister = 77100
+		armament_minister = 77047
+		minister_of_intelligence = 77047
+		chief_of_staff = 77047
+		chief_of_army = 77047
+		chief_of_navy = 77047
+		chief_of_air = 77047
+	}
+}
+# Venezuela - Medina War and Navy minister from 1 March 1936; Escalante at the Interior in 1936
+country_event = {
+	id = 78619
+	trigger = {
+		tag = VEN
+		date = 1936.3.1
+		not = {
+			date = 1937.3.1
+		}
+		head_of_state = 38001
+		not = {
+			has_country_flag = VEN_event_78619
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Medina at the War Ministry"
+	desc = "General Isaías Medina Angarita, López Contreras's trusted officer, takes the Ministry of War and Navy from Antonio Chalbaud Cardona. Diógenes Escalante goes to the Interior."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = VEN_event_78619
+		minister_of_security = 38056
+		minister_of_intelligence = 38007
+		chief_of_staff = 38007
+		chief_of_army = 38007
+		chief_of_navy = 38007
+		chief_of_air = 38007
+	}
+}
+
+# Venezuela - ORVE, the FEV and the other parties of the left are banned in February 1937
+country_event = {
+	id = 78620
+	trigger = {
+		tag = VEN
+		date = 1937.2.1
+		not = {
+			date = 1937.8.1
+		}
+		head_of_state = 38001
+		not = {
+			has_country_flag = VEN_event_78620
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Left Outlawed"
+	desc = "The government has banned ORVE, the students' federation and the other parties of the left, and is sending their leaders into exile. Rómulo Betancourt has gone into hiding."
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = VEN_event_78620
+		social_democrat = {
+			popularity = -5
+			organisation = -10
+		}
+		stalinist = {
+			popularity = -5
+			organisation = -5
+		}
+	}
+}
+
+# Venezuela - Medina, elected by Congress on 28 April 1941, takes office on 5 May 1941
+country_event = {
+	id = 78621
+	trigger = {
+		tag = VEN
+		date = 1941.5.5
+		not = {
+			date = 1942.5.5
+		}
+		head_of_state = 38001
+		not = {
+			has_country_flag = VEN_succession_78621
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Medina"
+	desc = "Congress has elected General Isaías Medina Angarita, the Minister of War, by 120 votes to 13 for the novelist Rómulo Gallegos. He takes office as President."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = VEN_succession_78621
+		social_conservative = {
+			popularity = 20
+			organisation = 15
+		}
+		paternal_autocrat = {
+			popularity = -15
+		}
+		do_election = THIS
+		head_of_state = 38007
+		head_of_government = 38007
+		foreign_minister = 38035
+		armament_minister = 38099
+		minister_of_security = 38098
+		minister_of_intelligence = 38092
+		chief_of_staff = 38092
+		chief_of_army = 38092
+		chief_of_navy = 38092
+		chief_of_air = 38092
+	}
+}
+
+# Venezuela - AD and the young officers of the Union Patriotica Militar overthrow Medina, 18 October 1945; the Junta Revolucionaria de Gobierno under Romulo Betancourt
+country_event = {
+	id = 78622
+	trigger = {
+		tag = VEN
+		date = 1945.10.18
+		not = {
+			date = 1946.10.18
+		}
+		head_of_state = 38007
+		not = {
+			has_country_flag = VEN_october_revolution
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The October Revolution"
+	desc = "EVTDESC78622"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = VEN_october_revolution
+		government = social_conservatism
+		social_democrat = {
+			popularity = 30
+			organisation = 25
+		}
+		social_conservative = {
+			popularity = -20
+		}
+		do_election = THIS
+		head_of_state = 38032
+		head_of_government = 38032
+		foreign_minister = 38037
+		armament_minister = 38106
+		minister_of_security = 38105
+		minister_of_intelligence = 38069
+		chief_of_staff = 38069
+		chief_of_army = 38069
+		chief_of_navy = 38069
+		chief_of_air = 38069
+	}
+}
+
+# Venezuela - the campaign for the election of 14 December 1947
+country_event = {
+	id = 78623
+	trigger = {
+		tag = VEN
+		date = 1947.9.1
+		not = {
+			date = 1947.12.14
+		}
+		head_of_state = 38032
+		government = social_conservatism
+		not = {
+			has_country_flag = VEN_event_78623
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The First Direct Election"
+	desc = "AD has named the novelist Rómulo Gallegos. Rafael Caldera stands for COPEI and Gustavo Machado for the communists. For the first time every adult Venezuelan may vote."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = VEN_event_78623
+		social_democrat = {
+			popularity = 10
+			organisation = 10
+		}
+		social_conservative = {
+			popularity = 5
+			organisation = 5
+		}
+	}
+}
+
+# Venezuela - presidential election, 14 December 1947
+country_event = {
+	id = 78624
+	trigger = {
+		tag = VEN
+		date = 1947.12.14
+		not = {
+			date = 1948.1.14
+		}
+		has_country_flag = VEN_event_78623
+		government = social_conservatism
+		not = {
+			has_country_flag = VEN_election_78624
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Venezuela Votes"
+	desc = "Venezuelans choose a president by direct and secret vote for the first time: Rómulo Gallegos of Acción Democrática, Rafael Caldera of COPEI or Gustavo Machado."
+	picture = "election"
+	option = {
+		name = "To the polls"
+		set_country_flag = VEN_election_78624
+		do_election = THIS
+	}
+}
+
+# Venezuela - Romulo Gallegos (AD) takes office on 17 February 1948
+country_event = {
+	id = 78625
+	trigger = {
+		tag = VEN
+		date = 1948.2.17
+		not = {
+			date = 1948.11.24
+		}
+		government = social_conservatism
+		ideology = social_democrat
+		not = {
+			has_country_flag = VEN_succession_78625
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "President Gallegos"
+	desc = "Rómulo Gallegos, elected with three votes in four, takes office as President. The poet Andrés Eloy Blanco takes Foreign Affairs. Major Delgado Chalbaud stays at Defence."
+	picture = "election"
+	option = {
+		name = "Very well"
+		set_country_flag = VEN_succession_78625
+		head_of_state = 38051
+		head_of_government = 38051
+		foreign_minister = 38109
+		armament_minister = 38110
+		minister_of_security = 38111
+	}
+}
+
+# Venezuela - the army deposes Gallegos, 24 November 1948; the Junta Militar of Delgado Chalbaud, Perez Jimenez and Llovera Paez
+country_event = {
+	id = 78626
+	trigger = {
+		tag = VEN
+		date = 1948.11.24
+		not = {
+			date = 1949.11.24
+		}
+		head_of_state = 38051
+		not = {
+			has_country_flag = VEN_military_junta
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Fall of Gallegos"
+	desc = "EVTDESC78626"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = VEN_military_junta
+		government = right_wing_republic
+		paternal_autocrat = {
+			popularity = 30
+			organisation = 20
+		}
+		social_democrat = {
+			popularity = -30
+		}
+		do_election = THIS
+		head_of_state = 38069
+		head_of_government = 38069
+		foreign_minister = 38117
+		minister_of_security = 38086
+		minister_of_intelligence = 38085
+		chief_of_staff = 38085
+		chief_of_army = 38085
+		chief_of_navy = 38085
+		chief_of_air = 38085
+	}
+}
+
+# Venezuela - Delgado Chalbaud is kidnapped and killed, 13 November 1950; Suarez Flamerich presides over the junta from 27 November
+country_event = {
+	id = 78627
+	trigger = {
+		tag = VEN
+		date = 1950.11.13
+		not = {
+			date = 1951.11.13
+		}
+		head_of_state = 38069
+		not = {
+			has_country_flag = VEN_succession_78627
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Murder of Delgado Chalbaud"
+	desc = "EVTDESC78627"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = VEN_succession_78627
+		stalinist = {
+			popularity = -5
+			organisation = -5
+		}
+		head_of_state = 38084
+		head_of_government = 38084
+	}
+}
+
+# Venezuela - the junta stops the count of the 30 November 1952 election and names Perez Jimenez provisional president, 2 December 1952
+country_event = {
+	id = 78628
+	trigger = {
+		tag = VEN
+		date = 1952.12.2
+		not = {
+			date = 1953.12.2
+		}
+		head_of_state = 38084
+		not = {
+			has_country_flag = VEN_succession_78628
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "Pérez Jiménez Takes Power"
+	desc = "EVTDESC78628"
+	picture = "coup"
+	option = {
+		name = "Very well"
+		set_country_flag = VEN_succession_78628
+		paternal_autocrat = {
+			popularity = 10
+			organisation = 10
+		}
+		social_liberal = {
+			popularity = 5
+			organisation = 5
+		}
+		head_of_state = 38085
+		head_of_government = 38085
+		foreign_minister = 38118
+		armament_minister = 38120
+		minister_of_security = 38114
+		minister_of_intelligence = 38115
+	}
+}
+
+# Venezuela - Mazzei Carta Defence minister from 15 July 1953; Pedro Guzman at Hacienda 1953-58
+country_event = {
+	id = 78629
+	trigger = {
+		tag = VEN
+		date = 1953.7.15
+		not = {
+			date = 1954.7.15
+		}
+		head_of_state = 38085
+		not = {
+			has_country_flag = VEN_event_78629
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "The Mazzei Ministry"
+	desc = "Colonel Óscar Mazzei Carta takes over the Ministry of Defence from the President. Pedro Guzmán is Minister of Finance."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = VEN_event_78629
+		armament_minister = 38121
+		chief_of_staff = 38116
+		chief_of_army = 38116
+		chief_of_navy = 38116
+		chief_of_air = 38116
+	}
+}
+
+# Venezuela - Jose Loreto Arismendi foreign minister from 16 February 1956
+country_event = {
+	id = 78630
+	trigger = {
+		tag = VEN
+		date = 1956.2.16
+		not = {
+			date = 1957.2.16
+		}
+		head_of_state = 38085
+		not = {
+			has_country_flag = VEN_event_78630
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "A New Foreign Minister"
+	desc = "José Loreto Arismendi succeeds Aureliano Otáñez at the Ministry of Foreign Affairs."
+	picture = "constitutional"
+	option = {
+		name = "Very well"
+		set_country_flag = VEN_event_78630
+		foreign_minister = 38119
 	}
 }
