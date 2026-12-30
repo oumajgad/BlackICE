@@ -17,6 +17,8 @@ style = { name = "fr_led_row" layers = { body = { kind = fill gradient = { from 
 style = { name = "fr_led_row_press" parent = "fr_led_row" layers = { sign = { kind = picture file = "gfx/openhoi/signs/chevron.png" fit = none at = { 1 0.5 } tint = "#2B2B22" } } }
 # Its gold is gold: the page's ground, which has words in ink, is not the heads' nor the page's name.
 style = { name = "fr_led_top" ground = none text = { as = @text.o_arial12_headline } layers = { body = { kind = fill colour = "#46534D" } foot = { kind = line side = bottom width = 1 colour = "#2F3934" } } hover = { body = { colour = "#5A6A63" } } }
+style = { name = "fr_led_way" parent = "table_way" ground = none layers = { way = { tint = @colour.yellow } } }
+style = { name = "fr_led_headline" ground = none text = { as = @text.o_impact case = upper } }
 style = { name = "fr_led_name" ground = none text = { as = @text.o_arial_17 } }
 style = { name = "fr_led_names" text = { as = @text.o_arial12_bold_black codes = strip } }
 style = { name = "fr_led_words" text = { as = @text.o_arial12_black codes = strip } }
@@ -34,13 +36,19 @@ window = {
 	omit = { bi_led_veil bg_mainshadow bg_countryskin headline_statistics bg_statistics ledger_overlay header page_number checkbox_autosend textbox_autosend
 		ledger_overview ledger_economy ledger_misc ledger_military no_graph_data graph_background }
 	column = { width = fill  height = fill  pad = 5
-		row = { style = fr_led_head  width = fill  height = "56 * @size.u"  pad = { 0 "8 * @size.u" 4 "10 * @size.u" }  gap = "8 * @size.u"  align = centre
-			place = { name = "openhoi_ledger_tabs" as = row gap = "6 * @size.u" height = "34 * @size.u" item = { width = "132 * @size.u" height = fill } }
-			spacer = { width = fill }
-			button = { name = "previous_button" text = "LEDGER_PREVIOUS" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } } width = "110 * @size.u" height = "30 * @size.u" tooltip = "OPENHOI_LED_BEFORE" }
-			button = { name = "next_button" text = "LEDGER_NEXT" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } } width = "110 * @size.u" height = "30 * @size.u" tooltip = "OPENHOI_LED_NEXT" }
-			label = { text = "OPENHOI_LED_TITLE" as = @text.page align = right width = "168 * @size.u" lines = 1 fit = shrink least = 20 }
-			button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = "31 * @size.u" height = "31 * @size.u" }
+		stack = { width = fill  height = "56 * @size.u"
+			row = { style = fr_led_head  width = fill  height = "56 * @size.u"  pad = { 0 "8 * @size.u" 4 "10 * @size.u" }  gap = "8 * @size.u"  align = centre
+				place = { name = "openhoi_ledger_tabs" as = row gap = "6 * @size.u" height = "34 * @size.u" item = { width = "132 * @size.u" height = fill } }
+				spacer = { width = fill }
+				button = { name = "previous_button" text = "LEDGER_PREVIOUS" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } } width = "110 * @size.u" height = "30 * @size.u" tooltip = "OPENHOI_LED_BEFORE" }
+				button = { name = "next_button" text = "LEDGER_NEXT" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } } width = "110 * @size.u" height = "30 * @size.u" tooltip = "OPENHOI_LED_NEXT" }
+				spacer = { width = "200 * @size.u" }
+			}
+			# the page's name and its X where every page has them
+			free = { over = yes  width = fill  height = fill  hit = none
+				label = { text = "OPENHOI_LED_TITLE" style = fr_led_headline align = right valign = centre left = "930 * @size.u" top = 0 width = "300 * @size.u" height = "44 * @size.u" fit = shrink least = 18 lines = 1 }
+				button = { name = "close_button" style = st_x tooltip = "OPENHOI_CLOSE" left = "1243 * @size.u - 5" top = "17 * @size.u - 5" width = "32 * @size.u" height = "32 * @size.u" }
+			}
 		}
 		column = { width = fill  height = fill  pad = { "6 * @size.u" "8 * @size.u" "8 * @size.u" "8 * @size.u" }  gap = "5 * @size.u"
 			place = { name = "openhoi_ledger_pages" as = flow width = fill gap = 0 line_gap = "3 * @size.u" }     # the room between two keys is each key's own: one that is hidden takes none
@@ -49,8 +57,8 @@ window = {
 				table = { name = "openhoi_ledger_table" width = fill height = fill when = { fact = { page_kind = pies } shown = no }
 					# rows of whole pixels in the small window too, or the line under every fourth is lost
 					row = "4 * round(6 * @size.u)"  gap = 0  head = "30 * @size.u"  picture = "30 * @size.u"  flush = yes  dense = 0  cell_pad = "10 * @size.u"  after = 14
-					across = yes  most_names = 330  most_words = 260  most_figures = 130  least_words = "150 * @size.u"  justify = between
-					head_style = fr_led_top  sort_style = table_way  row_style = fr_led_row  press_style = fr_led_row_press
+					across = yes  most_names = 330  most_words = 260  most_figures = 130  least_names = "215 * @size.u"  least_words = "150 * @size.u"  justify = between
+					head_style = fr_led_top  sort_style = fr_led_way  row_style = fr_led_row  press_style = fr_led_row_press
 					names = fr_led_names  words = fr_led_words  figures = fr_led_words
 					rail = { style = old_rail thumb = old_thumb }
 				}
