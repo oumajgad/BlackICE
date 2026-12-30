@@ -98,6 +98,8 @@ line is added to it, is in [README.md](README.md).
   - Commando, Paratrooper and Marine give a combined arms bonus to divisions with commandos or elite light infantry, paratroopers or airlanding infantry, marines or naval infantry
   - Winter Specialist loses its arctic terrain bonuses and instead takes 5% a level off the attack penalty of cold weather
   - Level I gives +2% combined arms and level II +3% more, 5% in all
+- OpenHOI3: aircraft hit submarines with their submarine attack, not their naval attack: naval bombers and flying boats remain a threat to them, carrier air groups cannot harm them
+- Octane Conservation takes only 1 submarine attack a level from bombers, instead of 7 to 14
 
 #### Models/Graphics/Sounds
 
