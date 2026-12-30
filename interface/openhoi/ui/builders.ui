@@ -782,8 +782,11 @@ window = {
 					head_more = { use = { template = design_facts } }
 					body = {
 						row = { width = fill  height = fill  pad = @size.row_pad  gap = 12
-							stack = { style = sunk  width = 196  height = 108  pad = 3  when = { of = "brigade_queue" state = empty shown = no }
-								icon = { name = "selected_photo" draw = own fit = contain width = fill height = fill } }
+							column = { width = 196  height = fill  gap = 8
+								stack = { style = sunk  width = fill  height = 108  pad = 3  when = { of = "brigade_queue" state = empty shown = no }
+									icon = { name = "selected_photo" draw = own fit = contain width = fill height = fill } }
+								window = { name = "openhoi_division_names" width = fill }
+							}
 							use = { template = design_list }
 						}
 					}
@@ -912,7 +915,10 @@ patch = {
 		column = { width = fill  height = fill  gap = @size.gap
 			row = { width = fill  height = fill  gap = @size.gap
 				use = { template = section title = "OPENHOI_BUILD_DESIGN" height = fill
-					head_more = { use = { template = design_facts } }
+					head_more = {
+						window = { name = "openhoi_division_names" width = 372 height = "@size.head - 6" when = { density = small width = 270 } }
+						use = { template = design_facts }
+					}
 					body = { row = { width = fill  height = fill  pad = @size.row_pad  use = { template = design_list beside = 2 wide = 3 } } }
 				}
 				column = { width = @size.build_arms  height = fill
@@ -945,6 +951,77 @@ patch = {
 				}
 			}
 		}
+	}
+}
+
+# What the next division ordered will be called, and the key to names of the player's own (interface/openhoi/divisionnames.gui): a card
+# under the picture; in compact a line in the head.
+window = {
+	name = "openhoi_division_names"
+	sample_width = 372     # as compact has it; in a small window 270, without the caption; the card is 196
+	omit = { background names_header names_row }
+	stack = { width = fill  when = { density = compact height = fill }
+		column = { style = row_still  width = fill  pad = { 6 6 8 @size.row_pad }  gap = 4  block = names
+			row = { width = fill  height = 24  gap = 6  align = centre
+				text = { name = "names_label" draw = face as = @text.kicker width = fill fit = shrink least = 12 lines = 1 hit = none }
+				button = { name = "names_edit" style = key_small width = 58 height = fill }
+			}
+			text = { name = "names_next" sample = "12. Infanterie-Division (mot)" draw = face as = @text.nation colour = @colour.white codes = strip width = fill fit = shrink least = 13 lines = 2 }
+		}
+	}
+}
+patch = {
+	window = "openhoi_division_names"
+	when = { density = compact }
+	replace = { block = names
+		row = { width = fill  height = fill  gap = 8  align = centre
+			text = { name = "names_label" draw = face as = @text.kicker spacing = 0 fit = shrink least = 12 lines = 1 hit = none when = { density = small shown = no } }
+			text = { name = "names_next" sample = "12. Infanterie-Division (mot)" draw = face as = @text.nation colour = @colour.white codes = strip width = fill fit = shrink least = 13 lines = 1 }
+			button = { name = "names_edit" style = key_in_head width = 58 height = 24 }
+		}
+	}
+}
+
+# Names of the player's own for the divisions of the design: their text, the number they go on with, and what the next one would be called.
+window = {
+	name = "openhoi_division_names_edit"
+	place = { centre = yes width = 560 }
+	veil = { covers = screen dark = @number.veil }
+	enter = { together = { fade = { as = @motion.come_quick } rise = { from = 12 as = @motion.come_quick } } }
+	leave = { fade = { as = @motion.go_flick } }
+	omit = { background title_bar names_text_bg names_first_bg }
+	stack = { width = fill
+		column = { style = dialog_card  width = fill  pad = { 18 22 22 22 }  gap = 14
+			row = { style = window_head hit = none width = fill  height = 32  align = centre  pad = { 0 40 0 0 }
+				text = { name = "title" draw = face as = @text.head codes = strip width = fill fit = shrink least = 16 lines = 1 }
+			}
+			column = { width = fill  gap = 5
+				text = { name = "names_text_label" draw = face text = "[element:names_text_label.plain|trim::]" as = @text.kicker width = fill lines = 1 }
+				stack = { style = slot  width = fill  height = 38
+					use = { template = typing of = "names_text" }
+					edit = { name = "names_text" style = typed typed_in = "bi_fx_m" draw = both width = fill height = fill }
+				}
+			}
+			column = { width = fill  gap = 5
+				text = { name = "names_first_label" draw = face text = "[element:names_first_label.plain|trim::]" as = @text.kicker width = fill lines = 1 }
+				row = { width = fill  height = 38  gap = 8
+					stack = { style = slot  width = 120  height = fill
+						use = { template = typing of = "names_first" }
+						edit = { name = "names_first" style = typed typed_in = "bi_fx_m" draw = both width = fill height = fill }
+					}
+					button = { name = "names_reset" style = key_small width = 130 height = fill }
+				}
+			}
+			stack = { style = row_still  width = fill  height = 40  pad = { 0 @size.row_pad }  valign = centre
+				text = { name = "names_next" sample = "Next division: 12. Infanterie-Division (mot)" draw = face as = @text.nation colour = @colour.white codes = strip width = fill fit = shrink least = 13 lines = 1 }
+			}
+			text = { name = "names_help" draw = face as = @text.small codes = theme width = fill fit = wrap }
+			row = { width = fill  justify = centre  gap = 24
+				button = { name = "names_cancel" style = key width = @size.key_w height = 42 }
+				button = { name = "names_accept" style = key_yes width = @size.key_w height = 42 }
+			}
+		}
+		use = { template = corner_close press = "names_cancel" tip = "OPENHOI_CLOSE" }
 	}
 }
 

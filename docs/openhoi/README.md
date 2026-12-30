@@ -774,7 +774,8 @@ division designer shows what the next division ordered will be called, by the co
 button opens the window the player's are set up in: a text such as `#. Sturm-Division`, which gives `1. Sturm-Division`, `2.
 Sturm-Division` and so on, and the number to start with. The window says what else can be written. The names are kept with the
 template chosen. The words are `OPENHOI_DIVISION_NAMES_...` in `localisation/openhoi/texts.csv`; without the windows divisions
-are named as ever.
+are named as ever. Both are drawn by `interface/openhoi/ui/builders.ui`: the box a card under the division's picture, in compact a line in
+that part's head, the window in the middle of the veiled screen as the yes-or-no dialogs are.
 
 **The restructuring window** (`interface/openhoi/restructure.gui`, since 2026-12-13): with three or more of the
 player's units selected in one province - divisions and headquarters, or fleets, or air units - OpenHOI3 makes the
