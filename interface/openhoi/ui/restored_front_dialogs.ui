@@ -2,6 +2,9 @@
 
 requires = { theme_window }
 
+# What a box to tick has under it on pale paper: the original's own box is a pale line, hardly seen there.
+style = { name = "rst_box_on_paper" shape = { round = 3 } layers = { body = { kind = fill colour = "#4A4B43" } ring = { kind = shadow spread = 1 colour = "#17160F" } } }
+
 # DefaultConfirm, eu3dialog.gui of dialogs.ui
 window = {
 	name = "DefaultConfirm"  theme = restored
@@ -9,10 +12,10 @@ window = {
 	omit = { background }
 	veil = { covers = screen dark = @number.veil }
 	free = { width = fill  height = fill
-		rule = { style = old_picture layers = { pic = { sprite = "SandboxFloaterBackground" fit = nine } } left = 0 top = 0 right = 0 bottom = 0 }     # gfx/interface/dialog/tiles_dialog_type2.tga
+		rule = { style = old_picture layers = { pic = { sprite = "SandboxFloaterBackground" fit = nine } } at = { 0 0 } width = "500 * @size.u" height = "280 * @size.u" }     # gfx/interface/dialog/tiles_dialog_type2.tga
 		icon = { over = yes name = "default_popup_banner" style = old_given at = { "-7 * @size.u" "42 * @size.u" } width = "512 * @size.u" height = "48 * @size.u" }
 		text = { over = yes name = "Title" draw = face as = @text.o_arial_17 align = centre codes = theme at = { "4 * @size.u" "57 * @size.u" } width = "492 * @size.u" fit = shrink least = 11 lines = 1 }
-		stack = { over = yes style = old_pale at = { "74 * @size.u" "94 * @size.u" } width = "352 * @size.u"  text = { name = "Description" draw = face as = @text.o_arial14_black align = centre codes = theme width = fill valign = top fit = wrap lines = 14 } }     # its colours are those for paper
+		stack = { over = yes style = old_pale at = { "74 * @size.u" "94 * @size.u" } width = "352 * @size.u"  text = { name = "Description" draw = face text = "[element:Description.text|tidy]" as = @text.o_arial14_black align = centre codes = theme width = fill valign = top fit = wrap lines = 14 } }     # its colours are those for paper
 		button = { over = yes name = "AgreeButton" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "264 * @size.u" "200 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
 		button = { over = yes name = "DeclineButton" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "104 * @size.u" "200 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
 	}
@@ -26,10 +29,10 @@ window = {
 	omit = { background bi_edge bi_strip }
 	veil = { covers = screen dark = @number.veil }
 	free = { width = fill  height = fill
-		rule = { style = old_picture layers = { pic = { sprite = "SandboxFloaterBackground" fit = nine } } left = 0 top = 0 right = 0 bottom = 0 }     # gfx/interface/dialog/tiles_dialog_type2.tga
+		rule = { style = old_picture layers = { pic = { sprite = "SandboxFloaterBackground" fit = nine } } at = { 0 0 } width = "500 * @size.u" height = "320 * @size.u" }     # gfx/interface/dialog/tiles_dialog_type2.tga
 		icon = { over = yes name = "default_popup_banner" style = old_picture layers = { pic = { file = "gfx/interface/dialog/default_popup_banner.dds" } } at = { "-7 * @size.u" "42 * @size.u" } width = "512 * @size.u" height = "48 * @size.u" }
 		text = { over = yes name = "Title" draw = face as = @text.o_arial_17 align = centre codes = theme at = { "4 * @size.u" "57 * @size.u" } width = "492 * @size.u" fit = shrink least = 11 lines = 1 }
-		stack = { over = yes style = old_pale at = { "104 * @size.u" "114 * @size.u" } width = "292 * @size.u"  text = { name = "Description" draw = face as = @text.o_arial14_black align = centre codes = theme width = fill valign = top fit = wrap lines = 16 } }     # its colours are those for paper
+		stack = { over = yes style = old_pale at = { "104 * @size.u" "114 * @size.u" } width = "292 * @size.u"  text = { name = "Description" draw = face text = "[element:Description.text|tidy]" as = @text.o_arial14_black align = centre codes = theme width = fill valign = top fit = wrap lines = 16 } }     # its colours are those for paper
 		shield = { over = yes name = "LeftShield" draw = own fit = stretch at = { "22 * @size.u" "52 * @size.u" } width = "66 * @size.u" height = "51 * @size.u" }
 		shield = { over = yes name = "RightShield" draw = own fit = stretch at = { "410 * @size.u" "52 * @size.u" } width = "66 * @size.u" height = "51 * @size.u" }
 		button = { over = yes name = "AgreeButton" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "264 * @size.u" "240 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
@@ -44,30 +47,35 @@ window = {
 	omit = { background }
 	veil = { covers = screen dark = @number.veil }
 	free = { width = fill  height = fill
-		rule = { style = old_picture layers = { pic = { sprite = "EventFloaterBackground" fit = nine } } left = 0 top = 0 right = 0 bottom = 0 }     # gfx/interface/tiled_bg_event.tga
+		rule = { style = old_picture layers = { pic = { sprite = "EventFloaterBackground" fit = nine } } at = { 0 0 } width = "500 * @size.u" height = "280 * @size.u" }     # gfx/interface/tiled_bg_event.tga
 		icon = { over = yes name = "default_popup_banner" style = old_given at = { "-7 * @size.u" "42 * @size.u" } width = "512 * @size.u" height = "48 * @size.u" }
 		text = { over = yes name = "Title" draw = face as = @text.o_arial_17 align = centre codes = theme at = { "4 * @size.u" "57 * @size.u" } width = "492 * @size.u" fit = shrink least = 11 lines = 1 }
-		stack = { over = yes style = old_pale at = { "104 * @size.u" "94 * @size.u" } width = "292 * @size.u"  text = { name = "Description" draw = face as = @text.o_arial14_black align = centre codes = theme width = fill valign = top fit = wrap lines = 14 } }     # its colours are those for paper
+		stack = { over = yes style = old_pale at = { "104 * @size.u" "94 * @size.u" } width = "292 * @size.u"  text = { name = "Description" draw = face text = "[element:Description.text|tidy]" as = @text.o_arial14_black align = centre codes = theme width = fill valign = top fit = wrap lines = 14 } }     # its colours are those for paper
 		button = { over = yes name = "AgreeButton" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "184 * @size.u" "200 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
 	}
 }
 
 # MessageSettingWindow, messagesettings.gui of dialogs.ui
+#   the original writes the four choices in white on this pale paper, where they can hardly be read: they are black here, as its heading is
 window = {
 	name = "MessageSettingWindow"  theme = restored
 	place = { left = "screen.width / 2 + 100 * @size.u"  top = "screen.height / 2 + 100 * @size.u"  width = "350 * @size.u"  height = "300 * @size.u"  keep = { 4 4 4 4 } }  enter = old_comes  leave = old_goes
 	omit = { background }
 	veil = { covers = screen dark = @number.veil }
 	free = { width = fill  height = fill
-		rule = { style = old_picture layers = { pic = { sprite = "SandboxFloaterBackground" fit = nine } } left = 0 top = 0 right = 0 bottom = 0 }     # gfx/interface/dialog/tiles_dialog_type2.tga
+		rule = { style = old_picture layers = { pic = { sprite = "SandboxFloaterBackground" fit = nine } } at = { 0 0 } width = "350 * @size.u" height = "300 * @size.u" }     # gfx/interface/dialog/tiles_dialog_type2.tga
 		text = { over = yes name = "title_text" draw = face as = @text.o_arial14_black align = centre codes = theme at = { "37 * @size.u" "32 * @size.u" } width = "276 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
-		text = { over = yes name = "log_text" draw = face as = @text.o_arial12_bold codes = theme at = { "114 * @size.u" "88 * @size.u" } width = "324 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
+		text = { over = yes name = "log_text" draw = face as = @text.o_arial12_bold_black codes = theme at = { "114 * @size.u" "88 * @size.u" } width = "210 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
+		rule = { over = yes style = rst_box_on_paper hit = none at = { "82 * @size.u" "82 * @size.u" } width = "20 * @size.u" height = "20 * @size.u" }
 		checkbox = { over = yes name = "log_button" style = old_check layers = { pic = { file = "gfx/interface/checkbox_default.dds" frames = 4 } tick = { file = "gfx/interface/checkbox_default.dds" frames = 4 } } at = { "80 * @size.u" "80 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
-		text = { over = yes name = "popup_text" draw = face as = @text.o_arial12_bold codes = theme at = { "114 * @size.u" "120 * @size.u" } width = "324 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
+		text = { over = yes name = "popup_text" draw = face as = @text.o_arial12_bold_black codes = theme at = { "114 * @size.u" "120 * @size.u" } width = "210 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
+		rule = { over = yes style = rst_box_on_paper hit = none at = { "82 * @size.u" "114 * @size.u" } width = "20 * @size.u" height = "20 * @size.u" }
 		checkbox = { over = yes name = "popup_button" style = old_check layers = { pic = { file = "gfx/interface/checkbox_default.dds" frames = 4 } tick = { file = "gfx/interface/checkbox_default.dds" frames = 4 } } at = { "80 * @size.u" "112 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
-		text = { over = yes name = "onmap_text" draw = face as = @text.o_arial12_bold codes = theme at = { "114 * @size.u" "152 * @size.u" } width = "324 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
+		text = { over = yes name = "onmap_text" draw = face as = @text.o_arial12_bold_black codes = theme at = { "114 * @size.u" "152 * @size.u" } width = "210 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
+		rule = { over = yes style = rst_box_on_paper hit = none at = { "82 * @size.u" "146 * @size.u" } width = "20 * @size.u" height = "20 * @size.u" }
 		checkbox = { over = yes name = "onmap_button" style = old_check layers = { pic = { file = "gfx/interface/checkbox_default.dds" frames = 4 } tick = { file = "gfx/interface/checkbox_default.dds" frames = 4 } } at = { "80 * @size.u" "144 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
-		text = { over = yes name = "pause_text" draw = face as = @text.o_arial12_bold codes = theme at = { "114 * @size.u" "184 * @size.u" } width = "324 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
+		text = { over = yes name = "pause_text" draw = face as = @text.o_arial12_bold_black codes = theme at = { "114 * @size.u" "184 * @size.u" } width = "210 * @size.u" height = "32 * @size.u" valign = top fit = wrap lines = 2 }
+		rule = { over = yes style = rst_box_on_paper hit = none at = { "82 * @size.u" "178 * @size.u" } width = "20 * @size.u" height = "20 * @size.u" }
 		checkbox = { over = yes name = "pause_button" style = old_check layers = { pic = { file = "gfx/interface/checkbox_default.dds" frames = 4 } tick = { file = "gfx/interface/checkbox_default.dds" frames = 4 } } at = { "80 * @size.u" "176 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
 		button = { over = yes name = "ok_button" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "185 * @size.u" "222 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
 		button = { over = yes name = "cancel_button" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "35 * @size.u" "222 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
@@ -81,10 +89,10 @@ window = {
 	omit = { background }
 	veil = { covers = screen dark = @number.veil }
 	free = { width = fill  height = fill
-		rule = { style = old_picture layers = { pic = { sprite = "SandboxFloaterBackground" fit = nine } } left = 0 top = 0 right = 0 bottom = 0 }     # gfx/interface/dialog/tiles_dialog_type2.tga
+		rule = { style = old_picture layers = { pic = { sprite = "SandboxFloaterBackground" fit = nine } } at = { 0 0 } width = "500 * @size.u" height = "280 * @size.u" }     # gfx/interface/dialog/tiles_dialog_type2.tga
 		icon = { over = yes name = "default_popup_banner" style = old_given at = { "-7 * @size.u" "42 * @size.u" } width = "512 * @size.u" height = "48 * @size.u" }
 		text = { over = yes name = "Title" draw = face as = @text.o_arial_17 align = centre codes = theme at = { "4 * @size.u" "57 * @size.u" } width = "492 * @size.u" fit = shrink least = 11 lines = 1 }
-		stack = { over = yes style = old_pale at = { "74 * @size.u" "94 * @size.u" } width = "352 * @size.u"  text = { name = "Description" draw = face as = @text.o_arial14_black align = centre codes = theme width = fill valign = top fit = wrap lines = 14 } }     # its colours are those for paper
+		stack = { over = yes style = old_pale at = { "74 * @size.u" "94 * @size.u" } width = "352 * @size.u"  text = { name = "Description" draw = face text = "[element:Description.text|tidy]" as = @text.o_arial14_black align = centre codes = theme width = fill valign = top fit = wrap lines = 14 } }     # its colours are those for paper
 		button = { over = yes name = "AgreeButton" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "264 * @size.u" "200 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
 		button = { over = yes name = "DeclineButton" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "104 * @size.u" "200 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
 	}
