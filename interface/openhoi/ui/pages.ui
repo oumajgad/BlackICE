@@ -139,6 +139,46 @@ template = {
 	}
 }
 
+# ---- a part made as large as the page (its `name`; uilanguage.md, section 10.4): a key in its head, and there the page's X puts it back ----
+
+animation = { name = panel_widens kind = grow as = @motion.come_panel }
+masks = { "gfx/openhoi/signs/widen.png" "gfx/openhoi/signs/narrow.png" }
+style = { name = "wide_ground" parent = "page" shape = { cut = { lower_right = 12 } } }     # the plate laid under it on its way, over what it covers
+style = {
+	name = "key_widen"
+	parent = "key_in_head"
+	pad = 0
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/widen.png" fit = none tint = @colour.rest } }
+	hover = { sign = { tint = @colour.white } }
+}
+style = { name = "key_narrow" parent = "key_widen" layers = { sign = { file = "gfx/openhoi/signs/narrow.png" } } }
+
+# `panel` is the name the part has; `name` it, and give it `widens = panel_widens  wide_style = wide_ground`.
+template = {
+	name = "widen_key"
+	params = { panel }
+	key = { name = "widen_$panel$" style = key_widen press = { widen = "$panel$" } tooltip = "OPENHOI_WIDEN" width = "@size.head - 6" height = "@size.head - 8" hit = { grow = 3 }
+		when = { fact = { wide = $panel$ } style = key_narrow tooltip = "OPENHOI_NARROW" } }
+}
+
+template = {
+	name = "wide_section"
+	params = { title panel }
+	use = { template = section title = "$title$" name = "$panel$" widens = panel_widens wide_style = wide_ground
+		head_more = { block = { name = head_more } use = { template = widen_key panel = "$panel$" } }
+		body = { block = { name = body } }
+	}
+}
+
+# A page's X: it shuts the page, or puts back the part that is wide.
+template = {
+	name = "page_close"
+	stack = { width = 34  height = 34
+		button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 34 height = 34 when = { not = { fact = { wide = none } } shown = no } }
+		key = { name = "narrow" style = key_close press = { widen = none } tooltip = "OPENHOI_NARROW" width = 34 height = 34 when = { not = { fact = { wide = none } } } }
+	}
+}
+
 # The top of a page: its name, the automation's steps - `automation = { }` where the screen has none - its close key. In compact the
 # name stands in the middle: the alerts lie at the head's left (hud.ui).
 template = {
@@ -159,7 +199,7 @@ template = {
 					spacer = { width = 2 height = 1 }
 				}
 			}
-			button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 34 height = 34 }
+			use = { template = page_close }
 		}
 	}
 }

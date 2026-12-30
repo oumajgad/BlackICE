@@ -57,12 +57,21 @@ template = {
 	name = "target_heads"
 	params = { threat covert spies prio }
 	grid = { columns = targets width = fill height = 22 align = centre pad = { 0 @size.row_pad } gap = 6
-		when = { of = "country_listbox" state = scrolls pad = { 0 "@size.row_pad + @size.rail_width + @size.rail_gap" 0 @size.row_pad } }
 		button = { name = "sortby_name_button" col = name style = sort_head tooltip = "OPENHOI_DIP_SORT_NAME" width = fill height = fill }
 		button = { name = "sortby_threat_button" col = threat style = sort_centred text = "$threat$" tooltip = "OPENHOI_INT_SORT_THREAT" width = fill height = fill }
 		button = { name = "sortby_covert_button" col = covert style = sort_centred text = "$covert$" tooltip = "OPENHOI_INT_SORT_COVERT" width = fill height = fill }
 		button = { name = "sortby_spy_level_button" col = spies style = sort_centred text = "$spies$" tooltip = "OPENHOI_INT_SORT_SPIES" width = fill height = fill }
 		button = { name = "sortby_spy_priority_button" col = priority style = sort_centred text = "$prio$" tooltip = "OPENHOI_INT_SORT_PRIO" width = fill height = fill }
+	}
+}
+
+template = {
+	name = "target_heads_again"
+	grid = { columns = targets width = fill height = 22 align = centre pad = { 0 @size.row_pad } gap = 6
+		label = { col = threat text = "OPENHOI_DIP_THREAT" style = sort_centred width = fill when = { density = small text = "OPENHOI_INT_THREAT_S" } }
+		label = { col = covert text = "OPENHOI_INT_COVERT" style = sort_centred width = fill when = { density = small text = "OPENHOI_INT_COVERT_S" } }
+		label = { col = spies text = "OPENHOI_INT_SPIES" style = sort_centred width = fill }
+		label = { col = priority text = "OPENHOI_INT_PRIO" style = sort_centred width = fill when = { density = small text = "OPENHOI_INT_PRIO_S" } }
 	}
 }
 
@@ -169,7 +178,7 @@ window = {
 		width = fill  height = fill  gap = @size.gap
 		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		use = { template = page_head headline = "headline_espionage" }
-		row = {
+		row = { wide_area = yes
 			width = fill  height = fill  gap = @size.gap  justify = between
 			column = {
 				width = fill  grow = 284  least_width = 280  most_width = 400  height = fill  gap = @size.gap  when = { density = small least_width = 298 }
@@ -198,15 +207,21 @@ window = {
 					}
 				}
 			}
-			use = { template = section title = "OPENHOI_INT_NATIONS" width = fill grow = 462 most_width = 580 height = fill  when = { density = compact grow = 444 }     # room for Czechoslovakia in one line
+			use = { template = wide_section title = "OPENHOI_INT_NATIONS" panel = int_nations width = fill grow = 462 most_width = 580 height = fill  when = { density = compact grow = 444 }     # room for Czechoslovakia in one line
 				body = {
 					column = { width = fill  height = fill  pad = { 8 @size.row_pad @size.row_pad @size.row_pad }  gap = 6
 						window = { name = "openhoi_espionage_search" width = fill height = "@size.chip + 4" }
-						column = { block = heads  width = fill
-							use = { template = target_heads threat = "OPENHOI_DIP_THREAT" covert = "OPENHOI_INT_COVERT" spies = "OPENHOI_INT_SPIES" prio = "OPENHOI_INT_PRIO" } }
+						# As large as the page the list stands in three columns: the first is sorted by, the others have its words alone.
+						row = { width = fill  gap = @size.row_gap  when = { of = "country_listbox" state = scrolls pad = { 0 "@size.rail_width + @size.rail_gap" 0 0 } }
+							column = { block = heads  width = fill
+								use = { template = target_heads threat = "OPENHOI_DIP_THREAT" covert = "OPENHOI_INT_COVERT" spies = "OPENHOI_INT_SPIES" prio = "OPENHOI_INT_PRIO" } }
+							use = { template = target_heads_again when = { fact = { wide = int_nations } } }
+							use = { template = target_heads_again when = { fact = { wide = int_nations } } }
+						}
 						stack = { width = fill  height = fill
 							label = { text = "OPENHOI_DIP_NOT_FOUND" as = @text.body colour = @colour.dim margin = { 6 @size.row_pad } width = fill fit = wrap hit = none when = { of = "country_listbox" rows_over = 0 shown = no } }
 							list = { name = "country_listbox" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0
+								when = { fact = { wide = int_nations } across = 3 }
 								rail = { style = rail thumb = rail_thumb } }
 						}
 					}
@@ -369,11 +384,13 @@ window = {
 				}
 			}
 			# As high as what is known, up to three fifths of the room under the estimates; the rest is their state's.
-			use = { template = section title = "OPENHOI_INT_RESEARCH"
+			use = { template = wide_section title = "OPENHOI_INT_RESEARCH" panel = int_research
 				body = {
 					scroll = { width = fill  most_height = "(screen.bottom - @size.page_top - 380) * 0.6"  margin = @size.row_pad
+						when = { fact = { wide = int_research } height = fill most_height = "screen.bottom" }
 						rail = { style = rail thumb = rail_thumb }
-						column = { width = fill  gap = 8
+						# As large as the page, what is researched now, what they are strong in and what they are weak in stand side by side.
+						grid = { columns = 1  width = fill  gap = 8  when = { fact = { wide = int_research } columns = 3 gap = 16 }
 							use = { template = research_list label = "current_research_label" list = "current_research" }
 							use = { template = research_list label = "top_tech_label" list = "top_tech" }
 							use = { template = research_list label = "weak_tech_label" list = "weak_tech" }
@@ -381,21 +398,22 @@ window = {
 					}
 				}
 			}
-			use = { template = section title = "OPENHOI_INT_STATE" height = fill
+			use = { template = wide_section title = "OPENHOI_INT_STATE" panel = int_state height = fill
 				body = {
 					column = { width = fill  height = fill  pad = @size.row_pad  gap = 6
-						window = { name = "country_info_sections" width = fill }
+						window = { name = "country_info_sections" width = fill when = { fact = { wide = int_state } most_width = 560 } }
 						text = { name = "units_label" draw = face as = @text.nation colour = @colour.white width = fill margin = { 0 @size.row_pad } fit = shrink least = 12 lines = 1 codes = strip }
 						stack = { width = fill  height = fill
 							label = { text = "OPENHOI_INT_NONE_SEEN" as = @text.body colour = @colour.dim margin = { 0 @size.row_pad } lines = 1 hit = none
 								when = { of = "unit_queue" rows_over = 0 opacity = 0 }
 								when = { of = "minister_list1" rows_over = 0 opacity = 0 } }
 							list = { name = "unit_queue" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
+								when = { fact = { wide = int_state } across = 3 }
 								rail = { style = rail thumb = rail_thumb }
 								when = { not = { of = "minister_list1" rows_over = 0 } } }
 							scroll = { width = fill  height = fill  when = { of = "minister_list1" rows_over = 0 }
 								rail = { style = rail thumb = rail_thumb }
-								column = { width = fill  gap = @size.row_gap
+								grid = { columns = 1  width = fill  gap = @size.row_gap  when = { fact = { wide = int_state } columns = 2 }
 									list = { name = "minister_list1" draw = own width = fill scroll = none gap = @size.row_gap border = 0 }
 									list = { name = "minister_list2" draw = own width = fill scroll = none gap = @size.row_gap border = 0 }
 								}

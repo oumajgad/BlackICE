@@ -62,10 +62,10 @@ style = {
 template = {
 	name = "theatre_list"
 	params = { list none }
-	defaults = { across = 1 small = 1 }
+	defaults = { across = 1 small = 1 panel = "-" many = 3 }     # as large as the page (`panel`), so `many` side by side
 	stack = { width = fill  height = fill  pad = @size.row_pad
 		list = { name = "$list$" draw = own width = fill height = fill scroll = glide uneven = yes across = $across$ gap = @size.row_gap border = 0
-			rail = { style = rail thumb = rail_thumb } when = { density = small across = $small$ } }
+			rail = { style = rail thumb = rail_thumb } when = { density = small across = $small$ } when = { fact = { wide = $panel$ } across = $many$ } }
 		label = { text = "$none$" as = @text.body colour = @colour.dim margin = { 2 4 0 4 } hit = none when = { of = "$list$" rows_over = 0 shown = no } }
 	}
 }
@@ -174,14 +174,14 @@ window = {
 		width = fill  height = fill  gap = @size.gap
 		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		use = { template = page_head headline = "headline_theatres" automation = { } }
-		row = {
+		row = { wide_area = yes
 			width = fill  height = fill  gap = @size.gap  justify = between
 			column = {
 				width = "clamp(@size.theatres_w + (screen.right - 1920) * 0.12, @size.theatres_w, @size.col_side_most)"  height = fill  gap = @size.gap
-				use = { template = section title = "OPENHOI_TH_OURS" height = fill
-					body = { use = { template = theatre_list list = "my_theatres" none = "OPENHOI_TH_NONE_OURS" } } }
-				use = { template = section title = "OPENHOI_TH_ALLIED" height = fill
-					body = { use = { template = theatre_list list = "allied_theatres" none = "OPENHOI_TH_NONE_ALLIED" } } }
+				use = { template = wide_section title = "OPENHOI_TH_OURS" panel = th_ours height = fill
+					body = { use = { template = theatre_list panel = th_ours list = "my_theatres" none = "OPENHOI_TH_NONE_OURS" } } }
+				use = { template = wide_section title = "OPENHOI_TH_ALLIED" panel = th_allied height = fill
+					body = { use = { template = theatre_list panel = th_allied list = "allied_theatres" none = "OPENHOI_TH_NONE_ALLIED" } } }
 				window = { name = "openhoi_bice_readiness" width = fill height = @size.readiness }
 			}
 			window = { name = "selected_theatre" width = fill height = fill }
@@ -219,8 +219,8 @@ window = {
 		}
 		row = {
 			width = fill  height = fill  gap = @size.gap  justify = between
-			use = { template = section title = "OPENHOI_TH_FRONTS" width = fill grow = @number.front_share most_width = @size.fronts_most height = fill
-				body = { use = { template = theatre_list list = "areas" none = "OPENHOI_TH_NO_FRONTS" } }
+			use = { template = wide_section title = "OPENHOI_TH_FRONTS" panel = th_fronts width = fill grow = @number.front_share most_width = @size.fronts_most height = fill
+				body = { use = { template = theatre_list panel = th_fronts many = 2 list = "areas" none = "OPENHOI_TH_NO_FRONTS" } }
 			}
 			column = {
 				width = fill  grow = "100 - @number.front_share"  most_width = @size.col_dossier_most  height = fill  gap = @size.gap
@@ -238,7 +238,7 @@ window = {
 						}
 					}
 				}
-				use = { template = section title = "OPENHOI_TH_FORCES" height = fill
+				use = { template = wide_section title = "OPENHOI_TH_FORCES" panel = th_forces height = fill
 					body = { window = { name = "openhoi_theatre_forces" width = fill height = fill } }
 				}
 			}
@@ -274,12 +274,12 @@ patch = {
 window = {
 	name = "openhoi_theatre_forces"
 	sample_width = 500
-	column = { width = fill  height = fill  column = { block = types  width = fill  height = fill  use = { template = theatre_list list = "forces_list" none = "OPENHOI_TH_NO_FORCES" } } }
+	column = { width = fill  height = fill  column = { block = types  width = fill  height = fill  use = { template = theatre_list panel = th_forces list = "forces_list" none = "OPENHOI_TH_NO_FORCES" } } }
 }
 patch = {
 	window = "openhoi_theatre_forces"
 	when = { density = compact }
-	replace = { block = types  use = { template = theatre_list list = "forces_list" none = "OPENHOI_TH_NO_FORCES" across = 2 } }
+	replace = { block = types  use = { template = theatre_list panel = th_forces list = "forces_list" none = "OPENHOI_TH_NO_FORCES" across = 2 } }
 }
 
 # ---- the rows --------------------------------------------------------------------------------------------------------

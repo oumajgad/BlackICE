@@ -156,20 +156,32 @@ template = {
 	button = { name = "$button$" style = chip text = "$words$" tooltip = "$tip$" width = fill height = 34 }
 }
 
+template = {
+	name = "nations_heads_again"
+	grid = { columns = nations width = fill height = 24 align = centre pad = { 0 @size.row_pad }
+		label = { col = threat text = "OPENHOI_DIP_THREAT" style = sort_head_mid width = fill lines = 1 } }
+}
+
 # The list with its heads: a search and the filters' key over it.
 template = {
 	name = "nations_list"
 	column = { width = fill  height = fill  pad = { 8 @size.row_pad }  gap = 6
 		window = { name = "openhoi_diplomacy_search" width = fill height = "@size.chip + 4" }
-		grid = { columns = nations width = fill height = 24 align = centre pad = { 0 @size.row_pad }
-			when = { of = "country_listbox" state = scrolls pad = { 0 "@size.row_pad + @size.rail_width + @size.rail_gap" 0 @size.row_pad } }
-			button = { name = "sortby_name_button" col = name style = sort_head tooltip = "OPENHOI_DIP_SORT_NAME" width = fill height = fill }
-			button = { name = "sortby_threat_button" col = threat style = sort_head_mid text = "OPENHOI_DIP_THREAT" tooltip = "OPENHOI_DIP_SORT_THREAT" width = fill height = fill }
-			use = { template = stock_sorts col = stocks }
+		row = { width = fill  height = 24  gap = @size.row_gap
+			when = { of = "country_listbox" state = scrolls pad = { 0 "@size.rail_width + @size.rail_gap" 0 0 } }
+			grid = { columns = nations width = fill height = 24 align = centre pad = { 0 @size.row_pad }
+				button = { name = "sortby_name_button" col = name style = sort_head tooltip = "OPENHOI_DIP_SORT_NAME" width = fill height = fill }
+				button = { name = "sortby_threat_button" col = threat style = sort_head_mid text = "OPENHOI_DIP_THREAT" tooltip = "OPENHOI_DIP_SORT_THREAT" width = fill height = fill }
+				use = { template = stock_sorts col = stocks }
+			}
+			# As large as the page the list stands in three columns: the first is sorted by, the others have its words alone.
+			use = { template = nations_heads_again when = { fact = { wide = dip_nations } } }
+			use = { template = nations_heads_again when = { fact = { wide = dip_nations } } }
 		}
 		stack = { width = fill  height = fill
 			label = { text = "OPENHOI_DIP_NOT_FOUND" as = @text.body colour = @colour.dim margin = { 6 @size.row_pad } width = fill fit = wrap hit = none when = { of = "country_listbox" rows_over = 0 shown = no } }
 			list = { name = "country_listbox" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0
+				when = { fact = { wide = dip_nations } across = 3 }
 				rail = { style = rail thumb = rail_thumb } }
 		}
 	}
@@ -213,6 +225,7 @@ template = {
 	column = { width = fill  height = fill  pad = @size.row_pad
 		list = { name = "diploaction_list" draw = own width = fill height = fill scroll = glide across = $across$ gap = @size.row_gap border = 0
 			when = { density = small across = 1 }
+			when = { fact = { wide = dip_actions } across = 3 }
 			rail = { style = rail thumb = rail_thumb } }
 	}
 }
@@ -222,18 +235,22 @@ template = {
 	name = "nation_panel"
 	params = { dossier }
 	defaults = { high = fit }
-	column = { width = fill  height = $high$  gap = 8
-		block = { name = who }
-		block = { name = figures }
+	column = { width = fill  height = $high$  gap = 8  when = { fact = { wide = dip_nation } height = fill }
+		# As large as the page, who it is beside its figures.
+		grid = { columns = 1  gap = 8  width = fill  when = { fact = { wide = dip_nation } columns = 2 gap = 16 }
+			block = { name = who }
+			block = { name = figures }
+		}
 		row = { width = fill  gap = 4
 			use = { template = dossier_tab button = "toggle_diploview_button_country" words = "OPENHOI_DIP_TAB_INFO" tip = "OPENHOI_DIP_TAB_INFO_TIP" }
 			use = { template = dossier_tab button = "toggle_diploview_button_relation" words = "OPENHOI_DIP_TAB_RELATIONS" tip = "OPENHOI_DIP_TAB_RELATIONS_TIP" }
 			use = { template = dossier_tab button = "toggle_diploview_button_goals" words = "OPENHOI_DIP_TAB_GOALS" tip = "OPENHOI_DIP_TAB_GOALS_TIP" }
 		}
-		stack = { width = fill  height = $dossier$
+		stack = { width = fill  height = $dossier$  when = { fact = { wide = dip_nation } height = fill }
 			label = { text = "OPENHOI_DIP_NONE" as = @text.body colour = @colour.dim lines = 1
 				when = { not = { of = "diplostatus_list" state = empty } shown = no } when = { not = { of = "toggle_diploview_button_country" state = chosen } shown = no } }
 			list = { name = "diplostatus_list" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0
+				when = { fact = { wide = dip_nation } across = 2 }
 				rail = { style = rail thumb = rail_thumb } }
 			window = { name = "relation_list_window" over = yes width = fill height = fill }
 			window = { name = "goal_list_window" over = yes width = fill height = fill }
@@ -258,10 +275,10 @@ window = {
 		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		use = { template = page_head headline = "headline_diplo" }
 		stack = {
-			width = fill  height = fill
+			width = fill  height = fill  wide_area = yes
 			row = {
 				width = fill  height = fill  gap = @size.gap  justify = between
-				use = { template = section title = "OPENHOI_DIP_NATIONS" width = "clamp(@size.col_nations + (screen.right - 1920) * 0.12, @size.col_nations, @size.col_side_most)" height = fill
+				use = { template = wide_section title = "OPENHOI_DIP_NATIONS" panel = dip_nations width = "clamp(@size.col_nations + (screen.right - 1920) * 0.12, @size.col_nations, @size.col_side_most)" height = fill
 					body = {
 						use = { template = nations_list }
 					}
@@ -277,10 +294,11 @@ window = {
 							}
 						}
 					}
-					use = { template = section title = "OPENHOI_DIP_DECISIONS" height = fill
+					use = { template = wide_section title = "OPENHOI_DIP_DECISIONS" panel = dip_decisions height = fill
 						body = {
 							column = { width = fill  height = fill  pad = @size.row_pad
 								list = { name = "decisions_listbox" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0
+									when = { fact = { wide = dip_decisions } across = 2 }
 									rail = { style = rail thumb = rail_thumb } }
 							}
 						}
@@ -288,11 +306,11 @@ window = {
 				}
 				column = {
 					width = "clamp(@size.col_nation + (screen.right - 1920) * 0.16, @size.col_nation, @size.col_dossier_most)"  height = fill  gap = @size.gap  block = nation
-					use = { template = section title = "OPENHOI_DIP_NATION"
+					use = { template = wide_section title = "OPENHOI_DIP_NATION" panel = dip_nation
 						head_more = { window = { name = "openhoi_bice_puppet" width = 250 height = 26 } }
 						body = {
-							column = { width = fill  pad = @size.row_pad  gap = 8
-								window = { name = "country_info" width = fill }
+							column = { width = fill  pad = @size.row_pad  gap = 8  when = { fact = { wide = dip_nation } height = fill }
+								window = { name = "country_info" width = fill when = { fact = { wide = dip_nation } height = fill } }
 								row = { width = fill  height = @size.influences  gap = 10
 									column = { width = 92  height = fill
 										label = { text = "OPENHOI_DIP_INFLUENCES" as = @text.kicker margin = { 4 0 0 0 } lines = 1 tooltip = "OPENHOI_DIP_INFLUENCES_TIP" }
@@ -303,13 +321,13 @@ window = {
 							}
 						}
 					}
-					use = { template = section title = "OPENHOI_DIP_ACTIONS" height = fill
+					use = { template = wide_section title = "OPENHOI_DIP_ACTIONS" panel = dip_actions height = fill
 						head_more = { use = { template = automate_trade } }
 						body = { use = { template = nation_actions across = 1 } }
 					}
 				}
 			}
-			window = { name = "alignment" width = fill height = fill }
+			window = { name = "alignment" hit = none width = fill height = fill }
 		}
 	}
 	window = { name = "openhoi_diplomacy_filters" width = fill height = fill over = yes }
@@ -527,9 +545,9 @@ window = {
 	name = "country_diplomacy/country_info"
 	sample_width = 536
 	omit = { ruler_label info_label relation_label wargoals_label }
-	column = { width = fill  when = { density = compact height = fill }
+	column = { width = fill  when = { density = compact height = fill }  when = { fact = { wide = dip_nation } height = fill }
 		column = {
-			block = panel  width = fill
+			block = panel  width = fill  when = { fact = { wide = dip_nation } height = fill }
 			use = { template = nation_panel
 				dossier = @size.dossier
 				who = {
@@ -563,6 +581,7 @@ window = {
 			button = { name = "sortby_relation_button" style = chip width = 120 height = fill }
 		}
 		list = { name = "domestictext_relationlist" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
+			when = { fact = { wide = dip_nation } across = 4 }
 			rail = { style = rail thumb = rail_thumb } }
 	}
 }
@@ -599,7 +618,7 @@ patch = {
 	replace = { block = nation
 		column = {
 			width = "clamp(@size.col_nation + (screen.right - 1920) * 0.16, @size.col_nation, @size.col_dossier_most)"  height = fill  gap = @size.gap
-			use = { template = section title = "OPENHOI_DIP_NATION" height = fill
+			use = { template = wide_section title = "OPENHOI_DIP_NATION" panel = dip_nation height = fill
 				head_more = { window = { name = "openhoi_bice_puppet" width = 250 height = 26 } }
 				body = {
 					column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
@@ -614,8 +633,9 @@ patch = {
 					}
 				}
 			}
-			use = { template = section title = "OPENHOI_DIP_ACTIONS" height = "@size.head + @size.line + @size.row_pad * 2 + @size.row_action * 8 + @size.row_gap * 7"
-				head_more = { use = { template = automate_trade } }
+			# All of them are in sight here but in a small window.
+			use = { template = section title = "OPENHOI_DIP_ACTIONS" name = dip_actions widens = panel_widens wide_style = wide_ground height = "@size.head + @size.line + @size.row_pad * 2 + @size.row_action * 8 + @size.row_gap * 7"
+				head_more = { use = { template = automate_trade } use = { template = widen_key panel = dip_actions when = { density = small } } }
 				body = { use = { template = nation_actions across = 2 } }
 			}
 		}

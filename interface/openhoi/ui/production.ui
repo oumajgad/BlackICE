@@ -163,14 +163,25 @@ template = {
 	label = { text = "$text$" as = @text.kicker lines = 1 fit = shrink least = 12 }
 }
 
+# The heads of a list's columns, and those of the second column it has where it stands as large as the page.
+template = {
+	name = "prod_heads"
+	params = { panel }
+	row = { width = fill  gap = @size.row_gap
+		block = { name = heads }
+		row = { width = fill  when = { fact = { wide = $panel$ } }  block = { name = again } }
+	}
+}
+
 # A list of cards that glides, its rail beside it; what it says while there is nothing in it.
 template = {
 	name = "prod_list"
 	params = { list }
-	defaults = { none = "OPENHOI_PROD_NONE" uneven = no }
+	defaults = { none = "OPENHOI_PROD_NONE" uneven = no panel = "-" many = 2 }     # as large as the page (`panel`), so `many` side by side
 	stack = { width = fill  height = fill
 		label = { text = "$none$" as = @text.body colour = @colour.dim margin = { 4 6 } lines = 1 when = { not = { of = "$list$" state = empty } shown = no } }
 		list = { name = "$list$" draw = own width = fill height = fill scroll = glide uneven = $uneven$ gap = @size.row_gap border = 0
+			when = { fact = { wide = $panel$ } across = $many$ }
 			rail = { style = rail thumb = rail_thumb } }
 	}
 }
@@ -291,19 +302,24 @@ template = {
 	}
 }
 
+# They stand over the lines' own columns: a line is as wide as the list less its rail.
+template = {
+	name = "queue_heads"
+	row = { width = fill  height = 18  pad = { 0 16 0 "@size.build_counter + 24" }  gap = 10  align = centre
+		stack = { width = fill clip = yes use = { template = column_word text = "OPENHOI_PROD_COL_ORDER" } }
+		stack = { width = @size.build_date use = { template = column_word text = "OPENHOI_PROD_COL_DONE" } }
+		label = { text = "OPENHOI_PROD_COL_IC" as = @text.kicker spacing = 0 width = @size.build_ic align = right lines = 1 fit = shrink least = 12 }
+		stack = { width = "5 * @size.build_key + 12" use = { template = column_word text = "OPENHOI_PROD_COL_PRIORITY" } }
+	}
+}
+
 template = {
 	name = "prod_queue"
-	use = { template = section title = "OPENHOI_PROD_QUEUE" height = fill
+	use = { template = wide_section title = "OPENHOI_PROD_QUEUE" panel = prod_queue height = fill
 		body = {
 			column = { width = fill  height = fill  pad = @size.row_pad  gap = 4
-				# The heads stand over the lines' own columns: a line is as wide as the list less its rail.
-				row = { width = fill  height = 18  pad = { 0 16 0 "@size.build_counter + 24" }  gap = 10  align = centre
-					stack = { width = fill clip = yes use = { template = column_word text = "OPENHOI_PROD_COL_ORDER" } }
-					stack = { width = @size.build_date use = { template = column_word text = "OPENHOI_PROD_COL_DONE" } }
-					label = { text = "OPENHOI_PROD_COL_IC" as = @text.kicker spacing = 0 width = @size.build_ic align = right lines = 1 fit = shrink least = 12 }
-					stack = { width = "5 * @size.build_key + 12" use = { template = column_word text = "OPENHOI_PROD_COL_PRIORITY" } }
-				}
-				use = { template = prod_list list = "build_queue" none = "OPENHOI_PROD_NO_QUEUE" }
+				use = { template = prod_heads panel = prod_queue heads = { use = { template = queue_heads } } again = { use = { template = queue_heads } } }
+				use = { template = prod_list list = "build_queue" none = "OPENHOI_PROD_NO_QUEUE" panel = prod_queue }
 			}
 		}
 	}
@@ -311,12 +327,12 @@ template = {
 
 template = {
 	name = "prod_needs"
-	use = { template = section title = "OPENHOI_PROD_NEEDS"
+	use = { template = wide_section title = "OPENHOI_PROD_NEEDS" panel = prod_needs
 		body = {
 			column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
-				use = { template = prod_list list = "ai_need_queue" uneven = yes }
+				use = { template = prod_list list = "ai_need_queue" uneven = yes panel = prod_needs many = 3 }
 				row = { width = fill  height = 30  gap = 10  align = centre
-					button = { name = "theatres_assign_button" style = key_small text = "OPENHOI_PROD_FORCES" width = "46%" height = 30 }
+					button = { name = "theatres_assign_button" style = key_small text = "OPENHOI_PROD_FORCES" width = "46%" height = 30 when = { fact = { wide = prod_needs } width = 300 } }
 					text = { name = "auto_deployment_label" draw = face style = lit_words text = "OPENHOI_PROD_DEPLOY" states_of = "auto_deployment_checkbox" width = fill align = right fit = shrink least = 12 lines = 1 tooltip = "OPENHOI_PROD_DEPLOY_TIP" }
 					checkbox = { name = "auto_deployment_checkbox" style = switch width = 40 height = 18 hit = { grow = 2 } tooltip = "OPENHOI_PROD_DEPLOY_TIP" }
 				}
@@ -327,7 +343,7 @@ template = {
 
 template = {
 	name = "prod_convoys"
-	use = { template = section title = "OPENHOI_PROD_CONVOYS"
+	use = { template = wide_section title = "OPENHOI_PROD_CONVOYS" panel = prod_convoys
 		body = {
 			column = { width = fill  height = fill  pad = @size.row_pad  gap = 6
 				row = { width = fill  gap = 6  align = centre
@@ -335,15 +351,25 @@ template = {
 					use = { template = free_ships icon = "icon_escort_small" value = "escorts_value" tip = "OPENHOI_PROD_FREE_ESCORTS" }
 					button = { name = "convoy_button" style = key_manage text = "OPENHOI_PROD_MANAGE" tooltip = "OPENHOI_PROD_MANAGE_TIP" width = "28%" height = @size.convoy_tile }
 				}
-				use = { template = prod_list list = "convoy_queue" }
+				use = { template = prod_list list = "convoy_queue" panel = prod_convoys many = 3 }
 			}
 		}
 	}
 }
 
+# Over the second and the third column the trades have where they stand as large as the page.
+template = {
+	name = "trade_heads_again"
+	row = { width = fill  height = 18  pad = { 0 44 0 @size.row_pad }  gap = 6  align = centre
+		label = { text = "OPENHOI_PROD_COL_WITH" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
+		label = { text = "[element:export_label.plain]" as = @text.kicker width = @size.trade_col fit = shrink least = 12 lines = 1 }
+		label = { text = "[element:import_label.plain]" as = @text.kicker width = @size.trade_col fit = shrink least = 12 lines = 1 }
+	}
+}
+
 template = {
 	name = "prod_trade"
-	use = { template = section title = "OPENHOI_PROD_TRADE"
+	use = { template = wide_section title = "OPENHOI_PROD_TRADE" panel = prod_trade
 		# BlackICE's key to its Trade AI, a window of its own.
 		head_more = {
 			stack = { block = trade_key  width = 124  height = 24
@@ -351,12 +377,16 @@ template = {
 		}
 		body = {
 			column = { width = fill  height = fill  pad = @size.row_pad  gap = 4
-				row = { width = fill  height = 18  pad = { 0 44 0 @size.row_pad }  gap = 6  align = centre
-					text = { name = "trades_label" draw = face text = "OPENHOI_PROD_COL_WITH" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
-					text = { name = "export_label" draw = face as = @text.kicker width = @size.trade_col fit = shrink least = 12 lines = 1 }
-					text = { name = "import_label" draw = face as = @text.kicker width = @size.trade_col fit = shrink least = 12 lines = 1 }
+				row = { width = fill  gap = @size.row_gap  when = { of = "trade_list" state = scrolls fact = { wide = prod_trade } pad = { 0 "@size.rail_width + @size.rail_gap" 0 0 } }
+					row = { width = fill  height = 18  pad = { 0 44 0 @size.row_pad }  gap = 6  align = centre
+						text = { name = "trades_label" draw = face text = "OPENHOI_PROD_COL_WITH" as = @text.kicker width = fill fit = shrink least = 12 lines = 1 }
+						text = { name = "export_label" draw = face as = @text.kicker width = @size.trade_col fit = shrink least = 12 lines = 1 }
+						text = { name = "import_label" draw = face as = @text.kicker width = @size.trade_col fit = shrink least = 12 lines = 1 }
+					}
+					use = { template = trade_heads_again when = { fact = { wide = prod_trade } } }
+					use = { template = trade_heads_again when = { fact = { wide = prod_trade } } }
 				}
-				use = { template = prod_list list = "trade_list" none = "OPENHOI_PROD_NO_TRADE" }
+				use = { template = prod_list list = "trade_list" none = "OPENHOI_PROD_NO_TRADE" panel = prod_trade many = 3 }
 			}
 		}
 	}
@@ -377,25 +407,27 @@ window = {
 		width = fill  height = fill  gap = @size.gap
 		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		use = { template = page_head headline = "headline_prod" }
-		row = { block = columns
-			width = fill  height = fill  gap = @size.gap  justify = between
-			column = {
-				width = "clamp(@size.prod_left + (screen.right - 1920) * 0.12, @size.prod_left, @size.col_side_most)"  height = fill  gap = @size.gap
-				use = { template = prod_industry }
-				use = { template = prod_resources height = fill }
-			}
-			column = {
-				width = fill  most_width = @size.col_most  height = fill  gap = @size.gap
-				use = { template = prod_orders }
-				use = { template = prod_queue }
-			}
-			column = {
-				width = "clamp(@size.prod_right + (screen.right - 1920) * 0.12, @size.prod_right, @size.col_side_most)"  height = fill  gap = @size.gap
-				use = { template = prod_needs height = fill grow = 26 }
-				use = { template = prod_convoys height = fill grow = 23 }
-				# The debt of IC days and the industry's figures, a page of BlackICE's own.
-				window = { name = "openhoi_bice_industry" width = fill height = @size.prod_industry }
-				use = { template = prod_trade height = fill grow = 20 }
+		stack = { width = fill  height = fill  wide_area = yes
+			row = { block = columns
+				width = fill  height = fill  gap = @size.gap  justify = between
+				column = {
+					width = "clamp(@size.prod_left + (screen.right - 1920) * 0.12, @size.prod_left, @size.col_side_most)"  height = fill  gap = @size.gap
+					use = { template = prod_industry }
+					use = { template = prod_resources height = fill }
+				}
+				column = {
+					width = fill  most_width = @size.col_most  height = fill  gap = @size.gap
+					use = { template = prod_orders }
+					use = { template = prod_queue }
+				}
+				column = {
+					width = "clamp(@size.prod_right + (screen.right - 1920) * 0.12, @size.prod_right, @size.col_side_most)"  height = fill  gap = @size.gap
+					use = { template = prod_needs height = fill grow = 26 }
+					use = { template = prod_convoys height = fill grow = 23 }
+					# The debt of IC days and the industry's figures, a page of BlackICE's own.
+					window = { name = "openhoi_bice_industry" width = fill height = @size.prod_industry }
+					use = { template = prod_trade height = fill grow = 20 }
+				}
 			}
 		}
 	}

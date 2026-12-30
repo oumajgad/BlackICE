@@ -177,7 +177,7 @@ window = {
 		width = fill  height = fill  gap = @size.gap
 		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		use = { template = page_head headline = "headline_politics" }
-		row = {
+		row = { wide_area = yes
 			width = fill  height = fill  gap = @size.gap  justify = between
 			column = {
 				width = "clamp(@size.pol_left + (screen.right - 1920) * 0.12, min(@size.pol_left, screen.right * 0.21), @size.col_side_most)"  height = fill  gap = @size.gap
@@ -219,19 +219,21 @@ window = {
 			}
 			column = {
 				width = fill  most_width = "@size.col_most + 80"  height = fill  gap = @size.gap
-				use = { template = section title = "OPENHOI_POL_CABINET" height = fill
+				use = { template = wide_section title = "OPENHOI_POL_CABINET" panel = pol_cabinet height = fill
 					body = {
 						scroll = { width = fill  height = fill  margin = @size.row_pad
 							rail = { style = rail thumb = rail_thumb }
 							column = { block = cabinet  width = fill  gap = 8
-								use = { template = cabinet_list list = "minister_list1" }
-								use = { template = cabinet_list list = "minister_list2" }
+								grid = { columns = 1  width = fill  gap = 8  when = { fact = { wide = pol_cabinet } columns = 2 }
+									use = { template = cabinet_list list = "minister_list1" }
+									use = { template = cabinet_list list = "minister_list2" }
+								}
 							}
 						}
 					}
 				}
 				window = { name = "openhoi_bice_buildings" width = fill }
-				use = { template = section title = "OPENHOI_POL_OCCUPATION" height = "@size.head + @size.line + @size.row_pad * 2 + @size.row_policy * 2 - 3"
+				use = { template = wide_section title = "OPENHOI_POL_OCCUPATION" panel = pol_occupation height = "@size.head + @size.line + @size.row_pad * 2 + @size.row_policy * 2 - 3"
 					head_more = {
 						button = { name = "liberate_country" style = key_head width = "min(@size.pol_key, screen.right * 0.122)" height = "@size.head - 6" }
 						button = { name = "create_puppet" style = key_head width = "min(@size.pol_key, screen.right * 0.122)" height = "@size.head - 6" }
@@ -239,6 +241,7 @@ window = {
 					body = {
 						stack = { width = fill  height = fill  pad = @size.row_pad
 							list = { name = "policies_listbox" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
+								when = { fact = { wide = pol_occupation } across = 2 }
 								rail = { style = rail thumb = rail_thumb } }
 							label = { text = "OPENHOI_POL_NONE_OCCUPIED" as = @text.body colour = @colour.dim width = fill hit = none
 								when = { of = "policies_listbox" rows_over = 0 opacity = 0 } }

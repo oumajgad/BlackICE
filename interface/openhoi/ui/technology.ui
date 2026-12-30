@@ -505,7 +505,7 @@ window = {
 		width = fill  height = fill  gap = @size.gap
 		pad = { @size.page_in @size.margin "@size.margin + @size.edge" "@size.margin + @size.edge" }
 		use = { template = page_head headline = "headline_tech" }
-		stack = { width = fill  height = fill
+		stack = { width = fill  height = fill  wide_area = yes
 			row = {
 				width = fill  height = fill  gap = @size.gap
 				stack = { width = fill  height = fill
@@ -577,7 +577,7 @@ window = {
 							}
 						}
 					}
-					use = { template = section title = "OPENHOI_TECH_RESEARCH" height = fill
+					use = { template = wide_section title = "OPENHOI_TECH_RESEARCH" panel = tech_research height = fill
 						head_more = { stack = { width = "min(180, screen.right * 0.12)" height = 26 window = { name = "openhoi_bice_research" width = fill height = 26 } } }
 						body = {
 							column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
@@ -586,6 +586,7 @@ window = {
 									label = { text = "OPENHOI_TECH_QUEUE_EMPTY" as = @text.body colour = @colour.dim width = fill margin = { 8 4 }
 										when = { not = { of = "current_research" state = empty } shown = no } }
 									list = { name = "current_research" draw = own width = fill height = fill scroll = glide uneven = yes gap = @size.row_gap border = 0
+										when = { fact = { wide = tech_research } across = 3 }
 										rail = { style = rail thumb = rail_thumb } }
 								}
 							}

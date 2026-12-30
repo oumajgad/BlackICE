@@ -293,16 +293,18 @@ window = {
 					use = { template = bice_part part = help words = "OPENHOI_BICE_TAB_HELP" lamp = none tip = "" }
 				}
 				spacer = { width = fill }
-				button = { name = "close_button" style = key_close tooltip = "OPENHOI_CLOSE" width = 34 height = 34 margin = { 0 0 8 0 } }
+				use = { template = page_close margin = { 0 0 8 0 } }
 			}
 		}
 		rule = { style = part_line sweep = yes width = fill height = 2 }
 		spacer = { width = 1 height = @size.gap }
 		use = { template = gathering of = gathered }
-		use = { template = bice_resources when = { data = "gathered" fact = { tab = resources } } }
-		use = { template = bice_trade when = { data = "gathered" fact = { tab = trade } } }
-		use = { template = bice_puppets when = { data = "gathered" fact = { tab = puppets } } }
-		use = { template = bice_help when = { data = "gathered" fact = { tab = help } } }
+		stack = { width = fill  height = fill  wide_area = yes  when = { data = "gathered" }
+			use = { template = bice_resources when = { fact = { tab = resources } } }
+			use = { template = bice_trade when = { fact = { tab = trade } } }
+			use = { template = bice_puppets when = { fact = { tab = puppets } } }
+			use = { template = bice_help when = { fact = { tab = help } } }
+		}
 	}
 }
 
@@ -433,11 +435,11 @@ patch = {
 
 template = {
 	name = "our_trades"
-	use = { template = section height = fill title = "OPENHOI_BICE_OUR_TRADES"
+	use = { template = wide_section height = fill title = "OPENHOI_BICE_OUR_TRADES" panel = bice_trades
 		body = { stack = { width = fill  height = fill
 			label = { text = "OPENHOI_BICE_NO_TRADES" as = @text.body colour = @colour.dim margin = 14 when = { not = { data = "trades" } } }
 			scroll = { width = fill  height = fill  pad = @size.row_pad  rail = { style = rail thumb = rail_thumb }
-				column = { each = "data.trades" key = "item.id" samples = 6  width = fill  gap = @size.row_gap
+				grid = { each = "data.trades" key = "item.id" samples = 6  columns = 1  width = fill  gap = @size.row_gap  when = { fact = { wide = bice_trades } columns = 3 }
 					row = { style = row_still  width = fill  height = 50  pad = { 0 @size.row_pad }  gap = 12  align = centre  when = { data = "item.ending" style = row_short tooltip = "OPENHOI_BICE_ENDING_TIP" }
 						picture = { file = "[item.icon]" fit = contain width = 36 height = 36 }
 						column = { width = fill  gap = 1
