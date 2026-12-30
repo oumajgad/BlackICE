@@ -212,8 +212,8 @@ theme = {
 			thumb = "#8A7444" thumb_lit = "#5A4A26" } }
 	}
 
-	# The minimap is the old grey chart again, by its file's name.
-	picture = { name = "GFX_bi_minimap" file = "gfx/interface/minimap.dds" }
+	# The minimap is the old grey chart again; its file (gfx/interface/minimap.dds) has five black rows at its foot, which are filled in this copy.
+	picture = { name = "GFX_bi_minimap" file = "gfx/openhoi/restored/minimap.png" }
 
 	# ---- the metal -------------------------------------------------------------------------------------------------------------------------------
 	material = { name = "brushed" shader = "interface/openhoi/ui/shaders/rst_plate.shade" fallback = @colour.page }
@@ -391,7 +391,9 @@ theme = {
 		disabled = { text = { colour = "#4A483C" } }
 		transition = { time = 0 }
 	}
-	style = { name = "rst_tab_sign" parent = "tab" layers = { sign = { kind = picture fit = none tint = "#1C1B14" } } chosen = { sign = { tint = "#000000" } } }
+	# The two keys of the bar that are no page: their old pictures whole, lit as a tab is.
+	style = { name = "rst_tab_sign" parent = "tab" layers = { body = { kind = none } sign = { kind = picture fit = stretch } lit = { kind = fill colour = "#FFF6D400" } gold = { kind = line side = all width = 1 colour = "alpha(@colour.yellow, 0)" } } }
+	style = { name = "rst_tab_sign_open" parent = "rst_tab_sign" layers = { lit = { colour = "#FFF6D450" } gold = { colour = @colour.yellow } } }
 	style = { name = "rst_bice" parent = "tab" layers = { body = { colour = @colour.tab_bice } } when = { screen_open = bice lit = { colour = "#FFF6D476" } gold = { colour = @colour.yellow } text = { colour = "#000000" } } sound = { press = "message" } }
 	style = { name = "tab_hue" parent = "tab_hue" layers = { wash = { kind = none } mark = { kind = none } } }
 	style = { name = "handle" parent = "handle" shape = { cut = { upper_left = 0 lower_left = 0 } } }
