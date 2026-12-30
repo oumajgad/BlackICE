@@ -3,7 +3,7 @@
 # decisions in the middle; the chosen nation's dossier and what can be done towards it at the right. Drawn by OpenHOI3
 # (docs/mechanics/uilanguage.md).
 
-requires = { box_glide glide item_text list_across list_gap part_tooltip state text_words }
+requires = { box_glide glide item_text list_across list_gap part_tooltip state text_words widens }
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
@@ -156,10 +156,29 @@ template = {
 	button = { name = "$button$" style = chip text = "$words$" tooltip = "$tip$" width = fill height = 34 }
 }
 
+# A stock's sign in a head that nothing is sorted by.
+template = {
+	name = "stock_head"
+	params = { sign words }
+	picture = { sprite = "$sign$" fit = contain width = 14 height = 14 tooltip = "$words$" }
+}
+
+# The heads of the second and the third column the nations have where they stand as large as the page.
 template = {
 	name = "nations_heads_again"
-	grid = { columns = nations width = fill height = 24 align = centre pad = { 0 @size.row_pad }
-		label = { col = threat text = "OPENHOI_DIP_THREAT" style = sort_head_mid width = fill lines = 1 } }
+	grid = { columns = nations rows = { fill } width = fill height = 24 align = centre pad = { 0 @size.row_pad }
+		label = { col = name text = "DIP_NAME_TITLE" style = sort_head hit = none width = fill lines = 1 }
+		label = { col = threat text = "OPENHOI_DIP_THREAT" style = sort_head_mid hit = none width = fill lines = 1 }
+		row = { col = stocks  gap = 1  align = centre  height = fill
+			use = { template = stock_head sign = "GFX_icon_energy_mini" words = "OPENHOI_INT_E_ENERGY" }
+			use = { template = stock_head sign = "GFX_icon_metal_mini" words = "OPENHOI_INT_E_METAL" }
+			use = { template = stock_head sign = "GFX_icon_raremat_mini" words = "OPENHOI_INT_E_RAREMAT" }
+			use = { template = stock_head sign = "GFX_icon_oil_mini" words = "OPENHOI_INT_E_OIL" }
+			use = { template = stock_head sign = "GFX_icon_supplies_mini" words = "OPENHOI_INT_E_SUPPLIES" }
+			use = { template = stock_head sign = "GFX_icon_fuel_mini" words = "OPENHOI_INT_E_FUEL" }
+			use = { template = stock_head sign = "GFX_icon_money_mini" words = "OPENHOI_INT_E_MONEY" }
+		}
+	}
 }
 
 # The list with its heads: a search and the filters' key over it.
@@ -169,12 +188,12 @@ template = {
 		window = { name = "openhoi_diplomacy_search" width = fill height = "@size.chip + 4" }
 		row = { width = fill  height = 24  gap = @size.row_gap
 			when = { of = "country_listbox" state = scrolls pad = { 0 "@size.rail_width + @size.rail_gap" 0 0 } }
-			grid = { columns = nations width = fill height = 24 align = centre pad = { 0 @size.row_pad }
+			grid = { columns = nations rows = { fill } width = fill height = 24 align = centre pad = { 0 @size.row_pad }
 				button = { name = "sortby_name_button" col = name style = sort_head tooltip = "OPENHOI_DIP_SORT_NAME" width = fill height = fill }
 				button = { name = "sortby_threat_button" col = threat style = sort_head_mid text = "OPENHOI_DIP_THREAT" tooltip = "OPENHOI_DIP_SORT_THREAT" width = fill height = fill }
 				use = { template = stock_sorts col = stocks }
 			}
-			# As large as the page the list stands in three columns: the first is sorted by, the others have its words alone.
+			# As large as the page the list stands in three columns: the first is sorted by, the others have its words and signs alone.
 			use = { template = nations_heads_again when = { fact = { wide = dip_nations } } }
 			use = { template = nations_heads_again when = { fact = { wide = dip_nations } } }
 		}

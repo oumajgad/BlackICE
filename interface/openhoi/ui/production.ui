@@ -3,7 +3,7 @@
 # the theatres need, the convoys, BlackICE's industry and the trades. Compact is a layout of its own, at the end of the page's part.
 # Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
 
-requires = { act box_glide format_parts glide list_gap off_tooltip part_tooltip state text_words }
+requires = { act box_glide format_parts glide list_gap off_tooltip part_tooltip state text_words widens }
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
@@ -302,10 +302,10 @@ template = {
 	}
 }
 
-# They stand over the lines' own columns: a line is as wide as the list less its rail.
+# They stand over the lines' own columns: a line is as wide as the list less its rail. As high as a line of small words is in a small window.
 template = {
 	name = "queue_heads"
-	row = { width = fill  height = 18  pad = { 0 16 0 "@size.build_counter + 24" }  gap = 10  align = centre
+	row = { width = fill  height = 21  pad = { 0 16 0 "@size.build_counter + 24" }  gap = 10  align = centre
 		stack = { width = fill clip = yes use = { template = column_word text = "OPENHOI_PROD_COL_ORDER" } }
 		stack = { width = @size.build_date use = { template = column_word text = "OPENHOI_PROD_COL_DONE" } }
 		label = { text = "OPENHOI_PROD_COL_IC" as = @text.kicker spacing = 0 width = @size.build_ic align = right lines = 1 fit = shrink least = 12 }
@@ -317,7 +317,7 @@ template = {
 	name = "prod_queue"
 	use = { template = wide_section title = "OPENHOI_PROD_QUEUE" panel = prod_queue height = fill
 		body = {
-			column = { width = fill  height = fill  pad = @size.row_pad  gap = 4
+			column = { width = fill  height = fill  pad = @size.row_pad  gap = 1
 				use = { template = prod_heads panel = prod_queue heads = { use = { template = queue_heads } } again = { use = { template = queue_heads } } }
 				use = { template = prod_list list = "build_queue" none = "OPENHOI_PROD_NO_QUEUE" panel = prod_queue }
 			}
