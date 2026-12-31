@@ -352,8 +352,8 @@ window = {
 	}
 }
 
-# Compact: the figures down the right side, every building in two columns beside them, a sign and its levels each: 26 rows of 21 and what
-# lies between them, under a picture no higher than its token. The neighbours are as high as the picture. In a window lower than 1080 on
+# Compact: the figures down the right side, every building in two columns beside them, a sign and its levels each: as many rows as there are
+# share what the screen leaves (pv_rest is all but them), under a picture no higher than its token; with more than have the least they scroll. The neighbours are as high as the picture. In a window lower than 1080 on
 # the canvas - the player's interface scale over 1 - the buildings scroll.
 patch = {
 	window = "province_view"
@@ -459,8 +459,8 @@ window = {
 	name = "building_member"
 	sample_width = 200
 	row = { style = build_card  when = { fact = { to_add = yes } style = add_card }  states_of = "building_icon"  width = fill  least_height = @size.row_level  pad = { 3 6 3 6 }  gap = 7  align = centre
-		when = { density = compact pad = { 1 3 1 3 } gap = 5 }
-		button = { name = "building_icon" style = build_sign when = { fact = { to_add = yes } style = add_sign_of } width = 36 height = 24 hit = parent when = { density = compact width = 30 height = 19 } }
+		when = { density = compact pad = { 1 3 1 3 } gap = 5 least_height = "clamp(round((screen.bottom - @size.under_tabs - @size.pv_rest) / max(1, fact.building_rows) - 0.5) - 2, 16, @size.row_level)" }
+		button = { name = "building_icon" style = build_sign when = { fact = { to_add = yes } style = add_sign_of } width = 36 height = 24 hit = parent when = { density = compact width = 30 height = "clamp(round((screen.bottom - @size.under_tabs - @size.pv_rest) / max(1, fact.building_rows) - 0.5) - 4, 14, 19)" } }
 		column = { block = says  width = fill  gap = 3
 			label = { text = "[fact.name]" style = build_name when = { fact = { to_add = yes } style = add_name } states_of = "building_icon" width = fill hit = none }
 			# Of a foreign province it may be known only that a building stands there.
