@@ -2,8 +2,9 @@
 # picture with its owner's flag, the occupier's and its claims, and its neighbours; its weather, its people, its resources; the
 # buildings that stand there or are on their way, each a card with its sign, its name and its ten levels; the keys of the allied
 # objectives and the covert missions, whose lists open beside the view, as the list of what may be built does, by the key at the
-# view's side (interface/openhoi/province.gui). Over it, where the province has an underground, the underground's strip. Compact has
-# the figures in a column at the right. The plate is as high as what it holds, and runs past the screen's left edge and its foot, so
+# view's side (interface/openhoi/province.gui). Over it, where the province has an underground, the underground's strip. Compact is an
+# arrangement of its own: every building there is, by its sign and its levels alone, the name in its tooltip, in two columns that show
+# whole on the screen, a press ordering one more - so no key and no list of what may be built -, and the figures down the right. The plate is as high as what it holds, and runs past the screen's left edge and its foot, so
 # that leant with the bar its ends never show. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
 
 requires = { glide list_gap meter_blocks off_tooltip part_tooltip state }
@@ -203,6 +204,15 @@ template = {
 		icon = { name = "plupp_$n$" style = level draw = face keeps_room = yes width = fill height = fill }
 	}
 }
+# The same with no pointer of its own: what is under it is pressed, and says it.
+template = {
+	name = "pv_pip"
+	params = { n }
+	stack = { width = @size.pv_level  height = @size.pv_level_h  hit = none
+		rule = { style = level_slot width = fill height = fill hit = none }
+		icon = { name = "plupp_$n$" style = level draw = face keeps_room = yes hit = none width = fill height = fill }
+	}
+}
 template = {
 	name = "pv_levels"
 	row = { gap = 2  align = centre
@@ -266,9 +276,7 @@ window = {
 	leave = { together = { fade = { as = @motion.go_card } drop = { to = 90 as = @motion.go_card } } }
 	omit = { background overlay2 cooperation_bg strat_ressource }
 	row = { width = fill  height = fill  gap = 10
-		# Compact: a province built full has its buildings in two columns, the plate the wider for it: nothing of a province is scrolled to.
 		column = { width = "@size.pv_w + 120"  height = fill  gap = 6  justify = end
-			when = { density = compact of = "buildings_left" rows_over = 6 width = "@size.pv_w + 120 + 250" }
 			window = { name = "underground" width = fill height = 56 margin = { 0 0 0 120 } }
 			column = { style = side_plate  width = fill  most_height = "screen.bottom - @size.under_tabs + 140"  pad = { 4 12 152 134 }  gap = 8
 				row = { style = window_head hit = none width = fill  height = 40  pad = { 0 14 0 0 }  gap = 12  align = centre
@@ -283,7 +291,7 @@ window = {
 						box = { name = "claims" from = right right = 6 width = 188 bottom = 5 height = 32 over = yes }
 					} }
 					# As high as the neighbours are many, the picture with them; a sea's three dozen scroll.
-					column = { width = fill  gap = 4
+					column = { block = ways  width = fill  gap = 4
 						label = { text = "OPENHOI_PV_WAYS" as = @text.kicker width = fill lines = 1 }
 						scroll = { width = fill  most_height = 248  rail = { style = rail thumb = rail_thumb }
 							list = { name = "adj" draw = own width = fill scroll = none uneven = yes gap = 2 border = 0 } }
@@ -344,19 +352,23 @@ window = {
 	}
 }
 
-# Compact: the figures down the right side, the buildings in one column beside them.
+# Compact: the figures down the right side, every building in two columns beside them, a sign and its levels each: 26 rows of 21 and what
+# lies between them, under a picture no higher than its token. The neighbours are as high as the picture. In a window lower than 1080 on
+# the canvas - the player's interface scale over 1 - the buildings scroll.
 patch = {
 	window = "province_view"
 	when = { density = compact }
+	replace = { block = ways
+		scroll = { width = fill  most_height = @size.pv_photo_h  rail = { style = rail thumb = rail_thumb }
+			list = { name = "adj" draw = own width = fill scroll = none uneven = yes gap = 1 border = 0 } }
+	}
 	replace = { block = figures }
 	replace = { block = main
-		stack = { width = fill
 		row = { width = fill  gap = 10  align = start
 			use = { template = pv_buildings lists = {
-				grid = { width = fill  columns = 1  gap = @size.row_gap  align = start
-					when = { of = "buildings_left" rows_over = 6 columns = 2 }
-					list = { name = "buildings_left" draw = own width = fill scroll = none uneven = yes gap = @size.row_gap border = 0 }
-					list = { name = "buildings_right" draw = own width = fill scroll = none uneven = yes gap = @size.row_gap border = 0 }
+				row = { width = fill  gap = 6  align = start
+					list = { name = "buildings_left" draw = own width = fill scroll = none uneven = yes gap = 2 border = 0 }
+					list = { name = "buildings_right" draw = own width = fill scroll = none uneven = yes gap = 2 border = 0 }
 				} } }
 			column = { width = @size.pv_side  gap = 3
 				use = { template = pv_small_head title = "OPENHOI_PV_WEATHER" }
@@ -382,8 +394,6 @@ patch = {
 				use = { template = pv_figure sign = "oil" value = "text_oil" }
 				use = { template = pv_strategic words = "OPENHOI_PV_STRATEGIC_SHORT" none = "-" }
 			}
-		}
-		use = { template = pv_add }
 		}
 	}
 }
@@ -449,8 +459,9 @@ window = {
 	name = "building_member"
 	sample_width = 200
 	row = { style = build_card  when = { fact = { to_add = yes } style = add_card }  states_of = "building_icon"  width = fill  least_height = @size.row_level  pad = { 3 6 3 6 }  gap = 7  align = centre
-		button = { name = "building_icon" style = build_sign when = { fact = { to_add = yes } style = add_sign_of } width = 36 height = 24 hit = parent }
-		column = { width = fill  gap = 3
+		when = { density = compact pad = { 1 3 1 3 } gap = 5 }
+		button = { name = "building_icon" style = build_sign when = { fact = { to_add = yes } style = add_sign_of } width = 36 height = 24 hit = parent when = { density = compact width = 30 height = 19 } }
+		column = { block = says  width = fill  gap = 3
 			label = { text = "[fact.name]" style = build_name when = { fact = { to_add = yes } style = add_name } states_of = "building_icon" width = fill hit = none }
 			# Of a foreign province it may be known only that a building stands there.
 			row = { width = fill  when = { fact = { to_add = yes } shown = no } when = { fact = { level = unknown } shown = no }  use = { template = pv_levels } }
@@ -460,10 +471,34 @@ window = {
 	}
 }
 
+# Compact: no name - it is the tooltip's first line, over the levels too, which take no pointer of their own there.
+patch = {
+	window = "building_member"
+	when = { density = compact }
+	replace = { block = says
+		row = { width = fill  align = centre  hit = none
+			row = { gap = 2  align = centre  when = { fact = { level = unknown } shown = no }
+				use = { template = pv_pip n = 0 }
+				use = { template = pv_pip n = 1 }
+				use = { template = pv_pip n = 2 }
+				use = { template = pv_pip n = 3 }
+				use = { template = pv_pip n = 4 }
+				use = { template = pv_pip n = 5 }
+				use = { template = pv_pip n = 6 }
+				use = { template = pv_pip n = 7 }
+				use = { template = pv_pip n = 8 }
+				use = { template = pv_pip n = 9 }
+			}
+			label = { text = "?" as = @text.small colour = @colour.rest width = fill lines = 1 hit = none when = { not = { fact = { level = unknown } } shown = no } }
+		}
+	}
+}
+
 window = {
 	name = "adj_member"
 	sample_width = 150
 	row = { style = row_still  width = fill  least_height = 23  pad = { 2 6 2 5 }  gap = 6  align = centre
+		when = { density = compact least_height = 18 pad = { 0 4 0 4 } gap = 5 }
 		icon = { name = "adj_icon" draw = own fit = contain width = 16 height = 16 }
 		text = { name = "adj_text" draw = face as = @text.small width = fill fit = wrap lines = 2 }
 	}
