@@ -133,14 +133,12 @@ template = {
 # under the pointer in the ring is lit.
 template = {
 	name = "share_line"
-	params = { place }
 	row = {
-		style = row_still  width = fill  least_height = "@size.row_share + 2"  gap = 7  align = centre  pad = { 2 8 2 6 }  tooltip = "[fact.party_$place$_name]: [fact.party_$place$_share]"
-		when = { fact = { party_$place$_share = "" } shown = no }
-		when = { fact = { party_pointed = "place_$place$" } layers = { body = { colour = @colour.row_lit } mark = { colour = @colour.lit } } }
-		rule = { style = party_colour width = 5 height = 14 layers = { body = { colour = "[fact.party_$place$_colour|lift:unseen:0.16]" } } hit = none }
-		label = { text = "[fact.party_$place$_name]" as = @text.party leading = 16 width = fill fit = shrink least = 13 lines = 3 hit = none }
-		label = { text = "[fact.party_$place$_share]" as = @text.share lines = 1 hit = none }
+		style = row_still  width = fill  least_height = "@size.row_share + 2"  gap = 7  align = centre  pad = { 2 8 2 6 }  tooltip = "[item.name]: [item.share]"
+		when = { data = "item.pointed" layers = { body = { colour = @colour.row_lit } mark = { colour = @colour.lit } } }
+		rule = { style = party_colour width = 5 height = 14 layers = { body = { colour = "[item.colour|lift:unseen:0.16]" } } hit = none }
+		label = { text = "[item.name]" as = @text.party leading = 16 width = fill fit = shrink least = 13 lines = 3 hit = none }
+		label = { text = "[item.share]" as = @text.share lines = 1 hit = none }
 	}
 }
 
@@ -290,17 +288,8 @@ template = {
 	name = "parties_lines"
 	scroll = { width = fill  height = fill
 		rail = { style = rail thumb = rail_thumb }
-		column = { width = fill  gap = 3
-			use = { template = share_line place = 1 }
-			use = { template = share_line place = 2 }
-			use = { template = share_line place = 3 }
-			use = { template = share_line place = 4 }
-			use = { template = share_line place = 5 }
-			use = { template = share_line place = 6 }
-			use = { template = share_line place = 7 }
-			use = { template = share_line place = 8 }
-			use = { template = share_line place = 9 }
-			use = { template = share_line place = 10 }
+		column = { each = "data.parties" key = "item.key" samples = 10  width = fill  gap = 3
+			use = { template = share_line }
 		}
 	}
 }

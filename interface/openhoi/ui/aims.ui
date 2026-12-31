@@ -127,8 +127,8 @@ window = {
 
 # ---- the victory conditions ------------------------------------------------------------------------------------------
 
-# A faction's tally: its name, how many of its conditions are met, and a block for each, the mark over the last that wins. Fifteen
-# blocks, as common/defines.lua has each faction choose.
+# A faction's tally: its name, how many of its conditions are met, and a block for each, the mark over the last that wins: as many
+# as common/defines.lua has each faction choose.
 template = {
 	name = "side_tally"
 	params = { side word met bar hue }
@@ -143,9 +143,9 @@ template = {
 					text = { name = "$met$" sample = "15 / 15" draw = face as = @text.figure size = @number.aim_figure align = right codes = strip width = fill fit = shrink least = 12 lines = 1 hit = none }
 				}
 				stack = { width = fill  height = 14
-					icon = { name = "$bar$" as = meter form = blocks count = 15 gap = 3 width = fill height = 8 margin = { 6 0 0 0 } colours = { $hue$ @colour.hairline } hit = none }
+					icon = { name = "$bar$" as = meter form = blocks count = "[fact.vc_number]" gap = 3 width = fill height = 8 margin = { 6 0 0 0 } colours = { $hue$ @colour.hairline } hit = none }
 					free = { width = fill  height = 14
-						rule = { style = win_mark left = "(100% + 3) * fact.vc_to_win / 15 - 3" top = 0 width = 2 height = 14 } }
+						rule = { style = win_mark left = "(100% + 3) * fact.vc_to_win / max(1, fact.vc_number) - 3" top = 0 width = 2 height = 14 } }
 				}
 			}
 		}
@@ -157,7 +157,7 @@ window = {
 	# In the middle under the tabs, and in a small window clear of the map modes and the small map.
 	place = { left = "max(12, min((screen.right - @size.aim_w) / 2, screen.right - 403 - @size.aim_w))" top = "@size.under_tabs + 4" width = @size.aim_w keep = { @size.under_tabs 12 24 12 } }
 	enter = desk_hung  leave = desk_drawn_up
-	facts = { vc_faction = axis vc_to_win = 12 }
+	facts = { vc_faction = axis vc_to_win = 12 vc_number = 15 }
 	omit = { vc_bg vc_bg_allies vc_bg_axis vc_bg_com }
 	column = { style = desk_plate  width = fill  pad = { 0 14 16 14 }  gap = 12
 		use = { template = desk_head

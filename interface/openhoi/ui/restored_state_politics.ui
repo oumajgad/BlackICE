@@ -143,7 +143,7 @@ window = {
 template = {
 	name = "st_pillar"
 	params = { party }
-	icon = { name = "$party$_org" draw = own fit = stretch width = "20 * @size.u" height = "100 * @size.u" }
+	icon = { name = "$party$_org" draw = own fit = stretch width = fill most_width = "20 * @size.u" height = "100 * @size.u" }
 }
 window = {
 	name = "org_chart"  theme = restored
@@ -152,6 +152,9 @@ window = {
 		use = { template = st_pillar party = "national_socialist" }  use = { template = st_pillar party = "fascistic" }  use = { template = st_pillar party = "paternal_autocrat" }
 		use = { template = st_pillar party = "social_conservative" }  use = { template = st_pillar party = "market_liberal" }  use = { template = st_pillar party = "social_democrat" }
 		use = { template = st_pillar party = "social_liberal" }  use = { template = st_pillar party = "left_wing_radical" }  use = { template = st_pillar party = "leninist" }  use = { template = st_pillar party = "stalinist" }
+		# A submod's own, which the files have no pillar for: they and the others share the chart.
+		row = { each = "data.parties_more" key = "item.key" samples = 0  height = fill  gap = "5 * @size.u"
+			meter = { axis = up value = "[item.organisation|range:0:100]" colours = { "[item.colour]" @colour.clear } width = "14 * @size.u" height = "100 * @size.u" tooltip = "[item.tip]" } }
 	}
 }
 window = {
@@ -232,40 +235,49 @@ window = {
 }
 window = {
 	name = "minister_select_entry"  theme = restored
-	height = "122 * @size.u"  sample_width = 460
+	sample_width = 460
+	stack = { width = fill  least_height = "122 * @size.u"
+	free = { width = fill  height = fill  hit = none
+		icon = { over = yes name = "bg_replace_minister" style = old_picture layers = { pic = { file = "gfx/interface/bg_replace_minister.dds" } } left = 0 top = 0 width = "460 * @size.u" bottom = "2 * @size.u" }
+		rule = { over = yes style = st_row_light left = 0 top = 0 width = "460 * @size.u" bottom = "2 * @size.u" hit = none when = { fact = { in_office = yes } layers = { gold = { colour = "#F0C95A" } } } }
+	}
+	column = { width = fill  pad = { "33 * @size.u" 0 "8 * @size.u" "75 * @size.u" }  hit = none
+		text = { name = "ability" draw = face as = @text.o_arial12 codes = theme width = "280 * @size.u" fit = wrap hit = none } }
 	free = { width = fill  height = fill
-		icon = { over = yes name = "bg_replace_minister" style = old_picture layers = { pic = { file = "gfx/interface/bg_replace_minister.dds" } } at = { 0 0 } width = "460 * @size.u" height = "120 * @size.u" }
-		rule = { over = yes style = st_row_light at = { 0 0 } width = "460 * @size.u" height = "120 * @size.u" hit = none when = { fact = { in_office = yes } layers = { gold = { colour = "#F0C95A" } } } }
 		stack = { over = yes style = st_flag at = { "29 * @size.u" "19 * @size.u" } width = "40 * @size.u" height = "55 * @size.u" hit = none  icon = { name = "photo" draw = own fit = stretch width = fill height = fill hit = none } }
 		use = { over = yes template = st_stone_of of = "legend_color" at = { "8 * @size.u" "33 * @size.u" } }
 		text = { over = yes name = "name" draw = face as = @text.o_arial12_headline codes = strip at = { "75 * @size.u" "4 * @size.u" } width = "280 * @size.u" fit = shrink least = 10 lines = 1 }
 		text = { over = yes name = "personality" draw = face as = @text.o_arial12 codes = strip at = { "75 * @size.u" "19 * @size.u" } width = "280 * @size.u" fit = shrink least = 10 lines = 1 }
-		text = { over = yes name = "ability" draw = face as = @text.o_arial12 codes = theme at = { "75 * @size.u" "33 * @size.u" } width = "280 * @size.u" fit = wrap lines = 5 }
 		use = { over = yes template = st_button of = "replace_minister" pic = "gfx/interface/small_button.dds" tooltip = "[fact.minister_note]" at = { "361 * @size.u" "17 * @size.u" } width = "88 * @size.u" height = "32 * @size.u" when = { fact = { in_office = yes } shown = no } }
 		label = { over = yes text = "OPENHOI_POL_IN_OFFICE" as = @text.o_arial12_bold at = { "361 * @size.u" "25 * @size.u" } width = "88 * @size.u" align = centre lines = 1 fit = shrink least = 9 hit = none when = { not = { fact = { in_office = yes } } shown = no } }
+	}
 	}
 }
 
 template = {
 	name = "st_law_row"
-	params = { high lines off ground chosen }
+	params = { high off ground chosen }
+	# As high as what the law does needs, never lower than the old sheet.
+	stack = { width = fill  least_height = $high$
+	icon = { over = yes name = "possible_indicator" style = old_picture layers = { pic = { file = "$ground$" } } width = "452 * @size.u" height = fill }
+	icon = { name = "current_indicator" style = old_picture layers = { pic = { file = "$chosen$" } } over = yes width = "452 * @size.u" height = fill }
+	column = { width = fill  pad = { "19 * @size.u" 0 "6 * @size.u" "14 * @size.u" }  hit = none
+		text = { name = "effect" draw = face as = @text.o_arial12 codes = theme width = "386 * @size.u" fit = wrap hit = none } }
 	free = { width = fill  height = fill
-		icon = { over = yes name = "possible_indicator" style = old_picture layers = { pic = { file = "$ground$" } } at = { 0 0 } width = "452 * @size.u" height = $high$ }
-		icon = { name = "current_indicator" style = old_picture layers = { pic = { file = "$chosen$" } } over = yes at = { 0 0 } width = "452 * @size.u" height = $high$ }
 		text = { over = yes name = "name" draw = face as = @text.o_arial12_headline codes = theme at = { "14 * @size.u" "4 * @size.u" } width = "380 * @size.u" fit = shrink least = 10 lines = 1 }
-		text = { over = yes name = "effect" draw = face as = @text.o_arial12 codes = theme at = { "14 * @size.u" "19 * @size.u" } width = "386 * @size.u" fit = wrap lines = $lines$ }
 		use = { over = yes template = st_worded of = "select_button" words = "" pic = "gfx/interface/button_diplo_decision.dds" at = { "408 * @size.u" "24 * @size.u" } width = "32 * @size.u" height = "24 * @size.u" off = "$off$" }
+	}
 	}
 }
 window = {
 	name = "possible_law_entry"  theme = restored
-	height = "144 * @size.u"  sample_width = 452
-	use = { template = st_law_row high = "143 * @size.u" lines = 8 off = "" ground = "gfx/interface/bg_law.dds" chosen = "gfx/interface/bg_selected_law.dds" }
+	sample_width = 452
+	use = { template = st_law_row high = "143 * @size.u" off = "" ground = "gfx/interface/bg_law.dds" chosen = "gfx/interface/bg_selected_law.dds" }
 }
 window = {
 	name = "possible_policy_entry"  theme = restored
-	height = "108 * @size.u"  sample_width = 452
-	use = { template = st_law_row high = "107 * @size.u" lines = 5 off = "OPENHOI_POL_NOT_POSSIBLE" ground = "gfx/interface/politics/occupied_country/bg_policy.dds" chosen = "gfx/interface/politics/occupied_country/bg_selected_policy.dds" }
+	sample_width = 452
+	use = { template = st_law_row high = "107 * @size.u" off = "OPENHOI_POL_NOT_POSSIBLE" ground = "gfx/interface/politics/occupied_country/bg_policy.dds" chosen = "gfx/interface/politics/occupied_country/bg_selected_policy.dds" }
 }
 
 template = {
@@ -302,7 +314,7 @@ template = {
 		free = { style = st_sheet  left = "370 * @size.u" top = "68 * @size.u" width = "598 * @size.u" height = "645 * @size.u"
 			use = { over = yes template = st_named of = "$title$" words = "[element:$title$.text]" look = st_sheet_name at = { "184 * @size.u" "8 * @size.u" } width = "230 * @size.u" height = "21 * @size.u" }
 			block = { name = note }
-			list = { over = yes name = "$list$" draw = own at = { "66 * @size.u" "$start$ * @size.u" } width = "480 * @size.u" height = "(600 - $start$) * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * @size.u" gap = "4 * @size.u" } }
+			list = { over = yes name = "$list$" draw = own at = { "66 * @size.u" "$start$ * @size.u" } width = "480 * @size.u" height = "(600 - $start$) * @size.u" scroll = glide uneven = yes gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * @size.u" gap = "4 * @size.u" } }
 			use = { over = yes template = st_button of = "$cancel$" pic = "gfx/interface/button_212wide.dds" at = { "193 * @size.u" "606 * @size.u" } width = "212 * @size.u" height = "32 * @size.u" }
 		}
 	}

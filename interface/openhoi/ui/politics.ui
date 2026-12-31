@@ -91,23 +91,6 @@ columns = {
 	col = { name = organisation width = @size.party_org }
 }
 
-# A party's organisation as the game's own bar, laid over its line of the table for its tooltip: the line itself draws it, since
-# what a page draws lies under the rows of its lists. Its party's name is laid out here too, unseen: a line is as high as its name needs.
-template = {
-	name = "party_bar"
-	params = { party }
-	stack = { width = fill  least_height = "@size.row_party + 4"
-		grid = {
-			columns = parties  width = fill  pad = { 4 @size.row_pad }  gap = 8  hit = none
-			label = { col = party text = "[fact.party_$party$]" as = @text.nation leading = 18 width = fill fit = wrap margin = { 0 0 0 12 } opacity = 0 hit = none }
-		}
-		grid = {
-			columns = parties  rows = { fill }  width = fill  height = fill  align = centre  pad = { 0 @size.row_pad }  gap = 8
-			icon = { name = "$party$_org" col = organisation draw = face width = fill height = fill margin = { 4 0 } }
-		}
-	}
-}
-
 template = {
 	name = "warfare_tile"
 	params = { sign figure title }
@@ -134,7 +117,7 @@ template = {
 				text = { name = "$title$" draw = face as = @text.title width = fill margin = { 0 30 0 0 } fit = shrink least = 18 lines = 1 }
 				block = { name = note }
 				scroll = { style = list_ground  width = fill  most_height = "screen.bottom - @size.page_top - @size.choice_foot - 250"  margin = { 12 0 16 0 }  rail = { style = rail thumb = rail_thumb }
-					list = { name = "$list$" draw = own width = fill scroll = none gap = 6 border = 0 }
+					list = { name = "$list$" draw = own width = fill scroll = none uneven = yes gap = 6 border = 0 }
 				}
 				row = { width = fill  justify = centre
 					button = { name = "$cancel$" style = key width = @size.key_w height = 42 } }
@@ -171,7 +154,7 @@ window = {
 	enter = page_comes_late
 	leave = page_goes
 	tooltips = aside
-	omit = { bg_mainshadow bg_countryskin bg_politics bi_pol_ring_hole "100" "80" "60" "40" "20" "0" popularity_label organization_label policies_label }
+	omit = { org_chart bg_mainshadow bg_countryskin bg_politics bi_pol_ring_hole "100" "80" "60" "40" "20" "0" popularity_label organization_label policies_label }
 	stack = { width = fill  height = fill
 	stack = { block = behind  width = fill  height = fill  hit = none }     # what a theme lays on the page's plate, under all that stands on it: here nothing
 	column = { block = sheet 
@@ -212,7 +195,8 @@ window = {
 					body = {
 						column = { width = fill  height = fill  pad = @size.row_pad
 							list = { name = "laws_listbox" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
-								when = { fact = { wide = pol_laws } across = 2 }
+								# As large as the page: two beside each other, the page's height shared among as many as there are, each as high as what it does needs.
+								when = { fact = { wide = pol_laws } across = 2 uneven = yes share = { least = 96 most = 250 } }
 								rail = { style = rail thumb = rail_thumb } }
 						}
 					}
@@ -290,7 +274,6 @@ window = {
 							scroll = { width = fill  height = fill  rail = { style = rail thumb = rail_thumb }
 								stack = { width = fill
 									list = { name = "political_legend" draw = own width = fill scroll = none uneven = yes gap = @size.row_gap border = 0 }
-									window = { name = "org_chart" width = fill over = yes }
 								}
 							}
 						}
@@ -314,23 +297,11 @@ window = {
 	window = { name = "liberate_select" width = fill height = fill over = yes }
 }
 
-# The parties' organisation, a bar a party, over the lines of the table: in the order of common/ideologies.txt, as those are.
+# The files' chart of the parties' organisation: here each line of the parties has its own bar, so that a submod's party has one too. Classic has the chart.
 window = {
 	name = "org_chart"
-	sample_width = 396
-	column = {
-		width = fill  gap = @size.row_gap
-		use = { template = party_bar party = "national_socialist" }
-		use = { template = party_bar party = "fascistic" }
-		use = { template = party_bar party = "paternal_autocrat" }
-		use = { template = party_bar party = "social_conservative" }
-		use = { template = party_bar party = "market_liberal" }
-		use = { template = party_bar party = "social_liberal" }
-		use = { template = party_bar party = "social_democrat" }
-		use = { template = party_bar party = "left_wing_radical" }
-		use = { template = party_bar party = "leninist" }
-		use = { template = party_bar party = "stalinist" }
-	}
+	omit = { national_socialist_org fascistic_org paternal_autocrat_org social_conservative_org market_liberal_org social_liberal_org social_democrat_org left_wing_radical_org leninist_org stalinist_org }
+	stack = { width = fill }
 }
 
 window = {
@@ -404,13 +375,12 @@ window = {
 window = {
 	name = "minister_select_entry"
 	sample_width = 610
-	height = 128
 	omit = { bg_replace_minister }
 	stack = {
-		width = fill  height = fill
+		width = fill  least_height = 128
 		button = { name = "replace_minister" style = minister_card tooltip = "[fact.minister_note]" width = fill height = fill
 			when = { fact = { in_office = yes } style = minister_card_held } }
-		row = { width = fill  height = fill  hit = none
+		row = { width = fill  least_height = 128  hit = none
 			stack = { style = stripe_ground  width = 4  height = fill  hit = none
 				icon = { name = "legend_color" style = party_colour width = fill height = fill over = yes
 					layers = { body = { colour = "[element:legend_color.colour|lift:unseen:0.16]" } } }
@@ -419,7 +389,7 @@ window = {
 				stack = { style = photo_well  width = fill  height = fill  pad = 2  hit = none
 					icon = { name = "photo" draw = own fit = contain width = fill height = fill hit = none } }
 			}
-			column = { width = fill  height = fill  pad = { 9 12 6 12 }  gap = 3
+			column = { width = fill  pad = { 9 12 6 12 }  gap = 3
 				row = { width = fill  gap = 14
 					column = { width = fill  gap = 2
 						text = { name = "name" draw = face as = @text.minister width = fill fit = shrink least = 14 lines = 1 codes = strip hit = none }
@@ -428,7 +398,7 @@ window = {
 					label = { text = "[element:replace_minister.plain]" style = key_choice states_of = "replace_minister" width = 120 height = 32 hit = none
 						when = { fact = { in_office = yes } style = in_force text = "OPENHOI_POL_IN_OFFICE" } }
 				}
-				text = { name = "ability" draw = face as = @text.effect_small width = fill height = fill valign = top text_columns = 2 lines = 3 codes = theme hit = none }
+				text = { name = "ability" draw = face as = @text.effect_small width = fill valign = top text_columns = 2 codes = theme hit = none }
 			}
 		}
 	}
@@ -438,8 +408,8 @@ window = {
 	name = "current_law_entry"
 	sample_width = 360
 	height = "@size.row_law - 4"
-	# The laws as large as the page: two beside each other, each with what it does; BlackICE's eight fill the page's height.
-	when = { fact = { wide = pol_laws } height = "max((screen.bottom - @size.page_top - @size.page_in - @size.page_head - @size.gap - @size.margin - @size.head - @size.line - @size.row_pad * 2 - @size.row_gap * 3) / 4, 150)" }
+	# The laws as large as the page: each with what it does, all of it; how high they are at the least is the list's to say.
+	when = { fact = { wide = pol_laws } height = fit }
 	stack = {
 		width = fill  height = fill
 		button = { name = "select_button" style = law_key width = fill height = fill }
@@ -448,7 +418,7 @@ window = {
 			text = { name = "category" draw = face style = row_kicker states_of = "select_button" width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none }
 			text = { name = "which" draw = face style = row_words states_of = "select_button" width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none
 				when = { fact = { wide = pol_laws } as = @text.law } }
-			label = { text = "[fact.law_effects]" as = @text.prose width = fill height = fill margin = { 5 0 0 0 } valign = top text_columns = 2 lines = 5 codes = theme hit = none
+			label = { text = "[fact.law_effects]" as = @text.prose width = fill margin = { 5 0 0 0 } valign = top text_columns = 2 codes = theme hit = none
 				when = { density = small as = @text.effect }
 				when = { not = { fact = { wide = pol_laws } } shown = no } }
 		}
@@ -460,7 +430,7 @@ template = {
 	name = "law_choice"
 	params = { word off }
 	column = {
-		style = choice_card  states_of = "select_button"  width = fill  height = fill  pad = { 12 14 8 18 }  gap = 4
+		style = choice_card  states_of = "select_button"  width = fill  least_height = 142  pad = { 12 14 8 18 }  gap = 4
 		row = { width = fill  height = 36  gap = 14  align = centre
 			text = { name = "name" draw = face as = @text.law width = fill fit = shrink least = 13 lines = 1 codes = strip hit = none }
 			stack = { width = 128  height = 34
@@ -469,14 +439,13 @@ template = {
 				label = { text = "OPENHOI_POL_IN_FORCE" style = in_force width = fill height = fill hit = none when = { not = { shows = "current_indicator" } shown = no } }
 			}
 		}
-		text = { name = "effect" draw = face as = @text.effect_small width = fill height = fill valign = top text_columns = 2 lines = 4 codes = theme hit = none }
+		text = { name = "effect" draw = face as = @text.effect_small width = fill valign = top text_columns = 2 codes = theme hit = none }
 	}
 }
 
 window = {
 	name = "possible_law_entry"
 	sample_width = 610
-	height = 142
 	omit = { possible_indicator }
 	use = { template = law_choice word = "OPENHOI_POL_ENACT" off = "" }
 }
@@ -484,7 +453,6 @@ window = {
 window = {
 	name = "possible_policy_entry"
 	sample_width = 610
-	height = 142
 	omit = { possible_indicator }
 	use = { template = law_choice word = "OPENHOI_POL_APPLY" off = "OPENHOI_POL_NOT_POSSIBLE" }
 }
@@ -532,7 +500,7 @@ window = {
 			meter = { value = "[fact.party_share|range:0:100]" colours = { "[element:legend_color.colour|lift:unseen:0.16]" @colour.shade_lip } width = fill height = 8 }
 			label = { text = "[fact.party_share]%" as = @text.small_figure width = 38 align = right lines = 1 hit = none }
 		}
-		row = { block = organisation  col = organisation  width = fill  gap = 6  align = centre
+		row = { block = organisation  col = organisation  width = fill  gap = 6  align = centre  tooltip = "[fact.party_organisation_tip]"
 			meter = { value = "[fact.party_organisation|range:0:100]" colours = { "[element:legend_color.colour|lift:unseen:0.16|mix:rest:0.3]" @colour.shade_lip } width = fill height = 8 }
 			label = { text = "[fact.party_organisation]%" as = @text.small_figure width = 38 align = right lines = 1 hit = none }
 		}
@@ -685,7 +653,7 @@ patch = {
 	window = "political_legend_item"
 	when = { density = compact }
 	replace = { block = organisation
-		label = { col = organisation text = "[fact.party_organisation]%" as = @text.small_figure width = fill align = right lines = 1 hit = none } }
+		label = { col = organisation text = "[fact.party_organisation]%" as = @text.small_figure width = fill align = right lines = 1 hit = none tooltip = "[fact.party_organisation_tip]" } }
 }
 
 patch = {

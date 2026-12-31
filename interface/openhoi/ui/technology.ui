@@ -325,10 +325,11 @@ template = {
 	name = "branch"
 	scroll = { width = fill  height = fill  fade = 12  fade_colour = @colour.tech_ground
 		rail = { style = rail thumb = rail_thumb }
-		row = { width = fill  justify = centre
+		column = { width = fill  align = centre
 			grid = { columns = 3  width = fill  most_width = 1240  gap = @size.tech_tile_gap  pad = { 4 4 10 4 }
 				block = { name = tiles }
 			}
+			block = { name = more }
 		}
 	}
 }
@@ -737,11 +738,24 @@ window = {
 	name = "openhoi_tech_branch_command"
 	sample_width = 1040
 	enter = { together = { fade = { time = 0.2 } rise = { from = 14 as = @motion.come } } }
-	use = { template = branch tiles = {
+	use = { template = branch more = {
+			# The folders a submod adds, which have no tile.
+			place = { name = "openhoi_tech_other_folders" as = grid columns = 3 gap = @size.tech_tile_gap width = fill most_width = 1240 item = { width = fill height = 52 } }
+		} tiles = {
 		use = { template = folder_tile folder = "command_structure" photo = "armygroup_command_structure" cut_top = 66 cut_right = 30 cut_foot = 28 cut_left = 26 hue = "@colour.branch_command" high = 1.25 }
 		use = { template = folder_tile folder = "division_increase" photo = "infantry_activation" cut_top = 66 cut_right = 30 cut_foot = 28 cut_left = 26 hue = "@colour.branch_command" high = 1.25 }
 		use = { template = folder_tile folder = "division_decrease" photo = "Vehicle_reliability" cut_top = 66 cut_right = 30 cut_foot = 28 cut_left = 26 hue = "@colour.branch_command" high = 1.25 }
 	} }
+}
+
+window = {
+	name = "openhoi_tech_other_folder"
+	sample_width = 400
+	stack = { width = fill  height = fill
+		button = { name = "open" style = row_card text = "" width = fill height = fill }
+		row = { width = fill  height = fill  pad = { 0 @size.row_pad 0 "@size.row_pad + 6" }  align = centre  hit = none
+			label = { text = "[fact.folder_name]" style = row_name states_of = "open" fit = wrap lines = 2 width = fill hit = none } }
+	}
 }
 
 # Over an open category: back to its branch, its name, what the cards' colours say.
@@ -934,6 +948,14 @@ window = {
 				use = { template = skill_place category = "nuclear_physics" }
 				use = { template = skill_place category = "nuclear_bomb" }
 			} }
+			# What a submod adds to common/technology.txt.
+			column = { style = skill_ground  width = fill  gap = 8  pad = { 8 10 10 10 }  when = { not = { fact = { more_skills = yes } } shown = no }
+				row = { style = group_head hit = none width = fill  height = 26  gap = 14  align = centre
+					label = { text = "OPENHOI_TECH_S_OTHERS" as = @text.section lines = 1 }
+					rule = { style = title_line_right width = fill height = 1 }
+				}
+				place = { name = "openhoi_tech_others" as = grid columns = 4 when = { density = compact columns = 3 } when = { screen_wider = 2300 columns = 5 } gap = @size.row_gap width = fill item = { width = fill height = "@size.tech_skill * 1.25" } }
+			}
 		}
 	}
 }

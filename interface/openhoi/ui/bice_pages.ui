@@ -189,6 +189,8 @@ window = {
 		# As high as seven cards before the page has gathered them; a long name takes a second line, and its card is as much higher.
 		body = { stack = { width = fill  least_height = "@size.row_pad * 2 + @size.row_status * 7 + @size.row_gap * 6"  pad = @size.row_pad
 			use = { template = gathering of = columns }
+			# Nine whole lines and no higher: what a submod has more of scrolls, and the cabinet over it keeps its room.
+			scroll = { width = fill  most_height = "(@size.row_status + @size.row_gap) * 9 + 12"  rail = { style = rail thumb = rail_thumb }
 			row = { each = "data.columns" samples = 3  width = fill  gap = 8
 				column = { each = "item.rows" key = "item.key" samples = 7  width = fill  gap = @size.row_gap
 					stack = { width = fill  least_height = @size.row_status
@@ -204,6 +206,7 @@ window = {
 						}
 					}
 				}
+			}
 			}
 		} }
 	}
