@@ -54,12 +54,20 @@ window = {
 	height = "37 * @size.u"  sample_width = 290
 	enter = { use = ar_row_comes each_row = 0.03 }
 	free = { width = fill  height = fill
-		button = { over = yes name = "select" style = old_key text = "" layers = { pic = { file = "gfx/interface/select_deployment.dds" } light = { file = "gfx/interface/select_deployment.dds" } } at = { 0 "-1 * @size.u" } width = "232 * @size.u" height = "40 * @size.u" }
+		button = { over = yes name = "select" style = ar_dep_row text = "" at = { 0 "-1 * @size.u" } width = "232 * @size.u" height = "40 * @size.u" }
 		icon = { over = yes name = "counter_type" draw = own hit = none fit = stretch at = { "-6 * @size.u" "-3 * @size.u" } width = "64 * @size.u" height = "64 * @size.u" }
 		icon = { over = yes name = "counter_size" draw = own hit = none fit = stretch at = { "-6 * @size.u" "-1 * @size.u" } width = "64 * @size.u" height = "64 * @size.u" }
 		rule = { over = yes style = ar_waits hit = none layers = { sign = { sprite = "[fact.sign]" } } at = { "10 * @size.u" "5 * @size.u" } width = "36 * @size.u" height = "27 * @size.u" when = { shows = "counter_type" shown = no } }
 		text = { over = yes name = "name" draw = face hit = none as = @text.o_arial12_headline valign = centre codes = theme at = { "53 * @size.u" 0 } width = "172 * @size.u" height = "37 * @size.u" fit = shrink least = 9 lines = 2 }
 	}
+}
+# A row to choose, lit in a line of gold once chosen, as Classic's other rows to choose from.
+style = { name = "ar_dep_row" parent = "old_key" layers = {
+		pic = { file = "gfx/interface/select_deployment.dds" }
+		light = { file = "gfx/interface/select_deployment.dds" blend = add }
+		gold = { kind = line side = all width = 2 colour = "#F0C95A00" }
+	}
+	chosen = { light = { alpha = 0.22 } gold = { colour = "#F0C95A" } }
 }
 style = { name = "ar_waits" layers = { sign = { kind = picture fit = contain } } }
 window = {
