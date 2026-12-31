@@ -99,6 +99,9 @@ class DataChecker:
             strength = entry.child("strength")
             if strength is not None and _NUMBER.match(strength.value or "") and not 0 < float(strength.value) <= 1:
                 self._report("BV303", strength, "`strength` is a share, above 0 and up to 1, so it is read as 1")
+            officers = entry.child("officers")
+            if officers is not None and _NUMBER.match(officers.value or "") and not 0 < float(officers.value) <= 2:
+                self._report("BV303", officers, "`officers` is a share, above 0 and up to 2, so it is not read")
 
     # --- reporting ---------------------------------------------------------------------
 

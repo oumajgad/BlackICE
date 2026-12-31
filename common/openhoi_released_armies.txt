@@ -19,6 +19,9 @@
 #   max_divisions = at most so many, the capital first, then where the most industry is. 0 = no army
 #                   - between the two it is one for each released province with industry
 #   strength      = the share of its full strength a brigade starts with, 1 if left out
+#   officers      = the share of the officers its units need that the country is given, up to 2. Left out, it gets none, and
+#                   its divisions have next to no organisation until it has trained some
+#                   - it never loses any by this. Above MAX_OFFICERS in common/defines.lua more of them do nothing
 #   technology    = yes: the brigades start with the country's technology, not with none
 
 # Their events bring an army of their own.
@@ -33,13 +36,15 @@ brings_its_own = {
 	max_divisions = 0
 }
 
-# Rebels who win their independence have militia.
+# Rebels who win their independence have militia. While common/openhoi_enhanced.txt has no_rebel_independence, only
+# release_vassal = REB in an event frees a country so.
 freed_by_rebels = {
 	cause = rebels
 	division = { template = generic_milita }
 	min_divisions = 1
 	max_divisions = 6
 	strength = 0.5
+	officers = 0.5
 	technology = yes
 }
 
@@ -56,5 +61,6 @@ everybody = {
 	min_divisions = 1
 	max_divisions = 6
 	strength = 0.5
+	officers = 1
 	technology = yes
 }
