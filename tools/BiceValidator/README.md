@@ -415,8 +415,9 @@ without - the names are not checked here; OpenHOI3's log reports one it does not
 the whole of `openhoi_headless.json`, the set-up of the savegame tool's games with nobody
 playing: `player` a country's tag, `decisions` a list of names, `answers` event ids given an
 option's name or place. `watch` is a tag and `choices` a list of event ids. The decisions' and events' names are not checked either; that tool
-reports one it cannot find. So are `openhoi_on_actions.json`, `openhoi_quiet_fronts.json`
-and `openhoi_prepared_fronts.json`, the files of those names under `common/`: a front's
+reports one it cannot find. So are `openhoi_on_actions.json`, `openhoi_quiet_fronts.json`,
+`openhoi_prepared_fronts.json`
+and `openhoi_released_armies.json`, the files of those names under `common/`: a front's
 regions, provinces and countries have to exist, and it needs its `no_attack_into` or
 `facing`. The defines OpenHOI3 adds need nothing: the validator does not check
 `common/defines.lua`'s

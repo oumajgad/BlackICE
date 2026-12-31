@@ -63,6 +63,7 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: the AI keeps its corps, armies and army groups together, each on its own stretch of the front, with their headquarters behind them
 - OpenHOI3: refineries now decide how much crude oil you can turn into fuel each day, 20 a level, instead of your IC. They no longer make each crude oil yield more fuel; the Oil Refining technology does instead, 60% a level instead of 22%
 - The Soviet AI now favours researching Oil Refining, as the other major powers do
+- OpenHOI3: a released country starts with up to 6 infantry divisions of its own kind at half strength, with the officers they need, and at least one, instead of three bare infantry brigades in every province with industry
 
 #### Units and combat balance
 
@@ -95,3 +96,4 @@ line is added to it, is in [README.md](README.md).
 - Greece becomes the Metaxas dictatorship on 4 August 1936, with Metaxas prime minister from April; it never happened before
 - Celal Bayar becomes prime minister of Turkey in October 1937
 - New Zealand holds its 1938 and 1943 general elections on their real days, with the swings of those years
+- OpenHOI3: impassable provinces no longer fall to rebels rising beside them, and those they already hold go back to their country
