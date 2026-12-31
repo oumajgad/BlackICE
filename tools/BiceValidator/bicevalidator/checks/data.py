@@ -53,6 +53,8 @@ class DataChecker:
             self._leader_ranks(root_node, leaders)
         if schema.kind == "openhoi_prepared_fronts":
             self._prepared_fronts(root_node)
+        if schema.kind == "openhoi_released_armies":
+            self._released_armies(root_node)
         return self.out
 
     def _prepared_fronts(self, root_node):
@@ -74,6 +76,29 @@ class DataChecker:
             if count is not None and (count.value or "").lower() == "yes" \
                     and (allies is None or (allies.value or "").lower() != "yes"):
                 self._report("BV308", count, "`count_allies` does nothing without `from_allies = yes`")
+
+    def _released_armies(self, root_node):
+        """The entries OpenHOI3 leaves out, and what it reads otherwise than it is written."""
+        for entry in root_node.children or ():
+            if not entry.is_block or entry.key is None:
+                continue
+            least, most = entry.child("min_divisions"), entry.child("max_divisions")
+            least, most = (int(node.value) if node is not None and _INTEGER.match(node.value or "") else None
+                           for node in (least, most))
+            divisions = [node for node in entry.children or () if node.lkey == "division" and node.is_block]
+            if not divisions and most != 0:
+                self._report("BV304", entry, "`%s` has no `division` and no `max_divisions = 0`, "
+                             "so it is left out" % entry.key)
+            elif most and least is not None and most < least:
+                self._report("BV303", entry, "`%s` has a `max_divisions` under its "
+                             "`min_divisions`, so it is left out" % entry.key)
+            for division in divisions:
+                if division.child("template") is None and division.child("brigade") is None:
+                    self._report("BV304", division, "a `division` needs a `template` or a `brigade`, "
+                                 "so it is left out")
+            strength = entry.child("strength")
+            if strength is not None and _NUMBER.match(strength.value or "") and not 0 < float(strength.value) <= 1:
+                self._report("BV303", strength, "`strength` is a share, above 0 and up to 1, so it is read as 1")
 
     # --- reporting ---------------------------------------------------------------------
 

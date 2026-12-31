@@ -85,6 +85,7 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | events for a province that is cut off | `common/openhoi_on_actions.txt` |
 | fronts the AI leaves quiet for a time, such as the Maginot Line | `common/openhoi_quiet_fronts.txt`, explained in the file |
 | fronts the AI lines up along before a war | `common/openhoi_prepared_fronts.txt`, explained in the file |
+| the army a country starts with when it is released | `common/openhoi_released_armies.txt`, explained in the file |
 | other data files for the engine | `common/openhoi_*.txt` |
 | Lua for the engine | `script/openhoi/`, required with a slash: `require('openhoi/x')` |
 | interface elements for the engine | `interface/openhoi/*.gui` |

@@ -46,6 +46,7 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: the AI keeps its corps, armies and army groups together, each on its own stretch of the front, with their headquarters behind them
 - OpenHOI3: refineries now decide how much crude oil you can turn into fuel each day, 20 a level, instead of your IC. They no longer make each crude oil yield more fuel; the Oil Refining technology does instead, 60% a level instead of 22%
 - The Soviet AI now favours researching Oil Refining, as the other major powers do
+- OpenHOI3: a released country starts with up to 6 infantry divisions of its own kind at half strength, and at least one, instead of three bare infantry brigades in every province with industry
 
 #### Units and combat balance
 

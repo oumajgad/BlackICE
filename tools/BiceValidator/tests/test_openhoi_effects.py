@@ -392,6 +392,34 @@ class FrontsTest(unittest.TestCase):
                           "`b` has a `max_divisions` under its `min_divisions`, so it is left out"])
 
 
+class ReleasedArmiesTest(unittest.TestCase):
+    run_on = RepairAndPriceTest.run_on
+    FILE = "common/openhoi_released_armies.txt"
+
+    def test_written_right(self):
+        self.assertEqual(self.run_on(self.FILE, """
+            none = { trigger = { tag = GER } max_divisions = 0 }
+            all = {
+                cause = rebels
+                division = { template = generic_infantry weight = 3 }
+                division = { template = generic_milita }
+                min_divisions = 1
+                max_divisions = 6
+                strength = 0.5
+                technology = yes
+            }
+            """), [])
+
+    def test_written_wrong(self):
+        self.assertEqual(self.run_on(self.FILE, "a = {\nmin_divisions = 1\n}\n"
+                                     "b = {\ndivision = { template = x }\nmin_divisions = 5\nmax_divisions = 2\n}\n"
+                                     "c = {\ndivision = { weight = 2 }\nstrength = 50\n}\n"),
+                         ["`a` has no `division` and no `max_divisions = 0`, so it is left out",
+                          "`b` has a `max_divisions` under its `min_divisions`, so it is left out",
+                          "a `division` needs a `template` or a `brigade`, so it is left out",
+                          "`strength` is a share, above 0 and up to 1, so it is read as 1"])
+
+
 class ColouringTest(unittest.TestCase):
     def test_the_editor_colours_every_keyword_of_openhoi3s(self):
         path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vscode", "build.py")

@@ -1,0 +1,60 @@
+# For OpenHOI3 only: the original never opens this file.
+#
+# The army a country starts with when it is released: as a puppet in the politics screen, by "release" or
+# "release_vassal" in an event or a decision, or by rebels. In the original it is a division of three infantry brigades in
+# every released province with industry, and that is what comes where no entry here is for the country.
+#
+# The first entry is taken whose trigger holds and that has a division the country can raise.
+#
+#   trigger       = the conditions, asked of the released country. FROM is the country that owned the land. It has its
+#                   land and the former owner's technology by then, but is nobody's puppet and in no faction yet
+#   cause         = rebels: only for a country that rebels free
+#   division      = one kind of division, as many of them as wanted
+#       template  = a name under default_templates in the country's file in common/countries. A kind whose template the
+#                   country does not have is passed over
+#       brigade   = or a type of brigade, one a line
+#       weight    = how many of this kind beside the others, 1 if left out
+#                   - a brigade the country cannot use yet is left out; if it is the first one, the whole kind is
+#   min_divisions = at least so many, even with no industry (then in the capital)
+#   max_divisions = at most so many, the capital first, then where the most industry is. 0 = no army
+#                   - between the two it is one for each released province with industry
+#   strength      = the share of its full strength a brigade starts with, 1 if left out
+#   technology    = yes: the brigades start with the country's technology, not with none
+
+# Their events bring an army of their own.
+brings_its_own = {
+	trigger = {
+		OR = {
+			tag = PAP
+			tag = NJG
+			tag = VIC
+		}
+	}
+	max_divisions = 0
+}
+
+# Rebels who win their independence have militia.
+freed_by_rebels = {
+	cause = rebels
+	division = { template = generic_milita }
+	min_divisions = 1
+	max_divisions = 6
+	strength = 0.5
+	technology = yes
+}
+
+# Everybody else has the infantry division of its own country's file: each has one of these.
+everybody = {
+	division = { template = generic_infantry }
+	division = { template = ENG_infantry }
+	division = { template = SOV_rifle }
+	division = { template = FRA_infantry }
+	division = { template = USA_infantry }
+	division = { template = ITA_infantry }
+	division = { template = GER_Infantry_1936 }
+	division = { template = JAP_square }
+	min_divisions = 1
+	max_divisions = 6
+	strength = 0.5
+	technology = yes
+}
