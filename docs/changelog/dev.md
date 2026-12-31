@@ -35,6 +35,7 @@ line is added to it, is in [README.md](README.md).
 - Hungary joins Germany's war within days of the attack on Yugoslavia
 - OpenHOI3: the southern hemisphere has seasons now, half a year apart from the north's, instead of summer all year
 - OpenHOI3: a new version takes over the battle plans you saved in an earlier version
+- OpenHOI3: texts on battle plans take the colour you choose, as arrows and icons do
 - OpenHOI3: new corps, armies, army groups, fleets and air units are named in their country's own way, such as "XIII. A.K.", "First Army" or "20-y Strelkovyy Korpus" instead of "1st Corps"
 - The Strategic Effects window has one entry each for IC days investment, the finance ministry and US mobilisation, in place of one for every level. Their values are the same as before.
 - OpenHOI3: the list of strategic resource trades no longer offers to buy from your own country, and the Philippines can sell chromite once independent
@@ -45,6 +46,7 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: the AI keeps its corps, armies and army groups together, each on its own stretch of the front, with their headquarters behind them
 - OpenHOI3: refineries now decide how much crude oil you can turn into fuel each day, 20 a level, instead of your IC. They no longer make each crude oil yield more fuel; the Oil Refining technology does instead, 60% a level instead of 22%
 - The Soviet AI now favours researching Oil Refining, as the other major powers do
+- OpenHOI3: a released country starts with up to 6 infantry divisions of its own kind at half strength, with the officers they need, and at least one, instead of three bare infantry brigades in every province with industry
 
 #### Units and combat balance
 
@@ -70,9 +72,11 @@ line is added to it, is in [README.md](README.md).
 - War exhaustion now goes by the head of state, the foreign minister and the minister of security as intended, such as +7.5 a month at war under a Prince of Terror
 - The buildings ministers bring go by the ministers in office on the day, no longer by those of up to five days before
 - OpenHOI3: events you have not answered yet come up again after loading a save or a multiplayer sync
+- OpenHOI3: a battle plan text you have not placed yet no longer stays on the map when you close the window
 - OpenHOI3: a province an event renames, such as Abrene to Pytalovo, keeps its new name after loading a save
 - Germany's "Don't ask more than planned" for Poland takes the provinces it claims, Katowice among them, and no longer leaves provinces cut off
 - Germany can form the XXII. A.K.(mot), and so bring Ewald von Kleist back, after retiring him
 - Greece becomes the Metaxas dictatorship on 4 August 1936, with Metaxas prime minister from April; it never happened before
 - Celal Bayar becomes prime minister of Turkey in October 1937
 - New Zealand holds its 1938 and 1943 general elections on their real days, with the swings of those years
+- OpenHOI3: impassable provinces no longer fall to rebels rising beside them, and those they already hold go back to their country
