@@ -47,12 +47,12 @@ template = {
 		button = { over = yes name = "$more$" style = old_key layers = { pic = { file = "gfx/interface/button_arrow_right.dds" } } text = "" right = "10 * @size.u" top = "10 * @size.u" width = "30 * @size.u" height = "30 * @size.u" }
 	}
 }
-# A slider: its name over it, and beside the name its figure.
+# A slider: its name over it, and beside the name its figure. `aside` is the room kept free at the name's left: as much as the figure takes, or less for a long name.
 template = {
 	name = "fr_slide"
-	params = { key label }  defaults = { tip = "" }
+	params = { key label }  defaults = { tip = "" aside = 44 }
 	free = { width = fill  height = "35 * @size.u"  tooltip = "$tip$"  when = { not = { shows = "$label$" } shown = no }
-		text = { name = "$label$" text = "[element:$label$.plain|sentence]" draw = face as = @text.o_arial12 codes = strip align = centre left = "44 * @size.u" right = "44 * @size.u" top = 0 fit = shrink least = 10 lines = 1 hit = none }
+		text = { name = "$label$" text = "[element:$label$.plain|sentence]" draw = face as = @text.o_arial12 codes = strip align = centre left = "$aside$ * @size.u" right = "44 * @size.u" top = 0 fit = shrink least = 10 lines = 1 hit = none }
 		block = { name = figure  label = { over = yes text = "[element:$key$_slider.value|percent]" sample = "100%" as = @text.o_arial12 align = right right = "12 * @size.u" top = 0 width = "34 * @size.u" lines = 1 hit = none } }
 		scrollbar = { over = yes name = "$key$_slider" style = slider_track thick = 5 inset = 3 left = "12 * @size.u" right = "12 * @size.u" top = "16 * @size.u" height = "18 * @size.u" hit = { grow = 1 }
 			thumb = { style = slider_thumb width = "22 * @size.u" } less = { style = slider_less width = "17 * @size.u" } more = { style = slider_more width = "17 * @size.u" } }
@@ -60,8 +60,8 @@ template = {
 }
 template = {
 	name = "fr_own_slide"
-	params = { key }  defaults = { tip = "" }
-	use = { template = fr_slide key = "$key$" label = "$key$_label" tip = "$tip$"
+	params = { key }  defaults = { tip = "" aside = 44 }
+	use = { template = fr_slide key = "$key$" label = "$key$_label" tip = "$tip$" aside = $aside$
 		figure = { text = { over = yes name = "$key$_value" sample = "100%" draw = face as = @text.o_arial12 codes = strip align = right right = "12 * @size.u" top = 0 width = "34 * @size.u" lines = 1 hit = none } } }
 }
 # A box to tick, its words behind it.
@@ -296,7 +296,7 @@ window = {
 		use = { template = fr_step label = "openhoi_density_label" less = "openhoi_density_prev" value = "openhoi_density_value" more = "openhoi_density_next" tip = "OPENHOI_OPT_DENSITY_TIP" }
 		use = { template = fr_onoff key = openhoi_legacy fact = legacy tip = "OPENHOI_OPT_LEGACY_MAP_TIP" }
 		use = { template = fr_tick box = "openhoi_cursors_checkbox" label = "openhoi_cursors_label" tip = "OPENHOI_OPT_CURSORS_TIP" }
-		use = { template = fr_own_slide key = openhoi_interface_speed tip = "OPENHOI_OPT_ANIMATION_SPEED_TIP" }
+		use = { template = fr_own_slide key = openhoi_interface_speed aside = 12 tip = "OPENHOI_OPT_ANIMATION_SPEED_TIP" }
 		column = { width = fill  tooltip = "OPENHOI_OPT_INTERFACE_SWAY_TIP"  when = { fact = { animations = no } tooltip = "OPENHOI_OPT_INTERFACE_SWAY_OFF" }  use = { template = fr_own_slide key = openhoi_interface_sway } }
 		use = { template = fr_own_slide key = openhoi_camera_sway tip = "OPENHOI_OPT_CAMERA_SWAY_TIP" }
 		spacer = { height = "4 * @size.u" }
