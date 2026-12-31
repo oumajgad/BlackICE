@@ -56,7 +56,7 @@ Industry and resources:
 - Coalfield: more energy from the province
 - Rares Extraction: more rare materials from the province
 - Oil Rig: more oil from the province
-- Petroleum Refinery: a better oil-to-fuel ratio (the oil turned into fuel each day is half your total IC)
+- Petroleum Refinery: each level turns up to 20 more oil into fuel every day
 - Manufacturing Plant: more supplies produced, nationwide
 - Shipyards and Factories: cheaper units of their kind (see the Industry tab of the Technology screen). They give nothing in a province that is not a core.
 
