@@ -329,6 +329,7 @@ window = {
 
 window = {
 	name = "multi_unitpanel"  theme = restored
+	omit = { multiunit_slider }
 	tilt = with_hud
 	known_as = "unit_panel"
 	place = { left = 0 top = @size.under_tabs width = "416 * @size.u" }
@@ -353,14 +354,17 @@ window = {
 				button = { over = yes name = "mergebutton" draw = own off_tooltip = "OPENHOI_UP_MERGE_OFF" at = { "260 * @size.u" "26 * @size.u" } width = "28 * @size.u" height = "20 * @size.u" }
 				button = { over = yes name = "disband_multiunit" draw = own hit = { grow = 2 } at = { "299 * @size.u" "26 * @size.u" } width = "20 * @size.u" height = "20 * @size.u" }
 			}
-			row = { width = fill  gap = "2 * @size.u"
-				place = { name = "unitlist_start" as = column width = "400 * @size.u" item = { width = "400 * @size.u" } }
-				scrollbar = { name = "multiunit_slider" least_height = 40 hit = { grow = 4 } style = old_rail thick = 12 inset = 0 thumb = { style = old_thumb width = 44 } width = "13 * @size.u" height = fill }
-			}
+			place = { name = "unitlist_start" as = column width = fill item = { width = fill } }
 		}
 		free = { width = fill  height = 1
 			window = { over = yes name = "upgrades_window" left = 0 top = 0 width = 0 height = 0 } }
 	}
+}
+
+window = {
+	name = "openhoi_unit_rows"  theme = restored
+	sample_width = 416
+	list = { name = "list" draw = own width = fill most_height = "screen.bottom - @size.under_tabs - 49 * @size.u - @size.un_low" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = "2 * @size.u" } }
 }
 
 # ---- two units reorganised ----------------------------------------------------------------------------------------------------------------------------------------------------
