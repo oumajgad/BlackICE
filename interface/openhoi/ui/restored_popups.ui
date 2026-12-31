@@ -92,6 +92,46 @@ window = {
 	}
 }
 
+# What another country offers us, on the same sheet: who and what in the band, what each side gives under it.
+window = {
+	name = "openhoi_offer"  theme = restored
+	place = { left = "(screen.width - 500 * @size.u) / 2" top = host.top width = "500 * @size.u" keep = { "@size.under_tabs + 8" 12 12 12 } }
+	veil = { covers = under_bar dark = @number.veil blur = 6 }
+	deck = { name = "offers" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back clear = card_clear }
+	grip = "card"
+	enter = old_comes  leave = old_goes
+	omit = { Background }
+	use = { template = fr_popup_strip kind = "[fact.from]" title = "Title" more = "Description" }
+	stack = { width = fill
+		when = { not = { fact = { deck_place = under } } }
+		rule = { style = fr_sheet_under width = fill height = fill margin = { 2 14 14 14 } hit = none }
+		column = { name = "card" style = fr_sheet width = fill margin = { -12 0 0 0 } pad = { "16 * @size.u" 0 "26 * @size.u" 0 }
+			column = { width = fill  pad = { 0 "34 * @size.u" 0 "34 * @size.u" }  use = { template = card_head kind = "" all = "BI_EV_CLOSE_OFFERS" high = "max(@size.event_head, 34)" } }
+			stack = { width = fill
+				rule = { style = fr_band width = fill height = fill hit = none }
+				row = { width = fill  align = centre  gap = "12 * @size.u"  pad = { "6 * @size.u" "24 * @size.u" }
+					shield = { name = "LeftShield" draw = own fit = contain hit = none width = "66 * @size.u" height = "51 * @size.u" }
+					column = { width = fill  gap = 2
+						label = { text = "[fact.from]" as = @text.o_arial12_headline width = fill align = centre fit = shrink lines = 1 }
+						text = { name = "Title" draw = face hit = none width = fill as = @text.o_arial_17 align = centre fit = shrink least = 13 step = 2 lines = 2 codes = strip }
+					}
+					shield = { name = "RightShield" draw = own fit = contain hit = none width = "66 * @size.u" height = "51 * @size.u" }
+				}
+			}
+			spacer = { height = "12 * @size.u" }
+			scroll = { width = fill  least_height = "60 + 14 * @size.u"  pad = { 0 "40 * @size.u" "14 * @size.u" "40 * @size.u" }
+				rail = { style = old_rail thumb = old_thumb }
+				stack = { style = old_pale width = fill  text = { name = "Description" draw = face hit = none text = "[element:Description.text|tidy]" width = fill align = centre as = @text.o_arial14_black fit = wrap codes = theme } }
+			}
+			free = { width = fill  height = 0  hit = none  over = yes  rule = { style = fr_foot left = 20 right = 20 top = -18 height = 18 hit = none } }
+			row = { name = "keys" width = fill  justify = centre  gap = "24 * @size.u"
+				use = { template = fr_popup_key key = "DeclineButton" }
+				use = { template = fr_popup_key key = "AgreeButton" }
+			}
+		}
+	}
+}
+
 # A battle begun: the same sheet, and under its lines the two sides with the black line between them.
 window = {
 	name = "CombatStartPopup"  theme = restored

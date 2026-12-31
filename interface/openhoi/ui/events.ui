@@ -5,7 +5,7 @@
 # whole deck is to close, and those that wait for a choice stay. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md,
 # sections 11.8 and 14).
 
-requires = { deck_close glide list_gap state yields }
+requires = { deck_close glide list_gap state tooltips_beside yields }
 masks = { "gfx/openhoi/signs/cards_close.png" }
 
 # ---- how a card moves ----------------------------------------------------------------------------------------------
@@ -317,6 +317,7 @@ window = {
 	grip = "card"
 	enter = card_in
 	leave = event_out
+	tooltips = beside
 	omit = { Background bi_ev_frame bi_ev_well event_images_overlay bg_event_clip }
 	use = { template = card_strip kind = "BI_EV_EVENT" title = "Title" }
 	stack = { width = fill
@@ -350,6 +351,7 @@ window = {
 	grip = "card"
 	enter = card_in
 	leave = event_out
+	tooltips = beside
 	omit = { Background bi_ev_frame bi_ev_well }
 	use = { template = card_strip kind = "BI_EV_EVENT" title = "Title" }
 	stack = { width = fill
@@ -452,6 +454,54 @@ window = {
 			use = { template = message_head kind = "BI_EV_REPORT" }
 			use = { template = message_body }
 			use = { template = message_keys }
+		}
+		rule = { style = event_light height = 140 }
+		rule = { style = card_veil width = fill height = fill hit = none animate = { on = shown use = card_lit } }
+	}
+}
+
+# What another country offers us (interface/openhoi/offers.gui): the two countries' flags with what it is between them, what each side gives, and the two
+# answers. All but the top bar is blurred while one is open, once for the whole pile, and no theme's `card_shade` is laid over the bar; Enter and Escape answer the one on top.
+template = {
+	name = "offer_key"
+	params = { key look tip }
+	button = { name = "$key$" style = "$look$" width = fill height = @size.key_h tooltip = "$tip$" }
+}
+window = {
+	name = "openhoi_offer"
+	place = { left = "(screen.width - @size.popup_w) / 2" top = host.top width = @size.popup_w keep = { "@size.under_tabs + 8" 12 12 12 } }
+	veil = { covers = under_bar dark = @number.veil blur = 6 }
+	deck = { name = "offers" shown = 3 step = @size.strip narrow = @size.strip_in shade = 0.18 move = { approach = 9 } aside = 24 raise = card_raised back = card_back clear = card_clear }
+	grip = "card"
+	enter = card_in
+	leave = popup_out
+	omit = { Background }
+	use = { template = card_strip kind = "[fact.from]" title = "Title" }
+	stack = { width = fill
+		when = { not = { fact = { deck_place = under } } }
+		column = { name = "card" style = event_card width = fill pad = { 0 @size.event_pad 22 @size.event_pad }
+			use = { template = card_head kind = "BI_EV_OFFER" all = "BI_EV_CLOSE_OFFERS" high = "max(@size.event_head, 34)" }
+			spacer = { height = 6 }
+			row = { width = fill  align = centre  gap = 18  pad = { 0 6 }
+				shield = { name = "LeftShield" style = flag_mount draw = both as = flag hit = none width = @size.popup_flag_w height = @size.popup_flag_h }
+				column = { width = fill  gap = 2
+					label = { text = "[fact.from]" as = @text.event_line width = fill align = centre fit = shrink lines = 1 }
+					text = { name = "Title" draw = face hit = none width = fill as = @text.event_title align = centre fit = shrink least = 14 step = 2 lines = 2 codes = strip }
+				}
+				shield = { name = "RightShield" style = flag_mount draw = both as = flag hit = none width = @size.popup_flag_w height = @size.popup_flag_h }
+			}
+			spacer = { height = 14 }
+			rule = { style = title_mark width = 56 height = 2 align = centre }
+			spacer = { height = 14 }
+			scroll = { style = event_well  width = fill  least_height = 60  fade = 24  fade_colour = @colour.event_fade
+				rail = { style = rail_line thumb = rail_line_thumb }
+				text = { name = "Description" draw = face hit = none text = "[element:Description.text|tidy]" width = fill as = @text.event_body fit = wrap codes = theme }
+			}
+			spacer = { height = 16 }
+			row = { name = "keys" width = fill gap = 14
+				use = { template = offer_key key = "DeclineButton" look = "key_beside" tip = "BI_EV_OFFER_NO" }
+				use = { template = offer_key key = "AgreeButton" look = "key_ok" tip = "BI_EV_OFFER_YES" }
+			}
 		}
 		rule = { style = event_light height = 140 }
 		rule = { style = card_veil width = fill height = fill hit = none animate = { on = shown use = card_lit } }
