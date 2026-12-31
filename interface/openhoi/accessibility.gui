@@ -18,9 +18,12 @@
 #   openhoi_legacy_label, _value                    the map in the original's colours, and its two arrows
 #   decrease_openhoi_legacy_button, increase_...
 #   openhoi_cursors_checkbox, _label                ticked for the game's own mouse pointers, unticked for the system's arrow
-#   openhoi_interface_animations_checkbox, _label   ticked where the interface moves; in force as it is pressed
+#   openhoi_interface_speed_label, _value, _slider  how fast the interface moves, off to 200%; its range is the engine's, its step this
+#                                                   file's. In force as it is let go
 #   openhoi_interface_sway_label, _value, _slider   how much the interface sways and leans with the map's camera
 #   openhoi_camera_sway_label, _value, _slider      how much the camera itself sways as it moves (maplook.txt's turn_sway and tilt_sway)
+#   openhoi_right_drag_checkbox, _label             ticked where the right button, held and moved, drags the map; without it here the
+#                                                   button only gives orders
 #   openhoi_unit_motion_checkbox, _label            ticked where the unit counters travel on the map (openhoi_counter_motion there)
 #   openhoi_battle_effects_checkbox, _label         ticked where the battles show on the map (openhoi_battle_effects there)
 #   openhoi_allied_battles_checkbox, _label         ticked where the allies' battles show on the map too (ui/markers.ui)
@@ -231,27 +234,70 @@ guiTypes = {
 			format = left
 		}
 
-		# whether anything of the interface moves
-		checkboxType = {
-			name = "openhoi_interface_animations_checkbox"
-			position = { x = 150 y = 175 }
-			quadTextureSprite ="GFX_bi_settings_switch"
-			tooltip = ""
-			tooltipText =""
-			delayedTooltipText = ""
-			buttonText = ""
-			buttonFont = "Main_14_black"
-		}
+		# how fast the interface moves, off at the left end
 		instantTextBoxType={
-			position = { x = 200 y = 172 }
-			name = "openhoi_interface_animations_label"
+			position = { x = 150 y = 172 }
+			name = "openhoi_interface_speed_label"
 			font = "bi_row"
 			borderSize = {x = 0 y = 0}
-			maxWidth = 320
+			maxWidth = 440
 			maxHeight = 30
-			text = "OPENHOI_OPT_ANIMATIONS"
+			text = "OPENHOI_OPT_ANIMATION_SPEED"
 			orientation = "UPPER_LEFT"
 			format = left
+		}
+		instantTextBoxType={
+			position = { x = 530 y = 174 }
+			name = "openhoi_interface_speed_value"
+			font = "bi_val"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 86
+			maxHeight = 26
+			text = ""
+			orientation = "UPPER_LEFT"
+			format = right
+		}
+		scrollbarType = {
+			name = "openhoi_interface_speed_slider"
+			slider = "landslider_SliderButton"
+			track= "landslider_TrackButton"
+			leftbutton = "landslider_upButton"
+			rightbutton = "landslider_downButton"
+			size = { x = 240 y = 16 }
+			position = { x = 630 y = 177 }
+			priority = 100
+			borderSize = {x =16 y = 16}
+			maxValue = 2
+			minValue = 0
+			stepSize =0.25
+			startValue = 1
+			horizontal = 1
+			guiButtonType = {
+				name = "landslider_SliderButton"
+				quadTextureSprite = "GFX_bi_slider_knob"
+				tooltip = ""
+				tooltipText =""
+				delayedTooltipText = ""
+				position = { x=0 y =0}
+			}
+			guiButtonType = {
+				name = "landslider_TrackButton"
+				quadTextureSprite = "GFX_bi_slider_track"
+				position = { x=0 y =20}
+				tooltip = ""
+				tooltipText =""
+				delayedTooltipText = ""
+			}
+			guiButtonType = {
+				name = "landslider_upButton"
+				quadTextureSprite = "GFX_bi_slider_minus"
+				position = { x=0 y =0}
+			}
+			guiButtonType = {
+				name = "landslider_downButton"
+				quadTextureSprite = "GFX_bi_slider_plus"
+				position = { x=0 y =120}
+			}
 		}
 
 		# and what else moves: the interface with the camera, the camera, the units, the battles
@@ -443,6 +489,27 @@ guiTypes = {
 			maxWidth = 320
 			maxHeight = 30
 			text = "OPENHOI_OPT_ALLIED_BATTLES"
+			orientation = "UPPER_LEFT"
+			format = left
+		}
+		checkboxType = {
+			name = "openhoi_right_drag_checkbox"
+			position = { x = 530 y = 347 }
+			quadTextureSprite ="GFX_bi_settings_switch"
+			tooltip = ""
+			tooltipText =""
+			delayedTooltipText = ""
+			buttonText = ""
+			buttonFont = "Main_14_black"
+		}
+		instantTextBoxType={
+			position = { x = 580 y = 344 }
+			name = "openhoi_right_drag_label"
+			font = "bi_row"
+			borderSize = {x = 0 y = 0}
+			maxWidth = 320
+			maxHeight = 30
+			text = "OPENHOI_OPT_RIGHT_DRAG"
 			orientation = "UPPER_LEFT"
 			format = left
 		}
