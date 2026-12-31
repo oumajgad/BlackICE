@@ -12,12 +12,14 @@ window = {
 		icon = { over = yes name = "sidebar_view_deploy" draw = face style = old_given at = { 0 0 } width = "268 * @size.u" height = "436 * @size.u" }
 		text = { over = yes name = "title_view_deploy" text = "[loc:OPENHOI_DEP_TITLE_[fact.placing]]" draw = face as = @text.o_arial14_black align = centre valign = centre codes = theme at = { "16 * @size.u" "13 * @size.u" } width = "222 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
 		column = { over = yes at = { "8 * @size.u" "42 * @size.u" } width = "246 * @size.u" height = "346 * @size.u"  gap = "6 * @size.u"
+			window = { name = "openhoi_deploy_all" width = fill }
 			window = { name = "openhoi_deploy_placing" width = fill when = { fact = { placing = none } shown = no } }
-			list = { name = "deployment_queue" draw = own width = fill height = "296 * @size.u" when = { not = { fact = { placing = none } } height = "259 * @size.u" } scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = 0 } }
+			list = { name = "deployment_queue" draw = own width = fill height = "266 * @size.u" when = { not = { fact = { placing = none } } height = "229 * @size.u" } scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = 0 } }
 			use = { template = ar_dep_word fact = none word = "OPENHOI_DEP_CHOOSE" }
 			use = { template = ar_dep_word fact = unit word = "OPENHOI_DEP_UNIT" }
 			use = { template = ar_dep_word fact = join word = "OPENHOI_DEP_JOIN" }
 			use = { template = ar_dep_word fact = building word = "OPENHOI_DEP_BUILDING" }
+			use = { template = ar_dep_word fact = all word = "OPENHOI_DEP_ALL" }
 		}
 		button = { over = yes name = "close" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "67 * @size.u" "392 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
 	}
@@ -33,6 +35,19 @@ window = {
 	row = { width = fill  height = "28 * @size.u"  gap = "6 * @size.u"  align = centre
 		text = { name = "placing_name" draw = face as = @text.o_arial12_headline codes = theme width = fill fit = shrink least = 9 lines = 1 margin = { 0 0 0 "8 * @size.u" } }
 		button = { name = "back" style = ar_small_brass tooltip = "OPENHOI_DEP_BACK_TIP" width = "78 * @size.u" height = "24 * @size.u" } }
+}
+style = { name = "ar_dep_all" parent = "ar_small_brass" chosen = { light = { colour = "#FFF3C880" } } }
+window = {
+	name = "openhoi_deploy_all"  theme = restored
+	sample_width = 290
+	column = { width = fill  gap = "4 * @size.u"
+		row = { width = fill  gap = "4 * @size.u"
+			button = { name = "land" style = ar_dep_all width = fill height = "24 * @size.u" }
+			button = { name = "air" style = ar_dep_all width = fill height = "24 * @size.u" }
+			button = { name = "sea" style = ar_dep_all width = fill height = "24 * @size.u" }
+		}
+		text = { name = "stayed" draw = face as = @text.o_arial12_headline codes = theme align = centre width = fill fit = wrap when = { not = { fact = { stayed = yes } } shown = no } }
+	}
 }
 window = {
 	name = "deployment_entry"  theme = restored
