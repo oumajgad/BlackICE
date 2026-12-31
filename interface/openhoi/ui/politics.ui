@@ -208,10 +208,11 @@ window = {
 						}
 					}
 				}
-				use = { template = section title = "OPENHOI_POL_LAWS" height = fill
+				use = { template = wide_section title = "OPENHOI_POL_LAWS" panel = pol_laws height = fill
 					body = {
 						column = { width = fill  height = fill  pad = @size.row_pad
 							list = { name = "laws_listbox" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0
+								when = { fact = { wide = pol_laws } across = 2 }
 								rail = { style = rail thumb = rail_thumb } }
 						}
 					}
@@ -437,12 +438,19 @@ window = {
 	name = "current_law_entry"
 	sample_width = 360
 	height = "@size.row_law - 4"
+	# The laws as large as the page: two beside each other, each with what it does; BlackICE's eight fill the page's height.
+	when = { fact = { wide = pol_laws } height = "max((screen.bottom - @size.page_top - @size.page_in - @size.page_head - @size.gap - @size.margin - @size.head - @size.line - @size.row_pad * 2 - @size.row_gap * 3) / 4, 150)" }
 	stack = {
 		width = fill  height = fill
 		button = { name = "select_button" style = law_key width = fill height = fill }
 		column = { width = fill  height = fill  pad = { 0 26 0 "@size.row_pad + 2" }  gap = 1  justify = centre  hit = none
+			when = { fact = { wide = pol_laws } pad = { 14 44 10 18 } gap = 3 justify = start }
 			text = { name = "category" draw = face style = row_kicker states_of = "select_button" width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none }
-			text = { name = "which" draw = face style = row_words states_of = "select_button" width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none }
+			text = { name = "which" draw = face style = row_words states_of = "select_button" width = fill fit = shrink least = 12 lines = 1 codes = strip hit = none
+				when = { fact = { wide = pol_laws } as = @text.law } }
+			label = { text = "[fact.law_effects]" as = @text.prose width = fill height = fill margin = { 5 0 0 0 } valign = top text_columns = 2 lines = 5 codes = theme hit = none
+				when = { density = small as = @text.effect }
+				when = { not = { fact = { wide = pol_laws } } shown = no } }
 		}
 	}
 }
