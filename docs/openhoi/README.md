@@ -870,10 +870,12 @@ its key and its window, and every row that helps somebody who sees badly or cann
 How large the interface is drawn, 50% to 150% (`ui_scale` in `openhoi_settings.txt`; with that slider declared the
 Video tab's "Use Counters" box is put away, a setting OpenHOI3 does not take, since it always shows counters), how close its rows stand, the map
 in the original's colours, the game's mouse cursors or the system's arrow (`game_cursors`). Then what moves:
-**"Interface animations"** (`interface_animations`), which unticked stands the whole interface still - nothing in our `.ui` and
+**"Interface animation speed"** (`interface_animation_speed`), from 25% to 200% of what our files say, 100% until the player moves
+it, and off at its left end, which stands the whole interface still - nothing in our `.ui` and
 `.shade` files has to say or do anything for it: OpenHOI3 ends every declared motion as it begins, stands the shaders' `time`, and
 leaves a `pulse` lit at its brightest (its `docs/mechanics/uilanguage.md`, section 14.2) - and the sway, the camera's
-own sway (`camera_sway`, 10% until the player moves it: `maplook.txt`'s `turn_sway` is what it gives at 100%), the units' travel, the battles on the map and the allies'.
+own sway (`camera_sway`, 10% until the player moves it: `maplook.txt`'s `turn_sway` is what it gives at 100%), the map dragged by the right
+button held (`right_drag`, on until unticked; a right click orders as ever), the units' travel, the battles on the map and the allies'.
 
 **The Audio tab** has under its three volumes each sound of the game by itself (`soundoptions.gui`), in the groups
 `interface/openhoi/sounds.txt` gives, each opened to its sounds - the same volumes the utility's Sound Volumes page sets.
