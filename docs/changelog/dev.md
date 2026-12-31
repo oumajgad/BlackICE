@@ -78,3 +78,4 @@ line is added to it, is in [README.md](README.md).
 - Greece becomes the Metaxas dictatorship on 4 August 1936, with Metaxas prime minister from April; it never happened before
 - Celal Bayar becomes prime minister of Turkey in October 1937
 - New Zealand holds its 1938 and 1943 general elections on their real days, with the swings of those years
+- OpenHOI3: impassable provinces no longer fall to rebels rising beside them, and those they already hold go back to their country
