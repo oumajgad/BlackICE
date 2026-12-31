@@ -10,6 +10,7 @@ line is added to it, is in [README.md](README.md).
 #### General
 
 - OpenHOI3: "Observer game" in the lobby starts a game nobody plays, with the difficulty of each AI chosen first
+- South Africa's parliament votes on the war when Britain goes to war with Germany. If Hertzog's neutrality motion wins, South Africa leaves the Allies, Britain gets no South African units, and Smuts can bring the country into the war later if the Axis reaches Commonwealth Africa or Japan reaches the Indian Ocean
 
 #### Units and combat balance
 
@@ -62,6 +63,7 @@ line is added to it, is in [README.md](README.md).
 - 1,359 American generals now show their real photograph instead of the Army or Air Force emblem
 - The sounds of battles and bombing are quieter, close to the base game's
 - OpenHOI3: the sound of a battle stops when you close its window
+- Elections and changes of government in 24 countries now show that country's own parliament building, mostly in a photograph from the period, instead of one picture for all
 
 ### Fixed
 

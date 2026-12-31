@@ -1250,7 +1250,24 @@ country_event = {
 	option = {
 		name = "For King and Country!"
 		set_country_flag = Commonwealth_help
-		load_oob = Commonwealth_units.txt
+		OMG = { 			any_country = { 				limit = { 					tag = ENG
+					SAF = {
+						faction = allies
+					}
+				}
+				load_oob = Commonwealth_units.txt
+			}
+		}
+		OMG = { 			any_country = { 				limit = { 					tag = ENG
+					not = {
+						SAF = {
+							faction = allies
+						}
+					}
+				}
+				load_oob = Commonwealth_units_noSAF.txt
+			}
+		}
 		ai_chance = {
 			factor = 100
 		}
@@ -1593,6 +1610,13 @@ country_event = {
 			tag = NZL
 			tag = AST
 			tag = SAF
+		}
+		# South Africa joins only once its parliament has voted for war (event 80700)
+		or = {
+			not = {
+				tag = SAF
+			}
+			has_country_flag = SAF_war_vote
 		}
 		not = {
 			faction = axis
