@@ -237,11 +237,13 @@ window = {
 	name = "minister_select_entry"  theme = restored
 	sample_width = 460
 	stack = { width = fill  least_height = "122 * @size.u"
+	free = { width = fill  height = fill  hit = none
+		icon = { over = yes name = "bg_replace_minister" style = old_picture layers = { pic = { file = "gfx/interface/bg_replace_minister.dds" } } left = 0 top = 0 width = "460 * @size.u" bottom = "2 * @size.u" }
+		rule = { over = yes style = st_row_light left = 0 top = 0 width = "460 * @size.u" bottom = "2 * @size.u" hit = none when = { fact = { in_office = yes } layers = { gold = { colour = "#F0C95A" } } } }
+	}
 	column = { width = fill  pad = { "33 * @size.u" 0 "8 * @size.u" "75 * @size.u" }  hit = none
 		text = { name = "ability" draw = face as = @text.o_arial12 codes = theme width = "280 * @size.u" fit = wrap hit = none } }
 	free = { width = fill  height = fill
-		icon = { over = yes name = "bg_replace_minister" style = old_picture layers = { pic = { file = "gfx/interface/bg_replace_minister.dds" } } left = 0 top = 0 width = "460 * @size.u" bottom = "2 * @size.u" }
-		rule = { over = yes style = st_row_light left = 0 top = 0 width = "460 * @size.u" bottom = "2 * @size.u" hit = none when = { fact = { in_office = yes } layers = { gold = { colour = "#F0C95A" } } } }
 		stack = { over = yes style = st_flag at = { "29 * @size.u" "19 * @size.u" } width = "40 * @size.u" height = "55 * @size.u" hit = none  icon = { name = "photo" draw = own fit = stretch width = fill height = fill hit = none } }
 		use = { over = yes template = st_stone_of of = "legend_color" at = { "8 * @size.u" "33 * @size.u" } }
 		text = { over = yes name = "name" draw = face as = @text.o_arial12_headline codes = strip at = { "75 * @size.u" "4 * @size.u" } width = "280 * @size.u" fit = shrink least = 10 lines = 1 }
