@@ -119,7 +119,7 @@ template = { name = "menu_gap" rule = { style = menu_bolts width = @size.menu_ga
 # ---- the menu --------------------------------------------------------------------------------------------------------
 
 window = {
-	name = "mainmenu_panel"
+	name = "mainmenu_panel"  prepare = never
 	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
 	facts = { entered = no dimmed = no leaving = no away = no continuable = no credits = no scene_high = 1 }
 	omit = { bi_menu_bar nudge_button tutorial_button credits_button gg_micro_button homepage_button forum_button facebook_button twitter_button toggle_quick_normal }
@@ -193,7 +193,7 @@ style = { name = "continue_head" text = { as = @text.kicker } }
 style = { name = "continue_name" text = { as = @text.setting size = 25 colour = @colour.continue_words } }
 style = { name = "continue_day" text = { as = @text.small } }
 window = {
-	name = "openhoi_menu_continue"
+	name = "openhoi_menu_continue"  prepare = never
 	sample_width = 236
 	stack = { width = fill  height = fill
 		button = { name = "continue_button" style = menu_press text = "" width = fill height = fill }
@@ -218,7 +218,7 @@ template = { name = "menu_side_dim" rule = { style = menu_side_dim width = fill 
 style = { name = "menu_side_dim" parent = "menu_dim" shape = { cut = { upper_left = 16 upper_right = 16 } } }
 
 window = {
-	name = "openhoi_menu_credits"
+	name = "openhoi_menu_credits"  prepare = never
 	sample_width = 236
 	stack = { width = fill  height = fill
 		button = { name = "credits_key" style = menu_press text = "" width = fill height = fill }
@@ -230,7 +230,7 @@ window = {
 # The credits' own window (interface/credits.gui), where a theme's menu has the original's key to them ("Classic", restored_front_menu.ui); this look rolls them over the
 # menu as it stands and never opens it.
 window = {
-	name = "CreditsWindow"
+	name = "CreditsWindow"  prepare = never
 	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
 	free = { width = fill  height = fill
 		button = { name = "back_button" style = key left = "screen.width / 2 - @size.key_w / 2" bottom = 60 width = @size.key_w height = @size.key_h }

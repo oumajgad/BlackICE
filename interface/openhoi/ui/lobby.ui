@@ -314,7 +314,7 @@ animation = { name = lobby_haze_out kind = fade from = 1 to = 0 delay = 0.18 as 
 animation = { name = lobby_haze_back on = away back = yes kind = fade from = 1 to = 0 time = 0.34 ease = in_quad }
 
 window = {
-	name = "lobby"
+	name = "lobby"  prepare = never
 	facts = { start = "" save_loading = no save_name = "" leaving = no away = no between_machines = no saves = some }
 	omit = { bi_lobby_rail_left bi_lobby_rail_right frontend_chat_bg frontend_tabs_bg frontend_selected_scenario_bg year_label scenario_tab cgm_tab scenarios_label cgm_label scenarios cgm_bookmarks }
 	free = { width = fill  height = fill
@@ -464,11 +464,11 @@ window = {
 
 # ---- what stands on the slabs ----------------------------------------------------------------------------------------
 
-window = { name = "lobby/bookmarks" stack = { width = fill  height = fill  use = { template = lobby_list of = "bookmarks_list" } } }
-window = { name = "lobby/save_games" stack = { width = fill  height = fill  use = { template = lobby_list of = "save_games_list" } } }
+window = { name = "lobby/bookmarks"  prepare = never stack = { width = fill  height = fill  use = { template = lobby_list of = "bookmarks_list" } } }
+window = { name = "lobby/save_games"  prepare = never stack = { width = fill  height = fill  use = { template = lobby_list of = "save_games_list" } } }
 
 window = {
-	name = "bookmark_entry"
+	name = "bookmark_entry"  prepare = never
 	sample_width = 306
 	height = @size.fe_start_row
 	stack = { width = fill  height = fill
@@ -480,7 +480,7 @@ window = {
 	}
 }
 window = {
-	name = "savegameentry"
+	name = "savegameentry"  prepare = never
 	sample_width = 306
 	height = @size.fe_save_row
 	stack = { width = fill  height = fill
@@ -498,13 +498,13 @@ window = {
 }
 # The mark of a save of an earlier version's that this one loads; its tooltip names the version, a press on it chooses the save.
 window = {
-	name = "openhoi_lobby_save_compat"
+	name = "openhoi_lobby_save_compat"  prepare = never
 	sample_width = 33
 	row = { width = fill  height = 22  justify = end  button = { name = "save_compat" draw = own fit = contain width = 22 height = 22 } }
 }
 # The folder's key, and beside it the box the saves are searched by.
 window = {
-	name = "openhoi_lobby_save_folder"
+	name = "openhoi_lobby_save_folder"  prepare = never
 	sample_width = 380
 	row = { width = fill  height = 30  gap = 6
 		button = { name = "open_save_folder" style = key_small width = 122 height = fill }
@@ -513,7 +513,7 @@ window = {
 }
 
 window = {
-	name = "lobby/multiplayer"
+	name = "lobby/multiplayer"  prepare = never
 	sample_width = 380
 	omit = { frontend_players_bg }
 	column = { width = fill  height = fill  gap = 4
@@ -525,7 +525,7 @@ window = {
 	}
 }
 window = {
-	name = "multiplayer_entry"
+	name = "multiplayer_entry"  prepare = never
 	sample_width = 306
 	height = @size.row_player
 	omit = { frontend_player_entry }
@@ -536,7 +536,7 @@ window = {
 	}
 }
 window = {
-	name = "multiplayer_entry_server"
+	name = "multiplayer_entry_server"  prepare = never
 	sample_width = 306
 	height = @size.row_player
 	omit = { frontend_player_entry }
@@ -551,7 +551,7 @@ window = {
 
 # The chosen nation: its flag on a staff, its name, its government, whether it is at war, who leads it and its faction's sign.
 window = {
-	name = "singleplayer"
+	name = "singleplayer"  prepare = never
 	omit = { frontend_selected_bg }
 	column = { width = fill  height = fill  justify = between  pad = { 8 14 10 14 }
 		row = { width = fill  gap = 12
@@ -578,7 +578,7 @@ window = {
 }
 
 window = {
-	name = "option_window"
+	name = "option_window"  prepare = never
 	sample_width = 380
 	omit = { frontend_options_bg }
 	column = { width = fill  gap = 5
@@ -596,7 +596,7 @@ window = {
 	}
 }
 window = {
-	name = "openhoi_lobby_rules"
+	name = "openhoi_lobby_rules"  prepare = never
 	sample_width = 380
 	omit = { background title_bar }
 	column = { width = fill  gap = 5
@@ -617,7 +617,7 @@ window = {
 	}
 }
 window = {
-	name = "openhoi_lobby_replay"
+	name = "openhoi_lobby_replay"  prepare = never
 	omit = { background }
 	row = { width = fill  height = 30  gap = 6  align = centre  pad = { 0 @size.row_pad }
 		label = { text = "OPENHOI_LOBBY_REPLAY" as = @text.kicker margin = { 0 6 0 0 } lines = 1 }
@@ -630,7 +630,7 @@ window = {
 # ---- a game nobody plays --------------------------------------------------------------------------------------------------
 
 window = {
-	name = "openhoi_lobby_observer"
+	name = "openhoi_lobby_observer"  prepare = never
 	sample_width = 380
 	omit = { background }
 	row = { width = fill  height = 30  pad = { 0 @size.row_pad }
@@ -639,7 +639,7 @@ window = {
 }
 # What is asked before it starts: how strong the AI of each country is to be, a card for each, its choice stepped as the lobby's options are.
 window = {
-	name = "openhoi_observer_setup"
+	name = "openhoi_observer_setup"  prepare = never
 	place = { centre = yes width = 720 }
 	veil = { covers = screen dark = @number.veil blur = 6 }
 	enter = { together = { fade = { as = @motion.come_panel } rise = { from = 30 as = @motion.come_panel } } }
@@ -665,7 +665,7 @@ window = {
 	}
 }
 window = {
-	name = "openhoi_observer_setup_entry"
+	name = "openhoi_observer_setup_entry"  prepare = never
 	sample_width = 600
 	height = "@size.fe_opt + 4"
 	omit = { option_bg }
@@ -745,4 +745,4 @@ window = {
 }
 
 # A line of the chat.
-window = { name = "lobby_chat_text" sample_width = 320 text = { name = "messagelogtext" draw = face as = @text.small codes = theme width = fill margin = { 1 0 } fit = wrap } }
+window = { name = "lobby_chat_text"  prepare = never sample_width = 320 text = { name = "messagelogtext" draw = face as = @text.small codes = theme width = fill margin = { 1 0 } fit = wrap } }
