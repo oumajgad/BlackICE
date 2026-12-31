@@ -99,6 +99,8 @@ style = {
 
 # A unit's counter with the mark of its size over it, off the game's 64-pixel pictures; the well a row's stands in.
 style = { name = "unit_counter_marked" layers = { sign = { kind = picture source = own fit = contain crop = { 4 13 32 13 } } } }
+# What a unit is doing: the original's sign, at the left of the word for it.
+style = { name = "doing_sign" layers = { sign = { kind = picture source = own fit = contain at = { 0 0.5 } } } }
 style = { name = "unit_counter_well" layers = { body = { kind = fill colour = @colour.shade_key } } }
 
 # Where the unit is, the key that takes the map there.
@@ -445,6 +447,7 @@ window = {
 	name = "unitpanel"
 	sample_width = 454
 	enter = { fade = { as = @motion.come_flick } }
+	when = { fact = { row = yes } enter = { fade = { from = 1 time = 0.001 } } }     # a row scrolled into view is there at once, not faded in anew
 	# Everything stands where it says, for the head and for the row: the screen says which of the two the window is by the fact `row`.
 	stack = { width = fill
 	free = { block = head  width = fill  height = "@size.un_photo_h + 16"  when = { fact = { row = yes } height = @size.un_row }
@@ -465,10 +468,14 @@ window = {
 		button = { name = "only_unit_from_selection_button" over = yes style = key_small text = "OPENHOI_UP_SELECT" left = "100% - 98" top = "(@size.un_row - @size.row_gap - 30) / 2" width = 56 height = 30 }
 		# Who leads it, his name over the whole breadth beside the counter, which says what kind of unit it is; under him what it does at the
 		# moment in a word beside its sign, and its men.
-		row = { over = yes left = "@size.un_photo_w + 24" top = @size.un_leader_top width = "100% - (@size.un_photo_w + 24) - @size.un_mark_w - @size.un_men_w - 24" height = 20 gap = 3 align = centre
-			when = { fact = { row = yes } shown = no } when = { of = "unit_activity" frame = 1 shown = no }
-			icon = { name = "unit_activity" draw = own fit = contain width = 20 height = 18 }
-			label = { text = "[loc:OPENHOI_UP_DOES_[element:unit_activity.frame]]" as = @text.kicker colour = @colour.white width = fill fit = shrink least = 12 lines = 1 }
+		stack = { over = yes left = "@size.un_photo_w + 24" top = @size.un_leader_top width = "100% - (@size.un_photo_w + 24) - @size.un_mark_w - @size.un_men_w - 24" height = 20
+			when = { fact = { row = yes } left = "100% - 112 - @size.un_does_w" top = 24 width = @size.un_does_w height = 18 } when = { of = "unit_activity" frame = 1 shown = no }
+			icon = { name = "unit_activity" style = doing_sign draw = face width = fill height = fill }     # its tooltip is the word's too
+			row = { width = fill  height = fill  pad = { 0 0 0 22 }  align = centre  hit = none
+				label = { text = "[loc:OPENHOI_UP_DOES_[element:unit_activity.frame]]" as = @text.kicker colour = @colour.white width = fill fit = shrink least = 12 lines = 1
+					when = { fact = { regrouping = yes } text = "OPENHOI_UP_REGROUPING" }
+					when = { density = small fact = { row = yes } shown = no } }     # the sign alone: a row has no room for the word
+			}
 		}
 		row = { over = yes left = "@size.un_photo_w + 24" top = "@size.un_kind_top - 2" width = "100% - (@size.un_photo_w + 24) - @size.un_mark_w - 44" height = 22  gap = 5  align = centre  when = { fact = { row = yes } shown = no }
 			stack = { width = 22  height = 22  when = { fact = { leader = no } shown = no }
@@ -484,7 +491,7 @@ window = {
 			when = { density = compact top = "@size.un_leader_top + 1" height = 20 size = 20 }     # clear of the leader's name, which runs over it
 			when = { fact = { row = yes } left = "@size.un_count_w + 18" top = 24 width = 64 height = 18 size = 15 align = left } }
 		row = { over = yes left = "@size.un_photo_w + 24" top = "@size.un_photo_h - 20" width = "100% - (@size.un_photo_w + 24) - 10" height = 28  gap = 14
-			when = { fact = { row = yes } left = "@size.un_count_w + 86" top = 30 width = "100% - (@size.un_count_w + 86) - 112" height = 8 gap = 8 }
+			when = { fact = { row = yes } left = "@size.un_count_w + 86" top = 30 width = "100% - (@size.un_count_w + 86) - 120 - @size.un_does_w" height = 8 gap = 8 }
 			column = { width = fill  height = fill  gap = 2
 				row = { width = fill  gap = 4  align = centre  when = { fact = { row = yes } shown = no }  use = { template = bar_words bar = "str_bar" word = "OPENHOI_UP_STRENGTH" } }
 				icon = { name = "str_bar" as = meter width = fill height = 7 colours = { @colour.good @colour.shade_meter } }
@@ -924,7 +931,7 @@ window = {
 	place = { left = 0 top = @size.under_tabs width = "@size.un_tab + @size.un_w + clamp((screen.width - 1365) * 0.1, 0, 52)" }     # two keys stand beside each name
 	enter = { together = { fade = { as = @motion.come } slide = { from = -60 as = @motion.come } } }
 	leave = { together = { fade = { as = @motion.go_panel } slide = { to = -60 as = @motion.go_panel } } }
-	omit = { multiselect_bg multiselect_bg2 }
+	omit = { multiselect_bg multiselect_bg2 multiunit_slider }
 	stack = { width = fill
 		column = { style = side_plate  width = fill  pad = { 8 0 8 0 }
 			row = { style = window_head hit = none width = fill  height = 34  pad = { 0 26 0 12 }  gap = 8  align = centre
@@ -953,15 +960,21 @@ window = {
 				}
 				button = { name = "disband_multiunit" style = unit_key_disband width = @size.un_multi_key height = fill }
 			}
-			row = { style = list_ground  width = fill  pad = { 2 4 0 8 }  gap = 2
+			row = { style = list_ground  width = fill  pad = { 2 4 0 8 }
 				place = { name = "unitlist_start" as = column width = fill item = { width = fill } }
-				scrollbar = { name = "multiunit_slider" style = slider_plain thick = 5 inset = 0 thumb = { style = slider_grip width = 44 } width = 14 height = fill margin = { 0 0 4 0 } }
 			}
 		}
 		free = { width = fill  height = 1
 			window = { name = "upgrades_window" left = 0 top = 0 width = 0 height = 0 }
 		}
 	}
+}
+
+# Their rows, which scroll as every list does.
+window = {
+	name = "openhoi_unit_rows"
+	sample_width = 454
+	list = { name = "list" draw = own width = fill most_height = "screen.bottom - @size.under_tabs - @size.un_low - 100" scroll = glide border = 0 rail = { style = rail thumb = rail_thumb } }
 }
 
 # ---- two units reorganised -------------------------------------------------------------------------------------------
