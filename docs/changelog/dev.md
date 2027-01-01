@@ -67,6 +67,18 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: the sound of a battle stops when you close its window
 - Elections and changes of government in 24 countries now show that country's own parliament building, mostly in a photograph from the period, instead of one picture for all
 
+#### Map
+
+- OpenHOI3: the map has new climates and weather regions, with temperature, rain, cloud and wind fitted to the records of 1936-1950
+- OpenHOI3: temperatures change gradually through the year and from one climate to the next, instead of in steps
+- OpenHOI3: the weather differs from year to year, with cold, warm, wet and dry spells of several weeks. About one winter and one summer in five is extreme
+- OpenHOI3: weather fronts form in winter too, cross the date line, and lose moisture over land, so the interiors of continents are drier
+- OpenHOI3: frozen land clouds over and gets snow
+- OpenHOI3: heavy rain makes mud more slowly, and mud slows armies until the ground is half frozen
+- OpenHOI3: frozen ground thaws only above 2°C, so mild afternoons no longer undo the frost
+- OpenHOI3: good roads no longer keep mud away. Above infrastructure 4 they reduce its slowdown and supply losses instead
+- OpenHOI3: bad weather grounds aircraft far more often, in about a quarter of all hours over land
+
 ### Fixed
 
 - Spelling corrected in a number of event, decision, trait and tech texts, among them "Expeditionary Force", "Gotterdammerung", "Messerschmitt", "Military Virtue", "Air Liaison" and the spy messages' "acquired"
