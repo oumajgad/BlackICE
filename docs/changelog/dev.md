@@ -86,3 +86,4 @@ line is added to it, is in [README.md](README.md).
 - Celal Bayar becomes prime minister of Turkey in October 1937
 - New Zealand holds its 1938 and 1943 general elections on their real days, with the swings of those years
 - OpenHOI3: impassable provinces no longer fall to rebels rising beside them, and those they already hold go back to their country
+- Events that hand over territory now do: Finland gets Karelia and Kola once the Axis holds them, a Lithuania restored by Germany gets its provinces, Croatia gets Zagreb, and Free India the Andaman and Nicobar Islands
