@@ -5,54 +5,6 @@ line is added to it, is in [README.md](README.md).
 
 ## [dev] - Unreleased
 
-### Changed
-
-#### Map
-
-- On OpenHOI3, temperatures follow real 1936-1950 data: 24 climates, each with its own summer and winter, day and night.
-- On OpenHOI3, the seasons change gradually instead of jumping from one season to the next.
-- Weather fronts now also form in winter, so European winters bring rain and snow.
-- On OpenHOI3, each climate has its own rain, cloud and wind, matched to real 1936-1950 weather.
-- On OpenHOI3, frozen land clouds over and snows in winter instead of staying clear for weeks.
-- On OpenHOI3, temperatures change gradually across climate borders instead of in one sharp step.
-- On OpenHOI3, heavy rain makes mud more slowly, so land without roads is no longer muddy all year; the monsoon and the wet tropics are muddy in their rains.
-- On OpenHOI3, frozen ground turns to mud only when it thaws above 0°C.
-- On OpenHOI3, China, Korea, Japan and Indochina get monsoon weather: wet summers and drier winters.
-- On OpenHOI3, a mild, rainy winter no longer leaves the ground muddy for months.
-- On OpenHOI3, autumn mud keeps slowing armies through light night frosts until the ground freezes hard.
-- On OpenHOI3, deserts and dry lands such as the Sahara, Gobi and northern Mexico rain far less.
-- On OpenHOI3, mountains and cold lands stay frozen through winter instead of thawing every afternoon.
-- On OpenHOI3, the southern hemisphere has its own seasons, with summer in January.
-- On OpenHOI3, South America, southern Africa and Brazil get their own rainy and dry seasons.
-- On OpenHOI3, each year's weather differs: some winters are harder, some summers wetter, region by region.
-- On OpenHOI3, West Africa, Central America and South-East Asia have their rains in the right season again.
-- On OpenHOI3, Russia's spring and autumn are drier, and western Europe and the oceans cloudier and wetter, as they really were.
-- On OpenHOI3, winds in the tropics are calmer and the trade winds stronger, as they really were.
-- On OpenHOI3, Siberia's winters snow less, and the dry seasons of Mozambique and northern Australia are drier.
-- On OpenHOI3, the Amazon's rains last into April, and Russia's spring and autumn rain as rarely as they really did.
-- On OpenHOI3, the Cascades and the Oregon plateau stay snowbound through winter.
-- On OpenHOI3, cold northern seas stay overcast without raining as often, and the Caribbean's trade winds blow harder.
-- On OpenHOI3, Siberia and northern Canada stay overcast through winter with light snow, as they really did.
-- On OpenHOI3, India stays dry until the monsoon instead of raining through the spring.
-- On OpenHOI3, weather also swings every few weeks: a hard cold snap or a wet spell can come in a mild year.
-- On OpenHOI3, the dry seasons of Australia and India rain far less often, month by month.
-- On OpenHOI3, western Europe's years differ more from one another, and the tropics' less, as they really did.
-- On OpenHOI3, temperatures match the real daily highs and lows of 1936-1950 weather stations: North Africa's winters are warmer, and afternoons everywhere no longer fall short.
-- On OpenHOI3, Australia, India, the Middle East, California, Mexico, the Horn of Africa and the oceans have weather closer to the 1936-1950 records.
-- On OpenHOI3, Libya and Egypt stay warm into the autumn, and Egypt's winter nights are milder.
-- On OpenHOI3, autumns and springs everywhere match the 1936-1950 weather stations; October is no longer several degrees too cold.
-- On OpenHOI3, Southeast Asia is warmer by day, India's dry season cloudier, and the Andes and Guyana wetter in their wet season.
-- On OpenHOI3, winters differ far more from year to year, so hard winters and mild ones come as they really did, and the seas' weather is steadier from one year to the next.
-- On OpenHOI3, Denmark, southern Sweden and southern Norway rain less often, and are less muddy in spring and late autumn.
-- On OpenHOI3, rain and cloud are closer to the 1936-1950 records nearly everywhere, above all in Germany, Poland, Ukraine, Turkey, Japan, the East Indies and the oceans.
-- On OpenHOI3, mountains are colder than the lowlands beside them, so the Alps, the Balkans, Anatolia and others freeze more in winter.
-- On OpenHOI3, weather fronts cross the date line, so the Pacific's weather is no longer cut in two there.
-- On OpenHOI3, how hard it rains differs by place and month, so Russia, Europe, the monsoon lands, southern China, the Amazon and West Africa are muddy for closer to as long as they really were.
-- On OpenHOI3, the seas are as overcast as they really were without raining as often, above all the North Pacific and the southern oceans.
-- On OpenHOI3, northern Russia turns muddy in September, ahead of the rest, as it really did.
-- On OpenHOI3, Britain's and France's temperatures differ much less from year to year, as they really did; their rain still varies.
-- On OpenHOI3, about one winter in five is a winter of the century, far colder than usual over half a continent, and about one summer in five a scorching one.
-- On OpenHOI3, good roads no longer keep mud away; they soften its slowdown and supply losses instead, so Britain and western Europe get their real wet-season mud.
 ### Added
 
 #### General
@@ -100,7 +52,6 @@ line is added to it, is in [README.md](README.md).
   - Commando, Paratrooper and Marine give a combined arms bonus to divisions with commandos or elite light infantry, paratroopers or airlanding infantry, marines or naval infantry
   - Winter Specialist loses its arctic terrain bonuses and instead takes 5% a level off the attack penalty of cold weather
   - Level I gives +2% combined arms and level II +3% more, 5% in all
-- OpenHOI3: aircraft hit submarines with their submarine attack, not their naval attack: naval bombers and flying boats remain a threat to them, carrier air groups cannot harm them
 - Octane Conservation takes only 1 submarine attack a level from bombers, instead of 7 to 14
 
 #### Models/Graphics/Sounds
@@ -108,6 +59,18 @@ line is added to it, is in [README.md](README.md).
 - 1,359 American generals now show their real photograph instead of the Army or Air Force emblem
 - The sounds of battles and bombing are quieter, close to the base game's
 - OpenHOI3: the sound of a battle stops when you close its window
+
+#### Map
+
+- OpenHOI3: the map has new climates and weather regions, with temperature, rain, cloud and wind fitted to the records of 1936-1950
+- OpenHOI3: temperatures change gradually through the year and from one climate to the next, instead of in steps
+- OpenHOI3: the weather differs from year to year, with cold, warm, wet and dry spells of several weeks. About one winter and one summer in five is extreme
+- OpenHOI3: weather fronts form in winter too, cross the date line, and lose moisture over land, so the interiors of continents are drier
+- OpenHOI3: frozen land clouds over and gets snow
+- OpenHOI3: heavy rain makes mud more slowly, and mud slows armies until the ground is half frozen
+- OpenHOI3: frozen ground thaws only above 2°C, so mild afternoons no longer undo the frost
+- OpenHOI3: good roads no longer keep mud away. Above infrastructure 4 they reduce its slowdown and supply losses instead
+- OpenHOI3: bad weather grounds aircraft far more often, in about a quarter of all hours over land
 
 ### Fixed
 
