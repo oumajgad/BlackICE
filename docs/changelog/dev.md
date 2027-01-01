@@ -11,7 +11,7 @@ line is added to it, is in [README.md](README.md).
 
 - OpenHOI3: "Observer game" in the lobby starts a game nobody plays, with the difficulty of each AI chosen first
 - South Africa's parliament votes on the war when Britain goes to war with Germany. If Hertzog's neutrality motion wins, South Africa leaves the Allies, Britain gets no South African units, and Smuts can bring the country into the war later if the Axis reaches Commonwealth Africa or Japan reaches the Indian Ocean
-- OpenHOI3: a convoy map mode, opened with a right click on the naval map mode button: draw convoys of your own from harbour to harbour, and remove them with a click. The automatic convoys never end, move or replace them
+- OpenHOI3: a convoy map mode, opened with a right click on the naval map mode button: draw manual convoys from harbour to harbour, and remove them with a click. The automatic convoys never end, move or replace them
 - OpenHOI3: mark seas your convoys should avoid or never enter, in the convoy map mode
 - OpenHOI3: a convoy that does not sail says why, in its window and its tooltip
 
