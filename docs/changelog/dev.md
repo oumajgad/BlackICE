@@ -35,7 +35,6 @@ line is added to it, is in [README.md](README.md).
 - In 1941 Germany calls its allies into its war once the Axis holds Belgrade, not from July on
 - Hungary joins Germany's war within days of the attack on Yugoslavia
 - OpenHOI3: the southern hemisphere has seasons now, half a year apart from the north's, instead of summer all year
-- OpenHOI3: a new version takes over the battle plans you saved in an earlier version
 - OpenHOI3: texts on battle plans take the colour you choose, as arrows and icons do
 - OpenHOI3: new corps, armies, army groups, fleets and air units are named in their country's own way, such as "XIII. A.K.", "First Army" or "20-y Strelkovyy Korpus" instead of "1st Corps"
 - The Strategic Effects window has one entry each for IC days investment, the finance ministry and US mobilisation, in place of one for every level. Their values are the same as before.
@@ -69,6 +68,18 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: the sound of a battle stops when you close its window
 - Elections and changes of government in 24 countries now show that country's own parliament building, mostly in a photograph from the period, instead of one picture for all
 
+#### Map
+
+- OpenHOI3: the map has new climates and weather regions, with temperature, rain, cloud and wind fitted to the records of 1936-1950
+- OpenHOI3: temperatures change gradually through the year and from one climate to the next, instead of in steps
+- OpenHOI3: the weather differs from year to year, with cold, warm, wet and dry spells of several weeks. About one winter and one summer in five is extreme
+- OpenHOI3: weather fronts form in winter too, cross the date line, and lose moisture over land, so the interiors of continents are drier
+- OpenHOI3: frozen land clouds over and gets snow
+- OpenHOI3: heavy rain makes mud more slowly, and mud slows armies until the ground is half frozen
+- OpenHOI3: frozen ground thaws only above 2°C, so mild afternoons no longer undo the frost
+- OpenHOI3: good roads no longer keep mud away. Above infrastructure 4 they reduce its slowdown and supply losses instead
+- OpenHOI3: bad weather grounds aircraft far more often, in about a quarter of all hours over land
+
 ### Fixed
 
 - Spelling corrected in a number of event, decision, trait and tech texts, among them "Expeditionary Force", "Gotterdammerung", "Messerschmitt", "Military Virtue", "Air Liaison" and the spy messages' "acquired"
@@ -79,9 +90,6 @@ line is added to it, is in [README.md](README.md).
 - The buildings ministers bring go by the ministers in office on the day, no longer by those of up to five days before
 - OpenHOI3: events you have not answered yet come up again after loading a save or a multiplayer sync
 - OpenHOI3: a battle plan text you have not placed yet no longer stays on the map when you close the window
-- OpenHOI3: a province an event renames, such as Abrene to Pytalovo, keeps its new name after loading a save
-- Germany's "Don't ask more than planned" for Poland takes the provinces it claims, Katowice among them, and no longer leaves provinces cut off
-- Germany can form the XXII. A.K.(mot), and so bring Ewald von Kleist back, after retiring him
 - Greece becomes the Metaxas dictatorship on 4 August 1936, with Metaxas prime minister from April; it never happened before
 - Celal Bayar becomes prime minister of Turkey in October 1937
 - New Zealand holds its 1938 and 1943 general elections on their real days, with the swings of those years
