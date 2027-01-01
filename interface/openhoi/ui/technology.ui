@@ -7,7 +7,7 @@
 # One colour, one meaning, on every card, in the legend and in the queue: amber can be researched, blue is being researched, green
 # is had, grey is locked; red says that something is wrong. A branch's own hue is on its key, its panel and its cards' edges alone.
 
-requires = { format_parts format_tidy glide list_gap meter_blocks state text_words widens }
+requires = { format_parts format_tidy glide list_gap meter_blocks press_right state text_words widens }
 
 masks = {
 	"gfx/openhoi/signs/tech/nation.png" "gfx/openhoi/signs/tech/industry.png" "gfx/openhoi/signs/tech/theory.png" "gfx/openhoi/signs/tech/construction.png"
@@ -530,6 +530,7 @@ window = {
 								stack = { width = fill  height = fill
 									view = {
 										name = "tree"  style = tree_view  width = fill  height = fill  pad = { 2 14 2 2 }  zoom = { 1 1 }
+										when = { fact = { tech_open = yes } press_right = "openhoi_tech_bar/openhoi_tech_back" }     # a right click: back to the categories
 										rail = { style = rail thumb = rail_thumb }
 										rail_across = { style = rail thumb = rail_thumb }
 										animate = { on = tree_folder  fade = { from = 0.25 time = 0.22 } }
@@ -983,7 +984,7 @@ window = {
 	name = "tech_details"
 	layer = top
 	place = { left = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - @size.tech_modal) / 2" centre = yes width = @size.tech_modal height = @size.tech_modal_h keep = { 90 20 20 20 } }
-	veil = { covers = host dark = @number.veil press = "close" }
+	veil = { covers = host dark = @number.veil press = "close" press_right = "close" }
 	enter = { together = { fade = { time = 0.16 } scale = { from = 0.96 to = 1 as = @motion.come_quick } } }
 	leave = { fade = { time = 0.12 } }
 	omit = { bg_selected_tech tech_photo_overlay tech_status_not_researched name_expl }
