@@ -93,8 +93,8 @@ window = {
 		# their popularity
 		use = { template = st_named of = "popularity_label" words = "POLITICAL_POPULARITY" at = { "11 * @size.u" "212 * @size.u" } width = "100 * @size.u" height = "19 * @size.u" }
 		icon = { name = "political_popularity_chart" as = ring hole = 0.01 raise = 4 sweep = yes at = { "10 * @size.u" "246 * @size.u" } width = "103 * @size.u" height = "103 * @size.u" }
-		column = { at = { "13 * @size.u" "351 * @size.u" } width = "97 * @size.u" height = "44 * @size.u"  gap = 0  justify = centre     # a long name breaks in two, clear of the plate's edge
-			label = { text = "[fact.party_name]" as = @text.o_arial12 leading = "14 * @size.u" width = fill align = centre fit = shrink least = 9 lines = 2 hit = none }
+		column = { style = old_none at = { "13 * @size.u" "351 * @size.u" } width = "97 * @size.u" height = "44 * @size.u"  gap = 0  justify = centre     # a long name breaks in two, clear of the plate's edge; the style, which draws nothing, has the pointer rest on it
+			label = { text = "[fact.party_name]" as = @text.o_arial12 leading = "14 * @size.u" width = fill align = centre fit = shrink least = 9 lines = 2 tooltip = "[fact.party_full]" }
 			label = { text = "[fact.party_share]%" as = @text.o_arial12 leading = "14 * @size.u" width = fill align = centre lines = 1 tooltip = "OPENHOI_POL_POP_TIP" }
 		}
 		list = { name = "political_legend" draw = own at = { "116 * @size.u" "205 * @size.u" } width = "238 * @size.u" height = "191 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "12 * @size.u" gap = "1 * @size.u" } }
@@ -125,7 +125,7 @@ window = {
 				rule = { style = st_edge_line at = { "363 * @size.u" "5 * @size.u" } width = 1 height = "50 * @size.u" }
 				icon = { name = "faction_symbol_icon" draw = own fit = contain at = { "10 * @size.u" "9 * @size.u" } width = "42 * @size.u" height = "42 * @size.u" }
 				use = { template = st_stone_of of = "ruling_ideology_icon" at = { "70 * @size.u" "22 * @size.u" } }
-				text = { name = "ruling_ideology" draw = face as = @text.o_arial14 codes = strip at = { "94 * @size.u" "20 * @size.u" } width = "264 * @size.u" fit = shrink least = 11 lines = 1 }
+				text = { name = "ruling_ideology" draw = face tooltip = "[fact.ruling_full]" as = @text.o_arial14 codes = strip at = { "94 * @size.u" "20 * @size.u" } width = "264 * @size.u" fit = shrink least = 11 lines = 1 }
 				text = { name = "government_type" draw = face as = @text.o_arial14 codes = strip at = { "372 * @size.u" "8 * @size.u" } width = "540 * @size.u" fit = shrink least = 11 lines = 1 }
 				text = { name = "government_desc" draw = face as = @text.o_arial12_bold codes = strip at = { "372 * @size.u" "25 * @size.u" } width = "560 * @size.u" leading = "14 * @size.u" fit = wrap lines = 2 }
 			}
@@ -160,7 +160,7 @@ window = {
 window = {
 	name = "political_legend_item"  theme = restored
 	height = "19 * @size.u"  sample_width = 238
-	free = { style = st_legend_row  width = fill  height = fill
+	free = { style = st_legend_row  width = fill  height = fill  tooltip = "[fact.party_full]"
 		use = { over = yes template = st_stone_of of = "legend_color" at = { "3 * @size.u" "2 * @size.u" } }
 		text = { over = yes name = "title" draw = face as = @text.o_arial12 codes = strip at = { "24 * @size.u" "2 * @size.u" } width = "168 * @size.u" fit = shrink least = 9 lines = 1 }
 		label = { over = yes text = "[fact.party_share]%" as = @text.o_arial12_bold align = right at = { "192 * @size.u" "2 * @size.u" } width = "34 * @size.u" lines = 1 hit = none }

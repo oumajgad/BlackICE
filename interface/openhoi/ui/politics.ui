@@ -176,7 +176,7 @@ window = {
 								}
 								text = { name = "government_desc" draw = face as = @text.prose width = fill lines = 2 codes = strip }
 							}
-							row = { style = well  width = fill  height = 32  pad = { 0 10 }  gap = 10  align = centre
+							row = { style = well  width = fill  height = 32  pad = { 0 10 }  gap = 10  align = centre  tooltip = "[fact.ruling_full]"
 								icon = { name = "ruling_ideology_icon" style = party_colour width = 4 height = 20
 									layers = { body = { colour = "[element:ruling_ideology_icon.colour|lift:unseen:0.16]" } } }
 								label = { text = "OPENHOI_POL_RULING" as = @text.kicker }
@@ -254,7 +254,7 @@ window = {
 								column = { width = fill  height = fill  pad = { 18 4 0 0 }  gap = 8
 									row = { width = fill  gap = 10
 										rule = { style = party_colour width = 4 height = 46 layers = { body = { colour = "[fact.party_colour|lift:unseen:0.16]" } } }
-										label = { text = "[fact.party_name]" as = @text.nation colour = @colour.white width = fill height = 46 fit = shrink least = 12 lines = 2 valign = centre }
+										label = { text = "[fact.party_name]" as = @text.nation colour = @colour.white width = fill height = 46 fit = shrink least = 12 lines = 2 valign = centre tooltip = "[fact.party_full]" }
 									}
 									spacer = { height = 14 }
 									row = { width = fill  align = centre
@@ -477,7 +477,7 @@ window = {
 	}
 }
 
-# A party's line of the table: its name, how many stand behind it and how strong it is built up, a bar for each.
+# A party's line of the table: its name, how many stand behind it and how strong it is built up, a bar for each. Pointed at, its name whole and its ideology.
 template = {
 	name = "party_name"
 	stack = { width = fill  valign = centre
@@ -492,7 +492,7 @@ template = {
 window = {
 	name = "political_legend_item"
 	sample_width = 396
-	stack = { style = party_line  width = fill  least_height = "@size.row_party + 4"  valign = centre
+	stack = { style = party_line  width = fill  least_height = "@size.row_party + 4"  valign = centre  tooltip = "[fact.party_full]"
 	grid = {
 		columns = parties  width = fill  align = centre  pad = { 4 @size.row_pad }  gap = 8
 		row = { col = party  width = fill  align = centre
