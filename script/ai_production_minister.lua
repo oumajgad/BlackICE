@@ -2795,8 +2795,11 @@ function BuildOtherUnits(ic)
 					totalRefineries = totalRefineries + level + buildingRefinery
 				end
 
-				-- 1 Refinery per 75 IC and per 40 oil produced
-				local targetRefineries = math.floor(ProductionData.icAvailable / 75) + math.floor(production / 40)
+				-- Enough refineries for the crude oil that comes in, produced and bought, less what is sold.
+				-- 20 is oil_refinery's refinery_capacity in common/buildings.txt: keep the two the same.
+				local oilBought = ProductionData.ministerCountry:GetTradedForSansAlliedSupply():GetFloat(CGoodsPool._CRUDE_OIL_)
+				local oilSold = ProductionData.ministerCountry:GetTradedAwaySansAlliedSupply():GetFloat(CGoodsPool._CRUDE_OIL_)
+				local targetRefineries = math.floor((production + oilBought - oilSold) / 20)
 				local enoughRefineries = false
 				if targetRefineries <= totalRefineries then
 					enoughRefineries = true

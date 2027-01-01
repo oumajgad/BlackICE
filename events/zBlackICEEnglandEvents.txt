@@ -7,7 +7,7 @@ country_event = {
 	desc = "EVTDESC2601"
 	picture = "DestructionFrenchFleet"
 	option = {
-		name = "EVTOPTA2601"   # How dare they!
+		name = "How dare they!"
 		relation = {
 			who = ENG
 			value = -10
@@ -31,7 +31,7 @@ country_event = {
 	desc = "EVTDESC2602"
 	picture = "KingGeorgeDeath"
 	option = {
-		name = "EVTOPTA2602"
+		name = "OK"
 		head_of_state = 1031
 		remove_minister = 1001
 		kill_leader = 610554
@@ -63,7 +63,7 @@ country_event = {
 	desc = "EVTDESC2603"
 	picture = "Abdication_crisis"
 	option = {
-		name = "EVTOPTA2603"
+		name = "OK"
 		set_country_flag = king_resigns
 		dissent = 1
 		national_unity = -2
@@ -147,8 +147,7 @@ country_event = {
 	option = {
 		name = "EVTOPTA2604"
 		head_of_government = 1003
-		armament_minister = 1005
-		minister_of_security = 1083
+		minister_of_security = 1083 # Hoare, Home Secretary 28 May 1937
 		remove_minister = 1002
 	}
 }
@@ -198,7 +197,7 @@ country_event = {
 	desc = "EVTDESC2606"
 	picture = "Churchill"
 	option = {
-		name = "EVTOPTA2606"
+		name = "Winston is Back"
 		head_of_government = 1004
 		remove_minister = 1003
 	}
@@ -544,7 +543,7 @@ country_event = {
 	desc = "EVTDESC91725"
 	picture = "british_home_guard"
 	option = {
-		name = "Raise the Home Guard" # Raise the Home Guard
+		name = "Raise the Home Guard"
 		set_country_flag = british_home_guard
 		manpower = -25
 		add_country_modifier = {
@@ -557,7 +556,7 @@ country_event = {
 		}
 	}
 	option = {
-		name = "EVTOPTB91725" # We don't need them, but stay vigilent
+		name = "EVTOPTB91725"
 		manpower = 25
 		supplies = -2500
 		1964 = {
@@ -615,7 +614,7 @@ country_event = {
 		}
 	}
 	option = {
-		name = "Not necessary" # No need to
+		name = "Not necessary"
 		manpower = 25
 		set_country_flag = british_home_guard
 		ai_chance = {
@@ -729,7 +728,7 @@ country_event = {
 	desc = "Our shores are threatened! Old-timers: let's give it to jerry again!"
 	picture = "HomeGuard"
 	option = {
-		name = "Raise the home guard" # Raise the Home Guard
+		name = "Raise the home guard"
 		set_country_flag = british_home_guard_Garrison
 		officer_pool = -5000
 		1090 = {
@@ -770,7 +769,7 @@ country_event = {
 		load_oob = Johnson/johnson_home_guard.txt
 	}
 	option = {
-		name = "No need, but we'll have some AA" # We don't need them, but stay vigilent
+		name = "No need, but we'll have some AA"
 		manpower = 25
 		supplies = -2500
 		1964 = {
@@ -828,7 +827,7 @@ country_event = {
 		}
 	}
 	option = {
-		name = "No chance, guv'nor" # No need to
+		name = "No chance, guv'nor"
 		set_country_flag = british_home_guard_Garrison
 		manpower = 50
 		ai_chance = {
@@ -1062,7 +1061,7 @@ country_event = {
 	desc = "EVTDESC49292"
 	picture = "The_GHQ_line"
 	option = {
-		name = "Build it" #
+		name = "Build it"
 		set_country_flag = GHQ_line
 		manpower = -25
 		supplies = -8000
@@ -1138,7 +1137,7 @@ country_event = {
 		}
 	}
 	option = {
-		name = "Let it be" # We don't need them, but stay vigilent
+		name = "Let it be"
 		set_country_flag = GHQ_line
 		ai_chance = {
 			factor = 0
@@ -1251,7 +1250,24 @@ country_event = {
 	option = {
 		name = "For King and Country!"
 		set_country_flag = Commonwealth_help
-		load_oob = Commonwealth_units.txt
+		OMG = { 			any_country = { 				limit = { 					tag = ENG
+					SAF = {
+						faction = allies
+					}
+				}
+				load_oob = Commonwealth_units.txt
+			}
+		}
+		OMG = { 			any_country = { 				limit = { 					tag = ENG
+					not = {
+						SAF = {
+							faction = allies
+						}
+					}
+				}
+				load_oob = Commonwealth_units_noSAF.txt
+			}
+		}
 		ai_chance = {
 			factor = 100
 		}
@@ -1595,6 +1611,13 @@ country_event = {
 			tag = AST
 			tag = SAF
 		}
+		# South Africa joins only once its parliament has voted for war (event 80700)
+		or = {
+			not = {
+				tag = SAF
+			}
+			has_country_flag = SAF_war_vote
+		}
 		not = {
 			faction = axis
 		}
@@ -1617,7 +1640,7 @@ country_event = {
 	option = {
 		name = "United we are strong!"
 		join_faction = allies
-		manpower = 250
+		manpower = 100
 		officer_pool = 5000
 		add_country_modifier = {
 			name = "The_Alliance"
@@ -1663,7 +1686,7 @@ country_event = {
 	option = {
 		name = "Join the war"
 		join_faction = allies
-		manpower = 750
+		manpower = 200
 		officer_pool = 15000
 		add_country_modifier = {
 			name = "The_Alliance"
@@ -2047,6 +2070,7 @@ country_event = {
 	trigger = {
 		tag = ENG
 		war_with = GER
+		head_of_government = 1004 # Churchill made him Minister of Aircraft Production, 14 May 1940
 		not = {
 			has_country_flag = Lord_beaverbrook
 		}

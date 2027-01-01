@@ -1,0 +1,86 @@
+{
+  "kind": "openhoi_released_armies",
+  "title": "OpenHOI3's armies of released countries",
+  "engine": "openhoi",
+  "files": [
+    "common/openhoi_released_armies.txt"
+  ],
+  "doc": "docs/openhoi/README.md",
+  "source": "OpenHOI3's CReleasedArmyReader (lib/OpenHOI3.Content/Script) and docs/mechanics/rebels.md, section 12.1",
+  "root": "file",
+  "blocks": {
+    "file": {
+      "confidence": "confirmed",
+      "desc": "the army a country starts with when it is released; the first entry that fits is taken",
+      "patterns": [
+        {
+          "match": "any",
+          "value": "block:released_army",
+          "repeat": true,
+          "desc": "an entry; its name is only for its reader"
+        }
+      ]
+    },
+    "released_army": {
+      "confidence": "confirmed",
+      "desc": "an entry; OpenHOI3 reports any other key",
+      "keys": {
+        "trigger": {
+          "value": "triggers",
+          "desc": "asked of the released country, FROM the former owner"
+        },
+        "cause": {
+          "value": "one of:rebels",
+          "desc": "only for a country that rebels free"
+        },
+        "division": {
+          "value": "block:released_division",
+          "repeat": true,
+          "desc": "a kind of division"
+        },
+        "min_divisions": {
+          "value": "integer",
+          "least": 0,
+          "desc": "at least so many divisions, even with no industry"
+        },
+        "max_divisions": {
+          "value": "integer",
+          "least": 0,
+          "desc": "at most so many divisions, 0 for no army"
+        },
+        "strength": {
+          "value": "number",
+          "desc": "the share of its full strength a brigade starts with, above 0 and up to 1"
+        },
+        "officers": {
+          "value": "number",
+          "desc": "the share of the officers its units need that the country is given, above 0 and up to 2; none if left out"
+        },
+        "technology": {
+          "value": "yes/no",
+          "desc": "the brigades start with the country's technology, not with none"
+        }
+      }
+    },
+    "released_division": {
+      "confidence": "confirmed",
+      "desc": "a kind of division: a template of the country's, or its brigades",
+      "keys": {
+        "template": {
+          "value": "text",
+          "desc": "a name under default_templates in the files of common/countries; passed over where the country has none of it"
+        },
+        "brigade": {
+          "value": "unit type",
+          "repeat": true,
+          "desc": "a brigade of the division, one a line"
+        },
+        "weight": {
+          "value": "integer",
+          "least": 1,
+          "desc": "how many of this kind beside the others"
+        }
+      }
+    }
+  }
+}

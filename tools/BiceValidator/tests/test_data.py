@@ -189,6 +189,8 @@ class OpenHoiTest(unittest.TestCase):
                 army_unit_limt = 1
             }
             """))
+        cls.mod.write("common/buildings.txt",
+                      "oil_refinery = { cost = 1 time = 1 refinery_capacity = 20 }\n")
         element = dedent("""
             guiTypes = {
                 iconType = {
@@ -282,6 +284,12 @@ class OpenHoiTest(unittest.TestCase):
         (outside,) = self.about(True, "`built_in`")
         self.assertEqual(outside[0], "interface/page.gui")
         self.assertIn("only in `interface/openhoi/**/*.gui`", outside[3])
+
+    def test_a_kind_of_openhoi3s_is_known_on_a_building_too(self):
+        (off,) = self.about(False, "`refinery_capacity`")
+        self.assertEqual(off[0], "common/buildings.txt")
+        self.assertIn("is OpenHOI3's", off[3])
+        self.assertEqual(self.about(True, "`refinery_capacity`"), [])
 
     def test_on_the_enhanced_modes_file_is_checked(self):
         found = [(r, m) for f, r, m, _ in self.found[True]

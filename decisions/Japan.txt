@@ -229,12 +229,6 @@ diplomatic_decisions = {
 						}
 					}
 					#Nice
-					5994 = {
-						controlled_by = JAP
-					}
-					5965 = {
-						controlled_by = JAP
-					}
 				}
 			}
 			OR = {
@@ -267,6 +261,13 @@ diplomatic_decisions = {
 				}
 			}
 			faction = axis
+			# Hainan: Japan has got on well enough in China
+			5994 = { # Sanya
+				controlled_by = JAP
+			}
+			5965 = { # Haikou
+				controlled_by = JAP
+			}
 		}
 		effect = {
 			set_country_flag = japan_demands_bases_in_indochina
@@ -320,7 +321,70 @@ diplomatic_decisions = {
 			USA = {
 				country_event = 1802
 			}
+		}
+		ai_will_do = {
+			factor = 1
+		}
+	}
+	# Japan occupies southern Indochina (July 1941)
+	japan_occupies_southern_indochina = {
+		potential = {
+			tag = JAP
+			has_country_flag = indochina_north_bases
+			not = {
+				has_country_flag = japan_demands_south_indochina
+			}
+		}
+		allow = {
+			date = 1941.7.1
+			faction = axis
+			or = {
+				6236 = { # Saigon
+					controlled_by = VIC
+				}
+				6236 = { # Saigon
+					controlled_by = FRA
+				}
+			}
+		}
+		effect = {
+			set_country_flag = japan_demands_south_indochina
 			set_country_flag = indochine_to_japan
+			relation = {
+				who = VIC
+				value = -10
+			}
+			relation = {
+				who = ENG
+				value = -15
+			}
+			relation = {
+				who = USA
+				value = -20
+			}
+			relation = {
+				who = HOL
+				value = -15
+			}
+			threat = {
+				who = ENG
+				value = 5
+			}
+			threat = {
+				who = USA
+				value = 5
+			}
+			threat = {
+				who = HOL
+				value = 5
+			}
+			neutrality = -5
+			VIC = {
+				country_event = 1805
+			}
+			FRA = {
+				country_event = 1805
+			}
 		}
 		ai_will_do = {
 			factor = 1

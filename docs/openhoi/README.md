@@ -85,6 +85,7 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | events for a province that is cut off | `common/openhoi_on_actions.txt` |
 | fronts the AI leaves quiet for a time, such as the Maginot Line | `common/openhoi_quiet_fronts.txt`, explained in the file |
 | fronts the AI lines up along before a war | `common/openhoi_prepared_fronts.txt`, explained in the file |
+| the army a country starts with when it is released | `common/openhoi_released_armies.txt`, explained in the file |
 | other data files for the engine | `common/openhoi_*.txt` |
 | Lua for the engine | `script/openhoi/`, required with a slash: `require('openhoi/x')` |
 | interface elements for the engine | `interface/openhoi/*.gui` |
@@ -137,6 +138,19 @@ to its end, which with BlackICE's sounds is up to 48 seconds. BlackICE names it.
 **`quick_mission_dates`**: in the orders windows an arrow of a date moves it by 5 with Alt held, 10 with Ctrl and 100 with
 Shift, the mouse wheel over a date turns the figure under the pointer, and setting a date of an air mission clears
 "continuous". The original's arrows move by one and are off until "continuous" is cleared by hand. BlackICE names it.
+
+**`refinery_capacity`**: how much crude oil a country can refine in a day is its `refinery_capacity`, a modifier only
+OpenHOI3 knows: 20 for each level of `oil_refinery` (`common/buildings.txt`) and 5 for every country (`base_values` in
+`common/static_modifiers.txt`). The original's is half the country's IC. How much fuel a crude oil makes is still the
+technologies' `refinery_efficiency`; a refinery adds nothing to it any more. The AI's target in
+`script/ai_production_minister.lua` has the 20 written in it, so change both together. A game saved before keeps the rules
+it was made with: until the choice is switched on, on the utility window's Rule Choices page, it refines by its IC and its
+refineries do nothing, while `oil_refining` gives its 60% a level at once. So a country with many refineries makes less
+fuel than before and one with few makes more. BlackICE names it.
+
+**`coloured_plan_texts`**: a text sign on a battle plan takes the colour chosen in the battle plans window, red until another
+is picked, and the colours tool recolours a selected one. Labels on arrows stay as they are. In the original every text is
+black. BlackICE names it.
 
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:

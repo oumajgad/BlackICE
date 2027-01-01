@@ -405,8 +405,9 @@ Check for OpenHOI3 too* in the window - makes them known; BlackICE's checkout ha
   (BV105) with the switch on too - but for `target`, which is a block and makes the file one
   for OpenHOI3 alone, as its effects do.
 
-What is OpenHOI3's is marked `"engine": "openhoi"` in the schemas: the three modifier kinds
-`corps_unit_limit`, `army_unit_limit` and `army_group_unit_limit` (`modifier_names.json`),
+What is OpenHOI3's is marked `"engine": "openhoi"` in the schemas: the modifier kinds
+`corps_unit_limit`, `army_unit_limit`, `army_group_unit_limit`, `repair_rate`,
+`local_repair_speed_modifier` and `refinery_capacity` (`modifier_names.json`),
 `built_in` on an icon or a button, with `color_of` (or `colour_of`) and `raised_border` in
 it, and `openhoi_unscaled` at a file's top level (`gui.json`), and the whole of
 `openhoi_enhanced.json`, whose `without` names the fixes the mod goes
@@ -414,8 +415,9 @@ without - the names are not checked here; OpenHOI3's log reports one it does not
 the whole of `openhoi_headless.json`, the set-up of the savegame tool's games with nobody
 playing: `player` a country's tag, `decisions` a list of names, `answers` event ids given an
 option's name or place. `watch` is a tag and `choices` a list of event ids. The decisions' and events' names are not checked either; that tool
-reports one it cannot find. So are `openhoi_on_actions.json`, `openhoi_quiet_fronts.json`
-and `openhoi_prepared_fronts.json`, the files of those names under `common/`: a front's
+reports one it cannot find. So are `openhoi_on_actions.json`, `openhoi_quiet_fronts.json`,
+`openhoi_prepared_fronts.json`
+and `openhoi_released_armies.json`, the files of those names under `common/`: a front's
 regions, provinces and countries have to exist, and it needs its `no_attack_into` or
 `facing`. The defines OpenHOI3 adds need nothing: the validator does not check
 `common/defines.lua`'s

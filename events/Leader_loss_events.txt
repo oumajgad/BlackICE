@@ -101,21 +101,54 @@ country_event = {
 		ai_chance = {
 			factor = 100
 		}
-		head_of_state = 10
+		head_of_state = 10 # Goring, the designated successor
+		head_of_government = 10
 	}
 	option = {
-		name = "Raeder forms a new cabinet"
+		name = "Dönitz forms a new cabinet"
 		ai_chance = {
 			factor = 0
 		}
-		head_of_state = 9
+		# the Flensburg government of May 1945
+		head_of_state = 32 # Donitz
+		head_of_government = 49 # Schwerin von Krosigk, leading minister
+		foreign_minister = 49
+		armament_minister = 43 # Speer, economy and production
+		minister_of_security = 90006 # Stuckart, Interior
+		chief_of_navy = 93 # von Friedeburg
 	}
 	option = {
 		name = "Himmler forms a new cabinet"
 		ai_chance = {
 			factor = 0
 		}
-		head_of_state = 108
+		head_of_state = 108 # Himmler
+		head_of_government = 108
+		minister_of_security = 138 # Kaltenbrunner
+		minister_of_intelligence = 124 # Schellenberg
+	}
+	option = {
+		name = "The conspirators take power"
+		ai_chance = {
+			factor = 0
+		}
+		# the government planned by the 20 July conspirators
+		government = right_wing_autocrat
+		national_socialist = {
+			popularity = -30
+			organisation = -30
+		}
+		paternal_autocrat = {
+			popularity = 40
+			organisation = 40
+		}
+		do_election = THIS
+		head_of_state = 7 # Beck, regent
+		head_of_government = 48 # Goerdeler, chancellor
+		foreign_minister = 69 # von Hassell
+		armament_minister = 96 # Lejeune-Jung, economics
+		minister_of_security = 133 # Leber, Interior
+		chief_of_army = 162 # von Witzleben
 	}
 }
 country_event = {
@@ -265,7 +298,7 @@ country_event = {
 	desc = ""
 	picture = "Stalin_dead"
 	option = {
-		name = "Can it be true ?"
+		name = "Molotov leads a collective leadership"
 		set_country_flag = Stalin_dead
 		random_list = {
 			10 = {
@@ -301,6 +334,95 @@ country_event = {
 		remove_minister = 4002
 		remove_brigade = "§RJ.Stalin§W"
 		remove_brigade = "§RStalin§W"
+		head_of_government = 4076 # Molotov, Stalin's deputy
+		ai_chance = {
+			factor = 100
+		}
+	}
+	option = {
+		name = "Beria seizes power"
+		set_country_flag = Stalin_dead
+		random_list = {
+			10 = {
+				national_unity = -15
+				add_country_modifier = {
+					name = "revolutionary_movements"
+					duration = 180
+				}
+				dissent = 10
+			}
+			90 = {
+				national_unity = -10
+				add_country_modifier = {
+					name = "revolutionary_movements"
+					duration = 90
+				}
+				dissent = 5
+			}
+		}
+		add_country_modifier = {
+			name = "Political_Chaos"
+			duration = 21
+		}
+		add_country_modifier = {
+			name = "Military_Chaos"
+			duration = 7
+		}
+		stalinist = {
+			organisation = -60
+			popularity = -50
+		}
+		kill_leader = 1806033
+		remove_minister = 4002
+		remove_brigade = "§RJ.Stalin§W"
+		remove_brigade = "§RStalin§W"
+		head_of_government = 4075 # Beria
+		minister_of_security = 4075
+		ai_chance = {
+			factor = 0
+		}
+	}
+	option = {
+		name = "Zhdanov takes over the party"
+		set_country_flag = Stalin_dead
+		random_list = {
+			10 = {
+				national_unity = -15
+				add_country_modifier = {
+					name = "revolutionary_movements"
+					duration = 180
+				}
+				dissent = 10
+			}
+			90 = {
+				national_unity = -10
+				add_country_modifier = {
+					name = "revolutionary_movements"
+					duration = 90
+				}
+				dissent = 5
+			}
+		}
+		add_country_modifier = {
+			name = "Political_Chaos"
+			duration = 21
+		}
+		add_country_modifier = {
+			name = "Military_Chaos"
+			duration = 7
+		}
+		stalinist = {
+			organisation = -60
+			popularity = -50
+		}
+		kill_leader = 1806033
+		remove_minister = 4002
+		remove_brigade = "§RJ.Stalin§W"
+		remove_brigade = "§RStalin§W"
+		head_of_government = 4102 # Zhdanov
+		ai_chance = {
+			factor = 0
+		}
 	}
 }
 country_event = {
@@ -311,7 +433,7 @@ country_event = {
 	desc = ""
 	picture = "Stalin_dead"
 	option = {
-		name = "Can it be true ?"
+		name = "Molotov leads a collective leadership"
 		set_country_flag = J.Stalin_dead
 		random_list = {
 			10 = {
@@ -346,6 +468,93 @@ country_event = {
 		kill_leader = 12150
 		remove_minister = 4002
 		remove_brigade = "§RStalin§W"
+		head_of_government = 4076 # Molotov, Stalin's deputy
+		ai_chance = {
+			factor = 100
+		}
+	}
+	option = {
+		name = "Beria seizes power"
+		set_country_flag = J.Stalin_dead
+		random_list = {
+			10 = {
+				national_unity = -20
+				add_country_modifier = {
+					name = "revolutionary_movements"
+					duration = 180
+				}
+				dissent = 10
+			}
+			90 = {
+				national_unity = -10
+				add_country_modifier = {
+					name = "revolutionary_movements"
+					duration = 90
+				}
+				dissent = 5
+			}
+		}
+		add_country_modifier = {
+			name = "Political_Chaos"
+			duration = 21
+		}
+		add_country_modifier = {
+			name = "Military_Chaos"
+			duration = 7
+		}
+		stalinist = {
+			organisation = -60
+			popularity = -50
+		}
+		kill_leader = 12150
+		remove_minister = 4002
+		remove_brigade = "§RStalin§W"
+		head_of_government = 4075 # Beria
+		minister_of_security = 4075
+		ai_chance = {
+			factor = 0
+		}
+	}
+	option = {
+		name = "Zhdanov takes over the party"
+		set_country_flag = J.Stalin_dead
+		random_list = {
+			10 = {
+				national_unity = -20
+				add_country_modifier = {
+					name = "revolutionary_movements"
+					duration = 180
+				}
+				dissent = 10
+			}
+			90 = {
+				national_unity = -10
+				add_country_modifier = {
+					name = "revolutionary_movements"
+					duration = 90
+				}
+				dissent = 5
+			}
+		}
+		add_country_modifier = {
+			name = "Political_Chaos"
+			duration = 21
+		}
+		add_country_modifier = {
+			name = "Military_Chaos"
+			duration = 7
+		}
+		stalinist = {
+			organisation = -60
+			popularity = -50
+		}
+		kill_leader = 12150
+		remove_minister = 4002
+		remove_brigade = "§RStalin§W"
+		head_of_government = 4102 # Zhdanov
+		ai_chance = {
+			factor = 0
+		}
 	}
 }
 country_event = {
