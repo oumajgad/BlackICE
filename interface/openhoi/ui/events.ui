@@ -5,7 +5,7 @@
 # whole deck is to close, and those that wait for a choice stay. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md,
 # sections 11.8 and 14).
 
-requires = { deck_close glide list_gap state tooltips_beside yields }
+requires = { deck_close glide list_gap state tooltips_beside top_bar_over yields }
 masks = { "gfx/openhoi/signs/cards_close.png" }
 
 # ---- how a card moves ----------------------------------------------------------------------------------------------
@@ -38,6 +38,7 @@ animation = {
 }
 
 # What lies under a card, and what it does as the card comes, for a theme: here nothing (a node with nothing in it, as a page's page_waking).
+# However far it reaches, the top bar stands over it, clear and in use (`top_bar = over` of each window here).
 style = { name = "card_shade" }
 animation = { name = card_lands kind = fade layer = air time = 0 }
 # And what lies over it, for a theme whose cards come up out of the dark: here nothing.
@@ -317,6 +318,7 @@ window = {
 	grip = "card"
 	enter = card_in
 	leave = event_out
+	top_bar = over
 	tooltips = beside
 	omit = { Background bi_ev_frame bi_ev_well event_images_overlay bg_event_clip }
 	use = { template = card_strip kind = "BI_EV_EVENT" title = "Title" }
@@ -351,6 +353,7 @@ window = {
 	grip = "card"
 	enter = card_in
 	leave = event_out
+	top_bar = over
 	tooltips = beside
 	omit = { Background bi_ev_frame bi_ev_well }
 	use = { template = card_strip kind = "BI_EV_EVENT" title = "Title" }
@@ -445,6 +448,7 @@ window = {
 	grip = "card"
 	enter = card_in
 	leave = popup_out
+	top_bar = over
 	omit = { Background default_popup_banner }
 	use = { template = card_strip kind = "BI_EV_REPORT" title = "Line1" }
 	stack = { width = fill
@@ -516,6 +520,7 @@ window = {
 	grip = "card"
 	enter = card_in
 	leave = popup_out
+	top_bar = over
 	omit = { Background default_popup_banner combatstart_divider }
 	use = { template = card_strip kind = "BI_EV_BATTLE" title = "Line1" }
 	stack = { width = fill
@@ -581,6 +586,7 @@ window = {
 	grip = "card"
 	enter = card_in
 	leave = popup_out
+	top_bar = over
 	omit = { Background }
 	use = { template = card_strip kind = "BI_EV_REPORT" title = "Title" }
 	stack = { width = fill
