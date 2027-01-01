@@ -1125,7 +1125,9 @@ window = {
 						when = { density = small text = "[element:data.plain|word:1] [element:data.plain|word:2|first:3] [element:data.plain|word:3]" } }
 					# No day to give: why not, in place of the original's question mark.
 					label = { text = "OPENHOI_TECH_WAITS" as = @text.small colour = @colour.dim width = fill fit = shrink least = 12 lines = 1 hit = none
-						when = { not = { fact = { dated = no } } shown = no } when = { shows = "bg_current_orange" text = "OPENHOI_TECH_SLOW" colour = @colour.caption } }
+						when = { not = { fact = { dated = no } } shown = no } when = { shows = "bg_current_orange" text = "OPENHOI_TECH_SLOW" colour = @colour.caption }
+						# Not waiting: what it needs no longer holds, so it is passed over and those under it are worked on.
+						when = { fact = { allowed = no } text = "OPENHOI_TECH_HELD" colour = @colour.warn } }
 					icon = { name = "progress" as = meter width = fill height = 4 hit = none colours = { @colour.tech_queue @colour.shade_groove }
 						when = { shows = "bg_current_red" opacity = 0.45 } }
 				}

@@ -486,7 +486,10 @@ window = {
 					text = { name = "name" draw = face as = @text.o_arial12_bold_black codes = strip width = fill fit = shrink least = 10 lines = 1 hit = none }
 					text = { name = "level" draw = face as = @text.o_arial12_bold_black codes = strip align = right fit = shrink least = 10 lines = 1 hit = none } } }
 			row = { width = fill  height = fill  align = centre  pad = { 0 3 0 6 }  gap = 4  hit = none
-				text = { name = "data" draw = face as = @text.o_arial12_black codes = strip width = fill fit = shrink least = 10 lines = 1 hit = none }
+				text = { name = "data" draw = face as = @text.o_arial12_black codes = strip width = fill fit = shrink least = 10 lines = 1 hit = none
+					when = { fact = { allowed = no } shown = no } }
+				# Passed over because what it needs no longer holds, not for want of leadership: said, where the original has its question mark for both.
+				label = { text = "OPENHOI_TECH_HELD" as = @text.o_arial12_black width = fill fit = shrink least = 10 lines = 1 hit = none when = { not = { fact = { allowed = no } } shown = no } }
 				use = { template = wk_step button = "tech_prio_maxdown" file = "tech_prio_maxdown" }
 				use = { template = wk_step button = "tech_prio_down" file = "tech_prio_down" }
 				use = { template = wk_step button = "tech_prio_up" file = "tech_prio_up" }
