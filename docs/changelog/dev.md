@@ -117,3 +117,5 @@ line is added to it, is in [README.md](README.md).
 - New Zealand holds its 1938 and 1943 general elections on their real days, with the swings of those years
 - OpenHOI3: impassable provinces no longer fall to rebels rising beside them, and those they already hold go back to their country
 - Events that hand over territory now do: Finland gets Karelia and Kola once the Axis holds them, a Lithuania restored by Germany gets its provinces, Croatia gets Zagreb, and Free India the Andaman and Nicobar Islands
+- The Sliders AI gives reinforcement its full need when no consumer goods are needed, instead of a few percent less
+- OpenHOI3: the production slider automation counts the supplies other countries buy from you the same day, so the supplies slider no longer stands too low
