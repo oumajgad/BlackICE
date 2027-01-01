@@ -152,7 +152,7 @@ style = {
 	name = "tree_panel"
 	shape = { cut = { lower_right = 10 } }
 	layers = {
-		body = { kind = fill colour = @colour.tech_group }
+		body = { kind = fill colour = @colour.tech_tree_ground }
 		edge = { kind = line side = all width = 1 colour = @colour.gleam_top }
 		mark = { kind = bar side = top width = "@size.line * 2" inset = 0 colour = "alpha(@colour.lit, 0.55)" }
 	}
@@ -173,20 +173,20 @@ style = {
 	name = "tech_face"
 	shape = { cut = { lower_right = @size.tech_cut } }
 	layers = { body = { kind = fill colour = @colour.tech_open_ground } }
-	hover = { body = { colour = @colour.row_lit } }
+	hover = { body = { colour = @colour.tech_open_lit } }
 	transition = @motion.state
 }
 style = {
 	name = "tech_face_shut"
 	parent = "tech_face"
 	layers = { body = { colour = @colour.tech_shut_ground } }
-	when = { fact = { complete = yes } body = { colour = @colour.tech_had_ground } }
+	hover = { body = { colour = @colour.tech_shut_lit } }
 }
 # One on the queue keeps its colour under the pointer: the line round it lights, and a little light lies over all of it (tech_rim).
 style = { name = "tech_face_work" parent = "tech_face" layers = { body = { colour = @colour.tech_work_ground } } hover = { body = { colour = @colour.tech_work_ground } } }
 style = { name = "tech_face_wait" parent = "tech_face" layers = { body = { colour = @colour.tech_wait_ground } } hover = { body = { colour = @colour.tech_wait_ground } } }
 style = { name = "tech_face_hold" parent = "tech_face" layers = { body = { colour = @colour.tech_hold_ground } } hover = { body = { colour = @colour.tech_hold_ground } } }
-style = { name = "tech_face_had" parent = "tech_face" layers = { body = { colour = @colour.tech_had_ground } } }
+style = { name = "tech_face_had" parent = "tech_face" layers = { body = { colour = @colour.tech_had_ground } } hover = { body = { colour = @colour.tech_had_lit } } }
 style = { name = "front_dark" text = { colour = "alpha(@colour.tech_work_ground, 0.9)" } when = { fact = { research = held } text = { colour = @colour.tech_hold_ground } } when = { fact = { research = waits } text = { colour = @colour.tech_wait_ground } } }
 style = { name = "tech_bar" shape = { cut = { lower_right = @size.tech_cut } } }
 # Over the bar: the card's line round it and its mark at the left, lit with the pointer on it; the one whose window is open has a light round it.
@@ -195,12 +195,12 @@ style = {
 	shape = { cut = { lower_right = @size.tech_cut } }
 	layers = {
 		light = { kind = fill colour = @colour.gleam_off }
-		edge = { kind = line side = all width = 1 colour = @colour.gleam_ring }
+		edge = { kind = line side = all width = 1 colour = @colour.tech_open_edge }
 		mark = { kind = bar side = left width = 4 inset = 0 colour = @colour.tech_open }
 	}
-	when = { shows = "bg_cant" edge = { colour = @colour.gleam_off } mark = { colour = "alpha(@colour.tech_open, 0)" } }
-	when = { shows = "bg_finnished" edge = { colour = @colour.gleam_off } mark = { colour = "alpha(@colour.tech_done, 0.55)" } }
-	when = { fact = { complete = yes } edge = { colour = @colour.gleam_off } mark = { colour = "alpha(@colour.tech_done, 0.55)" } }
+	when = { shows = "bg_cant" edge = { colour = @colour.tech_shut_edge } mark = { colour = "alpha(@colour.tech_open, 0)" } }
+	when = { shows = "bg_finnished" edge = { colour = @colour.tech_had_edge } mark = { colour = "alpha(@colour.tech_done, 0.55)" } }
+	when = { fact = { complete = yes } edge = { colour = @colour.tech_had_edge } mark = { colour = "alpha(@colour.tech_done, 0.55)" } }
 	when = { fact = { research = worked } edge = { colour = "alpha(@colour.tech_work_edge, 0.75)" } mark = { colour = @colour.tech_work_edge } }
 	when = { fact = { research = waits } edge = { colour = "alpha(@colour.tech_work_edge, 0.5)" } mark = { colour = "alpha(@colour.tech_work_edge, 0.65)" } }
 	when = { fact = { research = held } edge = { colour = "alpha(@colour.tech_work_edge, 0.35)" } mark = { colour = "alpha(@colour.tech_work_edge, 0.5)" } }
@@ -886,7 +886,7 @@ template = {
 	stack = { width = fill  height = fill  least_height = @size.tech_row
 		button = { name = "bg_oneshot" style = tech_face width = fill height = fill when = { fact = { research = worked } style = tech_face_work } when = { fact = { research = waits } style = tech_face_wait } }
 		button = { name = "bg_endless" style = tech_face width = fill height = fill over = yes when = { fact = { research = worked } style = tech_face_work } when = { fact = { research = waits } style = tech_face_wait } }
-		button = { name = "bg_cant" style = tech_face_shut width = fill height = fill over = yes when = { fact = { research = held } style = tech_face_hold } }
+		button = { name = "bg_cant" style = tech_face_shut width = fill height = fill over = yes when = { fact = { complete = yes } style = tech_face_had } when = { fact = { research = held } style = tech_face_hold } }
 		button = { name = "bg_finnished" style = tech_face_had width = fill height = fill over = yes }
 		# As far as the level has got, and at its least a sliver that is seen: it starts at the card's mark, and runs on to what a day adds.
 		meter = { style = tech_bar value = "[fact.research_share|range:-0.0101:1]" tip = @colour.tech_work_front tip_past = 0 width = fill height = fill margin = { 0 0 0 4 } hit = none
