@@ -1232,35 +1232,24 @@ country_event = {
 	is_triggered_only = yes
 	title = "EVTNAME1524"
 	desc = "EVTDESC1524"
-	picture = "SOV_Baltics_1940"
+	picture = "LIT_Vilnius_1939"
 	option = {
 		name = "Sign the treaty"
 		ai_chance = {
 			factor = 100
 		}
-		1532 = { # Wilno
-			limit = {
-				owned_by = SOV
+		SOV = {
+			any_owned = {
+				limit = {
+					or = {
+						province_id = 1532 # Wilno
+						province_id = 1531 # Trakai
+						province_id = 1444 # Swieziany
+						province_id = 1355 # Zarasai
+					}
+				}
+				secede_province = LIT
 			}
-			secede_province = LIT
-		}
-		1531 = { # Trakai
-			limit = {
-				owned_by = SOV
-			}
-			secede_province = LIT
-		}
-		1444 = { # Swieziany
-			limit = {
-				owned_by = SOV
-			}
-			secede_province = LIT
-		}
-		1355 = { # Zarasai
-			limit = {
-				owned_by = SOV
-			}
-			secede_province = LIT
 		}
 		military_access = SOV
 		relation = {
@@ -1279,6 +1268,75 @@ country_event = {
 			value = -50
 		}
 		set_country_flag = vilnius_refused
+	}
+}
+# Slovakia recovers the Orava and Spis strips and Javorina, lost to Poland in 1920, 1924 and 1938 (German-Slovak treaty of 21 November 1939)
+country_event = {
+	id = 1527
+	trigger = {
+		tag = GER
+		2699 = { # Nowy Targ
+			owned_by = GER
+		}
+		exists = SLO
+		SLO = {
+			or = {
+				faction = axis
+				vassal_of = GER
+			}
+		}
+		not = {
+			war_with = SLO
+		}
+		not = {
+			has_country_flag = slovak_border_question
+		}
+	}
+	mean_time_to_happen = {
+		days = 30
+	}
+	title = "The Slovak Border Districts"
+	desc = "Slovakia marched with us into Poland and asks for the strips of Orava and Spis that Poland took from it in 1920, 1924 and 1938. Shall we hand them back?"
+	picture = "SLO_Nowy_Targ_1939"
+	option = {
+		name = "Return them to Slovakia"
+		ai_chance = {
+			factor = 100
+		}
+		set_country_flag = slovak_border_question
+		2699 = { # Nowy Targ
+			add_core = SLO
+			secede_province = SLO
+		}
+		SLO = {
+			country_event = 1528
+		}
+	}
+	option = {
+		name = "Keep Nowy Targ"
+		ai_chance = {
+			factor = 0
+		}
+		set_country_flag = slovak_border_question
+		relation = {
+			who = SLO
+			value = -20
+		}
+	}
+}
+# Slovakia is told
+country_event = {
+	id = 1528
+	is_triggered_only = yes
+	title = "The Northern Districts Return"
+	desc = "By treaty with Germany, the villages of Orava and Spis and the Javorina valley, lost to Poland since 1920, are part of Slovakia once more."
+	picture = "SLO_Nowy_Targ_1939"
+	option = {
+		name = "Very Good!"
+		relation = {
+			who = GER
+			value = 15
+		}
 	}
 }
 # Secret protocol of 10 January 1941: the strip of south-western Lithuania promised to Germany on
