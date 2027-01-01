@@ -924,7 +924,8 @@ template = {
 			}
 			row = { width = fill  height = 18  gap = 8  align = centre  justify = between
 				row = { gap = 8  align = centre
-					row = { gap = 8  align = centre
+					# Where there is too little room the signs close up, first of all; then the day is cut, and its dark under it alike.
+					row = { gap = 8  align = centre  yields = yes
 						icon = { name = "icon_finish_type" style = tech_sign width = 16 height = 16 hit = none }
 						# As wide as its signs: what follows stands right behind the last, and where there is no room for all of it the signs close up.
 						box = { name = "input_box" from = left width = fit least_width = 16 yields = yes height = 16 hit = none }
@@ -932,19 +933,19 @@ template = {
 					# How far it has got and the day it will be done, the month in three letters: the list of the research has it whole. Of one a year off and more, the year.
 					row = { gap = 6  align = centre  when = { fact = { research = worked } }
 						stack = {
-							use = { template = front_dark words = "[fact.research_percent]%" as = @text.chip fit = overflow }
-							label = { text = "[fact.research_percent]%" as = @text.chip colour = @colour.tech_work_words lines = 1 } }
+							use = { template = front_dark words = "[fact.research_percent]%" as = @text.chip fit = ellipsis }
+							label = { text = "[fact.research_percent]%" as = @text.chip colour = @colour.tech_work_words fit = ellipsis } }
 						stack = { when = { fact = { research_soon = yes } }
-							use = { template = front_dark words = "[fact.research_date|word:3] [fact.research_date|word:2|first:3]" as = @text.chip fit = overflow }
-							label = { text = "[fact.research_date|word:3] [fact.research_date|word:2|first:3]" as = @text.chip colour = @colour.tech_work_rest lines = 1 } }
+							use = { template = front_dark words = "[fact.research_date|word:3] [fact.research_date|word:2|first:3]" as = @text.chip fit = ellipsis }
+							label = { text = "[fact.research_date|word:3] [fact.research_date|word:2|first:3]" as = @text.chip colour = @colour.tech_work_rest fit = ellipsis } }
 						label = { text = "[fact.research_date|word:2|first:3] [fact.research_date|word:1]" as = @text.chip colour = @colour.tech_work_rest lines = 1 when = { fact = { research_soon = no } } }
 					}
 					stack = { tooltip = "OPENHOI_TECH_WAITS_TIP" when = { fact = { research = waits } }
-						use = { template = front_dark words = "OPENHOI_TECH_C_WAITS" as = @text.chip fit = overflow }
-						label = { text = "OPENHOI_TECH_C_WAITS" as = @text.chip colour = @colour.tech_wait_words lines = 1 } }
+						use = { template = front_dark words = "OPENHOI_TECH_C_WAITS" as = @text.chip fit = ellipsis }
+						label = { text = "OPENHOI_TECH_C_WAITS" as = @text.chip colour = @colour.tech_wait_words fit = ellipsis } }
 					stack = { tooltip = "[fact.held_why]" when = { fact = { research = held } }
-						use = { template = front_dark words = "OPENHOI_TECH_C_HELD" as = @text.chip fit = overflow }
-						label = { text = "OPENHOI_TECH_C_HELD" as = @text.chip colour = @colour.tech_open lines = 1 } }
+						use = { template = front_dark words = "OPENHOI_TECH_C_HELD" as = @text.chip fit = ellipsis }
+						label = { text = "OPENHOI_TECH_C_HELD" as = @text.chip colour = @colour.tech_open fit = ellipsis } }
 				}
 				row = { gap = 13  align = centre  when = { not = { fact = { complete = yes } } }
 					stack = {
