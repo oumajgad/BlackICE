@@ -61,8 +61,12 @@ theme = {
 			level_built = "#8BE07F"  level_building = "#FFB74A"  level_damaged = "#9AA6BC"
 
 			# Technology.
-			tech_ground = @colour.ink_part  tech_well = @colour.ink_deep  tech_plate = @colour.spot  tech_group = @colour.ink  tech_card = @colour.ink_row  tech_card_done = "#2A4A78"  tech_card_locked = @colour.ink_deep  tech_card_locked_mark = "#8E97B0"
-			tech_known_words = @colour.rest  tech_done_bar = "#F5ECD399"  tree_line = @colour.paper  tech_open = @colour.warn  tech_queue = "#D3CAAC"  tech_done = @colour.good
+			# A technology's card as the bar of its research: its cards are blue, so what is worked on is printed in the red, a dark of it with the red itself running across, flat.
+			tech_open_ground = @colour.ink_part  tech_work_edge = @colour.paper  tech_work_ground = "#7E2A1E"  tech_work = @colour.spot  tech_work_front = @colour.paper  tech_work_words = "#FFFFFF"  tech_work_rest = "#FFF3E0"
+			tech_wait_ground = "#45283A"  tech_wait = "#6B3038"  tech_wait_front = "#C9A894"  tech_wait_words = "#F3CDB8"  tech_hold_ground = "#1F2138"  tech_hold = "#3C2C3F"  tech_hold_front = "#A08A86"
+			tech_had_ground = "#1C3A4C"  tech_had_words = "#BFCDB8"  tech_shut_ground = @colour.ink_deep  tech_shut_words = "#A2AABF"  tech_shut_rest = "#8E97B0"  tech_shut_lock = "#8E97B0"
+			tech_ground = @colour.ink_part  tech_well = @colour.ink_deep  tech_plate = @colour.spot  tech_group = @colour.ink
+			tree_line = @colour.paper  tech_open = @colour.warn  tech_queue = "#D3CAAC"  tech_done = @colour.good
 			branch_nation = "#E0CC84"  branch_land = "#A8D08A"  branch_air = "#9BD2EC"  branch_naval = "#8FB4F0"  branch_doctrines = "#C8A6E8"  branch_command = "#EE9C60"
 
 			# The front end: the menu, the lobby, the loading screen; the battles' markers.
@@ -92,7 +96,7 @@ theme = {
 		number = { page_grows = 1 room_beside = 0.74 menu_veil = 0.2 menu_blur = 0 menu_spacing = -0.6 menu_lean = 0 menu_dim = 0 opt_title = 64 }
 		motion = { state = { approach = 24 } }
 		# Beside a page hangs its poster; on a screen wider than 1920 most of what it is wider by is the poster's.
-		size = { cut = 0 cut_key = 0 head = 36 page_head = 54 band_in = 8 bice_tab = 48 pv_suppression = 50 menu_bar = 156 menu_side = 290 event_photo_out = @size.event_pad event_title_in = 14 }
+		size = { cut = 0 cut_key = 0 tech_cut = 0 head = 36 page_head = 54 band_in = 8 bice_tab = 48 pv_suppression = 50 menu_bar = 156 menu_side = 290 event_photo_out = @size.event_pad event_title_in = 14 }
 	}
 	density = {
 		name = "compact"
@@ -210,9 +214,6 @@ theme = {
 	style = { name = "branch_hue" parent = "branch_hue" layers = { wash = { alpha = 0 } mark = { width = 4 ends = 0 } } hover = { wash = { alpha = 0 } } chosen = { wash = { alpha = 0 } } }
 	style = { name = "branch_lamp" parent = "branch_lamp" layers = { foot = { width = 6 } } chosen = { lamp = { alpha = 0 } } }
 	style = { name = "branch_strip" parent = "branch_strip" layers = { body = { colour = @colour.ink_row } top = { kind = none } foot = { kind = none } } }
-	style = { name = "tech_card" parent = "tech_card" shape = { cut = { lower_right = 0 } } layers = { under = { kind = none } glow = { kind = none } edge = { colour = "alpha(@colour.paper, 0)" } top = { kind = none } } hover = { lift = 0 edge = { colour = @colour.paper } } held = { lift = 0 } when = { shows = "tech_status_researching" edge = { colour = "alpha(@colour.paper, 0)" } } when = { fact = { looked_at = yes } edge = { colour = @colour.paper } } }
-	style = { name = "tech_card_done" parent = "tech_card_done" layers = { glow = { kind = none } edge = { colour = "alpha(@colour.paper, 0)" } } }
-	style = { name = "tech_card_locked" parent = "tech_card_locked" layers = { glow = { kind = none } edge = { colour = "alpha(@colour.paper, 0)" } } }
 	style = { name = "tree_panel" parent = "tree_panel" shape = { cut = { lower_right = 0 } } layers = { edge = { kind = none } mark = { kind = none } } }
 	style = { name = "skill_ground" parent = "skill_ground" shape = { cut = { lower_right = 0 } } layers = { glow = { kind = none } } }
 
