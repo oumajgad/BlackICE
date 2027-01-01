@@ -561,6 +561,7 @@ window = {
 	stack = { block = line  width = fill  height = fill
 		button = { name = "select" style = row_card width = fill height = fill }
 		row = { width = fill  height = fill  pad = { 0 @size.row_pad }  gap = 8  align = centre  hit = none
+			when = { fact = { own_convoys = yes } pad = { 0 "@size.row_convoy + 4" 0 @size.row_pad } }
 			text = { name = "convoy_name" draw = face as = @text.nation width = fill codes = theme fit = shrink least = 13 lines = 1 hit = none }
 			text = { name = "lend_lease" draw = face as = @text.small colour = @colour.caption lines = 1 hit = none }
 			row = { gap = 1  align = centre  hit = none
@@ -574,6 +575,21 @@ window = {
 			text = { name = "num_convoys" draw = face as = @text.small_figure colour = @colour.white width = 50 align = right codes = theme fit = shrink least = 12 lines = 1 hit = none }
 		}
 	}
+	window = { name = "openhoi_convoy_mark" width = fill height = fill over = yes }
+	}
+}
+
+# The mark of a convoy of our own, and the way of any to the map (interface/openhoi/convoys.gui).
+style = { name = "key_to_map" parent = "key_right" pad = 0 text = { colour = @colour.clear fit = clip } hover = { text = { colour = @colour.clear } } }     # its file's sign is a letter
+style = { name = "own_convoy" layers = { mark = { kind = bar side = left width = 3 inset = 0 colour = @colour.warn } } }
+window = {
+	name = "openhoi_convoy_mark"
+	sample_width = 366
+	height = @size.row_convoy
+	stack = { width = fill  height = fill  hit = none
+		icon = { name = "own" draw = face style = own_convoy width = 6 height = fill hit = none }
+		row = { width = fill  height = fill  pad = { 0 3 0 0 }  align = centre  justify = end  hit = none  over = yes
+			button = { name = "show" style = key_to_map width = "@size.row_convoy - 4" height = "@size.row_convoy - 6" hit = { grow = 3 } } }
 	}
 }
 

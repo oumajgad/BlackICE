@@ -1,0 +1,72 @@
+# The theme "Classic" (restored.ui): convoys on the map - the two keys of the supply and the naval map mode, the strip while one is drawn or shown, the brushes, and the question
+# before a mark that would stop convoys, as the game's other questions are. The original has none of them; they are made of its own parts, as the scales over the map are
+# (restored_army_mapmodes.ui). Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+style = { name = "ar_brush" parent = "ar_small_brass" pad = { 0 6 0 "26 * @size.u" } layers = { sign = { kind = picture fit = none at = { 0.06 0.5 } } } chosen = { light = { colour = "#FFF3C880" } } }
+style = { name = "ar_rubber" parent = "ar_small_brass" chosen = { light = { colour = "#FFF3C880" } } }
+
+window = {
+	name = "openhoi_convoy_tools"  theme = restored
+	place = { left = "(screen.right - 330 * @size.u) / 2" top = "@size.under_tabs + 8" width = "330 * @size.u" keep = { 62 8 8 8 } }
+	enter = old_comes  leave = old_goes
+	omit = { background }
+	row = { style = ar_side_sheet  width = fill  pad = { "7 * @size.u" "9 * @size.u" "7 * @size.u" "9 * @size.u" }  gap = "6 * @size.u"  align = centre
+		button = { name = "new" style = ar_small_brass width = fill height = "23 * @size.u" }
+		button = { name = "seas" style = ar_small_brass width = fill height = "23 * @size.u" }
+		button = { name = "close" style = old_key text = "" layers = { pic = { file = "gfx/interface/close_multiunit.dds" } light = { file = "gfx/interface/close_multiunit.dds" } } width = "24 * @size.u" height = "20 * @size.u" hit = { grow = 2 } }     # its tooltip says how the box comes back
+	}
+}
+
+window = {
+	name = "openhoi_convoy_map"  theme = restored
+	place = { left = "(screen.right - 560 * @size.u) / 2" top = "@size.under_tabs + 8" width = "560 * @size.u" keep = { 62 8 8 8 } }
+	grip = convoy_head  remember = convoy_strip
+	enter = old_comes  leave = old_goes
+	omit = { background title_bar }
+	column = { style = ar_side_sheet  width = fill  pad = { "6 * @size.u" "10 * @size.u" "9 * @size.u" "10 * @size.u" }  gap = "5 * @size.u"
+		row = { name = "convoy_head"  style = old_none  width = fill  height = "26 * @size.u"  gap = "6 * @size.u"  align = centre
+			text = { name = "title" draw = face hit = none as = @text.o_arial14 codes = theme width = fill fit = shrink least = 10 lines = 1 }
+			button = { name = "details" style = ar_small_brass width = "140 * @size.u" height = "23 * @size.u" }
+			use = { template = ar_cross of = "close" } }
+		text = { name = "hint" draw = face as = @text.o_arial12 codes = theme width = fill fit = wrap hit = none }
+	}
+}
+
+window = {
+	name = "openhoi_convoy_seas"  theme = restored
+	place = { left = "(screen.right - 560 * @size.u) / 2" top = "@size.under_tabs + 8" width = "560 * @size.u" keep = { 62 8 8 8 } }
+	grip = convoy_head  remember = convoy_strip
+	enter = old_comes  leave = old_goes
+	omit = { background title_bar avoid_chosen never_chosen clear_chosen }
+	column = { style = ar_side_sheet  width = fill  pad = { "6 * @size.u" "10 * @size.u" "9 * @size.u" "10 * @size.u" }  gap = "6 * @size.u"
+		row = { name = "convoy_head"  style = old_none  width = fill  height = "26 * @size.u"  gap = "6 * @size.u"  align = centre
+			text = { name = "title" draw = face hit = none as = @text.o_arial14 codes = theme width = fill fit = shrink least = 10 lines = 1 }
+			use = { template = ar_cross of = "close" } }
+		row = { width = fill  gap = "5 * @size.u"  align = centre
+			button = { name = "avoid" style = ar_brush layers = { sign = { file = "gfx/openhoi/signs/sea_avoid.png" } } width = fill height = "25 * @size.u" }
+			button = { name = "never" style = ar_brush layers = { sign = { file = "gfx/openhoi/signs/sea_never.png" } } width = fill height = "25 * @size.u" }
+			button = { name = "clear" style = ar_rubber width = fill height = "25 * @size.u" }
+			spacer = { width = "10 * @size.u" height = 1 }
+			button = { name = "clear_all" style = ar_small_brass width = "110 * @size.u" height = "25 * @size.u" }
+		}
+		text = { name = "hint" draw = face as = @text.o_arial12 codes = theme width = fill fit = wrap hit = none }
+	}
+}
+
+window = {
+	name = "openhoi_convoy_warning"  theme = restored
+	place = { left = "screen.width / 2 + -250 * @size.u"  top = "screen.height / 2 + -162 * @size.u"  width = "500 * @size.u"  height = "324 * @size.u"  keep = { 4 4 4 4 } }
+	enter = old_comes  leave = old_goes
+	omit = { background title_bar }
+	veil = { covers = screen dark = @number.veil }
+	free = { width = fill  height = fill
+		rule = { style = old_picture layers = { pic = { sprite = "SandboxFloaterBackground" fit = nine } } at = { 0 0 } width = "500 * @size.u" height = "324 * @size.u" }
+		rule = { over = yes style = old_picture layers = { pic = { file = "gfx/interface/dialog/default_popup_banner.dds" crop = { 0 19 0 19 } } } at = { 12 "42 * @size.u" } width = "500 * @size.u - 26" height = "48 * @size.u" hit = none }
+		text = { over = yes name = "title" draw = face as = @text.o_arial_17 align = centre codes = theme at = { "4 * @size.u" "57 * @size.u" } width = "492 * @size.u" fit = shrink least = 11 lines = 1 }
+		stack = { over = yes style = old_pale at = { "35 * @size.u" "94 * @size.u" } width = "430 * @size.u"  text = { name = "text" draw = face as = @text.o_arial14_black size = "12 * @size.u" align = centre codes = theme width = fill valign = top fit = wrap lines = 12 } }
+		button = { over = yes name = "accept" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_212wide.dds" } light = { file = "gfx/interface/button_212wide.dds" } } at = { "262 * @size.u" "264 * @size.u" } width = "180 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "cancel" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_212wide.dds" } light = { file = "gfx/interface/button_212wide.dds" } } at = { "58 * @size.u" "264 * @size.u" } width = "180 * @size.u" height = "32 * @size.u" }
+	}
+}

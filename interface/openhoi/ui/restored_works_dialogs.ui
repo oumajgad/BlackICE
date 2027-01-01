@@ -91,12 +91,20 @@ window = {
 		checkbox = { over = yes name = "auto_maintain" style = wk_check tooltip = "OPENHOI_DLG_AUTO_MAINTAIN_TIP" left = "52 * @size.u" top = "77 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
 		text = { over = yes name = "a_m_label" draw = face as = @text.o_arial12 codes = theme left = "88 * @size.u" top = "78 * @size.u" width = "244 * @size.u" height = "29 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
 		button = { over = yes name = "create_resource" style = wk_wide_brass off_tooltip = "OPENHOI_DLG_ALL_RESOURCE" left = "76 * @size.u" top = "118 * @size.u" width = "228 * @size.u" height = "32 * @size.u"
-			when = { of = "auto_resource" state = checked off_tooltip = "OPENHOI_DLG_AUTO_RESOURCE_ON" } }
+			when = { of = "auto_resource" state = checked off_tooltip = "OPENHOI_DLG_AUTO_RESOURCE_ON" }
+			when = { fact = { own_convoys = yes } top = "106 * @size.u" } }
 		button = { over = yes name = "create_supply" style = wk_wide_brass off_tooltip = "OPENHOI_DLG_ALL_SUPPLY" left = "76 * @size.u" top = "150 * @size.u" width = "228 * @size.u" height = "32 * @size.u"
-			when = { of = "auto_supply" state = checked off_tooltip = "OPENHOI_DLG_AUTO_SUPPLY_ON" } }
+			when = { of = "auto_supply" state = checked off_tooltip = "OPENHOI_DLG_AUTO_SUPPLY_ON" }
+			when = { fact = { own_convoys = yes } top = "132 * @size.u" } }
+		window = { over = yes name = "openhoi_convoy_settings" left = "76 * @size.u" top = "158 * @size.u" width = "228 * @size.u" }
 		rule = { over = yes style = wk_glass left = "4 * @size.u" top = "188 * @size.u" width = "372 * @size.u" height = "234 * @size.u" hit = none }
 		button = { over = yes name = "close" style = wk_small_brass left = "126 * @size.u" top = "432 * @size.u" width = "128 * @size.u" height = "32 * @size.u" }
 	}
+}
+window = {
+	name = "openhoi_convoy_settings"  theme = restored
+	sample_width = 274
+	stack = { width = fill  button = { name = "draw" style = wk_wide_brass width = fill height = "32 * @size.u" } }
 }
 # The ports, in the frame under the settings.
 window = {
@@ -137,14 +145,20 @@ window = {
 		text = { over = yes name = "convoys_running" draw = face as = @text.o_arial14_black align = centre codes = strip left = "26 * @size.u" top = "8 * @size.u" width = "328 * @size.u" height = "17 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
 		text = { over = yes name = "convoys_available" draw = face as = @text.o_arial12_bold_black align = centre codes = strip left = "26 * @size.u" top = "24 * @size.u" width = "328 * @size.u" height = "16 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
 		rule = { over = yes style = wk_glass left = "4 * @size.u" top = "46 * @size.u" width = "372 * @size.u" height = "368 * @size.u" hit = none }
-		rule = { over = yes style = wk_glass left = "7 * @size.u" top = "51 * @size.u" width = "366 * @size.u" height = "66 * @size.u" hit = none }
+		rule = { over = yes style = wk_glass left = "7 * @size.u" top = "51 * @size.u" width = "366 * @size.u" height = "66 * @size.u" hit = none
+			when = { fact = { own_convoys = yes } height = "35 * @size.u" } }
 		rule = { over = yes style = wk_glass_dark left = "7 * @size.u" top = "51 * @size.u" width = "366 * @size.u" height = "29 * @size.u" hit = none }
 		text = { over = yes name = "from_name" draw = face as = @text.o_arial_17 codes = strip left = "14 * @size.u" top = "51 * @size.u" width = "352 * @size.u" height = "29 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
-		rule = { over = yes style = wk_glass left = "7 * @size.u" top = "124 * @size.u" width = "366 * @size.u" height = "66 * @size.u" hit = none }
-		rule = { over = yes style = wk_glass_dark left = "7 * @size.u" top = "124 * @size.u" width = "366 * @size.u" height = "29 * @size.u" hit = none }
-		text = { over = yes name = "to_name" draw = face as = @text.o_arial_17 codes = strip left = "14 * @size.u" top = "124 * @size.u" width = "352 * @size.u" height = "29 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
-		rule = { over = yes style = wk_way_stem left = "18 * @size.u" top = "94 * @size.u" width = "6 * @size.u" height = "20 * @size.u" hit = none }
-		rule = { over = yes style = wk_way_down left = "11 * @size.u" top = "113 * @size.u" width = "20 * @size.u" height = "13 * @size.u" hit = none }
+		rule = { over = yes style = wk_glass left = "7 * @size.u" top = "124 * @size.u" width = "366 * @size.u" height = "66 * @size.u" hit = none
+			when = { fact = { own_convoys = yes } top = "98 * @size.u" height = "94 * @size.u" } }
+		rule = { over = yes style = wk_glass_dark left = "7 * @size.u" top = "124 * @size.u" width = "366 * @size.u" height = "29 * @size.u" hit = none
+			when = { fact = { own_convoys = yes } top = "98 * @size.u" } }
+		text = { over = yes name = "to_name" draw = face as = @text.o_arial_17 codes = strip left = "14 * @size.u" top = "124 * @size.u" width = "352 * @size.u" height = "29 * @size.u" valign = centre fit = shrink least = 11 lines = 1
+			when = { fact = { own_convoys = yes } top = "98 * @size.u" } }
+		rule = { over = yes style = wk_way_stem left = "18 * @size.u" top = "94 * @size.u" width = "6 * @size.u" height = "20 * @size.u" hit = none
+			when = { fact = { own_convoys = yes } top = "81 * @size.u" height = "8 * @size.u" } }
+		rule = { over = yes style = wk_way_down left = "11 * @size.u" top = "113 * @size.u" width = "20 * @size.u" height = "13 * @size.u" hit = none
+			when = { fact = { own_convoys = yes } top = "87 * @size.u" } }
 		rule = { over = yes style = wk_good_top left = "10 * @size.u" top = "200 * @size.u" width = "59 * @size.u" height = "84 * @size.u" hit = none }
 		rule = { over = yes style = wk_good_dark left = "10 * @size.u" top = "231 * @size.u" width = "59 * @size.u" height = "24 * @size.u" hit = none }
 		icon = { over = yes name = "energy_icon" style = wk_given tooltip = "ENERGY_IRO" left = "27 * @size.u" top = "203 * @size.u" width = "25 * @size.u" height = "25 * @size.u" }
@@ -175,19 +189,50 @@ window = {
 		icon = { over = yes name = "fuel_icon" style = wk_given tooltip = "FUEL_IRO" left = "327 * @size.u" top = "203 * @size.u" width = "25 * @size.u" height = "25 * @size.u" }
 		text = { over = yes name = "fuel_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "312 * @size.u" top = "231 * @size.u" width = "55 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
 		checkbox = { over = yes name = "ship_fuel" style = wk_check tooltip = "OPENHOI_DLG_CARGO_TIP" left = "323 * @size.u" top = "253 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
-		rule = { over = yes style = wk_capsule left = "62 * @size.u" top = "291 * @size.u" width = "258 * @size.u" height = "68 * @size.u" hit = none }
-		icon = { over = yes name = "transports_icon" style = wk_given tooltip = "LEDGER_TRANSPORTS" left = "88 * @size.u" top = "295 * @size.u" width = "48 * @size.u" height = "26 * @size.u" }
-		rule = { over = yes style = wk_value left = "146 * @size.u" top = "296 * @size.u" width = "76 * @size.u" height = "24 * @size.u" hit = none }
-		text = { over = yes name = "transports_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "148 * @size.u" top = "296 * @size.u" width = "72 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
-		button = { over = yes name = "transports_minus" style = old_key layers = { pic = { file = "gfx/interface/serial_minus.dds" } } text = "" left = "228 * @size.u" top = "296 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
-		button = { over = yes name = "transports_plus" style = old_key layers = { pic = { file = "gfx/interface/serial_plus.dds" } } text = "" off_tooltip = "OPENHOI_DLG_NO_SHIPS" left = "254 * @size.u" top = "296 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
-		icon = { over = yes name = "escorts_icon" style = wk_given tooltip = "LEDGER_ESCORTS" left = "88 * @size.u" top = "328 * @size.u" width = "48 * @size.u" height = "26 * @size.u" }
-		rule = { over = yes style = wk_value left = "146 * @size.u" top = "329 * @size.u" width = "76 * @size.u" height = "24 * @size.u" hit = none }
-		text = { over = yes name = "escorts_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "148 * @size.u" top = "329 * @size.u" width = "72 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
-		button = { over = yes name = "escorts_minus" style = old_key layers = { pic = { file = "gfx/interface/serial_minus.dds" } } text = "" left = "228 * @size.u" top = "329 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
-		button = { over = yes name = "escorts_plus" style = old_key layers = { pic = { file = "gfx/interface/serial_plus.dds" } } text = "" off_tooltip = "OPENHOI_DLG_NO_SHIPS" left = "254 * @size.u" top = "329 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+		# The ships, in the middle; to the left where each number has its tick beside it (interface/openhoi/convoys.gui).
+		free = { over = yes left = 0 top = 0 width = "380 * @size.u" height = "416 * @size.u" hit = none
+			when = { fact = { own_convoys = yes } left = "-52 * @size.u" }
+			rule = { over = yes style = wk_capsule left = "62 * @size.u" top = "291 * @size.u" width = "258 * @size.u" height = "68 * @size.u" hit = none
+				when = { fact = { own_convoys = yes } width = "360 * @size.u" } }     # round the ticks too, over the one the photograph has
+			icon = { over = yes name = "transports_icon" style = wk_given tooltip = "LEDGER_TRANSPORTS" left = "88 * @size.u" top = "295 * @size.u" width = "48 * @size.u" height = "26 * @size.u" }
+			rule = { over = yes style = wk_value left = "146 * @size.u" top = "296 * @size.u" width = "76 * @size.u" height = "24 * @size.u" hit = none }
+			text = { over = yes name = "transports_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "148 * @size.u" top = "296 * @size.u" width = "72 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+			button = { over = yes name = "transports_minus" style = old_key layers = { pic = { file = "gfx/interface/serial_minus.dds" } } text = "" left = "228 * @size.u" top = "296 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+			button = { over = yes name = "transports_plus" style = old_key layers = { pic = { file = "gfx/interface/serial_plus.dds" } } text = "" off_tooltip = "OPENHOI_DLG_NO_SHIPS" left = "254 * @size.u" top = "296 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+			icon = { over = yes name = "escorts_icon" style = wk_given tooltip = "LEDGER_ESCORTS" left = "88 * @size.u" top = "328 * @size.u" width = "48 * @size.u" height = "26 * @size.u" }
+			rule = { over = yes style = wk_value left = "146 * @size.u" top = "329 * @size.u" width = "76 * @size.u" height = "24 * @size.u" hit = none }
+			text = { over = yes name = "escorts_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "148 * @size.u" top = "329 * @size.u" width = "72 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+			button = { over = yes name = "escorts_minus" style = old_key layers = { pic = { file = "gfx/interface/serial_minus.dds" } } text = "" left = "228 * @size.u" top = "329 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+			button = { over = yes name = "escorts_plus" style = old_key layers = { pic = { file = "gfx/interface/serial_plus.dds" } } text = "" off_tooltip = "OPENHOI_DLG_NO_SHIPS" left = "254 * @size.u" top = "329 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+		}
 		button = { over = yes name = "cancel" style = wk_small_brass left = "126 * @size.u" top = "371 * @size.u" width = "128 * @size.u" height = "32 * @size.u" }
 		button = { over = yes name = "close" style = wk_small_brass left = "126 * @size.u" top = "424 * @size.u" width = "128 * @size.u" height = "32 * @size.u" }
+		window = { over = yes name = "openhoi_convoy_own" left = 0 top = 0 width = "380 * @size.u" height = "416 * @size.u" }
+	}
+}
+
+# Convoys of our own, over the window: the way to the map, what there is to say, each number's tick beside the ships, and the one that makes it our own.
+template = {
+	name = "wk_as_needed"
+	params = { of y }
+	row = { over = yes left = "258 * @size.u" top = "$y$ * @size.u" width = "98 * @size.u" height = "28 * @size.u"  align = centre  gap = "2 * @size.u"  hit = none
+		checkbox = { name = "$of$" style = wk_check width = "28 * @size.u" height = "28 * @size.u" }
+		text = { name = "$of$_label" sample = "As needed" draw = face as = @text.o_arial12 codes = theme width = fill fit = shrink least = 10 lines = 1 hit = none } }
+}
+window = {
+	name = "openhoi_convoy_own"  theme = restored
+	omit = { note_ground advice_ground }
+	sample_width = 456
+	free = { width = fill  height = "416 * @size.u"  hit = none
+		button = { over = yes name = "show" style = wk_small_brass left = "256 * @size.u" top = "53 * @size.u" width = "114 * @size.u" height = "26 * @size.u" }
+		column = { over = yes left = "14 * @size.u" top = "129 * @size.u" width = "352 * @size.u" height = "62 * @size.u"  gap = "2 * @size.u"  justify = centre  hit = none
+			text = { name = "note" draw = face as = @text.o_arial12 codes = theme width = fill fit = wrap lines = 3 hit = none }
+			text = { name = "advice" draw = face as = @text.o_arial12 colour = @colour.caption codes = theme width = fill fit = wrap lines = 2 hit = none when = { of = "advice" state = empty shown = no } } }
+		use = { template = wk_as_needed of = "as_needed_transports" y = 294 }
+		use = { template = wk_as_needed of = "as_needed_escorts" y = 327 }
+		row = { over = yes left = "12 * @size.u" top = "372 * @size.u" width = "110 * @size.u" height = "30 * @size.u"  align = centre  gap = "2 * @size.u"  hit = none
+			checkbox = { name = "own" style = wk_check width = "30 * @size.u" height = "30 * @size.u" }
+			text = { name = "own_label" sample = "Our own" draw = face as = @text.o_arial12_bold codes = theme width = fill fit = shrink least = 10 lines = 1 hit = none } }
 	}
 }
 

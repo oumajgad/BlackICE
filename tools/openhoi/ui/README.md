@@ -14,6 +14,7 @@ Python 3; the scripts that draw need Pillow.
 | --- | --- |
 | `make_signs.py` | the small tinted signs of the windows |
 | `make_hud_signs.py` | the signs of the in-game interface: the bar's keys, the alerts, the map modes, the tools, the log's and the outliner's switches, BlackICE's readouts and its emblem |
+| `make_convoy_signs.py` | the signs of the seas convoys avoid and never enter, as they stand on the map, for the keys that mark them |
 | `make_theme_cursors.py` | the mouse cursors of the themes "Military", "Cold War" and "Propaganda Poster"; each theme names its folder of `gfx/openhoi/cursors/`. Military's dagger comes out of the cut-out photograph `dagger.png` |
 | `make_desk_signs.py` | the battle plans' signs: its acts, its tools, a plan seen or shared |
 | `make_tech_signs.py` | the Technology screen's signs: BlackICE's own figures off its folder buttons, smoothed and enlarged, and those too small for it drawn; the trees' arrow heads |
