@@ -304,14 +304,14 @@ the screens' tabs are cells, the open one lit with a red edge.
 
 The production screen (F2, `interface/country_production.gui`) is a page hung from the top bar's tab plate, flush with
 the screen's left edge and as wide as the plate, down to the foot: framed panels on dark wells - 01 Industry (the IC, the
-sliders' automation, Sliders AI, the six sliders with their need and amount), 02 Resources (eight tiles, the strategic
+sliders set by hand or by the game, the six sliders with their need and amount), 02 Resources (eight tiles, the strategic
 resources), 03 Theatre needs, 04 New orders (BlackICE's own photographs as the three big keys, its signs on the four
 small ones), 05 Production queue (rows with a coloured edge for on schedule, short of IC and not started), 06 Convoys,
 07 Trade. Every element keeps its name; the page and its keys are BlackICE's own pictures (`bi_prod_*`), so the original shows the same page. Under OpenHOI3 the page drops
-out of the tab plate and is drawn back up into it (`interface/openhoi/windows.txt`), the Sliders AI and Trade AI
-buttons fading in once it has landed. It, the windows a unit is
+out of the tab plate and is drawn back up into it (`interface/openhoi/windows.txt`), the Trade AI
+button fading in once it has landed. It, the windows a unit is
 ordered from and its small dialogs are declared for OpenHOI3 in `interface/openhoi/ui/production.ui`, `builders.ui` and
-`production_dialogs.ui`; the Sliders AI, LS Sliders AI and Trade AI windows in `automatons.ui`. The country's own skin, which
+`production_dialogs.ui`; IC Spending's switch and its settings, and the LS Sliders AI and Trade AI windows in `automatons.ui`. The country's own skin, which
 the engine lays behind the screen, lies under the page and does not show.
 
 Where the pictures, sounds and typefaces come from stands beside them, each with its author, its archive and its licence:
@@ -1124,6 +1124,12 @@ in no province. Not carried over: the Auto boxes.
   and `tradeai.lua` over `interface/openhoi/tradeai.gui`, opened by "Trade AI" under it on the production
   screen, with `script/openhoi/nativeform.lua` the form they share. They are no longer in the utility's menu on OpenHOI3.
   The rules are OpenHOI3's `docs/mechanics/nativepages.md`.
+- **IC Spending.** Where the interface language is drawn, the production screen has Manual and Auto in place of the two arrows and the
+  "Sliders AI" button, and Auto a window of settings: Custom - the Sliders AI's rules, a row a category in the order it is served -,
+  Prioritize reinforcements or Prioritize production. `script/openhoi/icspending.lua` gathers and sets for both pages
+  (`windows/country_info/icspending.lua`, `prodsliders.lua`); the variables are the Sliders AI's as they were, and what each category
+  gets today is asked of `ProductionSliderShares` in `script/ai_production_minister.lua`, which sets the sliders each day. An older
+  OpenHOI3 keeps the form (`script/openhoi/prodslidersform.lua`).
 - **The tutorial, and the welcome.** In an enhanced game the help that the original shows as a chain of events - the
   Introduction/Help events of `events/IntroduceFeatures.txt`, 59999 and 59998 and the topics they open - is a window
   of its own: `script/openhoi/windows/bice/tutorial.lua` reads each topic's text (its event's `EVTDESC`) and picture,

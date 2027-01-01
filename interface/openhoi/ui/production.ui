@@ -218,19 +218,6 @@ template = {
 	}
 }
 
-# How the sliders are set: by hand, or by the game; the words on two lines where they are long.
-style = { name = "ic_seg" parent = "chip" shape = { cut = { lower_right = 0 } } pad = { 0 8 } text = { as = @text.act } layers = { body = { colour = @colour.slot } foot = { colour = @colour.hairline } } sound = { press = "click" } }
-style = { name = "ic_seg_on" parent = "ic_seg" layers = { body = { colour = @colour.key_lit } foot = { width = 2 colour = @colour.lit } } hover = { body = { colour = @colour.key_lit_hover } } text = { colour = @colour.white } }
-style = { name = "ic_bar" layers = { body = { kind = fill colour = @colour.slot } top = { kind = line side = top width = 2 colour = @colour.shade_groove } } }
-template = {
-	name = "slider_setting"
-	row = { style = ic_bar  width = fill  height = fill  pad = 3  gap = 3
-		key = { name = "ic_by_hand" style = ic_seg text = "Manual" width = fill height = fill press = { press = "slider_arrow_left" set = { ic_hand = yes } } when = { fact = { ic_hand = yes } style = ic_seg_on } }
-		key = { name = "ic_by_itself" style = ic_seg_on text = "Auto" width = fill height = fill press = { set = { ic_hand = no } } when = { fact = { ic_hand = yes } style = ic_seg } }
-		button = { name = "slider_arrow_left" width = 1 height = 1 }
-	}
-}
-
 template = {
 	name = "ic_figure"
 	row = { style = ic_tile  width = @size.ic_wide  height = fill  pad = { 0 10 0 14 }  gap = 6  align = centre  justify = centre  clip = yes
@@ -248,11 +235,8 @@ template = {
 			column = { width = fill  pad = @size.row_pad  gap = 8
 				row = { width = fill  height = @size.ic_high  gap = 8
 					use = { template = ic_figure }
-					column = { width = fill  height = fill  gap = 6
-						use = { template = slider_setting }
-						# BlackICE's key to its Sliders AI, a window of its own.
-						key = { name = "ic_settings" style = ai_opener text = "Settings" width = fill height = @size.sliders_key press = { toggle_page = "country_info/prodsliders" } when = { fact = { ic_hand = yes } shown = no } }
-					}
+					# By hand, or by the game each day, and the key to how: a page of BlackICE's (automatons.ui).
+					window = { name = "openhoi_blackice_ic_switch" width = fill height = fill }
 				}
 				use = { template = prod_shares }
 			}
@@ -404,7 +388,8 @@ window = {
 	enter = page_comes
 	leave = page_goes
 	tooltips = aside
-	omit = { bg_mainshadow bg_countryskin bg_prod production_topitem theatres_calc_button icon_ic_small available_label convoys_label create_convoy IC_title }
+	omit = { bg_mainshadow bg_countryskin bg_prod production_topitem theatres_calc_button icon_ic_small available_label convoys_label create_convoy IC_title
+		slider_arrow_left slider_arrow_right slider_automation_setting }
 	stack = { width = fill  height = fill
 	stack = { block = behind  width = fill  height = fill  hit = none }     # what a theme lays on the page's plate, under all that stands on it: here nothing
 	column = { block = sheet 
@@ -440,7 +425,6 @@ window = {
 
 # ---- the keys of BlackICE's automatons, set into the page ------------------------------------------------------------
 
-window = { name = "openhoi_blackice_prodsliders_opener" sample_width = 130 button = { name = "open" style = ai_opener text = "Settings" width = fill height = fill } }
 window = { name = "openhoi_blackice_tradeai_opener" sample_width = 130 button = { name = "open" style = ai_opener width = fill height = fill } }
 
 # ---- the rows --------------------------------------------------------------------------------------------------------
@@ -700,19 +684,15 @@ template = {
 # Three columns at every size, none squeezed from the page above: the left one the IC and the stocks alone, the orders two thin rows
 # over the queue, BlackICE's industry a strip under it, the right one the three lists.
 
-# A share of the head for the key to the Sliders AI; the IC and the setting on one line, no words said twice.
+# The IC and how the sliders are set on one line.
 template = {
 	name = "prod_industry_dense"
 	use = { template = section title = "OPENHOI_PROD_INDUSTRY"
-		head_more = {
-			stack = { block = sliders_key  width = 124  height = 24
-				window = { name = "openhoi_blackice_prodsliders_opener" width = fill height = fill } }
-		}
 		body = {
 			column = { width = fill  pad = @size.row_pad  gap = 6
 				row = { width = fill  height = @size.ic_high  gap = 6
 					use = { template = ic_figure }
-					use = { template = slider_setting }
+					window = { name = "openhoi_blackice_ic_switch" width = fill height = fill }
 				}
 				use = { template = prod_shares }
 			}

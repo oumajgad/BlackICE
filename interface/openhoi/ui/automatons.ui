@@ -1,10 +1,10 @@
-# BlackICE's automatons: the Sliders AI of the production screen, the LS Sliders AI of the technology screen and the Trade AI
-# (interface/openhoi/sliders.gui, tradeai.gui), forms filled by script/openhoi/windows/country_info/ and sent to the game by Apply
-# alone. Each is a solid plate over the dimmed page, an X in its corner, moved by its head. At its head whether it runs, and what became of the figures: the
+# BlackICE's automatons: the production screen's IC Spending, set by hand or by the game each day, with its settings; and the LS Sliders AI of
+# the technology screen and the Trade AI (interface/openhoi/sliders.gui, tradeai.gui), forms filled by script/openhoi/windows/country_info/
+# and sent to the game by Apply alone. Each is a solid plate over the dimmed page, an X in its corner, moved by its head. At its head whether it runs, and what became of the figures: the
 # mark by the words and on Apply is yellow while they are not sent, green once they are, red where the game refused them.
 # Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
 
-requires = { off_tooltip text_words }
+requires = { off_tooltip text_words top_bar_over }
 
 # ---- its looks -------------------------------------------------------------------------------------------------------
 
@@ -57,7 +57,7 @@ template = {
 	}
 }
 
-# ---- what the three share --------------------------------------------------------------------------------------------
+# ---- what the two forms share --------------------------------------------------------------------------------------------
 
 template = {
 	name = "ai_top"
@@ -88,290 +88,248 @@ template = {
 	}
 }
 
-# ---- the production sliders' : TRIAL, three arrangements of one window ------------------------------------------------
+# ---- the production sliders' -----------------------------------------------------------------------------------------
+# IC Spending's switch, a part of the production screen, and the window of Auto's settings (script/openhoi/icspending.lua gathers what both
+# show and does what their keys ask). A row of the window is a category in the order it is served, as many as there are.
 
-style = { name = "ic_seg" parent = "chip" shape = { cut = { lower_right = 0 } } pad = { 0 8 } layers = { body = { colour = @colour.slot } foot = { colour = @colour.hairline } } sound = { press = "click" } }
-style = { name = "ic_seg_on" parent = "ic_seg" layers = { body = { colour = @colour.key_lit } foot = { width = 2 colour = @colour.lit } } hover = { body = { colour = @colour.key_lit_hover } } text = { colour = @colour.white } }
-style = { name = "ic_seg_word" text = { as = @text.act colour = @colour.caption } }
+# One of a few that exclude each other, side by side in one dark frame: the one in force lit.
+style = { name = "ic_choice" parent = "chip" shape = { cut = { lower_right = 0 } } pad = { 0 8 } layers = { body = { colour = @colour.slot } foot = { colour = @colour.hairline } } sound = { press = "click" } }
+style = { name = "ic_choice_on" parent = "ic_choice" layers = { body = { colour = @colour.key_lit } foot = { width = 2 colour = @colour.lit } } hover = { body = { colour = @colour.key_lit_hover } } text = { colour = @colour.white } }
+style = { name = "ic_way" parent = "ic_choice" }
+style = { name = "ic_way_on" parent = "ic_choice_on" }
+style = { name = "ic_way_words" text = { as = @text.act colour = @colour.caption fit = shrink least = 12 lines = 1 } hover = { text = { colour = @colour.white } } transition = @motion.state }
+style = { name = "ic_way_words_on" parent = "ic_way_words" text = { colour = @colour.white } }
+style = { name = "ic_switch" parent = "ic_choice" text = { as = @text.act } }
+style = { name = "ic_switch_on" parent = "ic_choice_on" text = { as = @text.act colour = @colour.white } }
+style = { name = "ic_switch_off" parent = "ic_switch" text = { colour = @colour.off } hover = { body = { colour = @colour.slot } foot = { colour = @colour.hairline } text = { colour = @colour.off } } }
+style = { name = "ic_settings" parent = "sliders_key" pad = { 0 8 0 30 } text = { lines = 1 least = 12 } }
+style = { name = "ic_settings_small" parent = "key" layers = { sign = { kind = picture file = "gfx/openhoi/signs/hud/ic_days.png" fit = none tint = @colour.warn } } hover = { sign = { tint = @colour.white } } }
+# What a bar lies in, and the frame round the choices; the part of a bar that went to those before it.
 style = { name = "ic_bar" layers = { body = { kind = fill colour = @colour.slot } top = { kind = line side = top width = 2 colour = @colour.shade_groove } } }
-style = { name = "ic_pick" parent = "row_card" sound = { press = "click" } }
-style = { name = "ic_pick_on" parent = "ic_pick" layers = { body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } } hover = { body = { colour = @colour.row_chosen } } }
+style = { name = "ic_frame" parent = "ic_bar" }
 style = { name = "ic_hue" layers = { body = { kind = fill colour = @colour.caption } } }
 style = { name = "ic_seam" layers = { body = { kind = fill colour = @colour.gleam_edge } } }
+# The day's whole IC and the head over the figures, written on the window's own plate.
+style = { name = "ic_total" text = { as = @text.figure lines = 1 } }
+style = { name = "ic_head" text = { as = @text.kicker align = right lines = 1 } }
+style = { name = "ic_row" parent = "row_card" sound = { press = "click" } }
+style = { name = "ic_row_on" parent = "ic_row" layers = { body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } } hover = { body = { colour = @colour.row_chosen } } }
+style = { name = "ic_side" parent = "row_still" }
+style = { name = "ic_up" parent = "key_up" sound = { press = "click" } }
+style = { name = "ic_up_off" parent = "ic_up" layers = { body = { colour = @colour.key_off } foot = { kind = none } sign = { tint = @colour.off } } hover = { lift = 0 body = { colour = @colour.key_off } sign = { tint = @colour.off } } }
+style = { name = "ic_down" parent = "key_down" sound = { press = "click" } }
+style = { name = "ic_down_off" parent = "ic_down" layers = { body = { colour = @colour.key_off } foot = { kind = none } sign = { tint = @colour.off } } hover = { lift = 0 body = { colour = @colour.key_off } sign = { tint = @colour.off } } }
+style = { name = "ic_turn" parent = "switch" }
+style = { name = "ic_turn_on" parent = "switch_on" }
 
-# One of the three ways, its sign before its name.
 template = {
-	name = "ic_way"
-	params = { way words sign }
-	stack = { width = fill  height = 46
-		key = { name = "way_$way$" style = ic_seg width = fill height = fill press = { set = { ic_way = $way$ } } when = { fact = { ic_way = $way$ } style = ic_seg_on } }
-		row = { width = fill  height = fill  gap = 10  align = centre  justify = centre  hit = none
+	name = "ic_hand_or_auto"
+	defaults = { pad = 3 }
+	row = { style = ic_frame  width = fill  height = fill  pad = $pad$  gap = $pad$
+		key = { name = "manual" style = ic_switch text = "OPENHOI_IC_MANUAL" tooltip = "OPENHOI_IC_MANUAL_TIP" width = fill height = fill press = { act = manual }
+			when = { data = "manual" style = ic_switch_on } when = { not = { data = "free" } style = ic_switch_off hit = none } }
+		key = { name = "auto" style = ic_switch text = "OPENHOI_IC_AUTO" tooltip = "OPENHOI_IC_AUTO_TIP" width = fill height = fill press = { act = auto }
+			when = { data = "auto" style = ic_switch_on } when = { not = { data = "free" } style = ic_switch_off hit = none } }
+	}
+}
+
+# The switch takes the whole place under Manual; Auto has the key to its settings under it, in compact a sign beside it.
+window = {
+	name = "openhoi_blackice_ic_switch"
+	sample_width = 210
+	column = { width = fill  height = fill  least_height = 32  gap = 6  when = { density = compact shown = no }
+		use = { template = ic_hand_or_auto }
+		key = { name = "settings" style = ic_settings text = "OPENHOI_IC_SETTINGS" tooltip = "OPENHOI_IC_SETTINGS_TIP" width = fill height = @size.sliders_key
+			press = { toggle_page = "country_info/prodsliders" } when = { not = { data = "auto" } shown = no } when = { not = { data = "free" } shown = no } }
+	}
+	row = { width = fill  height = fill  least_height = 32  gap = 6  when = { not = { density = compact } shown = no }
+		use = { template = ic_hand_or_auto }
+		key = { name = "settings_small" style = ic_settings_small tooltip = "OPENHOI_IC_SETTINGS" width = @size.ic_gear height = fill
+			press = { toggle_page = "country_info/prodsliders" } when = { not = { data = "auto" } shown = no } when = { not = { data = "free" } shown = no } }
+	}
+}
+
+# One of the ways, its sign before its name.
+template = {
+	name = "ic_way_key"
+	params = { way words tip sign }
+	stack = { width = fill  height = @size.ic_way
+		key = { name = "way_$way$" style = ic_way tooltip = "$tip$" width = fill height = fill press = { act = way value = $way$ } when = { data = "way.$way$" style = ic_way_on hit = none } }
+		row = { width = fill  height = fill  pad = { 0 8 }  gap = 10  align = centre  justify = centre  hit = none
 			picture = { file = "$sign$" fit = contain width = 24 height = 24 }
-			label = { text = "$words$" as = @text.act colour = @colour.caption lines = 1 when = { fact = { ic_way = $way$ } colour = @colour.white } }
+			label = { text = "$words$" style = ic_way_words states_of = "way_$way$" when = { data = "way.$way$" style = ic_way_words_on } }
 		}
 	}
 }
-template = {
-	name = "ic_ways"
-	row = { style = ic_bar  width = fill  pad = 3  gap = 3
-		use = { template = ic_way way = custom words = "Custom" sign = "gfx/openhoi/signs/hud/ic_days.png" }
-		use = { template = ic_way way = reinforce words = "Prioritize reinforcements" sign = "gfx/interface/slider_icon_reinf.dds" }
-		use = { template = ic_way way = production words = "Prioritize production" sign = "gfx/interface/slider_icon_production.dds" }
-	}
-}
 
-# A share of the need, or so much IC.
+# What a category gets today of what it needs, red where it is short.
 template = {
-	name = "ic_units"
-	params = { share wide }
-	row = { style = ic_bar  width = $wide$  height = @size.ai_box  pad = 2  gap = 2
-		key = { style = ic_seg text = "$share$" width = fill grow = 2 height = fill press = { act = unit value = "[item.key]:0" } when = { data = "item.share" style = ic_seg_on } when = { data = "item.fixed" shown = no } }
-		key = { style = ic_seg text = "IC" width = fill height = fill press = { act = unit value = "[item.key]:1" } when = { data = "item.flat" style = ic_seg_on } }
-	}
-}
-
-template = {
-	name = "ic_typed"
-	params = { value wide fact }
-	stack = { style = slot  width = $wide$  height = @size.ai_box
-		field = { name = $fact$ style = typing_figure value = "$value$" digits = 6 as = @text.stock size = 17 colour = @colour.white align = right width = fill height = fill press = { act = type value = "[item.key]:[fact.$fact$]" } } }
-}
-
-template = {
-	name = "ic_amount"
-	params = { l }
-	row = { height = @size.ai_box  gap = 4  align = centre
-		key = { style = step_key text = "-" width = @size.ai_box height = fill press = { act = less value = "[item.key]" } }
-		use = { template = ic_typed value = "[item.amount]" wide = 62 fact = ic_amount_$l$ }
-		key = { style = step_key text = "+" width = @size.ai_box height = fill press = { act = more value = "[item.key]" } }
-	}
-}
-
-# What one has beside its amount: a switch with its words, and the figure it goes by.
-template = {
-	name = "ic_extra"
-	params = { words l }
-	row = { width = fill  height = @size.ai_box  gap = 10  align = centre
-		rule = { style = switch width = 42 height = 20 when = { data = "item.on" style = switch_on } }
-		label = { text = "$words$" as = @text.nation colour = @colour.caption width = fill fit = shrink least = 13 lines = 1 when = { data = "item.on" colour = @colour.white } }
-		use = { template = ic_typed value = "[item.extra]" wide = 78 fact = ic_$l$ when = { not = { data = "item.extra" } shown = no } }
-	}
-}
-template = {
-	name = "ic_extras"
-	params = { l }
-	stack = { width = fill  height = @size.ai_box
-		use = { template = ic_extra words = "At most (IC)" l = limit_$l$ when = { not = { data = "item.is_limit" } shown = no } }
-		use = { template = ic_extra words = "Stock up to" l = goal_$l$ when = { not = { data = "item.is_goal" } shown = no } }
-		use = { template = ic_extra words = "Reduce dissent" l = dissent_$l$ when = { not = { data = "item.is_dissent" } shown = no } }
-		row = { width = fill  height = fill  gap = 10  align = centre  when = { not = { data = "item.is_rest" } shown = no }
-			label = { text = "Also gets all that is left" as = @text.nation colour = @colour.caption width = fill fit = shrink least = 13 lines = 1 } }
-	}
-}
-
-# The IC of today, each one's part in its own colour: the last laid first, the ones before it over it.
-template = {
-	name = "ic_whole"
-	params = { high bars }
-	defaults = { bars = "data.bars" }
-	row = { width = fill  height = $high$  gap = 12  align = centre
-		label = { text = "[data.ic] IC" as = @text.figure lines = 1 }
-		stack = { each = "$bars$" key = "item.key" samples = 6  style = ic_bar  width = fill  height = fill
-			meter = { value = "[item.to]" colours = { "[item.hue]" @colour.clear } width = fill height = fill margin = { 2 0 0 0 } } }
-	}
-}
-
-# What it has today, of what it needs; red where it is short.
-template = {
-	name = "ic_today"
+	name = "ic_gets"
 	params = { wide }
 	column = { width = $wide$  gap = 4
 		row = { width = fill  gap = 6  align = end
 			label = { text = "[item.gets]" as = @text.tile width = fill lines = 1 when = { data = "item.short" colour = @colour.bad } }
-			label = { text = "of [item.need]" as = @text.small colour = @colour.caption align = right lines = 1 when = { data = "item.none" text = "no need" } when = { data = "item.lent" shown = no } }
+			label = { text = "[item.need]" as = @text.small colour = @colour.caption align = right lines = 1 when = { not = { data = "item.needs" } shown = no } }
+			label = { text = "OPENHOI_IC_NO_NEED" as = @text.small colour = @colour.caption align = right lines = 1 when = { not = { data = "item.no_need" } shown = no } }
 		}
 		stack = { style = ic_bar  width = fill  height = 6
 			meter = { value = "[item.met]" colours = { @colour.good @colour.clear } width = fill height = fill when = { data = "item.short" colours = { @colour.bad @colour.clear } } } }
 	}
 }
 
-# ---- A: a list in order, every setting in its row
+# A well a whole figure is typed into.
 template = {
-	name = "ic_list"
-	column = { width = fill  gap = 10
-		use = { template = ic_whole high = 30 }
-		row = { width = fill  gap = 14  pad = { 4 14 0 14 }
-			spacer = { width = 4 }
-			label = { text = "Order" as = @text.kicker width = 64 lines = 1 }
-			label = { text = "Gives IC to" as = @text.kicker width = fill lines = 1 }
-			label = { text = "How much" as = @text.kicker width = 284 lines = 1 }
-			spacer = { width = 240 }
-			label = { text = "Today" as = @text.kicker width = 156 lines = 1 }
-		}
-		column = { each = "data.rows" key = "item.key" samples = 6  width = fill  gap = @size.row_gap
-			row = { style = row_still  width = fill  height = 62  pad = { 0 14 0 14 }  gap = 14  align = centre
-				rule = { style = ic_hue layers = { body = { colour = "[item.hue]" } } width = 4 height = 34 }
-				row = { width = 64  height = @size.ai_box  gap = 4
-					key = { style = key_up width = 30 height = fill press = { act = up value = "[item.key]" } when = { data = "item.first" opacity = 0.25 hit = none } }
-					key = { style = key_down width = 30 height = fill press = { act = down value = "[item.key]" } when = { data = "item.last" opacity = 0.25 hit = none } }
-				}
-				row = { width = fill  gap = 12  align = centre
-					picture = { file = "[item.icon]" fit = contain width = 28 height = 28 }
-					label = { text = "[item.name]" as = @text.row width = fill fit = shrink least = 14 lines = 1 }
-				}
-				row = { width = 284  gap = 10  align = centre
-					use = { template = ic_amount l = a }
-					use = { template = ic_units share = "% of need" wide = fill }
-				}
-				stack = { width = 240
-					use = { template = ic_extras l = a } }
-				use = { template = ic_today wide = 156 }
+	name = "ic_figure_well"
+	params = { value wide fact act }
+	stack = { style = slot  width = $wide$  height = @size.ai_box
+		field = { name = $fact$ style = typing_figure value = "$value$" digits = 6 as = @text.stock size = 17 colour = @colour.white align = right width = fill height = fill
+			press = { act = $act$ value = "[item.key]:[fact.$fact$]" } } }
+}
+
+# What a category has beside its amount: a switch with its words, and the figure it goes by.
+template = {
+	name = "ic_extra"
+	params = { of words tip }
+	row = { width = fill  height = @size.ai_box  gap = 10  align = centre  when = { not = { data = "item.$of$" } shown = no }
+		stack = { width = fill  height = fill
+			key = { name = "turn_$of$" style = press_area width = fill height = fill press = { act = turn value = "[item.key]" } tooltip = "$tip$" }
+			row = { width = fill  height = fill  gap = 10  align = centre  hit = none
+				rule = { style = ic_turn states_of = "turn_$of$" width = 42 height = 20 hit = none when = { data = "item.on" style = ic_turn_on } }
+				label = { text = "$words$" as = @text.nation colour = @colour.caption width = fill fit = shrink least = 13 lines = 1 hit = none when = { data = "item.on" colour = @colour.white } }
 			}
 		}
+		use = { template = ic_figure_well value = "[item.figure]" wide = 78 fact = ic_$of$ act = figure when = { not = { data = "item.figure" } shown = no } }
 	}
 }
 
-# ---- B: a card each, read across
+# The player's own rules: the day's IC over the categories in the order they are served, each one's part where those before it left off,
+# and beside them the settings of the one chosen.
 template = {
-	name = "ic_cards"
-	column = { width = fill  gap = 12
-		use = { template = ic_whole high = 30 }
-		grid = { each = "data.rows" key = "item.key" samples = 6  columns = 3  width = fill  gap = 10
-			column = { style = row_still  width = fill  pad = { 12 14 14 14 }  gap = 12
-				row = { width = fill  height = 32  gap = 10  align = centre
-					rule = { style = ic_hue layers = { body = { colour = "[item.hue]" } } width = 4 height = 30 }
-					picture = { file = "[item.icon]" fit = contain width = 28 height = 28 }
-					label = { text = "[item.name]" as = @text.row size = 20 width = fill fit = shrink least = 14 lines = 1 }
-					key = { style = key_left width = 30 height = 30 press = { act = up value = "[item.key]" } when = { data = "item.first" opacity = 0.25 hit = none } }
-					key = { style = key_right width = 30 height = 30 press = { act = down value = "[item.key]" } when = { data = "item.last" opacity = 0.25 hit = none } }
-				}
-				use = { template = ic_today wide = fill }
-				rule = { style = ic_seam width = fill height = 1 }
-				row = { width = fill  gap = 10  align = centre
-					use = { template = ic_amount l = b }
-					use = { template = ic_units share = "% of need" wide = fill }
-				}
-				use = { template = ic_extras l = b }
-			}
-		}
-	}
-}
-
-# ---- C: the IC running down the steps, and the one chosen beside it
-template = {
-	name = "ic_question"
-	params = { words }
-	label = { text = "$words$" as = @text.kicker width = fill lines = 1 }
-}
-template = {
-	name = "ic_steps"
-	row = { width = fill  gap = 18
+	name = "ic_rules"
+	row = { width = fill  gap = @size.ic_apart
 		column = { width = fill  gap = @size.row_gap
-			row = { width = fill  height = 34  gap = 12  align = centre  pad = { 0 12 0 12 }
-				label = { text = "[data.ic] IC" as = @text.figure width = 168 lines = 1 }
+			row = { width = fill  height = 34  gap = 12  align = centre  pad = { 0 12 }  tooltip = "OPENHOI_IC_TODAY_TIP"
+				label = { text = "[data.ic]" style = ic_total width = @size.ic_name }
 				stack = { width = fill  height = 20  style = ic_bar
 					meter = { value = 1 colours = { @colour.rest @colour.clear } width = fill height = fill } }
-				label = { text = "Today" as = @text.kicker width = 92 align = right lines = 1 }
+				label = { text = "OPENHOI_IC_TODAY" style = ic_head width = @size.ic_today }
 			}
-			column = { each = "data.rows" key = "item.key" samples = 6  width = fill  gap = @size.row_gap
-				stack = { width = fill  height = 58
-					key = { name = "pick_[item.key]" style = ic_pick width = fill height = fill press = { set = { ic_row = "[item.at]" } } when = { fact = { ic_row = "[item.at]" } style = ic_pick_on } }
-					row = { width = fill  height = fill  pad = { 0 12 0 12 }  gap = 12  align = centre  hit = none
-						row = { width = 168  gap = 12  align = centre
-							picture = { file = "[item.icon]" fit = contain width = 26 height = 26 }
-							label = { text = "[item.name]" as = @text.row width = fill fit = shrink least = 14 lines = 1 } }
-						stack = { width = fill  height = 20  style = ic_bar
-							meter = { value = "[item.to]" colours = { "[item.hue]" @colour.clear } width = fill height = fill }
-							meter = { value = "[item.from]" colours = { "#2A2B30" @colour.clear } width = fill height = fill } }
-						column = { width = 92  gap = 0
-							label = { text = "[item.gets]" as = @text.tile width = fill align = right lines = 1 when = { data = "item.short" colour = @colour.bad } }
-							label = { text = "of [item.need]" as = @text.small colour = @colour.caption width = fill align = right lines = 1 when = { data = "item.none" shown = no } } }
+			scroll = { width = fill  most_height = "screen.bottom - @size.under_tabs - 260"  rail = { style = rail thumb = rail_thumb }
+				column = { each = "data.rows" key = "item.key" samples = 6  width = fill  gap = @size.row_gap
+					stack = { width = fill  height = @size.ic_step
+						key = { name = "step" style = ic_row width = fill height = fill press = { act = choose value = "[item.key]" } when = { data = "item.chosen" style = ic_row_on } }
+						row = { width = fill  height = fill  pad = { 0 12 }  gap = 12  align = centre  hit = none
+							row = { width = @size.ic_name  gap = 12  align = centre
+								picture = { file = "[item.icon]" fit = contain width = 26 height = 26 }
+								label = { text = "[item.name]" as = @text.row width = fill fit = shrink least = 13 lines = 1 } }
+							stack = { width = fill  height = 20  style = ic_bar  hit = none
+								meter = { value = "[item.to]" colours = { "[item.hue]" @colour.clear } width = fill height = fill }
+								meter = { value = "[item.from]" colours = { @colour.ic_before @colour.clear } width = fill height = fill } }
+							column = { width = @size.ic_today
+								label = { text = "[item.gets]" as = @text.tile width = fill align = right lines = 1 when = { data = "item.short" colour = @colour.bad } }
+								label = { text = "[item.need]" as = @text.small colour = @colour.caption width = fill align = right lines = 1 when = { not = { data = "item.needs" } shown = no } } }
+						}
 					}
 				}
 			}
 		}
-		stack = { each = "data.rows" key = "item.key" samples = 1  style = row_still  width = 372  height = fill  align = start
-			column = { width = fill  pad = { 16 18 18 18 }  gap = 14  when = { not = { fact = { ic_row = "[item.at]" } } shown = no }
+		stack = { each = "data.own" key = "item.key" samples = 1  style = ic_side  width = @size.ic_side  height = fill  align = start
+			column = { width = fill  pad = { 16 18 18 18 }  gap = @size.ic_settings_gap
 				row = { width = fill  height = 32  gap = 10  align = centre
 					picture = { file = "[item.icon]" fit = contain width = 30 height = 30 }
 					label = { text = "[item.name]" as = @text.row size = 22 width = fill fit = shrink least = 14 lines = 1 }
-					key = { style = key_up width = 32 height = 30 press = { act = up value = "[item.key]" } when = { data = "item.first" opacity = 0.25 hit = none } }
-					key = { style = key_down width = 32 height = 30 press = { act = down value = "[item.key]" } when = { data = "item.last" opacity = 0.25 hit = none } }
+					key = { name = "up" style = ic_up tooltip = "OPENHOI_AI_UP" width = 32 height = 30 press = { act = up value = "[item.key]" } when = { data = "item.first" style = ic_up_off tooltip = "OPENHOI_AI_FIRST" press = { } } }
+					key = { name = "down" style = ic_down tooltip = "OPENHOI_AI_DOWN" width = 32 height = 30 press = { act = down value = "[item.key]" } when = { data = "item.last" style = ic_down_off tooltip = "OPENHOI_AI_LAST" press = { } } }
 				}
-				use = { template = ic_today wide = fill }
+				use = { template = ic_gets wide = fill }
 				rule = { style = ic_seam width = fill height = 1 }
-				use = { template = ic_question words = "How much" }
-				use = { template = ic_units share = "% of need" wide = fill }
-				row = { width = fill  gap = 12  align = centre
-					slider = { name = ic_slide style = slider_track fill = slider_fill thick = 7 inset = 0 width = fill height = 22 thumb = { style = slider_thumb width = 12 } value = "[item.amount]" least = 0 most = "[item.most]" step = 5 press = { act = type value = "[item.key]:[fact.ic_slide]" } }
-					use = { template = ic_typed value = "[item.amount]" wide = 70 fact = ic_amount_c }
+				label = { text = "OPENHOI_IC_HOW_MUCH" as = @text.kicker width = fill lines = 1 }
+				row = { style = ic_frame  width = fill  height = @size.ai_box  pad = 2  gap = 2
+					key = { name = "share" style = ic_choice text = "OPENHOI_IC_PERCENT" tooltip = "OPENHOI_IC_PERCENT_TIP" width = fill grow = 2 height = fill press = { act = share value = "[item.key]" }
+						when = { data = "item.share" style = ic_choice_on } when = { data = "item.fixed" shown = no } }
+					key = { name = "flat" style = ic_choice text = "OPENHOI_IC_FLAT" tooltip = "OPENHOI_IC_FLAT_TIP" width = fill height = fill press = { act = flat value = "[item.key]" }
+						when = { data = "item.flat" style = ic_choice_on } when = { data = "item.fixed" hit = none } }
 				}
-				rule = { style = ic_seam width = fill height = 1 when = { data = "item.plain" shown = no } }
-				use = { template = ic_extras l = c when = { data = "item.plain" shown = no } }
-				column = { width = fill  gap = 6  when = { not = { data = "item.is_goal" } shown = no }
+				row = { width = fill  gap = 12  align = centre
+					slider = { name = ic_amount_drawn style = slider_track fill = slider_fill thick = 7 inset = 0 width = fill height = 22 thumb = { style = slider_thumb width = 12 }
+						value = "[item.amount]" least = 0 most = "[item.most]" step = 1 press = { act = amount value = "[item.key]:[fact.ic_amount_drawn]" } }
+					use = { template = ic_figure_well value = "[fact.ic_amount_drawn]" wide = 78 fact = ic_amount act = amount }
+				}
+				rule = { style = ic_seam width = fill height = 1 when = { not = { data = "item.more_to_set" } shown = no } }
+				use = { template = ic_extra of = limit words = "OPENHOI_IC_AT_MOST" tip = "OPENHOI_IC_AT_MOST_TIP" }
+				use = { template = ic_extra of = goal words = "OPENHOI_IC_STOCK_UP" tip = "OPENHOI_IC_STOCK_UP_TIP" }
+				use = { template = ic_extra of = dissent words = "OPENHOI_IC_REDUCE" tip = "OPENHOI_IC_REDUCE_TIP" }
+				label = { text = "OPENHOI_IC_REST" as = @text.nation colour = @colour.caption tooltip = "OPENHOI_IC_REST_TIP" width = fill fit = wrap lines = 2 when = { not = { data = "item.rest" } shown = no } }
+				column = { width = fill  gap = 6  when = { not = { data = "item.goal" } shown = no }
 					stack = { style = ic_bar  width = fill  height = 8
 						meter = { value = "[item.filled]" colours = { @colour.warn @colour.clear } width = fill height = fill } }
-					row = { width = fill
-						label = { text = "[item.stock] in stock" as = @text.small colour = @colour.caption width = fill lines = 1 }
-						label = { text = "[item.more] IC extra" as = @text.small colour = @colour.warn lines = 1 when = { not = { data = "item.on" } shown = no } } }
+					row = { width = fill  gap = 8
+						label = { text = "[item.stock]" as = @text.small colour = @colour.caption width = fill lines = 1 }
+						label = { text = "[item.more]" as = @text.small colour = @colour.warn lines = 1 when = { not = { data = "item.more" } shown = no } } }
 				}
 			}
 		}
 	}
 }
 
-# The game's own two ways: their order alone, to be read.
+# The game's own ways: their order and what it gives today, to be read alone.
 template = {
 	name = "ic_order"
-	params = { way }
-	column = { width = fill  gap = 10  when = { not = { fact = { ic_way = $way$ } } shown = no }
-		use = { template = ic_whole high = 30 bars = "data.orders.$way$.bars" }
-		column = { each = "data.orders.$way$.rows" key = "item.key" samples = 6  width = fill  gap = @size.row_gap
-			row = { style = row_still  width = fill  height = 54  pad = { 0 14 0 14 }  gap = 14  align = centre
-				rule = { style = ic_hue layers = { body = { colour = "[item.hue]" } } width = 4 height = 30 }
-				picture = { file = "[item.icon]" fit = contain width = 28 height = 28 }
-				label = { text = "[item.name]" as = @text.row width = 220 lines = 1 }
-				stack = { width = fill
-					label = { text = "As you set it by hand" as = @text.nation colour = @colour.caption lines = 1 when = { not = { data = "item.hand" } shown = no } }
-					label = { text = "More while the stock is low" as = @text.nation colour = @colour.caption lines = 1 when = { not = { data = "item.stock" } shown = no } }
-					label = { text = "Far more while there is dissent" as = @text.nation colour = @colour.caption lines = 1 when = { not = { data = "item.calm" } shown = no } }
-					label = { text = "Also gets all that is left" as = @text.nation colour = @colour.caption lines = 1 when = { not = { data = "item.rest" } shown = no } }
+	column = { width = fill  gap = @size.row_gap
+		row = { width = fill  height = 34  gap = 12  align = centre  tooltip = "OPENHOI_IC_TODAY_TIP"
+			label = { text = "[data.ic]" style = ic_total }
+			# Each part in its own colour: the last laid first, those before it over it.
+			stack = { each = "data.fixed.bars" key = "item.key" samples = 6  style = ic_bar  width = fill  height = 30
+				meter = { value = "[item.to]" colours = { "[item.hue]" @colour.clear } width = fill height = fill } }
+		}
+		scroll = { width = fill  most_height = "screen.bottom - @size.under_tabs - 260"  rail = { style = rail thumb = rail_thumb }
+			column = { each = "data.fixed.rows" key = "item.key" samples = 6  width = fill  gap = @size.row_gap
+				row = { style = ic_side  width = fill  height = @size.ic_step  pad = { 0 14 }  gap = 14  align = centre
+					rule = { style = ic_hue layers = { body = { colour = "[item.hue]" } } width = 4 height = 30 }
+					picture = { file = "[item.icon]" fit = contain width = 28 height = 28 }
+					label = { text = "[item.name]" as = @text.row width = 220 fit = shrink least = 13 lines = 1 }
+					label = { text = "[item.note]" as = @text.nation colour = @colour.caption width = fill fit = shrink least = 13 lines = 1 }
+					use = { template = ic_gets wide = 156 }
 				}
-				use = { template = ic_today wide = 156 }
 			}
 		}
+	}
+}
+
+template = {
+	name = "ic_settings_body"
+	column = { width = fill  gap = 14
+		row = { style = ic_frame  width = fill  pad = 3  gap = 3
+			use = { template = ic_way_key way = custom words = "OPENHOI_IC_CUSTOM" tip = "OPENHOI_IC_CUSTOM_TIP" sign = "gfx/openhoi/signs/hud/ic_days.png" when = { data = "way.upgrade" grow = 0.6 } }
+			use = { template = ic_way_key way = reinforce words = "OPENHOI_IC_REINFORCE" tip = "OPENHOI_IC_REINFORCE_TIP" sign = "gfx/interface/slider_icon_reinf.dds" }
+			use = { template = ic_way_key way = production words = "OPENHOI_IC_PRODUCTION" tip = "OPENHOI_IC_PRODUCTION_TIP" sign = "gfx/interface/slider_icon_production.dds" }
+			# The game's third way is offered no more; a game that stands on it says so until another is chosen.
+			use = { template = ic_way_key way = upgrade words = "OPENHOI_IC_UPGRADES" tip = "OPENHOI_IC_UPGRADES_TIP" sign = "gfx/interface/slider_icon_upgrades.dds" when = { not = { data = "way.upgrade" } shown = no } }
+		}
+		column = { width = fill  when = { not = { data = "way.custom" } shown = no }  use = { template = ic_rules } }
+		column = { width = fill  when = { not = { data = "fixed" } shown = no }  use = { template = ic_order } }
 	}
 }
 
 window = {
-	name = "openhoi_blackice_prodsliders"
-	facts = { ic_look = a ic_way = custom ic_row = 3 }
-	place = { left = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - 1080) / 2" centre = yes width = 1080
+	name = "openhoi_blackice_ic_spending"
+	place = { left = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - @size.ic_spending_w) / 2" centre = yes width = @size.ic_spending_w
 		keep = { @size.under_tabs 12 12 12 } }
 	veil = { covers = host dark = @number.veil press = "close" }
+	top_bar = over
 	grip = plate_grip
 	enter = { together = { fade = { as = @motion.come_quick } rise = { from = 12 as = @motion.come_quick } } }
 	leave = { fade = { as = @motion.go_flick } }
 	stack = { width = fill
 		column = { style = dialog_card  width = fill  pad = { 14 22 24 22 }  gap = 14
 			column = { name = "plate_grip"  width = fill  gap = 0
-				row = { style = window_head hit = none width = fill  height = 38  pad = { 0 50 0 0 }  gap = 10  align = centre
-					label = { text = "Automatic IC spending" as = @text.head width = fill fit = shrink least = 15 lines = 1 } }
+				row = { style = window_head hit = none width = fill  height = 38  pad = { 0 50 0 0 }  align = centre
+					label = { text = "OPENHOI_IC_AUTOMATIC" as = @text.head width = fill fit = shrink least = 15 lines = 1 } }
 				rule = { style = head_rule sweep = yes height = @size.line }
 			}
-			use = { template = ic_ways }
-			column = { width = fill  when = { not = { fact = { ic_way = custom } } shown = no }
-				column = { width = fill  when = { not = { fact = { ic_look = a } } shown = no } use = { template = ic_list } }
-				column = { width = fill  when = { not = { fact = { ic_look = b } } shown = no } use = { template = ic_cards } }
-				column = { width = fill  when = { not = { fact = { ic_look = c } } shown = no } use = { template = ic_steps } }
-			}
-			use = { template = ic_order way = reinforce }
-			use = { template = ic_order way = production }
+			use = { template = ic_settings_body }
 		}
-		row = { width = fill  pad = { 11 8 }  gap = 6  justify = end  over = yes
-			key = { name = "look_a" width = 1 height = 1 press = { set = { ic_look = a } } }
-			key = { name = "look_b" width = 1 height = 1 press = { set = { ic_look = b } } }
-			key = { name = "look_c" width = 1 height = 1 press = { set = { ic_look = c } } }
+		row = { width = fill  pad = { 11 8 }  justify = end  over = yes
 			button = { name = "close" style = key_close tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close } }
 	}
 }

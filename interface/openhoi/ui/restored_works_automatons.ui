@@ -1,7 +1,7 @@
-# The theme "Classic": BlackICE's automatons - the Sliders AI of Production and of Technology, the Trade AI. The original has no such windows: they stand as in the other themes, made of
+# The theme "Classic": BlackICE's automatons - Production's IC Spending, the Sliders AI of Technology, the Trade AI. The original has no such windows: they stand as in the other themes, made of
 # its own parts - the metal in its white line, brown bands with their wells, brass keys, boxes to tick, the arrows of the research's list. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, 8.4).
 
-requires = { off_tooltip text_words theme_window }
+requires = { off_tooltip text_words theme_window top_bar_over }
 
 # ---- their looks ---------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -23,8 +23,6 @@ style = { name = "wk_ask" ground = brass text = { as = @text.o_arial12_bold_blac
 	lip = { kind = line side = top width = 1 colour = "#FFFFFF50" }
 	light = { kind = fill colour = "#FFF3C800" }
 } hover = { transition = { time = 0.16 } light = { colour = "#FFF3C838" } } transition = { time = 0 } }
-style = { name = "wk_prio_up" parent = "old_key" layers = { pic = { file = "gfx/interface/tech_prio_up.dds" fit = contain } } }
-style = { name = "wk_prio_down" parent = "old_key" layers = { pic = { file = "gfx/interface/tech_prio_down.dds" fit = contain } } }
 
 # An automaton's own window over the page: the plate, its head, its X.
 template = {
@@ -47,7 +45,7 @@ template = {
 	}
 }
 
-# ---- what the three share --------------------------------------------------------------------------------------------
+# ---- what the two forms share --------------------------------------------------------------------------------------------
 
 template = {
 	name = "wk_ai_top"
@@ -78,59 +76,38 @@ template = {
 }
 
 # ---- the production sliders' -----------------------------------------------------------------------------------------
+# What stands in the window is the other themes' (automatons.ui); its looks here are restored.ui's.
 
-template = {
-	name = "wk_ai_share"
-	params = { n }
-	stack = { width = fill  height = @size.ai_row  when = { not = { shows = "row_$n$" } shown = no }
-		icon = { name = "row_$n$" style = wk_auto_row draw = face width = fill height = fill }
-		row = { width = fill  height = fill  pad = { 0 10 0 10 }  gap = @size.ai_gap_across  align = centre  hit = none
-			row = { width = @size.ai_order  height = @size.ai_box  gap = 3  align = centre
-				stack = { width = fill  height = fill
-					icon = { name = "prio_bg_$n$" style = wk_auto_well draw = face width = fill height = fill }
-					text = { name = "prio_$n$" sample = "6" draw = face as = @text.row width = fill height = fill align = centre valign = centre codes = theme lines = 1 hit = none }
-				}
-				button = { name = "prio_up_$n$" style = wk_prio_up text = "" tooltip = "OPENHOI_AI_UP" off_tooltip = "OPENHOI_AI_FIRST" width = @size.ai_box height = fill }
-				button = { name = "prio_down_$n$" style = wk_prio_down text = "" tooltip = "OPENHOI_AI_DOWN" off_tooltip = "OPENHOI_AI_LAST" width = @size.ai_box height = fill }
-			}
-			text = { name = "name_$n$" sample = "Consumer Goods" draw = face as = @text.row width = fill fit = shrink least = 13 lines = 1 hit = none }
-			use = { template = wk_ai_figure box = "amount_$n$" ground = "amount_bg_$n$" wide = @size.ai_amount }
-			button = { name = "mode_$n$" style = wk_brass off_tooltip = "OPENHOI_AI_FLAT_ONLY" width = @size.ai_mode height = @size.ai_box }
-			row = { width = @size.ai_extra  height = @size.ai_box  gap = 8  align = centre
-				checkbox = { name = "check_$n$" style = wk_check width = 32 height = 32 }
-				text = { name = "check_label_$n$" sample = "Reduce dissent" draw = face as = @text.nation states_of = "check_$n$" width = fill fit = shrink least = 13 lines = 1 hit = none }
-				use = { template = wk_ai_figure box = "extra_$n$" ground = "extra_bg_$n$" wide = @size.ai_amount when = { not = { shows = "extra_$n$" } shown = no } }
-			}
-		}
+window = {
+	name = "openhoi_blackice_ic_switch"  theme = restored
+	sample_width = 210
+	row = { width = fill  height = fill  least_height = 20  gap = 4
+		use = { template = ic_hand_or_auto pad = 1 }
+		key = { name = "settings_small" style = ic_settings_small tooltip = "OPENHOI_IC_SETTINGS" width = 30 height = fill
+			press = { toggle_page = "country_info/prodsliders" } when = { not = { data = "auto" } shown = no } when = { not = { data = "free" } shown = no } }
 	}
 }
 
 window = {
-	name = "openhoi_blackice_prodsliders"  theme = restored
-	place = { left = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - @size.ai_shares_w) / 2" centre = yes width = @size.ai_shares_w
+	name = "openhoi_blackice_ic_spending"  theme = restored
+	place = { left = "(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside - @size.ic_spending_w) / 2" centre = yes width = @size.ic_spending_w
 		keep = { @size.under_tabs 12 12 12 } }
 	veil = { covers = host dark = @number.veil press = "close" }
+	top_bar = over
 	grip = plate_grip
 	enter = old_comes  leave = old_goes
-	omit = { background title_bar tag }
-	use = { template = wk_ai_window words = "OPENHOI_AI_SLIDERS"
-		body = { column = { width = fill  gap = @size.ai_gap
-		row = { width = fill  align = end  pad = { 4 10 0 10 }  gap = @size.ai_gap_across
-			text = { name = "head_priority" draw = face as = @text.o_arial12_bold_black width = @size.ai_order fit = wrap lines = 2 }
-			text = { name = "head_category" draw = face as = @text.o_arial12_bold_black width = fill fit = wrap lines = 2 }
-			text = { name = "head_amount" draw = face as = @text.o_arial12_bold_black width = @size.ai_amount fit = wrap lines = 2 }
-			text = { name = "head_mode" draw = face as = @text.o_arial12_bold_black width = @size.ai_mode fit = wrap lines = 2 }
-			text = { name = "head_extra" draw = face as = @text.o_arial12_bold_black width = @size.ai_extra fit = wrap lines = 2 }
+	stack = { width = fill
+		rule = { style = wk_sheet_under width = fill height = fill margin = 14 hit = none }
+		column = { style = wk_sheet  width = fill  pad = { 28 30 34 30 }  gap = 12
+			stack = { name = "plate_grip"  width = fill  height = "44 * @size.u"
+				rule = { style = wk_wood width = fill height = fill hit = none }
+				row = { width = fill  height = fill  pad = { 0 "14 * @size.u" 0 "18 * @size.u" }  gap = 4  align = centre
+					label = { text = "OPENHOI_IC_AUTOMATIC" as = @text.o_arial_17 width = fill fit = shrink least = 13 lines = 1 hit = none }
+					button = { name = "close" style = old_key layers = { pic = { file = "gfx/interface/close_button.dds" } } text = "" tooltip = "OPENHOI_CLOSE" width = "28 * @size.u" height = "28 * @size.u" }
+				}
+			}
+			use = { template = ic_settings_body }
 		}
-		column = { width = fill  gap = @size.row_gap
-			use = { template = wk_ai_share n = 1 }
-			use = { template = wk_ai_share n = 2 }
-			use = { template = wk_ai_share n = 3 }
-			use = { template = wk_ai_share n = 4 }
-			use = { template = wk_ai_share n = 5 }
-			use = { template = wk_ai_share n = 6 }
-		}
-		} }
 	}
 }
 
