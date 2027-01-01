@@ -7,7 +7,7 @@
 # One colour, one meaning, on every card, in the legend and in the queue: amber can be researched, blue is being researched, green
 # is had, grey is locked; red says that something is wrong. A branch's own hue is on its key, its panel and its cards' edges alone.
 
-requires = { format_parts format_tidy glide list_gap meter_blocks press_right state text_words widens }
+requires = { format_parts format_tidy glide list_gap meter_blocks off_tooltip press_right state text_words widens }
 
 masks = {
 	"gfx/openhoi/signs/tech/add.png" "gfx/openhoi/signs/tech/held.png" "gfx/openhoi/signs/tech/waits.png" "gfx/openhoi/signs/tech/early.png"
@@ -648,7 +648,11 @@ window = {
 						head_more = { stack = { width = "min(180, screen.right * 0.12)" height = 26 window = { name = "openhoi_bice_research" width = fill height = 26 } } }
 						body = {
 							column = { width = fill  height = fill  pad = @size.row_pad  gap = 8
-								text = { name = "current_research_label" draw = face as = @text.body width = fill codes = theme fit = shrink least = 13 lines = 1 margin = { 0 2 } }
+								row = { width = fill  gap = 10  align = centre  margin = { 0 2 }
+									text = { name = "current_research_label" draw = face as = @text.body width = fill codes = theme fit = shrink least = 12 lines = 1
+										when = { density = compact fit = wrap lines = 2 } when = { density = small fit = wrap lines = 2 } }
+									window = { name = "openhoi_tech_renew" width = 146 height = 20 }
+								}
 								stack = { width = fill  height = fill
 									label = { text = "OPENHOI_TECH_QUEUE_EMPTY" as = @text.body colour = @colour.dim width = fill margin = { 8 4 }
 										when = { not = { of = "current_research" state = empty } shown = no } }
@@ -1331,6 +1335,18 @@ window = {
 	name = "openhoi_blackice_lssliders_opener"
 	sample_width = 366
 	button = { name = "open" style = sliders_key tooltip = "OPENHOI_TECH_SLIDERS_TIP" width = fill height = fill }
+}
+
+# Whether the next level of what is done joins the end of the list: the player's own tick, kept with his settings. Dim while the AI has a part in the page.
+style = { name = "renew_switch" parent = "switch" disabled = { track = { colour = @colour.slot } edge = { colour = @colour.hairline } knob = { colour = @colour.off } } }
+window = {
+	name = "openhoi_tech_renew"
+	sample_width = 146
+	row = { width = fill  height = 20  gap = 8  align = centre  justify = end
+		label = { style = lit_words text = "OPENHOI_TECH_RENEW" states_of = "auto_renew_checkbox" width = fill align = right fit = shrink least = 12 lines = 1 tooltip = "OPENHOI_TECH_RENEW_TIP"
+			when = { of = "auto_renew_checkbox" state = disabled colour = @colour.off } }
+		checkbox = { name = "auto_renew_checkbox" style = renew_switch width = 40 height = 18 hit = { grow = 2 } tooltip = "OPENHOI_TECH_RENEW_TIP" off_tooltip = "OPENHOI_TECH_RENEW_OFF" }
+	}
 }
 
 window = {
