@@ -10,6 +10,7 @@ line is added to it, is in [README.md](README.md).
 #### General
 
 - OpenHOI3: "Observer game" in the lobby starts a game nobody plays, with the difficulty of each AI chosen first
+- South Africa's parliament votes on the war when Britain goes to war with Germany. If Hertzog's neutrality motion wins, South Africa leaves the Allies, Britain gets no South African units, and Smuts can bring the country into the war later if the Axis reaches Commonwealth Africa or Japan reaches the Indian Ocean
 
 #### Units and combat balance
 
@@ -64,6 +65,9 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: refineries now decide how much crude oil you can turn into fuel each day, 20 a level, instead of your IC. They no longer make each crude oil yield more fuel; the Oil Refining technology does instead, 60% a level instead of 22%
 - The Soviet AI now favours researching Oil Refining, as the other major powers do
 - OpenHOI3: a released country starts with up to 6 infantry divisions of its own kind at half strength, with the officers they need, and at least one, instead of three bare infantry brigades in every province with industry
+- The "American Manpower" event at the start no longer adds 83 manpower to US cities on top of their own, and no longer gives any to Chico and Colusa: after it fires, each city has the manpower its population warrants
+- "Control the revolts" now comes only once Military Police has been researched, and every country can act on its choice: up to five security units (military police or a party militia, with recon cavalry) or police stations in up to five of its main cities, where before only the major powers could. France can now choose police stations too
+- Japan moves into French Indochina in two steps, as it did: once it holds Hainan, bases in the north (Tonkin, northern Annam and northern Laos), and from July 1941 the rest, with Kwangchowan following in February 1943, instead of all of it at once. France keeps its claims on the colony. The American oil embargo and Japan's AI strike south follow the second step
 
 #### Units and combat balance
 
@@ -79,6 +83,7 @@ line is added to it, is in [README.md](README.md).
 - 1,359 American generals now show their real photograph instead of the Army or Air Force emblem
 - The sounds of battles and bombing are quieter, close to the base game's
 - OpenHOI3: the sound of a battle stops when you close its window
+- Elections and changes of government in 24 countries now show that country's own parliament building, mostly in a photograph from the period, instead of one picture for all
 
 ### Fixed
 

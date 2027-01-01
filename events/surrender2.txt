@@ -15,7 +15,7 @@ country_event = {
 	desc = "EVTDESC504"
 	picture = "VIC"
 	option = {
-		name = "EVTOPTA504"     # Continue the fight as Free France
+		name = "EVTOPTA504"
 		ai_chance = {
 			factor = 100
 		}
@@ -186,8 +186,24 @@ country_event = {
 			add_core = VIC
 		}
 		french_indochine_region = {
-			add_core = VIC
+			limit = {
+				controlled_by = FRA
+			}
 			secede_province = VIC
+		}
+		french_indochine_region = {
+			add_core = VIC
+		}
+		# Zhanjiang (Kwangchowan), governed from Indochina
+		any_owned = {
+			limit = {
+				province_id = 5919
+				controlled_by = FRA
+			}
+			secede_province = VIC
+		}
+		5919 = {
+			add_core = VIC
 		}
 		FRA_485 = {
 			add_core = VIC
@@ -393,7 +409,7 @@ country_event = {
 	is_triggered_only = yes
 	major = yes
 	option = {
-		name = "EVTOPTA507"     # We surrender! Just let us keep what we still have.
+		name = "EVTOPTA507"
 		ai_chance = {
 			factor = 100
 		}
@@ -632,7 +648,7 @@ country_event = {
 	trigger = {
 	}
 	option = {
-		name = "EVTOPTA507"     # We surrender! Just let us keep what we still have.
+		name = "EVTOPTA507"
 		ai_chance = {
 			factor = 100
 		}
@@ -876,7 +892,7 @@ country_event = {
 	desc = "EVTDESC518" #It seems we have underestimated the Allies. Now we are defeated and will rejoin Free France again.
 	picture = "Bitter_Peace"
 	option = {
-		name = "EVTOPTA518" #Reunited at last!
+		name = "EVTOPTA518"
 		FRA = {
 			split_troops = 1
 		}
@@ -923,14 +939,14 @@ country_event = {
 	desc = "EVTDESC501"
 	picture = "Bitter_Peace"
 	option = {
-		name = "EVTOPTA501"
+		name = "Annex them"
 		surrender_inherit = FROM
 		ai_chance = {
 			factor = 100
 		}
 	}
 	option = {
-		name = "EVTOPTB501"
+		name = "Create a Puppet"
 		FROM = {
 			form_government_in_exile = no
 		}
@@ -1054,7 +1070,7 @@ country_event = {
 	desc = "EVTDESC514"
 	picture = "Bitter_Peace"
 	option = {
-		name = "EVTOPTA514"
+		name = "At last!"
 		add_country_modifier = {
 			name = "patriotic_fervour"
 			duration = 30

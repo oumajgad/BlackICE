@@ -8,7 +8,7 @@ country_event = {
 	desc = "EVTDESC1801"
 	picture = "indochina_demand"
 	option = {
-		name = "EVTOPTA1801" # Accept
+		name = "Accept"
 		ai_chance = {
 			factor = 100
 		}
@@ -29,39 +29,61 @@ country_event = {
 			who = USA
 			value = -15
 		}
-		french_indochine_region = {
+		# Tonkin, northern Annam and northern Laos pass to Japan; France keeps its cores
+		any_controlled = {
 			limit = {
-				not = {
-					controlled_by = IDC
+				region = french_indochine_region
+				or = {
+					province_id = 5879 # Cao Bang
+					province_id = 5897 # Thai Nguyen
+					province_id = 5898 # Lang Son
+					province_id = 5915 # Vinh Yen
+					province_id = 5916 # Hanoi
+					province_id = 5917 # Mong Cai
+					province_id = 5929 # Nghia Lo
+					province_id = 5931 # Thai Binh
+					province_id = 5943 # Phu Tho
+					province_id = 5944 # Bac Ninh
+					province_id = 5945 # Haiphong
+					province_id = 5953 # Van Yen
+					province_id = 5954 # Hoa Binh
+					province_id = 5955 # Nam Dinh
+					province_id = 5962 # Samneua
+					province_id = 5963 # Bai Thuong
+					province_id = 5964 # Ninh Binh
+					province_id = 5973 # Muong Lane
+					province_id = 5974 # Thanh Hoa
+					province_id = 5982 # Muong Soui
+					province_id = 5983 # Do Luong
+					province_id = 5992 # Xiengkhouang
+					province_id = 5993 # Xuan Loi
+					province_id = 6001 # Muong Bo
+					province_id = 6002 # Cua Rao
+					province_id = 6010 # Vinh
+					province_id = 6020 # Ban Nape
+					province_id = 6021 # Ha Tinh
+					province_id = 6033 # Thakhek
+					province_id = 6034 # Ba Don
+					province_id = 6046 # Kouang
+					province_id = 6047 # Dong Hoi
+					province_id = 6058 # Sepone
+					province_id = 6059 # Dong Ha
+					province_id = 6060 # Hue
+					province_id = 7604 # Lai Chau
+					province_id = 7612 # Ha Giang
+					province_id = 7621 # Son La
+					province_id = 7629 # Phongsali
+					province_id = 7636 # Nam Tha
+					province_id = 7643 # Muang Pakbeng
+					province_id = 7644 # Muang Xon
+					province_id = 7651 # Luang Prabang
+					province_id = 7658 # Tourakom
+					province_id = 7668 # Muong Thadeua
+					province_id = 7675 # Vientiane
+					province_id = 7678 # Paklay
+					province_id = 7679 # Paksane
 				}
 			}
-			secede_province = JAP
-		}
-		6178 = {
-			secede_province = JAP
-		}
-		6186 = {
-			secede_province = JAP
-		}
-		7705 = {
-			secede_province = JAP
-		}
-		7712 = {
-			secede_province = JAP
-		}
-		7709 = {
-			secede_province = JAP
-		}
-		7714 = {
-			secede_province = JAP
-		}
-		7715 = {
-			secede_province = JAP
-		}
-		7718 = {
-			secede_province = JAP
-		}
-		5919 = {
 			secede_province = JAP
 		}
 		JAP = {
@@ -72,7 +94,7 @@ country_event = {
 		}
 	}
 	option = {
-		name = "EVTOPTB1801" # Refuse
+		name = "Refuse"
 		JAP = {
 			country_event = 1804
 		}
@@ -89,7 +111,7 @@ country_event = {
 	desc = "EVTDESC1802"
 	picture = "indochina_demand"
 	option = {
-		name = "EVTOPTA1802" # The Japs are getting dangerous
+		name = "The Japanese are getting dangerous"
 		relation = {
 			who = JAP
 			value = -5
@@ -104,8 +126,9 @@ country_event = {
 	desc = "EVTDESC1803"
 	picture = "indochina_demand"
 	option = {
-		name = "EVTOPTA1803" # Very Good!
+		name = "Very Good!"
 		load_oob = JAP/JAP_Indochina_Exp_Army.txt
+		set_country_flag = indochina_north_bases
 	}
 }
 # Response to Japan - Vichy France Refuses
@@ -116,8 +139,109 @@ country_event = {
 	desc = "EVTDESC1804"
 	picture = "indochina_demand"
 	option = {
-		name = "EVTOPTA1804" # Curses
+		name = "Curses!"
 		dissent = 3
+	}
+}
+# Vichy France - Japan demands the south (July 1941)
+country_event = {
+	id = 1805
+	is_triggered_only = yes
+	title = "EVTNAME1805"
+	desc = "EVTDESC1805"
+	picture = "indochina_demand"
+	option = {
+		name = "Accept"
+		ai_chance = {
+			factor = 100
+		}
+		military_access = JAP
+		relation = {
+			who = JAP
+			value = 15
+		}
+		relation = {
+			who = ENG
+			value = -25
+		}
+		relation = {
+			who = USA
+			value = -25
+		}
+		# the rest of the colony passes to Japan; France keeps its cores
+		any_controlled = {
+			limit = {
+				region = french_indochine_region
+			}
+			secede_province = JAP
+		}
+		JAP = {
+			country_event = 1806
+		}
+		USA = {
+			country_event = 1802
+		}
+	}
+	option = {
+		name = "Refuse"
+		JAP = {
+			country_event = 1804
+		}
+		USA = {
+			country_event = 1802
+		}
+	}
+}
+# Response to Japan - Vichy France accepts the occupation of the south
+country_event = {
+	id = 1806
+	is_triggered_only = yes
+	title = "EVTNAME1806"
+	desc = "EVTDESC1806"
+	picture = "indochina_demand"
+	option = {
+		name = "Very Good!"
+		load_oob = JAP/JAP_Indochina_South.txt
+	}
+}
+# Kwangchowan: Japanese troops land at Fort-Bayard on 16 February 1943 and take over the French leased territory
+country_event = {
+	id = 1807
+	fire_only_once = yes
+	trigger = {
+		tag = JAP
+		date = 1943.2.16
+		faction = axis
+		or = {
+			and = {
+				5919 = { # Zhanjiang
+					controlled_by = VIC
+				}
+				not = {
+					war_with = VIC
+				}
+			}
+			and = {
+				5919 = { # Zhanjiang
+					controlled_by = FRA
+				}
+				not = {
+					war_with = FRA
+				}
+			}
+		}
+	}
+	mean_time_to_happen = {
+		days = 1
+	}
+	title = "EVTNAME1807"
+	desc = "EVTDESC1807"
+	picture = "indochina_demand"
+	option = {
+		name = "Very Good!"
+		5919 = { # Zhanjiang
+			secede_province = JAP
+		}
 	}
 }
 # Indochina
@@ -193,7 +317,7 @@ country_event = {
 		}
 	}
 	option = {
-		name = "war"
+		name = "War"
 		set_country_flag = indochina_dow_japan
 		JAP = {
 			war = {
@@ -224,7 +348,7 @@ country_event = {
 	desc = "EVTDESC136037"
 	picture = "pearl_harbor"
 	option = {
-		name = "EVTOPTA126037" # Defend Indonesia at all cost
+		name = "EVTOPTA126037"
 		ai_chance = {
 			factor = 100
 		}
@@ -267,6 +391,6 @@ country_event = {
 	desc = "EVTDESC136037"
 	picture = "pearl_harbor"
 	option = {
-		name = "EVTOPTA136037" # Defend Indonesia at all cost
+		name = "EVTOPTA136037"
 	}
 }
