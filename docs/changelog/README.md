@@ -6,6 +6,7 @@ What changed in each version of the mod, one file for each version. From 16.0 on
 | Version | Released | In short |
 | --- | --- | --- |
 | [dev](dev.md) | in development | |
+| [16.0.5](16.0.5.md) | 2027-01-01 | Event, text and battle plan fixes, OpenHOI3 1.1.4 |
 | [16.0.4](16.0.4.md) | 2026-12-28 | Event and text fixes, a surrounded Moscow falls sooner, OpenHOI3 1.1.3 |
 | [16.0.3](16.0.3.md) | 2026-12-25 | Event and decision fixes, infrastructure of the Soviet Union and others, OpenHOI3 1.1.2 |
 | [16.0.2](16.0.2.md) | 2026-12-22 | Infrastructure of 1936 for the British Isles, the USA, Sweden and Mongolia, Soviet factories, OpenHOI3 1.1.1 |
