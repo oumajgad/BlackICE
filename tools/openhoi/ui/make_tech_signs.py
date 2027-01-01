@@ -147,6 +147,12 @@ def main(root):
     for name, mask in figures.items():
         k = min(HIGH / mask.height, WIDE / mask.width)
         save(mask, (max(1, round(mask.width * k)), max(1, round(mask.height * k))), os.path.join(to, name + '.png'))
+    # A card's own, small: it may be researched, it is on hold, it waits for leadership, it is ahead of its time.
+    save(draw((22, 22), [('fill', [(9, 0), (13, 0), (13, 22), (9, 22)]), ('fill', [(0, 9), (22, 9), (22, 13), (0, 13)])]), (22, 22), os.path.join(to, 'add.png'))
+    save(draw((18, 22), [('fill', [(0, 0), (6, 0), (6, 22), (0, 22)]), ('fill', [(12, 0), (18, 0), (18, 22), (12, 22)])]), (18, 22), os.path.join(to, 'held.png'))
+    save(draw((22, 28), [('fill', [(2, 0), (20, 0), (20, 3.4), (2, 3.4)]), ('fill', [(2, 24.6), (20, 24.6), (20, 28), (2, 28)]), ('fill', [(4, 4), (18, 4), (12.2, 14), (18, 24), (4, 24), (9.8, 14)]),
+        ('fill', [(7.2, 5.6), (14.8, 5.6), (13, 8.8), (9, 8.8)], 'cut')]), (22, 28), os.path.join(to, 'waits.png'))
+    save(draw((26, 26), [('ring', (13, 13), 12.6, 3), ('line', [(13, 6.6), (13, 13.4)], 2.8), ('line', [(13, 13.4), (18, 16)], 2.8)]), (26, 26), os.path.join(to, 'early.png'))
     head((12, 8), [(0, 0), (12, 0), (6, 8)], os.path.join(to, 'to_down.png'))
     head((8, 12), [(0, 0), (8, 6), (0, 12)], os.path.join(to, 'to_right.png'))
     head((8, 12), [(8, 0), (0, 6), (8, 12)], os.path.join(to, 'to_left.png'))
