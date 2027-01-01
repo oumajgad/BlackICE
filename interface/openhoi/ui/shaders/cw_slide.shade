@@ -10,7 +10,7 @@ param float wide = 280.0;
 param float high = 95.0;
 param float reach = 170.0 : 10..900;
 param float rim = 1.6 : 0..6;
-param color light = #D6F0E2FF;
+param color light = #6FF2E5FF;
 
 vec4 surface() {
 	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
@@ -21,6 +21,6 @@ vec4 surface() {
 	float smear = smoothstep(0.52, 0.80, noise(at / vec2(240.0, 170.0) + vec2(8.1))) * smoothstep(0.35, 0.85, strokes);
 	vec3 glass = base.rgb * (1.0 + 0.05 * grain) + light.rgb * (0.17 * lies * lies / max(amount, 0.01) + 0.03 * lies + 0.022 * smear * lies);
 	float cut = 1.0 - smoothstep(rim, rim + 1.0, edge);
-	glass = mix(glass, light.rgb * clamp(0.22 + 0.55 * lies, 0.0, 1.0), cut * 0.92);
+	glass = mix(glass, light.rgb * clamp(0.70 + 0.40 * lies, 0.0, 1.0), cut * 0.92);
 	return vec4(glass, base.a);
 }

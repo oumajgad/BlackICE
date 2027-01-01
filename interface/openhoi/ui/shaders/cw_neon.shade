@@ -1,0 +1,27 @@
+shade 1
+// Cold War: a plate of black glass with a tube of light let in all round its edge. The tube is thin and even and follows the cut corners; its light lies on the first units of the glass inside it
+// and nowhere else, so that what is read stands on one still dark. On its inner side a thread of blue stands beside the green, as on a worn picture tube. Nothing of it moves.
+blend mix;
+
+param float amount = 1.0 : 0..2;             // how bright the tube burns
+param float upper  = 1.0 : 0..1;             // and how much of that along its head: a plate that hangs from another has none there
+param float wide   = 1.2 : 0..8;             // the tube's width, in units
+param float reach  = 9.0 : 1..80;            // how far its light lies on the glass
+param color light  = #4FEBDDFF;
+param float lip = 0.0 : 0..8;                // the iron's it stands for in some styles
+param float foot = 0.0 : 0..1;
+param float falloff = 0.0 : 0..400;
+param color hairline = #00000000;
+
+vec4 surface() {
+	float soft = max(pixel, 0.75) * 0.6;
+	float at_head = 1.0 - step(edge + 0.01, at.y);
+	float burns = amount * mix(1.0, upper, at_head);
+	float core = 1.0 - smoothstep(wide - soft, wide + soft, edge);
+	float beside = (1.0 - smoothstep(wide + 1.0 - soft, wide + 1.0 + soft, edge)) * (1.0 - core);
+	float lies = (0.16 * exp(-edge / reach) + 0.16 * exp(-edge / 2.6)) * burns;
+	vec3 glass = base.rgb + light.rgb * lies;
+	glass += vec3(0.02, 0.10, 0.34) * beside * burns;
+	glass = mix(glass, light.rgb * (0.85 + 0.25 * burns), core * clamp(burns, 0.0, 1.0));
+	return vec4(glass, max(base.a, core * clamp(burns, 0.0, 1.0)) + 0.0 * (lip + foot + falloff + hairline.a));
+}

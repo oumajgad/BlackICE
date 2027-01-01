@@ -50,6 +50,7 @@ style = {
 # BICE's own tabs have a lamp at their corner: in compact it stands clear of the words.
 style = { name = "bice_part" parent = "part_tab" when = { density = compact pad = { 0 23 } } }
 style = { name = "bice_part_on" parent = "part_tab_on" when = { density = compact pad = { 0 23 } } }
+style = { name = "focus_head" text = { as = @text.section leading = 20 fit = wrap lines = 2 } }     # a national focus over its figures
 style = { name = "part_line" layers = { body = { kind = fill colour = @colour.lit } } }
 
 style = { name = "press_key" parent = "key_small" pad = { 0 10 } sound = { press = "click" } }
@@ -658,7 +659,7 @@ template = {
 		column = { style = row_still  width = fill  pad = { 8 @size.row_pad 10 @size.row_pad }
 			row = { width = fill  least_height = 38  gap = 9  align = centre
 				picture = { file = "gfx/openhoi/signs/hud/focus_[item.key]_big.png" tint = @colour.rest width = 28 height = 28 }
-				label = { text = "[item.name]" as = @text.section leading = 20 width = fill fit = wrap lines = 2 }
+				label = { text = "[item.name]" style = focus_head width = fill }
 				row = { each = "data.help.focus.tiers" samples = 3
 					label = { text = "[item.days]" as = @text.kicker spacing = 0 width = @size.bice_tier align = right fit = shrink least = 12 lines = 1 tooltip = "[item.tip]"
 						when = { density = small width = "@size.bice_tier - 16" margin = { 0 0 0 16 } fit = wrap lines = 2 leading = 16 } }
