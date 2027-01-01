@@ -219,12 +219,15 @@ template = {
 }
 
 # How the sliders are set: by hand, or by the game; the words on two lines where they are long.
+style = { name = "ic_seg" parent = "chip" shape = { cut = { lower_right = 0 } } pad = { 0 8 } text = { as = @text.act } layers = { body = { colour = @colour.slot } foot = { colour = @colour.hairline } } sound = { press = "click" } }
+style = { name = "ic_seg_on" parent = "ic_seg" layers = { body = { colour = @colour.key_lit } foot = { width = 2 colour = @colour.lit } } hover = { body = { colour = @colour.key_lit_hover } } text = { colour = @colour.white } }
+style = { name = "ic_bar" layers = { body = { kind = fill colour = @colour.slot } top = { kind = line side = top width = 2 colour = @colour.shade_groove } } }
 template = {
 	name = "slider_setting"
-	row = { style = slot  width = fill  height = fill  pad = { 0 3 }  gap = 2  align = centre
-		button = { name = "slider_arrow_left" style = key_left width = 26 height = 26 tooltip = "OPENHOI_PROD_SETTING_TIP" }
-		text = { name = "slider_automation_setting" draw = face as = @text.label colour = @colour.white width = fill align = centre fit = wrap leading = 17 lines = 2 tooltip = "OPENHOI_PROD_SETTING_TIP" }
-		button = { name = "slider_arrow_right" style = key_right width = 26 height = 26 tooltip = "OPENHOI_PROD_SETTING_TIP" }
+	row = { style = ic_bar  width = fill  height = fill  pad = 3  gap = 3
+		key = { name = "ic_by_hand" style = ic_seg text = "Manual" width = fill height = fill press = { press = "slider_arrow_left" set = { ic_hand = yes } } when = { fact = { ic_hand = yes } style = ic_seg_on } }
+		key = { name = "ic_by_itself" style = ic_seg_on text = "Auto" width = fill height = fill press = { set = { ic_hand = no } } when = { fact = { ic_hand = yes } style = ic_seg } }
+		button = { name = "slider_arrow_left" width = 1 height = 1 }
 	}
 }
 
@@ -248,8 +251,7 @@ template = {
 					column = { width = fill  height = fill  gap = 6
 						use = { template = slider_setting }
 						# BlackICE's key to its Sliders AI, a window of its own.
-						stack = { block = sliders_key  width = fill  height = @size.sliders_key
-							window = { name = "openhoi_blackice_prodsliders_opener" width = fill height = fill } }
+						key = { name = "ic_settings" style = ai_opener text = "Settings" width = fill height = @size.sliders_key press = { toggle_page = "country_info/prodsliders" } when = { fact = { ic_hand = yes } shown = no } }
 					}
 				}
 				use = { template = prod_shares }
@@ -438,7 +440,7 @@ window = {
 
 # ---- the keys of BlackICE's automatons, set into the page ------------------------------------------------------------
 
-window = { name = "openhoi_blackice_prodsliders_opener" sample_width = 130 button = { name = "open" style = ai_opener width = fill height = fill } }
+window = { name = "openhoi_blackice_prodsliders_opener" sample_width = 130 button = { name = "open" style = ai_opener text = "Settings" width = fill height = fill } }
 window = { name = "openhoi_blackice_tradeai_opener" sample_width = 130 button = { name = "open" style = ai_opener width = fill height = fill } }
 
 # ---- the rows --------------------------------------------------------------------------------------------------------
