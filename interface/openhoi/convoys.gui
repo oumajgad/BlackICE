@@ -1,0 +1,147 @@
+# Convoys on the map and a country's own convoys: the tools of the supply and the naval map mode, the strip that stands
+# over the map while one is drawn or shown, the brushes
+# seas are marked with, and what the two convoy windows and the convoys' list of the production
+# screen have besides. Read by OpenHOI3 alone - the original does not open this folder. The words are in
+# localisation/openhoi/convoys.csv. See OpenHOI3's docs/mechanics/ownconvoys.md, section 7.
+guiTypes = {
+	# The tools, in the supply and the naval map mode.
+	windowType = {
+		name = "openhoi_convoy_tools"
+		backGround = "background"
+		position = { x = 420 y = 62 }
+		size = { x = 298 y = 34 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 298 y = 34 } } }
+		guiButtonType = { name = "new" position = { x = 5 y = 5 } built_in = { style = button size = { x = 128 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		guiButtonType = { name = "seas" position = { x = 139 y = 5 } built_in = { style = button size = { x = 128 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		guiButtonType = { name = "close" position = { x = 273 y = 8 } built_in = { style = button size = { x = 18 y = 18 } color = { r = 170 g = 70 b = 60 } } buttonText = "X" buttonFont = "Arial12_bold_black" }
+	}
+
+	# What is being done and what comes next, while a convoy is drawn or shown.
+	windowType = {
+		name = "openhoi_convoy_map"
+		backGround = "background"
+		position = { x = 420 y = 62 }
+		size = { x = 560 y = 92 }
+		moveable = 1
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 560 y = 92 } } }
+		iconType = { name = "title_bar" position = { x = 4 y = 4 } built_in = { style = header size = { x = 552 y = 22 } } }
+		instantTextBoxType = { name = "title" position = { x = 12 y = 7 } font = "Arial12_bold" text = "" maxWidth = 510 maxHeight = 18 }
+		guiButtonType = { name = "close" position = { x = 534 y = 6 } built_in = { style = button size = { x = 18 y = 18 } color = { r = 170 g = 70 b = 60 } } buttonText = "X" buttonFont = "Arial12_bold_black" }
+		instantTextBoxType = { name = "hint" position = { x = 12 y = 33 } font = "Arial12_bold_black" text = "" maxWidth = 536 maxHeight = 54 }
+		guiButtonType = { name = "details" position = { x = 424 y = 62 } built_in = { style = button size = { x = 128 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+	}
+
+	# The brushes, while seas are marked. A frame stands round the one in hand.
+	windowType = {
+		name = "openhoi_convoy_seas"
+		backGround = "background"
+		position = { x = 420 y = 62 }
+		size = { x = 560 y = 108 }
+		moveable = 1
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 560 y = 108 } } }
+		iconType = { name = "title_bar" position = { x = 4 y = 4 } built_in = { style = header size = { x = 552 y = 22 } } }
+		instantTextBoxType = { name = "title" position = { x = 12 y = 7 } font = "Arial12_bold" text = "" maxWidth = 510 maxHeight = 18 }
+		guiButtonType = { name = "close" position = { x = 534 y = 6 } built_in = { style = button size = { x = 18 y = 18 } color = { r = 170 g = 70 b = 60 } } buttonText = "X" buttonFont = "Arial12_bold_black" }
+		iconType = { name = "avoid_chosen" position = { x = 9 y = 30 } built_in = { style = flat size = { x = 130 y = 30 } color = { r = 20 g = 20 b = 20 } } }
+		iconType = { name = "never_chosen" position = { x = 145 y = 30 } built_in = { style = flat size = { x = 130 y = 30 } color = { r = 20 g = 20 b = 20 } } }
+		iconType = { name = "clear_chosen" position = { x = 281 y = 30 } built_in = { style = flat size = { x = 130 y = 30 } color = { r = 20 g = 20 b = 20 } } }
+		guiButtonType = { name = "avoid" position = { x = 12 y = 33 } built_in = { style = button size = { x = 124 y = 24 } color = { r = 245 g = 214 b = 40 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		guiButtonType = { name = "never" position = { x = 148 y = 33 } built_in = { style = button size = { x = 124 y = 24 } color = { r = 214 g = 60 b = 56 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		guiButtonType = { name = "clear" position = { x = 284 y = 33 } built_in = { style = button size = { x = 124 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		guiButtonType = { name = "clear_all" position = { x = 424 y = 33 } built_in = { style = button size = { x = 124 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		instantTextBoxType = { name = "hint" position = { x = 12 y = 64 } font = "Arial12_bold_black" text = "" maxWidth = 536 maxHeight = 42 }
+	}
+
+	# The question before a mark that would stop convoys.
+	windowType = {
+		name = "openhoi_convoy_warning"
+		backGround = "background"
+		position = { x = -230 y = -136 }
+		size = { x = 460 y = 248 }
+		moveable = 1
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "CENTER"
+		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 460 y = 248 } } }
+		iconType = { name = "title_bar" position = { x = 4 y = 4 } built_in = { style = header size = { x = 452 y = 22 } color = { r = 130 g = 40 b = 36 } } }
+		instantTextBoxType = { name = "title" position = { x = 12 y = 7 } font = "Arial12_bold" text = "OPENHOI_CONVOY_STOPS_TITLE" maxWidth = 430 maxHeight = 18 }
+		instantTextBoxType = { name = "text" position = { x = 12 y = 34 } font = "Arial12_bold_black" text = "" maxWidth = 436 maxHeight = 172 }
+		guiButtonType = { name = "accept" position = { x = 12 y = 214 } built_in = { style = button size = { x = 210 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" shortcut = "ENTER" }
+		guiButtonType = { name = "cancel" position = { x = 238 y = 214 } built_in = { style = button size = { x = 210 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" shortcut = "ESCAPE" }
+	}
+
+	# In convoy_settings, under its two buttons.
+	windowType = {
+		name = "openhoi_convoy_settings"
+		backGround = ""
+		position = { x = 90 y = 147 }
+		size = { x = 212 y = 26 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+		guiButtonType = { name = "draw" position = { x = 0 y = 0 } quadTextureSprite = "GFX_button_212wide" buttonText = "" buttonFont = "Arial12_bold_black" }
+	}
+
+	# In convoy_details: the tick that makes a convoy our own, the numbers left to the game, and the way to the map.
+	windowType = {
+		name = "openhoi_convoy_own"
+		backGround = ""
+		position = { x = 0 y = 0 }
+		size = { x = 390 y = 440 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+		checkboxType = { name = "as_needed_transports" position = { x = 290 y = 256 } quadTextureSprite = "GFX_checkbox_square" }
+		instantTextBoxType = { name = "as_needed_transports_label" position = { x = 318 y = 265 } font = "Arial12" text = "" maxWidth = 80 maxHeight = 18 }
+		checkboxType = { name = "as_needed_escorts" position = { x = 290 y = 288 } quadTextureSprite = "GFX_checkbox_square" }
+		instantTextBoxType = { name = "as_needed_escorts_label" position = { x = 318 y = 297 } font = "Arial12" text = "" maxWidth = 80 maxHeight = 18 }
+		checkboxType = { name = "own" position = { x = 20 y = 332 } quadTextureSprite = "GFX_checkbox_square" }
+		instantTextBoxType = { name = "own_label" position = { x = 50 y = 341 } font = "Arial12" text = "" maxWidth = 80 maxHeight = 18 }
+		iconType = { name = "note_ground" position = { x = 14 y = 113 } built_in = { style = flat size = { x = 362 y = 36 } color = { r = 38 g = 34 b = 24 } } }
+		instantTextBoxType = { name = "note" position = { x = 20 y = 116 } font = "Arial12" text = "" maxWidth = 350 maxHeight = 34 }
+		# What can be done about one that does not sail, over the sea under the window's Close.
+		iconType = { name = "advice_ground" position = { x = 14 y = 418 } built_in = { style = flat size = { x = 362 y = 36 } color = { r = 38 g = 34 b = 24 } } }
+		instantTextBoxType = { name = "advice" position = { x = 20 y = 421 } font = "Arial12" text = "" maxWidth = 350 maxHeight = 32 }
+		guiButtonType = { name = "show" position = { x = 240 y = 45 } quadTextureSprite = "GFX_button_128wide" buttonText = "" buttonFont = "Arial12_bold_black" }
+	}
+
+	# In a row of the convoys' list: the mark of our own, and the way to the map.
+	windowType = {
+		name = "openhoi_convoy_mark"
+		backGround = ""
+		position = { x = 0 y = 0 }
+		size = { x = 343 y = 22 }
+		moveable = 0
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+		iconType = { name = "own" position = { x = -9 y = 0 } built_in = { style = flat size = { x = 4 y = 20 } color = { r = 255 g = 199 b = 64 } } }
+		guiButtonType = { name = "show" position = { x = 274 y = 2 } built_in = { style = button size = { x = 16 y = 16 } } buttonText = ">" buttonFont = "Arial12_bold_black" }
+	}
+}
