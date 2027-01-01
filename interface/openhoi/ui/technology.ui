@@ -10,6 +10,7 @@
 requires = { format_parts format_tidy glide list_gap meter_blocks press_right state text_words widens }
 
 masks = {
+	"gfx/openhoi/signs/tech/add.png" "gfx/openhoi/signs/tech/held.png" "gfx/openhoi/signs/tech/waits.png" "gfx/openhoi/signs/tech/early.png"
 	"gfx/openhoi/signs/tech/nation.png" "gfx/openhoi/signs/tech/industry.png" "gfx/openhoi/signs/tech/theory.png" "gfx/openhoi/signs/tech/construction.png"
 	"gfx/openhoi/signs/tech/secretweapon.png" "gfx/openhoi/signs/tech/special.png" "gfx/openhoi/signs/tech/infantry.png" "gfx/openhoi/signs/tech/artillery.png"
 	"gfx/openhoi/signs/tech/armour.png" "gfx/openhoi/signs/tech/special_forces.png" "gfx/openhoi/signs/tech/antitank.png" "gfx/openhoi/signs/tech/armourII.png"
@@ -205,6 +206,68 @@ style = {
 }
 style = { name = "queue_glow" layers = { body = { kind = fill colour = "alpha(@colour.tech_queue, 0.55)" } } }
 style = { name = "sign_done" layers = { sign = { kind = picture file = "gfx/openhoi/signs/tick.png" fit = contain tint = @colour.tech_done } } }
+
+# ---- the card that is the bar: the theme "Black ICE" and a theme made of it that says nothing else ------------------------------------
+# In research the whole card is dark blue and a brighter blue runs across it as far as the level has got, a light line at its front. How it
+# stands is said by the facts the engine tells each card (technologyscreen.md, section 8), by its sign and by its words, never by its colour alone.
+
+# What is under the bar: pressed, the original's four buttons of it.
+style = {
+	name = "tech_face"
+	shape = { cut = { lower_right = 8 } }
+	layers = { body = { kind = fill colour = @colour.tech_group } }
+	hover = { body = { colour = @colour.row_lit } }
+	transition = @motion.state
+}
+style = {
+	name = "tech_face_shut"
+	parent = "tech_face"
+	layers = { body = { colour = @colour.tech_shut_ground } }
+	when = { fact = { complete = yes } body = { colour = @colour.tech_had_ground } }
+}
+# One on the queue keeps its blue under the pointer: the line round it lights, and a little light lies over all of it (tech_rim).
+style = { name = "tech_face_work" parent = "tech_face" layers = { body = { colour = @colour.tech_work_ground } } hover = { body = { colour = @colour.tech_work_ground } } }
+style = { name = "tech_face_wait" parent = "tech_face" layers = { body = { colour = @colour.tech_wait_ground } } hover = { body = { colour = @colour.tech_wait_ground } } }
+style = { name = "tech_face_hold" parent = "tech_face" layers = { body = { colour = @colour.tech_hold_ground } } hover = { body = { colour = @colour.tech_hold_ground } } }
+style = { name = "tech_face_had" parent = "tech_face" layers = { body = { colour = @colour.tech_had_ground } } }
+style = { name = "front_dark" text = { colour = "alpha(@colour.tech_work_ground, 0.9)" } when = { fact = { research = held } text = { colour = @colour.tech_hold_ground } } when = { fact = { research = waits } text = { colour = @colour.tech_wait_ground } } }
+style = { name = "tech_bar" shape = { cut = { lower_right = 8 } } }
+# Over the bar: the card's line round it and its mark at the left, lit with the pointer on it; the one whose window is open has a light round it.
+style = {
+	name = "tech_rim"
+	shape = { cut = { lower_right = 8 } }
+	layers = {
+		light = { kind = fill colour = @colour.gleam_off }
+		edge = { kind = line side = all width = 1 colour = @colour.gleam_ring }
+		mark = { kind = bar side = left width = 4 inset = 0 colour = @colour.tech_open }
+	}
+	when = { shows = "bg_cant" edge = { colour = @colour.gleam_off } mark = { colour = "alpha(@colour.tech_open, 0)" } }
+	when = { shows = "bg_finnished" edge = { colour = @colour.gleam_off } mark = { colour = "alpha(@colour.tech_done, 0.55)" } }
+	when = { fact = { complete = yes } edge = { colour = @colour.gleam_off } mark = { colour = "alpha(@colour.tech_done, 0.55)" } }
+	when = { fact = { research = worked } edge = { colour = "alpha(@colour.tech_queue, 0.75)" } mark = { colour = @colour.tech_queue } }
+	when = { fact = { research = waits } edge = { colour = "alpha(@colour.tech_queue, 0.5)" } mark = { colour = "alpha(@colour.tech_queue, 0.65)" } }
+	when = { fact = { research = held } edge = { colour = "alpha(@colour.tech_queue, 0.35)" } mark = { colour = "alpha(@colour.tech_queue, 0.5)" } }
+	when = { fact = { looked_at = yes } edge = { colour = @colour.gleam_flag } }
+	hover = { light = { colour = @colour.gleam_top } edge = { colour = @colour.gleam_full } }
+	transition = @motion.state
+}
+# The small picture of a theory or practical, dulled with its card: the card's facts reach the windows in it.
+style = {
+	name = "tech_sign"
+	layers = { pic = { kind = picture source = own fit = contain } }
+	when = { fact = { standing = locked } pic = { alpha = 0.45 } }
+	when = { fact = { standing = done } pic = { alpha = 0.55 } }
+	when = { fact = { research = held } pic = { alpha = 0.7 } }
+}
+style = { name = "sign_add" layers = { sign = { kind = picture file = "gfx/openhoi/signs/tech/add.png" fit = contain tint = @colour.tech_open } } }
+style = { name = "sign_held" layers = { sign = { kind = picture file = "gfx/openhoi/signs/tech/held.png" fit = contain tint = @colour.tech_open } } }
+style = { name = "sign_waits" layers = { sign = { kind = picture file = "gfx/openhoi/signs/tech/waits.png" fit = contain tint = @colour.tech_wait_words } } }
+style = { name = "sign_early" layers = { sign = { kind = picture file = "gfx/openhoi/signs/tech/early.png" fit = contain tint = @colour.tech_open } } when = { fact = { research = worked } sign = { tint = @colour.tech_work_words } } }
+style = { name = "sign_shut" parent = "sign_lock" layers = { sign = { tint = @colour.tech_shut_lock } } }
+# The legend's: a card of each kind, small.
+style = { name = "legend_open" layers = { body = { kind = fill colour = @colour.tech_group } edge = { kind = line side = all width = 1 colour = @colour.gleam_mount } mark = { kind = bar side = left width = 3 inset = 0 colour = @colour.tech_open } } }
+style = { name = "legend_work" layers = { body = { kind = fill colour = @colour.tech_work_ground } } }
+style = { name = "legend_work_rim" layers = { edge = { kind = line side = all width = 1 colour = "alpha(@colour.tech_queue, 0.75)" } mark = { kind = bar side = left width = 3 inset = 0 colour = @colour.tech_queue } } }
 
 # Back to the branch.
 style = {
@@ -760,6 +823,28 @@ window = {
 	}
 }
 
+# A word of the legend after a small card of its kind, what that means in full on it.
+template = {
+	name = "legend_card"
+	params = { text tip }
+	row = { gap = 6  align = centre  tooltip = "$tip$"
+		block = { name = sign }
+		label = { text = "$text$" as = @text.kicker colour = @colour.rest lines = 1 }
+	}
+}
+
+# The same as the themes with a card of their own have it: a mark in the card's colour before each.
+template = {
+	name = "legend_marks"
+	row = { gap = 14  align = centre
+		when = { density = compact gap = 10 }
+		use = { template = legend text = "OPENHOI_TECH_L_OPEN" colour = @colour.tech_open }
+		use = { template = legend text = "OPENHOI_TECH_L_QUEUED" colour = @colour.tech_queue }
+		use = { template = legend text = "OPENHOI_TECH_L_DONE" colour = @colour.tech_done }
+		use = { template = legend text = "OPENHOI_TECH_L_LOCKED" colour = @colour.tree_line }
+	}
+}
+
 # Over an open category: back to its branch, its name, what the cards' colours say.
 window = {
 	name = "openhoi_tech_bar"
@@ -770,15 +855,26 @@ window = {
 		button = { name = "openhoi_tech_back" style = key_back text = "[loc:OPENHOI_TECH_G_[fact.tech_branch]]" tooltip = "OPENHOI_TECH_BACK_TIP" width = 176 height = 34
 			when = { density = compact width = 142 height = 28 } }
 		text = { name = "openhoi_tech_folder" draw = face as = @text.page size = @number.tech_folder_text width = fill lines = 1 fit = shrink least = 16 }
-		row = { gap = 14  align = centre
+		row = { block = legend  gap = 16  align = centre
 			when = { density = compact gap = 10 }
-			use = { template = legend text = "OPENHOI_TECH_L_OPEN" colour = @colour.tech_open }
-			use = { template = legend text = "OPENHOI_TECH_L_QUEUED" colour = @colour.tech_queue }
-			use = { template = legend text = "OPENHOI_TECH_L_DONE" colour = @colour.tech_done }
-			use = { template = legend text = "OPENHOI_TECH_L_LOCKED" colour = @colour.tree_line }
+			use = { template = legend_card text = "OPENHOI_TECH_L_OPEN" tip = "OPENHOI_TECH_L_OPEN_TIP" sign = {
+				stack = { width = 22 height = 13  align = centre  valign = centre
+					rule = { style = legend_open width = fill height = fill }
+					rule = { style = sign_add width = 7 height = 7 margin = { 0 0 0 3 } } } } }
+			use = { template = legend_card text = "OPENHOI_TECH_L_QUEUED" tip = "OPENHOI_TECH_L_QUEUED_TIP" sign = {
+				stack = { width = 22 height = 13
+					rule = { style = legend_work width = fill height = fill }
+					meter = { value = 0.58 tip = @colour.tech_work_front tip_past = 0 colours = { @colour.tech_work @colour.clear } width = fill height = fill hit = none }
+					rule = { style = legend_work_rim width = fill height = fill } } } }
+			use = { template = legend_card text = "OPENHOI_TECH_L_DONE" tip = "OPENHOI_TECH_L_DONE_TIP" sign = { rule = { style = sign_done width = 16 height = 13 } } }
+			use = { template = legend_card text = "OPENHOI_TECH_L_LOCKED" tip = "OPENHOI_TECH_L_LOCKED_TIP" sign = { rule = { style = sign_shut width = 11 height = 12 } } }
 		}
 	}
 }
+
+patch = { window = "openhoi_tech_bar"  when = { theme = military }  replace = { block = legend  use = { template = legend_marks } } }
+patch = { window = "openhoi_tech_bar"  when = { theme = cold_war }  replace = { block = legend  use = { template = legend_marks } } }
+patch = { window = "openhoi_tech_bar"  when = { theme = poster }  replace = { block = legend  use = { template = legend_marks } } }
 
 # ---- the search ------------------------------------------------------------------------------------------------------
 
@@ -824,10 +920,8 @@ window = {
 
 # ---- a technology of the tree ------------------------------------------------------------------------------------------
 
-window = {
-	name = "tech_entry"
-	sample_width = 300
-	omit = { name }
+template = {
+	name = "tech_card_plain"
 	stack = { width = fill  height = fill  least_height = @size.tech_row
 		button = { name = "bg_oneshot" style = tech_card width = fill height = fill }
 		button = { name = "bg_endless" style = tech_card width = fill height = fill over = yes }
@@ -867,13 +961,144 @@ window = {
 		}
 	}
 }
+# The same words in the dark of the card a unit to either side of them, under them: so a letter the bar's light front runs through is still read.
+template = {
+	name = "front_dark"
+	params = { words as fit }
+	free = { over = yes  width = fill  height = fill  hit = none  when = { not = { fact = { research = no } } }
+		label = { text = "$words$" as = $as$ style = front_dark left = 1 right = -1 top = 0 fit = $fit$ hit = none }
+		label = { text = "$words$" as = $as$ style = front_dark over = yes left = -1 right = 1 top = 0 fit = $fit$ hit = none }
+	}
+}
+# The line round the card, lit as the button that shows is.
+template = {
+	name = "card_rim"
+	params = { of }
+	rule = { style = tech_rim states_of = "$of$" width = fill height = fill hit = none when = { shows = "$of$" } }
+}
+template = {
+	name = "tech_card_bar"
+	stack = { width = fill  height = fill  least_height = @size.tech_row
+		button = { name = "bg_oneshot" style = tech_face width = fill height = fill when = { fact = { research = worked } style = tech_face_work } when = { fact = { research = waits } style = tech_face_wait } }
+		button = { name = "bg_endless" style = tech_face width = fill height = fill over = yes when = { fact = { research = worked } style = tech_face_work } when = { fact = { research = waits } style = tech_face_wait } }
+		button = { name = "bg_cant" style = tech_face_shut width = fill height = fill over = yes when = { fact = { research = held } style = tech_face_hold } }
+		button = { name = "bg_finnished" style = tech_face_had width = fill height = fill over = yes }
+		# As far as the level has got, and at its least a sliver that is seen: it starts at the card's mark, and runs on to what a day adds.
+		meter = { style = tech_bar value = "[fact.research_share|range:-0.0101:1]" tip = @colour.tech_work_front tip_past = 0 width = fill height = fill margin = { 0 0 0 4 } hit = none
+			colours = { @colour.tech_work @colour.clear } change = { kind = count time = 0.9 ease = in_out_sine calm = 0 }
+			when = { fact = { research = no } shown = no }
+			when = { fact = { research = waits } colours = { @colour.tech_wait @colour.clear } tip = @colour.tech_wait_front }
+			when = { fact = { research = held } colours = { @colour.tech_hold @colour.clear } tip = @colour.tech_hold_front } }
+		use = { template = card_rim of = "bg_oneshot" }
+		use = { template = card_rim of = "bg_endless" }
+		use = { template = card_rim of = "bg_cant" }
+		use = { template = card_rim of = "bg_finnished" }
+		icon = { name = "tech_status_researching" draw = face width = 1 height = 1 hit = none }
+		# Its name on as many lines as it needs, in one size: its place in the tree is made as high (tree_place).
+		column = { width = fill  height = fill  pad = { @size.tech_card_pad 10 @size.tech_card_pad 13 }  gap = 4  hit = none
+			row = { width = fill  height = fill  gap = 6  align = start
+				stack = { width = fill
+					use = { template = front_dark words = "[fact.technology]" as = @text.row fit = wrap }
+					label = { text = "[fact.technology]" as = @text.row colour = @colour.white width = fill fit = wrap hit = none
+						when = { shows = "bg_finnished" colour = @colour.tech_had_words }
+						when = { shows = "bg_cant" colour = @colour.tech_shut_words }
+						when = { fact = { complete = yes } colour = @colour.tech_had_words }
+						when = { fact = { research = worked } colour = @colour.tech_work_words }
+						when = { fact = { research = waits } colour = @colour.rest }
+						when = { fact = { research = held } colour = @colour.caption } }
+				}
+				stack = { width = 16  height = 22  align = end  valign = centre
+					when = { fact = { research = waits } tooltip = "OPENHOI_TECH_WAITS_TIP" }
+					when = { fact = { research = held } tooltip = "[fact.held_why]" }
+					rule = { style = sign_add width = 11 height = 11 when = { fact = { research = no complete = no } not = { shows = "bg_cant" } } }
+					rule = { style = sign_waits width = 11 height = 14 when = { fact = { research = waits } } }
+					rule = { style = sign_held width = 9 height = 11 when = { fact = { research = held } } }
+					rule = { style = sign_shut width = 11 height = 12 when = { shows = "bg_cant" fact = { research = no complete = no } } }
+					rule = { style = sign_done width = 16 height = 13 when = { fact = { complete = yes } } }
+				}
+			}
+			row = { width = fill  height = 18  gap = 8  align = centre  justify = between
+				row = { gap = 8  align = centre
+					row = { gap = 8  align = centre
+						icon = { name = "icon_finish_type" style = tech_sign width = 16 height = 16 hit = none }
+						# As wide as its signs: what follows stands right behind the last, and where there is no room for all of it the signs close up.
+						box = { name = "input_box" from = left width = fit least_width = 16 yields = yes height = 16 hit = none }
+					}
+					# How far it has got and the day it will be done, the month in three letters: the list of the research has it whole. Of one a year off and more, the year.
+					row = { gap = 6  align = centre  when = { fact = { research = worked } }
+						stack = {
+							use = { template = front_dark words = "[fact.research_percent]%" as = @text.chip fit = overflow }
+							label = { text = "[fact.research_percent]%" as = @text.chip colour = @colour.tech_work_words lines = 1 } }
+						stack = { when = { fact = { research_soon = yes } }
+							use = { template = front_dark words = "[fact.research_date|word:3] [fact.research_date|word:2|first:3]" as = @text.chip fit = overflow }
+							label = { text = "[fact.research_date|word:3] [fact.research_date|word:2|first:3]" as = @text.chip colour = @colour.tech_work_rest lines = 1 } }
+						label = { text = "[fact.research_date|word:2|first:3] [fact.research_date|word:1]" as = @text.chip colour = @colour.tech_work_rest lines = 1 when = { fact = { research_soon = no } } }
+					}
+					stack = { tooltip = "OPENHOI_TECH_WAITS_TIP" when = { fact = { research = waits } }
+						use = { template = front_dark words = "OPENHOI_TECH_C_WAITS" as = @text.chip fit = overflow }
+						label = { text = "OPENHOI_TECH_C_WAITS" as = @text.chip colour = @colour.tech_wait_words lines = 1 } }
+					stack = { tooltip = "[fact.held_why]" when = { fact = { research = held } }
+						use = { template = front_dark words = "OPENHOI_TECH_C_HELD" as = @text.chip fit = overflow }
+						label = { text = "OPENHOI_TECH_C_HELD" as = @text.chip colour = @colour.tech_open lines = 1 } }
+				}
+				row = { gap = 13  align = centre  when = { not = { fact = { complete = yes } } }
+					stack = {
+						use = { template = front_dark words = "[fact.level]" as = @text.small_figure fit = overflow }
+						label = { text = "[fact.level]" as = @text.small_figure colour = @colour.caption lines = 1 hit = none
+							when = { shows = "bg_cant" colour = @colour.tech_shut_rest }
+							when = { fact = { research = worked } colour = @colour.tech_work_rest } }
+					}
+					stack = {
+						use = { template = front_dark words = "[element:difficulty.plain]" as = @text.small_figure fit = overflow }
+						text = { name = "difficulty" draw = face as = @text.small_figure colour = @colour.caption codes = strip lines = 1 hit = none
+							when = { shows = "bg_cant" colour = @colour.tech_shut_rest }
+							when = { fact = { research = worked } colour = @colour.tech_work_rest } }
+					}
+					# Before its time: a clock by its year, which is in the colour of a warning.
+					row = { gap = 4  align = centre
+						when = { not = { fact = { years_ahead = 0 } shows = "bg_cant" } tooltip = "OPENHOI_TECH_AHEAD_TIP" }
+						rule = { style = sign_early width = 13 height = 13 when = { not = { fact = { years_ahead = 0 } shows = "bg_cant" } } }
+						stack = {
+							use = { template = front_dark words = "[element:year.plain]" as = @text.small_figure fit = overflow }
+							text = { name = "year" draw = face as = @text.small_figure colour = @colour.white lines = 1 hit = none
+								when = { shows = "bg_cant" colour = @colour.tech_shut_rest }
+								when = { not = { fact = { years_ahead = 0 } shows = "bg_cant" } colour = @colour.tech_open }
+								when = { fact = { research = worked } colour = @colour.tech_work_words } }
+						}
+					}
+				}
+			}
+		}
+	}
+}
+window = {
+	name = "tech_entry"
+	sample_width = 300
+	omit = { name }
+	facts = { research = no  research_share = "0"  research_percent = "0"  years_ahead = "0"  complete = no }
+	stack = { width = fill  height = fill
+		stack = { block = card  width = fill  height = fill
+			use = { template = tech_card_bar }
+		}
+	}
+}
+# The themes that have a card of their own keep the one they were made on.
+patch = { window = "tech_entry"  when = { theme = military }  replace = { block = card  stack = { width = fill  height = fill  use = { template = tech_card_plain } } } }
+patch = { window = "tech_entry"  when = { theme = cold_war }  replace = { block = card  stack = { width = fill  height = fill  use = { template = tech_card_plain } } } }
+patch = { window = "tech_entry"  when = { theme = poster }  replace = { block = card  stack = { width = fill  height = fill  use = { template = tech_card_plain } } } }
 
 # What makes a technology cheaper, a sign of it.
 window = {
 	name = "tech_category_entry"
 	width = 18  height = 16
-	icon = { name = "tech_icon" draw = own fit = contain width = 16 height = 16 }
+	stack = { width = fill  height = fill
+		stack = { block = sign
+			icon = { name = "tech_icon" style = tech_sign width = 16 height = 16 } }
+	}
 }
+patch = { window = "tech_category_entry"  when = { theme = military }  replace = { block = sign  stack = { icon = { name = "tech_icon" draw = own fit = contain width = 16 height = 16 } } } }
+patch = { window = "tech_category_entry"  when = { theme = cold_war }  replace = { block = sign  stack = { icon = { name = "tech_icon" draw = own fit = contain width = 16 height = 16 } } } }
+patch = { window = "tech_category_entry"  when = { theme = poster }  replace = { block = sign  stack = { icon = { name = "tech_icon" draw = own fit = contain width = 16 height = 16 } } } }
 window = {
 	name = "tech_details/tech_category_entry"
 	width = 32  height = 28
