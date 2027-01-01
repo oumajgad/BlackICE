@@ -164,7 +164,8 @@ template = {
 window = {
 	name = "country_theatres"
 	style = page
-	place = { left = "screen.left - @size.edge + max((screen.right - @size.page_most) / 2 + @size.edge, 0)" right = "min(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside, (screen.right + @size.page_most) / 2)" top = "host.top + @size.page_down" bottom = "min(screen.bottom + @size.edge, host.top + @size.page_down + @size.page_high)" }
+	# No wider than its columns at their widest (the same figures as at the columns below): `number.page_grows`, black_ice.ui.
+	place = { left = "screen.left - @size.edge + max((screen.right - @size.page_most) / 2 + @size.edge, 0)" right = "min(min(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside, (screen.right + @size.page_most) / 2), round(@number.page_grows * 100000 + 2 * @size.margin + 2 * @size.gap + clamp(@size.theatres_w + (screen.right - 1920) * 0.12, @size.theatres_w, @size.col_side_most) + @size.fronts_most + @size.col_dossier_most))" top = "host.top + @size.page_down" bottom = "min(screen.bottom + @size.edge, host.top + @size.page_down + @size.page_high)" }
 	enter = page_comes_late
 	leave = page_goes
 	tooltips = aside

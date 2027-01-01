@@ -278,7 +278,8 @@ window = {
 	style = page
 	omit = { bg_countryskin }                        # the nation's men in the page's metal: the theme Classic's
 	facts = { tab = resources help = focus }
-	place = { left = "screen.left - @size.edge + max((screen.right - @size.page_most) / 2 + @size.edge, 0)" right = "min(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside, (screen.right + @size.page_most) / 2)" top = "@size.page_top + @size.page_down" bottom = "min(screen.bottom + @size.edge, @size.page_top + @size.page_down + @size.page_high)" }
+	# No wider than its parts need (`bice_most`): `number.page_grows`, black_ice.ui.
+	place = { left = "screen.left - @size.edge + max((screen.right - @size.page_most) / 2 + @size.edge, 0)" right = "min(min(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside, (screen.right + @size.page_most) / 2), round(@number.page_grows * 100000 + 2 * @size.margin + @size.bice_most))" top = "@size.page_top + @size.page_down" bottom = "min(screen.bottom + @size.edge, @size.page_top + @size.page_down + @size.page_high)" }
 	enter = page_comes_late
 	leave = page_goes
 	tooltips = aside
@@ -389,7 +390,7 @@ template = {
 template = {
 	name = "bice_resources"
 	row = { block = resources  width = fill  height = fill  gap = @size.gap  justify = between
-		column = { width = fill  most_width = 860  height = fill
+		column = { width = fill  most_width = "900 - @number.page_grows * 40"  height = fill
 			use = { template = section height = fill title = "OPENHOI_BICE_STRATEGIC"
 				body = { column = { width = fill  height = fill  pad = @size.row_pad
 					use = { template = goods_heads }
@@ -400,7 +401,7 @@ template = {
 				} }
 			}
 		}
-		column = { width = fill  grow = 0.62  most_width = 560  height = fill
+		column = { width = fill  grow = 0.62  most_width = "586 - @number.page_grows * 26"  height = fill
 			use = { template = section height = fill title = "OPENHOI_BICE_CONVERSION"
 				body = { column = { each = "data.conversions" key = "item.which"  width = fill  height = fill  pad = @size.row_pad  gap = 8
 					use = { template = conversion_card }
@@ -491,10 +492,10 @@ template = {
 template = {
 	name = "bice_trade"
 	row = { block = trade  width = fill  height = fill  gap = @size.gap  justify = between
-		column = { width = fill  most_width = 620  height = fill
+		column = { width = fill  most_width = "700 - @number.page_grows * 80"  height = fill
 			use = { template = our_trades }
 		}
-		column = { width = fill  most_width = @size.col_most  height = fill
+		column = { width = fill  most_width = "@size.col_most + 26 - @number.page_grows * 26"  height = fill
 			use = { template = section height = fill title = "OPENHOI_BICE_MARKET"
 				body = { row = { width = fill  height = fill  pad = @size.row_pad  gap = 14
 					column = { width = 290  height = fill

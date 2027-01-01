@@ -150,7 +150,8 @@ template = {
 window = {
 	name = "country_politics"
 	style = page
-	place = { left = "screen.left - @size.edge + max((screen.right - @size.page_most) / 2 + @size.edge, 0)" right = "min(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside, (screen.right + @size.page_most) / 2)" top = "host.top + @size.page_down" bottom = "min(screen.bottom + @size.edge, host.top + @size.page_down + @size.page_high)" }
+	# No wider than its columns at their widest (the same figures as at the columns below): `number.page_grows`, black_ice.ui.
+	place = { left = "screen.left - @size.edge + max((screen.right - @size.page_most) / 2 + @size.edge, 0)" right = "min(min(screen.right - @size.right_room - max(screen.right - 1920, 0) * @number.room_beside, (screen.right + @size.page_most) / 2), round(@number.page_grows * 100000 + 2 * @size.margin + 2 * @size.gap + clamp(@size.pol_left + (screen.right - 1920) * 0.12, min(@size.pol_left, screen.right * 0.21), @size.col_side_most) + @size.col_most + 80 + clamp(@size.pol_parties + (screen.right - 1920) * 0.12, min(@size.pol_parties, screen.right * 0.255), 500)))" top = "host.top + @size.page_down" bottom = "min(screen.bottom + @size.edge, host.top + @size.page_down + @size.page_high)" }
 	enter = page_comes_late
 	leave = page_goes
 	tooltips = aside
@@ -332,7 +333,7 @@ template = {
 			layers = { body = { gradient = { from = "[element:legend_color.colour|lift:unseen:0.16]" to = @colour.clear angle = 90 } } } }
 		column = { width = "@size.photo_col + 4"  height = fill  pad = { 8 0 7 8 }  gap = 4
 			stack = { style = photo_well  width = fill  height = fill  most_height = 96  pad = 2  hit = none
-				icon = { name = "photo" draw = own fit = contain width = fill height = fill hit = none } }
+				icon = { name = "photo" style = portrait_whole width = fill height = fill hit = none } }
 			label = { text = "[element:replace_minister.plain]" style = key_portrait states_of = "replace_minister" width = fill height = 22 hit = none }
 		}
 	}
@@ -387,7 +388,7 @@ window = {
 			}
 			column = { width = 84  height = fill  pad = { 8 0 8 8 }
 				stack = { style = photo_well  width = fill  height = fill  pad = 2  hit = none
-					icon = { name = "photo" draw = own fit = contain width = fill height = fill hit = none } }
+					icon = { name = "photo" style = portrait_whole width = fill height = fill hit = none } }
 			}
 			column = { width = fill  pad = { 9 12 6 12 }  gap = 3
 				row = { width = fill  gap = 14
