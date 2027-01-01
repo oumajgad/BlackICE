@@ -5,7 +5,7 @@
 # `data`, a press asks the page to `act`. The readouts of the top bar and the BICE tab are in bice.ui. Drawn by OpenHOI3
 # (docs/mechanics/uilanguage.md).
 
-requires = { act part_tooltip widens }
+requires = { act part_tooltip widens field }
 
 masks = {
 	"gfx/openhoi/signs/hud/focus_ground_forces_big.png"
@@ -63,6 +63,7 @@ style = { name = "set_key_on" parent = "press_key_on" }
 style = { name = "help_key" parent = "press_key" pad = { 0 18 } }
 style = { name = "help_key_on" parent = "press_key_on" pad = { 0 18 } }
 style = { name = "step_key" parent = "press_key" pad = 0 text = { size = 16 } }
+style = { name = "typing_figure" parent = "typing" pad = { 0 8 } }
 style = { name = "step_key_off" parent = "press_key_off" pad = 0 text = { size = 16 } }
 
 # A row's switch: what is pressed is the words with it.
@@ -365,19 +366,22 @@ template = {
 			# The most that may be converted a day: a figure above it is brought down to it as it is given.
 			label = { text = "[item.limit]" as = @text.small colour = @colour.caption width = fill fit = wrap lines = 2 tooltip = "[item.limit_tip]" when = { data = "item.limit_warns" colour = @colour.warn } }
 			key = { name = "apply" style = press_key_on text = "OPENHOI_BICE_APPLY" width = 150 height = @size.bice_key press = { act = conversion value = "[item.which]" }
-				when = { not = { data = "item.changed" } style = press_key_off hit = none } }
+				# Lit while a figure is typed too. Dark it is still pressed: the press that leaves a figure just typed is the one that gives it.
+				when = { not = { data = "item.changed" fact = { conversion_typing = "[item.which]" } } style = press_key_off } }
 		}
 	}
 }
 
-# One figure of a conversion: its word, a step less, the figure, a step more; dark until the player runs it.
+# One figure of a conversion: its word, a step less, the figure, which is typed into as well, a step more; dark until the player runs it.
 template = {
 	name = "conversion_field"
 	row = { width = fill  height = @size.bice_step  gap = 5  align = centre  tooltip = "[item.tip]"
 		label = { text = "[loc:[item.label]]" as = @text.body colour = @colour.dim width = fill fit = shrink least = 13 lines = 1 when = { data = "item.on" colour = @colour.rest } }
 		key = { name = "less" style = step_key text = "-" width = @size.bice_step height = fill press = { act = step value = "[item.less]" } when = { not = { data = "item.on" } style = step_key_off hit = none } }
-		row = { style = sunk  width = 100  height = fill  pad = { 0 8 }  align = centre
-			label = { text = "[item.figure]" as = @text.stock colour = @colour.dim width = fill align = right lines = 1 when = { data = "item.on" colour = @colour.white } } }
+		stack = { style = sunk  width = 100  height = fill
+			field = { name = conversion_figure style = typing_figure value = "[item.figure]" most = "[item.most]" as = @text.stock colour = @colour.dim align = right width = fill height = fill
+				typing = { conversion_typing = "[item.which]" } press = { act = type value = "[item.typed][fact.conversion_figure]" }
+				when = { data = "item.on" colour = @colour.white } when = { not = { data = "item.on" } hit = none } } }
 		key = { name = "more" style = step_key text = "+" width = @size.bice_step height = fill press = { act = step value = "[item.more]" } when = { not = { data = "item.on" } style = step_key_off hit = none } }
 	}
 }

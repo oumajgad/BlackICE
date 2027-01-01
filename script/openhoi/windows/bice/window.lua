@@ -294,7 +294,7 @@ end
 
 -- ---- the conversion --------------------------------------------------------------------------------------------------------
 
--- The conversion's figures as the player has stepped them, by what is converted, until Apply gives them to the mod.
+-- The conversion's figures as the player has stepped or typed them, by what is converted, until Apply gives them to the mod.
 local edits = {}
 
 -- Their words are those of the Insert key's page (windows.csv): what a figure is of, and what it does. The cap is what we may convert today.
@@ -339,6 +339,12 @@ local function mostOf(which, player)
 	return 0, {}
 end
 
+-- The most that may be typed as so much a day, as the card writes it; any where nothing converts yet, and of the other figures.
+local function mostTyped(which, field, player)
+	local most = field == 'per_day' and mostOf(which, player) or 0
+	return most > 0 and math.floor(most + 0.5) or nil
+end
+
 -- What the card says of that: how much, and why; that energy cannot be turned into oil yet; that more was asked for than may be.
 local function limitOf(which, now, player)
 	local most, settings = mostOf(which, player)
@@ -363,7 +369,8 @@ local function conversions(shown, player)
 			local fields = {}
 			for i, field in ipairs(FIELDS) do
 				fields[i] = { on = now.own, label = field.label or conversion.words .. field.word, tip = Bice.Words(conversion.words .. field.word .. '_TIP'), figure = Bice.Figure(now[field.key], 0),
-					less = conversion.which .. ':' .. field.key .. ':-' .. field.step, more = conversion.which .. ':' .. field.key .. ':' .. field.step }
+					less = conversion.which .. ':' .. field.key .. ':-' .. field.step, more = conversion.which .. ':' .. field.key .. ':' .. field.step,
+					which = conversion.which, typed = conversion.which .. ':' .. field.key .. ':', most = mostTyped(conversion.which, field.key, player) }
 			end
 			rows[#rows + 1] = { which = conversion.which, title = conversion.title, own = now.own, own_tip = Bice.Words(conversion.words .. 'OWN_TIP'), fields = fields, changed = edits[conversion.which] ~= nil,
 				limit = limit.note, limit_tip = limit.tip, limit_warns = limit.warns }
@@ -429,6 +436,15 @@ return {
 			local now = which ~= nil and conversionOf(which, player) or nil
 			if now ~= nil and now.own and type(now[field]) == 'number' then
 				now[field] = math.max(0, now[field] + tonumber(by))
+				edits[which] = now
+				OpenHOI3.Refresh()
+			end
+		elseif action == 'type' then
+			-- "which:field:figure".
+			local which, field, figure = string.match(value, '^(%a[%a_]*):(%a[%a_]*):(%d+)$')
+			local now = which ~= nil and conversionOf(which, player) or nil
+			if now ~= nil and now.own and type(now[field]) == 'number' then
+				now[field] = tonumber(figure)
 				edits[which] = now
 				OpenHOI3.Refresh()
 			end

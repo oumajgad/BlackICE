@@ -132,8 +132,10 @@ template = {
 	row = { width = fill  height = "26 * @size.u"  gap = 5  align = centre  tooltip = "[item.tip]"
 		label = { text = "[loc:[item.label]]" as = @text.o_arial12 colour = @colour.dim width = fill fit = shrink least = 11 lines = 1 when = { data = "item.on" colour = @colour.white } }
 		key = { name = "less" style = wk_minus width = "24 * @size.u" height = "24 * @size.u" press = { act = step value = "[item.less]" } when = { not = { data = "item.on" } style = wk_step_off hit = none } }
-		row = { style = wk_value  width = "88 * @size.u"  height = "23 * @size.u"  pad = { 0 8 }  align = centre
-			label = { text = "[item.figure]" as = @text.o_arial14 colour = @colour.dim width = fill align = right lines = 1 when = { data = "item.on" colour = @colour.white } } }
+		stack = { style = wk_value  width = "88 * @size.u"  height = "23 * @size.u"
+			field = { name = conversion_figure style = typing_figure value = "[item.figure]" most = "[item.most]" as = @text.o_arial14 colour = @colour.dim align = right width = fill height = fill
+				typing = { conversion_typing = "[item.which]" } press = { act = type value = "[item.typed][fact.conversion_figure]" }
+				when = { data = "item.on" colour = @colour.white } when = { not = { data = "item.on" } hit = none } } }
 		key = { name = "more" style = wk_plus width = "24 * @size.u" height = "24 * @size.u" press = { act = step value = "[item.more]" } when = { not = { data = "item.on" } style = wk_step_more_off hit = none } }
 	}
 }
@@ -150,7 +152,7 @@ template = {
 		row = { width = fill  gap = 12  align = centre  margin = { 4 0 0 0 }
 			label = { text = "[item.limit]" as = @text.o_arial12 colour = @colour.caption width = fill fit = wrap lines = 2 tooltip = "[item.limit_tip]" when = { data = "item.limit_warns" colour = @colour.warn } }
 			key = { name = "apply" style = wk_brass text = "OPENHOI_BICE_APPLY" width = "124 * @size.u" height = "26 * @size.u" press = { act = conversion value = "[item.which]" }
-				when = { not = { data = "item.changed" } style = wk_key_off hit = none } }
+				when = { not = { data = "item.changed" fact = { conversion_typing = "[item.which]" } } style = wk_key_off } }
 		}
 	}
 }
