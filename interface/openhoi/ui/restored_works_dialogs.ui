@@ -189,11 +189,9 @@ window = {
 		icon = { over = yes name = "fuel_icon" style = wk_given tooltip = "FUEL_IRO" left = "327 * @size.u" top = "203 * @size.u" width = "25 * @size.u" height = "25 * @size.u" }
 		text = { over = yes name = "fuel_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "312 * @size.u" top = "231 * @size.u" width = "55 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
 		checkbox = { over = yes name = "ship_fuel" style = wk_check tooltip = "OPENHOI_DLG_CARGO_TIP" left = "323 * @size.u" top = "253 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
-		# The ships, in the middle; to the left where each number has its tick beside it (interface/openhoi/convoys.gui).
+		# The ships, in the middle.
 		free = { over = yes left = 0 top = 0 width = "380 * @size.u" height = "416 * @size.u" hit = none
-			when = { fact = { own_convoys = yes } left = "-52 * @size.u" }
-			rule = { over = yes style = wk_capsule left = "62 * @size.u" top = "291 * @size.u" width = "258 * @size.u" height = "68 * @size.u" hit = none
-				when = { fact = { own_convoys = yes } width = "360 * @size.u" } }     # round the ticks too, over the one the photograph has
+			rule = { over = yes style = wk_capsule left = "62 * @size.u" top = "291 * @size.u" width = "258 * @size.u" height = "68 * @size.u" hit = none }
 			icon = { over = yes name = "transports_icon" style = wk_given tooltip = "LEDGER_TRANSPORTS" left = "88 * @size.u" top = "295 * @size.u" width = "48 * @size.u" height = "26 * @size.u" }
 			rule = { over = yes style = wk_value left = "146 * @size.u" top = "296 * @size.u" width = "76 * @size.u" height = "24 * @size.u" hit = none }
 			text = { over = yes name = "transports_value" draw = face as = @text.o_arial14 align = centre codes = theme left = "148 * @size.u" top = "296 * @size.u" width = "72 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
@@ -211,14 +209,7 @@ window = {
 	}
 }
 
-# Convoys of our own, over the window: the way to the map, what there is to say, each number's tick beside the ships, and the one that makes it our own.
-template = {
-	name = "wk_as_needed"
-	params = { of y }
-	row = { over = yes left = "258 * @size.u" top = "$y$ * @size.u" width = "98 * @size.u" height = "28 * @size.u"  align = centre  gap = "2 * @size.u"  hit = none
-		checkbox = { name = "$of$" style = wk_check width = "28 * @size.u" height = "28 * @size.u" }
-		text = { name = "$of$_label" sample = "As needed" draw = face as = @text.o_arial12 codes = theme width = fill fit = shrink least = 10 lines = 1 hit = none } }
-}
+# Convoys of our own, over the window: the way to the map, what there is to say, and the tick that makes it our own.
 window = {
 	name = "openhoi_convoy_own"  theme = restored
 	omit = { note_ground advice_ground }
@@ -228,8 +219,6 @@ window = {
 		column = { over = yes left = "14 * @size.u" top = "129 * @size.u" width = "352 * @size.u" height = "62 * @size.u"  gap = "2 * @size.u"  justify = centre  hit = none
 			text = { name = "note" draw = face as = @text.o_arial12 codes = theme width = fill fit = wrap lines = 3 hit = none }
 			text = { name = "advice" draw = face as = @text.o_arial12 colour = @colour.caption codes = theme width = fill fit = wrap lines = 2 hit = none when = { of = "advice" state = empty shown = no } } }
-		use = { template = wk_as_needed of = "as_needed_transports" y = 294 }
-		use = { template = wk_as_needed of = "as_needed_escorts" y = 327 }
 		row = { over = yes left = "12 * @size.u" top = "372 * @size.u" width = "110 * @size.u" height = "30 * @size.u"  align = centre  gap = "2 * @size.u"  hit = none
 			checkbox = { name = "own" style = wk_check width = "30 * @size.u" height = "30 * @size.u" }
 			text = { name = "own_label" sample = "Our own" draw = face as = @text.o_arial12_bold codes = theme width = fill fit = shrink least = 10 lines = 1 hit = none } }
