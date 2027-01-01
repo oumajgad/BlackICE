@@ -152,12 +152,13 @@ fuel than before and one with few makes more. BlackICE names it.
 is picked, and the colours tool recolours a selected one. Labels on arrows stay as they are. In the original every text is
 black. BlackICE names it.
 
-**`own_convoys`**: a supply or resource convoy can be made the player's own, drawn on the supply or the naval map from harbour
-to harbour or ticked in its window. The automatic upkeep never ends, moves or empties it, it comes first for ships, and the
+**`own_convoys`**: a supply or resource convoy can be made the player's own, drawn from harbour to harbour and removed again in
+the convoy map mode, or ticked in its window. The automatic upkeep never ends, moves or empties it, it comes first for ships, and the
 player sets how many it keeps. A convoy that does not sail says why. It changes every automatic supply and resource convoy too:
 none loads more than lies in its harbour, where the original's with ships to spare does. The windows are in
 `interface/openhoi/convoys.gui` and the words in `localisation/openhoi/convoys.csv`; without the windows there are no buttons.
-Its arrow on the map is `convoyArrow1` in `interface/arrows.gfx`. BlackICE names it.
+A right click on the Naval map mode button opens the mode, under the name `OPENHOI_MAPMODE_CONVOYS`.
+A convoy's arrow on the map is `convoyArrow1` in `interface/arrows.gfx`. BlackICE names it.
 
 **`convoy_sea_marks`**: a country can mark seas its convoys avoid - they go there only where there is no other way - or never
 enter, and ways are looked for again as a mark changes and as a war begins or ends. The original looks again only for a way

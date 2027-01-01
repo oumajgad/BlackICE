@@ -1,72 +1,79 @@
-# Convoys on the map and a country's own convoys: the tools of the supply and the naval map mode, the strip that stands
-# over the map while one is drawn or shown, the brushes seas are marked with, and what the two convoy windows and the
+# Convoys on the map and a country's own convoys: the window of the convoy map mode with its
+# tools, the brushes seas are marked with and the convoy clicked, and what the two convoy windows and the
 # convoys' list of the production screen have besides. Read by OpenHOI3 alone - the original does not open this folder. The words are in
 # localisation/openhoi/convoys.csv. See OpenHOI3's docs/mechanics/ownconvoys.md, section 7.
 guiTypes = {
-	# The tools, in the supply and the naval map mode.
-	# These three stand under y = 78: the top bar's picture reaches down to there, see-through in its lower part, and takes
-	# every click on it.
+	# The one window of the convoy map mode, for as long as the map is in it: dragged by any part of it that is no button. Its
+	# tools are on top, a frame round the one in hand, and under them the brushes or the convoy clicked, each a window of its
+	# own below that is made a part of this one where it says. A background for each of the three heights, one shown at a time.
+	# It stands under y = 78: the top bar's picture reaches down to there, see-through in its lower part, and takes every
+	# click on it.
 	windowType = {
 		name = "openhoi_convoy_tools"
 		backGround = "background"
 		position = { x = 420 y = 80 }
-		size = { x = 298 y = 34 }
+		size = { x = 560 y = 84 }
+		moveable = 1
+		dontRender = ""
+		horizontalBorder = ""
+		verticalBorder = ""
+		fullScreen = no
+		Orientation = "UPPER_LEFT"
+		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 560 y = 84 } } }
+		iconType = { name = "background_seas" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 560 y = 148 } } }
+		iconType = { name = "background_shown" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 560 y = 156 } } }
+		iconType = { name = "title_bar" position = { x = 4 y = 4 } built_in = { style = header size = { x = 552 y = 22 } } }
+		instantTextBoxType = { name = "title" position = { x = 12 y = 7 } font = "Arial12_bold" text = "OPENHOI_MAPMODE_CONVOYS" maxWidth = 530 maxHeight = 18 }
+		iconType = { name = "new_chosen" position = { x = 5 y = 30 } built_in = { style = flat size = { x = 134 y = 30 } color = { r = 20 g = 20 b = 20 } } }
+		iconType = { name = "remove_chosen" position = { x = 141 y = 30 } built_in = { style = flat size = { x = 134 y = 30 } color = { r = 20 g = 20 b = 20 } } }
+		iconType = { name = "seas_chosen" position = { x = 277 y = 30 } built_in = { style = flat size = { x = 134 y = 30 } color = { r = 20 g = 20 b = 20 } } }
+		guiButtonType = { name = "new" position = { x = 8 y = 33 } built_in = { style = button size = { x = 128 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		guiButtonType = { name = "remove" position = { x = 144 y = 33 } built_in = { style = button size = { x = 128 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		guiButtonType = { name = "seas" position = { x = 280 y = 33 } built_in = { style = button size = { x = 128 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		instantTextBoxType = { name = "hint" position = { x = 12 y = 64 } font = "Arial12_bold_black" text = "" maxWidth = 536 maxHeight = 18 }
+	}
+
+	# The brushes, in the window above while seas are marked. A frame stands round the one in hand.
+	windowType = {
+		name = "openhoi_convoy_seas"
+		backGround = ""
+		position = { x = 0 y = 64 }
+		size = { x = 560 y = 84 }
 		moveable = 0
 		dontRender = ""
 		horizontalBorder = ""
 		verticalBorder = ""
 		fullScreen = no
 		Orientation = "UPPER_LEFT"
-		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 298 y = 34 } } }
-		guiButtonType = { name = "new" position = { x = 5 y = 5 } built_in = { style = button size = { x = 128 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
-		guiButtonType = { name = "seas" position = { x = 139 y = 5 } built_in = { style = button size = { x = 128 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
-		guiButtonType = { name = "close" position = { x = 273 y = 8 } built_in = { style = button size = { x = 18 y = 18 } color = { r = 170 g = 70 b = 60 } } buttonText = "X" buttonFont = "Arial12_bold_black" }
+		iconType = { name = "line" position = { x = 8 y = 0 } built_in = { style = flat size = { x = 544 y = 1 } color = { r = 120 g = 104 b = 64 } } }
+		iconType = { name = "avoid_chosen" position = { x = 5 y = 5 } built_in = { style = flat size = { x = 134 y = 30 } color = { r = 20 g = 20 b = 20 } } }
+		iconType = { name = "never_chosen" position = { x = 141 y = 5 } built_in = { style = flat size = { x = 134 y = 30 } color = { r = 20 g = 20 b = 20 } } }
+		iconType = { name = "clear_chosen" position = { x = 277 y = 5 } built_in = { style = flat size = { x = 134 y = 30 } color = { r = 20 g = 20 b = 20 } } }
+		guiButtonType = { name = "avoid" position = { x = 8 y = 8 } built_in = { style = button size = { x = 128 y = 24 } color = { r = 245 g = 214 b = 40 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		guiButtonType = { name = "never" position = { x = 144 y = 8 } built_in = { style = button size = { x = 128 y = 24 } color = { r = 214 g = 60 b = 56 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		guiButtonType = { name = "clear" position = { x = 280 y = 8 } built_in = { style = button size = { x = 128 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		guiButtonType = { name = "clear_all" position = { x = 424 y = 8 } built_in = { style = button size = { x = 128 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
+		instantTextBoxType = { name = "hint" position = { x = 12 y = 40 } font = "Arial12_bold_black" text = "" maxWidth = 536 maxHeight = 42 }
 	}
 
-	# What is being done and what comes next, while a convoy is drawn or shown.
+	# The convoy clicked, in the same place: where it sails, how it stands and what can be done with it.
 	windowType = {
 		name = "openhoi_convoy_map"
-		backGround = "background"
-		position = { x = 420 y = 80 }
+		backGround = ""
+		position = { x = 0 y = 64 }
 		size = { x = 560 y = 92 }
-		moveable = 1
+		moveable = 0
 		dontRender = ""
 		horizontalBorder = ""
 		verticalBorder = ""
 		fullScreen = no
 		Orientation = "UPPER_LEFT"
-		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 560 y = 92 } } }
-		iconType = { name = "title_bar" position = { x = 4 y = 4 } built_in = { style = header size = { x = 552 y = 22 } } }
-		instantTextBoxType = { name = "title" position = { x = 12 y = 7 } font = "Arial12_bold" text = "" maxWidth = 510 maxHeight = 18 }
+		iconType = { name = "line" position = { x = 8 y = 0 } built_in = { style = flat size = { x = 544 y = 1 } color = { r = 120 g = 104 b = 64 } } }
+		instantTextBoxType = { name = "title" position = { x = 12 y = 8 } font = "Arial12_bold_black" text = "" maxWidth = 510 maxHeight = 18 }
 		guiButtonType = { name = "close" position = { x = 534 y = 6 } built_in = { style = button size = { x = 18 y = 18 } color = { r = 170 g = 70 b = 60 } } buttonText = "X" buttonFont = "Arial12_bold_black" }
-		instantTextBoxType = { name = "hint" position = { x = 12 y = 33 } font = "Arial12_bold_black" text = "" maxWidth = 536 maxHeight = 54 }
+		instantTextBoxType = { name = "hint" position = { x = 12 y = 26 } font = "Arial12_bold_black" text = "" maxWidth = 536 maxHeight = 32 }
+		guiButtonType = { name = "remove" position = { x = 290 y = 62 } built_in = { style = button size = { x = 128 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
 		guiButtonType = { name = "details" position = { x = 424 y = 62 } built_in = { style = button size = { x = 128 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
-	}
-
-	# The brushes, while seas are marked. A frame stands round the one in hand.
-	windowType = {
-		name = "openhoi_convoy_seas"
-		backGround = "background"
-		position = { x = 420 y = 80 }
-		size = { x = 560 y = 108 }
-		moveable = 1
-		dontRender = ""
-		horizontalBorder = ""
-		verticalBorder = ""
-		fullScreen = no
-		Orientation = "UPPER_LEFT"
-		iconType = { name = "background" position = { x = 0 y = 0 } built_in = { style = panel size = { x = 560 y = 108 } } }
-		iconType = { name = "title_bar" position = { x = 4 y = 4 } built_in = { style = header size = { x = 552 y = 22 } } }
-		instantTextBoxType = { name = "title" position = { x = 12 y = 7 } font = "Arial12_bold" text = "" maxWidth = 510 maxHeight = 18 }
-		guiButtonType = { name = "close" position = { x = 534 y = 6 } built_in = { style = button size = { x = 18 y = 18 } color = { r = 170 g = 70 b = 60 } } buttonText = "X" buttonFont = "Arial12_bold_black" }
-		iconType = { name = "avoid_chosen" position = { x = 9 y = 30 } built_in = { style = flat size = { x = 130 y = 30 } color = { r = 20 g = 20 b = 20 } } }
-		iconType = { name = "never_chosen" position = { x = 145 y = 30 } built_in = { style = flat size = { x = 130 y = 30 } color = { r = 20 g = 20 b = 20 } } }
-		iconType = { name = "clear_chosen" position = { x = 281 y = 30 } built_in = { style = flat size = { x = 130 y = 30 } color = { r = 20 g = 20 b = 20 } } }
-		guiButtonType = { name = "avoid" position = { x = 12 y = 33 } built_in = { style = button size = { x = 124 y = 24 } color = { r = 245 g = 214 b = 40 } } buttonText = "" buttonFont = "Arial12_bold_black" }
-		guiButtonType = { name = "never" position = { x = 148 y = 33 } built_in = { style = button size = { x = 124 y = 24 } color = { r = 214 g = 60 b = 56 } } buttonText = "" buttonFont = "Arial12_bold_black" }
-		guiButtonType = { name = "clear" position = { x = 284 y = 33 } built_in = { style = button size = { x = 124 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
-		guiButtonType = { name = "clear_all" position = { x = 424 y = 33 } built_in = { style = button size = { x = 124 y = 24 } } buttonText = "" buttonFont = "Arial12_bold_black" }
-		instantTextBoxType = { name = "hint" position = { x = 12 y = 64 } font = "Arial12_bold_black" text = "" maxWidth = 536 maxHeight = 42 }
 	}
 
 	# The question before a mark that would stop convoys.
