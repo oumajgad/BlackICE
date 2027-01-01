@@ -11,6 +11,9 @@ line is added to it, is in [README.md](README.md).
 
 - OpenHOI3: "Observer game" in the lobby starts a game nobody plays, with the difficulty of each AI chosen first
 - South Africa's parliament votes on the war when Britain goes to war with Germany. If Hertzog's neutrality motion wins, South Africa leaves the Allies, Britain gets no South African units, and Smuts can bring the country into the war later if the Axis reaches Commonwealth Africa or Japan reaches the Indian Ocean
+- OpenHOI3: a convoy map mode, opened with a right click on the naval map mode button: draw convoys of your own from harbour to harbour, and remove them with a click. The automatic convoys never end, move or replace them
+- OpenHOI3: mark seas your convoys should avoid or never enter, in the convoy map mode
+- OpenHOI3: a convoy that does not sail says why, in its window and its tooltip
 
 #### Units and combat balance
 
@@ -68,6 +71,8 @@ line is added to it, is in [README.md](README.md).
 - "Control the revolts" now comes only once Military Police has been researched, and every country can act on its choice: up to five security units (military police or a party militia, with recon cavalry) or police stations in up to five of its main cities, where before only the major powers could. France can now choose police stations too
 - Japan moves into French Indochina in two steps, as it did: once it holds Hainan, bases in the north (Tonkin, northern Annam and northern Laos), and from July 1941 the rest, with Kwangchowan following in February 1943, instead of all of it at once. France keeps its claims on the colony. The American oil embargo and Japan's AI strike south follow the second step
 - After the fall of Poland, Germany can hand Nowy Targ to Slovakia, for the Orava and Spis districts Slovakia recovered in 1939
+- OpenHOI3: the AI steers its convoys around dangerous seas, and supplies harbours along its own coast by sea where the land route fails
+- OpenHOI3: a convoy no longer loads more supplies, fuel or resources than its harbour holds
 
 #### Units and combat balance
 

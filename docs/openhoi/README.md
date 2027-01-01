@@ -393,6 +393,25 @@ fuel than before and one with few makes more. BlackICE names it.
 is picked, and the colours tool recolours a selected one. Labels on arrows stay as they are. In the original every text is
 black. BlackICE names it.
 
+**`own_convoys`**: a supply or resource convoy can be made the player's own, drawn from harbour to harbour and removed again in
+the convoy map mode, or ticked in its window. The automatic upkeep never ends, moves or empties it, it comes first for ships, and the
+player sets how many it keeps. A convoy that does not sail says why. It changes every automatic supply and resource convoy too:
+none loads more than lies in its harbour, where the original's with ships to spare does. The windows are in
+`interface/openhoi/convoys.gui` and the words in `localisation/openhoi/convoys.csv`; without the windows there are no buttons.
+A right click on the Naval map mode button opens the mode, under the name `OPENHOI_MAPMODE_CONVOYS`.
+A convoy's arrow on the map is `convoyArrow1` in `interface/arrows.gfx`. BlackICE names it.
+
+**`convoy_sea_marks`**: a country can mark seas its convoys avoid - they go there only where there is no other way - or never
+enter, and ways are looked for again as a mark changes and as a war begins or ends. The original looks again only for a way
+that is broken or after a ship is lost. How dangerous a country knows a sea to be goes by the defines
+`OPENHOI_CONVOY_DANGER_...` of the section `military`, which BlackICE leaves at the engine's own figures. BlackICE names it.
+
+**`convoy_ai`**: the AI's countries use the two above, whichever is on, by what they may know: their own losses, the enemy
+fleets they see and the enemy's harbours. Its defines are `OPENHOI_CONVOY_AI_...`, section `military`, left at the engine's own
+figures too. BlackICE names it.
+
+A game saved before keeps the rules it was made with, so the three take a new game, or the utility window's Rule Choices page.
+
 **How many units a command may hold.** On the original this is BiceLib's `setCorpsUnitLimit` and its two
 siblings, fed by `CheckOobUnitLimitTechnologyStatus`. On OpenHOI3:
 
