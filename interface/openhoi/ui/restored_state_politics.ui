@@ -212,19 +212,19 @@ window = {
 	}
 }
 
-# A minister: his post, his face, his party's stone, what he does. As high as his effects need, never lower than the old card; his key stands at the foot, at the right, as it did, and the
+# A minister: his post, his face, his party's stone, what he does; his party and what he builds are said all over his card, as his key says them. As high as his effects need, never lower than the old card; his key stands at the foot, at the right, as it did, and the
 # card has that room under the last of them, so that none runs into it.
 window = {
 	name = "minister_entry"  theme = restored
 	sample_width = 285
-	stack = { style = st_minister  width = fill  least_height = "124 * @size.u"
+	stack = { style = st_minister  width = fill  least_height = "124 * @size.u"  tooltip = "[fact.minister_tip]"
 		free = { width = fill  height = "124 * @size.u"
 			stack = { over = yes style = st_flag at = { "5 * @size.u" "17 * @size.u" } width = "44 * @size.u" height = "60 * @size.u" hit = none  icon = { name = "photo" draw = own fit = stretch width = fill height = fill hit = none } }
 			use = { over = yes template = st_stone_of of = "legend_color" at = { "19 * @size.u" "85 * @size.u" } }
 			text = { over = yes name = "title" draw = face as = @text.o_arial12_headline codes = strip at = { "5 * @size.u" "2 * @size.u" } width = "274 * @size.u" fit = shrink least = 10 lines = 1 }
 		}
 		free = { width = fill  height = fill
-			use = { template = st_button of = "replace_minister" look = st_key_narrow pic = "gfx/interface/politics/small_button_alt.dds" tooltip = "[fact.minister_note]" right = "-1 * @size.u" bottom = "-3 * @size.u" width = "68 * @size.u" height = "32 * @size.u" }
+			use = { template = st_button of = "replace_minister" look = st_key_narrow pic = "gfx/interface/politics/small_button_alt.dds" right = "-1 * @size.u" bottom = "-3 * @size.u" width = "68 * @size.u" height = "32 * @size.u" }
 		}
 		column = { width = fill  pad = { "15 * @size.u" "4 * @size.u" "21 * @size.u" "54 * @size.u" }  gap = 0  hit = none
 			text = { name = "name" draw = face as = @text.o_arial12_bold spacing = -0.1 codes = strip width = fill fit = shrink least = 10 lines = 1 hit = none }
@@ -236,7 +236,7 @@ window = {
 window = {
 	name = "minister_select_entry"  theme = restored
 	sample_width = 460
-	stack = { width = fill  least_height = "122 * @size.u"
+	stack = { width = fill  least_height = "122 * @size.u"  tooltip = "[fact.minister_tip]"
 	free = { width = fill  height = fill  hit = none
 		icon = { over = yes name = "bg_replace_minister" style = old_picture layers = { pic = { file = "gfx/interface/bg_replace_minister.dds" } } left = 0 top = 0 width = "460 * @size.u" bottom = "2 * @size.u" }
 		rule = { over = yes style = st_row_light left = 0 top = 0 width = "460 * @size.u" bottom = "2 * @size.u" hit = none when = { fact = { in_office = yes } layers = { gold = { colour = "#F0C95A" } } } }
@@ -248,7 +248,7 @@ window = {
 		use = { over = yes template = st_stone_of of = "legend_color" at = { "8 * @size.u" "33 * @size.u" } }
 		text = { over = yes name = "name" draw = face as = @text.o_arial12_headline codes = strip at = { "75 * @size.u" "4 * @size.u" } width = "280 * @size.u" fit = shrink least = 10 lines = 1 }
 		text = { over = yes name = "personality" draw = face as = @text.o_arial12 codes = strip at = { "75 * @size.u" "19 * @size.u" } width = "280 * @size.u" fit = shrink least = 10 lines = 1 }
-		use = { over = yes template = st_button of = "replace_minister" pic = "gfx/interface/small_button.dds" tooltip = "[fact.minister_note]" at = { "361 * @size.u" "17 * @size.u" } width = "88 * @size.u" height = "32 * @size.u" when = { fact = { in_office = yes } shown = no } }
+		use = { over = yes template = st_button of = "replace_minister" pic = "gfx/interface/small_button.dds" at = { "361 * @size.u" "17 * @size.u" } width = "88 * @size.u" height = "32 * @size.u" when = { fact = { in_office = yes } shown = no } }
 		label = { over = yes text = "OPENHOI_POL_IN_OFFICE" as = @text.o_arial12_bold at = { "361 * @size.u" "25 * @size.u" } width = "88 * @size.u" align = centre lines = 1 fit = shrink least = 9 hit = none when = { not = { fact = { in_office = yes } } shown = no } }
 	}
 	}
