@@ -35,7 +35,6 @@ line is added to it, is in [README.md](README.md).
 - In 1941 Germany calls its allies into its war once the Axis holds Belgrade, not from July on
 - Hungary joins Germany's war within days of the attack on Yugoslavia
 - OpenHOI3: the southern hemisphere has seasons now, half a year apart from the north's, instead of summer all year
-- OpenHOI3: a new version takes over the battle plans you saved in an earlier version
 - OpenHOI3: texts on battle plans take the colour you choose, as arrows and icons do
 - OpenHOI3: new corps, armies, army groups, fleets and air units are named in their country's own way, such as "XIII. A.K.", "First Army" or "20-y Strelkovyy Korpus" instead of "1st Corps"
 - The Strategic Effects window has one entry each for IC days investment, the finance ministry and US mobilisation, in place of one for every level. Their values are the same as before.
@@ -78,10 +77,6 @@ line is added to it, is in [README.md](README.md).
 - The buildings ministers bring go by the ministers in office on the day, no longer by those of up to five days before
 - OpenHOI3: events you have not answered yet come up again after loading a save or a multiplayer sync
 - OpenHOI3: a battle plan text you have not placed yet no longer stays on the map when you close the window
-- OpenHOI3: a province an event renames, such as Abrene to Pytalovo, keeps its new name after loading a save
-- Germany's "Don't ask more than planned" for Poland takes the provinces it claims, Katowice among them, and no longer leaves provinces cut off
-- Germany can form the XXII. A.K.(mot), and so bring Ewald von Kleist back, after retiring him
 - Greece becomes the Metaxas dictatorship on 4 August 1936, with Metaxas prime minister from April; it never happened before
 - Celal Bayar becomes prime minister of Turkey in October 1937
 - New Zealand holds its 1938 and 1943 general elections on their real days, with the swings of those years
-- OpenHOI3: impassable provinces no longer fall to rebels rising beside them, and those they already hold go back to their country
