@@ -48,6 +48,7 @@ line is added to it, is in [README.md](README.md).
 - OpenHOI3: refineries now decide how much crude oil you can turn into fuel each day, 20 a level, instead of your IC. They no longer make each crude oil yield more fuel; the Oil Refining technology does instead, 60% a level instead of 22%
 - The Soviet AI now favours researching Oil Refining, as the other major powers do
 - OpenHOI3: a released country starts with up to 6 infantry divisions of its own kind at half strength, with the officers they need, and at least one, instead of three bare infantry brigades in every province with industry
+- The "American Manpower" event at the start no longer adds 83 manpower to US cities on top of their own, and no longer gives any to Chico and Colusa: after it fires, each city has the manpower its population warrants
 
 #### Units and combat balance
 
