@@ -1,0 +1,16 @@
+shade 1
+// Cold War: the head of a part of a page, the strip its name stands on. Dark, drawn in a screen's fine lines, with a short bright mark at its left from which a little light runs along it.
+blend mix;
+
+param float mark  = 4.0 : 0..20;             // the mark's width, in units
+param float scan  = 0.10 : 0..1;
+param float runs  = 150.0 : 1..1000;         // how far its light runs along the strip
+param color light = #4FEBDDFF;
+
+vec4 surface() {
+	float soft = max(pixel, 0.75) * 0.6;
+	vec3 strip = base.rgb * (1.0 - scan * step(2.0, mod(at.y, 3.0)));
+	float on = 1.0 - smoothstep(mark - soft, mark + soft, at.x);
+	strip += light.rgb * (0.16 * exp(-max(at.x - mark, 0.0) / runs) + 0.30 * exp(-max(at.x - mark, 0.0) / 5.0)) * step(0.01, mark);
+	return vec4(mix(strip, light.rgb, on), base.a);
+}
