@@ -579,6 +579,13 @@ style = {
 	}
 }
 
+# A PERSON'S PORTRAIT - a leader's, a minister's: a small file shown two to three times as large, made an old print of the theme's (shaders/portrait.shade); a theme
+# gives its own tones and strengths as `params` of the material `portrait`. `portrait` fills its place and cuts what runs past, `portrait_whole` stands whole in it.
+# Never `fit = cover`: the shader cuts by itself. A picture of anything else - a flag, a place, a tactic - has nothing to do with it.
+material = { name = "portrait" shader = "interface/openhoi/ui/shaders/portrait.shade" fallback = @colour.slot }
+style = { name = "portrait" layers = { photo = { kind = picture source = own fit = stretch material = portrait } } }
+style = { name = "portrait_whole" layers = { photo = { kind = picture source = own fit = contain material = portrait } } }
+
 style = {
 	name = "photo_well"
 	layers = {
