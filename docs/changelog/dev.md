@@ -65,6 +65,7 @@ line is added to it, is in [README.md](README.md).
   - Commando, Paratrooper and Marine give a combined arms bonus to divisions with commandos or elite light infantry, paratroopers or airlanding infantry, marines or naval infantry
   - Winter Specialist loses its arctic terrain bonuses and instead takes 5% a level off the attack penalty of cold weather
   - Level I gives +2% combined arms and level II +3% more, 5% in all
+- OpenHOI3: when countries make peace, about a quarter of the battles between them are still fought to their end. Nobody takes ground by them
 
 #### Models/Graphics/Sounds
 
@@ -102,3 +103,7 @@ line is added to it, is in [README.md](README.md).
 - Events that hand over territory now do: Finland gets Karelia and Kola once the Axis holds them, a Lithuania restored by Germany gets its provinces, Croatia gets Zagreb, and Free India the Andaman and Nicobar Islands
 - The Sliders AI gives reinforcement its full need when no consumer goods are needed, instead of a few percent less
 - OpenHOI3: the production slider automation counts the supplies other countries buy from you the same day, so the supplies slider no longer stands too low
+- OpenHOI3: a peace stops the battles between the countries that made it, apart from those that go on for a while
+- OpenHOI3: an air mission can no longer be chosen for a province out of range
+- OpenHOI3: Shift and right click on a province already in an air mission's area take it off again
+- OpenHOI3: the ledger's page of sunk ships no longer lists ships that were only refitted, and names what sank each ship

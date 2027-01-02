@@ -139,6 +139,10 @@ to its end, which with BlackICE's sounds is up to 48 seconds. BlackICE names it.
 Shift, the mouse wheel over a date turns the figure under the pointer, and setting a date of an air mission clears
 "continuous". The original's arrows move by one and are off until "continuous" is cleared by hand. BlackICE names it.
 
+**`OPENHOI_PEACE_BATTLES_GO_ON`**, a figure in `common/defines.lua`, section `military`: how many battles in a hundred are
+fought on to their end when their countries make peace. Without it, or at 0, every battle stops at once, as in the
+original. A battle that goes on is won and lost as any other, but nobody takes ground by it. BlackICE sets 25.
+
 **`refinery_capacity`**: how much crude oil a country can refine in a day is its `refinery_capacity`, a modifier only
 OpenHOI3 knows: 20 for each level of `oil_refinery` (`common/buildings.txt`) and 5 for every country (`base_values` in
 `common/static_modifiers.txt`). The original's is half the country's IC. How much fuel a crude oil makes is still the

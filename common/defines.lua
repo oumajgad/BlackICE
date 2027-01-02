@@ -277,7 +277,8 @@ military = {
 	-- the chance in a hundred that a ship avoids a shot its sea_defence meets. Every other shot at a ship is
 	-- avoided at CHANCE_TO_AVOID_HIT_AT_NO_DEF, as all are on the original. Without this line the engine takes
 	-- BASE_CHANCE_TO_AVOID_HIT, the land's, which is the same 88 today: this one moves the sea alone.
-	OPENHOI_SEA_CHANCE_TO_AVOID_HIT = 88
+	OPENHOI_SEA_CHANCE_TO_AVOID_HIT = 88,
+	OPENHOI_PEACE_BATTLES_GO_ON = 25 -- OpenHOI3: 25 battles in 100 are fought on to their end when their countries make peace; 0 stops them all at once, as in the original
 },
 
 diplomacy = {
