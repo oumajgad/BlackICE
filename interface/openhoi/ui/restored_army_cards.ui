@@ -1,0 +1,70 @@
+# The theme "Classic" (restored.ui): the card of a brigade, a ship or a wing as the original has it (brigadeview.gui): its name on the olive head, its picture, its model on a strip,
+# the figures on straw plates under one another; the ships it has sunk. BlackICE's search stands beside the picture.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+window = {
+	name = "brigade_view"  theme = restored
+	tilt = with_hud
+	place = { left = "window:unit_panel.right + 2" top = "@size.under_tabs" width = "456 * @size.u" height = "650 * @size.u" keep = { @size.under_tabs 4 4 0 } }
+	move = { time = 0.26 ease = out_cubic }
+	enter = old_from_left  leave = old_goes
+	omit = { background }
+	free = { width = fill  height = fill
+		rule = { over = yes style = old_picture layers = { pic = { file = "gfx/interface/unit_window/brigade_view/brigade_detail_bg.dds" } } left = 0 top = 0 right = 0 bottom = 0 }
+		edit = { over = yes name = "subunit_name" style = typed typed_in = "Arial16" when = { density = compact typed_in = "Arial12_bold" } when = { density = small typed_in = "Arial14" } draw = both tooltip = "OPENHOI_BC_NAME_TIP" at = { "120 * @size.u" "12 * @size.u" } width = "288 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "close" style = old_key text = "" hit = { grow = 2 } layers = { pic = { file = "gfx/interface/close_multiunit.dds" } light = { file = "gfx/interface/close_multiunit.dds" } } tooltip = "OPENHOI_CLOSE" at = { "416 * @size.u" "17 * @size.u" } width = "24 * @size.u" height = "20 * @size.u" }
+		icon = { over = yes name = "photo" draw = own fit = stretch at = { "100 * @size.u" "44 * @size.u" } width = "192 * @size.u" height = "104 * @size.u" }
+		button = { over = yes name = "make_pride" style = ar_card_key text = "OPENHOI_BC_MAKE_PRIDE" tooltip = "OPENHOI_BC_PRIDE_TIP" off_tooltip = "OPENHOI_BC_PRIDE_OFF" layers = { pic = { file = "gfx/interface/small_button.dds" } light = { file = "gfx/interface/small_button.dds" } } at = { "298 * @size.u" "44 * @size.u" } width = "88 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "sunk" style = ar_card_key text = "OPENHOI_BC_SUNK_SHIPS" tooltip = "OPENHOI_BC_SUNK_TIP" off_tooltip = "OPENHOI_BC_SUNK_OFF" layers = { pic = { file = "gfx/interface/small_button.dds" } light = { file = "gfx/interface/small_button.dds" } } at = { "298 * @size.u" "74 * @size.u" } width = "88 * @size.u" height = "32 * @size.u" }
+		window = { over = yes name = "openhoi_card_search" at = { "298 * @size.u" "112 * @size.u" } width = "136 * @size.u" height = "26 * @size.u" }
+		text = { over = yes name = "label" draw = face as = @text.o_arial14 align = centre valign = centre codes = theme at = { "126 * @size.u" "154 * @size.u" } width = "200 * @size.u" height = "20 * @size.u" fit = shrink least = 10 lines = 1 }
+		icon = { over = yes name = "unit_experience_land" draw = own fit = stretch at = { "330 * @size.u" "156 * @size.u" } width = "60 * @size.u" height = "16 * @size.u" tooltip = "OPENHOI_BC_EXPERIENCE_TIP" }
+		icon = { over = yes name = "unit_experience_air" draw = own fit = stretch at = { "330 * @size.u" "156 * @size.u" } width = "60 * @size.u" height = "16 * @size.u" tooltip = "OPENHOI_BC_EXPERIENCE_TIP" }
+		icon = { over = yes name = "unit_experience_naval" draw = own fit = stretch at = { "330 * @size.u" "156 * @size.u" } width = "60 * @size.u" height = "16 * @size.u" tooltip = "OPENHOI_BC_EXPERIENCE_TIP" }
+		list = { over = yes name = "list" draw = own at = { "17 * @size.u" "180 * @size.u" } width = "417 * @size.u" height = "450 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "14 * @size.u" gap = "3 * @size.u" } }
+		label = { over = yes text = "OPENHOI_BC_NONE" as = @text.o_arial12_bold hit = none at = { "26 * @size.u" "190 * @size.u" } width = "380 * @size.u" when = { fact = { found = yes } shown = no } }
+	}
+}
+style = { name = "ar_card_key" parent = "old_key_o_arial12_bold_black" pad = { 0 4 } }
+window = { name = "openhoi_card_search"  theme = restored
+	sample_width = 163  height = "26 * @size.u"
+	use = { template = old_find hint = "OPENHOI_BC_SEARCH" } }
+
+window = {
+	name = "brigade_detail"  theme = restored
+	height = "32 * @size.u"  sample_width = 480
+	stack = { width = fill  height = fill  when = { fact = { own_organisation = yes } tooltip = "OPENHOI_BC_OWN_ORG_TIP" }
+		icon = { name = "brigade_detail_entry" draw = face style = old_picture layers = { pic = { file = "gfx/interface/unit_window/brigade_view/brigade_detail_entry.dds" } } hit = none width = "400 * @size.u" height = "40 * @size.u" }
+		row = { width = "398 * @size.u"  height = "29 * @size.u"  pad = { "3 * @size.u" "4 * @size.u" 0 "4 * @size.u" }  gap = 8  align = centre
+			text = { name = "label" draw = face as = @text.o_arial14_black codes = theme width = 60% fit = ellipsis lines = 1 when = { fact = { own_organisation = yes } text = "OPENHOI_BC_OWN_ORG" } }
+			text = { name = "value" draw = face as = @text.o_arial14_black codes = theme align = right width = fill fit = shrink least = 10 lines = 1
+				when = { fact = { worth = good } colour = "#1B5A12" } when = { fact = { worth = bad } colour = "#8E1F10" } } }
+	}
+}
+
+window = {
+	name = "sunk_ships_view"  theme = restored
+	tilt = with_hud
+	place = { left = "window:unit_panel.right + 24 * @size.u" top = "@size.under_tabs + 100 * @size.u" width = "400 * @size.u" height = "484 * @size.u" keep = { @size.under_tabs 4 4 0 } }
+	enter = old_comes  leave = old_goes
+	omit = { background }
+	free = { width = fill  height = fill
+		rule = { over = yes style = old_picture layers = { pic = { file = "gfx/interface/unit_window/brigade_view/sunk_ships_bg.dds" } } left = 0 top = 0 right = 0 bottom = 0 }
+		text = { over = yes name = "label" draw = face as = @text.o_arial14 align = centre valign = centre codes = theme at = { "44 * @size.u" "9 * @size.u" } width = "300 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "close" style = old_key text = "" hit = { grow = 2 } layers = { pic = { file = "gfx/interface/common/unit_disband_button.dds" } light = { file = "gfx/interface/common/unit_disband_button.dds" } } tooltip = "OPENHOI_CLOSE" at = { "362 * @size.u" "9 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		list = { over = yes name = "list" draw = own at = { "18 * @size.u" "33 * @size.u" } width = "362 * @size.u" height = "416 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = 0 } }
+	}
+}
+window = {
+	name = "sunk_ship"  theme = restored
+	height = "32 * @size.u"  sample_width = 410
+	row = { style = rst_parch  width = fill  height = fill  pad = { 0 "8 * @size.u" 0 "4 * @size.u" }  gap = "7 * @size.u"  align = centre
+		stack = { width = "40 * @size.u"  height = "28 * @size.u"
+			icon = { name = "counter_type" draw = own hit = none fit = stretch width = "64 * @size.u" height = "64 * @size.u" margin = { "-10 * @size.u" 0 0 "-12 * @size.u" } } }
+		text = { name = "model" draw = face as = @text.o_arial12_bold_black size = "11 * @size.u" codes = theme width = fill grow = 5 fit = ellipsis lines = 1 }
+		icon = { name = "country" draw = own fit = stretch width = "32 * @size.u" height = "32 * @size.u" }
+		text = { name = "name" draw = face as = @text.o_arial12_bold_black size = "11 * @size.u" codes = theme width = fill grow = 4 fit = ellipsis lines = 1 }
+	}
+}

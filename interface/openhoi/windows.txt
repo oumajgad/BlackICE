@@ -1,0 +1,24 @@
+# How windows come in and go out under OpenHOI3, by their names in the .gui files (OpenHOI3's
+# docs/mechanics/frontendlook.md, section 7). The original never opens this folder, and shows and hides them at once.
+#
+#   in  = { ... }   as the window is shown;  out = { ... }  as it is hidden. Either may be left out.
+#     time  = seconds
+#     slide = { x y }  in canvas units: where it comes from, or goes to, kept within its own place - a drawer
+#     fade  = yes/no
+#     blur  = how blurred it is at the far end, in canvas units: it is pulled into focus as it comes in
+# The window is shown and hidden at once for the game; only the picture moves.
+
+# BlackICE's own: the music hushed behind the game menu and the options - begin
+window_hush = { window = "menu" fade = 0.35 back = 0.5 echo = 0 level = 0.33 }
+window_hush = { window = "menu_settings" fade = 0.35 back = 0.5 echo = 0 level = 0.33 }
+window_hush = { window = "menu_settings_ingame" fade = 0.35 back = 0.5 echo = 0 level = 0.33 }
+# BlackICE's own: the music hushed behind the game menu and the options - end
+# BlackICE's own: the remaining windows - begin
+# BlackICE's own: the remaining windows - end
+# BlackICE's own: the Wiki comes up out of the dark and sinks away - begin
+window_motion = {
+	window = "openhoi_wiki"
+	in = { time = 0.26 slide = { 0 34 } fade = yes }
+	out = { time = 0.18 slide = { 0 22 } fade = yes }
+}
+# BlackICE's own: the Wiki comes up out of the dark and sinks away - end

@@ -1,0 +1,52 @@
+shade 1
+// Daylight over the main menu's photograph of a tank, whose rectangle this fills: the sun's shafts coming down from the upper left and
+// turning slowly through one another, the shadows of the clouds going over the field, and a formation of bombers far off that crosses the
+// sky now and then, behind the name's letters, behind the tank and behind the hill. As the front end's scene is lit up the sun breaks through.
+blend mix;
+
+param picture solid;                       // what stands in front of the sky: the tank, the ground, the woods
+param picture bombers;                     // the formation, a mask four times as wide as it is high
+param picture letters;                     // the name, a picture as high as the screen in the photograph's middle, of the same shape
+param float photo_high = 1.0 : 0.1..20;    // how many times as high as the screen the photograph is
+param color sun = #FFE6AEFF;
+param color plane = #2E2A1CFF;
+param color shadow = #1E160AFF;
+param float field = 0.66 : 0..1;           // where the ground begins
+param float every = 84.0 : 10..600;        // seconds from one passage of the bombers to the next
+param float shafts = 0.30 : 0..1;
+
+vec4 over(vec4 under, vec3 colour, float a) {
+	float whole = a + under.a * (1.0 - a);
+	return vec4((colour * a + under.rgb * under.a * (1.0 - a)) / max(whole, 0.0001), whole);
+}
+
+vec4 surface() {
+	vec4 c = vec4(0.0);
+	float front = solid(uv).r;
+	// The clouds' shadows, long towards the far edge of the field.
+	float deep = uv.y - field;
+	if (deep > -0.02) {
+		float away = 1.0 / (max(deep, 0.0) + 0.11);
+		vec2 ground = vec2((uv.x - 0.5) * away * 0.55 + time * 0.045, away * 0.5);
+		float cover = noise(ground) * 0.65 + noise(ground * 2.3 + vec2(7.0)) * 0.35;
+		c = over(c, shadow.rgb, front * 0.40 * smoothstep(0.50, 0.74, cover) * smoothstep(-0.02, 0.05, deep) * (1.0 - 0.7 * flash));
+	}
+	// The bombers: from behind the hill at the right up across the sky and out at the left, a little nearer as they come.
+	float gone = fract((time + 0.24 * every) / every);
+	float breadth = mix(0.19, 0.27, gone);
+	vec2 plate = vec2(breadth, breadth * 0.4444);
+	vec2 corner = vec2(mix(1.03, -0.32, gone), mix(0.455, 0.345, gone));
+	vec2 within = (uv - corner) / plate;
+	if (within.x > 0.0 && within.x < 1.0 && within.y > 0.0 && within.y < 1.0) {
+		float hidden = max(front, letters((uv - 0.5) * photo_high + 0.5).a);
+		c = over(c, plane.rgb, 0.74 * bombers(within).r * (1.0 - hidden));
+	}
+	// The sun, over the picture's upper left corner.
+	vec2 from = at / max(size.y, 1.0) - vec2(-0.16, -0.42);
+	float turn = atan(from.y, from.x);
+	float shaft = noise(vec2(turn * 13.0 + time * 0.045, time * 0.06)) * 0.6 + noise(vec2(turn * 31.0 - time * 0.07, 3.7)) * 0.4;
+	float reach = 1.0 - smoothstep(0.45, 2.1, length(from));
+	float strong = smoothstep(0.42, 0.86, shaft) * (shafts + 0.75 * flash) * reach + flash * 0.20 * (1.0 - smoothstep(0.2, 2.6, length(from)));
+	c = over(c, sun.rgb, clamp(strong * (1.0 - 0.45 * front) * smoothstep(0.10, 0.26, uv.y), 0.0, 0.85));
+	return vec4(c.rgb, c.a * base.a);
+}

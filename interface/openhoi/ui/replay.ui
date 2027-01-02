@@ -1,0 +1,81 @@
+# A playback's bar (interface/openhoi/replaybar.gui): that it is one, the country looked through, the save before and the one after, and
+# the choice of another country; under that key the list of countries with a search over it, or - by a right click on either save's key -
+# of saves. Dragged by the hand at its left. A country's row tells `country`, its `flag` as a text draws one, and `played`, whether a
+# person did; a save's `when`, its `names`, `here`, whether the playback stands there, and `at_once`, whether it is loaded there and not
+# run to. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md).
+
+requires = { glide list_gap off_tooltip part_tooltip text_verbatim }
+
+style = { name = "replay_key" parent = "key" pad = 0 }
+# The save the playback stands at: lit, though it is off - there is nowhere to go.
+style = { name = "replay_here" parent = "row_still" layers = { body = { colour = @colour.row_chosen } mark = { colour = @colour.lit } } }
+
+window = {
+	name = "openhoi_replay_bar"
+	# Beside the tabs, where no page and no event lies under it.
+	place = { left = "screen.right - @size.replay_w - 10" top = 59 width = @size.replay_w height = 42 keep = { 56 8 8 8 } }
+	grip = replay_plate
+	remember = replay
+	enter = { together = { fade = { as = @motion.come_sheet } drop = { from = -16 as = @motion.come_sheet } } }
+	omit = { background title_bar }
+	row = { name = "replay_plate"  style = panel  width = fill  height = fill  pad = { 0 12 0 14 }  gap = 10  align = centre
+		column = { gap = 4  rule = { style = grip_line width = 16 height = 2 hit = none } rule = { style = grip_line width = 16 height = 2 hit = none } rule = { style = grip_line width = 16 height = 2 hit = none } }
+		text = { name = "title" draw = face as = @text.event_kind codes = strip lines = 1 hit = none }
+		text = { name = "country" sample = "Soviet Union" draw = face as = @text.row colour = @colour.white codes = theme width = fill fit = shrink least = 13 lines = 1 hit = none }
+		button = { name = "previous_save" style = replay_key off_tooltip = "OPENHOI_REPLAY_BAR_FIRST" width = 42 height = 32 }
+		button = { name = "next_save" style = replay_key off_tooltip = "OPENHOI_REPLAY_BAR_LAST" width = 42 height = 32 }
+		button = { name = "choose" style = key_small width = 170 height = 32 }
+	}
+}
+
+window = {
+	name = "openhoi_replay_countries"
+	place = { left = "window:openhoi_replay_bar.right - 330" top = "window:openhoi_replay_bar.bottom + 6" width = 330 height = 460 keep = { 62 8 8 8 } }
+	enter = { together = { fade = { time = 0.18 ease = out_cubic } drop = { from = -12 time = 0.18 ease = out_cubic } } }
+	leave = { fade = { time = 0.12 ease = in_cubic } }
+	omit = { background }
+	column = { style = panel  width = fill  height = fill  pad = { 12 10 14 10 }  gap = 8
+		window = { name = "openhoi_replay_search" width = fill height = 34 }
+		column = { style = list_ground  width = fill  height = fill
+			list = { name = "list" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } } }
+	}
+}
+window = {
+	name = "openhoi_replay_search"
+	sample_width = 300
+	stack = { width = fill  height = 34  use = { template = find_box hint = "OPENHOI_DIP_SEARCH" } }
+}
+# As high as its saves, no higher than the countries' list.
+window = {
+	name = "openhoi_replay_saves"
+	place = { left = "window:openhoi_replay_bar.left" top = "window:openhoi_replay_bar.bottom + 6" width = @size.replay_w keep = { 62 8 8 8 } }
+	enter = { together = { fade = { time = 0.18 ease = out_cubic } drop = { from = -12 time = 0.18 ease = out_cubic } } }
+	leave = { fade = { time = 0.12 ease = in_cubic } }
+	omit = { background }
+	column = { style = panel  width = fill  pad = { 12 10 14 10 }
+		column = { style = list_ground  width = fill
+			list = { name = "list" draw = own width = fill most_height = 430 scroll = glide uneven = yes gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } } }
+	}
+}
+window = { name = "openhoi_replay_country_entry" sample_width = 290 height = @size.row_menu
+	stack = { width = fill  height = fill
+		button = { name = "pick" style = row_card text = "" width = fill height = fill }
+		row = { width = fill  height = fill  align = centre  gap = 9  pad = { 0 10 0 12 }  hit = none
+			label = { text = "[fact.flag]" as = @text.row codes = theme verbatim = yes lines = 1 fit = overflow hit = none }
+			label = { text = "[fact.country]" style = row_name states_of = "pick" verbatim = yes width = fill hit = none }
+			label = { text = "OPENHOI_REPLAY_PLAYED" as = @text.small colour = @colour.caption lines = 1 tooltip = "OPENHOI_REPLAY_PLAYED_TIP" when = { fact = { played = no } shown = no } }
+		}
+	}
+}
+window = { name = "openhoi_replay_save_entry" sample_width = 540 height = @size.row_menu
+	stack = { width = fill  height = fill
+		button = { name = "pick" style = row_card text = "" width = fill height = fill off_tooltip = "OPENHOI_REPLAY_HERE_TIP" }
+		rule = { style = replay_here width = fill height = fill hit = none when = { fact = { here = yes } } }
+		row = { width = fill  height = fill  align = centre  gap = 12  pad = { 0 10 0 12 }  hit = none
+			label = { text = "[fact.when]" as = @text.row verbatim = yes lines = 1 hit = none }
+			label = { text = "[fact.names]" as = @text.nation colour = @colour.caption verbatim = yes width = fill fit = ellipsis lines = 1 hit = none }
+			label = { text = "OPENHOI_REPLAY_HERE" as = @text.small colour = @colour.white lines = 1 hit = none when = { fact = { here = no } shown = no } }
+			label = { text = "OPENHOI_REPLAY_AT_ONCE" as = @text.small colour = @colour.caption lines = 1 tooltip = "OPENHOI_REPLAY_AT_ONCE_TIP" when = { fact = { at_once = no } shown = no } when = { fact = { here = yes } shown = no } }
+		}
+	}
+}

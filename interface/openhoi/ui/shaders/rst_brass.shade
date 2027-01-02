@@ -1,0 +1,26 @@
+shade 1
+// A pressed key of the old game: flat brass, lit along its head and its left side, falling to a dark foot. As it is pointed at a streak of light runs over it, once, and it
+// stays a shade lighter - so its style eases `hover` on the way in alone, or the streak runs back as the pointer leaves; held, the light goes off its head. The same for a slider's knob, a grey steel key, an olive one: the colour is the layer's.
+blend mix;
+
+param float fall   = 0.30 : 0..1;           // how much darker its foot is than its head
+param float sheen  = 1.0 : 0..2;            // the streak
+param float lip    = 1.0 : 0..4;
+param float grain  = 1.0 : 0..3;
+param color light  = #FFF3C8FF;
+
+vec4 surface() {
+	float tooth = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	float patch_ = noise(vec2(at.x / 21.0 + seed * 40.0, at.y / 9.0)) - 0.5;
+	float down = clamp(uv.y, 0.0, 1.0);
+	vec3 brass = base.rgb * (1.0 + 0.55 * fall * (0.42 - down) - 0.22 * fall * smoothstep(0.55, 1.0, down) + grain * (0.020 * tooth + 0.055 * patch_));
+	float go = mix(-0.25, 1.25, hover);
+	float away = (uv.x + (0.5 - uv.y) * 0.30 * size.y / max(size.x, 1.0) - go) * size.x / 26.0;
+	brass += light.rgb * 0.30 * sheen * exp(-away * away) * smoothstep(0.0, 0.12, hover) * (1.0 - smoothstep(0.88, 1.0, hover));
+	brass *= 1.0 - 0.16 * held;
+	float rim = 1.0 - smoothstep(max(lip - 0.5, 0.0), lip + 0.5, edge);
+	float upper = 1.0 - smoothstep(0.30, 0.62, down);
+	brass = mix(brass, mix(brass, light.rgb, 0.62 * light.a * (1.0 - 0.8 * held)), rim * upper);
+	brass = mix(brass, brass * 0.52, rim * (1.0 - upper));
+	return vec4(brass, base.a);
+}

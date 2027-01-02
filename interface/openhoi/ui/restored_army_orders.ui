@@ -1,0 +1,150 @@
+# The theme "Classic" (restored.ui): an order as the original has it (orders.gui, datewidget.gui): a form of the staff's, red for the land, blue for the sea, green for the air, the
+# missions ticked on it, the clock of the date turned by its arrows, two brass keys at the foot. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+# The original's slider: its knob, which is grey steel where the slider changes nothing, and its two end keys.
+style = { name = "ar_knob" parent = "old_key" layers = { pic = { file = "gfx/interface/scrollbar_slider.dds" } off = { kind = picture file = "gfx/interface/scrollbar_slider.dds" fit = stretch material = ar_grey alpha = 0 } } disabled = { off = { alpha = 1 } } }
+style = { name = "ar_less" parent = "old_key" layers = { pic = { file = "gfx/interface/scrollbar_leftbutton_type_2.dds" } } }
+style = { name = "ar_more" parent = "old_key" layers = { pic = { file = "gfx/interface/scrollbar_rightbutton_type_2.dds" } } }
+
+window = {
+	name = "land_unit_order"  theme = restored
+	place = { left = "window:unit_panel.right + 8 * @size.u" top = "@size.under_tabs + 24 * @size.u" width = "302 * @size.u" height = "400 * @size.u" keep = { @size.under_tabs 4 4 0 } }
+	move = { time = 0.26 ease = out_cubic }
+	grip = order_grip  remember = orders
+	enter = order_in  leave = order_dropped
+	when = { fact = { accepted = yes } leave = order_given }
+	omit = { background }
+	free = { width = fill  height = fill
+		rule = { over = yes style = old_picture layers = { pic = { file = "gfx/interface/order_land_bg.dds" } } left = 0 top = 0 right = 0 bottom = 0 }
+		rule = { over = yes name = "order_grip" style = old_none at = { "8 * @size.u" "6 * @size.u" } width = "286 * @size.u" height = "30 * @size.u" }
+		text = { over = yes name = "title" draw = face as = @text.o_arial14_black align = centre valign = centre codes = theme at = { "30 * @size.u" "8 * @size.u" } width = "242 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
+		list = { over = yes name = "orders_list" draw = own at = { "38 * @size.u" "60 * @size.u" } width = "240 * @size.u" height = "126 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "12 * @size.u" gap = 0 } }
+		place = { over = yes name = "land_mission_timewidget_start" as = stack at = { "61 * @size.u" "203 * @size.u" } width = "180 * @size.u" height = "80 * @size.u" item = { width = fill height = fill } }
+		checkbox = { over = yes name = "sync_checkbox" draw = own at = { "50 * @size.u" "286 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "sync_title" draw = face as = @text.o_arial12_bold_black valign = centre codes = theme at = { "79 * @size.u" "286 * @size.u" } width = "200 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "daytime_title" draw = face as = @text.o_arial12_bold_black align = centre valign = centre codes = theme at = { "51 * @size.u" "312 * @size.u" } width = "200 * @size.u" height = "16 * @size.u" fit = shrink least = 10 lines = 1 }
+		row = { over = yes at = { "51 * @size.u" "328 * @size.u" } width = "200 * @size.u" height = "18 * @size.u" gap = "5 * @size.u" align = centre justify = centre
+			icon = { name = "daytime_icon" draw = own fit = stretch width = "20 * @size.u" height = "16 * @size.u" }
+			text = { name = "daytime_icondesc" draw = face as = @text.o_arial12_bold_black codes = theme lines = 1 } }
+		button = { over = yes name = "cancel" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "18 * @size.u" "352 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "accept" style = old_key_o_arial12_bold_black off_tooltip = "OPENHOI_ORD_NONE" layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "156 * @size.u" "352 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+	}
+}
+
+window = {
+	name = "naval_unit_order"  theme = restored
+	place = { left = "window:unit_panel.right + 8 * @size.u" top = "@size.under_tabs + 24 * @size.u" width = "302 * @size.u" height = "502 * @size.u" keep = { @size.under_tabs 4 4 0 } }
+	move = { time = 0.26 ease = out_cubic }
+	grip = order_grip  remember = orders
+	enter = order_in  leave = order_dropped
+	when = { fact = { accepted = yes } leave = order_given }
+	omit = { background }
+	free = { width = fill  height = fill
+		rule = { over = yes style = old_picture layers = { pic = { file = "gfx/interface/order_naval_bg.dds" } } left = 0 top = 0 right = 0 bottom = 0 }
+		rule = { over = yes name = "order_grip" style = old_none at = { "8 * @size.u" "6 * @size.u" } width = "286 * @size.u" height = "30 * @size.u" }
+		text = { over = yes name = "title" draw = face as = @text.o_arial14_black align = centre valign = centre codes = theme at = { "30 * @size.u" "8 * @size.u" } width = "242 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
+		list = { over = yes name = "orders_list" draw = own at = { "38 * @size.u" "60 * @size.u" } width = "240 * @size.u" height = "216 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "12 * @size.u" gap = 0 } }
+		text = { over = yes name = "stance_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "74 * @size.u" "315 * @size.u" } width = "148 * @size.u" height = "18 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "stance_value" draw = face as = @text.o_arial12_headline align = centre valign = centre codes = theme at = { "102 * @size.u" "335 * @size.u" } width = "92 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 sample = "Aggressive" }
+		button = { over = yes name = "decrease_stance_button" draw = own at = { "68 * @size.u" "332 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "increase_stance_button" draw = own at = { "196 * @size.u" "332 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "priority_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "74 * @size.u" "385 * @size.u" } width = "148 * @size.u" height = "18 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "priority_value" draw = face as = @text.o_arial12_headline align = centre valign = centre codes = theme at = { "102 * @size.u" "405 * @size.u" } width = "92 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 sample = "0" }
+		button = { over = yes name = "decrease_priority_button" draw = own at = { "68 * @size.u" "402 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "increase_priority_button" draw = own at = { "196 * @size.u" "402 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "cancel" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "18 * @size.u" "452 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "accept" style = old_key_o_arial12_bold_black off_tooltip = "OPENHOI_ORD_NONE" layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "156 * @size.u" "452 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+	}
+}
+
+window = {
+	name = "air_unit_order"  theme = restored
+	place = { left = "window:unit_panel.right + 8 * @size.u" top = "@size.under_tabs + 24 * @size.u" width = "382 * @size.u" height = "620 * @size.u" keep = { @size.under_tabs 4 4 0 } }
+	move = { time = 0.26 ease = out_cubic }
+	grip = order_grip  remember = orders
+	enter = order_in  leave = order_dropped
+	when = { fact = { accepted = yes } leave = order_given }
+	omit = { background }
+	free = { width = fill  height = fill
+		rule = { over = yes style = old_picture layers = { pic = { file = "gfx/interface/order_air_bg.dds" } } left = 0 top = 0 right = 0 bottom = 0 }
+		rule = { over = yes name = "order_grip" style = old_none at = { "8 * @size.u" "6 * @size.u" } width = "366 * @size.u" height = "30 * @size.u" }
+		text = { over = yes name = "title" draw = face as = @text.o_arial14_black align = centre valign = centre codes = theme at = { "30 * @size.u" "8 * @size.u" } width = "322 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
+		list = { over = yes name = "orders_list" draw = own at = { "15 * @size.u" "50 * @size.u" } width = "150 * @size.u" height = "284 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "12 * @size.u" gap = 0 } }
+		text = { over = yes name = "area_selection_title" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "190 * @size.u" "46 * @size.u" } width = "170 * @size.u" height = "17 * @size.u" fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "point_target_button" draw = own tooltip = "OPENHOI_ORD_POINT" at = { "195 * @size.u" "67 * @size.u" } width = "36 * @size.u" height = "36 * @size.u" }
+		button = { over = yes name = "region_target_button" draw = own tooltip = "OPENHOI_ORD_REGION" at = { "235 * @size.u" "67 * @size.u" } width = "36 * @size.u" height = "36 * @size.u" }
+		button = { over = yes name = "cone_target_button" draw = own tooltip = "OPENHOI_ORD_CONE" at = { "275 * @size.u" "67 * @size.u" } width = "36 * @size.u" height = "36 * @size.u" }
+		button = { over = yes name = "circle_target_button" draw = own tooltip = "OPENHOI_ORD_CIRCLE" at = { "315 * @size.u" "67 * @size.u" } width = "36 * @size.u" height = "36 * @size.u" }
+		text = { over = yes name = "range_label" draw = face as = @text.o_arial12_black size = "11 * @size.u" valign = centre codes = theme at = { "200 * @size.u" "103 * @size.u" } width = "70 * @size.u" height = "15 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "range_value" draw = face as = @text.o_arial12_headline align = centre valign = centre codes = theme at = { "272 * @size.u" "104 * @size.u" } width = "86 * @size.u" height = "15 * @size.u" fit = shrink least = 10 lines = 1 }
+		scrollbar = { over = yes name = "range_slider" style = nothing_drawn thick = 5 inset = 3 at = { "184 * @size.u" "120 * @size.u" } width = "180 * @size.u" height = "16 * @size.u" hit = { grow = 2 } less = { style = ar_less width = "16 * @size.u" } more = { style = ar_more width = "16 * @size.u" } thumb = { style = ar_knob width = "24 * @size.u" } }
+		text = { over = yes name = "angle_label" draw = face as = @text.o_arial12_black size = "11 * @size.u" valign = centre codes = theme at = { "200 * @size.u" "143 * @size.u" } width = "70 * @size.u" height = "15 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "angle_value" draw = face as = @text.o_arial12_headline align = centre valign = centre codes = theme at = { "272 * @size.u" "144 * @size.u" } width = "86 * @size.u" height = "15 * @size.u" fit = shrink least = 10 lines = 1 }
+		scrollbar = { over = yes name = "angle_slider" style = nothing_drawn thick = 5 inset = 3 at = { "184 * @size.u" "160 * @size.u" } width = "180 * @size.u" height = "16 * @size.u" hit = { grow = 2 } less = { style = ar_less width = "16 * @size.u" } more = { style = ar_more width = "16 * @size.u" } thumb = { style = ar_knob width = "24 * @size.u" } }
+		text = { over = yes name = "width_label" draw = face as = @text.o_arial12_black size = "11 * @size.u" valign = centre codes = theme at = { "200 * @size.u" "183 * @size.u" } width = "70 * @size.u" height = "15 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "width_value" draw = face as = @text.o_arial12_headline align = centre valign = centre codes = theme at = { "272 * @size.u" "184 * @size.u" } width = "86 * @size.u" height = "15 * @size.u" fit = shrink least = 10 lines = 1 }
+		scrollbar = { over = yes name = "width_slider" style = nothing_drawn thick = 5 inset = 3 at = { "184 * @size.u" "200 * @size.u" } width = "180 * @size.u" height = "16 * @size.u" hit = { grow = 2 } less = { style = ar_less width = "16 * @size.u" } more = { style = ar_more width = "16 * @size.u" } thumb = { style = ar_knob width = "24 * @size.u" } }
+		text = { over = yes name = "second_target" draw = face as = @text.o_arial12_black align = centre codes = theme at = { "188 * @size.u" "238 * @size.u" } width = "176 * @size.u" fit = wrap lines = 4 }
+		text = { over = yes name = "stance_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "23 * @size.u" "344 * @size.u" } width = "148 * @size.u" height = "18 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "stance_value" draw = face as = @text.o_arial12_headline align = centre valign = centre codes = theme at = { "51 * @size.u" "364 * @size.u" } width = "92 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 sample = "Aggressive" }
+		button = { over = yes name = "decrease_stance_button" draw = own at = { "17 * @size.u" "361 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "increase_stance_button" draw = own at = { "145 * @size.u" "361 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "priority_label" draw = face as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "213 * @size.u" "344 * @size.u" } width = "148 * @size.u" height = "18 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "priority_value" draw = face as = @text.o_arial12_headline align = centre valign = centre codes = theme at = { "241 * @size.u" "364 * @size.u" } width = "92 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 sample = "0" }
+		button = { over = yes name = "decrease_priority_button" draw = own at = { "207 * @size.u" "361 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "increase_priority_button" draw = own at = { "335 * @size.u" "361 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		checkbox = { over = yes name = "day_checkbox" draw = own at = { "45 * @size.u" "402 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "day_title" draw = face as = @text.o_arial12_bold_black valign = centre codes = theme at = { "74 * @size.u" "402 * @size.u" } width = "76 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
+		checkbox = { over = yes name = "night_checkbox" draw = own at = { "155 * @size.u" "402 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "night_title" draw = face as = @text.o_arial12_bold_black valign = centre codes = theme at = { "184 * @size.u" "402 * @size.u" } width = "76 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
+		checkbox = { over = yes name = "both_checkbox" draw = own at = { "265 * @size.u" "402 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "both_title" draw = face as = @text.o_arial12_bold_black valign = centre codes = theme at = { "294 * @size.u" "402 * @size.u" } width = "80 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "from_label" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre valign = centre codes = theme at = { "62 * @size.u" "438 * @size.u" } width = "78 * @size.u" height = "18 * @size.u" fit = shrink least = 8 lines = 1 }
+		text = { over = yes name = "to_label" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre valign = centre codes = theme at = { "243 * @size.u" "438 * @size.u" } width = "74 * @size.u" height = "18 * @size.u" fit = shrink least = 9 lines = 1 }
+		place = { over = yes name = "mission_timewidget_start" as = stack at = { "11 * @size.u" "453 * @size.u" } width = "180 * @size.u" height = "80 * @size.u" item = { width = fill height = fill } }
+		place = { over = yes name = "mission_timewidget_stop" as = stack at = { "193 * @size.u" "453 * @size.u" } width = "180 * @size.u" height = "80 * @size.u" item = { width = fill height = fill } }
+		checkbox = { over = yes name = "continous_checkbox" draw = own at = { "235 * @size.u" "537 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "continous_title" draw = face as = @text.o_arial12_bold_black valign = centre codes = theme at = { "264 * @size.u" "537 * @size.u" } width = "110 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "daytime_title" draw = face as = @text.o_arial12_bold_black align = centre valign = centre codes = theme at = { "10 * @size.u" "534 * @size.u" } width = "180 * @size.u" height = "16 * @size.u" fit = shrink least = 10 lines = 1 }
+		row = { over = yes at = { "10 * @size.u" "550 * @size.u" } width = "180 * @size.u" height = "18 * @size.u" gap = "5 * @size.u" align = centre justify = centre
+			icon = { name = "daytime_icon" draw = own fit = stretch width = "20 * @size.u" height = "16 * @size.u" }
+			text = { name = "daytime_icondesc" draw = face as = @text.o_arial12_bold_black codes = theme lines = 1 } }
+		button = { over = yes name = "cancel" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "35 * @size.u" "569 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "accept" style = old_key_o_arial12_bold_black off_tooltip = "OPENHOI_ORD_NONE" layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "218 * @size.u" "569 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+	}
+}
+
+window = {
+	name = "order_entry"  theme = restored
+	height = "24 * @size.u"  sample_width = 270
+	enter = { kind = fade time = 0.16 delay = 0.05 each_row = 0.03 }
+	free = { width = fill  height = fill
+		checkbox = { over = yes name = "checkbox" draw = own tooltip = "[fact.about]" off_tooltip = "OPENHOI_ORD_CANNOT" at = { 0 0 } width = "24 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "name" draw = face hit = none as = @text.o_arial12_bold_black valign = centre codes = theme left = "30 * @size.u" top = 0 right = 0 height = "24 * @size.u" fit = shrink least = 9 lines = 1 }
+	}
+}
+
+# The clock of a date: four drums, an arrow over and under each.
+window = {
+	name = "datewidget"  theme = restored
+	width = "180 * @size.u"  height = "80 * @size.u"
+	free = { width = fill  height = fill
+		icon = { over = yes name = "time_bg" draw = face style = old_given at = { 0 0 } width = "180 * @size.u" height = "80 * @size.u" }
+		text = { over = yes name = "date" draw = face hit = none as = @text.o_arial12 colour = @colour.clear at = { "4 * @size.u" "30 * @size.u" } width = "170 * @size.u" height = "18 * @size.u" fit = clip lines = 1 }
+		button = { over = yes name = "year_up" style = old_key text = "" layers = { pic = { file = "gfx/interface/time_up.dds" } light = { file = "gfx/interface/time_up.dds" } } off_tooltip = "OPENHOI_ORD_NO_DATE" at = { "12 * @size.u" "1 * @size.u" } width = "28 * @size.u" height = "24 * @size.u" }
+		label = { over = yes text = "[element:date.text|word:1]" as = @text.o_frangoth_bold colour = "#F4F1E4" align = centre valign = centre hit = none at = { "6 * @size.u" "28 * @size.u" } width = "40 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "year_down" style = old_key text = "" layers = { pic = { file = "gfx/interface/time_down.dds" } light = { file = "gfx/interface/time_down.dds" } } off_tooltip = "OPENHOI_ORD_NO_DATE" at = { "12 * @size.u" "54 * @size.u" } width = "28 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "month_up" style = old_key text = "" layers = { pic = { file = "gfx/interface/time_up.dds" } light = { file = "gfx/interface/time_up.dds" } } off_tooltip = "OPENHOI_ORD_NO_DATE" at = { "58 * @size.u" "1 * @size.u" } width = "28 * @size.u" height = "24 * @size.u" }
+		label = { over = yes text = "[element:date.text|word:2]" as = @text.o_frangoth_bold colour = "#F4F1E4" align = centre valign = centre hit = none at = { "54 * @size.u" "28 * @size.u" } width = "36 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "month_down" style = old_key text = "" layers = { pic = { file = "gfx/interface/time_down.dds" } light = { file = "gfx/interface/time_down.dds" } } off_tooltip = "OPENHOI_ORD_NO_DATE" at = { "58 * @size.u" "54 * @size.u" } width = "28 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "day_up" style = old_key text = "" layers = { pic = { file = "gfx/interface/time_up.dds" } light = { file = "gfx/interface/time_up.dds" } } off_tooltip = "OPENHOI_ORD_NO_DATE" at = { "92 * @size.u" "1 * @size.u" } width = "28 * @size.u" height = "24 * @size.u" }
+		label = { over = yes text = "[element:date.text|word:3]" as = @text.o_frangoth_bold colour = "#F4F1E4" align = centre valign = centre hit = none at = { "93 * @size.u" "28 * @size.u" } width = "26 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "day_down" style = old_key text = "" layers = { pic = { file = "gfx/interface/time_down.dds" } light = { file = "gfx/interface/time_down.dds" } } off_tooltip = "OPENHOI_ORD_NO_DATE" at = { "92 * @size.u" "54 * @size.u" } width = "28 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "hour_up" style = old_key text = "" layers = { pic = { file = "gfx/interface/time_up.dds" } light = { file = "gfx/interface/time_up.dds" } } off_tooltip = "OPENHOI_ORD_NO_DATE" at = { "134 * @size.u" "1 * @size.u" } width = "28 * @size.u" height = "24 * @size.u" }
+		label = { over = yes text = "[element:date.text|word:4]" as = @text.o_frangoth_bold colour = "#F4F1E4" align = centre valign = centre hit = none at = { "121 * @size.u" "28 * @size.u" } width = "54 * @size.u" height = "24 * @size.u" fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "hour_down" style = old_key text = "" layers = { pic = { file = "gfx/interface/time_down.dds" } light = { file = "gfx/interface/time_down.dds" } } off_tooltip = "OPENHOI_ORD_NO_DATE" at = { "134 * @size.u" "54 * @size.u" } width = "28 * @size.u" height = "24 * @size.u" }
+		icon = { over = yes name = "time_overlay" draw = own hit = none fit = stretch at = { "2 * @size.u" "28 * @size.u" } width = "176 * @size.u" height = "24 * @size.u" }
+	}
+}

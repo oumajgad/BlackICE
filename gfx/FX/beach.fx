@@ -110,6 +110,9 @@ float4 PixelShader_Beach( VS_OUTPUT v ) : COLOR
 	AlphaColor = tex2D( AlphaGradientTexture, v.vTexCoord1 );
 	OutColor.rgba *= AlphaColor.a;
 
+#ifdef OPENHOI3_MAP_COLOURS
+	OutColor.a = 0.0;
+#endif
 	return OutColor;
 }
 
@@ -119,6 +122,9 @@ float4 PixelShader_Beach_Color( VS_OUTPUT v ) : COLOR
 	float4 AlphaColor = tex2D( AlphaTexture, v.vTexCoord1.xy );
 	OutColor.a = AlphaColor.a * 0.7f;
 
+#ifdef OPENHOI3_MAP_COLOURS
+	OutColor.a = 0.0;
+#endif
 	return OutColor;
 }
 

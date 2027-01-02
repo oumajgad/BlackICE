@@ -1,0 +1,339 @@
+# The theme "Classic" (restored.ui): the windows a row of Diplomacy's actions opens, as the original has them (diplomacydialog.gui, wardialog.gui, share_technology.gui of BlackICE before the
+# rework) - a green plate in a white line, the two flags on a banner with the map of the world, red where it is war, what is asked in a well, two brass keys at the foot. What a unit, a
+# technology, a licence or a goal is chosen by are the original's own rows. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+# ---- its looks -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+style = { name = "st_dialog" layers = {
+	under = { kind = shadow offset = { 0 10 } blur = 44 spread = 4 colour = "#000000B8" }
+	ring = { kind = shadow spread = 1 colour = "#0B0B09" }
+	body = { kind = fill gradient = { from = "#3F4A3F" to = "#566356" angle = 0 } }
+	edge = { kind = line side = all width = 2 colour = "#F2F1E9" }
+	lip = { kind = shadow inner = yes offset = { 0 3 } blur = 14 spread = 2 colour = "#00000080" }
+} }
+# The well what is asked stands in: a shade lighter than the plate, a dark line and a light one round it.
+style = { name = "st_paper" layers = {
+	body = { kind = fill gradient = { from = "#50605078" to = "#667866A0" angle = 0 } }
+	edge = { kind = line side = all width = 1 colour = "#1B221A" }
+	lip = { kind = line side = all width = 1 inset = -1 colour = "#A9B8A038" }
+	shade = { kind = shadow inner = yes offset = { 0 2 } blur = 6 colour = "#00000050" }
+} }
+style = { name = "st_paper_dark" parent = "st_paper" layers = { body = { gradient = { from = "#46544699" to = "#5E6E5E99" angle = 90 } } } }
+# The black plate the word on a shared technology stands on.
+style = { name = "st_word_plate" layers = { ring = { kind = line side = all width = 2 colour = "#55574E" } body = { kind = fill gradient = { from = "#262722" to = "#33342E" angle = 0 } } edge = { kind = line side = all width = 1 colour = "#0B0B09" } lip = { kind = shadow inner = yes offset = { 0 2 } blur = 6 colour = "#000000A0" } } }
+style = { name = "st_chance" layers = { body = { kind = fill gradient = { from = "#434B3C" to = "#4F5846" angle = 0 } } edge = { kind = line side = all width = 1 colour = "#12140F" } lip = { kind = line side = bottom width = 1 inset = -1 colour = "#F3ECC82A" } } }
+style = { name = "st_goods" layers = { body = { kind = fill colour = "#3F5148F0" } } }
+style = { name = "st_goods_2" layers = { body = { kind = fill colour = "#36453DF0" } } }
+# The keys at a slider's ends say Sell and Buy, as they did. The words stand under the slider, whose own ends are clear and only light up.
+style = { name = "st_trade_word" layers = { ring = { kind = shadow spread = 1 colour = "#0B0B09" } body = { kind = fill material = rst_brass colour = "#B5A36F" fall = 0.3 sheen = 0 } } }
+style = { name = "st_trade_end" layers = { light = { kind = fill colour = "#FFF6D200" } } hover = { transition = { time = 0.16 ease = out_cubic } light = { colour = "#FFF6D24A" } } held = { light = { colour = "#00000040" } } transition = { time = 0 } }
+template = {
+	name = "st_trade_key"
+	params = { words }
+	stack = { style = st_trade_word  width = "36 * @size.u"  height = "20 * @size.u"
+		label = { text = "$words$" as = @text.o_arial12_bold_black align = centre valign = centre width = fill height = fill margin = { 0 "2 * @size.u" } fit = shrink least = 9 lines = 1 } }
+}
+style = { name = "st_middle" layers = { body = { kind = bar side = left width = 2 inset = 0 ends = 2 colour = "#F2F1E9" } } }
+# A row to choose from, by its picture: lit as it is pointed at, in a line of gold once chosen.
+style = { name = "st_pick" layers = {
+		pic = { kind = picture file = "gfx/interface/unit_banner2.dds" crop = { 1 6 2 5 } fit = stretch material = old_key }
+		light = { kind = picture file = "gfx/interface/unit_banner2.dds" crop = { 1 6 2 5 } fit = stretch blend = add alpha = 0 }
+		gold = { kind = line side = all width = 2 colour = "#F0C95A00" }
+	}
+	hover = { transition = { time = 0.16 ease = out_cubic } }
+	checked = { light = { alpha = 0.22 } gold = { colour = "#F0C95A" } }
+	chosen = { light = { alpha = 0.22 } gold = { colour = "#F0C95A" } }
+	transition = { time = 0 }
+}
+style = { name = "st_pick_licence" parent = "st_pick" layers = { pic = { file = "gfx/interface/select_prod_licence.dds" crop = { 1 1 2 1 } } light = { file = "gfx/interface/select_prod_licence.dds" crop = { 1 1 2 1 } } } }
+style = { name = "st_fold" layers = { pic = { kind = picture file = "gfx/interface/unit_browse_button.dds" frames = 2 frame = 1 fit = stretch } } when = { frame = 2 pic = { frame = 2 } } chosen = { pic = { frame = 2 } } hover = { pic = { tint = "#FFFFFF" } } disabled = { pic = { alpha = 0 } } transition = { time = 0 } }
+style = { name = "st_arm" parent = "st_choice" text = { as = @text.o_frangoth_bold } disabled = { text = { colour = "#D8D4C4" } } }
+
+# ---- what they share ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+# A request: the banner with the two flags and its title, what is asked, Cancel and what it sends.
+template = {
+	name = "st_request"
+	params = { }
+	defaults = { banner = "gfx/interface/diplomacy/diplo_popup_banner.dds" send = "OPENHOI_REQ_SEND" }
+	stack = { style = st_dialog  width = "484 * @size.u"  height = "456 * @size.u"
+		free = { width = fill  height = fill  hit = none
+			rule = { over = yes style = old_picture layers = { pic = { file = "$banner$" } } at = { "9 * @size.u" "17 * @size.u" } width = "468 * @size.u" height = "56 * @size.u" }
+			block = { name = grounds }
+		}
+		free = { width = fill  height = fill
+			use = { over = yes template = st_banner_shield of = "LeftShield" at = { "23 * @size.u" "19 * @size.u" } }
+			use = { over = yes template = st_banner_shield of = "RightShield" at = { "410 * @size.u" "19 * @size.u" } }
+			text = { over = yes name = "Title" draw = face as = @text.o_arial_17 codes = strip align = centre valign = centre at = { "82 * @size.u" "26 * @size.u" } width = "320 * @size.u" height = "36 * @size.u" fit = shrink least = 11 lines = 2 }
+			block = { name = body }
+			use = { over = yes template = st_worded of = "DeclineButton" words = "OPENHOI_REQ_CANCEL" pic = "gfx/interface/button_212wide.dds" at = { "23 * @size.u" "408 * @size.u" } width = "212 * @size.u" height = "32 * @size.u" }
+			block = { name = agree
+				use = { over = yes template = st_worded of = "AgreeButton" words = "$send$" pic = "gfx/interface/button_212wide.dds" at = { "250 * @size.u" "408 * @size.u" } width = "212 * @size.u" height = "32 * @size.u" }
+			}
+		}
+	}
+}
+# What the other side is likely to answer, where the game says so.
+template = {
+	name = "st_likely"
+	stack = { style = st_chance  width = "200 * @size.u"  height = "28 * @size.u"  when = { not = { shows = "chance_string" } shown = no }  tooltip = "OPENHOI_REQ_ANSWER"
+		text = { name = "chance_string" sample = "Impossible" draw = face as = @text.o_arial12_headline colour = "[fact.answer|ramp:answer]" codes = strip align = centre valign = centre width = fill height = fill margin = { 0 "6 * @size.u" } fit = shrink least = 10 lines = 1 } }
+}
+
+# ---- the plain question ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "DefaultDiplomacyDialog"  theme = restored
+	place = { left = "window:country_diplomacy.left + 667 * @size.u" top = "window:country_diplomacy.top + 258 * @size.u" width = "484 * @size.u" height = "456 * @size.u" keep = { "@size.under_tabs" 4 4 4 } }
+	enter = old_comes  leave = old_goes  veil = { covers = host dark = 0.3 press = "DeclineButton" }
+	omit = { bg_diplo_new bg_default_diplo diplo_popup_banner diplo_popup_chance_bg }
+	use = { template = st_request
+		grounds = { rule = { style = st_paper at = { "13 * @size.u" "101 * @size.u" } width = "458 * @size.u" height = "242 * @size.u" } }
+		body = {
+			stack = { over = yes at = { "13 * @size.u" "101 * @size.u" } width = "458 * @size.u" height = "242 * @size.u"
+				text = { name = "Description" draw = face text = "[element:Description.text|tidy]" as = @text.o_arial14 codes = theme align = centre valign = centre width = fill height = fill margin = { "12 * @size.u" "18 * @size.u" } fit = shrink least = 10 lines = 11 } }
+			use = { over = yes template = st_likely at = { "142 * @size.u" "358 * @size.u" } }
+		}
+	}
+}
+
+# ---- a trade ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "st_trade_line"
+	params = { good slider look }
+	row = { style = $look$  width = fill  height = "23 * @size.u"  gap = "7 * @size.u"  pad = { 0 "6 * @size.u" 0 "8 * @size.u" }  align = centre
+		icon = { name = "icon_$good$" draw = own fit = contain width = "24 * @size.u" height = "20 * @size.u" }
+		stack = { width = fill  height = "20 * @size.u"
+			row = { width = fill  height = fill  hit = none  use = { template = st_trade_key words = "SELL" } spacer = { width = fill height = 1 } use = { template = st_trade_key words = "BUY" } }
+			scrollbar = { name = "$slider$_slider" style = old_groove thick = 5 inset = 3 width = fill height = "20 * @size.u"
+				less = { style = st_trade_end width = "36 * @size.u" } more = { style = st_trade_end width = "36 * @size.u" } thumb = { style = old_slide width = "22 * @size.u" } mark = { style = st_middle width = 2 } }
+		}
+		button = { name = "reset_$good$" style = trade_reset tooltip = "OPENHOI_REQ_RESET" width = "20 * @size.u" height = "20 * @size.u" }
+		text = { name = "value_$good$" sample = "-250.00/Day" draw = face as = @text.o_arial14 align = right codes = theme width = "104 * @size.u" fit = shrink least = 10 lines = 1 }
+	}
+}
+window = {
+	name = "TradeDiplomacyDialog"  theme = restored
+	place = { left = "window:country_diplomacy.left + 667 * @size.u" top = "window:country_diplomacy.top + 258 * @size.u" width = "484 * @size.u" height = "456 * @size.u" keep = { "@size.under_tabs" 4 4 4 } }
+	enter = old_comes  leave = old_goes  veil = { covers = host dark = 0.3 press = "DeclineButton" }
+	omit = { bg_diplo_new trade_bg diplo_popup_banner diplo_popup_chance_bg }
+	use = { template = st_request
+		grounds = {
+			rule = { over = yes style = st_paper_dark at = { "13 * @size.u" "258 * @size.u" } width = "458 * @size.u" height = "96 * @size.u" }
+			rule = { over = yes style = st_paper at = { "20 * @size.u" "90 * @size.u" } width = "444 * @size.u" height = "146 * @size.u" }
+		}
+		body = {
+			column = { at = { "22 * @size.u" "94 * @size.u" } width = "440 * @size.u"  gap = 0
+				use = { template = st_trade_line good = "supplies" slider = "supplies" look = st_goods }
+				use = { template = st_trade_line good = "fuel" slider = "fuel" look = st_goods_2 }
+				use = { template = st_trade_line good = "rare_met" slider = "rare_met" look = st_goods }
+				use = { template = st_trade_line good = "crude_oil" slider = "crude" look = st_goods_2 }
+				use = { template = st_trade_line good = "metal" slider = "metal" look = st_goods }
+				use = { template = st_trade_line good = "energy" slider = "energy" look = st_goods_2 }
+			}
+			text = { over = yes name = "debt_desc" draw = face as = @text.o_arial12_bold colour = @colour.warn codes = strip align = centre at = { "14 * @size.u" "239 * @size.u" } width = "456 * @size.u" fit = shrink least = 10 lines = 1 }
+			stack = { over = yes at = { "13 * @size.u" "258 * @size.u" } width = "458 * @size.u" height = "96 * @size.u"
+				text = { name = "Description" draw = face text = "[element:Description.text|tidy]" as = @text.o_arial12_bold codes = theme align = centre valign = centre width = fill height = fill margin = { "4 * @size.u" "24 * @size.u" } fit = shrink least = 10 lines = 5 } }
+			use = { over = yes template = st_likely at = { "142 * @size.u" "364 * @size.u" } }
+		}
+	}
+}
+
+# ---- a licence ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "st_count"
+	params = { label value less more }
+	row = { style = st_goods  width = fill  height = "28 * @size.u"  gap = "4 * @size.u"  pad = { 0 "6 * @size.u" 0 "10 * @size.u" }  align = centre
+		text = { name = "$label$" draw = face as = @text.o_arial14 codes = strip width = fill fit = shrink least = 10 lines = 1 }
+		button = { name = "$less$" style = old_key text = "" layers = { pic = { file = "gfx/interface/serial_minus.dds" } light = { file = "gfx/interface/serial_minus.dds" } } width = "24 * @size.u" height = "24 * @size.u" }
+		text = { name = "$value$" draw = face as = @text.o_arial14 codes = strip align = centre width = "34 * @size.u" fit = shrink least = 10 lines = 1 }
+		button = { name = "$more$" style = old_key text = "" layers = { pic = { file = "gfx/interface/serial_plus.dds" } light = { file = "gfx/interface/serial_plus.dds" } } width = "24 * @size.u" height = "24 * @size.u" }
+	}
+}
+window = {
+	name = "LicenceDialog"  theme = restored
+	place = { left = "window:country_diplomacy.left + 667 * @size.u" top = "window:country_diplomacy.top + 258 * @size.u" width = "484 * @size.u" height = "456 * @size.u" keep = { "@size.under_tabs" 4 4 4 } }
+	enter = old_comes  leave = old_goes  veil = { covers = host dark = 0.3 press = "DeclineButton" }
+	omit = { bg_diplo_new diplo_popup_banner bg_prod_licence diplo_popup_chance_bg }
+	use = { template = st_request
+		grounds = {
+			rule = { over = yes style = st_paper_dark at = { "6 * @size.u" "93 * @size.u" } width = "270 * @size.u" height = "308 * @size.u" }
+			rule = { over = yes style = st_well_dark at = { "279 * @size.u" "93 * @size.u" } width = "199 * @size.u" height = "308 * @size.u" }
+		}
+		body = {
+			list = { over = yes name = "tech_list" draw = own at = { "9 * @size.u" "96 * @size.u" } width = "265 * @size.u" height = "302 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = "2 * @size.u" } }
+			column = { at = { "279 * @size.u" "93 * @size.u" } width = "199 * @size.u" height = "308 * @size.u"  gap = 0  pad = { "8 * @size.u" 0 "6 * @size.u" 0 }
+				text = { name = "Description" draw = face text = "[element:Description.text|tidy]" as = @text.o_arial12_bold codes = theme align = centre width = fill height = "92 * @size.u" margin = { 0 "8 * @size.u" } fit = shrink least = 10 lines = 6 }
+				stack = { width = fill height = "46 * @size.u"  text = { name = "debt_desc" draw = face as = @text.o_arial12_bold leading = "15 * @size.u" colour = @colour.warn codes = strip align = centre width = fill margin = { 0 "6 * @size.u" } fit = shrink least = 10 lines = 3 } }
+				use = { template = st_count label = "serial_label" value = "serial_value" less = "serial_minus" more = "serial_plus" }
+				use = { template = st_count label = "paralell_label" value = "paralell_value" less = "paralell_minus" more = "paralell_plus" }
+				spacer = { height = "12 * @size.u" }
+				row = { width = fill  gap = "6 * @size.u"  pad = { 0 "10 * @size.u" }  align = centre
+					label = { text = "OPENHOI_REQ_MONEY" as = @text.o_arial12 width = fill fit = shrink least = 10 lines = 1 }
+					label = { text = "[fact.money]" as = @text.o_arial12_bold align = right lines = 1 }
+				}
+				row = { style = st_goods  width = fill  height = "26 * @size.u"  gap = "6 * @size.u"  pad = { 0 "8 * @size.u" }  align = centre
+					icon = { name = "money_icon" draw = own fit = contain width = "24 * @size.u" height = "22 * @size.u" }
+					scrollbar = { name = "money_slider" style = old_groove thick = 5 inset = 3 width = fill height = "20 * @size.u"
+						less = { style = slider_less width = "16 * @size.u" } more = { style = slider_more width = "16 * @size.u" } thumb = { style = old_slide width = "16 * @size.u" } }
+				}
+				spacer = { height = fill }
+				row = { width = fill justify = centre  use = { template = st_likely width = "186 * @size.u" } }
+			}
+		}
+	}
+}
+window = {
+	name = "prod_share_entry"  theme = restored
+	height = "21 * @size.u"  sample_width = 250
+	free = { width = fill  height = fill
+		checkbox = { over = yes name = "select_frame" style = st_pick_licence at = { 0 0 } width = "250 * @size.u" height = "21 * @size.u" }
+		icon = { over = yes name = "counter_type" style = unit_counter hit = parent at = { "2 * @size.u" "1 * @size.u" } width = "32 * @size.u" height = "19 * @size.u" }
+		text = { over = yes name = "name" hit = parent draw = face as = @text.o_arial12_bold codes = theme at = { "42 * @size.u" "3 * @size.u" } width = "200 * @size.u" fit = shrink least = 9 lines = 1 }
+	}
+}
+
+# ---- units lent -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "st_arm_key"
+	params = { of pic }
+	button = { name = "$of$" style = st_arm layers = { pic = { file = "$pic$" } light = { file = "$pic$" } } width = fill height = fill }
+}
+window = {
+	name = "ExpeditionDialog"  theme = restored
+	place = { left = "window:country_diplomacy.left + 667 * @size.u" top = "window:country_diplomacy.top + 258 * @size.u" width = "484 * @size.u" height = "456 * @size.u" keep = { "@size.under_tabs" 4 4 4 } }
+	enter = old_comes  leave = old_goes  veil = { covers = host dark = 0.3 press = "DeclineButton" }
+	omit = { bg_diplo_new bg_exp_force diplo_popup_banner diplo_popup_chance_bg chance_string }
+	use = { template = st_request
+		grounds = {
+			rule = { over = yes style = st_paper_dark at = { "36 * @size.u" "104 * @size.u" } width = "412 * @size.u" height = "216 * @size.u" }
+			rule = { over = yes style = st_word_plate at = { "6 * @size.u" "323 * @size.u" } width = "472 * @size.u" height = "80 * @size.u" }
+		}
+		body = {
+			row = { at = { "74 * @size.u" "75 * @size.u" } width = "336 * @size.u" height = "28 * @size.u"  gap = 0
+				use = { template = st_arm_key of = "ArmyButton" pic = "gfx/interface/army_button_small.dds" }
+				use = { template = st_arm_key of = "AirButton" pic = "gfx/interface/airwing_button_small.dds" }
+				use = { template = st_arm_key of = "NavyButton" pic = "gfx/interface/flotilla_button_small.dds" }
+			}
+			list = { over = yes name = "unitlist_list" draw = own at = { "40 * @size.u" "107 * @size.u" } width = "405 * @size.u" height = "210 * @size.u" scroll = glide gap = "1 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "14 * @size.u" gap = "3 * @size.u" } }
+			stack = { over = yes at = { "8 * @size.u" "323 * @size.u" } width = "468 * @size.u" height = "80 * @size.u"
+				text = { name = "Description" draw = face text = "[element:Description.text|tidy]" as = @text.o_arial12_bold codes = theme align = centre valign = centre width = fill height = fill margin = { "3 * @size.u" "4 * @size.u" } fit = shrink least = 10 lines = 5 } }
+		}
+	}
+}
+# A unit, as far in as it stands deep in the command (the fact `level`).
+window = {
+	name = "expedition_entry"  theme = restored
+	height = "34 * @size.u"  sample_width = 388
+	row = { width = fill  height = fill  gap = "3 * @size.u"  align = centre  pad = { 0 "4 * @size.u" 0 "fact.level * 14 * @size.u" }
+		button = { name = "expand" style = st_fold text = "" width = "22 * @size.u" height = "22 * @size.u" }
+		stack = { width = fill  height = fill
+			checkbox = { name = "select_frame" style = st_pick width = fill height = fill }
+			row = { width = fill  height = fill  gap = "9 * @size.u"  pad = { 0 "8 * @size.u" 0 "10 * @size.u" }  align = centre  hit = none
+				stack = { width = "38 * @size.u"  height = "26 * @size.u"  use = { template = marked_counter } }
+				column = { width = fill  gap = 0  clip = yes
+					text = { name = "name" draw = face as = @text.o_arial12_bold_black codes = strip width = fill fit = shrink least = 9 lines = 1 hit = none }
+					text = { name = "location" draw = face as = @text.o_arial12_black codes = strip width = fill fit = shrink least = 9 lines = 1 hit = none }
+				}
+			}
+		}
+	}
+}
+
+# ---- a technology shared -------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "ShareTechnologyDialog"  theme = restored
+	place = { left = "window:country_diplomacy.left + 667 * @size.u" top = "window:country_diplomacy.top + 258 * @size.u" width = "484 * @size.u" height = "456 * @size.u" keep = { "@size.under_tabs" 4 4 4 } }
+	enter = old_comes  leave = old_goes  veil = { covers = host dark = 0.3 press = "DeclineButton" }
+	omit = { bg_diplo_new tech_desc_bg diplo_popup_banner }
+	use = { template = st_request
+		grounds = {
+			rule = { over = yes style = st_paper_dark at = { "36 * @size.u" "82 * @size.u" } width = "412 * @size.u" height = "238 * @size.u" }
+			rule = { over = yes style = st_word_plate at = { "6 * @size.u" "323 * @size.u" } width = "472 * @size.u" height = "80 * @size.u" }
+		}
+		body = {
+			text = { over = yes name = "tech_name_label" draw = face as = @text.o_arial12_headline codes = strip at = { "94 * @size.u" "86 * @size.u" } width = "180 * @size.u" fit = shrink least = 10 lines = 1 }
+			text = { over = yes name = "our" draw = face as = @text.o_arial12_headline codes = strip align = centre at = { "295 * @size.u" "86 * @size.u" } width = "66 * @size.u" fit = shrink least = 10 lines = 1 }
+			text = { over = yes name = "their" draw = face as = @text.o_arial12_headline codes = strip align = centre at = { "362 * @size.u" "86 * @size.u" } width = "60 * @size.u" fit = shrink least = 10 lines = 1 }
+			list = { over = yes name = "tech_list" draw = own at = { "40 * @size.u" "104 * @size.u" } width = "405 * @size.u" height = "213 * @size.u" scroll = glide gap = "1 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "14 * @size.u" gap = "3 * @size.u" } }
+			stack = { over = yes at = { "8 * @size.u" "323 * @size.u" } width = "468 * @size.u" height = "80 * @size.u"
+				text = { name = "Description" draw = face text = "[element:Description.text|tidy]" as = @text.o_arial12_bold codes = theme align = centre valign = centre width = fill height = fill margin = { "3 * @size.u" "4 * @size.u" } fit = shrink least = 10 lines = 5 } }
+		}
+	}
+}
+window = {
+	name = "share_tech_category_entry"  theme = restored
+	height = "30 * @size.u"  sample_width = 388
+	free = { width = fill  height = fill
+		checkbox = { over = yes name = "select_frame" style = st_pick at = { "4 * @size.u" 0 } width = "380 * @size.u" height = "30 * @size.u" }
+		icon = { over = yes name = "tech_icon" hit = parent draw = own fit = contain at = { "10 * @size.u" "2 * @size.u" } width = "34 * @size.u" height = "26 * @size.u" }
+		text = { over = yes name = "info" hit = parent draw = face as = @text.o_arial12_bold_black codes = strip at = { "54 * @size.u" "8 * @size.u" } width = "200 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "our_ability" hit = parent draw = face as = @text.o_arial12_bold_black codes = strip align = centre at = { "260 * @size.u" "8 * @size.u" } width = "56 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "their_ability" hit = parent draw = face as = @text.o_arial12_bold_black codes = strip align = centre at = { "322 * @size.u" "8 * @size.u" } width = "56 * @size.u" fit = shrink least = 9 lines = 1 }
+	}
+}
+
+# ---- a war declared, a goal added -----------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "DeclareWarDialog"  theme = restored
+	place = { left = "window:country_diplomacy.left + 667 * @size.u" top = "window:country_diplomacy.top + 258 * @size.u" width = "484 * @size.u" height = "456 * @size.u" keep = { "@size.under_tabs" 4 4 4 } }
+	enter = old_comes  leave = old_goes  veil = { covers = host dark = 0.3 press = "DeclineButton" }
+	omit = { bg_diplo_new WarBackground diplo_popup_banner_red }
+	use = { template = st_request banner = "gfx/interface/diplomacy/diplo_popup_banner_red.dds"
+		agree = { button = { name = "AgreeButton" style = st_key text = "OPENHOI_REQ_DECLARE" layers = { pic = { file = "gfx/interface/button_212wide.dds" } light = { file = "gfx/interface/button_212wide.dds" } } at = { "250 * @size.u" "408 * @size.u" } width = "212 * @size.u" height = "32 * @size.u" when = { fact = { asks = goal } text = "OPENHOI_REQ_ADD_GOAL" } } }
+		grounds = {
+			rule = { over = yes style = st_paper_dark at = { "13 * @size.u" "101 * @size.u" } width = "238 * @size.u" height = "294 * @size.u" }
+			rule = { over = yes style = st_paper at = { "251 * @size.u" "101 * @size.u" } width = "220 * @size.u" height = "294 * @size.u" }
+		}
+		body = {
+			window = { over = yes name = "wargoal_setup" at = { "15 * @size.u" "104 * @size.u" } width = "234 * @size.u" height = "288 * @size.u" }
+			window = { over = yes name = "wargoal_state_select" at = { "15 * @size.u" "104 * @size.u" } width = "234 * @size.u" height = "288 * @size.u" }
+			window = { over = yes name = "wargoal_country_select" at = { "15 * @size.u" "104 * @size.u" } width = "234 * @size.u" height = "288 * @size.u" }
+			scroll = { at = { "253 * @size.u" "104 * @size.u" } width = "216 * @size.u" height = "288 * @size.u" rail = { style = old_rail thumb = old_thumb width = "12 * @size.u" gap = "2 * @size.u" }
+				text = { name = "Description" draw = face as = @text.o_arial14 codes = theme align = centre width = fill margin = { "6 * @size.u" "8 * @size.u" } fit = wrap } }
+		}
+	}
+}
+template = {
+	name = "st_goals_of"
+	params = { list }
+	column = { width = fill  height = fill  gap = "4 * @size.u"
+		block = { name = chosen }
+		list = { name = "$list$" draw = own width = fill height = fill scroll = glide gap = "1 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "11 * @size.u" gap = "1 * @size.u" } }
+		block = { name = back }
+	}
+}
+template = {
+	name = "st_goal_back"
+	row = { width = fill  height = "24 * @size.u"  justify = centre
+		use = { template = st_worded of = "cancel_select" words = "OPENHOI_REQ_BACK" pic = "gfx/interface/small_listbutton_1.dds" width = "200 * @size.u" height = "24 * @size.u" } }
+}
+template = { name = "st_goal_head" label = { text = "[fact.goal]" as = @text.o_arial12_headline width = fill align = centre fit = shrink least = 10 lines = 1 } }
+window = { name = "wargoal_setup"  theme = restored  width = "234 * @size.u"  height = "288 * @size.u"  use = { template = st_goals_of list = "wargoal_list" } }
+window = { name = "wargoal_state_select"  theme = restored  width = "234 * @size.u"  height = "288 * @size.u"  use = { template = st_goals_of list = "state_list" chosen = { use = { template = st_goal_head } } back = { use = { template = st_goal_back } } } }
+window = { name = "wargoal_country_select"  theme = restored  width = "234 * @size.u"  height = "288 * @size.u"  use = { template = st_goals_of list = "country_list" chosen = { use = { template = st_goal_head } } back = { use = { template = st_goal_back } } } }
+window = {
+	name = "wargoal_item"  theme = restored
+	height = "25 * @size.u"  sample_width = 222
+	free = { width = fill  height = fill
+		icon = { over = yes name = "wargoal_icon" draw = own fit = contain at = { "2 * @size.u" 0 } width = "24 * @size.u" height = "24 * @size.u" }
+		use = { over = yes template = st_button of = "select_goal" look = st_choice pic = "gfx/interface/small_listbutton_1.dds" at = { "24 * @size.u" 0 } width = "200 * @size.u" height = "24 * @size.u" }
+	}
+}
+window = {
+	name = "wargoal_state_item"  theme = restored
+	height = "25 * @size.u"  sample_width = 222
+	free = { width = fill  height = fill  use = { template = st_button of = "select_state" look = st_choice pic = "gfx/interface/small_listbutton_1.dds" at = { "11 * @size.u" 0 } width = "200 * @size.u" height = "24 * @size.u" } }
+}
+window = {
+	name = "wargoal_country_item"  theme = restored
+	height = "25 * @size.u"  sample_width = 222
+	free = { width = fill  height = fill  use = { template = st_button of = "select_country" look = st_choice pic = "gfx/interface/small_listbutton_1.dds" at = { "11 * @size.u" 0 } width = "200 * @size.u" height = "24 * @size.u" } }
+}

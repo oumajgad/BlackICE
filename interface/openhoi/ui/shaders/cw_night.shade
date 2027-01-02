@@ -1,0 +1,54 @@
+shade 1
+// Cold War's main menu, over the photograph of the Arctic warning station, whose rectangle this fills: on each of the two antennas a red lamp that swells and dies, not in step; snow
+// driven low over the ground; and, as the front end's scene is lit up, a light beyond the horizon that nobody hears, behind the antennas, the houses and the name.
+blend mix;
+
+param picture solid;                       // what stands in front of the sky: the snow, the houses, the antennas
+param picture letters;                     // the name, a picture as high as the screen in the photograph's middle, of the same shape
+param float photo_high = 1.0 : 0.1..20;    // how many times as high as the screen the photograph is
+param color lamp = #FF3B1EFF;
+param color white = #FFF6DEFF;             // the light beyond the horizon, in its middle and farther out
+param color far = #F0A860FF;
+param color driven = #9FC4C8FF;
+param float ground = 0.70 : 0..1;          // where the snow begins
+
+vec4 over(vec4 under, vec3 colour, float a) {
+	float whole = a + under.a * (1.0 - a);
+	return vec4((colour * a + under.rgb * under.a * (1.0 - a)) / max(whole, 0.0001), whole);
+}
+
+float swell(float every, float late) {
+	float turn = fract(time / every + late);
+	return smoothstep(0.0, 0.16, turn) * (1.0 - smoothstep(0.22, 0.62, turn));
+}
+
+vec4 lamp_at(vec4 under, vec2 place, float on) {
+	float d = length((uv - place) * size) / max(size.y, 1.0) * 1440.0;
+	vec4 c = over(under, lamp.rgb, clamp((0.10 + 0.90 * on) * (1.0 - smoothstep(2.6, 4.6, d)), 0.0, 1.0));
+	c = over(c, vec3(1.0, 0.80, 0.66), 0.9 * on * (1.0 - smoothstep(0.8, 2.6, d)));
+	return over(c, lamp.rgb, on * (0.42 * exp(-d / 9.0) + 0.16 * exp(-d / 46.0)));
+}
+
+vec4 surface() {
+	vec4 c = vec4(0.0);
+	float front = solid(uv).r;
+	if (flash > 0.001) {
+		vec2 from = (uv - vec2(0.80, ground + 0.03)) * vec2(1.0, 1.55);
+		float r = length(from);
+		float dome = flash * (1.75 * exp(-r * 7.5) + 0.62 * exp(-r * 2.1));
+		float name = letters((uv - 0.5) * photo_high + 0.5).a;
+		c = over(c, mix(far.rgb, white.rgb, clamp(dome * 1.25, 0.0, 1.0)), clamp(dome, 0.0, 0.94) * (1.0 - front) * (1.0 - 0.55 * name));
+		c = over(c, white.rgb, front * flash * 0.30 * smoothstep(ground, ground + 0.05, uv.y) * exp(-abs(uv.x - 0.80) * 1.8));
+	}
+	float deep = uv.y - ground;
+	if (deep > 0.0) {
+		float away = 1.0 / (deep + 0.05);
+		vec2 on = vec2((uv.x - 0.5) * away * 1.3 - time * 0.55, away * 1.9);
+		float gust = noise(on * vec2(0.45, 0.6) + vec2(-time * 0.10, 3.0));
+		float strand = noise(on * vec2(1.6, 3.4)) * 0.6 + noise(on * vec2(4.4, 7.0) + vec2(9.0)) * 0.4;
+		c = over(c, driven.rgb, 0.26 * smoothstep(0.40, 0.80, gust) * smoothstep(0.38, 0.86, strand) * smoothstep(0.03, 0.10, deep) * (1.0 - 0.6 * smoothstep(0.16, 0.30, deep)) * (1.0 + 0.8 * flash));
+	}
+	c = lamp_at(c, vec2(0.8250, 0.4895), swell(3.7, 0.30));
+	c = lamp_at(c, vec2(0.9500, 0.4950), swell(4.3, 0.62));
+	return vec4(c.rgb, c.a * base.a);
+}

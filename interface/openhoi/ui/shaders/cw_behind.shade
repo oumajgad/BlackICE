@@ -1,0 +1,74 @@
+shade 1
+// Cold War: what is behind and in the great sheet of glass a page is. Behind it, a little out of focus before the only light of the room, one man of those who plot on it from the other
+// side; engraved in it the range rings and bearings, gold, faint. As the page opens (`woken_for`) a radar's beam goes round behind the glass, once: a thin line with a soft tail, and what
+// it passes - the rings, the bearings, the man - lights up and dies away.
+blend add;
+
+param float amount = 0.80 : 0..2;            // how much of the man and his light is seen
+param float man_x = 0.5 : -1..2;             // where his picture's middle stands, of the page's width and height, on a page 1546 units wide
+param float man_y = 0.6 : -1..2;
+param float far_x = 0.5 : -1..2;             // and on one of 2186, whose parts stand apart
+param float far_y = 0.6 : -1..2;
+param float high = 900.0 : 50..3000;         // how high his picture is, in units
+param float turned = 0.0 : 0..1;             // 1: seen the other way round
+param float rings  = 0.5 : 0..3;
+param float x = 0.5 : -1..2;                 // where the rings and the beam have their middle; how far apart the rings are, in units
+param float y = 0.5 : -1..2;
+param float apart = 118.0 : 20..600;
+param float under = 76.0 : 0..400;           // none of them over this: the page's name stands there
+param picture wax;                           // what was plotted on the sheet by hand, laid out for a page of 1546 by 1010 units
+param float plotted = 0.0 : 0..1;
+param float beam = 0.0 : 0..2;               // the beam's light; nought: none goes round
+param color room = #A3B7B9FF;
+param color gold = #F2B65AFF;
+param color sweep = #CFF5E0FF;
+
+const float WAITS = 0.20;                    // the beam's, for the page to be there; the share of a turn it goes
+const float ROUND = 0.92;
+
+vec4 surface() {
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	vec2 from = at - vec2(x, y) * size;
+	float r = length(from);
+	float turn = fract(atan(from.x, -from.y) / 6.2831853);          // from upright, clockwise, a whole turn being one
+
+	// how long ago the beam went by here, in seconds; nought where it has not
+	float went = woken_for - WAITS;
+	float gone = clamp((turn - 1.0 + ROUND) / ROUND, 0.0, 1.0);
+	float ago = went - (1.0 - sqrt(1.0 - gone));
+	float lives = beam * step(0.0, went) * (1.0 - smoothstep(0.80, 1.45, went));       // nought at rest: nothing of the beam is worked out then
+	float passed = 0.0;
+	if (lives > 0.0) passed = lives * step(1.0 - ROUND, turn) * step(0.0, ago) * exp(-max(ago, 0.0) / 0.17);
+
+	float share = smoothstep(1650.0, 2150.0, size.x);
+	vec2 stands = mix(vec2(man_x, man_y), vec2(far_x, far_y), share) * size;
+	vec2 there = (at - stands) / vec2(high * picture_pixel.y / picture_pixel.x, high);
+	there.x = mix(there.x, -there.x, turned);
+	float seen = dot(picture(there + 0.5).rgb, vec3(0.30, 0.59, 0.11));
+	vec3 sum = room.rgb * seen * (1.0 + 0.14 * grain) * amount * (1.0 + 0.55 * passed) * smoothstep(0.0, 0.02, uv.x) * smoothstep(0.0, 0.03, 1.0 - uv.x);
+
+	float fine = max(pixel, 1.0);
+	float nth = floor(r / apart + 0.5);
+	float ring = (1.0 - smoothstep(fine * 0.6, fine * 1.6, abs(r - nth * apart))) * step(0.5, nth);
+	float way = turn * 12.0;
+	float ray = (1.0 - smoothstep(fine * 0.6, fine * 1.6, abs(fract(way + 0.5) - 0.5) * 0.5235988 * r)) * step(apart * 0.5, r);
+	float small = way * 6.0;
+	float tick = (1.0 - smoothstep(fine * 0.5, fine * 1.5, abs(fract(small + 0.5) - 0.5) * 0.0872665 * r)) * (1.0 - smoothstep(5.0, 6.0, abs(r - nth * apart))) * step(1.5, nth);
+	float lamps = 0.40 + 0.75 * exp(-(size.y - at.y) / 150.0);
+	float clear_of = smoothstep(under, under + 40.0, at.y);
+	float cut = max(max(ring, ray * 0.7), tick * 0.8) * clear_of;
+	if (cut > 0.0 || plotted > 0.0) lamps += 0.45 * noise(at / 160.0);
+	sum += gold.rgb * cut * 0.17 * rings * lamps;
+	sum += mix(gold.rgb, sweep.rgb, 0.55) * cut * 0.62 * passed * (1.0 - 0.6 * smoothstep(420.0, 900.0, r));
+	sum += vec3(0.98, 0.93, 0.72) * wax(at / vec2(1546.0, 1010.0)).r * (plotted + 0.5 * passed * step(0.01, plotted)) * lamps * clear_of;
+
+	// the beam itself: how far behind its head this is, in units along the circle and in turns
+	if (lives > 0.0) {
+		float reach = 1.0 - smoothstep(380.0, 760.0, r);
+		float head = 1.0 - ROUND + ROUND * (1.0 - (1.0 - clamp(went, 0.0, 1.0)) * (1.0 - clamp(went, 0.0, 1.0)));
+		float behind = head - turn;
+		float line = step(0.0, behind) * (0.80 * exp(-behind * 6.2831853 * r / 2.4) + 0.16 * exp(-behind * 26.0));
+		sum += sweep.rgb * line * beam * step(0.0, went) * (1.0 - smoothstep(0.55, 1.0, went)) * reach * smoothstep(6.0, 60.0, r) * clear_of;
+	}
+	return vec4(sum, 1.0);
+}

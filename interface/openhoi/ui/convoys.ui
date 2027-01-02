@@ -1,0 +1,96 @@
+# Convoys on the map (interface/openhoi/convoys.gui): the one window of the convoy map mode - its tools, and under them the brushes for seas
+# or the convoy clicked -, and the question before a mark that would stop convoys.
+# It stands under the tabs, where the legend of a shaded map stands, which is never up in this mode. What convoys have in the production
+# screen is in production_dialogs.ui and production.ui. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md; ownconvoys.md, section 7).
+
+requires = { state text_words }
+
+style = { name = "convoy_window" parent = "panel" }
+# A brush: the sign its seas have on the map, and its word.
+style = { name = "sea_brush" parent = "chip" pad = { 0 10 0 32 } layers = { sign = { kind = picture fit = none at = { 0.07 0.5 } } } }
+style = { name = "convoy_tool" parent = "chip" pad = { 0 10 } }     # and the brush that clears
+
+window = {
+	name = "openhoi_convoy_tools"
+	place = { left = "(screen.right - @size.legend_w - 40) / 2" top = "@size.under_tabs + 8" width = "@size.legend_w + 40" keep = { @size.under_tabs 8 8 8 } }
+	grip = convoy_head
+	remember = convoy_tools
+	enter = { together = { fade = { as = @motion.come } drop = { from = -16 as = @motion.come } } }
+	leave = { together = { fade = { time = 0.15 ease = in_cubic } drop = { to = -16 time = 0.15 ease = in_cubic } } }
+	omit = { background background_seas background_shown title_bar new_chosen remove_chosen seas_chosen }     # as high as what is open in it; the tool in hand is lit
+	column = { style = convoy_window  width = fill  pad = { 8 12 14 14 }  gap = 12
+		row = { style = window_head name = "convoy_head"  width = fill  height = 32  gap = 9  align = centre
+			text = { name = "title" draw = face as = @text.section codes = strip width = fill fit = shrink least = 13 lines = 1 hit = none }
+			button = { name = "close" style = key_close text = "" tooltip = "OPENHOI_CONVOY_MODE_CLOSE" width = @size.close height = @size.close }
+		}
+		row = { width = fill  gap = 6  align = centre
+			button = { name = "new" style = convoy_tool width = fill height = 32 }
+			button = { name = "remove" style = convoy_tool width = fill height = 32 }
+			button = { name = "seas" style = convoy_tool width = fill height = 32 }
+		}
+		column = { width = fill  hit = none  when = { of = "hint" state = empty shown = no }
+			text = { name = "hint" draw = face as = @text.body codes = theme width = fill fit = wrap hit = none } }
+		window = { name = "openhoi_convoy_seas" width = fill }
+		window = { name = "openhoi_convoy_map" width = fill }
+	}
+}
+
+# In it while seas are marked.
+window = {
+	name = "openhoi_convoy_seas"
+	sample_width = 636
+	omit = { line avoid_chosen never_chosen clear_chosen }     # the brush in hand is lit
+	column = { width = fill  gap = 10  hit = none
+		rule = { style = head_rule width = fill height = @size.line }
+		row = { width = fill  gap = 6  align = centre
+			button = { name = "avoid" style = sea_brush layers = { sign = { file = "gfx/openhoi/signs/sea_avoid.png" } } width = fill height = 32 }
+			button = { name = "never" style = sea_brush layers = { sign = { file = "gfx/openhoi/signs/sea_never.png" } } width = fill height = 32 }
+			button = { name = "clear" style = convoy_tool width = fill height = 32 }
+			spacer = { width = 10 height = 1 }
+			button = { name = "clear_all" style = key_small width = 124 height = 32 }
+		}
+		text = { name = "hint" draw = face as = @text.body codes = theme width = fill fit = wrap hit = none }
+	}
+}
+
+# In it while a convoy is shown: its way, how it stands, and what can be done with it.
+window = {
+	name = "openhoi_convoy_map"
+	sample_width = 636
+	omit = { line }
+	column = { width = fill  gap = 8  hit = none
+		rule = { style = head_rule width = fill height = @size.line }
+		row = { width = fill  gap = 9  align = centre
+			text = { name = "title" draw = face as = @text.row codes = strip width = fill fit = shrink least = 13 lines = 1 hit = none }
+			button = { name = "close" style = key_close text = "" tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
+		}
+		text = { name = "hint" draw = face as = @text.body codes = theme width = fill fit = wrap hit = none }
+		row = { width = fill  gap = 8  justify = end
+			button = { name = "remove" style = key_small width = 150 height = 30 }
+			button = { name = "details" style = key_small width = 170 height = 30 }
+		}
+	}
+}
+
+# As every question of the game's (dialogs.ui).
+window = {
+	name = "openhoi_convoy_warning"
+	place = { centre = yes width = 680 }
+	veil = { covers = screen dark = @number.veil blur = 6 }
+	enter = { together = { fade = { as = @motion.come_panel } rise = { from = 30 as = @motion.come_panel } } }
+	leave = { together = { fade = { as = @motion.go_quick } rise = { to = 30 as = @motion.go_quick } } }
+	omit = { background title_bar }
+	stack = { width = fill
+		column = { style = dialog_card  width = fill  pad = @size.card_pad  gap = 0
+			text = { name = "title" draw = face width = fill as = @text.title codes = strip align = centre fit = shrink least = 18 lines = 1 margin = { 0 40 } }
+			spacer = { height = 18 }
+			text = { name = "text" draw = face width = fill as = @text.body align = centre fit = wrap codes = theme }
+			spacer = { height = 26 }
+			row = { width = fill  justify = centre  gap = 24
+				button = { name = "cancel" style = key width = 240 height = @size.key_h }
+				button = { name = "accept" style = key_yes width = 240 height = @size.key_h }
+			}
+		}
+		use = { template = corner_close press = "cancel" tip = "OPENHOI_CLOSE" }
+	}
+}

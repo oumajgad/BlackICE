@@ -1,0 +1,119 @@
+# The cards that come up beside the unit panel (interface/brigadeview.gui): a brigade's, a ship's, a wing's or a whole unit's, its
+# name typed into over what it is, its picture beside its first figures, and all its figures, searched by their names
+# (interface/openhoi/units.gui); and the ships one has sunk. Their sizes are the tokens ca_* of black_ice.ui. Drawn by OpenHOI3
+# (docs/mechanics/uilanguage.md).
+
+requires = { format_parts glide list_gap off_tooltip part_tooltip state text_words }
+
+# A key of two lines of words.
+style = { name = "key_two_lines" parent = "key_small" text = { lines = 2 leading = 16 fit = wrap } }
+
+# A window that came up out of another: the same iron, its shadow over what it covers.
+style = {
+	name = "panel_over"
+	parent = "panel"
+	layers = { under = { offset = { 0 10 } blur = 48 spread = 10 colour = @colour.shade_photo } edge = { colour = @colour.gleam_bright } }
+}
+
+template = {
+	name = "card_tile"
+	params = { word fact }
+	column = { style = tile  width = fill  height = fill  pad = { 0 6 0 9 }  justify = centre  gap = 0
+		label = { text = "$word$" as = @text.kicker leading = 15 width = fill fit = ellipsis lines = 1 }
+		label = { text = "[fact.$fact$]" as = @text.small_figure size = 16 leading = 18 colour = @colour.white width = fill fit = shrink least = 13 lines = 1 }
+	}
+}
+
+window = {
+	name = "brigade_view"
+	tilt = with_hud
+	place = { left = "window:unit_panel.right + 10" top = @size.under_tabs width = @size.ca_w keep = { @size.under_tabs 8 @size.un_low 0 } }
+	move = { time = 0.26 ease = out_cubic }
+	enter = { together = { fade = { as = @motion.come } slide = { from = -30 as = @motion.come } } }
+	leave = { together = { fade = { as = @motion.go } slide = { to = -30 as = @motion.go } } }
+	omit = { background }
+	column = { style = panel  width = fill  pad = { 10 14 16 14 }  gap = 8
+		row = { width = fill  height = 32  gap = 10  align = centre
+			stack = { style = slot  width = fill  height = fill  align = centre  tooltip = "OPENHOI_BC_NAME_TIP"
+				use = { template = typing of = "subunit_name" }
+				edit = { name = "subunit_name" style = typed draw = both width = fill height = 28 margin = { 2 0 } }
+			}
+			button = { name = "close" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
+		}
+		text = { name = "label" draw = face as = @text.small codes = strip width = fill margin = { 0 18 } fit = ellipsis lines = 1 }
+		row = { width = fill  height = @size.ca_photo_h  gap = 8
+			stack = { style = picture_frame  width = "@size.ca_photo_h * 1.846"  height = fill
+				icon = { name = "photo" style = leader_cover width = fill height = fill } }
+			column = { width = fill  height = fill  gap = 5
+				button = { name = "make_pride" style = key_two_lines text = "OPENHOI_BC_PRIDE" tooltip = "OPENHOI_BC_PRIDE_TIP" off_tooltip = "OPENHOI_BC_PRIDE_OFF" width = fill height = fill }
+				button = { name = "sunk" style = key_two_lines text = "OPENHOI_BC_SUNK" tooltip = "OPENHOI_BC_SUNK_TIP" off_tooltip = "OPENHOI_BC_SUNK_OFF" width = fill height = fill }
+				stack = { width = fill  height = fill  when = { fact = { ship = yes } shown = no }  use = { template = card_tile word = "OPENHOI_UP_STRENGTH" fact = strength } }
+				stack = { width = fill  height = fill  tooltip = "OPENHOI_BC_ORG_TIP"  when = { fact = { ship = yes } shown = no }  use = { template = card_tile word = "OPENHOI_BC_ORG" fact = organisation } }
+				stack = { width = fill  height = fill  tooltip = "OPENHOI_BC_EXPERIENCE_TIP"
+					use = { template = card_tile word = "OPENHOI_BC_EXPERIENCE" fact = experience }
+					row = { width = fill  height = fill  pad = { 0 6 5 0 }  justify = end  align = end  hit = none
+						stack = { width = 56  height = 18
+							icon = { name = "unit_experience_land" draw = own fit = contain width = fill height = fill }
+							icon = { name = "unit_experience_air" draw = own fit = contain width = fill height = fill over = yes }
+							icon = { name = "unit_experience_naval" draw = own fit = contain width = fill height = fill over = yes }
+						}
+					}
+				}
+			}
+		}
+		window = { name = "openhoi_card_search" width = fill height = 32 }
+		column = { style = section  width = fill  pad = 6
+			list = { name = "list" draw = own width = fill height = "min((@size.ca_row + @size.row_gap) * 14, screen.bottom - @size.under_tabs - @size.un_low - @size.ca_photo_h - 182)"
+				scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
+			label = { text = "OPENHOI_BC_NONE" as = @text.body colour = @colour.dim margin = { 6 8 } hit = none when = { fact = { found = yes } shown = no } }
+		}
+	}
+}
+window = { name = "openhoi_card_search" sample_width = 400 height = 32 use = { template = find_box hint = "OPENHOI_BC_SEARCH" } }
+
+# A figure, its name and its value on a card; over the figures of a part its name alone. A bonus is green, what holds the brigade back red.
+# The organisation in the list is the brigade's own, by its type and its technologies; beside the picture stands what it has now of the most
+# it may have with our officers, our laws and its commander: the two are told apart by their names.
+window = {
+	name = "brigade_detail"
+	sample_width = 405
+	height = @size.ca_row
+	omit = { brigade_detail_entry }
+	row = { style = row_still  width = fill  height = fill  pad = { 0 10 }  gap = 10  align = centre  when = { fact = { head = yes } style = nothing_drawn }  when = { fact = { own_organisation = yes } tooltip = "OPENHOI_BC_OWN_ORG_TIP" }
+		text = { name = "label" draw = face as = @text.prose codes = strip width = fill fit = ellipsis lines = 1 when = { fact = { head = yes } as = @text.act colour = @colour.white } when = { fact = { own_organisation = yes } text = "OPENHOI_BC_OWN_ORG" } }
+		text = { name = "value" draw = face as = @text.share size = 15 codes = theme align = right width = 44% fit = shrink least = 13 lines = 1 when = { of = "value" state = empty shown = no }
+			when = { fact = { worth = good } colour = @colour.good } when = { fact = { worth = bad } colour = @colour.bad } }
+	}
+}
+
+window = {
+	name = "sunk_ships_view"
+	tilt = with_hud
+	place = { left = "window:unit_panel.right + 34" top = "@size.under_tabs + 40" width = "@size.ca_w + 40" height = "min(560, screen.bottom - @size.under_tabs - @size.un_low - 40)" keep = { @size.under_tabs 8 @size.un_low 0 } }
+	move = { time = 0.26 ease = out_cubic }
+	enter = { together = { fade = { as = @motion.come } slide = { from = -30 as = @motion.come } } }
+	leave = { together = { fade = { as = @motion.go } slide = { to = -30 as = @motion.go } } }
+	omit = { background }
+	column = { style = panel_over  width = fill  height = fill  pad = { 10 12 16 12 }  gap = 10
+		row = { style = window_head hit = none width = fill  height = 32  pad = { 0 0 0 4 }  gap = 9  align = centre
+			text = { name = "label" draw = face text = "[element:label.plain|trim::.]" as = @text.section codes = strip width = fill fit = shrink least = 14 lines = 1 }
+			button = { name = "close" style = key_close_mute tooltip = "OPENHOI_CLOSE" width = @size.close height = @size.close }
+		}
+		column = { style = section  width = fill  height = fill  pad = 6
+			list = { name = "list" draw = own width = fill height = fill scroll = glide gap = @size.row_gap border = 0 rail = { style = rail thumb = rail_thumb } }
+		}
+	}
+}
+window = {
+	name = "sunk_ship"
+	sample_width = 400
+	height = 46
+	row = { style = row_still  width = fill  height = fill  pad = { 0 10 0 9 }  gap = 11  align = centre
+		icon = { name = "counter_type" style = unit_counter width = 46 height = 26 }
+		column = { width = fill  gap = 0
+			text = { name = "name" draw = face as = @text.nation colour = @colour.white codes = strip width = fill fit = ellipsis lines = 1 when = { of = "name" state = empty shown = no } }
+			text = { name = "model" draw = face as = @text.small codes = strip width = fill fit = ellipsis lines = 1 when = { of = "name" state = empty as = @text.nation colour = @colour.rest } }
+		}
+		icon = { name = "country" as = flag draw = both style = flag_mount width = 42 height = 28 }
+	}
+}

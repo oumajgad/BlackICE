@@ -1,0 +1,249 @@
+# The theme "Classic" (restored.ui): what lies on the desk over the map as the original has it - the battle plans (battleplansinterface.gui), the strategic effects
+# (modifier_interface.gui) with BlackICE's tab of the events' and the search in its head, the go-to box (goto.gui). The old pictures by their names.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+# The box something is looked for in: the original's cream field, black words in it, and a brass edge while it is typed into.
+style = { name = "old_find" layers = { body = { kind = fill colour = "#E9DCA9" } lip = { kind = shadow inner = yes offset = { 0 1 } blur = 2 colour = "#00000060" } ring = { kind = line side = all width = 1 colour = "#0B0B09" } } }
+style = { name = "old_find_on" layers = { ring = { kind = line side = all width = 2 colour = "#B98A2800" } } focus = { ring = { colour = "#B98A28" } } }
+template = {
+	name = "old_find"
+	params = { hint }
+	defaults = { past = 4 }
+	stack = { style = old_find  width = fill  height = fill
+		rule = { style = old_find_on states_of = "search_text" width = fill height = fill hit = none }
+		row = { width = fill  height = fill  pad = { 0 $past$ 0 "4 * @size.u" }  align = centre
+			edit = { name = "search_text" style = typed typed_in = "Arial14_black" when = { density = compact typed_in = "Arial12_black" } draw = both width = fill height = 26 } }
+		row = { width = fill  height = fill  pad = { 0 $past$ 0 "8 * @size.u" }  align = centre  hit = none
+			label = { text = "$hint$" as = @text.o_arial12_black size = "11 * @size.u" width = fill fit = shrink least = "9 * @size.u" lines = 1
+				when = { not = { of = "search_text" state = empty } shown = no }
+				when = { of = "search_text" state = focus shown = no } } }
+		block = { name = key }
+	}
+}
+
+# ---- the battle plans --------------------------------------------------------------------------------------------------------------------------------------
+
+# The sheet with its tabs, the tools down its left side and the choices of the tool in hand to the left of them.
+window = {
+	name = "battleplans_window"  theme = restored
+	place = { left = "screen.width - 770 * @size.u"  top = "screen.height - 214 - 346 * @size.u"  width = "716 * @size.u"  height = "346 * @size.u" }
+	enter = old_comes  leave = old_goes  grip = plate
+	facts = { plans = current naming = none }
+	omit = { bg }
+	free = { width = fill  height = fill
+		rule = { over = yes name = "plate" style = old_picture layers = { pic = { file = "gfx/interface/bp_background.dds" } } at = { "370 * @size.u" 0 } width = "344 * @size.u" height = "316 * @size.u" }
+		button = { over = yes name = "close_button" style = old_key text = "" layers = { pic = { file = "gfx/interface/close_button.dds" } light = { file = "gfx/interface/close_button.dds" } } tooltip = "OPENHOI_CLOSE" at = { "672 * @size.u" "7 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "tab_current" style = old_key text = "" layers = { pic = { file = "gfx/interface/bp_tab_current.dds" frames = 2 frame = "[element:tab_current.frame]" } light = { file = "gfx/interface/bp_tab_current.dds" frames = 2 frame = "[element:tab_current.frame]" } } at = { "378 * @size.u" "8 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "tab_current_title" draw = face hit = none as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "384 * @size.u" "8 * @size.u" } width = "116 * @size.u" height = "30 * @size.u" fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "tab_historical" style = old_key text = "" layers = { pic = { file = "gfx/interface/bp_tab_current.dds" frames = 2 frame = "[element:tab_historical.frame]" } light = { file = "gfx/interface/bp_tab_current.dds" frames = 2 frame = "[element:tab_historical.frame]" } } at = { "505 * @size.u" "8 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "tab_historical_title" draw = face hit = none as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "511 * @size.u" "8 * @size.u" } width = "116 * @size.u" height = "30 * @size.u" fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "tab_saved" style = old_key text = "" layers = { pic = { file = "gfx/interface/bp_tab_saved.dds" frames = 2 frame = "[element:tab_saved.frame]" } light = { file = "gfx/interface/bp_tab_saved.dds" frames = 2 frame = "[element:tab_saved.frame]" } } tooltip = "OPENHOI_BP_SAVED" at = { "631 * @size.u" "8 * @size.u" } width = "40 * @size.u" height = "32 * @size.u" }
+		list = { over = yes name = "listbox_plans" draw = own at = { "387 * @size.u" "44 * @size.u" } width = "312 * @size.u" height = "226 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = 0 } }
+		stack = { over = yes at = { "383 * @size.u" "276 * @size.u" } width = "318 * @size.u" height = "30 * @size.u"  when = { fact = { naming = none } }
+			window = { name = "actions_list_current" width = fill }
+			window = { name = "actions_list_historical" width = fill }
+			window = { name = "actions_list_saved" width = fill }
+		}
+		edit = { over = yes name = "save_editbox" style = old_typed typed_in = "Arial16" when = { density = compact typed_in = "Arial12_bold" } when = { density = small typed_in = "Arial14" } draw = both at = { "400 * @size.u" "279 * @size.u" } width = "266 * @size.u" height = "22 * @size.u" }
+		button = { over = yes name = "save_confirm" style = old_key_o_arial12_bold layers = { pic = { file = "gfx/interface/bp_save_cancel.dds" } light = { file = "gfx/interface/bp_save_cancel.dds" } } at = { "391 * @size.u" "307 * @size.u" } width = "152 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "save_cancel" style = old_key_o_arial12_bold layers = { pic = { file = "gfx/interface/bp_cancel.dds" } light = { file = "gfx/interface/bp_cancel.dds" } } at = { "540 * @size.u" "307 * @size.u" } width = "152 * @size.u" height = "32 * @size.u" }
+		window = { over = yes name = "tools" at = { 0 "3 * @size.u" } }
+		window = { over = yes name = "text_prompt_window" at = { "126 * @size.u" "166 * @size.u" } }
+	}
+}
+
+template = {
+	name = "ar_plan_act"
+	params = { of file }
+	button = { name = "$of$" style = old_key text = "" layers = { pic = { file = "gfx/interface/bp_button_$file$.dds" } light = { file = "gfx/interface/bp_button_$file$.dds" } } off_tooltip = "OPENHOI_BP_CHOOSE" width = "28 * @size.u" height = "28 * @size.u" }
+}
+window = {
+	name = "battleplans_window/actions_list_current"  theme = restored
+	sample_width = 381  omit = { share_plan }
+	row = { gap = "2 * @size.u"
+		use = { template = ar_plan_act of = new_plan file = add }
+		use = { template = ar_plan_act of = remove_plan file = remove }
+		use = { template = ar_plan_act of = save_plan file = save }
+		use = { template = ar_plan_act of = rename_plan file = rename }
+	}
+}
+window = {
+	name = "battleplans_window/actions_list_historical"  theme = restored
+	sample_width = 381
+	row = { use = { template = ar_plan_act of = load_plan file = load } }
+}
+window = {
+	name = "battleplans_window/actions_list_saved"  theme = restored
+	sample_width = 381
+	row = { gap = "2 * @size.u"
+		use = { template = ar_plan_act of = load_plan file = load }
+		use = { template = ar_plan_act of = delete_plan file = remove }
+	}
+}
+
+window = {
+	name = "battleplan_entry"  theme = restored
+	height = "35 * @size.u"  sample_width = 340
+	omit = { countries }
+	enter = { use = ar_row_comes each_row = 0.03 }
+	free = { width = fill  height = fill
+		checkbox = { over = yes name = "background_button" style = old_check layers = { pic = { file = "gfx/interface/bp_entry_bg.dds" frames = 2 } tick = { file = "gfx/interface/bp_entry_bg.dds" frames = 2 } } at = { 0 0 } width = "296 * @size.u" height = "38 * @size.u" }
+		icon = { over = yes name = "flag" draw = own hit = none fit = stretch at = { "37 * @size.u" "2 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "title" draw = face hit = none as = @text.o_arial12_bold_black size = "11.2 * @size.u" codes = theme at = { "72 * @size.u" "4 * @size.u" } width = "188 * @size.u" height = "14 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "file_path" draw = face hit = none as = @text.o_arial12_black size = "11.2 * @size.u" codes = theme at = { "72 * @size.u" "18 * @size.u" } width = "188 * @size.u" height = "14 * @size.u" fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "visibility" draw = own at = { "6 * @size.u" "3 * @size.u" } width = "32 * @size.u" height = "28 * @size.u" }
+		button = { over = yes name = "share_with_allies" draw = own hit = { grow = 2 } at = { "263 * @size.u" "7 * @size.u" } width = "18 * @size.u" height = "20 * @size.u" }
+	}
+}
+
+window = {
+	name = "battleplans_window/tools"  theme = restored
+	width = "374 * @size.u"  height = "270 * @size.u"
+	facts = { tool = select }
+	free = { width = fill  height = fill
+		button = { over = yes name = "select" style = ar_option at = { "339 * @size.u" 0 } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "arrows" style = ar_option at = { "339 * @size.u" "33 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "borders" style = ar_option at = { "339 * @size.u" "66 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "icons" style = ar_option at = { "339 * @size.u" "99 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "colors" style = ar_option at = { "339 * @size.u" "132 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "text" style = ar_option at = { "339 * @size.u" "165 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "erase" style = ar_option at = { "339 * @size.u" "198 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		window = { over = yes name = "openhoi_plan_pen" at = { "339 * @size.u" "231 * @size.u" } }
+		window = { over = yes name = "options_window" right = "40 * @size.u" top = 0 }
+	}
+	omit = { marker }
+}
+# The pencil draws a line of any shape, in the original's tools' look: a pressed plate and the sign.
+window = {
+	name = "openhoi_plan_pen"  theme = restored
+	width = "32 * @size.u"  height = "32 * @size.u"
+	button = { name = "pen" style = ar_option width = "32 * @size.u" height = "32 * @size.u" }
+}
+window = {
+	name = "tools/options_window"  theme = restored
+	omit = { marker }
+	stack = { place = { name = "openhoi_option_keys" as = grid gap = "1 * @size.u"
+		columns = { "32 * @size.u" "32 * @size.u" "32 * @size.u" "32 * @size.u" "32 * @size.u" }
+		when = { fact = { tool = borders } columns = { "32 * @size.u" "32 * @size.u" "32 * @size.u" "32 * @size.u" } }
+		when = { fact = { tool = pen } columns = { "32 * @size.u" "32 * @size.u" "32 * @size.u" "32 * @size.u" } }
+		when = { fact = { tool = icons } columns = { "32 * @size.u" "32 * @size.u" "32 * @size.u" "32 * @size.u" "32 * @size.u" "32 * @size.u" } }
+		item = { style = ar_option width = "32 * @size.u" height = "32 * @size.u" } } }
+}
+# A tool, and a choice of the one in hand: the old key as its file has it, the old mark round the one chosen.
+style = { name = "ar_option" layers = {
+	pic = { kind = picture source = own fit = stretch }
+	light = { kind = picture source = own fit = stretch blend = add alpha = 0 }
+	mark = { kind = picture sprite = "GFX_bp_tool_marker" fit = stretch alpha = 0 }
+} hover = { transition = { time = 0.2 ease = out_cubic } light = { alpha = 0.26 } } chosen = { mark = { alpha = 1 } } transition = { time = 0 } }
+
+window = {
+	name = "battleplans_window/text_prompt_window"  theme = restored
+	width = "208 * @size.u"  height = "80 * @size.u"
+	free = { width = fill  height = fill
+		icon = { over = yes name = "bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/bp_textedit_bg.dds" } } at = { 0 0 } width = "208 * @size.u" height = "80 * @size.u" }
+		edit = { over = yes name = "text_editbox" style = old_typed typed_in = "Arial16" when = { density = compact typed_in = "Arial12_bold" } when = { density = small typed_in = "Arial14" } draw = both at = { "6 * @size.u" "7 * @size.u" } width = "186 * @size.u" height = "22 * @size.u" }
+		button = { over = yes name = "apply" style = old_key_o_arial12_bold layers = { pic = { file = "gfx/interface/bp_textapply.dds" } light = { file = "gfx/interface/bp_textapply.dds" } } at = { "43 * @size.u" "37 * @size.u" } width = "120 * @size.u" height = "32 * @size.u" }
+	}
+}
+
+# ---- the strategic effects -----------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "modifier_window"  theme = restored
+	place = { left = "screen.width / 2 - 380 * @size.u"  top = "max(screen.height / 2 - 450 * @size.u, @size.under_tabs + 4)"  width = "760 * @size.u"  height = "666 * @size.u" }
+	enter = old_comes  leave = old_goes
+	omit = { modifier_label }
+	free = { width = fill  height = fill
+		icon = { over = yes name = "modifier_bg" draw = face style = old_picture layers = { pic = { file = "gfx/interface/SemperFi/modifier_bg.dds" } } at = { 0 0 } width = "760 * @size.u" height = "666 * @size.u" }
+		window = { over = yes name = "openhoi_modifier_tabs" at = { "11 * @size.u" "6 * @size.u" } }
+		window = { over = yes name = "openhoi_modifier_search" at = { "280 * @size.u" "9 * @size.u" } }
+		button = { over = yes name = "close_button" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_212wide.dds" } light = { file = "gfx/interface/button_212wide.dds" } } at = { "538 * @size.u" "5 * @size.u" } width = "212 * @size.u" height = "32 * @size.u" }
+		list = { over = yes name = "modifier_list" draw = own at = { "14 * @size.u" "46 * @size.u" } width = "732 * @size.u" height = "604 * @size.u" scroll = glide uneven = yes gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "14 * @size.u" gap = 0 } }
+		label = { over = yes text = "OPENHOI_SE_NONE" as = @text.o_arial12 align = centre hit = none at = { "14 * @size.u" "60 * @size.u" } width = "716 * @size.u" when = { of = "modifier_list" state = empty } }
+	}
+}
+window = {
+	name = "openhoi_modifier_tabs"  theme = restored
+	width = "262 * @size.u"  height = "32 * @size.u"
+	free = { width = fill  height = fill
+		button = { over = yes name = "strategic_tab" style = old_key text = "" layers = { pic = { file = "gfx/interface/bp_tab_current.dds" frames = 2 frame = "[element:strategic_tab.frame]" } light = { file = "gfx/interface/bp_tab_current.dds" frames = 2 frame = "[element:strategic_tab.frame]" } } tooltip = "OPENHOI_SE_TAB_STRATEGIC_TIP" at = { 0 0 } width = "128 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "strategic_tab_title" draw = face hit = none as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "6 * @size.u" 0 } width = "116 * @size.u" height = "30 * @size.u" fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "event_tab" style = old_key text = "" layers = { pic = { file = "gfx/interface/bp_tab_current.dds" frames = 2 frame = "[element:event_tab.frame]" } light = { file = "gfx/interface/bp_tab_current.dds" frames = 2 frame = "[element:event_tab.frame]" } } tooltip = "OPENHOI_SE_TAB_EVENTS_TIP" at = { "130 * @size.u" 0 } width = "128 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "event_tab_title" draw = face hit = none as = @text.o_arial12_bold align = centre valign = centre codes = theme at = { "136 * @size.u" 0 } width = "116 * @size.u" height = "30 * @size.u" fit = shrink least = 10 lines = 1 }
+	}
+}
+window = {
+	name = "openhoi_modifier_search"  theme = restored
+	width = "252 * @size.u"  height = "24 * @size.u"
+	omit = { search_text_bg search_hint }
+	row = { width = fill  height = fill  gap = "4 * @size.u"  align = centre
+		stack = { width = fill  height = fill  use = { template = old_find hint = "OPENHOI_MODIFIER_SEARCH_HINT" } }
+		button = { name = "only_active" style = ar_only text = "+" tooltip = "OPENHOI_SE_ONLY_ACTIVE_TIP" off_tooltip = "OPENHOI_SE_ONLY_OFF" width = "24 * @size.u" height = fill }
+		button = { name = "only_inactive" style = ar_only text = "-" tooltip = "OPENHOI_SE_ONLY_INACTIVE_TIP" off_tooltip = "OPENHOI_SE_ONLY_OFF" width = "24 * @size.u" height = fill }
+	}
+}
+style = { name = "ar_only" parent = "ar_small_brass" text = { as = @text.o_arial14_black } chosen = { light = { colour = "#FFF3C880" } } }
+
+# An effect's strip: blue while it is in force, the same picture in grey while it is not.
+material = { name = "ar_grey" shader = "interface/openhoi/ui/shaders/rst_grey.shade" fallback = @colour.khaki }
+style = { name = "ar_effect" layers = { pic = { kind = picture file = "gfx/interface/SemperFi/modifier_entry_bg.dds" fit = stretch } off = { kind = picture file = "gfx/interface/SemperFi/modifier_entry_bg.dds" fit = stretch material = ar_grey alpha = 0 } } disabled = { off = { alpha = 1 } } }
+# An effect: as high as the original's, higher where it changes more than its room says.
+window = {
+	name = "modifier_entry"  theme = restored
+	sample_width = 858
+	enter = { use = ar_row_comes each_row = 0.03 }
+	stack = { width = fill  least_height = "101 * @size.u"
+		icon = { name = "modifier_entry_bg" draw = face style = ar_effect hit = none width = "716 * @size.u" height = fill }
+		free = { width = "716 * @size.u"  height = "101 * @size.u"  hit = none
+			icon = { over = yes name = "modifier_strip" draw = own fit = stretch at = { "7 * @size.u" "8 * @size.u" } width = "56 * @size.u" height = "56 * @size.u" }
+			column = { over = yes at = { "68 * @size.u" "6 * @size.u" } width = "132 * @size.u" height = "90 * @size.u"  gap = "4 * @size.u"
+				text = { name = "modifier_name" draw = face as = @text.o_arial14_black codes = theme width = fill fit = wrap lines = 4 }
+				window = { name = "openhoi_modifier_expiry" width = fill } }
+			icon = { over = yes name = "modifier_info" draw = own fit = stretch tooltip = "OPENHOI_SE_CONDITIONS_TIP" at = { "639 * @size.u" "12 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+			icon = { over = yes name = "modifier_progress" as = meter axis = up at = { "684 * @size.u" "11 * @size.u" } width = "18 * @size.u" height = "49 * @size.u" colours = { "#7DB45A" "#6A3C22" } }
+			icon = { over = yes name = "modifier_progress_overlay" draw = own hit = none fit = stretch at = { "679 * @size.u" "6 * @size.u" } width = "28 * @size.u" height = "60 * @size.u" }
+			text = { over = yes name = "modifier_status" draw = face as = @text.o_arial12_bold align = centre codes = theme at = { "620 * @size.u" "46 * @size.u" } width = "70 * @size.u" fit = shrink least = 10 lines = 1 }
+		}
+		row = { width = "616 * @size.u"  pad = { "5 * @size.u" 0 "8 * @size.u" "206 * @size.u" }  hit = none
+			text = { name = "modifier_effect" draw = face as = @text.o_arial12 codes = theme width = fill fit = wrap } }
+	}
+}
+window = {
+	name = "openhoi_modifier_expiry"  theme = restored
+	sample_width = 156
+	column = { width = fill
+		text = { name = "modifier_expires_label" draw = face as = @text.o_arial12 width = fill lines = 1 fit = shrink least = 10 }
+		text = { name = "modifier_expires_date" draw = face as = @text.o_arial12_bold width = fill lines = 1 fit = shrink least = 10 }
+	}
+}
+
+# ---- the go-to box ---------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "goto_box"  theme = restored
+	place = { left = "screen.width - 350 * @size.u"  top = "screen.height - 214 - 366 * @size.u"  width = "304 * @size.u"  height = "368 * @size.u" }
+	enter = old_comes  leave = old_goes  grip = plate
+	facts = { found = none more = no }
+	omit = { goto_box }
+	free = { width = fill  height = fill
+		rule = { over = yes name = "plate" style = old_picture layers = { pic = { file = "gfx/interface/bg_find_province.dds" } } left = 0 top = 0 right = 0 bottom = 0 }
+		text = { over = yes name = "goto_text" draw = face as = @text.o_arial12 align = centre valign = centre codes = theme at = { "20 * @size.u" "8 * @size.u" } width = "264 * @size.u" height = "24 * @size.u" fit = shrink least = 11 lines = 1 }
+		edit = { over = yes name = "goto_edit" style = old_typed typed_in = "Arial16" when = { density = compact typed_in = "Arial12_bold" } when = { density = small typed_in = "Arial14" } draw = both at = { "26 * @size.u" "35 * @size.u" } width = "226 * @size.u" height = "21 * @size.u" }
+		list = { over = yes name = "provinces" draw = own at = { "20 * @size.u" "74 * @size.u" } width = "268 * @size.u" height = "198 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = 0 } }
+		label = { over = yes text = "OPENHOI_GT_NONE" as = @text.o_arial12 align = centre hit = none at = { "26 * @size.u" "88 * @size.u" } width = "250 * @size.u" lines = 1 fit = shrink least = 10 when = { not = { fact = { found = no } } shown = no } }
+		button = { over = yes name = "goto" style = old_key_o_arial12_bold_black off_tooltip = "OPENHOI_GT_OFF" layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "77 * @size.u" "288 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		button = { over = yes name = "cancel" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } light = { file = "gfx/interface/button_128wide.dds" } } at = { "77 * @size.u" "320 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+	}
+}
+window = {
+	name = "goto_box/save_game_entry"  theme = restored
+	height = "24 * @size.u"  sample_width = 300
+	free = { width = fill  height = fill
+		checkbox = { over = yes name = "game" style = old_check text = "" tooltip = "[fact.region]" layers = { pic = { file = "gfx/interface/save_list_button.dds" frames = 1 } tick = { file = "gfx/interface/save_list_button.dds" frames = 1 } } left = 0 top = 0 right = 0 height = "24 * @size.u" }
+		row = { over = yes hit = none left = "8 * @size.u" top = 0 right = "6 * @size.u" height = "23 * @size.u"  gap = "8 * @size.u"  align = centre
+			label = { text = "[fact.province]" as = @text.o_arial12_headline align = centre verbatim = yes width = fill lines = 1 fit = shrink least = 10 hit = none }
+		}
+	}
+}

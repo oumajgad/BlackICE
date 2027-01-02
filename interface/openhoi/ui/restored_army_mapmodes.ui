@@ -1,0 +1,91 @@
+# The theme "Classic" (restored.ui): the lists of map modes and the scales over the map. The original has none; they are made of its own parts: the khaki plate, the olive lines of
+# its go-to box, the brass keys, the dark cross. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+template = {
+	name = "ar_cross"
+	params = { of }
+	button = { name = "$of$" style = old_key text = "" layers = { pic = { file = "gfx/interface/close_multiunit.dds" } light = { file = "gfx/interface/close_multiunit.dds" } } tooltip = "OPENHOI_CLOSE" width = "24 * @size.u" height = "20 * @size.u" hit = { grow = 2 } }
+}
+window = {
+	name = "openhoi_mapmode_list"  theme = restored
+	place = { left = "fact.button_right - 250 * @size.u" bottom = "node:menubar/mapmode_1.top - 16" width = "250 * @size.u" keep = { 62 8 8 8 } }
+	enter = old_comes  leave = old_goes
+	omit = { background }
+	column = { style = ar_side_sheet  width = fill  pad = { "6 * @size.u" "8 * @size.u" "10 * @size.u" "8 * @size.u" }  gap = "6 * @size.u"
+		row = { width = fill  height = "22 * @size.u"  gap = 6  align = centre
+			label = { text = "OPENHOI_MAPMODE_SHADE_BY" as = @text.o_arial12_bold width = fill fit = shrink least = 10 lines = 1 margin = { 0 0 0 4 } when = { fact = { of = modes } text = "OPENHOI_MAPMODE_CHOOSE" } }
+			use = { template = ar_cross of = "close" } }
+		scroll = { width = fill  most_height = "24 * @size.u * round(min(15, screen.bottom * 0.5 / (24 * @size.u)) - 0.49)"  rail = { style = old_rail thumb = old_thumb }
+			list = { name = "list" draw = own width = fill scroll = none gap = 0 border = 0 } }
+	}
+}
+window = {
+	name = "openhoi_mapmode_entry"  theme = restored
+	height = "24 * @size.u"  sample_width = 270
+	button = { name = "pick" style = old_key_o_arial12_headline layers = { pic = { file = "gfx/interface/save_list_button.dds" } light = { file = "gfx/interface/save_list_button.dds" } } width = fill height = fill }
+}
+
+template = {
+	name = "ar_shade"
+	params = { n }
+	column = { width = fill  gap = 3
+		icon = { name = "swatch_$n$" draw = own fit = stretch width = fill height = "15 * @size.u" }
+		text = { name = "under_$n$" sample = "1250" draw = face as = @text.o_arial12_bold align = centre width = fill fit = shrink least = 10 lines = 1 } }
+}
+window = {
+	name = "openhoi_mapmode_legend"  theme = restored
+	place = { left = "(screen.right - 640 * @size.u) / 2" top = "@size.under_tabs + 8" width = "640 * @size.u" keep = { 62 8 8 8 } }
+	grip = legend_head  remember = legend
+	enter = old_comes  leave = old_goes
+	omit = { background title_bar swatch_frame }
+	stack = { style = ar_side_sheet  width = fill
+		column = { width = fill  pad = { "6 * @size.u" "10 * @size.u" "8 * @size.u" "10 * @size.u" }  gap = "6 * @size.u"
+			row = { name = "legend_head"  style = old_none  width = fill  height = "26 * @size.u"  gap = "6 * @size.u"  align = centre
+				text = { name = "title" draw = face hit = none as = @text.o_arial14 codes = theme width = fill fit = shrink least = 10 lines = 1 }
+				button = { name = "palette" style = ar_small_brass tooltip = "OPENHOI_MAPMODE_PALETTE_TIP" width = "160 * @size.u" height = "23 * @size.u" }
+				button = { name = "display" style = ar_small_brass tooltip = "OPENHOI_MAPMODE_DISPLAY_TIP" width = "190 * @size.u" height = "23 * @size.u" }
+				use = { template = ar_cross of = "close" } }
+			row = { width = fill  gap = 2
+				use = { template = ar_shade n = 1 }
+				use = { template = ar_shade n = 2 }
+				use = { template = ar_shade n = 3 }
+				use = { template = ar_shade n = 4 }
+				use = { template = ar_shade n = 5 }
+				use = { template = ar_shade n = 6 }
+				use = { template = ar_shade n = 7 }
+				use = { template = ar_shade n = 8 }
+				use = { template = ar_shade n = 9 }
+				use = { template = ar_shade n = 10 }
+			}
+			label = { text = "OPENHOI_MAPMODE_NO_SUPPLY_YET" as = @text.o_arial12_headline width = fill hit = none when = { not = { fact = { shows = no_supply } } shown = no } }
+			label = { text = "OPENHOI_MAPMODE_NONE_HAS_ANY" as = @text.o_arial12_headline width = fill hit = none when = { not = { fact = { shows = none } } shown = no } }
+		}
+	}
+}
+template = {
+	name = "ar_faction"
+	params = { n }
+	column = { width = fill  gap = 3  when = { not = { shows = "swatch_$n$" } shown = no }
+		icon = { name = "swatch_$n$" draw = own fit = stretch width = fill height = "15 * @size.u" }
+		text = { name = "under_$n$" sample = "Comintern" draw = face as = @text.o_arial12_bold align = centre width = fill fit = shrink least = 10 lines = 1 } }
+}
+window = {
+	name = "openhoi_mapmode_faction_legend"  theme = restored
+	place = { left = "(screen.right - 420 * @size.u) / 2" top = "@size.under_tabs + 8" width = "420 * @size.u" keep = { 62 8 8 8 } }
+	grip = legend_head  remember = legend_factions
+	enter = old_comes  leave = old_goes
+	omit = { background title_bar }
+	column = { style = ar_side_sheet  width = fill  pad = { "6 * @size.u" "10 * @size.u" "8 * @size.u" "10 * @size.u" }  gap = "6 * @size.u"
+		row = { name = "legend_head"  style = old_none  width = fill  height = "24 * @size.u"  gap = "6 * @size.u"  align = centre
+			text = { name = "title" draw = face as = @text.o_arial14 codes = theme tooltip = "OPENHOI_MAPMODE_FACTIONS_DESC" width = fill fit = shrink least = 10 lines = 1 }
+			use = { template = ar_cross of = "close" } }
+		row = { width = fill  gap = 2
+				use = { template = ar_faction n = 1 }
+				use = { template = ar_faction n = 2 }
+				use = { template = ar_faction n = 3 }
+				use = { template = ar_faction n = 4 }
+		}
+	}
+}

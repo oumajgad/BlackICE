@@ -1,0 +1,412 @@
+# The theme "Classic" (restored.ui): Politics as the original has it (country_politics.gui of BlackICE before the rework) - the parties' organisation, their popularity and the
+# laws at the left, the ten ministers in two rows, strategic warfare and the occupied countries at the right; a law, a policy, a minister, a puppet is chosen on a sheet laid over the
+# ministers. BlackICE's National Focus stands under the laws, the ministers' buildings under the occupied countries. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+# ---- its looks -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+style = { name = "st_pol_map" layers = { pic = { kind = picture file = "gfx/interface/politics/bg_politics.dds" fit = stretch crop = { 37 4 710 4 } } } }
+style = { name = "st_well_blue" parent = "rst_tray" layers = { body = { gradient = { from = "#4F6076C0" to = "#66757CC0" angle = 90 } } } }
+style = { name = "st_well_slate" parent = "rst_tray" layers = { body = { gradient = { from = "#5B6076D8" to = "#77798AD8" angle = 90 } } } }
+style = { name = "st_well_laws" parent = "rst_tray" layers = { body = { gradient = { from = "#4D5B64D8" to = "#5C5F5CD8" angle = 90 } } } }
+# The plate a part's name stands on: blue at its left, green at its right.
+style = { name = "st_name" layers = { ring = { kind = shadow spread = 1 colour = "#0B0B09" } body = { kind = fill gradient = { from = "#335A80" to = "#4F6A6E" angle = 90 } } top = { kind = line side = top width = 1 colour = "#FFFFFF38" } } }
+style = { name = "st_grid" layers = { body = { kind = fill colour = "#8090946E" } edge = { kind = line side = all width = 1 colour = "#2A333A" } } }
+style = { name = "st_grid_line" layers = { line = { kind = fill colour = "#2F3A4070" } } }
+style = { name = "st_edge_line" layers = { line = { kind = fill colour = "#F2F1E98C" } } }
+style = { name = "st_legend_row" layers = { body = { kind = fill colour = "#FFFFFF00" } foot = { kind = line side = bottom width = 1 colour = "#23262FC0" } }
+	when = { fact = { party_pointed = yes } body = { colour = "#FFFFFF2E" } } }
+style = { name = "st_line_blue" layers = { foot = { kind = line side = bottom width = 1 colour = "#16282EC0" } lip = { kind = line side = bottom width = 1 inset = -1 colour = "#8FB4BC48" } } }
+# A minister's card, and the well a figure of the warfare stands in.
+style = { name = "st_minister" layers = { body = { kind = fill gradient = { from = "#49526FD9" to = "#4C586CD9" angle = 90 } } edge = { kind = line side = all width = 1 colour = "#262C3A" } top = { kind = line side = top width = 1 inset = 1 colour = "#FFFFFF24" } } }
+style = { name = "st_figure_well" layers = { body = { kind = fill gradient = { from = "#26241E" to = "#3C3A33" angle = 0 } } ring = { kind = line side = all width = 1 colour = "#0B0B09" } lip = { kind = line side = all width = 1 inset = -1 colour = "#F3ECC830" } } }
+# The sheet over the ministers, blue steel, its title on a plate with a white line.
+style = { name = "st_sheet" layers = { under = { kind = shadow offset = { 0 4 } blur = 18 colour = "#000000A0" } body = { kind = fill gradient = { from = "#4A5062" to = "#5B6478" angle = 0 } } ring = { kind = line side = all width = 1 colour = "#14161C" } lip = { kind = line side = all width = 2 inset = 1 colour = "#8A94A05C" } } }
+style = { name = "st_sheet_name" layers = { ring = { kind = shadow spread = 1 colour = "#0B0B09" } body = { kind = fill gradient = { from = "#456A86" to = "#5A7E92" angle = 0 } } edge = { kind = line side = all width = 1 colour = "#F2F1E9" } } }
+style = { name = "st_law" parent = "st_key" text = { as = @text.o_arial12_headline align = left } pad = { 0 "10 * @size.u" } layers = { pic = { file = "gfx/interface/law_button.dds" } light = { file = "gfx/interface/law_button.dds" } } disabled = { text = { colour = "#B8B4A4" } } }
+style = { name = "st_policy" parent = "st_law" layers = { pic = { file = "gfx/interface/policy_button.dds" } light = { file = "gfx/interface/policy_button.dds" } } }
+# All of a row is its key: only light on it as it is pointed at.
+style = { name = "st_row_light" layers = { light = { kind = fill colour = "#FFF3C800" } gold = { kind = line side = all width = 1 colour = "#F0C95A00" } } hover = { transition = { time = 0.2 ease = out_cubic } light = { colour = "#FFF3C822" } gold = { colour = "#F0C95AC0" } } transition = { time = 0 } }
+# A party's colour, a round stone in a dark setting.
+style = { name = "st_stone" shape = { round = 12 } layers = { ring = { kind = shadow spread = 1 colour = "#0B0B09" } body = { kind = fill colour = @colour.off } light = { kind = fill gradient = { from = "#FFFFFF00" to = "#FFFFFF40" angle = 0 } } } }
+
+template = {
+	name = "st_stone_of"
+	params = { of }
+	icon = { name = "$of$" style = st_stone layers = { body = { colour = "[element:$of$.colour]" } } width = "15 * @size.u" height = "15 * @size.u" }
+}
+template = {
+	name = "st_named"
+	params = { of words }
+	defaults = { look = st_name }
+	stack = { style = $look$
+		text = { name = "$of$" draw = face text = "$words$" as = @text.o_arial12_bold codes = strip align = centre valign = centre width = fill height = fill fit = shrink least = 10 lines = 1 margin = { 0 "4 * @size.u" } }
+	}
+}
+
+# ---- the page --------------------------------------------------------------------------------------------------------------------------------------------------------
+
+template = { name = "st_grid_step" column = { width = fill spacer = { height = "10 * @size.u - 1" } rule = { style = st_grid_line width = fill height = 1 } } }
+template = {
+	name = "st_grid_rows"
+	column = { width = fill  height = fill  hit = none
+		use = { template = st_grid_step } use = { template = st_grid_step } use = { template = st_grid_step } use = { template = st_grid_step } use = { template = st_grid_step }
+		use = { template = st_grid_step } use = { template = st_grid_step } use = { template = st_grid_step } use = { template = st_grid_step }
+	}
+}
+template = {
+	name = "st_scale"
+	params = { of }
+	text = { name = "$of$" draw = face as = @text.o_arial12 align = right width = "26 * @size.u" height = "20 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+}
+
+window = {
+	name = "country_politics"  theme = restored
+	style = page
+	place = { left = "(screen.right - 1280 * @size.u) / 2"  top = "host.top + @size.page_down"  width = "1280 * @size.u"  height = "720 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
+	enter = page_comes  leave = page_goes  tooltips = aside
+	omit = { bg_mainshadow bg_politics bi_pol_ring_hole bg_countryskin }
+	stack = { width = fill  height = fill
+	use = { template = rst_men }
+	free = { width = fill  height = fill  hit = none
+		rule = { style = st_well_blue at = { "38 * @size.u" "69 * @size.u" } width = "288 * @size.u" height = "132 * @size.u" }
+		rule = { style = st_grid at = { "67 * @size.u" "95 * @size.u" } width = "255 * @size.u" height = "101 * @size.u" }
+		stack = { at = { "67 * @size.u" "95 * @size.u" } width = "255 * @size.u" height = "101 * @size.u" hit = none  use = { template = st_grid_rows } }
+		rule = { style = st_well_slate at = { "8 * @size.u" "205 * @size.u" } width = "348 * @size.u" height = "191 * @size.u" }
+		rule = { style = st_grid_line at = { "8 * @size.u" "403 * @size.u" } width = "354 * @size.u" height = 1 }
+		rule = { style = st_well_laws at = { "8 * @size.u" "410 * @size.u" } width = "348 * @size.u" height = "164 * @size.u" }
+		rule = { style = st_well_blue at = { "370 * @size.u" "68 * @size.u" } width = "598 * @size.u" height = "645 * @size.u" }
+		rule = { style = st_well at = { "973 * @size.u" "68 * @size.u" } width = "296 * @size.u" height = "120 * @size.u" }
+		rule = { style = st_grid_line at = { "973 * @size.u" "207 * @size.u" } width = "296 * @size.u" height = 1 }
+		rule = { style = st_well_dark at = { "1055 * @size.u" "226 * @size.u" } width = "130 * @size.u" height = "82 * @size.u" }
+		rule = { style = st_well_slate at = { "973 * @size.u" "347 * @size.u" } width = "296 * @size.u" height = "170 * @size.u" }
+	}
+	free = { width = fill  height = fill  animate = { on = shown use = rst_settles }
+		# the parties' organisation
+		use = { template = st_named of = "organization_label" words = "POLITICAL_ORGANIZATION" at = { "119 * @size.u" "72 * @size.u" } width = "125 * @size.u" height = "19 * @size.u" }
+		column = { at = { "38 * @size.u" "86 * @size.u" } width = "26 * @size.u"  gap = 0
+			use = { template = st_scale of = "100" }  use = { template = st_scale of = "80" }  use = { template = st_scale of = "60" }
+			use = { template = st_scale of = "40" }  use = { template = st_scale of = "20" }  use = { template = st_scale of = "0" }
+		}
+		window = { name = "org_chart" at = { "70 * @size.u" "96 * @size.u" } width = "250 * @size.u" height = "100 * @size.u" }
+		# their popularity
+		use = { template = st_named of = "popularity_label" words = "POLITICAL_POPULARITY" at = { "11 * @size.u" "212 * @size.u" } width = "100 * @size.u" height = "19 * @size.u" }
+		icon = { name = "political_popularity_chart" as = ring hole = 0.01 raise = 4 sweep = yes at = { "10 * @size.u" "246 * @size.u" } width = "103 * @size.u" height = "103 * @size.u" }
+		column = { style = old_none at = { "13 * @size.u" "351 * @size.u" } width = "97 * @size.u" height = "44 * @size.u"  gap = 0  justify = centre     # a long name breaks in two, clear of the plate's edge; the style, which draws nothing, has the pointer rest on it
+			label = { text = "[fact.party_name]" as = @text.o_arial12 leading = "14 * @size.u" width = fill align = centre fit = shrink least = 9 lines = 2 tooltip = "[fact.party_full]" }
+			label = { text = "[fact.party_share]%" as = @text.o_arial12 leading = "14 * @size.u" width = fill align = centre lines = 1 tooltip = "OPENHOI_POL_POP_TIP" }
+		}
+		list = { name = "political_legend" draw = own at = { "116 * @size.u" "205 * @size.u" } width = "238 * @size.u" height = "191 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "12 * @size.u" gap = "1 * @size.u" } }
+		# the laws, the national focus, the mobilisation
+		list = { name = "laws_listbox" draw = own at = { "10 * @size.u" "411 * @size.u" } width = "344 * @size.u" height = "162 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = rail_thin thumb = rail_thin_thumb width = 2 gap = 1 } }
+		window = { name = "openhoi_bice_focus" at = { "8 * @size.u" "579 * @size.u" } width = "348 * @size.u" height = "82 * @size.u" }
+		use = { template = st_button of = "mobilize" pic = "gfx/interface/button_mobilize.dds" at = { "48 * @size.u" "665 * @size.u" } width = "268 * @size.u" height = "40 * @size.u" }
+		use = { template = st_button of = "demobilize" pic = "gfx/interface/button_demobilize.dds" at = { "48 * @size.u" "665 * @size.u" } width = "268 * @size.u" height = "40 * @size.u" over = yes }
+		use = { template = st_button of = "revolt" pic = "gfx/interface/button_mobilize.dds" at = { "48 * @size.u" "665 * @size.u" } width = "268 * @size.u" height = "40 * @size.u" over = yes }
+		# the ministers
+		scroll = { at = { "373 * @size.u" "71 * @size.u" } width = "593 * @size.u" height = "640 * @size.u" rail = { style = old_rail thumb = old_thumb width = "12 * @size.u" gap = "2 * @size.u" }
+			row = { width = fill  gap = "7 * @size.u"
+				list = { name = "minister_list1" draw = own width = fill scroll = none keeps_room = yes uneven = yes gap = "2 * @size.u" border = 0 }
+				list = { name = "minister_list2" draw = own width = fill scroll = none keeps_room = yes uneven = yes gap = "2 * @size.u" border = 0 }
+			}
+		}
+		# strategic warfare, the countries to be made, the occupied ones
+		window = { name = "strat_warfare" at = { "973 * @size.u" "68 * @size.u" } width = "296 * @size.u" height = "120 * @size.u" }
+		use = { template = st_button of = "liberate_country" look = st_key_screws pic = "gfx/interface/button_128wide.dds" at = { "1056 * @size.u" "232 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		use = { template = st_button of = "create_puppet" look = st_key_screws pic = "gfx/interface/button_128wide.dds" at = { "1056 * @size.u" "270 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+		use = { template = st_named of = "policies_label" words = "OCCUPIED_COUNTRIES" at = { "1043 * @size.u" "325 * @size.u" } width = "155 * @size.u" height = "18 * @size.u" }
+		list = { name = "policies_listbox" draw = own at = { "977 * @size.u" "349 * @size.u" } width = "290 * @size.u" height = "166 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "12 * @size.u" gap = "2 * @size.u" } }
+		window = { name = "openhoi_bice_buildings" at = { "973 * @size.u" "527 * @size.u" } width = "296 * @size.u" height = "182 * @size.u" }
+
+		use = { over = yes template = st_page_head headline = "headline_politics" scene = st_pol_map at = { 0 0 }
+			more = {
+				rule = { style = st_edge_line at = { "57 * @size.u" "5 * @size.u" } width = 1 height = "50 * @size.u" }
+				rule = { style = st_edge_line at = { "363 * @size.u" "5 * @size.u" } width = 1 height = "50 * @size.u" }
+				icon = { name = "faction_symbol_icon" draw = own fit = contain at = { "10 * @size.u" "9 * @size.u" } width = "42 * @size.u" height = "42 * @size.u" }
+				use = { template = st_stone_of of = "ruling_ideology_icon" at = { "70 * @size.u" "22 * @size.u" } }
+				text = { name = "ruling_ideology" draw = face tooltip = "[fact.ruling_full]" as = @text.o_arial14 codes = strip at = { "94 * @size.u" "20 * @size.u" } width = "264 * @size.u" fit = shrink least = 11 lines = 1 }
+				text = { name = "government_type" draw = face as = @text.o_arial14 codes = strip at = { "372 * @size.u" "8 * @size.u" } width = "540 * @size.u" fit = shrink least = 11 lines = 1 }
+				text = { name = "government_desc" draw = face as = @text.o_arial12_bold codes = strip at = { "372 * @size.u" "25 * @size.u" } width = "560 * @size.u" leading = "14 * @size.u" fit = wrap lines = 2 }
+			}
+		}
+	}
+	window = { name = "minister_select_win" width = fill height = fill over = yes }
+	window = { name = "law_selection_window" width = fill height = fill over = yes }
+	window = { name = "policy_selection_window" width = fill height = fill over = yes }
+	window = { name = "puppet_select" width = fill height = fill over = yes }
+	window = { name = "liberate_select" width = fill height = fill over = yes }
+	}
+}
+
+# A party's organisation, a pillar for each, in the order of common/ideologies.txt.
+template = {
+	name = "st_pillar"
+	params = { party }
+	icon = { name = "$party$_org" draw = own fit = stretch width = fill most_width = "20 * @size.u" height = "100 * @size.u" }
+}
+window = {
+	name = "org_chart"  theme = restored
+	width = "250 * @size.u"  height = "100 * @size.u"
+	row = { width = fill  height = fill  gap = "5 * @size.u"
+		use = { template = st_pillar party = "national_socialist" }  use = { template = st_pillar party = "fascistic" }  use = { template = st_pillar party = "paternal_autocrat" }
+		use = { template = st_pillar party = "social_conservative" }  use = { template = st_pillar party = "market_liberal" }  use = { template = st_pillar party = "social_democrat" }
+		use = { template = st_pillar party = "social_liberal" }  use = { template = st_pillar party = "left_wing_radical" }  use = { template = st_pillar party = "leninist" }  use = { template = st_pillar party = "stalinist" }
+		# A submod's own, which the files have no pillar for: they and the others share the chart.
+		row = { each = "data.parties_more" key = "item.key" samples = 0  height = fill  gap = "5 * @size.u"
+			meter = { axis = up value = "[item.organisation|range:0:100]" colours = { "[item.colour]" @colour.clear } width = "14 * @size.u" height = "100 * @size.u" tooltip = "[item.tip]" } }
+	}
+}
+window = {
+	name = "political_legend_item"  theme = restored
+	height = "19 * @size.u"  sample_width = 238
+	free = { style = st_legend_row  width = fill  height = fill  tooltip = "[fact.party_full]"
+		use = { over = yes template = st_stone_of of = "legend_color" at = { "3 * @size.u" "2 * @size.u" } }
+		text = { over = yes name = "title" draw = face as = @text.o_arial12 codes = strip at = { "24 * @size.u" "2 * @size.u" } width = "168 * @size.u" fit = shrink least = 9 lines = 1 }
+		label = { over = yes text = "[fact.party_share]%" as = @text.o_arial12_bold align = right at = { "192 * @size.u" "2 * @size.u" } width = "34 * @size.u" lines = 1 hit = none }
+	}
+}
+
+template = {
+	name = "st_loss"
+	params = { icon figure x wide high tip }
+	free = { over = yes left = $x$ top = 0 width = "86 * @size.u" height = "120 * @size.u"  tooltip = "$tip$"
+		stack = { over = yes at = { 0 "36 * @size.u" } width = "86 * @size.u" height = "44 * @size.u" align = centre valign = centre hit = none  icon = { name = "$icon$" draw = own fit = contain width = $wide$ height = $high$ } }
+		stack = { over = yes style = st_figure_well at = { 0 "90 * @size.u" } width = "86 * @size.u" height = "21 * @size.u"
+			text = { name = "$figure$" draw = face as = @text.o_arial14 colour = @colour.warn codes = strip align = centre valign = centre width = fill height = fill fit = shrink least = 10 lines = 1 } }
+	}
+}
+window = {
+	name = "strat_warfare"  theme = restored
+	width = "296 * @size.u"  height = "120 * @size.u"
+	free = { width = fill  height = fill
+		use = { over = yes template = st_named of = "label" words = "POL_SW_LABEL" at = { "86 * @size.u" "10 * @size.u" } width = "125 * @size.u" height = "19 * @size.u" }
+		use = { template = st_loss icon = "convoys_icon" figure = "convoys_val" x = "14 * @size.u" wide = "60 * @size.u" high = "40 * @size.u" tip = "OPENHOI_POL_CONVOYS" }
+		use = { template = st_loss icon = "allies_icon" figure = "allies_val" x = "104 * @size.u" wide = "32 * @size.u" high = "28 * @size.u" tip = "OPENHOI_POL_ALLIES" }
+		use = { template = st_loss icon = "bombs_icon" figure = "bombs_val" x = "194 * @size.u" wide = "48 * @size.u" high = "40 * @size.u" tip = "OPENHOI_POL_BOMBING" }
+	}
+}
+
+# ---- the rows ----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "current_law_entry"  theme = restored
+	height = "20 * @size.u"  sample_width = 341
+	free = { style = st_line_blue  width = fill  height = fill
+		text = { over = yes name = "category" draw = face as = @text.o_arial12 size = "11.6 * @size.u" spacing = -0.15 codes = strip at = { "4 * @size.u" "2 * @size.u" } width = "148 * @size.u" fit = shrink least = 9 lines = 1 }
+		button = { over = yes name = "select_button" style = st_law at = { "152 * @size.u" 0 } width = "188 * @size.u" height = "20 * @size.u" }
+		text = { over = yes name = "which" hit = parent draw = face as = @text.o_arial12_headline size = "11.6 * @size.u" spacing = -0.1 codes = strip at = { "161 * @size.u" "2 * @size.u" } width = "176 * @size.u" fit = shrink least = 9 lines = 1 }
+	}
+}
+window = {
+	name = "current_policy_entry"  theme = restored
+	height = "24 * @size.u"  sample_width = 274
+	free = { style = st_line_blue  width = fill  height = fill
+		stack = { over = yes style = st_flag at = { "3 * @size.u" "5 * @size.u" } width = "22 * @size.u" height = "14 * @size.u"
+			picture = { flag_of = "country_icon" width = fill height = fill }
+			button = { name = "country_icon" style = old_none hit = { grow = 3 } width = fill height = fill over = yes }
+		}
+		text = { over = yes name = "country" draw = face as = @text.o_arial12 codes = strip at = { "31 * @size.u" "4 * @size.u" } width = "86 * @size.u" fit = shrink least = 9 lines = 1 }
+		button = { over = yes name = "select_button" style = st_policy at = { "118 * @size.u" "2 * @size.u" } width = "156 * @size.u" height = "20 * @size.u" }
+		text = { over = yes name = "which" hit = parent draw = face as = @text.o_arial12_headline codes = strip at = { "126 * @size.u" "4 * @size.u" } width = "142 * @size.u" fit = shrink least = 9 lines = 1 }
+	}
+}
+
+# A minister: his post, his face, his party's stone, what he does; his party and what he builds are said all over his card, as his key says them. As high as his effects need, never lower than the old card; his key stands at the foot, at the right, as it did, and the
+# card has that room under the last of them, so that none runs into it.
+window = {
+	name = "minister_entry"  theme = restored
+	sample_width = 285
+	stack = { style = st_minister  width = fill  least_height = "124 * @size.u"  tooltip = "[fact.minister_tip]"
+		free = { width = fill  height = "124 * @size.u"
+			stack = { over = yes style = st_flag at = { "5 * @size.u" "17 * @size.u" } width = "44 * @size.u" height = "60 * @size.u" hit = none  icon = { name = "photo" style = portrait width = fill height = fill hit = none } }
+			use = { over = yes template = st_stone_of of = "legend_color" at = { "19 * @size.u" "85 * @size.u" } }
+			text = { over = yes name = "title" draw = face as = @text.o_arial12_headline codes = strip at = { "5 * @size.u" "2 * @size.u" } width = "274 * @size.u" fit = shrink least = 10 lines = 1 }
+		}
+		free = { width = fill  height = fill
+			use = { template = st_button of = "replace_minister" look = st_key_narrow pic = "gfx/interface/politics/small_button_alt.dds" right = "-1 * @size.u" bottom = "-3 * @size.u" width = "68 * @size.u" height = "32 * @size.u" }
+		}
+		column = { width = fill  pad = { "15 * @size.u" "4 * @size.u" "21 * @size.u" "54 * @size.u" }  gap = 0  hit = none
+			text = { name = "name" draw = face as = @text.o_arial12_bold spacing = -0.1 codes = strip width = fill fit = shrink least = 10 lines = 1 hit = none }
+			text = { name = "personality" draw = face as = @text.o_arial12 codes = strip width = fill fit = wrap lines = 2 hit = none }
+			text = { name = "ability" draw = face as = @text.o_arial12 codes = theme width = fill fit = wrap hit = none }
+		}
+	}
+}
+window = {
+	name = "minister_select_entry"  theme = restored
+	sample_width = 460
+	stack = { width = fill  least_height = "122 * @size.u"  tooltip = "[fact.minister_tip]"
+	free = { width = fill  height = fill  hit = none
+		icon = { over = yes name = "bg_replace_minister" style = old_picture layers = { pic = { file = "gfx/interface/bg_replace_minister.dds" } } left = 0 top = 0 width = "460 * @size.u" bottom = "2 * @size.u" }
+		rule = { over = yes style = st_row_light left = 0 top = 0 width = "460 * @size.u" bottom = "2 * @size.u" hit = none when = { fact = { in_office = yes } layers = { gold = { colour = "#F0C95A" } } } }
+	}
+	column = { width = fill  pad = { "33 * @size.u" 0 "8 * @size.u" "75 * @size.u" }  hit = none
+		text = { name = "ability" draw = face as = @text.o_arial12 codes = theme width = "280 * @size.u" fit = wrap hit = none } }
+	free = { width = fill  height = fill
+		stack = { over = yes style = st_flag at = { "29 * @size.u" "19 * @size.u" } width = "40 * @size.u" height = "55 * @size.u" hit = none  icon = { name = "photo" style = portrait width = fill height = fill hit = none } }
+		use = { over = yes template = st_stone_of of = "legend_color" at = { "8 * @size.u" "33 * @size.u" } }
+		text = { over = yes name = "name" draw = face as = @text.o_arial12_headline codes = strip at = { "75 * @size.u" "4 * @size.u" } width = "280 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "personality" draw = face as = @text.o_arial12 codes = strip at = { "75 * @size.u" "19 * @size.u" } width = "280 * @size.u" fit = shrink least = 10 lines = 1 }
+		use = { over = yes template = st_button of = "replace_minister" pic = "gfx/interface/small_button.dds" at = { "361 * @size.u" "17 * @size.u" } width = "88 * @size.u" height = "32 * @size.u" when = { fact = { in_office = yes } shown = no } }
+		label = { over = yes text = "OPENHOI_POL_IN_OFFICE" as = @text.o_arial12_bold at = { "361 * @size.u" "25 * @size.u" } width = "88 * @size.u" align = centre lines = 1 fit = shrink least = 9 hit = none when = { not = { fact = { in_office = yes } } shown = no } }
+	}
+	}
+}
+
+template = {
+	name = "st_law_row"
+	params = { high off ground chosen }
+	# As high as what the law does needs, never lower than the old sheet.
+	stack = { width = fill  least_height = $high$
+	icon = { over = yes name = "possible_indicator" style = old_picture layers = { pic = { file = "$ground$" } } width = "452 * @size.u" height = fill }
+	icon = { name = "current_indicator" style = old_picture layers = { pic = { file = "$chosen$" } } over = yes width = "452 * @size.u" height = fill }
+	column = { width = fill  pad = { "19 * @size.u" 0 "6 * @size.u" "14 * @size.u" }  hit = none
+		text = { name = "effect" draw = face as = @text.o_arial12 codes = theme width = "386 * @size.u" fit = wrap hit = none } }
+	free = { width = fill  height = fill
+		text = { over = yes name = "name" draw = face as = @text.o_arial12_headline codes = theme at = { "14 * @size.u" "4 * @size.u" } width = "380 * @size.u" fit = shrink least = 10 lines = 1 }
+		use = { over = yes template = st_worded of = "select_button" words = "" pic = "gfx/interface/button_diplo_decision.dds" at = { "408 * @size.u" "24 * @size.u" } width = "32 * @size.u" height = "24 * @size.u" off = "$off$" }
+	}
+	}
+}
+window = {
+	name = "possible_law_entry"  theme = restored
+	sample_width = 452
+	use = { template = st_law_row high = "143 * @size.u" off = "" ground = "gfx/interface/bg_law.dds" chosen = "gfx/interface/bg_selected_law.dds" }
+}
+window = {
+	name = "possible_policy_entry"  theme = restored
+	sample_width = 452
+	use = { template = st_law_row high = "107 * @size.u" off = "OPENHOI_POL_NOT_POSSIBLE" ground = "gfx/interface/politics/occupied_country/bg_policy.dds" chosen = "gfx/interface/politics/occupied_country/bg_selected_policy.dds" }
+}
+
+template = {
+	name = "st_country_row"
+	params = { button }
+	free = { width = fill  height = fill
+		icon = { over = yes name = "create_puppet_entry" style = old_picture layers = { pic = { file = "gfx/interface/create_puppet_entry.dds" } } at = { 0 0 } width = "452 * @size.u" height = "82 * @size.u" }
+		use = { over = yes template = st_banner_cloth of = "$button$" at = { "40 * @size.u" "9 * @size.u" } }
+		button = { name = "$button$" style = st_row_light at = { 0 0 } width = "452 * @size.u" height = "82 * @size.u" over = yes }
+		text = { over = yes name = "name" hit = parent draw = face as = @text.o_arial12_headline codes = strip at = { "126 * @size.u" "14 * @size.u" } width = "308 * @size.u" fit = shrink least = 10 lines = 1 }
+		block = { name = under }
+	}
+}
+window = {
+	name = "liberate_entry"  theme = restored
+	height = "84 * @size.u"  sample_width = 452
+	use = { template = st_country_row button = "selection_button"
+		under = { label = { over = yes text = "[fact.returns]" as = @text.o_arial12 at = { "126 * @size.u" "36 * @size.u" } width = "308 * @size.u" fit = wrap lines = 2 hit = none } } }
+}
+window = {
+	name = "puppet_entry"  theme = restored
+	height = "84 * @size.u"  sample_width = 452
+	use = { template = st_country_row button = "vassal_selection_button"
+		under = { text = { over = yes name = "provinces" hit = parent draw = face as = @text.o_arial12 codes = strip at = { "126 * @size.u" "36 * @size.u" } width = "308 * @size.u" fit = wrap lines = 2 } } }
+}
+
+# ---- the sheets over the ministers -------------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "st_choice_sheet"
+	params = { title list cancel }
+	defaults = { start = 36 }
+	free = { width = fill  height = fill  hit = none
+		free = { style = st_sheet  left = "370 * @size.u" top = "68 * @size.u" width = "598 * @size.u" height = "645 * @size.u"
+			use = { over = yes template = st_named of = "$title$" words = "[element:$title$.text]" look = st_sheet_name at = { "184 * @size.u" "8 * @size.u" } width = "230 * @size.u" height = "21 * @size.u" }
+			block = { name = note }
+			list = { over = yes name = "$list$" draw = own at = { "66 * @size.u" "$start$ * @size.u" } width = "480 * @size.u" height = "(600 - $start$) * @size.u" scroll = glide uneven = yes gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * @size.u" gap = "4 * @size.u" } }
+			use = { over = yes template = st_button of = "$cancel$" pic = "gfx/interface/button_212wide.dds" at = { "193 * @size.u" "606 * @size.u" } width = "212 * @size.u" height = "32 * @size.u" }
+		}
+	}
+}
+window = {
+	name = "minister_select_win"  theme = restored
+	enter = old_comes  leave = old_goes  tooltips = aside  veil = { covers = view dark = 0.3 press = "cancel" }
+	omit = { bg_selectnewminister }
+	use = { template = st_choice_sheet title = "minister_position" list = "minister_list_select_new" cancel = "cancel" }
+}
+window = {
+	name = "law_selection_window"  theme = restored
+	enter = old_comes  leave = old_goes  tooltips = aside  veil = { covers = view dark = 0.3 press = "cancel" }
+	omit = { bg }
+	use = { template = st_choice_sheet title = "category" list = "law_list" cancel = "cancel" }
+}
+window = {
+	name = "policy_selection_window"  theme = restored
+	enter = old_comes  leave = old_goes  tooltips = aside  veil = { covers = view dark = 0.3 press = "cancel" }
+	omit = { bg }
+	use = { template = st_choice_sheet title = "category" list = "policy_list" cancel = "cancel" }
+}
+window = {
+	name = "puppet_select"  theme = restored
+	enter = old_comes  leave = old_goes  tooltips = aside  veil = { covers = view dark = 0.3 press = "back_button" }
+	omit = { bg_puppet }
+	use = { template = st_choice_sheet title = "label_puppet" list = "select_list" cancel = "back_button" start = 70
+		note = { text = { name = "description" draw = face as = @text.o_arial12 codes = strip align = centre at = { "66 * @size.u" "35 * @size.u" } width = "466 * @size.u" fit = wrap lines = 2 } } }
+}
+window = {
+	name = "liberate_select"  theme = restored
+	enter = old_comes  leave = old_goes  tooltips = aside  veil = { covers = view dark = 0.3 press = "back_button" }
+	omit = { bg_liberate }
+	use = { template = st_choice_sheet title = "label_liberate" list = "select_list" cancel = "back_button" start = 70
+		note = { text = { name = "description" draw = face as = @text.o_arial12 codes = strip align = centre at = { "66 * @size.u" "35 * @size.u" } width = "466 * @size.u" fit = wrap lines = 2 } } }
+}
+
+# ---- BlackICE's two parts of this page ----------------------------------------------------------------------------------------------------------------------------------
+
+# The national focus: its seven signs side by side, the one in force lit; the name of the one under the pointer, else of the nation's, over them, all of it in its tooltip.
+style = { name = "st_focus" layers = { ring = { kind = shadow spread = 1 colour = "#0B0B09" } body = { kind = fill material = rst_brass colour = "#5E5A3E" fall = 0.3 } gold = { kind = line side = all width = 1 colour = "#F0C95A00" } } hover = { transition = { time = 0.2 ease = out_cubic } body = { colour = "#837E58" } } transition = { time = 0 } }
+style = { name = "st_focus_on" parent = "st_focus" layers = { body = { colour = "#A68A3C" } gold = { colour = "#F0C95A" } } hover = { body = { colour = "#C2A552" } } }
+window = {
+	name = "openhoi_bice_focus"  theme = restored
+	sample_width = 348
+	column = { style = st_well_laws  width = fill  height = fill  pad = { "3 * @size.u" "5 * @size.u" "4 * @size.u" "5 * @size.u" }  gap = "3 * @size.u"
+		row = { width = fill  height = "17 * @size.u"  gap = "8 * @size.u"  align = centre
+			label = { text = "[loc:OPENHOI_POL_FOCUS|sentence]" as = @text.o_arial12_headline lines = 1 }
+			stack = { each = "data.rows" key = "item.key" samples = 1  width = fill
+				label = { text = "[item.name]" as = @text.o_arial12_bold width = fill align = right fit = shrink least = 9 lines = 1 when = { fact = { shown = "[item.at]" } } }
+				label = { text = "[item.name]" as = @text.o_arial12_bold width = fill align = right fit = shrink least = 9 lines = 1 when = { data = "item.active" fact = { shown = none } } }
+			}
+		}
+		row = { each = "data.rows" key = "item.key" samples = 7  width = fill  height = fill  gap = "4 * @size.u"
+			stack = { width = fill  height = fill
+				key = { name = "tile" style = st_focus width = fill height = fill press = { act = focus value = "[item.index]" } point = { shown = "[item.at]" } tooltip = "[item.tip]"
+					when = { data = "item.active" style = st_focus_on } }
+				column = { width = fill  height = fill  align = centre  justify = centre  gap = "3 * @size.u"  hit = none
+					rule = { style = focus_sign states_of = "tile" layers = { sign = { file = "gfx/openhoi/signs/hud/focus_[item.key]_big.png" fit = contain } } width = "27 * @size.u" height = "27 * @size.u" hit = none
+						when = { data = "item.active" layers = { sign = { file = "gfx/openhoi/signs/hud/focus_[item.key]_big.png" tint = @colour.white } } } }
+					row = { gap = 2  hit = none
+						label = { style = tier_pip width = 6 height = 6 when = { data = "item.pips.1" layers = { body = { alpha = 1 } } } }
+						label = { style = tier_pip width = 6 height = 6 when = { data = "item.pips.2" layers = { body = { alpha = 1 } } } }
+						label = { style = tier_pip width = 6 height = 6 when = { data = "item.pips.3" layers = { body = { alpha = 1 } } } }
+					}
+				}
+			}
+		}
+	}
+}
+# The ministers' buildings: one under another, how far each is.
+window = {
+	name = "openhoi_bice_buildings"  theme = restored
+	sample_width = 296
+	height = "182 * @size.u"     # its name and eight whole rows
+	column = { width = fill  height = fill  gap = "4 * @size.u"
+		row = { width = fill  height = "18 * @size.u"  justify = centre
+			stack = { style = st_name width = "185 * @size.u" height = fill  label = { text = "[loc:OPENHOI_BICE_BUILDINGS|sentence]" as = @text.o_arial12_bold align = centre valign = centre width = fill height = fill margin = { 0 "4 * @size.u" } fit = shrink least = 10 lines = 1 } } }
+		scroll = { style = st_well_slate  width = fill  height = fill  rail = { style = old_rail thumb = old_thumb width = "12 * @size.u" gap = "2 * @size.u" }
+			column = { each = "data.columns" samples = 3  width = fill  gap = 0  pad = { 0 0 0 "4 * @size.u" }
+				column = { each = "item.rows" key = "item.key" samples = 7  width = fill  gap = 0
+					stack = { style = st_line_blue  width = fill  height = "20 * @size.u"
+						key = { name = "building" style = st_row_light width = fill height = fill tooltip = "[item.tip]" }
+						row = { width = fill  height = fill  gap = "5 * @size.u"  align = centre  pad = { 0 "4 * @size.u" }  hit = none
+							label = { text = "[item.name]" as = @text.o_arial12 width = fill fit = shrink least = 9 lines = 1 hit = none }
+							label = { text = "x2" as = @text.o_arial12_bold colour = @colour.good lines = 1 when = { data = "item.doubled" } }
+							meter = { value = "[item.share]" colours = { @colour.warn @colour.shade_lip } width = "60 * @size.u" height = "5 * @size.u" when = { data = "item.near" colours = { @colour.good @colour.shade_lip } } }
+							label = { text = "[item.figure]" as = @text.o_arial12_bold width = "38 * @size.u" align = right lines = 1 }
+						}
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,84 @@
+# The theme "Classic" (restored.ui): the parts its windows share. A window of Classic stands in a file restored_<what>.ui as the ORIGINAL has it - its places, its sizes, its
+# pictures, written from the original's own .gui by tools/openhoi/ui/gui_to_ui.py - with `theme = restored`: whole, and shown by this theme alone. These are the looks such a
+# window is made of; only this file says how a key lights up or a window comes. The old pictures are read by their names from the game and the mod.
+#   Lengths: every length of the original is written "<n> * @size.u": u is 1 in compact, the old size exactly, and 1.2 in default.
+#   Type: @text.o_<font>, one for each font of the original's (restored.ui).
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+# ---- pictures and keys ---------------------------------------------------------------------------------------------------------------------------------------
+
+# A picture of the original's by its file: layers = { pic = { file = "gfx/..." frames = 3 frame = 1 } }.
+style = { name = "old_picture" layers = { pic = { kind = picture fit = stretch } } }
+style = { name = "old_none" }
+# What is written straight on a pale sheet: the colours the game gives its words are paper's there.
+style = { name = "old_pale" ground = paper }
+# The picture its screen gives an icon: a portrait, a flag, a nation's.
+style = { name = "old_given" layers = { pic = { kind = picture source = own fit = stretch } } }
+
+# A key: its picture by its file, layers = { pic = { file = X } }; how it lights up, and the grey steel it is while it is off, are the shader's. (`light` takes the same file and draws
+# nothing: the first drafts gave it.)
+material = { name = "old_key" shader = "interface/openhoi/ui/shaders/rst_old_key.shade" fallback = @colour.khaki }
+style = {
+	name = "old_key"
+	text = { as = @text.o_arial12 align = centre valign = centre fit = shrink least = 9 lines = 1 }
+	pad = { 0 "8 * @size.u" }
+	layers = {
+		pic   = { kind = picture fit = stretch material = old_key }
+		light = { kind = picture fit = stretch alpha = 0 }
+	}
+	hover = { transition = { time = 0.16 ease = out_cubic } }
+	held = { lift = -1 }
+	disabled = { text = { colour = "#17170F" } }
+	transition = { time = 0 }
+}
+style = { name = "old_key_o_arial12" parent = "old_key" }
+style = { name = "old_key_o_arial12_bold" parent = "old_key" text = { as = @text.o_arial12_bold } }
+style = { name = "old_key_o_arial12_black" parent = "old_key" text = { as = @text.o_arial12_black } }
+style = { name = "old_key_o_arial12_bold_black" parent = "old_key" text = { as = @text.o_arial12_bold_black } }
+style = { name = "old_key_o_arial12_headline" parent = "old_key" text = { as = @text.o_arial12_headline } }
+style = { name = "old_key_o_arial14" parent = "old_key" text = { as = @text.o_arial14 } }
+style = { name = "old_key_o_arial14_black" parent = "old_key" text = { as = @text.o_arial14_black } }
+style = { name = "old_key_o_arial_17" parent = "old_key" text = { as = @text.o_arial_17 } }
+style = { name = "old_key_o_arial_17_black" parent = "old_key" text = { as = @text.o_arial_17_black } }
+style = { name = "old_key_o_arial_18" parent = "old_key" text = { as = @text.o_arial_18 } }
+style = { name = "old_key_o_arial_20" parent = "old_key" text = { as = @text.o_arial_20 } }
+style = { name = "old_key_o_frangoth_bold" parent = "old_key" text = { as = @text.o_frangoth_bold } }
+style = { name = "old_key_o_main_14_black" parent = "old_key" text = { as = @text.o_main_14_black } }
+style = { name = "old_key_o_main_14" parent = "old_key" text = { as = @text.o_main_14 } }
+style = { name = "old_key_o_main_16" parent = "old_key" text = { as = @text.o_main_16 } }
+style = { name = "old_key_o_main_16_black" parent = "old_key" text = { as = @text.o_main_16_black } }
+style = { name = "old_key_o_impact_small" parent = "old_key" text = { as = @text.o_impact_small } }
+style = { name = "old_key_o_trebuchet" parent = "old_key" text = { as = @text.o_trebuchet } }
+
+# A box to tick: its frames are empty, ticked.
+style = {
+	name = "old_check"
+	text = { as = @text.o_arial12_bold align = left valign = centre fit = shrink least = 9 lines = 1 }
+	layers = { pic = { kind = picture fit = stretch frame = 1 material = old_key } tick = { kind = picture fit = stretch frame = 1 alpha = 0 } }
+	hover = { transition = { time = 0.16 ease = out_cubic } }
+	checked = { pic = { frame = 2 } }
+	transition = { time = 0 }
+}
+
+# A line typed into; its frame is the picture the window has under it.
+style = { name = "old_typed" parent = "typed" layers = { body = { kind = fill colour = "#12120FD8" } ring = { kind = line side = all width = 1 colour = "#8B8A7C" } } }
+
+# ---- lists and bars ------------------------------------------------------------------------------------------------------------------------------------------
+
+style = { name = "old_rail" parent = "rail" }
+style = { name = "old_thumb" parent = "rail_thumb" }
+style = { name = "old_groove" parent = "slider_track" }
+style = { name = "old_slide" parent = "slider_thumb" }
+
+# ---- how they come -------------------------------------------------------------------------------------------------------------------------------------------
+
+# A window over the map or over another: it comes up a few units into its place, and goes the way it came.
+animation = { name = old_comes kind = together fade = { from = 0 to = 1 time = 0.14 ease = out_quad } rise = { from = 14 time = 0.22 ease = out_cubic } }
+animation = { name = old_goes kind = together fade = { from = 1 to = 0 time = 0.12 ease = in_quad } rise = { from = 0 to = 10 time = 0.12 ease = in_quad } }
+# From the left edge, as the unit's and the province's panels do; from the right, as the outliner.
+animation = { name = old_from_left kind = slide from = left time = 0.24 ease = out_cubic }
+animation = { name = old_from_right kind = slide from = right time = 0.24 ease = out_cubic }
+# What stands in a window once it is there: rows one after the other (`enter = { ... each_row = 0.012 }` of a row's window), and the whole of it.
+animation = { name = old_settles kind = fade from = 0 to = 1 delay = 0.10 time = 0.24 ease = in_out_sine }

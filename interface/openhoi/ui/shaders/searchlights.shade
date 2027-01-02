@@ -1,0 +1,63 @@
+shade 1
+// Searchlights behind a burning city, laid over its photograph, whose rectangle this fills: three lamps below the roofs, each beam
+// narrow and sharp at its lamp, spreading, its edge softening and its light thinning as it goes out into the smoke, the smoke it
+// passes thickening it. The dark roofs of the photograph hide its first stretch; the name's letters hold it back and stand dark in
+// it, a thin cold rim along them. Each swings slowly, now and then one goes out and comes back; all three are on as the scene opens.
+blend add;
+
+param picture photo;                       // the city
+param picture letters;                     // the name, a picture as high as the screen in the photograph's middle, of the same shape
+param float photo_high = 1.0 : 0.1..20;    // how many times as high as the screen the photograph is
+param color light = #CCD6F7FF;
+param float swing = 1.0 : 0..3;            // how far they swing, of their own
+param vec3 rim_light = vec3(0.75, 0.85, 1.0);   // along the letters
+
+float radians_of(float turn) {
+	return turn * 0.01745329;
+}
+
+// How far on a lamp is: out for one stretch of nine seconds in four, going and coming over a second and a half.
+float burning(float lamp) {
+	float turn = (time + lamp * 3.1) / 9.0;
+	float now = step(0.26, hash(vec2(floor(turn), lamp)));
+	float before = step(0.26, hash(vec2(floor(turn) - 1.0, lamp)));
+	float on = mix(before, now, smoothstep(0.0, 0.17, fract(turn)));
+	return mix(1.0, on, smoothstep(14.0, 16.0, lit_for));
+}
+
+float beam(vec2 lamp, float phase, float far, float on, float roofs) {
+	float way = radians_of(-90.0 + far * swing * sin(time * 0.09 + phase));
+	vec2 dir = vec2(cos(way), sin(way));
+	vec2 rel = at - lamp * size;
+	float t = dot(rel, dir);
+	if (t <= 0.0 || on <= 0.001) {
+		return 0.0;
+	}
+	float d = abs(rel.x * dir.y - rel.y * dir.x);
+	float wide = 2.5 + t * 0.11;
+	float soft = 0.6 + t * 0.07;
+	float core = 1.0 - smoothstep(wide - soft, wide + soft, d);
+	float glow = exp(-d / (wide * 1.3 + 12.0));
+	float thin = 1.0 - smoothstep(0.0, 1.0, t / (size.y * 0.95));
+	float hidden = mix(roofs, 1.0, smoothstep(90.0, 220.0, t));
+	return (core * 0.15 + glow * 0.04) * thin * smoothstep(0.0, 3.0, t) * hidden * on;
+}
+
+vec4 surface() {
+	float roofs = smoothstep(0.07, 0.17, dot(photo(uv).rgb, vec3(0.3, 0.59, 0.11)));
+	float smoke = 0.78 + 0.44 * noise(at / 170.0 + vec2(time * 0.05, -time * 0.02));
+	float strong = (beam(vec2(0.182, 1.013), 0.0, 26.0, burning(1.0), roofs) + beam(vec2(0.518, 1.013), 2.1, 34.0, burning(2.0), roofs)
+		+ beam(vec2(0.818, 1.013), 4.4, 22.0, burning(3.0), roofs)) * smoke;
+	vec3 c = light.rgb * strong;
+	if (strong > 0.0005) {
+		vec2 on = (uv - 0.5) * photo_high + 0.5;
+		float letter = letters(on).a;
+		vec2 d = vec2(6.0) / size * photo_high;
+		float across = letters_blurred(on + vec2(d.x, 0.0), 8.0).a - letters_blurred(on - vec2(d.x, 0.0), 8.0).a;
+		float down = letters_blurred(on + vec2(0.0, d.y), 8.0).a - letters_blurred(on - vec2(0.0, d.y), 8.0).a;
+		float rim = clamp(length(vec2(across, down)) * 1.2, 0.0, 1.0);
+		c *= 1.0 - 0.92 * letter;
+		c += rim_light * rim * strong * 1.5 * (1.0 - 0.5 * letter);
+	}
+	return vec4(c, base.a);
+}

@@ -1,0 +1,103 @@
+# The theme "Classic": the main menu as BlackICE had it (interface/temp_frontend.gui): St Paul's in the smoke with the name across it, three plates and three under the
+# name, Exit below them. The Tutorial and the shop, which are no more, left two plates free: the last save has a plate there, beside the Credits. And the loading screen: the old
+# pictures with the old line at their foot.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+material = { name = "rst_menu" shader = "interface/openhoi/ui/shaders/rst_menu.shade" fallback = @colour.night }
+style = { name = "fr_scene" layers = { art = { kind = picture file = "gfx/interface/frontend/frontend_main_bg.dds" fit = stretch material = rst_menu } } }
+# A plate of the front end's: the words a grey that goes light, as on the old one.
+style = { name = "fr_plate" parent = "old_key" text = { as = @text.o_arial_20 colour = "#D9D7CC" } hover = { text = { colour = "#FFFFFF" } } disabled = { text = { colour = "#B9B9B2" } } focus = { text = { colour = "#FFFFFF" } } sound = { press = "click" } }
+style = { name = "fr_plate_17" parent = "fr_plate" text = { as = @text.o_arial_17 colour = "#D9D7CC" } }
+
+# The last save's country, on its plate: it goes light with the plate.
+style = { name = "fr_save_words" text = { as = @text.o_arial14 colour = "#D9D7CC" } hover = { text = { colour = "#FFFFFF" } } held = { lift = -1 } focus = { text = { colour = "#FFFFFF" } } }
+style = { name = "fr_save_day" text = { as = @text.o_arial12_headline } held = { lift = -1 } }
+template = {
+	name = "fr_menu_key"
+	params = { key x y wait }
+	button = { name = "$key$" style = fr_plate layers = { pic = { file = "gfx/interface/frontend/frontend_button.dds" crop = { 2 8 2 8 } } light = { file = "gfx/interface/frontend/frontend_button.dds" crop = { 2 8 2 8 } } }
+		left = "screen.width / 2 + ($x$ - 63) * @size.u"  top = "min(screen.height / 2 + ($y$ - 200) * @size.u, screen.height - (582 - $y$) * @size.u)"  width = "300 * @size.u"  height = "40 * @size.u"
+		animate = { on = shown delay = $wait$ together = { fade = { from = 0 to = 1 time = 0.3 ease = out_quad } rise = { from = 24 time = 0.4 ease = out_cubic } } }
+		animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.3 ease = in_quad } rise = { from = 0 to = 24 time = 0.34 ease = in_quad } } } }
+}
+
+window = {
+	name = "mainmenu_panel"  theme = restored
+	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
+	facts = { entered = no dimmed = no leaving = no away = no continuable = no credits = no scene_high = 1 }
+	omit = { bi_menu_bar nudge_button tutorial_button gg_micro_button homepage_button forum_button facebook_button twitter_button toggle_quick_normal }
+	free = { width = fill  height = fill
+		rule = { style = fr_scene left = 0 right = 0 top = 0 bottom = 0 hit = none when = { fact = { entered = yes } }
+			animate = { on = shown kind = fade from = 0 to = 1 time = 0.9 ease = out_quad } animate = { on = leaving use = menu_away } animate = { use = menu_fades } }
+		# As the original has it: the plates go while the options or the multiplayer menu are open, and the picture stays as light as it is.
+		free = { over = yes  left = 0 right = 0 top = 0 bottom = 0  walk = yes  when = { fact = { entered = yes } not = { fact = { dimmed = yes } } }  animate = { on = leaving use = menu_away }
+			use = { template = fr_menu_key key = "single_player_button" x = -394 y = 431 wait = 0.35 }
+			use = { template = fr_menu_key key = "multi_player_button" x = -88 y = 431 wait = 0.42 }
+			use = { template = fr_menu_key key = "settings_button" x = 218 y = 431 wait = 0.49 }
+			# beside the last save, the two in the middle under the others; with none, there alone
+			use = { template = fr_menu_key key = "credits_button" x = 65 y = 477 wait = 0.56 when = { fact = { continuable = no } left = "screen.width / 2 - 151 * @size.u" } }
+			button = { name = "exit_button" style = fr_plate layers = { pic = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } light = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } }
+				left = "screen.width / 2 - 112 * @size.u"  top = "min(screen.height / 2 + 330 * @size.u, screen.height - 52 * @size.u)"  width = "222 * @size.u"  height = "40 * @size.u"
+				animate = { on = shown delay = 0.62 together = { fade = { from = 0 to = 1 time = 0.3 ease = out_quad } rise = { from = 24 time = 0.4 ease = out_cubic } } }
+				animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.3 ease = in_quad } rise = { from = 0 to = 24 time = 0.34 ease = in_quad } } } }
+			# The last save's plate: a window of its own, moved from here so that it comes and goes as the keys beside it. With no save there is none.
+			stack = { over = yes  left = "screen.width / 2 - 304 * @size.u"  top = "min(screen.height / 2 + 277 * @size.u, screen.height - 105 * @size.u)"  width = "300 * @size.u"  height = "40 * @size.u"  when = { fact = { continuable = yes } }
+				animate = { on = shown delay = 0.52 together = { fade = { from = 0 to = 1 time = 0.3 ease = out_quad } rise = { from = 24 time = 0.4 ease = out_cubic } } }
+				animate = { on = away back = yes together = { fade = { from = 1 to = 0 time = 0.3 ease = in_quad } rise = { from = 0 to = 24 time = 0.34 ease = in_quad } } }
+				window = { name = "openhoi_menu_continue" width = fill height = fill } }
+		}
+	}
+}
+
+window = {
+	name = "openhoi_menu_continue"  theme = restored
+	width = "300 * @size.u"  height = "40 * @size.u"  sample_width = 360
+	stack = { width = fill  height = fill
+		button = { name = "continue_button" style = fr_plate text = "" tooltip = "OPENHOI_RST_CONTINUE" width = fill height = fill
+			layers = { pic = { file = "gfx/interface/frontend/frontend_button.dds" crop = { 2 8 2 8 } } light = { file = "gfx/interface/frontend/frontend_button.dds" crop = { 2 8 2 8 } } } }
+		# between the plate's screws
+		row = { width = fill  height = fill  pad = { 0 "30 * @size.u" }  gap = "12 * @size.u"  align = centre  justify = centre  hit = none
+			stack = { style = flag_mount  width = "40 * @size.u"  height = "27 * @size.u"
+				icon = { name = "continue_flag" draw = face width = fill height = fill hit = none }
+				picture = { flag_of = "continue_flag" width = fill height = fill hit = none }
+			}
+			column = { gap = 0  hit = none
+				text = { name = "continue_country" sample = "United Kingdom" draw = face style = fr_save_words states_of = "continue_button" codes = strip fit = shrink least = 11 lines = 1 hit = none }
+				text = { name = "continue_date" sample = "30 September, 1936" draw = face style = fr_save_day states_of = "continue_button" codes = strip fit = shrink least = 11 lines = 1 hit = none }
+			}
+		}
+	}
+}
+# The credits, rolling over the picture as they did; it is bright, so it goes dark under them. Back where the original had it.
+style = { name = "fr_dark" layers = { dark = { kind = fill colour = "#0B0806C8" } } }
+window = {
+	name = "CreditsWindow"  theme = restored
+	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
+	enter = { fade = { from = 0 to = 1 time = 0.5 ease = out_quad } }
+	free = { width = fill  height = fill
+		rule = { style = fr_dark left = 0 right = 0 top = 0 bottom = 0 hit = none }
+		button = { name = "back_button" style = fr_plate layers = { pic = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } light = { file = "gfx/interface/frontend_button2.dds" crop = { 2 47 2 47 } } } over = yes
+			left = "screen.width / 2 - 112 * @size.u"  top = "min(screen.height / 2 + 330 * @size.u, screen.height - 52 * @size.u)"  width = "222 * @size.u"  height = "40 * @size.u" }
+	}
+}
+# The menu has its own Credits.
+window = { name = "openhoi_menu_credits"  theme = restored  place = { left = 0 top = 0 width = 1 height = 1 }  spacer = { width = 1 height = 1 } }
+
+# ---- loading --------------------------------------------------------------------------------------------------------------------------------------------------
+
+style = { name = "fr_load_band" layers = { band = { kind = fill gradient = { from = "#000000C8" to = "#00000000" angle = 0 } } } }
+style = { name = "fr_load_line" layers = { body = { kind = fill colour = "#00000090" } } }
+window = {
+	name = "openhoi_loading"  theme = restored
+	sample_width = 1920
+	facts = { number = "--" line = "" share = 0 percent = 0 finished = no picture = 0 }
+	free = { width = fill  height = fill
+		rule = { style = fr_load_band left = 0 right = 0 bottom = 0 height = 130 }
+		label = { over = yes left = 40 right = 40 bottom = 26 height = 30 text = "[fact.line]" sample = "Creating the world" as = @text.o_arial_17 align = centre valign = centre lines = 1 fit = shrink least = 12 }
+		# How far it is: the thin gold line along the foot.
+		stack = { over = yes style = fr_load_line left = 0 right = 0 bottom = 0 height = 6
+			meter = { value = "[fact.share]" width = fill height = 6 hit = none colours = { "#C9A24A" "#00000000" } change = { kind = count time = 0.7 ease = out_cubic calm = 0 } } }
+	}
+}

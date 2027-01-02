@@ -1,0 +1,863 @@
+# The theme "Classic": the builders as the original has them - one dark plate over the living map with the photograph of its yard in it, what is built above, the table of all there is
+# to build under it, the two long keys below. From divisiondesigner.gui, shipbuilder.gui, airbuilder.gui and brigaderbuilder.gui by gui_to_ui.py, measured from their old plate's
+# corner. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+# ---- their looks ---------------------------------------------------------------------------------------------------------------------------------------------
+
+style = { name = "wk_yard" layers = {
+	under = { kind = shadow offset = { 0 4 } blur = 22 spread = 2 colour = "#000000A8" }
+	body = { kind = fill gradient = { from = "#3B3E49E2" to = "#383338EC" angle = 180 } }
+	edge = { kind = line side = all width = 1 colour = "#0B0B0CD0" }
+	lip = { kind = line side = top width = 1 inset = 1 colour = "#FFFFFF1E" }
+} }
+# The photograph, out of the old plate's right side; it comes out of the dark at its left.
+material = { name = "wk_yard" shader = "interface/openhoi/ui/shaders/wk_yard.shade" fallback = "#38384200" }
+style = { name = "wk_yard_photo" layers = { photo = { kind = picture fit = stretch crop = { 14 8 14 806 } material = wk_yard } } }
+style = { name = "wk_grid_head" layers = {
+	body = { kind = fill gradient = { from = "#9DA1AE" to = "#7E828F" angle = 180 } }
+	ring = { kind = line side = all width = 2 colour = "#0B0B0C" }
+	lip = { kind = line side = top width = 1 inset = 2 colour = "#FFFFFF60" }
+} }
+style = { name = "wk_grid_green" parent = "wk_grid_head" layers = { body = { gradient = { from = "#97A09E" to = "#7D8785" angle = 180 } } } }
+style = { name = "wk_totals" layers = {
+	body = { kind = fill gradient = { from = "#7E6154" to = "#654A3F" angle = 180 } }
+	ring = { kind = line side = all width = 2 colour = "#0B0B0C" }
+	lip = { kind = line side = top width = 1 inset = 2 colour = "#FFFFFF30" }
+} }
+style = { name = "wk_picked" parent = "wk_totals" layers = { body = { gradient = { from = "#566B74" to = "#475A62" angle = 180 } } } }
+style = { name = "wk_picked_air" parent = "wk_totals" layers = { body = { gradient = { from = "#6E7256" to = "#5C6048" angle = 180 } } } }
+style = { name = "wk_picked_land" parent = "wk_totals" layers = { body = { gradient = { from = "#5E7059" to = "#4E6049" angle = 180 } } } }
+style = { name = "wk_cell" layers = { body = { kind = fill colour = "#0B0B0CB0" } } }
+style = { name = "wk_grid" layers = { body = { kind = fill colour = "#57535999" } edge = { kind = line side = all width = 1 colour = "#1B1A1CC0" } lip = { kind = shadow inner = yes offset = { 0 2 } blur = 6 colour = "#00000060" } } }
+style = { name = "wk_steel" layers = {
+	under = { kind = shadow offset = { 0 1 } blur = 5 colour = "#000000A0" }
+	body = { kind = fill gradient = { from = "#5E6C75" to = "#4F5C64" angle = 180 } }
+	lip = { kind = line side = top width = 1 colour = "#FFFFFF40" }
+	foot = { kind = line side = bottom width = 1 colour = "#0B0B0CA0" }
+} }
+style = { name = "wk_fact" parent = "wk_steel" layers = { body = { gradient = { from = "#465056" to = "#3A4247" angle = 180 } } ring = { kind = line side = all width = 1 colour = "#101214" } } }
+style = { name = "wk_value" layers = { body = { kind = fill colour = "#5A5350" } ring = { kind = line side = all width = 1 colour = "#0B0B0C" } lip = { kind = shadow inner = yes offset = { 0 1 } blur = 3 colour = "#00000090" } } }
+style = { name = "wk_brown" layers = {
+	under = { kind = shadow offset = { 0 1 } blur = 5 colour = "#000000A0" }
+	body = { kind = fill colour = "#6E5C53F2" }
+	lip = { kind = line side = top width = 1 colour = "#FFFFFF38" }
+	edge = { kind = line side = all width = 1 colour = "#2B211D" }
+} }
+style = { name = "wk_brown_head" parent = "wk_brown" layers = { body = { gradient = { from = "#7C6A61" to = "#69564D" angle = 180 } } } }
+style = { name = "wk_olive_well" layers = { body = { kind = fill colour = "#4A473CEE" } edge = { kind = line side = all width = 1 colour = "#1B1A15" } lip = { kind = shadow inner = yes offset = { 0 3 } blur = 7 colour = "#00000090" } } }
+style = { name = "wk_dark_well" parent = "wk_olive_well" layers = { body = { colour = "#38302DF2" } } }
+style = { name = "wk_grey_well" parent = "wk_olive_well" layers = { body = { colour = "#58504BEE" } } }
+style = { name = "wk_reserves" parent = "wk_brown" layers = { body = { colour = "#514440F4" } } }
+style = { name = "wk_arm_slot" layers = { body = { kind = fill colour = "#0000001C" } edge = { kind = line side = all width = 1 colour = "#4A3A33" } lip = { kind = line side = bottom width = 1 colour = "#FFFFFF20" } } }
+style = { name = "wk_shot" layers = { photo = { kind = picture source = own fit = cover } edge = { kind = line side = all width = 2 colour = "#C9C3B4" } in = { kind = line side = all width = 1 inset = 2 colour = "#0B0B0C" } } }
+style = { name = "wk_empty_shot" layers = { ring = { kind = shadow spread = 1 colour = "#0B0B0C" } body = { kind = fill colour = "#23232680" } edge = { kind = line side = all width = 2 colour = "#C9C3B4" } } }
+# The long keys under a builder: their picture has its shadow under it, and the words stand in the middle of the key itself.
+style = { name = "wk_long_key" parent = "old_key_o_arial14" pad = { 0 "16 * @size.u" "3 * @size.u" "16 * @size.u" } }
+style = { name = "wk_long_order" parent = "wk_long_key" layers = { pic = { file = "gfx/interface/button_build_division.dds" } } }
+style = { name = "wk_long_close" parent = "wk_long_key" layers = { pic = { file = "gfx/interface/button_cancel_prod.dds" } } }
+# A line of a table: the picture its screen gives its key - one for each group of the combined arms - with the light over it; the one that is picked keeps it.
+style = { name = "wk_table_row" layers = { pic = { kind = picture source = own fit = stretch } light = { kind = fill colour = "#FFF3C800" } gold = { kind = line side = all width = 1 colour = "#F0C95A00" } }
+	hover = { transition = { time = 0.16 ease = out_cubic } light = { colour = "#FFF3C826" } gold = { colour = "#F0C95AC0" } } chosen = { light = { colour = "#FFE9A030" } gold = { colour = "#F0C95A" } } transition = { time = 0 } }
+style = { name = "wk_slip" layers = { ring = { kind = shadow spread = 1 colour = "#0B0B0CA0" } body = { kind = fill colour = "#C9BE9B" } lip = { kind = line side = top width = 1 colour = "#FFFFFF70" } } }
+# All in one size, that of the longest name of a template that still fits.
+style = { name = "wk_template" parent = "old_key_o_arial12_bold_black" text = { size = "11 * @size.u" } layers = { pic = { file = "gfx/interface/divdesign_button.tga" } } pad = { 0 3 } }
+style = { name = "wk_check" parent = "old_check" layers = { pic = { file = "gfx/interface/checkbox_square.dds" frames = 3 } tick = { file = "gfx/interface/checkbox_square.dds" frames = 3 } } }
+
+# ---- what they share --------------------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "wk_sort"
+	params = { key file x y w }
+	defaults = { wide = 24 }
+	button = { over = yes name = "sort_$key$" style = old_key layers = { pic = { file = "gfx/interface/$file$.dds" fit = scale_down } } text = "" left = "($x$ + $w$ / 2 - $wide$ / 2) * @size.u" top = "($y$ - 12) * @size.u" width = "$wide$ * @size.u" height = "24 * @size.u" }
+}
+# How many in a row, how many side by side.
+template = {
+	name = "wk_count"
+	params = { x y label minus plus value }
+	free = { over = yes left = "$x$ * @size.u" top = "$y$ * @size.u" width = "271 * @size.u" height = "27 * @size.u"
+		rule = { over = yes style = wk_steel left = 0 top = 0 width = "271 * @size.u" height = "26 * @size.u" hit = none }
+		text = { over = yes name = "$label$" draw = face as = @text.o_arial_17 codes = theme left = "11 * @size.u" top = 0 width = "148 * @size.u" height = "26 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		rule = { over = yes style = wk_value left = "189 * @size.u" top = "2 * @size.u" width = "37 * @size.u" height = "23 * @size.u" hit = none }
+		button = { over = yes name = "$minus$" style = old_key layers = { pic = { file = "gfx/interface/serial_minus.dds" } } text = "" left = "165 * @size.u" top = "1 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "$value$" draw = face as = @text.o_arial_17 align = centre codes = theme left = "189 * @size.u" top = "2 * @size.u" width = "37 * @size.u" height = "23 * @size.u" valign = centre fit = shrink least = 11 lines = 1 hit = none }
+		button = { over = yes name = "$plus$" style = old_key layers = { pic = { file = "gfx/interface/serial_plus.dds" } } text = "" left = "226 * @size.u" top = "1 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+	}
+}
+template = {
+	name = "wk_costs"
+	params = { x y what }
+	stack = { over = yes left = "$x$ * @size.u" top = "$y$ * @size.u" width = "101 * @size.u" height = "55 * @size.u"
+		rule = { style = wk_fact width = fill height = fill hit = none }
+		column = { width = fill  height = fill  justify = centre  gap = "2 * @size.u"  pad = { 0 4 }
+			text = { name = "$what$_label" draw = face as = @text.o_arial_17 align = centre codes = theme width = fill fit = shrink least = 11 lines = 1 }
+			text = { name = "$what$_value" draw = face as = @text.o_arial_17 align = centre codes = theme width = fill fit = shrink least = 11 lines = 1 } }
+	}
+}
+# What building it teaches, for the two that build one kind above their table.
+template = {
+	name = "wk_teaches"
+	free = { over = yes left = "304 * @size.u" top = "35 * @size.u" width = "118 * @size.u" height = "92 * @size.u"
+		rule = { over = yes style = wk_olive_well left = 0 top = 0 right = 0 height = "92 * @size.u" hit = none }
+		rule = { over = yes style = wk_grid_head left = 0 top = 0 right = 0 height = "18 * @size.u" hit = none }
+		text = { over = yes name = "practicals" draw = face as = @text.o_arial12_bold_black align = centre codes = strip left = 2 top = 0 right = 2 height = "18 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		icon = { over = yes name = "on_complete_icon" style = wk_given left = "47 * @size.u" top = "26 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+		icon = { over = yes name = "on_complete_frame" draw = face style = wk_slip left = "43 * @size.u" top = "56 * @size.u" width = "32 * @size.u" height = "18 * @size.u" }
+		text = { over = yes name = "on_complete_impact" draw = face as = @text.o_arial12_bold_black align = centre codes = strip left = "29 * @size.u" top = "56 * @size.u" width = "60 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+	}
+}
+template = {
+	name = "wk_ground"
+	params = { photo }
+	free = { over = yes left = 0 top = 0 width = "1280 * @size.u" height = "616 * @size.u"
+		rule = { over = yes style = wk_yard left = "8 * @size.u" top = "13 * @size.u" width = "1264 * @size.u" height = "589 * @size.u" }
+		rule = { over = yes style = wk_yard_photo layers = { photo = { file = "gfx/interface/production/$photo$.dds" } } left = "806 * @size.u" top = "14 * @size.u" width = "465 * @size.u" height = "587 * @size.u" hit = none }
+	}
+}
+template = {
+	name = "wk_keys"
+	params = { first last }
+	defaults = { high = 610 }
+	free = { over = yes left = 0 top = "$high$ * @size.u" width = "1280 * @size.u" height = "48 * @size.u"  hit = none
+		button = { over = yes name = "cancel" style = wk_long_close text = "OPENHOI_CLOSE" left = "$first$ * @size.u" top = 0 width = "256 * @size.u" height = "48 * @size.u" }
+		button = { over = yes name = "accept" style = wk_long_order left = "$last$ * @size.u" top = 0 width = "256 * @size.u" height = "48 * @size.u" }
+	}
+}
+
+# ---- what a design's divisions are called ---------------------------------------------------------------------------------------------------------------------------------
+
+style = { name = "wk_names_head" layers = { body = { kind = fill colour = "#756155" } foot = { kind = line side = bottom width = 1 colour = "#382E22" } } }
+style = { name = "wk_names_row" layers = { body = { kind = fill colour = "#8F7365" } edge = { kind = line side = all width = 1 colour = "#382E22" } } }
+window = {
+	name = "openhoi_division_names"  theme = restored
+	width = "238 * @size.u"  height = "44 * @size.u"
+	omit = { background names_header names_row }
+	free = { width = fill  height = fill
+		rule = { style = wk_names_head left = 0 top = 0 width = fill height = "19 * @size.u" hit = none }
+		text = { over = yes name = "names_label" draw = face as = @text.o_arial12_bold codes = strip left = "6 * @size.u" right = "58 * @size.u" top = 0 height = "19 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
+		rule = { over = yes style = wk_names_row left = 0 top = "19 * @size.u" width = fill height = "25 * @size.u" hit = none }
+		text = { over = yes name = "names_next" sample = "12. Infanterie-Division (mot)" draw = face as = @text.o_arial12_bold_black codes = strip left = "6 * @size.u" right = "6 * @size.u" top = "19 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		button = { over = yes name = "names_edit" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/small_button.dds" crop = { 5 4 5 3 } } } right = "2 * @size.u" top = "1 * @size.u" width = "52 * @size.u" height = "17 * @size.u" hit = { grow = 2 } }
+	}
+}
+# Names of the player's own: on the old dialog's sheet.
+window = {
+	name = "openhoi_division_names_edit"  theme = restored
+	place = { centre = yes width = "460 * @size.u" }
+	veil = { covers = screen dark = @number.veil }
+	enter = old_comes  leave = old_goes
+	omit = { background title_bar names_text_bg names_first_bg }
+	stack = { width = fill
+		rule = { style = old_picture layers = { pic = { sprite = "SandboxFloaterBackground" fit = nine } } width = fill height = fill }
+		column = { style = old_pale  width = fill  pad = { "34 * @size.u" "38 * @size.u" "34 * @size.u" "38 * @size.u" }  gap = "8 * @size.u"
+			text = { name = "title" draw = face width = fill as = @text.o_arial_17_black align = centre codes = strip fit = shrink least = 13 lines = 1 hit = none }
+			row = { width = fill  gap = "8 * @size.u"  align = centre
+				text = { name = "names_text_label" draw = face as = @text.o_arial12_bold_black codes = strip width = "92 * @size.u" fit = shrink least = 10 lines = 1 }
+				edit = { name = "names_text" style = old_typed typed_in = "Arial16" when = { density = compact typed_in = "Arial12_bold" } draw = both width = fill height = "24 * @size.u" }
+			}
+			row = { width = fill  gap = "8 * @size.u"  align = centre
+				text = { name = "names_first_label" draw = face as = @text.o_arial12_bold_black codes = strip width = "92 * @size.u" fit = shrink least = 10 lines = 1 }
+				edit = { name = "names_first" style = old_typed typed_in = "Arial16" when = { density = compact typed_in = "Arial12_bold" } draw = both width = "70 * @size.u" height = "24 * @size.u" }
+				button = { name = "names_reset" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } } width = "128 * @size.u" height = "30 * @size.u" }
+			}
+			text = { name = "names_next" sample = "Next division: 12. Infanterie-Division (mot)" draw = face as = @text.o_arial14_black codes = strip width = fill fit = shrink least = 11 lines = 1 }
+			text = { name = "names_help" draw = face as = @text.o_arial12_black codes = theme width = fill fit = wrap }
+			row = { width = fill  justify = centre  gap = "24 * @size.u"
+				button = { name = "names_cancel" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } } width = "128 * @size.u" height = "32 * @size.u" }
+				button = { name = "names_accept" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_128wide.dds" } } width = "128 * @size.u" height = "32 * @size.u" }
+			}
+		}
+	}
+}
+
+# ---- a division -----------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "division_designer"  theme = restored
+	place = { left = "screen.width / 2 - 640 * @size.u"  top = "screen.height / 2 - 286 * @size.u"  width = "1280 * @size.u"  height = "664 * @size.u"  keep = { "@size.under_tabs" 0 4 0 } }
+	enter = builder_comes  leave = builder_goes  tooltips = aside
+	omit = { divdesign_bg model_overlay total_str total_org total_cw total_sa total_ha total_piercing total_armored total_aa total_def total_tou total_ad total_sof total_speed total_sup total_sc total_oc
+		selected_brigade_green selected_brigade_orange selected_brigade_red }
+	free = { width = fill  height = fill  hit = none
+		use = { template = wk_ground photo = "division_builder/production_divdesign_bg" left = 0 top = 0 }
+		# The first of its brigades, what it teaches, how many, what it costs.
+		rule = { over = yes style = wk_empty_shot left = "23 * @size.u" top = "30 * @size.u" width = "192 * @size.u" height = "104 * @size.u" hit = none }
+		icon = { over = yes name = "selected_photo" draw = face style = wk_shot left = "23 * @size.u" top = "30 * @size.u" width = "192 * @size.u" height = "104 * @size.u" }
+		rule = { over = yes style = wk_olive_well left = "252 * @size.u" top = "36 * @size.u" width = "228 * @size.u" height = "92 * @size.u" hit = none }
+		rule = { over = yes style = wk_grid_head left = "252 * @size.u" top = "36 * @size.u" width = "228 * @size.u" height = "18 * @size.u" hit = none }
+		text = { over = yes name = "practicals" text = "OPENHOI_WK_PRACTICALS" draw = face as = @text.o_arial12_bold_black align = centre codes = strip left = "254 * @size.u" top = "36 * @size.u" width = "224 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		box = { over = yes name = "on_complete_box" left = "256 * @size.u" top = "62 * @size.u" width = "220 * @size.u" height = "56 * @size.u" from = centre }
+		use = { template = wk_count x = 518 y = 52 label = "serial_label" minus = "serial_minus" plus = "serial_plus" value = "serial_value" }
+		use = { template = wk_count x = 518 y = 80 label = "paralell_label" minus = "parallel_minus" plus = "parallell_plus" value = "paralell_value" }
+		use = { template = wk_costs x = 796 y = 52 what = "build_time" }
+		use = { template = wk_costs x = 906 y = 52 what = "ic_cost" }
+		use = { template = wk_costs x = 1016 y = 52 what = "mp_cost" }
+		text = { over = yes name = "terrainbonusname" text = "OPENHOI_WK_TERRAIN" draw = face as = @text.o_arial12 align = right codes = theme left = "540 * @size.u" top = "119 * @size.u" width = "86 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		icon = { over = yes name = "terrainbonus" style = wk_given left = "630 * @size.u" top = "115 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		rule = { over = yes style = wk_reserves left = "674 * @size.u" top = "119 * @size.u" width = "110 * @size.u" height = "24 * @size.u" hit = none }
+		checkbox = { over = yes name = "as_reserves" style = wk_check tooltip = "OPENHOI_BUILD_RESERVES_TIP" left = "671 * @size.u" top = "115 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "reserves_label" draw = face as = @text.o_arial14 codes = theme left = "700 * @size.u" top = "119 * @size.u" width = "82 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
+		# The table: all of the division in one line, the heads and the lines (the picker's, over this window).
+		rule = { over = yes style = wk_totals left = "22 * @size.u" top = "157 * @size.u" width = "783 * @size.u" height = "25 * @size.u" hit = none }
+		text = { over = yes name = "Div stats" text = "OPENHOI_WK_TOTAL" draw = face as = @text.o_arial14 align = centre codes = theme left = "26 * @size.u" top = "157 * @size.u" width = "206 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		rule = { over = yes style = wk_cell left = "236 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "279 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "303 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "327 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "351 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "375 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "399 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "423 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "447 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "471 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "495 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "519 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "548 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "580 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "604 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "635 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "666 * @size.u" top = "157 * @size.u" width = 1 height = "25 * @size.u" hit = none }
+		text = { over = yes name = "str_value" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "235 * @size.u" top = "157 * @size.u" width = "45 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "org_value" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "278 * @size.u" top = "157 * @size.u" width = "26 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "cw_value" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "302 * @size.u" top = "157 * @size.u" width = "26 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "sa_value" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "326 * @size.u" top = "157 * @size.u" width = "26 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "ha_value" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "350 * @size.u" top = "157 * @size.u" width = "26 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "piercing_value" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "374 * @size.u" top = "157 * @size.u" width = "26 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "armored_value" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "398 * @size.u" top = "157 * @size.u" width = "26 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "aa_value" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "422 * @size.u" top = "157 * @size.u" width = "26 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "def_value" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "446 * @size.u" top = "157 * @size.u" width = "26 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "tou_value" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "470 * @size.u" top = "157 * @size.u" width = "26 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "ad_value" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "494 * @size.u" top = "157 * @size.u" width = "26 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "sof_value" sample = "100" draw = face as = @text.o_arial12_headline size = "9.8 * @size.u" align = centre codes = theme left = "518 * @size.u" top = "157 * @size.u" width = "31 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "speed_value" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "547 * @size.u" top = "157 * @size.u" width = "34 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "sup_value" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "579 * @size.u" top = "157 * @size.u" width = "26 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "sc_value" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "603 * @size.u" top = "157 * @size.u" width = "33 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "fc_value" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "634 * @size.u" top = "157 * @size.u" width = "33 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		rule = { over = yes style = wk_grid_head left = "22 * @size.u" top = "183 * @size.u" width = "783 * @size.u" height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "236 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "279 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "303 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "327 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "351 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "375 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "399 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "423 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "447 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "471 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "495 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "519 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "548 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "580 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "604 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "635 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "666 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "697 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "733 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "769 * @size.u" top = "183 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_grid left = "22 * @size.u" top = "211 * @size.u" width = "783 * @size.u" height = "371 * @size.u" hit = none }
+		# The combined arms.
+		rule = { over = yes style = wk_brown left = "836 * @size.u" top = "156 * @size.u" width = "166 * @size.u" height = "426 * @size.u" hit = none }
+		text = { over = yes name = "combined_arms" text = "OPENHOI_WK_COMBINED" draw = face as = @text.o_arial14 align = centre codes = theme left = "838 * @size.u" top = "161 * @size.u" width = "162 * @size.u" height = "20 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "ca_headquarters" text = "OPENHOI_WK_CA_HQ" draw = face as = @text.o_arial12_bold align = centre codes = theme left = "838 * @size.u" top = "185 * @size.u" width = "162 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "ca_manoeuvre" text = "OPENHOI_WK_CA_MANOEUVRE" draw = face as = @text.o_arial12_bold align = centre codes = theme left = "838 * @size.u" top = "245 * @size.u" width = "162 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "ca_fire_support" text = "OPENHOI_WK_CA_FIRE" draw = face as = @text.o_arial12_bold align = centre codes = theme left = "838 * @size.u" top = "305 * @size.u" width = "162 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "ca_support" text = "OPENHOI_WK_CA_SUPPORT" draw = face as = @text.o_arial12_bold align = centre codes = theme left = "838 * @size.u" top = "405 * @size.u" width = "162 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		text = { over = yes name = "ca_battlegroups" text = "OPENHOI_WK_CA_TRANSPORT" draw = face as = @text.o_arial12_bold align = centre codes = theme left = "838 * @size.u" top = "465 * @size.u" width = "162 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		rule = { over = yes style = wk_cell left = "838 * @size.u" top = "241 * @size.u" width = "162 * @size.u" height = 1 hit = none }
+		rule = { over = yes style = wk_cell left = "838 * @size.u" top = "301 * @size.u" width = "162 * @size.u" height = 1 hit = none }
+		rule = { over = yes style = wk_cell left = "838 * @size.u" top = "401 * @size.u" width = "162 * @size.u" height = 1 hit = none }
+		rule = { over = yes style = wk_cell left = "838 * @size.u" top = "461 * @size.u" width = "162 * @size.u" height = 1 hit = none }
+		rule = { over = yes style = wk_cell left = "838 * @size.u" top = "521 * @size.u" width = "162 * @size.u" height = 1 hit = none }
+		rule = { over = yes style = wk_arm_slot left = "842 * @size.u" top = "204 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_1" style = old_given left = "837 * @size.u" top = "199 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "882 * @size.u" top = "204 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_2" style = old_given left = "877 * @size.u" top = "199 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "922 * @size.u" top = "204 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_3" style = old_given left = "917 * @size.u" top = "199 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "962 * @size.u" top = "204 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_4" style = old_given left = "957 * @size.u" top = "199 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "842 * @size.u" top = "264 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_5" style = old_given left = "837 * @size.u" top = "259 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "882 * @size.u" top = "264 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_6" style = old_given left = "877 * @size.u" top = "259 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "922 * @size.u" top = "264 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_7" style = old_given left = "917 * @size.u" top = "259 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "962 * @size.u" top = "264 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_8" style = old_given left = "957 * @size.u" top = "259 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "881 * @size.u" top = "324 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_9" style = old_given left = "876 * @size.u" top = "319 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "921 * @size.u" top = "324 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_10" style = old_given left = "916 * @size.u" top = "319 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "861 * @size.u" top = "364 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_11" style = old_given left = "856 * @size.u" top = "359 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "902 * @size.u" top = "364 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_12" style = old_given left = "897 * @size.u" top = "359 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "943 * @size.u" top = "364 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_13" style = old_given left = "938 * @size.u" top = "359 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "861 * @size.u" top = "424 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_14" style = old_given left = "856 * @size.u" top = "419 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "902 * @size.u" top = "424 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_15" style = old_given left = "897 * @size.u" top = "419 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "943 * @size.u" top = "424 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_16" style = old_given left = "938 * @size.u" top = "419 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "861 * @size.u" top = "484 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_17" style = old_given left = "856 * @size.u" top = "479 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "902 * @size.u" top = "484 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_18" style = old_given left = "897 * @size.u" top = "479 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_arm_slot left = "943 * @size.u" top = "484 * @size.u" width = "34 * @size.u" height = "34 * @size.u" hit = none }
+		icon = { over = yes name = "combined_arms_indicator_19" style = old_given left = "938 * @size.u" top = "479 * @size.u" width = "44 * @size.u" height = "44 * @size.u" }
+		rule = { over = yes style = wk_value left = "889 * @size.u" top = "548 * @size.u" width = "60 * @size.u" height = "28 * @size.u" hit = none }
+		text = { over = yes name = "combined_arms_bonus_value" draw = face as = @text.o_arial_17 align = centre codes = theme left = "890 * @size.u" top = "548 * @size.u" width = "58 * @size.u" height = "28 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		# Its brigades, and the templates.
+		rule = { over = yes style = wk_olive_well left = "1022 * @size.u" top = "221 * @size.u" width = "238 * @size.u" height = "168 * @size.u" hit = none }
+		rule = { over = yes style = wk_brown_head left = "1022 * @size.u" top = "156 * @size.u" width = "238 * @size.u" height = "22 * @size.u" hit = none }
+		row = { over = yes left = "1028 * @size.u" top = "156 * @size.u" width = "226 * @size.u" height = "22 * @size.u"  align = centre  gap = "4 * @size.u"
+			text = { name = "size_label" draw = face as = @text.o_arial_17 codes = theme fit = shrink least = 11 lines = 1 }
+			text = { name = "size_value" draw = face as = @text.o_arial_17 codes = theme lines = 1 }
+			spacer = { width = fill }
+			text = { name = "allowed_label" draw = face as = @text.o_arial_17 codes = theme fit = shrink least = 11 lines = 1 }
+			text = { name = "allowed_value" draw = face as = @text.o_arial_17 codes = theme lines = 1 } }
+		# What the next division will be called, over the list of its brigades (interface/openhoi/divisionnames.gui).
+		window = { over = yes name = "openhoi_division_names" left = "1022 * @size.u" top = "177 * @size.u" width = "238 * @size.u" height = "44 * @size.u" }
+		list = { over = yes name = "brigade_queue" draw = own left = "1024 * @size.u" top = "224 * @size.u" width = "234 * @size.u" height = "162 * @size.u" scroll = glide gap = "1 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb } }
+		rule = { over = yes style = wk_dark_well left = "1022 * @size.u" top = "389 * @size.u" width = "238 * @size.u" height = "193 * @size.u" hit = none }
+		rule = { over = yes style = wk_brown_head left = "1022 * @size.u" top = "389 * @size.u" width = "238 * @size.u" height = "9 * @size.u" hit = none }
+		button = { over = yes name = "divdesign_button1" style = wk_template left = "1028 * @size.u" top = "400 * @size.u" width = "106 * @size.u" height = "23 * @size.u" }
+		button = { over = yes name = "divdesign_button2" style = wk_template left = "1148 * @size.u" top = "400 * @size.u" width = "106 * @size.u" height = "23 * @size.u" }
+		button = { over = yes name = "divdesign_button3" style = wk_template left = "1028 * @size.u" top = "426 * @size.u" width = "106 * @size.u" height = "23 * @size.u" }
+		button = { over = yes name = "divdesign_button4" style = wk_template left = "1148 * @size.u" top = "426 * @size.u" width = "106 * @size.u" height = "23 * @size.u" }
+		button = { over = yes name = "divdesign_button5" style = wk_template left = "1028 * @size.u" top = "452 * @size.u" width = "106 * @size.u" height = "23 * @size.u" }
+		button = { over = yes name = "divdesign_button6" style = wk_template left = "1148 * @size.u" top = "452 * @size.u" width = "106 * @size.u" height = "23 * @size.u" }
+		button = { over = yes name = "divdesign_button7" style = wk_template left = "1028 * @size.u" top = "478 * @size.u" width = "106 * @size.u" height = "23 * @size.u" }
+		button = { over = yes name = "divdesign_button8" style = wk_template left = "1148 * @size.u" top = "478 * @size.u" width = "106 * @size.u" height = "23 * @size.u" }
+		button = { over = yes name = "divdesign_button9" style = wk_template left = "1028 * @size.u" top = "504 * @size.u" width = "106 * @size.u" height = "23 * @size.u" }
+		button = { over = yes name = "divdesign_button10" style = wk_template left = "1148 * @size.u" top = "504 * @size.u" width = "106 * @size.u" height = "23 * @size.u" }
+		button = { over = yes name = "divdesign_button11" style = wk_template left = "1028 * @size.u" top = "530 * @size.u" width = "106 * @size.u" height = "23 * @size.u" }
+		button = { over = yes name = "divdesign_button12" style = wk_template left = "1148 * @size.u" top = "530 * @size.u" width = "106 * @size.u" height = "23 * @size.u" }
+		button = { over = yes name = "save_template" style = wk_template tooltip = "OPENHOI_BUILD_SAVE_TIP" left = "1058 * @size.u" top = "556 * @size.u" width = "166 * @size.u" height = "23 * @size.u" }
+		use = { template = wk_keys first = 120 last = 905 }
+	}
+}
+
+window = {
+	name = "brigade_picker"  theme = restored
+	place = { left = "screen.width / 2 - 640 * @size.u"  top = "screen.height / 2 - 286 * @size.u"  width = "1280 * @size.u"  height = "664 * @size.u"  keep = { "@size.under_tabs" 0 4 0 } }
+	enter = builder_comes  leave = builder_goes  tooltips = aside
+	free = { width = fill  height = fill  hit = none
+		use = { template = wk_sort key = "prio" file = "icon_prio" x = 99 y = 197 w = 64 wide = 64 }
+		use = { template = wk_sort key = "str" file = "icon_str" x = 236 y = 197 w = 43 }
+		use = { template = wk_sort key = "org" file = "icon_org" x = 279 y = 197 w = 24 }
+		use = { template = wk_sort key = "cw" file = "icon_cw" x = 303 y = 197 w = 24 }
+		use = { template = wk_sort key = "sa" file = "icon_sa" x = 327 y = 197 w = 24 }
+		use = { template = wk_sort key = "ha" file = "icon_ha" x = 351 y = 197 w = 24 }
+		use = { template = wk_sort key = "piercing" file = "icon_piercing" x = 375 y = 197 w = 24 }
+		use = { template = wk_sort key = "armored" file = "icon_armored" x = 399 y = 197 w = 24 }
+		use = { template = wk_sort key = "aa" file = "icon_aa" x = 423 y = 197 w = 24 }
+		use = { template = wk_sort key = "def" file = "icon_def" x = 447 y = 197 w = 24 }
+		use = { template = wk_sort key = "tou" file = "icon_tou" x = 471 y = 197 w = 24 }
+		use = { template = wk_sort key = "ad" file = "icon_ad" x = 495 y = 197 w = 24 }
+		use = { template = wk_sort key = "sof" file = "icon_soft" x = 519 y = 197 w = 29 }
+		use = { template = wk_sort key = "speed" file = "icon_speed" x = 548 y = 197 w = 32 }
+		use = { template = wk_sort key = "sup" file = "icon_sup" x = 580 y = 197 w = 24 }
+		use = { template = wk_sort key = "sc" file = "icon_sc" x = 604 y = 197 w = 31 }
+		use = { template = wk_sort key = "fc" file = "icon_oc" x = 635 y = 197 w = 31 }
+		use = { template = wk_sort key = "off" file = "sort_off" x = 666 y = 197 w = 31 }
+		use = { template = wk_sort key = "ic" file = "icon_icneed" x = 697 y = 197 w = 36 }
+		use = { template = wk_sort key = "mp" file = "icon_mp" x = 733 y = 197 w = 36 }
+		use = { template = wk_sort key = "time" file = "icon_time" x = 769 y = 197 w = 36 }
+		list = { over = yes name = "queue" draw = own left = "23 * @size.u" top = "212 * @size.u" width = "796 * @size.u" height = "369 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb } }
+	}
+}
+window = {
+	name = "brigade_entry_2"  theme = restored
+	height = "23 * @size.u"  sample_width = 938
+	omit = { counter_size }
+	free = { width = fill  height = fill
+		button = { over = yes name = "select" style = wk_table_row text = "" left = 0 top = 0 width = "782 * @size.u" height = "23 * @size.u" }
+		stack = { over = yes left = "1 * @size.u" top = "1 * @size.u" width = "32 * @size.u" height = "21 * @size.u" align = centre valign = centre hit = none  icon = { name = "counter_type" draw = own fit = none width = "32 * @size.u" height = "20 * @size.u" margin = { 8.5 0 0 0 } hit = none } }
+		text = { over = yes name = "name" draw = face as = @text.o_arial12_bold codes = strip left = "34 * @size.u" top = 0 width = "176 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
+		text = { over = yes name = "str" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "214 * @size.u" top = 0 width = "42 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "org" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "257 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "cw" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "281 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sa" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "305 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "ha" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "329 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "piercing" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "353 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "armored" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "377 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "aa" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "401 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "def" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "425 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "tou" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "449 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "ad" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "473 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sof" sample = "100" draw = face as = @text.o_arial12_headline size = "9.8 * @size.u" align = centre codes = theme left = "497 * @size.u" top = 0 width = "28 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "speed" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "526 * @size.u" top = 0 width = "31 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sup" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "558 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sc" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "582 * @size.u" top = 0 width = "30 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "fc" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "613 * @size.u" top = 0 width = "30 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "off" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "644 * @size.u" top = 0 width = "30 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "ic" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "675 * @size.u" top = 0 width = "35 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "mp" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "711 * @size.u" top = 0 width = "35 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "time" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "747 * @size.u" top = 0 width = "35 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+	}
+}
+window = {
+	name = "brigade_entry"  theme = restored
+	height = "27 * @size.u"  sample_width = 280
+	omit = { counter_size }
+	free = { width = fill  height = fill
+		icon = { over = yes name = "selected_brigade_frame" draw = face style = wk_brown_head left = 0 top = 0 right = 0 height = "26 * @size.u" hit = none }
+		stack = { over = yes left = "2 * @size.u" top = "2 * @size.u" width = "34 * @size.u" height = "22 * @size.u" align = centre valign = centre hit = none  icon = { name = "counter_type" draw = own fit = none width = "34 * @size.u" height = "20 * @size.u" margin = { 8.5 0 0 0 } hit = none } }
+		text = { over = yes name = "name" draw = face as = @text.o_arial12_bold codes = strip left = "40 * @size.u" top = 0 right = "24 * @size.u" height = "26 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		button = { over = yes name = "cancel" style = old_key layers = { pic = { file = "gfx/interface/remove_button.dds" } } text = "" tooltip = "OPENHOI_BUILD_TAKE_OUT" right = "3 * @size.u" top = "3 * @size.u" width = "20 * @size.u" height = "20 * @size.u" }
+	}
+}
+window = {
+	name = "on_complete_entry"  theme = restored
+	width = "31 * @size.u"  height = "50 * @size.u"
+	free = { width = fill  height = fill
+		icon = { over = yes name = "on_complete_icon" style = wk_given left = "4 * @size.u" top = 0 width = "24 * @size.u" height = "24 * @size.u" }
+		icon = { over = yes name = "on_complete_frame" draw = face style = wk_slip left = 1 top = "28 * @size.u" width = "29 * @size.u" height = "18 * @size.u" }
+		text = { over = yes name = "on_complete_impact" draw = face as = @text.o_arial12_bold_black align = centre codes = strip left = 0 top = "28 * @size.u" width = "31 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+	}
+}
+
+# ---- a ship ----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "ship_builder_window"  theme = restored
+	place = { left = "screen.width / 2 - 640 * @size.u"  top = "screen.height / 2 - 286 * @size.u"  width = "1280 * @size.u"  height = "664 * @size.u"  keep = { "@size.under_tabs" 0 4 0 } }
+	enter = builder_comes  leave = builder_goes  tooltips = aside
+	omit = { ship_build_bg selected_brigade_green selected_brigade_orange selected_brigade_red }
+	free = { width = fill  height = fill  hit = none
+		use = { template = wk_ground photo = "ship_builder/bg_build_ship" left = 0 top = 0 }
+		rule = { over = yes style = wk_empty_shot left = "23 * @size.u" top = "30 * @size.u" width = "192 * @size.u" height = "104 * @size.u" hit = none }
+		use = { template = wk_teaches }
+		use = { template = wk_count x = 518 y = 52 label = "serial_label" minus = "serial_minus" plus = "serial_plus" value = "serial_value" }
+		use = { template = wk_count x = 518 y = 80 label = "paralell_label" minus = "parallel_minus" plus = "parallell_plus" value = "paralell_value" }
+		use = { template = wk_costs x = 796 y = 52 what = "build_time" }
+		use = { template = wk_costs x = 906 y = 52 what = "ic_cost" }
+		use = { template = wk_costs x = 1016 y = 52 what = "mp_cost" }
+		rule = { over = yes style = wk_reserves left = "674 * @size.u" top = "119 * @size.u" width = "150 * @size.u" height = "24 * @size.u" hit = none shown = no when = { shows = "add_cag" shown = yes } }
+		checkbox = { over = yes name = "add_cag" style = wk_check left = "671 * @size.u" top = "115 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "add_cag_label" draw = face as = @text.o_arial14 codes = theme left = "700 * @size.u" top = "119 * @size.u" width = "122 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
+		rule = { over = yes style = wk_picked left = "21 * @size.u" top = "157 * @size.u" width = "939 * @size.u" height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_grid_green left = "22 * @size.u" top = "190 * @size.u" width = "937 * @size.u" height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "222 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "247 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "272 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "297 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "322 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "347 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "372 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "397 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "422 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "447 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "472 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "497 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "522 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "547 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "587 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "627 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "652 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "677 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "717 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "757 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "797 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "837 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "877 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "917 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_grid left = "22 * @size.u" top = "218 * @size.u" width = "938 * @size.u" height = "350 * @size.u" hit = none }
+		use = { template = wk_sort key = "prio" file = "icon_prio" x = 99 y = 204 w = 64 wide = 64 }
+		use = { template = wk_sort key = "org" file = "icon_org" x = 222 y = 204 w = 25 }
+		use = { template = wk_sort key = "con_a" file = "icon_con_a" x = 247 y = 204 w = 25 }
+		use = { template = wk_sort key = "sea_a" file = "icon_sea_a" x = 272 y = 204 w = 25 }
+		use = { template = wk_sort key = "sub_a" file = "icon_sub_a" x = 297 y = 204 w = 25 }
+		use = { template = wk_sort key = "air_a" file = "icon_air_a" x = 322 y = 204 w = 25 }
+		use = { template = wk_sort key = "shore" file = "icon_shore" x = 347 y = 204 w = 25 }
+		use = { template = wk_sort key = "sea_d" file = "icon_def" x = 372 y = 204 w = 25 }
+		use = { template = wk_sort key = "air_d" file = "icon_ad" x = 397 y = 204 w = 25 }
+		use = { template = wk_sort key = "sur_det" file = "icon_sur_det" x = 422 y = 204 w = 25 }
+		use = { template = wk_sort key = "air_det" file = "icon_air_det" x = 447 y = 204 w = 25 }
+		use = { template = wk_sort key = "sub_det" file = "icon_sub_det" x = 472 y = 204 w = 25 }
+		use = { template = wk_sort key = "visibi" file = "icon_visibility" x = 497 y = 204 w = 25 }
+		use = { template = wk_sort key = "trans" file = "icon_trans_cap" x = 522 y = 204 w = 25 }
+		use = { template = wk_sort key = "range" file = "icon_range" x = 547 y = 204 w = 40 }
+		use = { template = wk_sort key = "distance" file = "icon_cw" x = 587 y = 204 w = 40 }
+		use = { template = wk_sort key = "speed" file = "icon_speed" x = 627 y = 204 w = 25 }
+		use = { template = wk_sort key = "hull" file = "icon_hull" x = 652 y = 204 w = 25 }
+		use = { template = wk_sort key = "pos" file = "icon_pos" x = 677 y = 204 w = 40 }
+		use = { template = wk_sort key = "sc" file = "icon_sc" x = 717 y = 204 w = 40 }
+		use = { template = wk_sort key = "fc" file = "icon_oc" x = 757 y = 204 w = 40 }
+		use = { template = wk_sort key = "off" file = "sort_off" x = 797 y = 204 w = 40 }
+		use = { template = wk_sort key = "ic" file = "icon_icneed" x = 837 y = 204 w = 40 }
+		use = { template = wk_sort key = "mp" file = "icon_mp" x = 877 y = 204 w = 40 }
+		use = { template = wk_sort key = "time" file = "icon_time" x = 917 y = 204 w = 40 }
+		list = { over = yes name = "queue" draw = own left = "23 * @size.u" top = "219 * @size.u" width = "950 * @size.u" height = "347 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb } }
+		rule = { over = yes style = wk_grey_well left = "980 * @size.u" top = "156 * @size.u" width = "275 * @size.u" height = "412 * @size.u" hit = none }
+		rule = { over = yes style = wk_brown_head left = "980 * @size.u" top = "156 * @size.u" width = "275 * @size.u" height = "18 * @size.u" hit = none }
+		window = { over = yes name = "selected_ship_window" left = 0 top = 0 width = "1280 * @size.u" height = "616 * @size.u" }
+		use = { template = wk_keys first = 120 last = 905 }
+	}
+}
+window = {
+	name = "selected_ship_window"  theme = restored
+	width = "1280 * @size.u"  height = "616 * @size.u"
+	omit = { model_overlay }
+	free = { width = fill  height = fill  hit = none
+		icon = { over = yes name = "selected_ship_photo" draw = face style = wk_shot left = "23 * @size.u" top = "30 * @size.u" width = "192 * @size.u" height = "104 * @size.u" }
+		list = { over = yes name = "stats_pos" draw = own left = "23 * @size.u" top = "160 * @size.u" width = "935 * @size.u" height = "23 * @size.u" scroll = none border = 0 }
+		text = { over = yes name = "selected_ship_label" draw = face as = @text.o_arial12_bold codes = theme left = "986 * @size.u" top = "156 * @size.u" width = "263 * @size.u" height = "17 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		list = { over = yes name = "models" draw = own left = "983 * @size.u" top = "176 * @size.u" width = "269 * @size.u" height = "389 * @size.u" scroll = glide uneven = yes gap = "1 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb } }
+		window = { over = yes name = "shipbuild_model_selection" left = "772 * @size.u" top = "4 * @size.u" width = "506 * @size.u" height = "596 * @size.u" }
+	}
+}
+window = {
+	name = "build_ship_entry"  theme = restored
+	height = "23 * @size.u"  sample_width = 1122
+	omit = { counter_size }
+	free = { width = fill  height = fill
+		button = { over = yes name = "select" style = wk_table_row text = "" left = 0 top = 0 width = "935 * @size.u" height = "23 * @size.u" }
+		stack = { over = yes left = "1 * @size.u" top = "1 * @size.u" width = "32 * @size.u" height = "21 * @size.u" align = centre valign = centre hit = none  icon = { name = "counter_type" draw = own fit = none width = "32 * @size.u" height = "20 * @size.u" margin = { 8.5 0 0 0 } hit = none } }
+		text = { over = yes name = "name" draw = face as = @text.o_arial12_bold codes = strip left = "36 * @size.u" top = 0 width = "160 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
+		text = { over = yes name = "org" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "200 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "con_a" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "225 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sea_a" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "250 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sub_a" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "275 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "air_a" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "300 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "shore" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "325 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sea_d" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "350 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "air_d" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "375 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sur_det" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "400 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "air_det" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "425 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sub_det" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "450 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "visibi" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "475 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "trans" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "500 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "range" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "525 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "distance" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "565 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "speed" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "605 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "hull" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "630 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "pos" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "655 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sc" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "695 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "fc" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "735 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "off" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "775 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "ic" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "815 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "mp" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "855 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "time" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "895 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+	}
+}
+# The ship picked, on the strip over the table.
+window = {
+	name = "selected_ship_window/build_ship_entry"  theme = restored
+	height = "23 * @size.u"  sample_width = 1122
+	omit = { counter_size }
+	free = { width = fill  height = fill
+		button = { over = yes name = "select" style = wk_table_row text = "" left = 0 top = 0 width = "935 * @size.u" height = "23 * @size.u" }
+		stack = { over = yes left = "1 * @size.u" top = "1 * @size.u" width = "32 * @size.u" height = "21 * @size.u" align = centre valign = centre hit = none  icon = { name = "counter_type" draw = own fit = none width = "32 * @size.u" height = "20 * @size.u" margin = { 8.5 0 0 0 } hit = none } }
+		text = { over = yes name = "name" draw = face as = @text.o_arial12_bold codes = strip left = "36 * @size.u" top = 0 width = "160 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
+		text = { over = yes name = "org" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "200 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "con_a" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "225 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sea_a" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "250 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sub_a" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "275 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "air_a" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "300 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "shore" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "325 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sea_d" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "350 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "air_d" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "375 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sur_det" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "400 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "air_det" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "425 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sub_det" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "450 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "visibi" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "475 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "trans" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "500 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "range" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "525 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "distance" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "565 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "speed" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "605 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "hull" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "630 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "pos" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "655 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sc" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "695 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "fc" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "735 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "off" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "775 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "ic" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "815 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "mp" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "855 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "time" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "895 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+	}
+}
+# A part of the ship: its name, and under it the key with what is chosen, each the whole width of the list. The original has the two side by side, for names and models a good deal
+# shorter than BlackICE's: beside each other neither was read whole, least of all a name the mod has no words for (Capital_Ship_Building_Technologies).
+window = {
+	name = "shipbuild_model_entry"  theme = restored
+	sample_width = 300
+	stack = { width = fill
+		column = { width = fill  pad = { "2 * @size.u" "2 * @size.u" "4 * @size.u" "4 * @size.u" }  gap = 1
+			text = { name = "title" draw = face as = @text.o_arial12_bold codes = strip width = fill fit = shrink least = 8 lines = 1 }
+			stack = { width = fill  least_height = "21 * @size.u"
+				button = { name = "select" style = wk_part_key text = "" tooltip = "OPENHOI_BUILD_CHANGE" width = fill height = fill }
+				rule = { layers = { light = { kind = fill colour = "#F3ECC83C" } } width = fill height = fill margin = 2 hit = none }
+				row = { width = fill  least_height = "21 * @size.u"  pad = { "2 * @size.u" "7 * @size.u" }  align = centre  hit = none
+					text = { name = "name" draw = face as = @text.o_arial12_black size = "11.5 * @size.u" codes = strip width = fill fit = wrap lines = 3 hit = none } } }
+		}
+		column = { width = fill  height = fill  justify = end  hit = none  icon = { name = "ship_column" draw = face style = wk_cell width = fill height = 1 hit = none } }
+	}
+}
+# The key of a part, lighter than the old picture is, so that its words are read.
+style = { name = "wk_part_key" parent = "old_key" layers = { pic = { file = "gfx/interface/model_button.dds" } } }
+style = { name = "wk_choice" layers = {
+	under = { kind = shadow offset = { 0 3 } blur = 16 colour = "#000000C0" }
+	body = { kind = fill gradient = { from = "#464A55" to = "#50555F" angle = 90 } }
+	edge = { kind = line side = all width = 1 colour = "#14151A" }
+	lip = { kind = line side = top width = 1 inset = 1 colour = "#FFFFFF50" }
+} }
+style = { name = "wk_choice_head" layers = { body = { kind = fill colour = "#343842" } } }
+window = {
+	name = "shipbuild_model_selection"  theme = restored
+	width = "506 * @size.u"  height = "596 * @size.u"
+	enter = old_comes  leave = old_goes
+	omit = { bg }
+	free = { width = fill  height = fill
+		rule = { over = yes style = wk_choice left = 0 top = 0 right = 0 bottom = 0 }
+		rule = { over = yes style = wk_choice_head left = 1 top = 2 right = 1 height = "26 * @size.u" hit = none }
+		text = { over = yes name = "name" draw = face as = @text.o_arial14 align = centre codes = theme left = "8 * @size.u" top = "2 * @size.u" right = "8 * @size.u" height = "25 * @size.u" valign = centre fit = shrink least = 11 lines = 1 }
+		list = { over = yes name = "list" draw = own left = "18 * @size.u" top = "36 * @size.u" width = "474 * @size.u" height = "508 * @size.u" scroll = glide uneven = yes gap = "3 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb } }
+		button = { over = yes name = "back_button" style = old_key_o_arial12_bold_black layers = { pic = { file = "gfx/interface/button_212wide.dds" } } left = "147 * @size.u" top = "554 * @size.u" width = "212 * @size.u" height = "32 * @size.u" }
+	}
+}
+style = { name = "wk_model" parent = "old_key" layers = { pic = { file = "gfx/interface/production/ship_builder/select_model2.dds" } } }
+style = { name = "wk_model_now" layers = { light = { kind = fill colour = "#F0C95A1E" } gold = { kind = line side = all width = 2 colour = "#F0C95A" } } }
+window = {
+	name = "shipbuild_possible_model_entry"  theme = restored
+	least_height = "96 * @size.u"  sample_width = 540
+	stack = { width = fill  least_height = "96 * @size.u"
+		button = { name = "change" style = wk_model text = "" width = fill height = fill }
+		icon = { name = "current_model" draw = face style = wk_model_now tooltip = "OPENHOI_BUILD_CURRENT" width = fill height = fill hit = none }
+		# The line down the middle of the old plate is at 52.3 of its hundred.
+		row = { width = fill  hit = none  align = start
+			stack = { width = 52.3%  pad = { "10 * @size.u" "8 * @size.u" "10 * @size.u" "14 * @size.u" }  hit = none
+				text = { name = "name" draw = face as = @text.o_arial12_bold codes = theme width = fill fit = wrap lines = 6 hit = none } }
+			stack = { width = fill  pad = { "10 * @size.u" "8 * @size.u" "10 * @size.u" "9 * @size.u" }  hit = none
+				text = { name = "effect" draw = face as = @text.o_arial12 codes = theme width = fill fit = wrap lines = 16 hit = none } } }
+	}
+}
+
+# ---- a wing ------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "air_builder_window"  theme = restored
+	place = { left = "screen.width / 2 - 640 * @size.u"  top = "screen.height / 2 - 286 * @size.u"  width = "1280 * @size.u"  height = "664 * @size.u"  keep = { "@size.under_tabs" 0 4 0 } }
+	enter = builder_comes  leave = builder_goes  tooltips = aside
+	omit = { plane_build_bg selected_brigade_green selected_brigade_orange selected_brigade_red }
+	free = { width = fill  height = fill  hit = none
+		use = { template = wk_ground photo = "ship_builder/bg_build_air" left = 0 top = 0 }
+		rule = { over = yes style = wk_empty_shot left = "23 * @size.u" top = "30 * @size.u" width = "192 * @size.u" height = "104 * @size.u" hit = none }
+		use = { template = wk_teaches }
+		use = { template = wk_count x = 518 y = 52 label = "serial_label" minus = "serial_minus" plus = "serial_plus" value = "serial_value" }
+		use = { template = wk_count x = 518 y = 80 label = "paralell_label" minus = "parallel_minus" plus = "parallell_plus" value = "paralell_value" }
+		use = { template = wk_costs x = 796 y = 52 what = "build_time" }
+		use = { template = wk_costs x = 906 y = 52 what = "ic_cost" }
+		use = { template = wk_costs x = 1016 y = 52 what = "mp_cost" }
+		rule = { over = yes style = wk_picked_air left = "21 * @size.u" top = "157 * @size.u" width = "785 * @size.u" height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_grid_green left = "22 * @size.u" top = "190 * @size.u" width = "783 * @size.u" height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "208 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "233 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "258 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "283 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "308 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "333 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "358 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "383 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "408 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "433 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "458 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "483 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "523 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "563 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "603 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "643 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "683 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "723 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "763 * @size.u" top = "190 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_grid left = "22 * @size.u" top = "218 * @size.u" width = "783 * @size.u" height = "350 * @size.u" hit = none }
+		use = { template = wk_sort key = "prio" file = "icon_prio" x = 99 y = 204 w = 64 wide = 64 }
+		use = { template = wk_sort key = "org" file = "icon_org" x = 208 y = 204 w = 25 }
+		use = { template = wk_sort key = "soft_a" file = "icon_sa" x = 233 y = 204 w = 25 }
+		use = { template = wk_sort key = "hard_a" file = "icon_ha" x = 258 y = 204 w = 25 }
+		use = { template = wk_sort key = "sea_a" file = "icon_sea_a" x = 283 y = 204 w = 25 }
+		use = { template = wk_sort key = "air_a" file = "icon_air_a" x = 308 y = 204 w = 25 }
+		use = { template = wk_sort key = "strat_a" file = "icon_strat_a" x = 333 y = 204 w = 25 }
+		use = { template = wk_sort key = "surf_d" file = "icon_land_def" x = 358 y = 204 w = 25 }
+		use = { template = wk_sort key = "air_d" file = "icon_ad" x = 383 y = 204 w = 25 }
+		use = { template = wk_sort key = "sur_det" file = "icon_sur_det" x = 408 y = 204 w = 25 }
+		use = { template = wk_sort key = "air_det" file = "icon_air_det" x = 433 y = 204 w = 25 }
+		use = { template = wk_sort key = "trans" file = "icon_trans_cap" x = 458 y = 204 w = 25 }
+		use = { template = wk_sort key = "range" file = "icon_range" x = 483 y = 204 w = 40 }
+		use = { template = wk_sort key = "speed" file = "icon_speed" x = 523 y = 204 w = 40 }
+		use = { template = wk_sort key = "sc" file = "icon_sc" x = 563 y = 204 w = 40 }
+		use = { template = wk_sort key = "fc" file = "icon_oc" x = 603 y = 204 w = 40 }
+		use = { template = wk_sort key = "off" file = "sort_off" x = 643 y = 204 w = 40 }
+		use = { template = wk_sort key = "ic" file = "icon_icneed" x = 683 y = 204 w = 40 }
+		use = { template = wk_sort key = "mp" file = "icon_mp" x = 723 y = 204 w = 40 }
+		use = { template = wk_sort key = "time" file = "icon_time" x = 763 y = 204 w = 40 }
+		list = { over = yes name = "queue" draw = own left = "23 * @size.u" top = "219 * @size.u" width = "796 * @size.u" height = "347 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb } }
+		rule = { over = yes style = wk_grey_well left = "914 * @size.u" top = "156 * @size.u" width = "275 * @size.u" height = "412 * @size.u" hit = none }
+		rule = { over = yes style = wk_brown_head left = "914 * @size.u" top = "156 * @size.u" width = "275 * @size.u" height = "18 * @size.u" hit = none }
+		window = { over = yes name = "selected_air_window" left = 0 top = 0 width = "1280 * @size.u" height = "616 * @size.u" }
+		use = { template = wk_keys first = 120 last = 905 }
+	}
+}
+window = {
+	name = "selected_air_window"  theme = restored
+	width = "1280 * @size.u"  height = "616 * @size.u"
+	omit = { model_overlay }
+	free = { width = fill  height = fill  hit = none
+		icon = { over = yes name = "selected_plane_photo" draw = face style = wk_shot left = "23 * @size.u" top = "30 * @size.u" width = "192 * @size.u" height = "104 * @size.u" }
+		list = { over = yes name = "stats_pos" draw = own left = "23 * @size.u" top = "160 * @size.u" width = "782 * @size.u" height = "23 * @size.u" scroll = none border = 0 }
+		text = { over = yes name = "selected_plane_label" draw = face as = @text.o_arial12_bold codes = theme left = "920 * @size.u" top = "156 * @size.u" width = "263 * @size.u" height = "17 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		list = { over = yes name = "selected_plane_desc_list" draw = own left = "918 * @size.u" top = "177 * @size.u" width = "268 * @size.u" height = "388 * @size.u" scroll = glide uneven = yes gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb } }
+	}
+}
+window = {
+	name = "build_air_entry"  theme = restored
+	height = "23 * @size.u"  sample_width = 938
+	omit = { counter_size }
+	free = { width = fill  height = fill
+		button = { over = yes name = "select" style = wk_table_row text = "" left = 0 top = 0 width = "782 * @size.u" height = "23 * @size.u" }
+		stack = { over = yes left = "1 * @size.u" top = "1 * @size.u" width = "32 * @size.u" height = "21 * @size.u" align = centre valign = centre hit = none  icon = { name = "counter_type" draw = own fit = none width = "32 * @size.u" height = "20 * @size.u" margin = { 8.5 0 0 0 } hit = none } }
+		text = { over = yes name = "name" draw = face as = @text.o_arial12_bold codes = strip left = "36 * @size.u" top = 0 width = "146 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
+		text = { over = yes name = "org" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "186 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "soft_a" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "211 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "hard_a" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "236 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sea_a" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "261 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "air_a" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "286 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "strat_a" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "311 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "surf_d" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "336 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "air_d" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "361 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sur_det" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "386 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "air_det" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "411 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "trans" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "436 * @size.u" top = 0 width = "24 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "range" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "461 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "speed" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "501 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sc" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "541 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "fc" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "581 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "off" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "621 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "ic" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "661 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "mp" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "701 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "time" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "741 * @size.u" top = 0 width = "39 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+	}
+}
+window = {
+	name = "air_desc_entry"  theme = restored
+	least_height = "16 * @size.u"  sample_width = 320
+	text = { name = "selected_plane_description" draw = face as = @text.o_arial12 codes = theme width = fill margin = { 0 "4 * @size.u" "2 * @size.u" 0 } fit = wrap lines = 2
+		when = { fact = { level = 0 } colour = "#B9B294" } }
+}
+
+# ---- a brigade alone ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "brigade_builder_window"  theme = restored
+	place = { left = "screen.width / 2 - 582 * @size.u"  top = "screen.height / 2 - 286 * @size.u"  width = "1160 * @size.u"  height = "664 * @size.u"  keep = { "@size.under_tabs" 0 4 0 } }
+	enter = builder_comes  leave = builder_goes  tooltips = aside
+	omit = { plane_build_bg selected_brigade_green selected_brigade_orange selected_brigade_red }
+	free = { width = fill  height = fill  hit = none
+		rule = { over = yes style = wk_yard left = "22 * @size.u" top = "8 * @size.u" width = "1120 * @size.u" height = "602 * @size.u" }
+		rule = { over = yes style = wk_grid_head left = "32 * @size.u" top = "15 * @size.u" width = "783 * @size.u" height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "246 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "289 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "313 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "337 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "361 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "385 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "409 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "433 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "457 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "481 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "505 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "529 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "558 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "590 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "614 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "645 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "676 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "707 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "743 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_cell left = "779 * @size.u" top = "15 * @size.u" width = 1 height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_grid left = "32 * @size.u" top = "43 * @size.u" width = "783 * @size.u" height = "325 * @size.u" hit = none }
+		use = { template = wk_sort key = "prio" file = "icon_prio" x = 109 y = 29 w = 64 wide = 64 }
+		use = { template = wk_sort key = "str" file = "icon_str" x = 246 y = 29 w = 43 }
+		use = { template = wk_sort key = "org" file = "icon_org" x = 289 y = 29 w = 24 }
+		use = { template = wk_sort key = "cw" file = "icon_cw" x = 313 y = 29 w = 24 }
+		use = { template = wk_sort key = "sa" file = "icon_sa" x = 337 y = 29 w = 24 }
+		use = { template = wk_sort key = "ha" file = "icon_ha" x = 361 y = 29 w = 24 }
+		use = { template = wk_sort key = "piercing" file = "icon_piercing" x = 385 y = 29 w = 24 }
+		use = { template = wk_sort key = "armored" file = "icon_armored" x = 409 y = 29 w = 24 }
+		use = { template = wk_sort key = "aa" file = "icon_aa" x = 433 y = 29 w = 24 }
+		use = { template = wk_sort key = "def" file = "icon_def" x = 457 y = 29 w = 24 }
+		use = { template = wk_sort key = "tou" file = "icon_tou" x = 481 y = 29 w = 24 }
+		use = { template = wk_sort key = "ad" file = "icon_ad" x = 505 y = 29 w = 24 }
+		use = { template = wk_sort key = "sof" file = "icon_soft" x = 529 y = 29 w = 29 }
+		use = { template = wk_sort key = "speed" file = "icon_speed" x = 558 y = 29 w = 32 }
+		use = { template = wk_sort key = "sup" file = "icon_sup" x = 590 y = 29 w = 24 }
+		use = { template = wk_sort key = "sc" file = "icon_sc" x = 614 y = 29 w = 31 }
+		use = { template = wk_sort key = "fc" file = "icon_oc" x = 645 y = 29 w = 31 }
+		use = { template = wk_sort key = "off" file = "sort_off" x = 676 y = 29 w = 31 }
+		use = { template = wk_sort key = "ic" file = "icon_icneed" x = 707 y = 29 w = 36 }
+		use = { template = wk_sort key = "mp" file = "icon_mp" x = 743 y = 29 w = 36 }
+		use = { template = wk_sort key = "time" file = "icon_time" x = 779 y = 29 w = 36 }
+		list = { over = yes name = "queue" draw = own left = "33 * @size.u" top = "44 * @size.u" width = "796 * @size.u" height = "322 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb } }
+		rule = { over = yes style = wk_picked_land left = "31 * @size.u" top = "371 * @size.u" width = "785 * @size.u" height = "28 * @size.u" hit = none }
+		rule = { over = yes style = wk_brown layers = { body = { colour = "#6A5C45F0" } } left = "32 * @size.u" top = "405 * @size.u" width = "784 * @size.u" height = "201 * @size.u" hit = none }
+		use = { template = wk_count x = 44 y = 416 label = "serial_label" minus = "serial_minus" plus = "serial_plus" value = "serial_value" }
+		use = { template = wk_count x = 44 y = 444 label = "paralell_label" minus = "parallel_minus" plus = "parallell_plus" value = "paralell_value" }
+		use = { template = wk_costs x = 322 y = 416 what = "build_time" }
+		use = { template = wk_costs x = 432 y = 416 what = "ic_cost" }
+		use = { template = wk_costs x = 542 y = 416 what = "mp_cost" }
+		rule = { over = yes style = wk_reserves left = "201 * @size.u" top = "484 * @size.u" width = "112 * @size.u" height = "24 * @size.u" hit = none }
+		checkbox = { over = yes name = "as_reserves" style = wk_check tooltip = "OPENHOI_BUILD_RESERVES_TIP" left = "198 * @size.u" top = "480 * @size.u" width = "32 * @size.u" height = "32 * @size.u" }
+		text = { over = yes name = "reserves_label" draw = face as = @text.o_arial14 codes = theme left = "227 * @size.u" top = "484 * @size.u" width = "84 * @size.u" height = "24 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
+		icon = { over = yes name = "on_complete_icon" style = wk_given left = "360 * @size.u" top = "482 * @size.u" width = "24 * @size.u" height = "24 * @size.u" }
+		icon = { over = yes name = "on_complete_frame" draw = face style = wk_slip left = "356 * @size.u" top = "510 * @size.u" width = "32 * @size.u" height = "18 * @size.u" }
+		text = { over = yes name = "on_complete_impact" draw = face as = @text.o_arial12_bold_black align = centre codes = strip left = "342 * @size.u" top = "510 * @size.u" width = "60 * @size.u" height = "18 * @size.u" valign = centre fit = shrink least = 9 lines = 1 }
+		rule = { over = yes style = wk_olive_well left = "854 * @size.u" top = "13 * @size.u" width = "270 * @size.u" height = "593 * @size.u" hit = none }
+		rule = { over = yes style = wk_brown_head left = "854 * @size.u" top = "13 * @size.u" width = "270 * @size.u" height = "18 * @size.u" hit = none }
+		window = { over = yes name = "selected_brigade_window" left = 0 top = 0 width = "1156 * @size.u" height = "625 * @size.u" }
+		use = { template = wk_keys first = 62 last = 561 high = 612 }
+	}
+}
+window = {
+	name = "selected_brigade_window"  theme = restored
+	width = "1156 * @size.u"  height = "625 * @size.u"
+	omit = { model_overlay selected_brigade_description }      # its words are the list's
+	free = { width = fill  height = fill  hit = none
+		icon = { over = yes name = "selected_brigade_photo" draw = face style = wk_shot left = "440 * @size.u" top = "486 * @size.u" width = "192 * @size.u" height = "104 * @size.u" }
+		list = { over = yes name = "stats_pos" draw = own left = "33 * @size.u" top = "374 * @size.u" width = "782 * @size.u" height = "23 * @size.u" scroll = none border = 0 }
+		text = { over = yes name = "selected_brigade_label" draw = face as = @text.o_arial12_bold codes = theme left = "860 * @size.u" top = "13 * @size.u" width = "258 * @size.u" height = "17 * @size.u" valign = centre fit = shrink least = 10 lines = 1 }
+		list = { over = yes name = "selected_brigade_description_list" draw = own left = "858 * @size.u" top = "34 * @size.u" width = "263 * @size.u" height = "568 * @size.u" scroll = glide uneven = yes gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb } }
+	}
+}
+window = {
+	name = "brigade_entry_3"  theme = restored
+	height = "23 * @size.u"  sample_width = 938
+	omit = { counter_size }
+	free = { width = fill  height = fill
+		button = { over = yes name = "select" style = wk_table_row text = "" left = 0 top = 0 width = "782 * @size.u" height = "23 * @size.u" }
+		stack = { over = yes left = "1 * @size.u" top = "1 * @size.u" width = "32 * @size.u" height = "21 * @size.u" align = centre valign = centre hit = none  icon = { name = "counter_type" draw = own fit = none width = "32 * @size.u" height = "20 * @size.u" margin = { 8.5 0 0 0 } hit = none } }
+		text = { over = yes name = "name" draw = face as = @text.o_arial12_bold codes = strip left = "34 * @size.u" top = 0 width = "176 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 10 lines = 1 hit = none }
+		text = { over = yes name = "str" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "214 * @size.u" top = 0 width = "42 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "org" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "257 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "cw" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "281 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sa" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "305 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "ha" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "329 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "piercing" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "353 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "armored" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "377 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "aa" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "401 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "def" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "425 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "tou" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "449 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "ad" sample = "100" draw = face as = @text.o_arial12_headline size = "11 * @size.u" align = centre codes = theme left = "473 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sof" sample = "100" draw = face as = @text.o_arial12_headline size = "9.8 * @size.u" align = centre codes = theme left = "497 * @size.u" top = 0 width = "28 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "speed" sample = "100" draw = face as = @text.o_arial12_bold size = "11 * @size.u" align = centre codes = theme left = "526 * @size.u" top = 0 width = "31 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sup" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "558 * @size.u" top = 0 width = "23 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "sc" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "582 * @size.u" top = 0 width = "30 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "fc" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "613 * @size.u" top = 0 width = "30 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "off" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "644 * @size.u" top = 0 width = "30 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "ic" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "675 * @size.u" top = 0 width = "35 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "mp" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "711 * @size.u" top = 0 width = "35 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+		text = { over = yes name = "time" sample = "100" draw = face as = @text.o_arial12 size = "11 * @size.u" align = centre codes = theme left = "747 * @size.u" top = 0 width = "35 * @size.u" height = "22 * @size.u" valign = centre fit = shrink least = 9 lines = 1 hit = none }
+	}
+}

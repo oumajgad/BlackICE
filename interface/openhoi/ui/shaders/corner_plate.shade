@@ -1,0 +1,30 @@
+shade 1
+// A plate of brushed iron flush to the lower left corner, its upper right corner cut: darker inwards, a lip catching the light along
+// its top and its cut, warm at that edge. `seam` draws its red hairline, and `flare` the light that runs through it.
+blend mix;
+
+param float cut   = 34.0 : 0..200;
+param color seam  = #B81712FF;
+param color fire  = #FF5C1FFF;        // the warmth of its edge
+param float flare = 0.0 : 0..1;       // one: the hairline alone, flaring
+param vec3 lip_light = vec3(0.075, 0.068, 0.062);      // what its lip catches
+
+vec4 surface() {
+	float top = at.y;
+	float right = size.x - at.x;
+	float corner = (right + top - cut) * 0.7071;
+	float inside = min(min(top, right), corner);
+	if (flare > 0.5) {
+		vec3 hot = seam.rgb * 2.4 + vec3(0.25);
+		return vec4(min(hot, vec3(1.0)), 1.0 - smoothstep(0.0, 2.3, inside));
+	}
+	float column = floor(at.x);
+	float fine = hash(vec2(column, 3.0));
+	float wide = hash(vec2(floor(at.x / 3.0), 17.0));
+	float broken = hash(vec2(column, floor(at.y / 41.0) + 91.0));
+	float streak = 0.8 + 0.2 * fine + 0.18 * wide + 0.07 * (broken - 0.5);
+	vec3 iron = base.rgb * streak * (1.0 - 0.3 * smoothstep(0.0, 90.0, inside));
+	iron += fire.rgb * 0.03 * (1.0 - smoothstep(0.0, 18.0, inside));
+	iron += lip_light * (1.0 - smoothstep(0.0, 1.2, abs(inside - 3.6)));
+	return vec4(mix(iron, seam.rgb, 1.0 - smoothstep(0.0, 1.3, inside)), base.a);
+}

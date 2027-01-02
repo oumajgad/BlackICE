@@ -1,0 +1,116 @@
+# The theme "Classic" (restored.ui): the victory conditions and the headquarters a unit may be put under, as the original has them (vc_interface.gui, unitpanel.gui of BlackICE before the
+# rework). Ours in them: how many conditions win, the day one was met, the search and the three orders of the headquarters. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+# ---- the victory conditions ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+style = { name = "st_side_gloss" layers = { light = { kind = fill gradient = { from = "#00000028" to = "#FFFFFF1C" angle = 0 } } } }
+template = {
+	name = "st_side"
+	params = { bar met word x lit rest }
+	free = { left = $x$ top = "48 * @size.u" width = "250 * @size.u" height = "40 * @size.u"
+		icon = { over = yes name = "$bar$" as = meter colours = { "$lit$" "$rest$" } at = { 0 0 } width = "250 * @size.u" height = "40 * @size.u" }
+		rule = { over = yes style = st_side_gloss at = { 0 0 } width = "250 * @size.u" height = "40 * @size.u" hit = none }
+		text = { over = yes name = "$met$" sample = "15 / 15" hit = parent draw = face as = @text.o_arial_17 codes = strip align = centre at = { "25 * @size.u" "2 * @size.u" } width = "200 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "$word$" hit = parent draw = face as = @text.o_arial14 codes = strip align = centre at = { "25 * @size.u" "21 * @size.u" } width = "200 * @size.u" fit = shrink least = 10 lines = 1 }
+	}
+}
+window = {
+	name = "vc_window"  theme = restored
+	place = { left = "(screen.right - 784 * @size.u) / 2"  top = "(screen.bottom - 596 * @size.u) / 2 + 20 * @size.u"  width = "784 * @size.u"  height = "596 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
+	enter = old_comes  leave = old_goes
+	facts = { vc_faction = axis vc_to_win = 12 }
+	stack = { width = "784 * @size.u"  height = "596 * @size.u"
+		free = { width = fill  height = fill  hit = none
+			icon = { over = yes name = "vc_bg" style = old_picture layers = { pic = { file = "gfx/interface/SemperFi/vc_bg.dds" } } at = { 0 0 } width = "784 * @size.u" height = "596 * @size.u" }
+			icon = { over = yes name = "vc_bg_allies" style = old_picture layers = { pic = { file = "gfx/interface/SemperFi/vc_bg_allies.dds" } } at = { "13 * @size.u" "89 * @size.u" } width = "756 * @size.u" height = "492 * @size.u" }
+			icon = { over = yes name = "vc_bg_axis" style = old_picture layers = { pic = { file = "gfx/interface/SemperFi/vc_bg_axis.dds" } } at = { "13 * @size.u" "89 * @size.u" } width = "756 * @size.u" height = "492 * @size.u" }
+			icon = { over = yes name = "vc_bg_com" style = old_picture layers = { pic = { file = "gfx/interface/SemperFi/vc_bg_com.dds" } } at = { "13 * @size.u" "89 * @size.u" } width = "756 * @size.u" height = "492 * @size.u" }
+		}
+		free = { width = fill  height = fill
+			text = { over = yes name = "vc_label" draw = face as = @text.o_arial_17 codes = strip align = centre at = { "140 * @size.u" "17 * @size.u" } width = "500 * @size.u" fit = shrink least = 11 lines = 1 }
+			use = { template = st_side bar = "vc_allies_progress" met = "vc_allies_progress_text" word = "vc_allies_text" x = "14 * @size.u" lit = "#97B3DE" rest = "#6A95C0" }
+			use = { template = st_side bar = "vc_axis_progress" met = "vc_axis_progress_text" word = "vc_axis_text" x = "266 * @size.u" lit = "#8C8C8C" rest = "#5C5C5C" }
+			use = { template = st_side bar = "vc_comintern_progress" met = "vc_comintern_progress_text" word = "vc_com_text" x = "518 * @size.u" lit = "#935E5C" rest = "#613A38" }
+			list = { over = yes name = "vc_list" draw = own at = { "27 * @size.u" "95 * @size.u" } width = "730 * @size.u" height = "440 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "14 * @size.u" gap = "4 * @size.u" } }
+			text = { over = yes name = "vc_nofaction_label" draw = face as = @text.o_arial_17_black codes = strip align = centre at = { "140 * @size.u" "293 * @size.u" } width = "516 * @size.u" fit = shrink least = 11 lines = 1 when = { shows = "vc_list" shown = no } }
+			row = { style = st_chance at = { "27 * @size.u" "549 * @size.u" } width = "236 * @size.u" height = "24 * @size.u"  align = centre  justify = centre  gap = "8 * @size.u"  pad = { 0 "8 * @size.u" }  tooltip = "OPENHOI_AIM_TO_WIN_TIP"
+				label = { text = "OPENHOI_AIM_TO_WIN" as = @text.o_arial12 lines = 1 fit = shrink least = 10 hit = none }
+				label = { text = "[fact.vc_to_win]" as = @text.o_arial14 lines = 1 hit = none }
+			}
+			use = { over = yes template = st_button of = "close_button" pic = "gfx/interface/button_212wide.dds" at = { "285 * @size.u" "546 * @size.u" } width = "212 * @size.u" height = "32 * @size.u" }
+		}
+	}
+}
+window = {
+	name = "vc_entry"  theme = restored
+	height = "32 * @size.u"  sample_width = 712
+	free = { width = fill  height = fill
+		icon = { over = yes name = "vc_entry_bg" style = old_picture layers = { pic = { file = "gfx/interface/SemperFi/vc_entry_bg.dds" frames = 2 frame = "[element:vc_entry_bg.frame]" } } at = { 0 0 } width = "712 * @size.u" height = "32 * @size.u" }
+		# The day it was met is as wide as it is in the player's language; the condition has the rest of the row.
+		row = { over = yes at = { "50 * @size.u" 0 } width = "592 * @size.u" height = "32 * @size.u"  gap = "12 * @size.u"  align = centre  hit = none
+			text = { name = "vc_name" draw = face as = @text.o_arial14 codes = strip width = fill fit = shrink least = 9 lines = 1 }
+			label = { text = "[fact.met_on]" sample = "30 September 1945" as = @text.o_arial12_bold align = right lines = 1 hit = none when = { of = "vc_entry_bg" frame = 1 shown = no } }
+		}
+		icon = { over = yes name = "vc_info" draw = own fit = stretch at = { "650 * @size.u" "2 * @size.u" } width = "28 * @size.u" height = "28 * @size.u" }
+	}
+}
+
+# ---- the headquarters a unit may be put under -----------------------------------------------------------------------------------------------------------------------------------------
+
+style = { name = "st_attach" ground = parchment layers = {
+	under = { kind = shadow offset = { 0 4 } blur = 18 colour = "#000000A0" }
+	body = { kind = fill gradient = { from = "#8F947A" to = "#A9A694" angle = 90 } }
+	edge = { kind = line side = all width = 1 colour = "#1A1C14" }
+	head = { kind = line side = top width = 3 inset = 1 colour = "#6E7263" }
+	lip = { kind = line side = all width = 1 inset = 1 colour = "#FFFFFF38" }
+} }
+style = { name = "st_attach_key" parent = "st_pick" layers = { pic = { file = "gfx/interface/unit_window/attach_banner.dds" crop = { 3 4 3 4 } } light = { file = "gfx/interface/unit_window/attach_banner.dds" crop = { 3 4 3 4 } } } }
+template = { name = "st_order_key" params = { of words } button = { name = "$of$" style = st_continent_key text = "$words$" width = fill height = "22 * @size.u" } }
+
+window = {
+	name = "attachment_selection_panel"  theme = restored
+	place = { left = "window:unit_panel.right + 4" top = @size.under_tabs width = "270 * @size.u" keep = { @size.under_tabs 8 @size.un_low 0 } }
+	enter = old_from_left  leave = old_goes
+	omit = { attach_bg }
+	column = { style = st_attach  width = fill  pad = { "6 * @size.u" "8 * @size.u" "8 * @size.u" "8 * @size.u" }  gap = "5 * @size.u"
+		row = { width = fill  height = "24 * @size.u"  gap = "6 * @size.u"  align = centre
+			column = { width = fill  gap = 0
+				text = { name = "label" draw = face as = @text.o_arial12_bold_black codes = strip width = fill fit = shrink least = 10 lines = 1 }
+				label = { text = "[fact.unit]" as = @text.o_arial12_black width = fill fit = ellipsis lines = 1 }
+			}
+			button = { name = "back_button" style = old_key text = "" tooltip = "OPENHOI_CLOSE" layers = { pic = { file = "gfx/interface/common/unit_disband_button.dds" } light = { file = "gfx/interface/common/unit_disband_button.dds" } } width = "24 * @size.u" height = "24 * @size.u" }
+		}
+		window = { name = "openhoi_attachment_search" width = fill }
+		list = { name = "list" draw = own width = fill most_height = "screen.bottom - @size.under_tabs - @size.un_low - 110 * @size.u" scroll = glide gap = "1 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "13 * @size.u" gap = "3 * @size.u" } }
+		label = { text = "OPENHOI_AIM_NOT_FOUND" as = @text.o_arial12_black margin = "4 * @size.u" hit = none when = { not = { fact = { found = no } } shown = no } }
+	}
+}
+window = {
+	name = "openhoi_attachment_search"  theme = restored
+	sample_width = 254
+	column = { width = fill  gap = "4 * @size.u"
+		stack = { width = fill  height = "27 * @size.u" use = { template = old_find hint = "OPENHOI_AIM_SEARCH" } }
+		row = { width = fill  height = "22 * @size.u"  gap = 0
+			use = { template = st_order_key of = "by_distance" words = "OPENHOI_AIM_NEAREST" }
+			use = { template = st_order_key of = "by_name" words = "OPENHOI_AIM_NAME" }
+			use = { template = st_order_key of = "by_rank" words = "OPENHOI_AIM_RANK" }
+		}
+	}
+}
+window = {
+	name = "unit_assignment_entry"  theme = restored
+	height = "37 * @size.u"  sample_width = 238
+	omit = { location }
+	free = { width = fill  height = fill  tooltip = "[loc:OPENHOI_AIM_RANK_[element:counter_size.frame]]"
+		button = { over = yes name = "assign" style = st_attach_key text = "" at = { "4 * @size.u" "3 * @size.u" } width = "230 * @size.u" height = "31 * @size.u" }
+		stack = { over = yes at = { "7 * @size.u" "6 * @size.u" } width = "36 * @size.u" height = "25 * @size.u" hit = none
+			use = { template = marked_counter }
+			icon = { name = "unit_pride_star" draw = own fit = contain width = "14 * @size.u" height = "14 * @size.u" over = yes hit = none }
+		}
+		text = { over = yes name = "name" hit = parent stands_on = none draw = face as = @text.o_arial12_bold size = "11 * @size.u" codes = theme at = { "46 * @size.u" "4 * @size.u" } width = "188 * @size.u" fit = ellipsis lines = 1 }
+		label = { over = yes text = "[fact.province]" hit = none as = @text.o_arial12_black at = { "50 * @size.u" "19 * @size.u" } width = "116 * @size.u" fit = shrink least = 9 lines = 1 }
+		label = { over = yes text = "[fact.distance] km" sample = "12345 km" hit = none as = @text.o_arial12_black align = right at = { "168 * @size.u" "19 * @size.u" } width = "62 * @size.u" fit = shrink least = 9 lines = 1 }
+	}
+}

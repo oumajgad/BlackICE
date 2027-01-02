@@ -1,0 +1,24 @@
+shade 1
+// The sheet an event is written on: cream stock with short fibres and a soft mottling, a little browner where it was handled, at its edges.
+blend mix;
+
+param float mottle = 1.0 : 0..3;
+param float age    = 1.0 : 0..3;
+param float marks  = 0.0 : 0..1;            // stains and the thin lines of a survey sheet, for what comes from a province
+param color stain  = #9A7440FF;
+
+vec4 surface() {
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	float threads = noise(vec2(at.x / 1.9, at.y / 9.0)) * noise(vec2(at.x / 9.0, at.y / 1.9)) - 0.25;
+	float spots = smoothstep(0.52, 0.86, noise(at / 6.5 + vec2(seed * 50.0))) * 0.6 + noise(at / 19.0) * 0.4 - 0.35;
+	vec3 sheet = base.rgb * (1.0 + 0.022 * grain + 0.055 * threads - 0.030 * mottle * spots);
+	float brown = age * (0.30 * exp(-edge / 5.0) + 0.16 * exp(-edge / 60.0)) * (0.55 + 0.9 * noise(at / 52.0 + vec2(9.0)));
+	if (marks > 0.0) {
+		float ring = abs(fract(noise(at / 150.0 + vec2(3.0)) * 9.0) - 0.5);
+		sheet = mix(sheet, stain.rgb, marks * 0.22 * (1.0 - smoothstep(0.0, 0.035, ring)));
+		brown += marks * 0.45 * smoothstep(0.62, 0.80, noise(at / 41.0 + vec2(31.0)) * 0.7 + noise(at / 9.0) * 0.3) * smoothstep(0.35, 1.0, uv.y);
+	}
+	sheet = mix(sheet, sheet * stain.rgb * 1.55, clamp(brown, 0.0, 0.7));
+	sheet *= 1.03 - 0.07 * uv.y;
+	return vec4(sheet, base.a);
+}

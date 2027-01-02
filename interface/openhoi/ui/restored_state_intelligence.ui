@@ -1,0 +1,303 @@
+# The theme "Classic" (restored.ui): Intelligence as the original has it (country_espionage.gui of BlackICE before the rework) - our own spies, the nations with the filters of their list under
+# them, the country watched with what our spies do there, its parties and its resources, its research, and what it builds or who its ministers are. Ours, in the room of the
+# head: the search over the nations. The windows in the page are as large as it is, so every place here is the page's. Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+# ---- its looks -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+style = { name = "st_int_scene" layers = { pic = { kind = picture file = "gfx/interface/espionage/bg_intelligence.dds" fit = stretch crop = { 37 4 678 4 } } } }
+style = { name = "st_int_world" parent = "rst_tray" layers = { body = { gradient = { from = "#2B2A26E0" to = "#6B6861E0" angle = 0 } } pic = { kind = picture file = "gfx/interface/espionage/bg_intelligence.dds" fit = stretch crop = { 626 1102 26 12 } } } }
+style = { name = "st_int_well" parent = "rst_tray" layers = { body = { gradient = { from = "#564C40D0" to = "#665B4FD0" angle = 90 } } } }
+style = { name = "st_int_dark" parent = "rst_tray" layers = { body = { gradient = { from = "#33352FF0" to = "#3F413CF0" angle = 90 } } } }
+style = { name = "st_int_strip" layers = { ring = { kind = line side = all width = 1 colour = "#0E0D09C0" } body = { kind = fill gradient = { from = "#262723" to = "#3A3B36" angle = 0 } } top = { kind = line side = top width = 1 inset = 1 colour = "#FFFFFF1E" } } }
+style = { name = "st_int_figure" layers = { body = { kind = fill gradient = { from = "#3A3018E0" to = "#54472EE0" angle = 90 } } top = { kind = line side = top width = 1 colour = "#F3ECC82A" } foot = { kind = line side = bottom width = 1 colour = "#14130DB0" } } }
+style = { name = "st_int_order" layers = { body = { kind = fill gradient = { from = "#5C5340C0" to = "#6B5D4DC0" angle = 90 } } top = { kind = line side = top width = 1 colour = "#F3ECC82A" } foot = { kind = line side = bottom width = 1 colour = "#14130D90" } } }
+style = { name = "st_int_wood" shape = { round = 3 } layers = { body = { kind = fill gradient = { from = "#1E150B" to = "#3A2A18" angle = 0 } } ring = { kind = line side = all width = 1 colour = "#0B0805" } lip = { kind = shadow inner = yes offset = { 0 2 } blur = 5 colour = "#000000A0" } } }
+# The round dial with the number of our spies in it, in a white ring.
+style = { name = "st_int_dial" shape = { round = 60 } layers = { glow = { kind = shadow spread = 1 blur = 6 colour = "#F2F1E980" } body = { kind = fill gradient = { from = "#0A0E0C" to = "#171C19" angle = 180 } } ring = { kind = line side = all width = 3 colour = "#DDDDD6" } } }
+style = { name = "st_int_pie" shape = { round = 90 } layers = { body = { kind = shadow spread = 2 blur = 3 colour = "#000000D0" } } }
+style = { name = "st_int_box" layers = { body = { kind = fill gradient = { from = "#2E2F2B" to = "#40413C" angle = 0 } } top = { kind = line side = top width = 2 colour = "#0B0B09" } left = { kind = line side = left width = 2 colour = "#0B0B09" } right = { kind = line side = right width = 1 colour = "#B9BAB0" } foot = { kind = line side = bottom width = 1 colour = "#B9BAB0" } } }
+style = { name = "st_int_band" layers = { body = { kind = fill colour = "#70756FE8" } } }
+style = { name = "st_int_band_2" layers = { body = { kind = fill colour = "#5E635DE8" } } }
+style = { name = "st_sort_faction" parent = "st_choice" pad = { 0 "5 * @size.u" 0 "24 * @size.u" } }
+style = { name = "st_continent_key" parent = "st_choice" pad = { 0 "3 * @size.u" } layers = { pic = { file = "gfx/interface/button_filter_continent.dds" } light = { file = "gfx/interface/button_filter_continent.dds" } } }
+style = { name = "st_country_key" parent = "st_choice_plain" pad = { 0 "3 * @size.u" } layers = { pic = { file = "gfx/interface/button_filter_country.dds" } light = { file = "gfx/interface/button_filter_country.dds" } } }
+style = { name = "st_target" parent = "st_nation" layers = { pic = { file = "gfx/interface/big_listbutton_1.dds" crop = { 1 4 2 3 } } light = { file = "gfx/interface/big_listbutton_1.dds" crop = { 1 4 2 3 } } } }
+
+template = {
+	name = "st_int_head"
+	params = { of words }
+	defaults = { ink = "@colour.white" }
+	stack = { style = st_int_strip height = "17 * @size.u"
+		text = { name = "$of$" draw = face text = "$words$" as = @text.o_arial12_bold colour = "$ink$" codes = strip align = centre valign = centre width = fill height = fill fit = shrink least = 10 lines = 1 margin = { 0 "3 * @size.u" } } }
+}
+
+# ---- the page --------------------------------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "st_int_table"
+	column = { width = fill  gap = 0  hit = none
+		rule = { style = st_int_band width = fill height = "30 * @size.u" }  rule = { style = st_int_band_2 width = fill height = "30 * @size.u" }  rule = { style = st_int_band width = fill height = "30 * @size.u" }  rule = { style = st_int_band_2 width = fill height = "30 * @size.u" }
+		rule = { style = st_int_band width = fill height = "30 * @size.u" }  rule = { style = st_int_band_2 width = fill height = "30 * @size.u" }  rule = { style = st_int_band width = fill height = "30 * @size.u" }  rule = { style = st_int_band_2 width = fill height = "30 * @size.u" }
+		rule = { style = st_int_band width = fill height = "30 * @size.u" }  rule = { style = st_int_band_2 width = fill height = "30 * @size.u" }
+	}
+}
+template = { name = "st_country_filter" params = { of words tip wide } button = { name = "$of$" style = st_country_key text = "$words$" tooltip = "$tip$" width = fill grow = $wide$ height = fill } }
+
+window = {
+	name = "country_espionage"  theme = restored
+	style = page
+	place = { left = "(screen.right - 1280 * @size.u) / 2"  top = "host.top + @size.page_down"  width = "1280 * @size.u"  height = "720 * @size.u"  keep = { "@size.under_tabs" 4 4 4 } }
+	enter = page_comes  leave = page_goes  tooltips = aside
+	omit = { bg_mainshadow bg_intelligence bg_countryskin }
+	stack = { width = fill  height = fill
+	use = { template = rst_men }
+	free = { width = fill  height = fill  hit = none
+		rule = { style = st_int_well at = { "9 * @size.u" "64 * @size.u" } width = "171 * @size.u" height = "520 * @size.u" }
+		rule = { style = st_int_world at = { "9 * @size.u" "588 * @size.u" } width = "171 * @size.u" height = "126 * @size.u" }
+		rule = { style = st_int_well at = { "183 * @size.u" "64 * @size.u" } width = "311 * @size.u" height = "520 * @size.u" }
+		rule = { style = st_int_well at = { "183 * @size.u" "588 * @size.u" } width = "311 * @size.u" height = "126 * @size.u" }
+		rule = { style = st_int_well at = { "498 * @size.u" "64 * @size.u" } width = "155 * @size.u" height = "650 * @size.u" }
+		rule = { style = st_int_dark at = { "653 * @size.u" "64 * @size.u" } width = "139 * @size.u" height = "650 * @size.u" }
+		rule = { style = st_well_dark at = { "795 * @size.u" "64 * @size.u" } width = "477 * @size.u" height = "324 * @size.u" }
+		stack = { at = { "796 * @size.u" "84 * @size.u" } width = "157 * @size.u" height = "302 * @size.u"  use = { template = st_int_table } }
+		stack = { at = { "955 * @size.u" "84 * @size.u" } width = "157 * @size.u" height = "302 * @size.u"  use = { template = st_int_table } }
+		stack = { at = { "1114 * @size.u" "84 * @size.u" } width = "157 * @size.u" height = "302 * @size.u"  use = { template = st_int_table } }
+		rule = { style = st_int_well at = { "795 * @size.u" "392 * @size.u" } width = "477 * @size.u" height = "322 * @size.u" }
+	}
+	free = { width = fill  height = fill  animate = { on = shown use = rst_settles }
+		window = { name = "own_country_info" hit = none at = { 0 0 } width = "1280 * @size.u" height = "720 * @size.u" }
+		window = { name = "country_info" hit = none over = yes at = { 0 0 } width = "1280 * @size.u" height = "720 * @size.u" }
+		# the nations, their filters
+		use = { over = yes template = st_button of = "sortby_name_button" pic = "gfx/interface/sort_button4.dds" at = { "180 * @size.u" "63 * @size.u" } width = "122 * @size.u" height = "24 * @size.u" tooltip = "OPENHOI_DIP_SORT_NAME" }
+		use = { over = yes template = st_button of = "sortby_threat_button" pic = "gfx/interface/sort_button1.dds" look = st_key_head at = { "292 * @size.u" "63 * @size.u" } width = "58 * @size.u" height = "24 * @size.u" tooltip = "OPENHOI_INT_SORT_THREAT" }
+		use = { over = yes template = st_button of = "sortby_covert_button" pic = "gfx/interface/sort_button2.dds" look = st_key_head at = { "338 * @size.u" "63 * @size.u" } width = "67 * @size.u" height = "24 * @size.u" tooltip = "OPENHOI_INT_SORT_COVERT" }
+		use = { over = yes template = st_button of = "sortby_spy_level_button" pic = "gfx/interface/sort_button1.dds" look = st_key_head at = { "393 * @size.u" "63 * @size.u" } width = "53 * @size.u" height = "24 * @size.u" tooltip = "OPENHOI_INT_SORT_SPIES" }
+		use = { over = yes template = st_button of = "sortby_spy_priority_button" pic = "gfx/interface/sort_button1.dds" look = st_key_head at = { "434 * @size.u" "63 * @size.u" } width = "66 * @size.u" height = "24 * @size.u" tooltip = "OPENHOI_INT_SORT_PRIO" }
+		list = { over = yes name = "country_listbox" draw = own at = { "185 * @size.u" "88 * @size.u" } width = "308 * @size.u" height = "493 * @size.u" scroll = glide gap = "2 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "14 * @size.u" gap = "1 * @size.u" } }
+		place = { over = yes name = "espionage_faction_start" as = row gap = 0 at = { "187 * @size.u" "592 * @size.u" } width = "302 * @size.u" height = "34 * @size.u" item = { width = fill height = fill } }
+		place = { over = yes name = "espionage_continent_offset" as = grid columns = 3 gap = 0 at = { "188 * @size.u" "634 * @size.u" } width = "300 * @size.u" item = { style = st_continent_key width = fill height = "20 * @size.u" } }
+		row = { over = yes at = { "188 * @size.u" "687 * @size.u" } width = "300 * @size.u" height = "20 * @size.u"  gap = 0
+			use = { template = st_country_filter of = "majors_button" words = "DIP_MAJORS" tip = "OPENHOI_DIP_MAJORS_TIP" wide = 50 }
+			use = { template = st_country_filter of = "neighbours_button" words = "DIP_NEIGHBOURS" tip = "OPENHOI_DIP_NEIGHBOURS_TIP" wide = 74 }
+			use = { template = st_country_filter of = "unaligned_button" words = "DIP_UNALIGNED" tip = "OPENHOI_DIP_UNALIGNED_TIP" wide = 67 }
+			use = { template = st_country_filter of = "self_button" words = "DIP_SELF" tip = "OPENHOI_DIP_SELF_TIP" wide = 62 }
+			use = { template = st_country_filter of = "all_button" words = "DIP_ALL" tip = "OPENHOI_DIP_ALL_TIP" wide = 47 }
+		}
+		use = { over = yes template = st_page_head headline = "headline_espionage" scene = st_int_scene at = { 0 0 }
+			more = { window = { name = "openhoi_espionage_search" at = { "14 * @size.u" "16 * @size.u" } width = "300 * @size.u" height = "27 * @size.u" } }
+		}
+	}
+	}
+}
+window = { name = "openhoi_espionage_search"  theme = restored  sample_width = 300 use = { template = old_find hint = "OPENHOI_DIP_SEARCH" } }
+
+# ---- our own spies ---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "st_own_line"
+	params = { label value }
+	free = { style = st_int_figure  width = fill  height = "25 * @size.u"
+		text = { over = yes name = "$label$" draw = face as = @text.o_arial12_bold size = "11.4 * @size.u" spacing = -0.25 codes = strip at = { "4 * @size.u" "5 * @size.u" } width = "132 * @size.u" fit = shrink least = 9 lines = 1 }
+		block = { name = beside }
+		text = { over = yes name = "$value$" draw = face as = @text.o_arial12_bold align = right codes = theme right = "4 * @size.u" top = "4 * @size.u" width = "26 * @size.u" fit = shrink least = 9 lines = 1 }
+	}
+}
+window = {
+	name = "own_country_info"  theme = restored
+	width = "1280 * @size.u"  height = "720 * @size.u"
+	free = { width = fill  height = fill  hit = none
+		use = { over = yes template = st_int_head of = "label_internal" words = "INTERNAL" ink = "@colour.warn" at = { "12 * @size.u" "66 * @size.u" } width = "166 * @size.u" }
+		use = { over = yes template = st_banner of = "country_flag" at = { "69 * @size.u" "86 * @size.u" } }
+		text = { over = yes name = "label_nation" draw = face as = @text.o_arial14 codes = strip align = centre at = { "13 * @size.u" "156 * @size.u" } width = "163 * @size.u" fit = shrink least = 10 lines = 1 }
+		column = { at = { "12 * @size.u" "178 * @size.u" } width = "166 * @size.u"  gap = 0
+			use = { template = st_own_line label = "label_active_foreign_spies" value = "value_active_foreign_spies" }
+			use = { template = st_own_line label = "label_active_spies" value = "value_active_spies" }
+			use = { template = st_own_line label = "label_partisan_efficiency" value = "value_partisan_efficiency" }
+			use = { template = st_own_line label = "label_spies_caught" value = "value_spies_caught"
+				beside = { text = { name = "foreign_spy_actions_indicator" draw = face as = @text.o_arial_17 colour = @colour.bad codes = strip over = yes at = { "126 * @size.u" "1 * @size.u" } width = "9 * @size.u" align = centre fit = overflow lines = 1 } } }
+			use = { template = st_own_line label = "label_our_neutrality" value = "value_our_neutrality" }
+			free = { style = st_int_order width = fill height = "28 * @size.u"
+				button = { name = "own_priority" style = st_row_light left = 0 right = 0 top = 0 bottom = 0 tooltip = "OPENHOI_INT_PRIO_TIP" }
+				rule = { style = st_level layers = { pic = { frame = "[element:own_priority.frame]" } } over = yes hit = none at = { "-4 * @size.u" "2 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+				text = { name = "label_spies_priority" hit = parent over = yes draw = face as = @text.o_arial12_bold size = "11 * @size.u" spacing = -0.15 codes = strip at = { "16 * @size.u" "7 * @size.u" } width = "146 * @size.u" fit = shrink least = 9 lines = 1 }
+			}
+		}
+		list = { over = yes name = "our_spy_missions" draw = own at = { "12 * @size.u" "333 * @size.u" } width = "166 * @size.u" height = "88 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "10 * @size.u" gap = "1 * @size.u" } }
+		text = { over = yes name = "label_free_spies" draw = face as = @text.o_arial_17 codes = strip align = centre at = { "13 * @size.u" "424 * @size.u" } width = "163 * @size.u" fit = shrink least = 11 lines = 1 }
+		stack = { over = yes style = st_int_wood at = { "52 * @size.u" "448 * @size.u" } width = "86 * @size.u" height = "27 * @size.u"
+			text = { name = "value_free_spies" draw = face as = @text.o_arial_17 codes = theme align = centre valign = centre width = fill height = fill fit = shrink least = 11 lines = 1 } }
+	}
+}
+# A priority's three small lights, by its element's frame; the whole line is its key.
+style = { name = "st_level" layers = { pic = { kind = picture file = "gfx/interface/common/autosend_priorities_small.dds" frames = 4 fit = stretch } } }
+window = {
+	name = "spy_mission_entry"  theme = restored
+	height = "27 * @size.u"  sample_width = 154
+	free = { style = st_int_order  width = fill  height = fill
+		button = { name = "priority" style = st_row_light left = 0 right = 0 top = 0 bottom = 0 }
+		rule = { over = yes style = st_level layers = { pic = { frame = "[element:priority.frame]" } } hit = none at = { "-4 * @size.u" "1 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		text = { over = yes name = "title" hit = parent draw = face as = @text.o_arial12_bold size = "11 * @size.u" leading = "12.5 * @size.u" spacing = -0.15 codes = strip valign = centre at = { "16 * @size.u" 0 } width = "134 * @size.u" height = "27 * @size.u" fit = shrink least = 9 lines = 2 }
+	}
+}
+
+# ---- the nations -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+window = {
+	name = "espionage_country_entry"  theme = restored
+	height = "27 * @size.u"  sample_width = 292
+	free = { width = fill  height = fill
+		checkbox = { over = yes name = "country_button" style = st_target at = { "6 * @size.u" "-1 * @size.u" } width = "286 * @size.u" height = "29 * @size.u" }
+		text = { over = yes name = "name" hit = parent draw = face as = @text.o_arial12_black leading = "12.5 * @size.u" codes = strip valign = centre at = { "34 * @size.u" 0 } width = "90 * @size.u" height = "27 * @size.u" fit = shrink least = 9 lines = 2 }     # a long name breaks in two
+		text = { over = yes name = "threat" hit = parent draw = face as = @text.o_arial12_bold align = centre codes = strip at = { "122 * @size.u" "6 * @size.u" } width = "34 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "covert" hit = parent draw = face as = @text.o_arial12_bold align = centre codes = strip at = { "164 * @size.u" "6 * @size.u" } width = "44 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "spy_level" hit = parent draw = face as = @text.o_arial12_bold align = centre codes = strip at = { "214 * @size.u" "6 * @size.u" } width = "40 * @size.u" fit = shrink least = 9 lines = 1 }
+		button = { over = yes name = "priority" style = old_key text = "" tooltip = "OPENHOI_INT_PRIO_TIP" layers = { pic = { file = "gfx/interface/common/autosend_priorities_small.dds" frames = 4 frame = "[element:priority.frame]" } light = { file = "gfx/interface/common/autosend_priorities_small.dds" frames = 4 } } at = { "270 * @size.u" "1 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		button = { over = yes name = "country_icon" style = st_pin draw = both fit = stretch at = { 0 "-2 * @size.u" } width = "31 * @size.u" height = "31 * @size.u" }
+		rule = { over = yes style = st_row_ring hit = none at = { 0 "-2 * @size.u" } width = "292 * @size.u" height = "30 * @size.u" when = { not = { of = "country_button" state = chosen } shown = no } }
+	}
+}
+window = {
+	name = "espionage_faction_box_window"  theme = restored
+	facts = { faction = axis }
+	sample_width = 100
+	button = { name = "faction_symbol_button" style = st_sort_faction layers = { pic = { file = "gfx/interface/sort_[fact.faction].dds" } light = { file = "gfx/interface/sort_[fact.faction].dds" } } width = fill height = fill }
+}
+
+# ---- the country watched -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+template = {
+	name = "st_stock"
+	params = { sign figure title at }
+	row = { left = "660 * @size.u" top = $at$ width = "128 * @size.u" height = "26 * @size.u"  gap = "5 * @size.u"  align = centre  tooltip = "$title$"
+		stack = { width = "30 * @size.u" height = fill align = centre valign = centre  icon = { name = "$sign$" draw = own fit = scale_down width = "28 * @size.u" height = "28 * @size.u" } }
+		stack = { style = st_int_box width = "56 * @size.u" height = fill
+			text = { name = "$figure$" draw = face as = @text.o_arial14 codes = theme valign = centre width = fill height = fill margin = { 0 "2 * @size.u" 0 "5 * @size.u" } fit = shrink least = 9 lines = 1 } }
+	}
+}
+template = {
+	name = "st_research"
+	params = { label list x }
+	free = { left = $x$ top = "65 * @size.u" width = "157 * @size.u" height = "323 * @size.u"  hit = none
+		use = { over = yes template = st_int_head of = "$label$" words = "[element:$label$.text]" at = { 0 0 } width = "157 * @size.u" }
+		list = { over = yes name = "$list$" draw = own at = { "2 * @size.u" "19 * @size.u" } width = "154 * @size.u" height = "302 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "10 * @size.u" gap = "1 * @size.u" } }
+	}
+}
+window = {
+	name = "country_espionage/country_info"  theme = restored
+	width = "1280 * @size.u"  height = "720 * @size.u"
+	omit = { bi_int_ring_hole }
+	free = { width = fill  height = fill  hit = none
+		use = { template = st_int_head of = "label_external" words = "EXTERNAL" ink = "@colour.warn" at = { "502 * @size.u" "66 * @size.u" } width = "147 * @size.u" }
+		use = { template = st_banner of = "country_flag" at = { "550 * @size.u" "86 * @size.u" } }
+		icon = { name = "faction_symbol_icon" draw = own fit = contain at = { "610 * @size.u" "96 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+		text = { name = "label_nation" draw = face as = @text.o_arial14 codes = strip align = centre at = { "502 * @size.u" "155 * @size.u" } width = "147 * @size.u" fit = shrink least = 10 lines = 1 }
+		text = { name = "counter_intel" draw = face as = @text.o_arial12_bold codes = theme align = centre at = { "502 * @size.u" "174 * @size.u" } width = "147 * @size.u" fit = shrink least = 9 lines = 1 }
+		rule = { style = st_grid_line at = { "499 * @size.u" "193 * @size.u" } width = "153 * @size.u" height = 1 }
+		text = { name = "label_active_spies" draw = face as = @text.o_arial12_bold codes = strip align = centre at = { "502 * @size.u" "197 * @size.u" } width = "147 * @size.u" fit = shrink least = 9 lines = 1 }
+		stack = { style = st_int_dial at = { "535 * @size.u" "215 * @size.u" } width = "81 * @size.u" height = "81 * @size.u"
+			text = { name = "value_active_spies" draw = face as = @text.o_impact colour = @colour.warn codes = strip align = centre valign = centre width = fill height = fill fit = shrink least = 12 lines = 1 margin = { 0 "10 * @size.u" } } }
+		icon = { name = "spy_bar" style = old_picture layers = { pic = { file = "gfx/interface/spy_bar.dds" frames = 11 frame = "[element:spy_bar.frame]" } } tooltip = "OPENHOI_INT_SPY_BAR_TIP" at = { "534 * @size.u" "302 * @size.u" } width = "84 * @size.u" height = "16 * @size.u" }     # red to green, as many as its frame
+		stack = { at = { "503 * @size.u" "324 * @size.u" } width = "146 * @size.u" height = "32 * @size.u"
+			button = { name = "target_priority" text = "" style = st_key tooltip = "OPENHOI_INT_PRIO_TIP" width = fill height = fill
+				layers = { pic = { file = "gfx/interface/common/autosend_priorities_big.dds" frames = 4 frame = "[element:target_priority.frame]" } light = { file = "gfx/interface/common/autosend_priorities_big.dds" frames = 4 frame = "[element:target_priority.frame]" } } }
+			text = { over = yes name = "target_priority_label" hit = parent draw = face as = @text.o_arial12_bold_black codes = strip align = centre valign = centre width = fill height = fill margin = { 0 "22 * @size.u" 0 "6 * @size.u" } fit = shrink least = 9 lines = 1 }
+		}
+		rule = { style = st_grid_line at = { "499 * @size.u" "361 * @size.u" } width = "153 * @size.u" height = 1 }
+		list = { name = "spy_missions" draw = own at = { "500 * @size.u" "363 * @size.u" } width = "152 * @size.u" height = "220 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "10 * @size.u" gap = "1 * @size.u" } }
+		rule = { style = st_grid_line at = { "499 * @size.u" "584 * @size.u" } width = "153 * @size.u" height = 1 }
+		text = { name = "covert_ops_label" draw = face as = @text.o_arial14 codes = strip align = centre at = { "507 * @size.u" "590 * @size.u" } width = "137 * @size.u" fit = shrink least = 9 lines = 1 }
+		stack = { style = st_int_wood at = { "532 * @size.u" "612 * @size.u" } width = "87 * @size.u" height = "27 * @size.u"
+			text = { name = "covert_ops_value" draw = face as = @text.o_arial_17 codes = theme align = centre valign = centre width = fill height = fill fit = shrink least = 11 lines = 1 } }
+		icon = { name = "covert_ops_icon" style = old_picture layers = { pic = { file = "gfx/interface/covert_ops_icon.dds" } } at = { "563 * @size.u" "640 * @size.u" } width = "24 * @size.u" height = "24 * @size.u" }
+		use = { template = st_button of = "attempt_coup_button" pic = "gfx/interface/button_128wide.dds" at = { "512 * @size.u" "667 * @size.u" } width = "128 * @size.u" height = "32 * @size.u" }
+
+		use = { template = st_int_head of = "popularity_label" words = "POLITICAL_POPULARITY" at = { "657 * @size.u" "66 * @size.u" } width = "131 * @size.u" }
+		rule = { style = st_int_pie at = { "661 * @size.u" "90 * @size.u" } width = "123 * @size.u" height = "123 * @size.u" }
+		icon = { name = "political_popularity_chart" over = yes as = ring hole = 0.01 raise = 4 sweep = yes at = { "661 * @size.u" "90 * @size.u" } width = "123 * @size.u" height = "123 * @size.u" }
+		use = { template = st_int_head of = "intel_label" words = "Resources" at = { "657 * @size.u" "246 * @size.u" } width = "131 * @size.u" }
+		use = { template = st_stock sign = "icon_national_unity" figure = "national_unity_number" title = "OPENHOI_INT_E_UNITY" at = "266 * @size.u" }
+		use = { template = st_stock sign = "icon_manpower" figure = "manpower_number" title = "OPENHOI_INT_E_MANPOWER" at = "294 * @size.u" }
+		use = { template = st_stock sign = "icon_dissent" figure = "dissent_number" title = "OPENHOI_INT_E_DISSENT" at = "322 * @size.u" }
+		row = { style = st_int_box  at = { "656 * @size.u" "353 * @size.u" } width = "133 * @size.u" height = "27 * @size.u"  align = centre  gap = "4 * @size.u"  pad = { 0 "6 * @size.u" }  tooltip = "OPENHOI_INT_E_IC"
+			icon = { name = "icon_ic_small" draw = own fit = stretch width = "16 * @size.u" height = "16 * @size.u" }
+			text = { name = "ic_number" draw = face as = @text.o_arial_17 codes = theme align = centre width = fill fit = shrink least = 10 lines = 1 } }
+		use = { template = st_stock sign = "icon_supplies_small" figure = "supplies_number" title = "OPENHOI_INT_E_SUPPLIES" at = "384 * @size.u" }
+		use = { template = st_stock sign = "icon_fuel_small" figure = "fuel_number" title = "OPENHOI_INT_E_FUEL" at = "412 * @size.u" }
+		use = { template = st_stock sign = "icon_money_small" figure = "money_number" title = "OPENHOI_INT_E_MONEY" at = "440 * @size.u" }
+		use = { template = st_stock sign = "icon_leadership" figure = "leadership_number" title = "OPENHOI_INT_E_LEADERSHIP" at = "470 * @size.u" }
+		use = { template = st_stock sign = "icon_diplomacy" figure = "diplomacy_number" title = "OPENHOI_INT_E_DIPLOMACY" at = "498 * @size.u" }
+		use = { template = st_stock sign = "icon_espionage" figure = "espionage_number" title = "OPENHOI_INT_E_ESPIONAGE" at = "526 * @size.u" }
+		use = { template = st_stock sign = "icon_energy_small" figure = "energy_number" title = "OPENHOI_INT_E_ENERGY" at = "557 * @size.u" }
+		use = { template = st_stock sign = "icon_metal_small" figure = "metal_number" title = "OPENHOI_INT_E_METAL" at = "585 * @size.u" }
+		use = { template = st_stock sign = "icon_raremat_small" figure = "raremat_number" title = "OPENHOI_INT_E_RAREMAT" at = "613 * @size.u" }
+		use = { template = st_stock sign = "icon_oil_small" figure = "oil_number" title = "OPENHOI_INT_E_OIL" at = "641 * @size.u" }
+
+		use = { template = st_research label = "current_research_label" list = "current_research" x = "796 * @size.u" }
+		use = { template = st_research label = "top_tech_label" list = "top_tech" x = "955 * @size.u" }
+		use = { template = st_research label = "weak_tech_label" list = "weak_tech" x = "1114 * @size.u" }
+
+		window = { name = "country_info_sections" at = { "805 * @size.u" "398 * @size.u" } width = "457 * @size.u" height = "33 * @size.u" }
+		text = { name = "units_label" draw = face as = @text.o_arial14 codes = strip align = centre at = { "805 * @size.u" "435 * @size.u" } width = "457 * @size.u" fit = shrink least = 10 lines = 1 }
+		list = { name = "unit_queue" draw = own at = { "818 * @size.u" "454 * @size.u" } width = "450 * @size.u" height = "257 * @size.u" scroll = glide gap = "1 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "14 * @size.u" gap = "3 * @size.u" } }
+		list = { over = yes name = "minister_list1" draw = own at = { "800 * @size.u" "454 * @size.u" } width = "234 * @size.u" height = "258 * @size.u" scroll = glide uneven = yes gap = "1 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "10 * @size.u" gap = "1 * @size.u" } }
+		list = { over = yes name = "minister_list2" draw = own at = { "1036 * @size.u" "454 * @size.u" } width = "234 * @size.u" height = "258 * @size.u" scroll = glide uneven = yes gap = "1 * @size.u" border = 0 rail = { style = old_rail thumb = old_thumb width = "10 * @size.u" gap = "1 * @size.u" } }
+	}
+}
+
+# Which part of its state is shown, by its button's second frame: what it builds, its ministers.
+template = {
+	name = "st_state_tab"
+	params = { button label pic }
+	stack = { width = fill  height = fill
+		button = { name = "$button$" style = old_key text = "" layers = { pic = { file = "$pic$" frames = 2 frame = "[element:$button$.frame]" } light = { file = "$pic$" frames = 2 } } width = fill height = fill }
+		text = { over = yes name = "$label$" hit = parent draw = face as = @text.o_arial12_bold codes = strip align = centre valign = centre width = fill height = fill margin = { 0 "10 * @size.u" 0 "36 * @size.u" } fit = shrink least = 9 lines = 1 }
+	}
+}
+window = {
+	name = "country_info_sections"  theme = restored
+	width = "457 * @size.u"  height = "33 * @size.u"
+	row = { width = fill  height = fill  gap = 0
+		use = { template = st_state_tab button = "button_viewproduction" label = "view_production_label" pic = "gfx/interface/intel_tab_production.dds" }
+		use = { template = st_state_tab button = "button_viewministers" label = "view_minister_label" pic = "gfx/interface/intel_tab_ministers.dds" }
+	}
+}
+
+window = {
+	name = "espionage_research_entry"  theme = restored
+	height = "30 * @size.u"  sample_width = 143
+	stack = { width = fill  height = fill  valign = centre
+		text = { name = "label" draw = face as = @text.o_arial12 leading = "14 * @size.u" codes = theme width = fill margin = { 0 "2 * @size.u" 0 "3 * @size.u" } fit = wrap lines = 2 } }
+}
+window = {
+	name = "foreign_minister_entry"  theme = restored
+	sample_width = 223
+	stack = { style = st_int_order  width = fill  least_height = "42 * @size.u"     # as high as a long word on him needs
+		free = { width = fill  height = "42 * @size.u"
+			use = { over = yes template = st_stone_of of = "legend_color" at = { "5 * @size.u" "13 * @size.u" } }
+			stack = { over = yes style = st_flag at = { "27 * @size.u" "2 * @size.u" } width = "27 * @size.u" height = "38 * @size.u" hit = none  icon = { name = "photo" style = portrait width = fill height = fill } }
+		}
+		column = { width = fill  pad = { 0 "2 * @size.u" "2 * @size.u" "58 * @size.u" }  gap = 0
+			text = { name = "title" draw = face as = @text.o_arial12_headline leading = "13 * @size.u" codes = strip width = fill fit = shrink least = 9 lines = 1 }
+			text = { name = "name" draw = face as = @text.o_arial12_bold size = "11.5 * @size.u" leading = "13 * @size.u" spacing = -0.15 codes = strip width = fill fit = shrink least = 9 lines = 1 }
+			text = { name = "personality" draw = face as = @text.o_arial12 leading = "13 * @size.u" spacing = -0.1 codes = strip width = fill fit = wrap lines = 2 }
+		}
+	}
+}
+window = {
+	name = "spy_production_queue_entry"  theme = restored
+	height = "33 * @size.u"  sample_width = 433
+	omit = { unit_target }
+	free = { width = fill  height = fill  tooltip = "[fact.progress]%, [fact.done]"
+		icon = { over = yes name = "intel_prod_entry_bg" style = old_picture layers = { pic = { file = "gfx/interface/intel_prod_entry_bg.dds" } } at = { 0 0 } width = "430 * @size.u" height = "32 * @size.u" }
+		icon = { over = yes name = "production_queue_naval" style = old_picture layers = { pic = { file = "gfx/interface/intel_prod_entry_naval.dds" } } at = { "190 * @size.u" "2 * @size.u" } width = "52 * @size.u" height = "28 * @size.u" }
+		icon = { over = yes name = "production_queue_division" style = old_picture layers = { pic = { file = "gfx/interface/intel_prod_entry_division.dds" } } at = { "190 * @size.u" "2 * @size.u" } width = "52 * @size.u" height = "28 * @size.u" }
+		icon = { over = yes name = "production_queue_air" style = old_picture layers = { pic = { file = "gfx/interface/intel_prod_entry_air.dds" } } at = { "190 * @size.u" "2 * @size.u" } width = "52 * @size.u" height = "28 * @size.u" }
+		icon = { over = yes name = "production_queue_buildings" style = old_picture layers = { pic = { file = "gfx/interface/intel_prod_entry_buildings.dds" } } at = { "190 * @size.u" "2 * @size.u" } width = "52 * @size.u" height = "28 * @size.u" }
+		icon = { over = yes name = "counter_type" draw = own fit = stretch at = { "184 * @size.u" "-8 * @size.u" } width = "64 * @size.u" height = "64 * @size.u" hit = none }
+		use = { over = yes template = st_bar of = "prodqueue_progress" full = "#8E8A70" rest = "#3A3830" at = { "8 * @size.u" "8 * @size.u" } width = "174 * @size.u" height = "16 * @size.u" }
+		text = { over = yes name = "series_info" draw = face as = @text.o_arial12_bold_black codes = strip at = { "14 * @size.u" "8 * @size.u" } width = "160 * @size.u" fit = shrink least = 9 lines = 1 }
+		text = { over = yes name = "unit_name" draw = face as = @text.o_arial12_bold_black codes = strip at = { "250 * @size.u" "8 * @size.u" } width = "172 * @size.u" fit = shrink least = 9 lines = 1 }
+	}
+}

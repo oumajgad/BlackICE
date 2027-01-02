@@ -1,0 +1,29 @@
+shade 1
+// The end of the war's backdrop: black, a low red glow coming up from the foot, nine wide puffs of smoke drifting across it for as
+// long as it is up, and darker towards every edge.
+blend mix;
+
+param color glow  = #8C140DFF;
+param color smoke = #80808CFF;
+
+float puff(vec2 p, vec2 middle, vec2 breadth) {
+	return max(0.0, 1.0 - length((p - middle) / (breadth * 0.5)));
+}
+
+vec4 surface() {
+	vec3 light = base.rgb;
+	light = mix(light, glow.rgb, 0.22 * puff(at, vec2(size.x * 0.5, size.y), vec2(size.x * 1.3, size.y * 0.7)));
+	for (int i = 0; i < 9; i++) {
+		float own = float(i) * 1.618;
+		float way = mod(float(i), 2.0) < 0.5 ? 6.0 : -6.0;
+		float across = own * 731.0 + sin(time * 0.05 + own) * 120.0 + time * way;
+		float down = size.y * (0.25 + 0.6 * fract(own * 0.37)) + cos(time * 0.04 + own * 2.0) * 50.0;
+		vec2 middle = vec2(mod(across, size.x + 1200.0) - 600.0, down);
+		light = mix(light, smoke.rgb, 0.06 * puff(at, middle, vec2(900.0, 420.0) * (0.8 + 0.5 * fract(own))));
+	}
+	float foot = min(at.y, size.y - at.y);
+	float sides = min(at.x, size.x - at.x);
+	light *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 140.0, foot));
+	light *= 1.0 - 0.25 * (1.0 - smoothstep(0.0, 180.0, sides));
+	return vec4(light, base.a);
+}

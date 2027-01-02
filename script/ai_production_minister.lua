@@ -1268,34 +1268,28 @@ function CustomBalanceProductionSlidersAi(ministerCountry, variables, dissent)
 	return final.lendLease, final.consumer, final.production, final.supply, final.reinforce, final.upgrade
 end
 
--- # Main Method called by the EXE
+-- Whether the country's own rules share the IC out (the Sliders AI, Custom), at this priority
+function UsesCustomProductionSliders(ministerCountry, prioSelection)
+	return prioSelection == 2 and ministerCountry:GetVariables():GetVariable(CString("zzDsafe_CustomProductionSliders_isActive")):Get() == 1
+end
 
-function BalanceProductionSliders(ai, ministerCountry, prioSelection,
-                                  vLendLease, vConsumer, vProduction, vSupply, vReinforce, vUpgrade, bHasReinforceBonus)
+-- How the IC is shared out: what each category is given, and whether that is by the country's own rules. Posts nothing.
+-- BalanceProductionSliders posts what this answers, and OpenHOI3's IC Spending window shows it beforehand
+-- (script/openhoi/icspending.lua), so it must only read the game.
+function ProductionSliderShares(ministerCountry, prioSelection,
+                                vLendLease, vConsumer, vProduction, vSupply, vReinforce, vUpgrade, bHasReinforceBonus)
 	local liOrigPrio = prioSelection
-	local lbIsMajor = ministerCountry:IsMajor()
 	local ministerCountryTag = ministerCountry:GetCountryTag()
 
-	local vLendLeaseOriginal = vLendLease
-	local vConsumerOriginal = vConsumer
-	local vProductionOriginal = vProduction
-	local vSupplyOriginal = vSupply
-	local vReinforceOriginal = vReinforce
 	local vUpgradeOriginal = vUpgrade
 	local lbAtWar = ministerCountry:IsAtWar()
 	local dissent = ministerCountry:GetDissent():Get()
 
 	-- CustomBalanceProductionSlidersAi
 	local factor_left = 0
-	local variables = ministerCountry:GetVariables()
-	if variables:GetVariable(CString("zzDsafe_CustomProductionSliders_isActive")):Get() == 1 and prioSelection == 2 then
-		-- Utils.LUA_DEBUGOUT("CustomBalanceProductionSlidersAi")
-		-- local t = os.clock()
-		vLendLease, vConsumer, vProduction, vSupply, vReinforce, vUpgrade = CustomBalanceProductionSlidersAi(ministerCountry, variables, dissent)
-		local command = CChangeInvestmentCommand(ministerCountryTag, vLendLease, vConsumer, vProduction, vSupply, vReinforce, vUpgrade)
-		ai:Post( command )
-		-- Utils.LUA_DEBUGOUT("CustomBalanceProductionSlidersAi: " .. os.clock() - t)
-		return
+	if UsesCustomProductionSliders(ministerCountry, prioSelection) then
+		vLendLease, vConsumer, vProduction, vSupply, vReinforce, vUpgrade = CustomBalanceProductionSlidersAi(ministerCountry, ministerCountry:GetVariables(), dissent)
+		return vLendLease, vConsumer, vProduction, vSupply, vReinforce, vUpgrade, true
 	end
 
 	-- If country just started mobilizing (or gets bonus reinforcements for some other reason), boost reinforcements
@@ -1442,6 +1436,23 @@ function BalanceProductionSliders(ai, ministerCountry, prioSelection,
 		else
 			vProduction = vProduction + factor_left
 		end
+	end
+
+	return vLendLease, vConsumer, vProduction, vSupply, vReinforce, vUpgrade, false
+end
+
+-- # Main Method called by the EXE
+
+function BalanceProductionSliders(ai, ministerCountry, prioSelection,
+                                  vLendLeaseOriginal, vConsumerOriginal, vProductionOriginal, vSupplyOriginal, vReinforceOriginal, vUpgradeOriginal, bHasReinforceBonus)
+	local ministerCountryTag = ministerCountry:GetCountryTag()
+	local vLendLease, vConsumer, vProduction, vSupply, vReinforce, vUpgrade, byCustom = ProductionSliderShares(ministerCountry, prioSelection,
+		vLendLeaseOriginal, vConsumerOriginal, vProductionOriginal, vSupplyOriginal, vReinforceOriginal, vUpgradeOriginal, bHasReinforceBonus)
+
+	if byCustom then
+		local command = CChangeInvestmentCommand(ministerCountryTag, vLendLease, vConsumer, vProduction, vSupply, vReinforce, vUpgrade)
+		ai:Post( command )
+		return
 	end
 
 	local checksum = math.abs(vLendLease - vLendLeaseOriginal) +

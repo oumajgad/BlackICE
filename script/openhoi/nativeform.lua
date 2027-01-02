@@ -5,7 +5,7 @@
 -- Not a page itself; a page takes it with  local Native = require('openhoi/nativeform').
 --
 -- The window is expected to have, by name: the buttons enable, apply and reload, and the texts state, tag and
--- message. A number is an edit box; a tick is a button that shows an X while it is on.
+-- message. A number is an edit box; a tick is a tick box.
 
 local Gui = OpenHOI3.Gui
 local L = OpenHOI3.Localise
@@ -49,7 +49,7 @@ function Native.Check(form, element, values, field)
 		values[field] = not values[field]
 		Form.Edited(form)
 	end
-	Gui.SetText(element, values[field] and "X" or "")
+	Gui.SetChecked(element, values[field] and true or false)
 end
 
 -- Whether there is a form to fill: the mod's data is loaded and answered. Where not, the message says why.

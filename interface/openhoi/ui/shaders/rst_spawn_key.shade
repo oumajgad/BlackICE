@@ -1,0 +1,33 @@
+shade 1
+// The two keys of the underground: the mod's picture of them today has a dark red plate with a lighter red rim, the original's a brass plate with a black one and the same white sign,
+// a black line round it. The sign stays, plate and rim take the original's colours; lit and held as an old key is (rst_old_key.shade), and while it is off grey with the sign as white.
+blend mix;
+
+param color plate = #B0A16BFF;
+param color rim = #17150EFF;
+
+// How much of the red plate, and not of the white sign, a pixel is.
+float red_of(vec4 art) {
+	float high = max(art.r, max(art.g, art.b));
+	float low = min(art.r, min(art.g, art.b));
+	return smoothstep(0.25, 0.55, (high - low) / max(high, 0.001));
+}
+
+float sign_at(vec2 where) {
+	vec4 art = picture(where);
+	return (1.0 - red_of(art)) * art.a;
+}
+
+vec4 surface() {
+	vec4 art = base;
+	float high = max(art.r, max(art.g, art.b));
+	float red = red_of(art);
+	vec2 px = picture_pixel;
+	float near = max(max(sign_at(uv + vec2(px.x, 0.0)), sign_at(uv - vec2(px.x, 0.0))), max(sign_at(uv + vec2(0.0, px.y)), sign_at(uv - vec2(0.0, px.y))));
+	float dark = max(smoothstep(0.34, 0.46, high), near);
+	vec3 old = mix(vec3(1.0), mix(plate.rgb, rim.rgb, dark), red);
+	float light = dot(old, vec3(0.30, 0.59, 0.11));
+	vec3 lit = old * (1.0 + 0.16 * hover) + vec3(0.075, 0.070, 0.050) * hover;
+	lit *= 1.0 - 0.18 * held;
+	return vec4(mix(lit, vec3(light), disabled), art.a);
+}

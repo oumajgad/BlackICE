@@ -1,0 +1,25 @@
+shade 1
+// Poster paper: cheap stock, a little uneven, its fibres seen only close by; folded in four where it is large (`fold`).
+blend mix;
+
+param float fibre = 1.0 : 0..3;
+param float fold  = 0.0 : 0..1;
+param float fold_at = 0.5 : 0..1;
+param float falloff = 0.0 : 0..400;         // the names the engine's `brushed` has: a style that gives them keeps them here
+param float lip = 0.0 : 0..8;
+param float foot = 0.0 : 0..1;
+param color hairline = #00000000;
+
+vec4 surface() {
+	float grain = hash(floor(at / max(pixel, 0.75))) - 0.5;
+	float cloud = noise(at / 95.0) * 0.6 + noise(at / 27.0) * 0.4 - 0.5;
+	float threads = noise(vec2(at.x / 2.3, at.y / 14.0)) * noise(vec2(at.x / 12.0, at.y / 2.1)) - 0.25;
+	vec3 sheet = base.rgb * (1.0 + fibre * (0.030 * grain + 0.028 * cloud + 0.035 * threads));
+	if (fold > 0.0) {
+		float line = (at.y - size.y * fold_at + 1.4 * (noise(vec2(at.x / 60.0, 4.0)) - 0.5)) / 1.8;
+		sheet *= 1.0 + fold * (0.05 * exp(-line * line) - 0.10 * exp(-(line - 1.6) * (line - 1.6)));
+		float across = (at.x - size.x * 0.5) / 1.8;
+		sheet *= 1.0 + fold * (0.04 * exp(-across * across) - 0.07 * exp(-(across - 1.6) * (across - 1.6)));
+	}
+	return vec4(sheet + (falloff + lip + foot + hairline.a) * 0.0, base.a);
+}

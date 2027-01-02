@@ -1,0 +1,680 @@
+# The options (interface/settings.gui), from the main menu and from the game menu alike: a slab of iron at the left over what is
+# behind, blurred and darkened; a heading, the five tabs, the tab's rows as cards, Apply and Back. Each tab is a window of its own, and
+# the rows OpenHOI3 adds are windows it puts in them (interface/openhoi/gameoptions.gui, videooptions.gui, interfaceoptions.gui,
+# soundoptions.gui); the fifth tab is OpenHOI3's own (accessibility.gui). Compact has a wider slab, its rows in two columns. Quiet under the pointer: only the clicks are heard. The
+# multiplayer menu (multiplayer.ui) and the game menu (gamemenu.ui) stand on the same slab. Drawn by OpenHOI3
+# (docs/mechanics/uilanguage.md).
+
+requires = { text_words }
+
+material = {
+	name = "bi_slab"
+	shader = "interface/openhoi/ui/shaders/slab.shade"
+	params = { line = "alpha(@colour.accent, 0.902)" fire = @colour.fire }
+	fallback = @colour.slab
+}
+
+masks = { "gfx/openhoi/signs/step_left.png" "gfx/openhoi/signs/step_right.png" }
+
+# ---- its looks -------------------------------------------------------------------------------------------------------
+
+style = { name = "menu_slab" layers = { body = { kind = fill material = bi_slab colour = @colour.slab } } }
+
+# What is behind, darker still towards the slab.
+style = { name = "menu_shade" layers = { body = { kind = fill gradient = { from = @colour.shade_deep to = @colour.clear angle = 90 } } } }
+
+# A tab: a word, a red bar drawn out under the one shown.
+style = {
+	name = "option_tab"
+	pad = { 0 0 9 0 }
+	text = { as = @text.title size = @number.opt_tab spacing = 2 case = upper colour = @colour.caption align = left }
+	layers = { foot = { kind = line side = bottom width = 3 length = 35% colour = "alpha(@colour.lit, 0)" } }
+	hover = { text = { colour = @colour.white } foot = { length = 61% colour = "alpha(@colour.lit, 0.4)" } }
+	chosen = { text = { colour = @colour.white } foot = { length = 100% colour = @colour.lit } }
+	transition = @motion.state
+}
+
+# A row's words, white while the pointer is on its card, and what is chosen in it.
+style = {
+	name = "option_words"
+	text = { as = @text.row colour = @colour.rest codes = strip fit = shrink least = 13 lines = 1 }
+	hover = { text = { colour = @colour.white } }
+	transition = @motion.state
+}
+style = { name = "option_value" text = { as = @text.row colour = @colour.white align = centre codes = strip fit = shrink least = 13 lines = 1 } }
+style = { name = "option_figure" text = { as = @text.share size = 15 colour = @colour.white align = right codes = strip lines = 1 } }
+
+# What is pressed of a row whose face is drawn by others.
+style = { name = "option_press" layers = { body = { kind = fill colour = @colour.clear } } }
+
+# The slot between a stepper's two arrows, and its arrows.
+style = {
+	name = "option_slot"
+	shape = { cut = { lower_right = 6 } }
+	layers = {
+		body = { kind = fill colour = @colour.slot }
+		top  = { kind = line side = top width = 2 colour = @colour.shade_groove }
+		foot = { kind = line side = bottom width = 1 colour = @colour.gleam_top }
+	}
+}
+style = {
+	name = "option_prev"
+	layers = { sign = { kind = picture file = "gfx/openhoi/signs/step_left.png" fit = none tint = @colour.rest } }
+	hover = { shift = { -2 0 } sign = { tint = @colour.lit } }
+	disabled = { sign = { tint = @colour.off } }
+	transition = @motion.state
+}
+style = {
+	name = "option_next"
+	parent = "option_prev"
+	layers = { sign = { file = "gfx/openhoi/signs/step_right.png" } }
+	hover = { shift = { 2 0 } }
+}
+
+# A box to tick: red with its tick where it is on; and where a row of two values, on and off, stands for one, by the row's fact.
+style = {
+	name = "option_box"
+	layers = {
+		under = { kind = shadow offset = { 0 2 } colour = @colour.shade_drop }
+		body = { kind = fill colour = @colour.slot }
+		edge = { kind = line side = all width = 1 colour = @colour.caption }
+		sign = { kind = picture file = "gfx/openhoi/signs/tick_box.png" fit = scale_down tint = "alpha(@colour.white, 0)" }
+	}
+	hover = { edge = { colour = @colour.lit } }
+	checked = { body = { colour = @colour.option_ticked } edge = { colour = "mix(@colour.dim, @colour.lit, 0.7)" } sign = { tint = @colour.white } }
+	disabled = { edge = { colour = @colour.off } }
+	transition = @motion.state
+}
+style = { name = "option_box_on" parent = "option_box" layers = { body = { colour = @colour.option_ticked } edge = { colour = "mix(@colour.dim, @colour.lit, 0.7)" } sign = { tint = @colour.white } } }
+
+# A slider: its groove, the red of what is set, the iron that is moved, light enough to be found at once; the scale under it, its two
+# ends and its middle stronger.
+style = {
+	name = "option_groove"
+	layers = {
+		body = { kind = fill colour = @colour.slot }
+		foot = { kind = line side = bottom width = 1 colour = @colour.gleam_edge }
+	}
+}
+style = { name = "option_fill" layers = { body = { kind = fill colour = @colour.accent } } hover = { body = { colour = @colour.lit } } disabled = { body = { colour = @colour.off } } transition = @motion.state }
+style = {
+	name = "option_thumb"
+	layers = {
+		under = { kind = shadow offset = { 1 3 } colour = @colour.shade }
+		body = { kind = fill colour = "mix(@colour.key, @colour.rest, 0.72)" }
+		top  = { kind = line side = top width = 1 colour = @colour.white }
+		foot = { kind = line side = bottom width = 2 colour = @colour.lit }
+	}
+	hover = { lift = 2 body = { colour = @colour.white } }
+	held = { lift = 3 }
+	disabled = { body = { colour = @colour.off } foot = { colour = @colour.dim } }
+	transition = @motion.state
+}
+style = { name = "option_mark" layers = { body = { kind = fill colour = @colour.dim } } }
+style = { name = "option_mark_end" layers = { body = { kind = fill colour = @colour.caption } } }
+
+# Something typed: a slot with a red mark at its left.
+style = {
+	name = "option_field"
+	shape = { cut = { lower_right = 6 } }
+	layers = {
+		body = { kind = fill colour = @colour.slot }
+		top  = { kind = line side = top width = 2 colour = @colour.shade_groove }
+		foot = { kind = line side = bottom width = 1 colour = @colour.gleam_edge }
+		mark = { kind = bar side = left width = 3 inset = 0 ends = 0 colour = @colour.accent }
+	}
+	hover = { body = { colour = @colour.recess_lit } mark = { colour = @colour.lit } }
+	transition = @motion.state
+}
+
+# The two keys at the slab's foot: a plate of red iron, and a way back beside its key's name.
+style = {
+	name = "menu_apply"
+	shape = { cut = { upper_left = 8 lower_right = 8 } }
+	text = { as = @text.title size = @number.opt_apply spacing = 3 case = upper colour = @colour.white align = centre fit = shrink least = 14 }
+	pad = { 0 15 }
+	layers = {
+		under = { kind = shadow offset = { 0 3 } blur = 2 colour = @colour.shade_card }
+		body = { kind = fill colour = @colour.order }
+		top  = { kind = line side = top width = 1 colour = @colour.hairline }
+		foot = { kind = line side = bottom width = 1 colour = @colour.apply_foot }
+	}
+	hover = { lift = 2 under = { blur = 10 colour = "alpha(@colour.lit, 0.24)" } body = { colour = @colour.menu_apply_lit } top = { colour = @colour.gleam_lit } foot = { colour = @colour.apply_foot_lit } }
+	held = { lift = -1 }
+	disabled = { under = { colour = @colour.shade_card } body = { colour = @colour.menu_apply_off } foot = { colour = @colour.gleam_line } text = { colour = @colour.off } }
+	transition = @motion.state
+}
+style = {
+	name = "menu_back"
+	pad = { 0 10 0 54 }
+	text = { as = @text.title size = 24 spacing = 2 case = upper colour = @colour.rest align = left lines = 1 }
+	hover = { text = { colour = @colour.white } }
+	transition = @motion.state
+}
+style = {
+	name = "menu_tag"
+	layers = { body = { kind = fill colour = @colour.recess } edge = { kind = line side = all width = 1 colour = @colour.dim } }
+	hover = { edge = { colour = @colour.lit } }
+	transition = @motion.state
+}
+style = { name = "menu_tag_words" text = { as = @text.kicker spacing = 0.5 align = centre lines = 1 } hover = { text = { colour = @colour.white } } transition = @motion.state }
+
+# ---- what they share -------------------------------------------------------------------------------------------------
+
+animation = { name = menu_in kind = together fade = { as = @motion.come_sheet } slide = { from = -60 time = 0.32 ease = out_cubic } }
+animation = { name = menu_out kind = fade as = @motion.go_card }
+animation = { name = tab_in kind = fade time = 0.22 ease = out_cubic }
+animation = { name = tab_out kind = fade time = 0.12 ease = in_cubic }
+
+# The heading of a slab, in stencil, a line under it as wide as it is, red at its start.
+template = {
+	name = "menu_title"
+	params = { title }
+	row = { width = fill
+		column = { gap = 7
+			label = { text = "$title$" as = @text.title size = @number.opt_title spacing = @number.menu_spacing lines = 1 }
+			row = { width = fill  align = centre
+				rule = { style = red_rule width = 64 height = 4 }
+				rule = { style = head_rule opacity = 0.45 width = fill height = @size.line }
+			}
+		}
+	}
+}
+
+# The X in a slab's upper right corner, clear of its lit edge: it presses the key that goes back.
+template = {
+	name = "slab_close"
+	params = { press }
+	row = { width = fill  pad = { 22 30 }  justify = end  over = yes
+		key = { style = key_close width = 34 height = 34 press = { press = "$press$" } tooltip = "OPENHOI_CLOSE" }
+	}
+}
+
+template = {
+	name = "menu_back"
+	params = { key }
+	stack = { height = 40
+		button = { name = "$key$" text = "FE_BACK" style = menu_back height = fill }
+		row = { height = fill  align = centre  hit = none
+			column = { style = menu_tag  states_of = "$key$"  least_width = 40  height = 24  pad = { 0 5 }  align = centre  justify = centre  hit = none
+				label = { text = "ESC" style = menu_tag_words states_of = "$key$" hit = none } }
+		}
+	}
+}
+
+# A row of the options, a card: its words, and what stands at its right.
+template = {
+	name = "option_row"
+	params = { row label }  defaults = { tip = "" }
+	stack = { width = fill  height = @size.fe_row  when = { not = { shows = "$label$" } shown = no }
+		row = { name = "strip_$row$"  style = row_card  tooltip = "$tip$"  width = fill  height = fill  pad = { 0 @size.fe_pad }  gap = 14  align = centre
+			block = { name = words  text = { name = "$label$" text = "[element:$label$.plain|sentence]" draw = face style = option_words states_of = "strip_$row$" width = fill hit = none } }
+			block = { name = set }
+		}
+		block = { name = over }
+	}
+}
+
+# A choice stepped through by the arrows at its sides.
+template = {
+	name = "option_steps"
+	params = { less value more }
+	row = { style = option_slot  width = @size.fe_step  height = "@size.fe_row - 12"  align = centre
+		button = { name = "$less$" style = option_prev width = 34 height = fill }
+		text = { name = "$value$" sample = "2: 2560x1440" draw = face style = option_value width = fill hit = none }
+		button = { name = "$more$" style = option_next width = 34 height = fill }
+	}
+}
+template = {
+	name = "option_stepper"
+	params = { key }  defaults = { tip = "" }
+	use = { template = option_row row = "$key$" label = "$key$_label" tip = "$tip$"
+		set = { use = { template = option_steps less = "decrease_$key$_button" value = "$key$_value" more = "increase_$key$_button" } }
+	}
+}
+
+# A row of two values the game steps through, on and off, as a box: a press anywhere on the row turns it over.
+template = {
+	name = "option_onoff"
+	params = { key fact tip }
+	use = { template = option_row row = "$key$" label = "$key$_label"
+		set = { rule = { style = option_box states_of = "increase_$key$_button" width = 20 height = 20 hit = none when = { fact = { $fact$ = on } style = option_box_on } } }
+		over = { button = { name = "increase_$key$_button" style = option_press tooltip = "$tip$" width = fill height = fill over = yes } }
+	}
+}
+
+# A slider, level with its row's words, its scale under it, and its figure at the row's end.
+template = {
+	name = "option_slide"
+	params = { key }  defaults = { wide = @size.fe_slide }
+	stack = { width = "$wide$"  height = fill  valign = centre
+		column = { width = fill  height = fill  justify = end  pad = { 0 6 4 6 }  hit = none
+			row = { width = fill  height = 6  justify = between
+				rule = { style = option_mark_end width = @size.line height = 6 } rule = { style = option_mark width = @size.line height = 4 } rule = { style = option_mark width = @size.line height = 4 }
+				rule = { style = option_mark width = @size.line height = 4 } rule = { style = option_mark width = @size.line height = 4 } rule = { style = option_mark_end width = @size.line height = 6 }
+				rule = { style = option_mark width = @size.line height = 4 } rule = { style = option_mark width = @size.line height = 4 } rule = { style = option_mark width = @size.line height = 4 }
+				rule = { style = option_mark width = @size.line height = 4 } rule = { style = option_mark_end width = @size.line height = 6 }
+			}
+		}
+		scrollbar = { name = "$key$_slider" style = option_groove fill = option_fill thick = 5 inset = 0 width = fill height = 22 thumb = { style = option_thumb width = 12 } over = yes }
+	}
+}
+template = {
+	name = "option_slider"
+	params = { key label }  defaults = { tip = "" }
+	use = { template = option_row row = "$key$" label = "$label$" tip = "$tip$"
+		words = { block = { name = words  text = { name = "$label$" text = "[element:$label$.plain|sentence]" draw = face style = option_words states_of = "strip_$key$" width = fill hit = none } } }
+		set = {
+			use = { template = option_slide key = "$key$" }
+			block = { name = figure  label = { text = "[element:$key$_slider.value|percent]" sample = "100%" style = option_figure width = @size.fe_figure hit = none } }
+		}
+	}
+}
+
+# Words and a box to tick at the card's end, pressed anywhere on it.
+template = {
+	name = "option_tick"
+	params = { box label }  defaults = { tip = "" }
+	stack = { width = fill  height = @size.fe_row
+		row = { name = "strip_$box$"  style = row_card  width = fill  height = fill  pad = { 0 @size.fe_pad }  gap = 14  align = centre
+			text = { name = "$label$" text = "[element:$label$.plain|sentence]" draw = face style = option_words states_of = "strip_$box$" width = fill hit = none }
+			rule = { style = option_box states_of = "$box$" width = 20 height = 20 hit = none }
+		}
+		block = { name = press  checkbox = { name = "$box$" style = option_press tooltip = "$tip$" width = fill height = fill over = yes } }
+	}
+}
+
+# ---- the options -----------------------------------------------------------------------------------------------------
+
+template = {
+	name = "option_tab"
+	params = { key }
+	stack = { height = 42
+		button = { name = "$key$" style = option_tab height = 40 }
+	}
+}
+
+template = {
+	name = "options"
+	stack = { width = fill  height = fill
+		column = { style = menu_shade  width = "80%"  height = fill  hit = none }
+		stack = { width = @size.fe_slab  height = fill
+			column = { style = menu_slab  width = fill  height = fill  pad = { @size.fe_top @size.opt_right @size.opt_foot @size.opt_left }
+				use = { template = menu_title title = "FE_OPTIONS" }
+				row = { width = fill  gap = "@size.opt_tab - 114"  margin = { "@size.opt_tabs * 0.4 + 14" 0 8 0 }
+					use = { template = option_tab key = "settings_tab_1" } use = { template = option_tab key = "settings_tab_2" } use = { template = option_tab key = "settings_tab_3" } use = { template = option_tab key = "settings_tab_4" }
+					window = { name = "openhoi_accessibility_tab" } }
+				stack = { width = fill  height = fill  margin = { 8 0 @size.opt_gap 0 }
+					window = { name = "menu_settings_GAME" width = fill height = fill }
+					window = { name = "menu_settings_VIDEO" width = fill height = fill over = yes }
+					window = { name = "menu_settings_AUDIO" width = fill height = fill over = yes }
+					window = { name = "menu_settings_CONTROLS" width = fill height = fill over = yes }
+					window = { name = "openhoi_accessibility_options" width = fill height = fill over = yes }
+				}
+				row = { width = fill  height = @size.fe_key  gap = 42  align = centre
+					button = { name = "ApplyButton" style = menu_apply width = @size.opt_apply height = fill }
+					use = { template = menu_back key = "BackButton" }
+				}
+			}
+			use = { template = slab_close press = "BackButton" }
+		}
+	}
+}
+
+window = {
+	name = "menu_settings"
+	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
+	veil = { covers = screen dark = @number.menu_veil blur = @number.menu_blur }
+	enter = menu_in  leave = menu_out
+	omit = { bi_veil settings_bg settings_label gamesettings_label videosettings_label audiosettings_label controlssettings_label }
+	use = { template = options }
+}
+
+window = {
+	name = "menu_settings_ingame"
+	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
+	veil = { covers = screen dark = 0 }              # the game menu's own lies under it
+	enter = menu_in  leave = menu_out
+	omit = { bi_veil settings_bg settings_label gamesettings_label videosettings_label audiosettings_label controlssettings_label }
+	use = { template = options }
+}
+
+# A tab's rows, scrolled where the screen is too low for them all. A tab of a few rows takes half of compact's width.
+template = {
+	name = "option_rows"
+	scroll = { width = fill  height = fill  wheel = 72  rail = { style = rail thumb = rail_thumb }  block = { name = rows } }
+}
+template = {
+	name = "option_few"
+	row = { width = fill  gap = 18
+		column = { width = fill  gap = @size.fe_gap  block = { name = rows } }
+		spacer = { width = fill  when = { not = { density = compact } shown = no } }
+	}
+}
+
+window = {
+	name = "menu_settings_GAME"
+	sample_width = 1060
+	enter = tab_in  leave = tab_out
+	omit = { bi_rows }
+	use = { template = option_rows rows = { column = { width = fill  gap = @size.fe_gap  block = rows
+		use = { template = option_stepper key = autosave tip = "OPENHOI_OPT_AUTOSAVE_TIP" }
+		window = { name = "openhoi_game_options" width = fill }
+	} } }
+}
+
+# In compact the rows OpenHOI3 adds stand in two columns, the first under the original's own row, whose room they leave.
+patch = {
+	window = "menu_settings_GAME"
+	when = { density = compact }
+	replace = { block = rows
+		stack = { width = fill
+			window = { name = "openhoi_game_options" width = fill }
+			row = { width = fill  gap = 18  over = yes  hit = none
+				column = { width = fill  use = { template = option_stepper key = autosave tip = "OPENHOI_OPT_AUTOSAVE_TIP" } }
+				spacer = { width = fill }
+			}
+		}
+	}
+}
+
+# The screen and the theme, then the map; in compact the map stands beside the others. The gamma is here and not among what helps
+# to see: it is set once, to the monitor.
+template = {
+	name = "option_screen"
+	column = { width = fill  gap = @size.fe_gap
+		use = { template = option_stepper key = resolution tip = "OPENHOI_OPT_RESOLUTION_TIP" }
+		use = { template = option_stepper key = refreshrate tip = "OPENHOI_OPT_REFRESH_TIP" }
+		use = { template = option_stepper key = multisample tip = "OPENHOI_OPT_WINDOW_MODE_TIP" }
+		window = { name = "openhoi_video_options" width = fill }
+		window = { name = "openhoi_interface_options" width = fill }
+	}
+}
+template = {
+	name = "option_map"
+	column = { width = fill  gap = @size.fe_gap
+		use = { template = option_slider key = gamma label = "gamma_label" tip = "OPENHOI_OPT_GAMMA_TIP" }
+		use = { template = option_slider key = counter label = "slider_label" tip = "OPENHOI_OPT_COUNTER_DISTANCE_TIP"
+			words = { text = { name = "slider_label" text = "OPENHOI_OPT_COUNTER_DISTANCE" draw = face style = option_words states_of = "strip_counter" width = fill hit = none } } }
+		use = { template = option_slider key = counter_scale label = "counter_scale_label" tip = "OPENHOI_OPT_COUNTER_SCALE_TIP" }
+		block = { name = ticks }
+	}
+}
+
+window = {
+	name = "menu_settings_VIDEO"
+	sample_width = 1060
+	enter = tab_in  leave = tab_out
+	omit = { bi_rows slider_bg1 slider_bg2 slider_bg3 counters_checkbox counters_label }
+	use = { template = option_rows rows = { column = { width = fill  gap = @size.fe_gap  block = rows
+		use = { template = option_screen }
+		use = { template = option_map ticks = {
+			row = { width = fill  gap = @size.fe_gap
+				use = { template = option_tick box = "hierarchy_checkbox" label = "hierarchy_label" tip = "OPENHOI_OPT_HIERARCHY_TIP" }
+				use = { template = option_tick box = "unit_name_checkbox" label = "unit_name_label" tip = "OPENHOI_OPT_UNIT_NAMES_TIP" } }
+			row = { width = fill  gap = @size.fe_gap
+				use = { template = option_tick box = "trees_checkbox" label = "trees_label" tip = "OPENHOI_OPT_TREES_TIP" }
+				use = { template = option_tick box = "water_checkbox" label = "water_label" tip = "OPENHOI_OPT_WATER_TIP" } }
+		} }
+	} } }
+}
+patch = {
+	window = "menu_settings_VIDEO"
+	when = { density = compact }
+	replace = { block = rows
+		row = { width = fill  gap = 18
+			use = { template = option_screen }
+			use = { template = option_map ticks = {
+				use = { template = option_tick box = "hierarchy_checkbox" label = "hierarchy_label" tip = "OPENHOI_OPT_HIERARCHY_TIP" }
+				use = { template = option_tick box = "unit_name_checkbox" label = "unit_name_label" tip = "OPENHOI_OPT_UNIT_NAMES_TIP" }
+				use = { template = option_tick box = "trees_checkbox" label = "trees_label" tip = "OPENHOI_OPT_TREES_TIP" }
+				use = { template = option_tick box = "water_checkbox" label = "water_label" tip = "OPENHOI_OPT_WATER_TIP" }
+			} }
+		}
+	}
+}
+
+template = {
+	name = "option_volumes"
+	column = { width = fill  gap = @size.fe_gap
+		use = { template = option_slider key = mastervolume label = "mastervolume_label" tip = "OPENHOI_OPT_MASTER_VOLUME_TIP" }
+		use = { template = option_slider key = effectvolume label = "effectvolume_label" tip = "OPENHOI_OPT_EFFECT_VOLUME_TIP" }
+		use = { template = option_slider key = musicvolume label = "musicvolume_label" tip = "OPENHOI_OPT_MUSIC_VOLUME_TIP" }
+	}
+}
+
+# The three volumes, and under them - in compact beside them - each sound by itself, in groups that open.
+window = {
+	name = "menu_settings_AUDIO"
+	sample_width = 1060
+	enter = tab_in  leave = tab_out
+	omit = { bi_rows slider_bg1 slider_bg2 slider_bg3 }
+	use = { template = option_rows rows = { column = { width = fill  gap = @size.opt_gap  block = rows
+		use = { template = option_volumes }
+		window = { name = "openhoi_sound_options" width = fill }
+	} } }
+}
+patch = {
+	window = "menu_settings_AUDIO"
+	when = { density = compact }
+	replace = { block = rows
+		row = { width = fill  gap = 18
+			use = { template = option_volumes }
+			window = { name = "openhoi_sound_options" width = fill }
+		}
+	}
+}
+
+window = {
+	name = "menu_settings_CONTROLS"
+	sample_width = 1060
+	enter = tab_in  leave = tab_out
+	omit = { bi_rows slider_bg1 slider_bg2 }
+	use = { template = option_rows rows = { use = { template = option_few rows = {
+		use = { template = option_slider key = scrollspeed label = "scrollspeed_label" tip = "OPENHOI_OPT_SCROLL_SPEED_TIP" }
+		use = { template = option_slider key = zoomspeed label = "zoomspeed_label" tip = "OPENHOI_OPT_ZOOM_SPEED_TIP" }
+		use = { template = option_tick box = "legacy_camera_checkbox" label = "legacy_camera_label" tip = "OPENHOI_OPT_LEGACY_CAMERA_TIP" }
+	} } } }
+}
+
+# ---- the rows OpenHOI3 adds ------------------------------------------------------------------------------------------
+
+template = {
+	name = "option_saves"
+	column = { width = fill  gap = @size.fe_gap
+		use = { template = option_stepper key = openhoi_premonth tip = "OPENHOI_OPT_PREMONTH_TIP" }
+		use = { template = option_stepper key = openhoi_timed tip = "OPENHOI_OPT_TIMED_TIP" }
+		use = { template = option_tick box = "openhoi_compress_saves_checkbox" label = "openhoi_compress_saves_label" }
+	}
+}
+template = {
+	name = "option_play"
+	column = { width = fill  gap = @size.fe_gap
+		use = { template = option_stepper key = openhoi_event tip = "OPENHOI_OPT_EVENT_TIP" }
+		use = { template = option_stepper key = openhoi_popup tip = "OPENHOI_OPT_POPUP_TIP" }
+		use = { template = option_onoff key = openhoi_edge fact = edge tip = "OPENHOI_OPT_EDGE_TIP" }
+		use = { template = option_row row = port label = "openhoi_port_label" tip = "OPENHOI_OPT_PORT_TIP"
+			set = { stack = { style = option_field  width = @size.fe_step  height = "@size.fe_row - 12"
+				use = { template = typing of = "openhoi_port_value" }
+				edit = { name = "openhoi_port_value" style = typed typed_in = "bi_fx_m" draw = both width = fill height = fill margin = { 0 0 0 6 } } } } }
+	}
+}
+
+window = {
+	name = "openhoi_game_options"
+	sample_width = 1060
+	omit = { decrease_openhoi_edge_button openhoi_edge_value openhoi_port_bg }
+	stack = { width = fill
+		column = { width = fill  gap = @size.fe_gap  block = rows
+			use = { template = option_saves }
+			use = { template = option_play }
+		}
+	}
+}
+patch = {
+	window = "openhoi_game_options"
+	when = { density = compact }
+	replace = { block = rows
+		row = { width = fill  gap = 18
+			column = { width = fill  gap = @size.fe_gap
+				spacer = { height = @size.fe_row }
+				use = { template = option_saves }
+			}
+			use = { template = option_play }
+		}
+	}
+}
+
+window = {
+	name = "openhoi_video_options"
+	sample_width = 756
+	column = { width = fill  gap = @size.fe_gap
+		use = { template = option_stepper key = openhoi_adapter tip = "OPENHOI_OPT_ADAPTER_TIP" }
+	}
+}
+
+template = {
+	name = "option_look"
+	params = { row tip }
+	use = { template = option_row row = "look_$row$" label = "openhoi_$row$_label" tip = "$tip$"
+		set = { use = { template = option_steps less = "openhoi_$row$_prev" value = "openhoi_$row$_value" more = "openhoi_$row$_next" } }
+	}
+}
+
+window = {
+	name = "openhoi_interface_options"
+	sample_width = 756
+	column = { width = fill  gap = @size.fe_gap
+		use = { template = option_look row = "theme" tip = "OPENHOI_OPT_THEME_TIP" }
+	}
+}
+
+# ---- accessibility (interface/openhoi/accessibility.gui) ---------------------------------------------------------------
+
+window = {
+	name = "openhoi_accessibility_tab"
+	use = { template = option_tab key = "openhoi_settings_tab_accessibility" }
+}
+
+# A slider whose figure the screen writes.
+template = {
+	name = "option_own_slider"
+	params = { key tip }
+	use = { template = option_slider key = "$key$" label = "$key$_label" tip = "$tip$"
+		figure = { text = { name = "$key$_value" sample = "100%" draw = face style = option_figure width = @size.fe_figure hit = none } } }
+}
+
+# What helps to see: how large, how close, which colours, whose pointer.
+template = {
+	name = "option_seeing"
+	column = { width = fill  gap = @size.fe_gap
+		use = { template = option_own_slider key = openhoi_ui_scale tip = "OPENHOI_OPT_UI_SCALE_TIP" }
+		use = { template = option_look row = "density" tip = "OPENHOI_OPT_DENSITY_TIP" }
+		use = { template = option_onoff key = openhoi_legacy fact = legacy tip = "OPENHOI_OPT_LEGACY_MAP_TIP" }
+		use = { template = option_tick box = "openhoi_cursors_checkbox" label = "openhoi_cursors_label" tip = "OPENHOI_OPT_CURSORS_TIP" }
+	}
+}
+# What moves: the interface, and on the map.
+template = {
+	name = "option_moving"
+	column = { width = fill  gap = @size.fe_gap
+		use = { template = option_own_slider key = openhoi_interface_speed tip = "OPENHOI_OPT_ANIMATION_SPEED_TIP" }
+		column = { width = fill  tooltip = "OPENHOI_OPT_INTERFACE_SWAY_TIP"  when = { fact = { animations = no } tooltip = "OPENHOI_OPT_INTERFACE_SWAY_OFF" }
+			use = { template = option_own_slider key = openhoi_interface_sway tip = "" } }
+		use = { template = option_own_slider key = openhoi_camera_sway tip = "OPENHOI_OPT_CAMERA_SWAY_TIP" }
+		use = { template = option_tick box = "openhoi_right_drag_checkbox" label = "openhoi_right_drag_label" tip = "OPENHOI_OPT_RIGHT_DRAG_TIP" }
+		use = { template = option_tick box = "openhoi_unit_motion_checkbox" label = "openhoi_unit_motion_label" tip = "OPENHOI_OPT_UNIT_MOTION_TIP" }
+		use = { template = option_tick box = "openhoi_battle_effects_checkbox" label = "openhoi_battle_effects_label" tip = "OPENHOI_OPT_BATTLE_EFFECTS_TIP" }
+		use = { template = option_tick box = "openhoi_allied_battles_checkbox" label = "openhoi_allied_battles_label" tip = "OPENHOI_OPT_ALLIED_BATTLES_TIP" }
+	}
+}
+
+window = {
+	name = "openhoi_accessibility_options"
+	sample_width = 1060
+	enter = tab_in  leave = tab_out
+	omit = { decrease_openhoi_legacy_button openhoi_legacy_value }
+	facts = { animations = yes }
+	use = { template = option_rows rows = { column = { width = fill  gap = @size.opt_gap  block = rows
+		use = { template = option_seeing }
+		use = { template = option_moving }
+	} } }
+}
+patch = {
+	window = "openhoi_accessibility_options"
+	when = { density = compact }
+	replace = { block = rows
+		row = { width = fill  gap = 18
+			use = { template = option_seeing }
+			use = { template = option_moving }
+		}
+	}
+}
+
+# ---- each sound (interface/openhoi/soundoptions.gui) -------------------------------------------------------------------
+
+# A small square key with a sign.
+style = { name = "sound_reset" parent = "key_small" layers = { sign = { kind = picture file = "gfx/openhoi/signs/reset.png" fit = scale_down tint = @colour.rest } } hover = { sign = { tint = @colour.white } } disabled = { sign = { tint = @colour.off } } }
+style = { name = "sound_play" parent = "key_small" layers = { sign = { kind = picture file = "gfx/openhoi/signs/hud/play.png" fit = scale_down tint = @colour.rest } } hover = { sign = { tint = @colour.white } } }
+style = { name = "sound_stops" parent = "key_small" layers = { sign = { kind = none } } }
+style = { name = "sound_stop" layers = { body = { kind = fill colour = @colour.lit } } }
+style = { name = "sound_opens" layers = { sign = { kind = picture file = "gfx/openhoi/signs/step_right.png" fit = none tint = @colour.caption } } hover = { sign = { tint = @colour.lit } } transition = @motion.state }
+style = { name = "sound_open" parent = "sound_opens" layers = { sign = { file = "gfx/openhoi/signs/one_down.png" } } }
+
+# How loud, and its key back to full.
+template = {
+	name = "sound_set"
+	params = { tip }
+	row = { height = fill  gap = 8  align = centre
+		use = { template = option_slide key = volume wide = "@size.fe_slide - 60" }
+		text = { name = "volume_value" sample = "100%" draw = face style = option_figure width = "@size.fe_figure - 8" hit = none }
+		button = { name = "reset" text = "" style = sound_reset width = "@size.fe_row - 14" height = "@size.fe_row - 14" tooltip = "$tip$" }
+	}
+}
+
+window = {
+	name = "openhoi_sound_options"
+	sample_width = 756
+	facts = { silent = no }
+	column = { width = fill  gap = @size.fe_gap
+		row = { width = fill  height = @size.fe_row  pad = { 0 @size.fe_pad 0 0 }  gap = 14  align = centre
+			text = { name = "openhoi_sounds_label" draw = face style = option_words width = fill tooltip = "OPENHOI_OPT_SOUNDS_TIP" }
+			button = { name = "openhoi_sounds_reset_all" style = key_small width = 120 height = "@size.fe_row - 12" tooltip = "OPENHOI_OPT_SOUNDS_RESET_ALL_TIP" }
+		}
+		text = { name = "openhoi_sounds_note" draw = face as = @text.small colour = @colour.warn fit = wrap width = fill hit = none when = { fact = { silent = no } shown = no } }
+		list = { name = "openhoi_sounds_list" width = fill scroll = none gap = @size.fe_gap border = 0 }
+	}
+}
+
+window = {
+	name = "openhoi_sound_group_entry"
+	height = @size.fe_row
+	sample_width = 756
+	facts = { open = no }
+	stack = { width = fill  height = fill
+		row = { style = row_card  states_of = "open"  width = fill  height = fill  pad = { 0 "@size.fe_pad - 6" 0 6 }  gap = 8  align = centre
+			rule = { style = sound_opens states_of = "open" width = 24 height = 24 hit = none when = { fact = { open = yes } style = sound_open } }
+			text = { name = "name" draw = face style = option_words states_of = "open" width = fill hit = none }
+			spacer = { width = "@size.fe_slide - 60 + @size.fe_figure - 8 + @size.fe_row - 14 + 16" }
+		}
+		button = { name = "open" text = "" style = option_press width = fill height = fill over = yes tooltip = "OPENHOI_OPT_SOUNDS_OPEN_TIP" }
+		row = { width = fill  height = fill  justify = end  pad = { 0 "@size.fe_pad - 6" }  over = yes  hit = none
+			use = { template = sound_set tip = "OPENHOI_OPT_SOUNDS_RESET_GROUP_TIP" } }
+	}
+}
+window = {
+	name = "openhoi_sound_entry"
+	height = @size.fe_row
+	sample_width = 756
+	facts = { playing = no }
+	row = { width = fill  height = fill  pad = { 0 0 0 24 }
+		row = { style = row_still  width = fill  height = fill  pad = { 0 "@size.fe_pad - 6" 0 8 }  gap = 8  align = centre
+			stack = { width = "@size.fe_row - 14"  height = "@size.fe_row - 14"  align = centre  valign = centre
+				button = { name = "try" text = "" style = sound_play width = fill height = fill tooltip = "OPENHOI_OPT_SOUNDS_PLAY_TIP" when = { fact = { playing = yes } style = sound_stops tooltip = "OPENHOI_WIN_SOUNDS_STOP" } }
+				rule = { style = sound_stop width = 10 height = 10 hit = none over = yes when = { fact = { playing = no } shown = no } }
+			}
+			text = { name = "name" draw = face style = row_name width = fill hit = none }
+			use = { template = sound_set tip = "OPENHOI_OPT_SOUNDS_RESET_TIP" }
+		}
+	}
+}

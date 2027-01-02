@@ -90,12 +90,253 @@ is always plain which engine a file is for, and nothing of it is mistaken for th
 | Lua for the engine | `script/openhoi/`, required with a slash: `require('openhoi/x')` |
 | interface elements for the engine | `interface/openhoi/*.gui` |
 | the decision list's groups, in order | `interface/openhoi/decision_categories.txt` |
+| the front end's look: the loading slideshow, the title music, the main menu's scene | `interface/openhoi/frontend.txt` |
+| how windows come in and go out: a drawer's slide, a pull into focus | `interface/openhoi/windows.txt` |
+| their pictures and music | `gfx/loadingscreens/openhoi/`, `gfx/openhoi/frontend/`, `music/openhoi/` |
 | their texts | `localisation/openhoi/*.csv` |
 | an enhanced game's saves | `save games/openhoi/` (the player's folder) |
 | the player's settings for it | `openhoi_settings.txt` (the player's folder, beside `settings.txt`) |
 | the engine and its launcher | `engine/` and `launcher/` in the mod's folder (installed, never committed) |
 
 The one thing with neither is a key added to a file the original already reads - see the next section.
+
+## The interface's declarations
+
+On OpenHOI3 the mod's windows are declared in `interface/openhoi/ui/*.ui`, in OpenHOI3's interface language (its
+`docs/mechanics/uilanguage.md`), with their shaders in `interface/openhoi/ui/shaders/`: text, edited as it is.
+`tools/openhoi/ui/README.md` says what the scripts beside them make. A file's `requires` names what it uses of the
+language beyond its first words, each by the language's own name for it: an OpenHOI3 too old for one of them leaves the file out and
+draws its windows by their `.gui` declarations. A file that comes to use one more names it there.
+
+## The front end's look
+
+`interface/openhoi/frontend.txt` gives OpenHOI3's front end the mod's own look (OpenHOI3's
+`docs/mechanics/frontendlook.md`): the loading screen shows every picture of `gfx/loadingscreens/openhoi/`, a new one every
+five beats of the title music, each fading in over the last; the title music, Karl Casey's "The Evil Has Returned", plays its intro while the
+game loads and comes in on its drop with the main menu; and the main menu is London on 7 September 1940 at night - the
+photograph's own smoke column rising over the docks, the fires along the river, and cold lightning now and then that lights
+it all, the name a dark silhouette that stands out against the lit sky. Over it, `interface/openhoi/ui/mainmenu.ui` lays the searchlights, the guns, snow from the first of December to
+Epiphany, and the iron bar with the entries, which comes up on the drop; Tutorial, the store and Quick Start are left out there. In the original none of this is read: its own loading pictures, title theme and main menu stay, with the
+four buttons in one column.
+
+Under the theme "Classic" (`interface/openhoi/ui/restored*.ui`; the options, Interface Theme) every window stands as BlackICE had it before this look: its places, sizes and pictures are those of
+the original's `.gui` files, and it lights up, comes and goes. It declares its windows whole for itself (`window = { ... theme = restored }`, OpenHOI3's `docs/mechanics/uilanguage.md`, 8.4), so a change to a
+common window is not seen there and has to be made in its own file too: `restored.ui` holds its colours, letters and measures, `restored_parts.ui` what its windows share, `restored_hud.ui`,
+`restored_production.ui` and `restored_events.ui` the bar, Production and the events, `restored_front_*.ui` and `restored_popups.ui` the main menu, the lobby, the options, the dialogs and the reports, `restored_state_*.ui`
+Diplomacy, Politics and Intelligence, `restored_works_*.ui` Technology, the builders and BlackICE's page, `restored_army_*.ui` the army. A length is the old one times `@size.u`: 1.2, and 1 in compact, the old size exactly.
+Its map is the old one too (`map_look` with `theme = restored`, `OpenhoiOriginal` in `terrain_2_0.fx`): the provinces' borders are the game's own dark lines out of `borders.tga` and
+`borders2.tga`, heavier between regions, drawn under a height of 500 as the old `map/default.map` has it and not on the grey chart above; the red dashes between two countries are out of
+the same pictures (`OpenhoiOriginalDashes = 0` in the look draws one smooth dark red line instead), and the rivers have the pale colour of their picture and fade out as the whole world comes into view. On the map of the factions, which the old game had not, the land of no faction is the pale
+paper of its legend (`OpenhoiOriginalPaper`): the old formula would have made it the grey of the Axis.
+Its old pictures are read by their names from the mod's and the game's own files; none was copied. The main menu is St Paul's with the plates under it, the loading pictures are the old ones.
+
+Under the theme "Military" (`interface/openhoi/ui/military.ui`; the options, Interface Theme) the same file gives it another scene and other loading pictures, its blocks with
+`theme = military`: an M3 tank coming down a dusty hillside by day, the clouds going by behind it, its dust drifting off, the sun's shafts and now and then a formation of bombers
+far off (`shaders/mil_day.shade`), the sun breaking through where the city has its lightning; and photographs of 1939 to 1944 from every side while the game loads
+(`gfx/loadingscreens/openhoi_military/`): 22, the Soviet Union, the United States, Germany, Britain and Japan three each, Italy and Finland two, China, France and Poland
+one, shuffled, two of one side never after each other (`groups` in `frontend.txt`, where a new picture's name is added too), a game's loading going on where the start's stopped (`carry_on`); eight in the colours of their own film, the others black and white, toned like a print, no colour put into them. By the US
+Office of War Information (Library of Congress), the US Army Signal Corps (US National Archives), the official photographers of the War Office, the Royal Navy and the Royal Air Force (Imperial
+War Museums), TASS, the Finnish army (SA-kuva), the Imperial Japanese Navy, the Italian state archives and the Polish National Digital Archives, all in the public domain in their own country and in the United States. `SOURCES.txt` beside the pictures names each one's
+author, archive and page.
+
+Pressing Play, or loading a save, sounds a hit made in code (`sound/openhoi/game_start.wav`) and starts Karl Casey's "Wretched" under the loading screen at a third of the
+music's loudness; it comes up to the whole of it over three seconds as the game appears, and is the game's first song.
+`music/openhoi_songs.txt` puts it in the rotation after that - in the original too, which reads every `music/*.txt`.
+
+The main menu's four entries stand on an iron bar along the screen's foot, in the lobby's "iron rails" look (the
+user's choice of mock-ups, 2026-12-17): `bi_menu_bar`, BlackICE's own element in `temp_frontend.gui`'s
+`mainmenu_panel` (`GFX_bi_menu_bar`, 3000 wide, a red seam along its top, the numbers 01-04 over its cells), and the
+four buttons as its cells, 360 apart about the middle, in the stencil capitals `bi_menu_foot` on a picture of nothing
+(`GFX_bi_menu_button`). The loading line is set in JetBrains Mono (`Loading_Font`, now the bitmap font `bi_mono_w`),
+and the original's strip behind it is a plain dark band (`gfx/load_textbg.dds`). Both engines draw those. Under
+OpenHOI3 the bar is declared in `interface/openhoi/ui/mainmenu.ui`; `frontend.txt` lifts the menu's scene a tenth of the screen (`rise`) so that the skyline stands clear of
+the bar, brings the bar and its entries up from the foot on the drop, and writes the loading line on a small iron
+plate flush to the lower left corner (`gfx/openhoi/loading/plate.png`), its step's number before it and a red segment
+lit under it for each step so far, so that the whole picture is seen. Each font is three files in `gfx/fonts/`: the
+`.fnt` and `.tga` the original reads, made from the typeface, and the `.ttf` OpenHOI3 draws.
+
+The game options window, both the front end's and the in-game one, is laid out anew in the same look
+(`interface/settings.gui`, and `interface/openhoi/gameoptions.gui`, `videooptions.gui`, `interfaceoptions.gui`,
+`soundoptions.gui` and `accessibility.gui` for OpenHOI3's own rows):
+560 by 700, centred, the title and tabs in the stencil capitals, each row a name on the left and its control on the
+right, with pictures of its own (`GFX_bi_*` in `interface/settings.gfx`) so the sliders, boxes and arrows the other
+screens share keep theirs, and four fonts of its own (`bi_title`, `bi_tab`, `bi_label`, `bi_value`). Under OpenHOI3
+the options are declared in `interface/openhoi/ui/options.ui`.
+
+The lobby (Single Player) is laid out anew in both engines in an "iron rails" look (the user's choice of three
+mock-ups, 2026-12-17; `interface/lobby.gui`, `options.gui`, the rows of `temp_frontend.gui`, and OpenHOI3's own
+`interface/openhoi/lobbyrules.gui`, `lobbyreplay.gui`, `lobbysavefolder.gui` and `lobbysavecompat.gui`): two solid columns of black iron at
+the screen's edges, BlackICE's own elements `bi_lobby_rail_left` and `bi_lobby_rail_right` (which no screen looks up),
+first in the window so that all else stands on them, each with a red seam glowing where it meets the map, and
+numbered section headers. Left: 01 Campaign (the tabs as words, the open one underlined in red; the starts or the
+saves), 02 Players, and from the foot 03 Communications (the chat). Right: 04 Nation (the flag, the name in large
+stencil capitals kept to one line, the government, war and head of state), 05 Options and 06 Game Rules under the
+windows' own titles, the replays, then Victory Conditions, Play on a red slab with hazard hatching, and Back. The
+start's name stands on an iron plate hung from the top edge between the rails (`GFX_bi_lobby_top`, chamfered below, a
+red seam about it), kept to one line (`interface/openhoi/oneline.gui`). The data is set in JetBrains Mono (SIL Open Font License,
+`gfx/fonts/OFL_JetBrainsMono.txt`), the headings in the stencil (fonts `bi_mono`, `bi_mono_w`, `bi_mono_s`,
+`bi_head`, `bi_nation`, `bi_rail`, `bi_word`, `bi_play_dark`). The rails are drawn 1440 tall, so that they reach the
+foot at any interface scale. Under OpenHOI3 the lobby is declared in `interface/openhoi/ui/lobby.ui`,
+and the rails slide in whole from the edges as the lobby arrives (`frontend.txt`). The start's row is
+`GFX_bi_lobby_entry`, named as its icon in `common/bookmarks.txt`.
+
+The lobby's victory conditions (`interface/victory_conditions.gui`) are a drawer of the same iron pulled out of the right
+rail, its seam on the open side (`GFX_bi_vc_drawer`): the faction's title on a numbered bar, the count of conditions
+chosen, the conditions as iron rows with red ticks (`GFX_bi_vc_row`, `GFX_bi_vc_check`), an iron scrollbar of its own
+(`bi_list_slider`), Cancel as a word and Accept as an iron key framed in red - unlike Play's slab. Under OpenHOI3
+`windows.txt` slides it out of the rail, pulled from a blur into focus, and pushes it back as it is closed.
+
+In game, the top bar (`interface/topbar.gui`, every element's name kept) is an iron rail along the screen's top
+(`GFX_bi_top_rail`, its seam at the foot): the flag framed in red, the country's name in stencil, the date in mono, the
+speed as a small readout (PAUSED, red pips, - and +), and the stocks in their groups - raw materials, industry, stores,
+manpower, politics - their own icons in their colours beside mono figures, two to a column with no labels; after them
+a divider, then the game's alerts in the rail; the diplomatic messages' icons stand under it, beside the screens' plate. The screens are words
+on a plate hung under the rail (`GFX_bi_top_tabs`), their shortcut keys before them; the strategic warfare map, Ledger
+and Menu are iron keys at the top right, and under OpenHOI3 `interface/openhoi/hud.txt` writes manpower short (2.58M). Under OpenHOI3 the bar is declared in `interface/openhoi/ui/hud.ui`, and
+`interface/openhoi/topbar.gui` adds the Wiki's key beside Menu and Ledger.
+
+The bar's files are laid out to fit a screen 1280 wide (2026-12-21), because the original reads nothing but them and
+lays them out the same at every width: the one long rail of 2026-12-17 ran under its own keys at 1366 by 768, its
+alerts under the keys and its offers off the screen. So the bar is stacked: the rail holds the nation, the stocks and
+the keys at its right end; the speed readout stands on the screens' plate, left of the tabs, which are 172 wide in
+place of 196; and the alerts (`alerts.gui`, `alerticon_startposition` 16, 108) and the diplomatic messages' icons
+(`menubar.gui`, `diplomessageicon_start` 352, 130) have a row of their own under the plate, from its left - room for
+eight alerts before the offers. The pictures the original draws (`bi_top_rail`, `bi_top_tabs`, `bi_top_keys_well`)
+are drawn for that layout. OpenHOI3 lays out a bar of its own, declared in `interface/openhoi/ui/hud.ui`
+(and BlackICE's readouts and tab in `bice.ui`) with the look of `black_ice.ui`: one long rail with the clock, the
+alerts and the readouts on it wherever there is room, and on a narrower canvas - a larger interface scale, a small
+screen - a patch puts them where the files have them.
+
+The outliner (`interface/outliner.gui`) is an iron drawer out of the right edge, as tall as what it lists: its head with
+the filters, a row of iron for each line - each row's picture carries the drawer's red seam - section titles on the
+bar's grey with a red tick, and a foot under the last row. The top bar's outliner button is its handle, a red chevron in
+the drawer's upper right corner, and a tab at the screen's edge saying OUTLINER while it is shut. Under OpenHOI3
+`windows.txt` slides it out of the edge and back.
+
+The lower right is a corner plate of the same iron (`GFX_bi_mm_plate`, the bar's `menubar_panel_bg`): the minimap in it,
+the map modes in a row over it, the tools and the zoom in a column beside it. Left of it the message log is an iron
+drawer out of the foot (`GFX_bi_log_bg`), its filters along its top and a red chevron to put it away; put away, a tab at
+the foot says LOG. Under OpenHOI3 `windows.txt` makes it rise out of the foot and sink back.
+
+Its buttons are iron too, each sign lifted from BlackICE's own picture of it: the map modes as iron
+cells, the sign grey and the chosen one red over a red line (`GFX_bi_mm_*`); the tools and the zoom as iron keys
+(`GFX_bi_tool_*`, `GFX_bi_zoom_*`). The minimap (`GFX_bi_minimap`) is the world at night - a dark sea with the old
+paper's grid faint on it, the land iron grey with its coasts lit - its land taken from `map/terrain.bmp`, so it lies
+exactly where the engine maps the minimap onto the world.
+
+Single Player, under OpenHOI3 (`lobby` in `frontend.txt`): the menu fades off the map while the camera comes up from
+low over the Mediterranean, leant back towards the north, and straightens over Europe; the lobby's panels then come in
+from the edges - on the song's beat, the fade one beat, the camera three and a half, the panels in on the second. The original opens its lobby as it always has.
+
+The map's colours, under OpenHOI3: `gfx/FX/terrain_2_0.fx` draws the countries rich, the ground's relief laid over
+them as light and shade, in a part under `#ifdef OPENHOI3_MAP_COLOURS` - a name only OpenHOI3 defines, and only while
+the player's *Original map colours* (Accessibility tab, `openhoi_legacy_*` in `accessibility.gui`) is off. On, or in the
+original, the lines after `#else` draw the colours as they always were. With it, the ground is the terrain's own picture,
+muted, and each country's colour a tint over it - light within the country, strongest along its border - and every
+border drawn as a smooth line: a country's a darker shade of each side's own colour, a province's a faint one that
+fades as the camera rises, at about the same width on the screen at every height. OpenHOI3 hands the shader the map's
+distance fields, `OpenhoiBorderField` (how far each pixel is from a border between two countries, between two
+provinces and from the coast), so these are drawn smoothly rather than from the border pictures, which close up are
+blocks; the border pictures and the surf are not drawn. The land gives up its pixel steps along the smoothed coast, so
+the coast runs as curves, islands kept. A province the player knows little of is a muted, darker ghost of its colour
+(OpenHOI3 hands the shader what is known in the colour's alpha instead of halving the colour), and the sea has depth:
+dark over the deep, lighter steel over the shelves, a lighter shelf along every coast and a faint light line at the
+shore (`water_include.h`). And `interface/openhoi/maplook.txt` has OpenHOI3 draw the near
+view's ground, sea and borders at every height, so the map keeps one look from the closest zoom to the farthest, and
+leans the camera back as it comes down (`tilt_close`, `tilt_from`, `tilt_to`), and gives the map a palette of its own (`country_colours`): every country's colour of `common/countries/` with its hue
+kept and its lightness and saturation held to one band, so that none shouts and none sinks. It is the map's alone and only while the Legacy map is off: the
+countries' own colours stay what the game, its ledger and the original show.
+
+The diplomacy screen (F1, `interface/country_diplomacy.gui`) is declared for OpenHOI3 in `interface/openhoi/ui/diplomacy.ui`,
+its colours, sizes and styles in `black_ice.ui` beside it: 01 Nations (the filters, the continents, the list under its sort
+heads), 02 Alignment (the triangle, `shaders/triangle.shade`, with the factions' badges round it), 03 Decisions (OpenHOI3's
+alert bell before each), 04 Nation (the chosen country's dossier, Info / Relations / Wargoals over one well, its influences),
+05 Actions. Under the density `compact` - chosen in the Video options, or by itself on a canvas narrower than 1600 - its rows
+are thinner and the dossier keeps three figures of six. Without OpenHOI3 the file's own layout stands.
+
+The technology screen (F3, `interface/country_technology.gui`) is the same folder: 01 Categories down the whole left
+side (the 36 folders as iron cells two to a row, BlackICE's own signs lifted off their tiles and drawn light beside
+their names, the open one lit), 02 the tree - under OpenHOI3 drawn 1.3 times larger and scrolled within its panel (a
+`window_view` in `interface/openhoi/windows.txt`: the wheel, Shift for across, a drag with the right or middle button);
+a card one can research is bright with a red edge, a locked one dark, hatched and padlocked, a finished one green and
+ticked - (each folder's own
+picture regraded by script - its boxes dark wells, its borders iron, its headings light - in `gfx/interface/technologies/
+bi/`, every picture and the tree's window moved together so the cards still stand in their boxes; the cards iron with
+the difficulty in its disc), 05 Research under the tree; on the right 03 Leadership (the four sliders as rows) and
+04 Skills (a column of groups, five to a row; the chosen technology's detail comes up in their place). Under OpenHOI3 the tree cross-fades from one folder to
+the next (`tech_tree`'s `change` in `interface/openhoi/windows.txt`).
+
+The politics screen (F4, `interface/country_politics.gui`) is the same folder: 01 Government (the government's name, its elections line, the ruling party with its colour, the faction's sign on the strip), 02 Parties (the popularity pie drawn as a ring - one icon of BlackICE's own, `bi_pol_ring_hole`, over its middle - with the legend beside it, and the organisation bars as a column chart, each ideology's colour under its bar), 03 Laws (a row a group: the law in force as a key that opens the choice); 04 Cabinet in the middle, every post a card - portrait, post, name, Replace, personality and every line of what the minister does - five shown in each of its two lists, which scroll (BlackICE has eleven posts); 05 Mobilisation, 06 Strategic warfare and 07 Occupied countries (with Liberate Country and Create Puppet) on the right. The choice of a minister, a law, an occupation policy, a puppet or a country to liberate is a card over the dimmed page (`bi_pol_modal`), the same for all five. Under OpenHOI3 the page drops out of the tab plate and each choice comes forward into focus (`interface/openhoi/windows.txt`). What a minister or a law does is set in Saira (SIL Open Font License, `gfx/fonts/OFL_Saira.txt`; the modified version is named `BI Text`: fonts `bi_fx`, `bi_fx_m`), the posts in red capitals of the mono (`bi_post`).
+
+The intelligence screen (F5, `interface/country_espionage.gui`) is the same folder: 01 Home (our flag and name, the five figures, our own spies' priority, the three home missions, the free spies large), 02 Nations (the list with its five sorts; the faction keys - each sign lifted off BlackICE's `sort_<faction>` picture and drawn on the page, the pictures themselves made clear, as the diplomacy screen's faction rows already show the sign - the continents and the filters under it), 03 Target (the chosen country, its spies large with a ten-step bar and Send Spy Priority, the eight missions, covert ops and Attempt Coup, its parties as a ring - `bi_int_ring_hole` over the small pie), 04 Estimates (fourteen tiles, each named), 05 Research and 06 Their state (Production / Ministers). A priority is three pips, none to three lit, the original's four frames (`GFX_bi_int_prio`). Under OpenHOI3 the page drops out of the tab plate. Under OpenHOI3 the target's two lists of ministers lie one under the other and scroll as one column (a `window_view` of `country_info` in `interface/openhoi/windows.txt`).
+
+The theatres screen (F6, `interface/country_theatres.gui`) is the same folder: 01 Theatres and 02 Allied theatres (rows: shield, headquarters, the plan's power as a green, amber or red chip - `GFX_bi_th_chip`, the original's three frames), 03 the chosen theatre (shield, name, the three stances, Go To), 04 Front planning (a card a front: BlackICE's own pinned map regraded dark into `gfx/interface/theatres/` - the originals in `gfx/interface/FTM/` stay - the stance key, the odds as a chip and the sentence, the needs and Build, Go To), 05 Orders (immediate needs and Build, objectives, operation) and 06 Theatre forces. Under OpenHOI3 the forces are a list, a row a type with its counter, count and name (`interface/openhoi/theatres.gui`, the window `openhoi_theatre_forces`); the original keeps the one line of them, laid in the same panel. Under OpenHOI3 the page drops out of the tab plate.
+
+The game menu (`interface/menubar.gui`), what it opens and both options windows (`interface/settings.gui`, the main menu's and the game menu's) are words on a dark band from the left edge over a veil across the screen (frosted glass under OpenHOI3): the menu's five entries in stencil capitals with their numbers, ESC CLOSE; Save Game's rows and its file name on a red line, SAVE on the red slab; Messages' categories as words and a switch for each of a type's four settings; the options' tabs as words, rows of a name and its control over ruled lines, APPLY and ESC BACK. The shared Ok/Cancel dialog is BlackICE's own copy of the base game's `interface/eu3dialog.gui` with `DefaultDialog` alone changed: a strip of glass across the screen with a red top edge, CANCEL and OK. Under OpenHOI3 each comes in and goes out, the menu's words one after another.
+
+The statistics screen (F7, `interface/hoi3ledger.gui`) is an iron sheet in the middle of the screen over a veil (frosted glass under OpenHOI3; the game is paused while it is up): STATISTICS, the four sections as cells, a pager (< PREV, the page's number, NEXT >) and close; the page's title; on a table page a dark well with a header strip and striped rows where the engine writes the table; on a pie page four framed panels, each pie's heading in its strip and its legend under it (the `pie_*` positions). The strategic warfare window (F8) is BlackICE's own copy of the base game's `interface/stratwarfaremanager.gui` and its own `stratwarfaremanager.gfx`: an iron window with Naval, Air and Land as cells, the three durations, 03 Enemies (a row each: the line's colour, flag, name, dates, AT WAR or ENDED) and All, Present and None; each tab's charts in dark wells with a grid under Our losses and Their losses, two bands of the original's scenarios, the comparators as >, < and = chips. Every chart is the one `GFX_swm_linechart`, made 210 x 110. Under OpenHOI3 both fade in and out.
+
+An event's window (`interface/eventwindow.gui`, and `event_province_window.gui` the same way) is an iron card: the event's picture framed at its top with a red line under it, the title in stencil capitals, the description in a dark well (under OpenHOI3 it scrolls where it is long), the options full-width iron rows from the foot up. A message's popup and a battle's (`DefaultPopup` and `CombatStartPopup` of BlackICE's own `interface/eu3dialog.gui`) are iron cards that grow with their text (`GFX_bi_popup_bg`, a cornered tile), a red top edge, the header in small mono capitals between the flags, the title on a dark banner, the lines in the readable face, OK on a red slab and Go To an iron key; a battle's two sides in dark wells. The pictures are in `interface/bi_events.gfx`. Under OpenHOI3 all four are declared in the interface language, `interface/openhoi/ui/events.ui` (OpenHOI3's `docs/mechanics/uilanguage.md`, section 11.8), as cards of two decks, the events' and the messages': the top one is read, up to three under it show a strip each and come up when it is pressed, the key with the deck's count puts the top one at the back, the key beside it takes that card out to stand by itself beside the pile (and there puts it on again), and the deck is dragged as one by its card. An answered card is stamped shut on the option taken (`sound/openhoi/ev_seal.wav`), a card put back slides under (`ev_shuffle.wav`); a long text scrolls in its well, and the photograph gives way where the options are many. An election's result (`interface/election.gui`, the original's look in the original) is a card of the messages' deck too: the parties' shares as a ring, who won, and the new cabinet, five posts a side.
+
+The battle window and the province view are declared for OpenHOI3 in `interface/openhoi/ui/battle.ui` and `province.ui`. For the original, the battle window (`interface/combat.gui`, land, sea and air) and the province view (`interface/province_interface.gui`) keep their layout in the iron look of the country screens: each background is drawn anew with every slot where the original's had it - a dark title strip with a red tick, framed panels for the two sides with chips in their colours (the attacker's brown, the defender's green) under their labels and dark wells for their lists, the red front line between them, the province's buildings as zebra rows of ten-cell wells, their keys (`GFX_provinceview_*`, also the statistics' icons) dark red with a red edge and their signs light, so that one that cannot be built, which the game draws grey, stands apart as the original's khaki did, the retreat key iron - and a red seam along the edge that meets the map; a battle's photo band is kept, cold and dark. Their texts are in the light faces made for them (`bi_btl`, `bi_btl_b`, `bi_btl_n`, `bi_btl_t`), the close keys iron. The pictures are in `interface/bi_battle.gfx`. Under OpenHOI3 both rise from the foot as they come and sink back as they go. The battle sounds, which play one after another while a battle's window is up, are 20 dB quieter (`volume = 80` in `interface/sound.sfx`, the original's own key, so the original plays them quieter too).
+
+The battles' sounds are quieter, in the original too (2026-12-18, the user's word; evened 2026-12-20): every land,
+naval and air combat sound and the bombing sounds of `interface/sound.sfx` carry `volume = 80`, the loudest bombing
+sound (`bomb_1`) `volume = 75`, where the base game's file gives none and so plays them at 100. `volume` is a key of
+the original's own reader of the file, so the original plays them quieter by the same amounts - a deliberate change
+heard in both engines, not one of OpenHOI3 alone; taking the lines out restores the base game's loudness.
+
+The main menu's foot bar has two sections of its own under OpenHOI3 (`interface/openhoi/mainmenu.gui`): on the left, a section that continues the newest save - the player's flag, CONTINUE LAST SAVE small above the country's name and the save's date, the whole section one key that plays the save at once - shown only where there is one; on the right, Credits, which rolls the credits over the menu itself and becomes Hide credits while they roll (their lines in the readable face, their headings in red mono capitals). Both are recesses cut deeper into the bar - darker, soft-edged, no border - their words in quieter greys of their own fonts (`bi_side_*`), so they stay behind the four entries; under the pointer a recess lifts a shade. Both rise with the bar after the four entries.
+
+The mouse cursors are drawn anew in `gfx/openhoi/cursors` (OpenHOI3 reads an enhanced mod's own there; the original reads only the install's, so `gfx/cursors` is left as it was) in the iron look: a sharp arrow of dark steel with a light edge, a red stripe and a soft shadow, each state a small mark beside it - a red cross where a unit cannot go, green chevrons for a move, a red reticle for an attack, brackets for a drag, a red ring for an objective, blue for embarking and exploring - busy a red arc running round a ring, deploying a reticle closing in, green where it may and red where it may not. Every cursor keeps its size, frames and timing; the hotspots follow the arrow's tip. The themes "Military", "Cold War" and "Propaganda Poster" have a set of their own in a folder of their name there - a commando dagger and a compass; a console's lit pointer and a radar; an arrow cut from two papers and a gear -, drawn by `tools/openhoi/ui/make_theme_cursors.py`, and "Classic" has the game's own hand: each theme names its set (`cursors`).
+
+The remaining windows keep their layout in the same iron look (pictures in `interface/bi_misc.gfx`): the battle plan editor (`battleplansinterface.gui`) with iron tabs, rows and glyph keys; the strategic effects window (`modifier_interface.gui`, and its tabs in `openhoi/modifiertabs.gui`) with iron rows, brought down 30 so that it clears the top bar; the victory conditions (`vc_interface.gui`) with the factions' pictures cold and dark under iron rows, red for a condition not met and green for one met; the game's end (`backend.gui`), three framed columns with the winner's edged red, the original's picture faint behind, Exit a red slab; the multiplayer menu (`temp_frontend.gui`) as one framed panel - its title, the player's name, the games found, Scan, then Host on a red slab and the other ways in as dark red keys, so that one that cannot be pressed, which the game draws grey, stands apart - its connection log and the window a game's name is typed in the same way; and the province finder (`goto.gui`), Go To on a red slab. Under OpenHOI3 each comes in and goes out with a fade, the plan editor and the multiplayer menu with a small rise, the others with a slight zoom.
+
+Every tooltip is shown in BlackICE's `ToolTip` box of `interface/core.gui`: dark iron with a steel edge and the red line along its top (`gfx/interface/bi_tooltip.dds`, a cornered tile), in Saira (`bi_tip`). The rings' holes on the politics and intelligence screens are `allwaystransparent`, so the pie under them still gives each party's name and share.
+
+The lobby and the top bar have the production screen's legibility (2026-12-17): the lobby's rails are framed panels on dark
+wells with header strips - the campaign's two tabs a segmented control (`GFX_bi_lobby_tab`, `GFX_bi_lobby_tab2`) over a
+dark list, the players and the chat in wells, the nation's two lines as chips and its head of state in a well, the options
+and rules as rows with boxed pickers, the replay buttons, Victory Conditions and Back as iron keys, a well in the header
+plate. The top bar's every group - the nation, the clock, the four
+groups of stocks, the alerts' tray, the keys on the right (`bi_top_keys_well`) - sits in a recessed, bordered well, and
+the screens' tabs are cells, the open one lit with a red edge.
+
+The production screen (F2, `interface/country_production.gui`) is a page hung from the top bar's tab plate, flush with
+the screen's left edge and as wide as the plate, down to the foot: framed panels on dark wells - 01 Industry (the IC, the
+sliders set by hand or by the game, the six sliders with their need and amount), 02 Resources (eight tiles, the strategic
+resources), 03 Theatre needs, 04 New orders (BlackICE's own photographs as the three big keys, its signs on the four
+small ones), 05 Production queue (rows with a coloured edge for on schedule, short of IC and not started), 06 Convoys,
+07 Trade. Every element keeps its name; the page and its keys are BlackICE's own pictures (`bi_prod_*`), so the original shows the same page. Under OpenHOI3 the page drops
+out of the tab plate and is drawn back up into it (`interface/openhoi/windows.txt`), the Trade AI
+button fading in once it has landed. It, the windows a unit is
+ordered from and its small dialogs are declared for OpenHOI3 in `interface/openhoi/ui/production.ui`, `builders.ui` and
+`production_dialogs.ui`; IC Spending's switch and its settings, and the LS Sliders AI and Trade AI windows in `automatons.ui`. The country's own skin, which
+the engine lays behind the screen, lies under the page and does not show.
+
+Where the pictures, sounds and typefaces come from stands beside them, each with its author, its archive and its licence:
+
+| file | what it covers |
+| --- | --- |
+| `gfx/openhoi/SOURCES.txt` | everything drawn or made over by script: the interface's pictures (`gfx/interface/bi_*` and the like), the signs, the cursors, the battle window's two photographs, the welcome's picture |
+| `gfx/loadingscreens/openhoi/SOURCES.txt`, and the same in `openhoi_military/`, `openhoi_cold_war/` and `openhoi_sheets/` (Propaganda Poster) beside it | the loading screens' pictures, by theme |
+| `gfx/openhoi/frontend/SOURCES.txt` | the main menu's two scenes and the names over them |
+| `gfx/openhoi/lamp/SOURCES.txt` | the photographs in the windows of the theme "Military" |
+| `gfx/openhoi/cold_war/SOURCES.txt`, `gfx/openhoi/cold_war/places/SOURCES.txt` | the pictures of the theme "Cold War", and the photographs beside its pages |
+| `gfx/openhoi/sheets/SOURCES.txt` | the posters of the theme "Propaganda Poster" |
+| `tools/openhoi/ui/make_restored_signs.py`, `make_works_signs.py`, `make_restored_map.py` | the paper clip and the small arrows of the theme "Classic", drawn by the scripts, and its map colours, the game's own by `common/countries/`. Its other pictures are the game's and the mod's own files, read by name |
+| `tools/openhoi/ui/make_restored_trees.py`, `restored_trees.txt` | the technology trees of the theme "Classic": the lines, frames and headings of the old pictures in numbers, and `restored_works_trees.ui` written of them |
+| `tools/openhoi/ui/gui_to_ui.py` | writes a window of the original's interface files as a `.ui`, for a window the theme "Classic" has not yet; never over a file that is there, which has been mended by hand since |
+| `gfx/fonts/SOURCES.txt` | the typefaces, all under the SIL Open Font License, whose texts are the `OFL_*.txt` beside them |
+| `sound/openhoi/SOURCES.txt` | the sounds |
+| `music/openhoi/LICENSE-music.txt` | Karl Casey's two tracks and his terms |
+
+**A picture, a sound or a typeface that is added gets its line there.** No picture is made by a model. The photographs are in the
+public domain, by way of Wikimedia Commons, and graded to one look; the glow, the embers, the dust and the masks are made by
+script. The lettering is set in Big Shoulders Display and Big Shoulders Stencil (the stencil's small letters drawn as capitals and its
+spacing widened, as `BI Stencil Caps`), what is read in Saira (`BI Text`), figures in JetBrains Mono (`BI Mono`), and the headings of
+the theme "Military" in League Gothic (`Mil Gothic`), of "Cold War" in Routed Gothic (`CW Engraved`) and of "Propaganda Poster" in League Spartan (`Poster Spartan`). The scripts that made the pictures are not part of the mod, but for the
+signs' in `tools/openhoi/ui/`. All of it is credited in `interface/credits.txt`.
 
 ## Rules that are the mod's choice
 
@@ -580,7 +821,8 @@ division designer shows what the next division ordered will be called, by the co
 button opens the window the player's are set up in: a text such as `#. Sturm-Division`, which gives `1. Sturm-Division`, `2.
 Sturm-Division` and so on, and the number to start with. The window says what else can be written. The names are kept with the
 template chosen. The words are `OPENHOI_DIVISION_NAMES_...` in `localisation/openhoi/texts.csv`; without the windows divisions
-are named as ever.
+are named as ever. Both are drawn by `interface/openhoi/ui/builders.ui`: the box a card under the division's picture, in compact a line in
+that part's head, the window in the middle of the veiled screen as the yes-or-no dialogs are.
 
 **The restructuring window** (`interface/openhoi/restructure.gui`, since 2026-12-13): with three or more of the
 player's units selected in one province - divisions and headquarters, or fleets, or air units - OpenHOI3 makes the
@@ -629,23 +871,33 @@ The element names, a sample of the window and the rest are in OpenHOI3's `docs/m
 validator knows the key and the file where `"openhoi": true` (`tools/BiceValidator/README.md`, *OpenHOI3*).
 
 The first of them is the game options: `interface/openhoi/gameoptions.gui` declares the window `openhoi_game_options`,
-which OpenHOI3 makes as a part of the Game tab of the options window - four rows below the autosave interval, for a
-save before the month ends, a save on a timer, scrolling at the screen's edge and where event windows come up - and
-`localisation/openhoi/options.csv` holds their words. The file's own comments list the element names. What the player
-chooses is kept in `openhoi_settings.txt`, not in `settings.txt`, which the original reads and rewrites. Below them is
-the multiplayer port, an edit box that takes digits; it is kept as `openhoi3_port` in `settings.txt`, a key of
-OpenHOI3's that the original passes over.
+which OpenHOI3 makes as a part of the Game tab of the options window - rows below the autosave interval, for a save
+before the month ends, a save on a timer, scrolling at the screen's edge and where event windows and message popups
+come up - and `localisation/openhoi/options.csv` holds their words. The file's own comments list the element names.
+What the player chooses is kept in `openhoi_settings.txt`, not in `settings.txt`, which the original reads and
+rewrites. Below them is the multiplayer port, an edit box that takes digits; it is kept as `openhoi3_port` in
+`settings.txt`, a key of OpenHOI3's that the original passes over.
 
-The Video tab has three rows of the same kind: `interface/openhoi/videooptions.gui` declares the window
+The Video tab has a row of the same kind: `interface/openhoi/videooptions.gui` declares the window
 `openhoi_video_options`. Under the refresh rate is "Display", the display the game is on, stepped round the displays
 by its arrows - "1: 2560x1440" and so on, from `OPENHOI_OPT_ADAPTER_PRIMARY` and `_OTHER` - and kept as `adapter` in
-`settings.txt`, the original's own key, which it reads as it starts and no window of its sets. Then a slider for the
-size the interface is drawn at, 50% to 150%. OpenHOI3 makes it as a part of
-the Video tab and puts the "Use Counters" box away for it - a setting it does not take, since it always shows
-counters; without the file the box stays, greyed. Its heading is `OPENHOI_OPT_UI_SCALE` in
-`localisation/openhoi/options.csv`, and the choice is kept as `ui_scale` in `openhoi_settings.txt`. Below the tab's
-last box is the second row, "Game cursors": ticked for the original's own mouse cursors, unticked for the system's
-arrow, kept as `game_cursors` in `openhoi_settings.txt`.
+`settings.txt`, the original's own key, which it reads as it starts and no window of its sets. The interface's theme is
+under it (`interfaceoptions.gui`).
+
+**The Accessibility tab** is OpenHOI3's own, a fifth beside the original's four: `interface/openhoi/accessibility.gui` declares
+its key and its window, and every row that helps somebody who sees badly or cannot bear motion stands there and nowhere else.
+How large the interface is drawn, 50% to 150% (`ui_scale` in `openhoi_settings.txt`; with that slider declared the
+Video tab's "Use Counters" box is put away, a setting OpenHOI3 does not take, since it always shows counters), how close its rows stand, the map
+in the original's colours, the game's mouse cursors or the system's arrow (`game_cursors`). Then what moves:
+**"Interface animation speed"** (`interface_animation_speed`), from 25% to 200% of what our files say, 100% until the player moves
+it, and off at its left end, which stands the whole interface still - nothing in our `.ui` and
+`.shade` files has to say or do anything for it: OpenHOI3 ends every declared motion as it begins, stands the shaders' `time`, and
+leaves a `pulse` lit at its brightest (its `docs/mechanics/uilanguage.md`, section 14.2) - and the sway, the camera's
+own sway (`camera_sway`, 10% until the player moves it: `maplook.txt`'s `turn_sway` is what it gives at 100%), the map dragged by the right
+button held (`right_drag`, on until unticked; a right click orders as ever), the units' travel, the battles on the map and the allies'.
+
+**The Audio tab** has under its three volumes each sound of the game by itself (`soundoptions.gui`), in the groups
+`interface/openhoi/sounds.txt` gives, each opened to its sounds - the same volumes the utility's Sound Volumes page sets.
 
 To make room for these rows, `interface/settings.gui` stands the options box 24 pixels higher than it was, in both its
 windows - the in-game menu's and the main menu's - puts the Video tab's rows from the window mode on 40 further down,
@@ -891,6 +1143,27 @@ in no province. Not carried over: the Auto boxes.
   and `tradeai.lua` over `interface/openhoi/tradeai.gui`, opened by "Trade AI" under it on the production
   screen, with `script/openhoi/nativeform.lua` the form they share. They are no longer in the utility's menu on OpenHOI3.
   The rules are OpenHOI3's `docs/mechanics/nativepages.md`.
+- **IC Spending.** Where the interface language is drawn, the production screen has Manual and Auto in place of the two arrows and the
+  "Sliders AI" button, and Auto a window of settings: Custom - the Sliders AI's rules, a row a category in the order it is served -,
+  Prioritize reinforcements or Prioritize production. `script/openhoi/icspending.lua` gathers and sets for both pages
+  (`windows/country_info/icspending.lua`, `prodsliders.lua`); the variables are the Sliders AI's as they were, and what each category
+  gets today is asked of `ProductionSliderShares` in `script/ai_production_minister.lua`, which sets the sliders each day. An older
+  OpenHOI3 keeps the form (`script/openhoi/prodslidersform.lua`).
+- **The tutorial, and the welcome.** In an enhanced game the help that the original shows as a chain of events - the
+  Introduction/Help events of `events/IntroduceFeatures.txt`, 59999 and 59998 and the topics they open - is a window
+  of its own: `script/openhoi/windows/bice/tutorial.lua` reads each topic's text (its event's `EVTDESC`) and picture,
+  its title by `OPENHOI_BICE_TUT_<id>` of `localisation/openhoi/bice.csv`, and `interface/openhoi/ui/bice_pages.ui`
+  draws them - the topics down the left, the chosen one at the right with its picture; Escape or the close key shuts
+  it. It is opened by the tutorial key (a mortarboard) at the right end of BlackICE's readouts on the top bar's rail.
+  A new game greets the player with `events/openhoi_welcome.txt` (59990, triggered only; its picture
+  `gfx/pictures/events/openhoi_welcome.tga`, the old main menu's photograph, read by OpenHOI3 alone), which OpenHOI3
+  fires once the camera has come down on the map: `opening_event = 59990` in `interface/openhoi/frontend.txt`'s
+  `game_start`. Its text points a newcomer at the tutorial key. With them the help events are left out of an enhanced
+  game: `Introduction_event_game_start` and `Introduction_event` of `decisions/OMG_Decisions.txt` and the covert
+  operation `show_intro_help_event` of `common/covert_ops.txt` are gated with `NOT = { has_global_flag =
+  openhoi_enhanced }`, and so is `new_utility_event_game_start`, whose event 1312 tells the player to press Insert for
+  the utility, which is the BICE screen (F9) here. The original sees none of this: the welcome is never fired there,
+  the global flag never set, and the help events come as before.
 - **Built-in elements.** A `.gui` file of `interface/openhoi/` may give an icon or a button
   `built_in = { style = panel size = { x = 300 y = 120 } color = { r = 0 g = 255 b = 0 } }` in place of a
   `spriteType`: OpenHOI3 paints it, with no texture and no `.gfx` entry. The styles are `flat`, `panel`, `button`,
@@ -1119,3 +1392,16 @@ for the original; none has been taken out yet. Each is also marked where it stan
 
 Until the first row is taken out, its events still come up on OpenHOI3 and their options change nothing: the
 `zzDsafe_...` conversion variables they set are not read there.
+
+The unit panel and the order of battle are iron panels under the top bar, every
+element of the original's kept: the panel slides in from the left as a unit is selected, the browser opens from its edge
+tab like a drawer and its second view slides out beside it. A unit's rows - the commands above it, its header, the units
+under it and the browser's rows - are tinted by what it is: a division, a corps, an army, an army group, a theatre, a fleet
+or an air unit, with the kind's colour down the left and its name at the right. The original game shows the same pictures
+at their first frame, untinted. Under OpenHOI3 the panel, the panel of several units, the reorganise window, the order of battle and
+the brigade's, the ship's and the unit's cards are declared in the interface language, `interface/openhoi/ui/units.ui`, `oob.ui` and `cards.ui`.
+
+The battle plan editor has a pen under OpenHOI3 (`interface/openhoi/battleplanpen.gui`, its key under the eraser):
+a press, the mouse and a release draw a line freehand, kept among the plan's borders.
+Its style, `bb_pen` in `interface/battlearrow.gfx`, is a thin plain line in the plan's colour, offered as the last border
+style of `battleplans/bp_settings.txt` - so the original draws such lines too, and offers the style among the borders.

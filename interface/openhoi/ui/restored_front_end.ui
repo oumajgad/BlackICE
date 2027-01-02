@@ -1,0 +1,68 @@
+# The theme "Classic": the original's own windows of endscreen.ui (restored_parts.ui says how such a file is made).
+
+requires = { theme_window }
+
+style = { name = "fr_end_dark" layers = { body = { kind = fill colour = "#000000" } } }
+
+# back_end, backend.gui of endscreen.ui
+window = {
+	name = "back_end"  theme = restored
+	place = { left = 0 top = 0 width = "screen.right" height = "screen.bottom" }
+	enter = { fade = { from = 0 to = 1 time = 0.8 ease = out_quad } }
+	facts = { winner = none }
+	free = { width = fill  height = fill
+		rule = { style = fr_end_dark left = 0 top = 0 right = 0 bottom = 0 hit = none }
+		# 1600 by 1200 about the middle, as the original lays it: the plate it has painted in its middle lies exactly under the picture of who has won. Cut above and below by the screen.
+		icon = { over = yes name = "loser_background" style = old_picture layers = { pic = { file = "gfx/interface/bg_endgame_default.dds" fit = cover } } left = "screen.width / 2 - 800 * @size.u" right = "screen.width / 2 - 800 * @size.u" top = "screen.height / 2 - 600 * @size.u" bottom = "screen.height / 2 - 600 * @size.u" }
+		icon = { over = yes name = "comintern_won" style = old_picture layers = { pic = { file = "gfx/interface/bg_endgame_comintern.dds" } } at = { "-508 * @size.u" "-382 * @size.u" } from = centre width = "1017 * @size.u" height = "762 * @size.u" }
+		icon = { over = yes name = "axis_won" style = old_picture layers = { pic = { file = "gfx/interface/bg_endgame_axis.dds" } } at = { "-508 * @size.u" "-382 * @size.u" } from = centre width = "1017 * @size.u" height = "762 * @size.u" }
+		icon = { over = yes name = "allies_won" style = old_picture layers = { pic = { file = "gfx/interface/bg_endgame_allies.dds" } } at = { "-508 * @size.u" "-382 * @size.u" } from = centre width = "1017 * @size.u" height = "762 * @size.u" }
+		icon = { over = yes name = "player_shield" draw = own fit = stretch at = { "-180 * @size.u" "-360 * @size.u" } from = centre width = "66 * @size.u" height = "51 * @size.u" }
+		button = { over = yes name = "Exit" style = old_key_o_arial_20 layers = { pic = { file = "gfx/interface/frontend/frontend_button.dds" crop = { 2 8 2 8 } } light = { file = "gfx/interface/frontend/frontend_button.dds" crop = { 2 8 2 8 } } } at = { "-150 * @size.u" "327 * @size.u" } from = centre width = "300 * @size.u" height = "40 * @size.u" }
+		text = { over = yes name = "country_value" draw = face as = @text.o_arial_20 align = right codes = theme at = { "-210 * @size.u" "-360 * @size.u" } from = centre width = "400 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "result" draw = face as = @text.o_arial_20 align = right codes = theme at = { "-210 * @size.u" "-335 * @size.u" } from = centre width = "400 * @size.u" fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "allies_icon" style = old_key layers = { pic = { file = "gfx/test/factions.tga" frames = 3 frame = 3 } light = { file = "gfx/test/factions.tga" frames = 3 frame = 3 } } at = { "-497 * @size.u" "-279 * @size.u" } from = centre width = "40 * @size.u" height = "40 * @size.u" }
+		stack = { over = yes at = { "-486 * @size.u" "-227 * @size.u" } from = centre width = "296 * @size.u" height = "32 * @size.u"  box = { name = "allies_members" width = fill height = fill from = left } }
+		text = { over = yes name = "allies_label" draw = face as = @text.o_arial_20 codes = theme at = { "-432 * @size.u" "-265 * @size.u" } from = centre width = "128 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "allies_vc" draw = face as = @text.o_arial_17 align = right codes = theme at = { "-510 * @size.u" "-167 * @size.u" } from = centre width = "320 * @size.u" fit = shrink least = 11 lines = 1 }
+		list = { over = yes name = "allies_goals" draw = own at = { "-492 * @size.u" "-129 * @size.u" } from = centre width = "320 * @size.u" height = "360 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * @size.u" gap = 0 } }
+		text = { over = yes name = "allies_vp" draw = face as = @text.o_arial_20 align = right codes = theme at = { "-490 * @size.u" "240 * @size.u" } from = centre width = "300 * @size.u" fit = shrink least = 11 lines = 1 }
+		icon = { over = yes name = "allies_progress" draw = own fit = stretch at = { "-489 * @size.u" "273 * @size.u" } from = centre width = "304 * @size.u" height = "26 * @size.u" }
+		button = { over = yes name = "axis_icon" style = old_key layers = { pic = { file = "gfx/test/factions.tga" frames = 3 frame = 2 } light = { file = "gfx/test/factions.tga" frames = 3 frame = 2 } } at = { "-160 * @size.u" "-280 * @size.u" } from = centre width = "40 * @size.u" height = "40 * @size.u" }
+		stack = { over = yes at = { "-150 * @size.u" "-227 * @size.u" } from = centre width = "296 * @size.u" height = "32 * @size.u"  box = { name = "axis_members" width = fill height = fill from = left } }
+		text = { over = yes name = "axis_label" draw = face as = @text.o_arial_20 codes = theme at = { "-96 * @size.u" "-265 * @size.u" } from = centre width = "128 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "axis_vc" draw = face as = @text.o_arial_17 align = right codes = theme at = { "-150 * @size.u" "-167 * @size.u" } from = centre width = "300 * @size.u" fit = shrink least = 11 lines = 1 }
+		list = { over = yes name = "axis_goals" draw = own at = { "-153 * @size.u" "-129 * @size.u" } from = centre width = "320 * @size.u" height = "360 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * @size.u" gap = 0 } }
+		text = { over = yes name = "axis_vp" draw = face as = @text.o_arial_20 align = right codes = theme at = { "-150 * @size.u" "240 * @size.u" } from = centre width = "300 * @size.u" fit = shrink least = 11 lines = 1 }
+		icon = { over = yes name = "axis_progress" draw = own fit = stretch at = { "-151 * @size.u" "273 * @size.u" } from = centre width = "304 * @size.u" height = "26 * @size.u" }
+		button = { over = yes name = "comintern_icon" style = old_key layers = { pic = { file = "gfx/test/factions.tga" frames = 3 frame = 1 } light = { file = "gfx/test/factions.tga" frames = 3 frame = 1 } } at = { "180 * @size.u" "-280 * @size.u" } from = centre width = "40 * @size.u" height = "40 * @size.u" }
+		stack = { over = yes at = { "189 * @size.u" "-227 * @size.u" } from = centre width = "296 * @size.u" height = "32 * @size.u"  box = { name = "comintern_members" width = fill height = fill from = left } }
+		text = { over = yes name = "comintern_label" draw = face as = @text.o_arial_20 codes = theme at = { "244 * @size.u" "-265 * @size.u" } from = centre width = "128 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "comintern_vc" draw = face as = @text.o_arial_17 align = right codes = theme at = { "168 * @size.u" "-167 * @size.u" } from = centre width = "320 * @size.u" fit = shrink least = 11 lines = 1 }
+		list = { over = yes name = "comintern_goals" draw = own at = { "185 * @size.u" "-129 * @size.u" } from = centre width = "300 * @size.u" height = "360 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * @size.u" gap = 0 } }
+		text = { over = yes name = "comintern_vp" draw = face as = @text.o_arial_20 align = right codes = theme at = { "170 * @size.u" "240 * @size.u" } from = centre width = "320 * @size.u" fit = shrink least = 11 lines = 1 }
+		icon = { over = yes name = "comintern_progress" draw = own fit = stretch at = { "187 * @size.u" "273 * @size.u" } from = centre width = "304 * @size.u" height = "26 * @size.u" }
+		list = { over = yes name = "factions" draw = own at = { "-250 * @size.u" "-160 * @size.u" } from = centre width = "485 * @size.u" height = "460 * @size.u" scroll = glide gap = 0 border = 0 rail = { style = old_rail thumb = old_thumb width = "15 * @size.u" gap = 0 } }
+	}
+}
+
+# backend_faction_member_entry, backend.gui of endscreen.ui
+window = {
+	name = "backend_faction_member_entry"  theme = restored
+	width = "32 * @size.u"  height = "32 * @size.u"
+	stack = { width = "32 * @size.u"  height = "32 * @size.u"
+		icon = { name = "flag" draw = own fit = contain tooltip = "[loc:[element:flag.country]]" width = fill height = fill }
+	}
+}
+
+# end_vc_entry, backend.gui of endscreen.ui
+window = {
+	name = "end_vc_entry"  theme = restored
+	height = "24 * @size.u"  sample_width = 300
+	free = { width = fill  height = fill
+		icon = { name = "background" style = old_picture layers = { pic = { file = "gfx/interface/SemperFi/victorycondition_entry_bg.tga" frames = 2 frame = "[element:background.frame]" } } at = { 0 0 } width = "310 * @size.u" height = "22 * @size.u" }
+		text = { over = yes name = "name" draw = face as = @text.o_arial12_bold size = "11.2 * @size.u" codes = theme at = { "4 * @size.u" "6 * @size.u" } width = "233 * @size.u" fit = shrink least = 11 lines = 1 }
+		text = { over = yes name = "date" draw = face as = @text.o_arial12_bold size = "11.4 * @size.u" codes = theme align = right at = { "235 * @size.u" "6 * @size.u" } width = "70 * @size.u" fit = shrink least = 11 lines = 1 }
+	}
+}
+

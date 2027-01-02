@@ -1,0 +1,50 @@
+shade 1
+// The old main menu's picture - St Paul's in the smoke of December 1940, the mod's name across it - from its own file, without the black frame the file has round it, as large as
+// it covers the screen on any width; and alive: the smoke over the roofs and at the top of the sky turns and rises, the fires light it from below, slowly, and the lit windows
+// flicker. The name, the dome and the roofs stand still.
+blend mix;
+
+param float smoke = 1.0 : 0..3;
+param float glow  = 1.0 : 0..3;
+param vec2  first = vec2(0.0545, 0.0935);   // where, in the file, the photograph begins
+param vec2  whole = vec2(0.9075, 0.8165);   // and how much of the file it is
+param float ratio = 1.8296 : 1..3;           // its width over its height
+
+float away(float v, float lo, float hi, float soft) {
+	return 1.0 - smoothstep(lo - soft, lo, v) * (1.0 - smoothstep(hi, hi + soft, v));
+}
+
+vec4 surface() {
+	float want = size.x / size.y;
+	vec2 part = want > ratio ? vec2(1.0, ratio / want) : vec2(want / ratio, 1.0);
+	part /= 1.012 + 0.012 * sin(time * 0.06);
+	vec2 p = vec2(0.5) + (uv - vec2(0.5)) * part;
+
+	// Where the smoke may move: over the roofs - they are lower at the left than at the right -, not across the letters and not over the dome.
+	float roofs = mix(0.64, 0.47, smoothstep(0.70, 0.76, p.x));
+	float sky = 1.0 - smoothstep(roofs - 0.10, roofs, p.y);
+	float letters = away(p.y, 0.19, 0.46, 0.05);
+	float dome = away(p.x, 0.40, 0.62, 0.05) + (1.0 - smoothstep(0.08, 0.12, p.y));
+	float free = sky * letters * clamp(dome, 0.0, 1.0);
+
+	vec2 q = vec2(p.x * 3.2, p.y * 2.4);
+	float t = time * 0.045;
+	vec2 turn = vec2(noise(q + vec2(t, t * 1.7)) - 0.5, noise(q * 1.3 + vec2(-t * 1.2, t * 2.1) + vec2(7.0, 3.0)) - 0.5);
+	// (it stands still at the picture's own edges: moved in from there the last row was drawn out into stripes)
+	vec2 rim = smoothstep(vec2(0.0), vec2(0.07), min(p, vec2(1.0) - p));
+	vec2 off = turn * vec2(0.030, 0.036) * free * smoke * rim.x * rim.y;
+	vec4 art = picture(first + clamp(p + off, vec2(0.001), vec2(0.999)) * whole);
+
+	float light = dot(art.rgb, vec3(0.30, 0.59, 0.11));
+	// The fires' light in the smoke, from below.
+	float fire = noise(vec2(p.x * 2.0 + t * 2.0, time * 0.30)) - 0.45;
+	art.rgb *= 1.0 + 0.30 * glow * fire * sky * smoothstep(0.10, 0.55, p.y);
+	art.rgb += vec3(0.20, 0.07, 0.02) * glow * max(fire, 0.0) * sky * smoothstep(0.30, 0.62, p.y);
+	// The windows in the dark: each with its own unrest.
+	float room = hash(floor(vec2(p.x * 24.0, p.y * 14.0)));
+	float window_ = smoothstep(0.34, 0.60, light) * smoothstep(0.76, 0.80, p.y);
+	art.rgb *= 1.0 + window_ * (0.55 * noise(vec2(time * (1.2 + room * 2.0), room * 50.0)) - 0.30) * glow;
+	// The corners where the version and the mod are written, by the window under this one: there the still picture of the scene is left to be seen.
+	float words = (1.0 - smoothstep(14.0, 74.0, at.y)) * (1.0 - smoothstep(280.0, 520.0, min(at.x, size.x - at.x)));
+	return vec4(art.rgb, 1.0 - words);
+}

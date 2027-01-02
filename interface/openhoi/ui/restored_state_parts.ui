@@ -1,0 +1,122 @@
+# The theme "Classic" (restored.ui): what its windows of state share - diplomacy, politics, intelligence, the requests, the aims (restored_state_*.ui). The keys and the
+# lists' rows are the original's own pictures, by their files' names; the wells they stand in are drawn here in the colours the old plates had them in.
+# Drawn by OpenHOI3 (docs/mechanics/uilanguage.md, section 8.4).
+
+requires = { theme_window }
+
+# ---- keys ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+# The shared key with the words most of these have: bold, dark.
+style = { name = "st_key" parent = "old_key" text = { as = @text.o_arial12_bold_black } }
+style = { name = "st_key_narrow" parent = "st_key" pad = { 0 "4 * @size.u" } }
+# A key with a screw at each end: the word stays between them, in the size the old letters had.
+style = { name = "st_key_screws" parent = "st_key" pad = { 0 "17 * @size.u" } text = { size = "11.4 * @size.u" } }
+# One of several, the one chosen lit: the same picture laid over it as light, so that it has the key's own edge.
+style = { name = "st_choice" parent = "st_key" layers = { light = { blend = add alpha = 0 } } chosen = { light = { alpha = 0.34 } } }
+style = { name = "st_choice_light" parent = "st_choice" text = { as = @text.o_arial12_bold } }
+style = { name = "st_choice_tight" parent = "st_choice" pad = { 0 "1 * @size.u" } text = { as = @text.o_arial12_black spacing = -0.2 } }
+# A list's head over a narrow column: its picture has a clear edge at both sides, and the word keeps out of that.
+style = { name = "st_key_head" parent = "st_key" pad = { 0 "9 * @size.u" } }
+style = { name = "st_choice_plain" parent = "st_choice" pad = { 0 "2 * @size.u" } text = { as = @text.o_arial12_black } }
+
+# A key by its picture's file.
+template = {
+	name = "st_button"
+	params = { of pic }
+	defaults = { look = st_key off = "" }
+	button = { name = "$of$" style = $look$ off_tooltip = "$off$" layers = { pic = { file = "$pic$" } light = { file = "$pic$" } } }
+}
+
+# The same with words of the mod's own.
+template = {
+	name = "st_worded"
+	params = { of pic words }
+	defaults = { look = st_key off = "" }
+	button = { name = "$of$" style = $look$ text = "$words$" off_tooltip = "$off$" layers = { pic = { file = "$pic$" } light = { file = "$pic$" } } }
+}
+
+# ---- the page's head: its name, its automation, its X ------------------------------------------------------------------------------------------------------------
+
+# The line under it, black, white, black; the light in the middle of its metal and the picture at its right end are the old plate's own (`scene`).
+style = { name = "st_head" layers = { shine = { kind = fill gradient = { from = "#F3ECC812" to = "#F3ECC800" angle = 0 } } line = { kind = line side = bottom width = 4 colour = "#0B0B09" } white = { kind = line side = bottom width = 2 inset = 1 colour = "#F2F1E9" } } }
+style = { name = "st_x" parent = "old_key" layers = { pic = { file = "gfx/interface/close_button.dds" } light = { file = "gfx/interface/close_button.dds" } } }
+template = {
+	name = "st_page_head"
+	params = { headline scene }
+	stack = { width = "1280 * @size.u"  height = "58 * @size.u"
+	free = { width = fill  height = fill  hit = none
+		rule = { style = $scene$ left = 5 right = 5 top = 5 height = "53 * @size.u" hit = none }
+		rule = { over = yes style = st_head left = 5 right = 5 top = 5 height = "53 * @size.u" hit = none }
+	}
+	free = { width = fill  height = fill
+		block = { name = more }
+		text = { name = "$headline$" draw = face as = @text.o_impact codes = strip align = right at = { "935 * @size.u" 0 } width = "300 * @size.u" fit = shrink least = 20 lines = 1 }
+		button = { over = yes name = "mode_arrow_left" style = rst_arrow_left tooltip = "OPENHOI_AUTOMATION_TIP" at = { "1120 * @size.u" "38 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 3 } }
+		text = { over = yes name = "automation_setting" draw = face as = @text.o_arial12_bold codes = strip align = centre at = { "1139 * @size.u" "38 * @size.u" } width = "80 * @size.u" fit = shrink least = 11 lines = 1 }
+		button = { over = yes name = "mode_arrow_right" style = rst_arrow_right tooltip = "OPENHOI_AUTOMATION_TIP" at = { "1222 * @size.u" "38 * @size.u" } width = "16 * @size.u" height = "16 * @size.u" hit = { grow = 3 } }
+		button = { name = "close_button" style = st_x tooltip = "OPENHOI_CLOSE" at = { "1243 * @size.u" "17 * @size.u" } width = "32 * @size.u" height = "32 * @size.u" }
+	}
+	}
+}
+
+# ---- wells, strips, rows ---------------------------------------------------------------------------------------------------------------------------------------------
+
+# Let into the metal, in the colour of what is in them; the left a little darker than the right, as every old plate.
+style = { name = "st_well" parent = "rst_tray" }
+# Under the nations' list: the department's pale green, the men behind it hardly seen.
+style = { name = "st_well_list" parent = "rst_tray" layers = { body = { gradient = { from = "#6C7C63F0" to = "#66765CF0" angle = 90 } } } }
+style = { name = "st_well_green" parent = "rst_tray" layers = { body = { gradient = { from = "#36492FC8" to = "#4A5839C8" angle = 90 } } } }
+style = { name = "st_well_teal" parent = "rst_tray" layers = { body = { gradient = { from = "#3A4C42D8" to = "#40554AD8" angle = 90 } } } }
+style = { name = "st_well_moss" parent = "rst_tray" layers = { body = { gradient = { from = "#48563FE8" to = "#526049E8" angle = 90 } } } }
+style = { name = "st_well_dark" parent = "rst_tray" layers = { body = { gradient = { from = "#24221AB4" to = "#36332799" angle = 90 } } } }
+# The strip over a well: dark green.
+style = { name = "st_strip" layers = { body = { kind = fill gradient = { from = "#33482C" to = "#435839" angle = 0 } } top = { kind = line side = top width = 1 colour = "#F3ECC83A" } foot = { kind = line side = bottom width = 1 colour = "#0E0D09" } } }
+# A small plate a word stands on.
+style = { name = "st_plate" layers = { ring = { kind = shadow spread = 1 colour = "#0B0B09A0" } body = { kind = fill gradient = { from = "#2C3F35" to = "#48604F" angle = 0 } } top = { kind = line side = top width = 1 colour = "#F3ECC83A" } } }
+# A line of figures: teal, one lighter and one darker in turn, brighter to the right.
+style = { name = "st_line" layers = { body = { kind = fill gradient = { from = "#3F5F57" to = "#527A70" angle = 90 } } foot = { kind = line side = bottom width = 1 colour = "#1C2C28A0" } } }
+style = { name = "st_line_2" parent = "st_line" layers = { body = { gradient = { from = "#36534A" to = "#476A60" angle = 90 } } } }
+# The line of gold round a chosen row and the flag at its head, by the row's own key.
+style = { name = "st_row_ring" shape = { round = { upper_left = "15 * @size.u" lower_left = "15 * @size.u" } } layers = { gold = { kind = line side = all width = 1 colour = "#F0C95A" } } }
+# A row that is only read: a fine line under it.
+style = { name = "st_read" layers = { foot = { kind = line side = bottom width = 1 colour = "#14130DB0" } lip = { kind = line side = bottom width = 1 inset = -1 colour = "#F3ECC824" } } }
+
+# A bar that fills: green on red, in a dark frame, glass over both.
+style = { name = "st_bar_glass" layers = { light = { kind = fill gradient = { from = "#FFFFFF00" to = "#FFFFFF38" angle = 0 } } ring = { kind = line side = all width = 1 colour = "#10100C" } lip = { kind = line side = all width = 1 inset = 1 colour = "#FFFFFF1E" } } }
+template = {
+	name = "st_bar"
+	params = { of }
+	defaults = { full = "#1E8A1C" rest = "#9A2C2C" }
+	stack = {
+		icon = { name = "$of$" as = meter width = fill height = fill colours = { "$full$" "$rest$" } }
+		rule = { style = st_bar_glass width = fill height = fill hit = none }
+	}
+}
+# A flag lying, with a dark line round it.
+style = { name = "st_flag" layers = { mount = { kind = shadow offset = { 0 2 } blur = 4 colour = "#000000A0" } ring = { kind = shadow spread = 1 colour = "#0B0B09" } } }
+# The nation's flag as it hung there: turned, its hoist uppermost, under the old frame, which has the cloth's folds in it.
+template = {
+	name = "st_banner_cloth"
+	params = { of }
+	free = { width = "51 * @size.u"  height = "65 * @size.u"  hit = none
+		rule = { over = yes style = st_flag at = { 0 0 } width = "51 * @size.u" height = "65 * @size.u" hit = none }
+		picture = { over = yes flag_of = "$of$" at = { "-7 * @size.u" "7 * @size.u" } width = "65 * @size.u" height = "51 * @size.u" turn = 90 hit = none }
+		rule = { over = yes style = old_picture layers = { pic = { file = "gfx/interface/shield_frame.dds" } } at = { "-7 * @size.u" "7 * @size.u" } width = "65 * @size.u" height = "51 * @size.u" turn = 90 hit = none }
+	}
+}
+template = {
+	name = "st_banner"
+	params = { of }
+	stack = { width = "51 * @size.u"  height = "65 * @size.u"
+		icon = { name = "$of$" style = old_none width = fill height = fill }
+		use = { template = st_banner_cloth of = "$of$" }
+	}
+}
+template = {
+	name = "st_banner_shield"
+	params = { of }
+	stack = { width = "51 * @size.u"  height = "65 * @size.u"
+		shield = { name = "$of$" style = old_none width = fill height = fill }
+		use = { template = st_banner_cloth of = "$of$" }
+	}
+}

@@ -1,0 +1,13 @@
+shade 1
+// The photograph in a builder's plate: it comes up out of the dark from its left, darker than the file has it, so that words can be read on it.
+blend mix;
+
+param float begins = 0.0 : 0..1;           // where it begins and where it is whole, in shares of its width
+param float whole  = 0.55 : 0..1;
+param float light  = 0.82 : 0..2;
+
+vec4 surface() {
+	vec4 art = base;
+	float x = at.x / max(size.x, 1.0);
+	return vec4(art.rgb * light, art.a * smoothstep(begins, whole, x));
+}

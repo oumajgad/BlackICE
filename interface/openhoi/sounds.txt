@@ -1,0 +1,19 @@
+# BlackICE's own way with some of the game's sounds, for OpenHOI3: the original never opens interface/openhoi/.
+# Several events coming up at once sound once; the offers' sound low, short, soft and muffled (length and muffle in the
+# file's own terms, before the pitch).
+sound = { name = "message" once = yes }
+sound = { name = "diplomaticoffer" pitch = 0.42 length = 0.2 muffle = 1500 volume = 0.65 }
+
+# The sounds as the options' Audio tab lists them (soundoptions.gui): each group's title, a localisation key
+# (localisation/openhoi/sounds.csv), and its sounds, by their names in interface/sound.sfx. In the one with others = yes stands
+# every sound no group names, as one a submod adds; those in the hidden one are never played by the game, so a slider for one
+# would do nothing. The utility's page (script/openhoi/windows/options/sounds.lua) has the same groups in its own file.
+sound_group = { title = "OPENHOI_WIN_SOUNDS_LAND" sounds = { land_combat_1 land_combat_2 land_combat_3 land_combat_4 land_combat_5 land_combat_6 } }
+sound_group = { title = "OPENHOI_WIN_SOUNDS_NAVAL" sounds = { naval_combat_1 naval_combat_2 naval_combat_3 } }
+sound_group = { title = "OPENHOI_WIN_SOUNDS_AIR" sounds = { air_combat_1 air_combat_2 bomb_1 bomb_2 bomb_3 } }
+sound_group = { title = "OPENHOI_WIN_SOUNDS_UNITS" sounds = { army_selected army_move navy_selected navy_move air_selected air_move error } }
+sound_group = { title = "OPENHOI_WIN_SOUNDS_CONVOYS" sounds = { convoys_1 convoys_2 } }
+sound_group = { title = "OPENHOI_WIN_SOUNDS_DIPLOMACY" sounds = { declarewar declarewar_onus diplomaticoffer diplomaticsuccess diplomaticfailure } }
+sound_group = { title = "OPENHOI_WIN_SOUNDS_INTERFACE" sounds = { click message tech_discovered } }
+sound_group = { title = "OPENHOI_WIN_SOUNDS_OTHER" others = yes }
+sound_group = { hidden = yes sounds = { buzzbeep ding nuke } }
